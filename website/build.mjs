@@ -175,7 +175,7 @@ function mdToHtml(md, { skipFirstHeading = true } = {}) {
 // ---------------------------------------------------------------------------
 // Sources
 
-const REPO = "https://github.com/Stiven-Gjekaj/OnTheOriginOfSpawns";
+const REPO = "https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns";
 const lang = readJson(path.join(ASSETS, "lang/en_us.json"));
 const t = (key, fallback) => lang[key] ?? fallback ?? key;
 const short = (id) => id.split(/[:/]/).pop();

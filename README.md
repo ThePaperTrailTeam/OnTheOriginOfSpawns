@@ -19,7 +19,7 @@ can read the evolution of your world on the bodies of its mobs.
 ![Fabric](https://img.shields.io/badge/fabric-0.19.5-dbd0b4?style=for-the-badge)
 ![Java](https://img.shields.io/badge/java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=ffffff)
 [![All rights reserved](https://img.shields.io/badge/all_rights_reserved-3a3f47?style=for-the-badge)](LICENSE)
-[![Release](https://img.shields.io/github/v/release/Stiven-Gjekaj/OnTheOriginOfSpawns?style=for-the-badge&label=release&color=16181c)](https://github.com/Stiven-Gjekaj/OnTheOriginOfSpawns/releases/latest)
+[![Release](https://img.shields.io/github/v/release/ThePaperTrailTeam/OnTheOriginOfSpawns?style=for-the-badge&label=release&color=16181c)](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest)
 [![Modrinth](https://img.shields.io/badge/modrinth-download-00af5c?style=for-the-badge&logo=modrinth&logoColor=ffffff)](https://modrinth.com/mod/tvKIdALe)
 [![CurseForge](https://img.shields.io/badge/curseforge-download-f16436?style=for-the-badge&logo=curseforge&logoColor=ffffff)](https://www.curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns)
 [![Ko-fi](https://img.shields.io/badge/ko--fi-support_this_project-f26a1b?style=for-the-badge&logo=ko-fi&logoColor=ffffff)](https://ko-fi.com/stivengjekaj)
@@ -102,7 +102,7 @@ each other.
 
 - **Modrinth:** [modrinth.com/mod/tvKIdALe](https://modrinth.com/mod/tvKIdALe)
 - **CurseForge:** [curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns](https://www.curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns)
-- **GitHub:** [the latest release](https://github.com/Stiven-Gjekaj/OnTheOriginOfSpawns/releases/latest)
+- **GitHub:** [the latest release](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest)
 
 The mod needs Minecraft 26.3, Fabric Loader 0.19.5 or later, and Fabric API.
 

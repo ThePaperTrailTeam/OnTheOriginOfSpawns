@@ -1,4 +1,4 @@
-![On the Origin of Spawns](https://raw.githubusercontent.com/Stiven-Gjekaj/OnTheOriginOfSpawns/main/assets/brand/banner.png)
+![On the Origin of Spawns](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/brand/banner.png)
 
 **The most in-depth evolution mod for Minecraft.** Each kill is a vote in
 natural selection. Burn the zombies, and their children resist fire. Shoot
@@ -13,8 +13,8 @@ can read the evolution of your world on the bodies of its mobs.
 - **6** biome pools for each species
 - **1,395,488** possible gene mixes
 
-![The 15 families of the zombie, the husk, and the drowned, from above](https://raw.githubusercontent.com/Stiven-Gjekaj/OnTheOriginOfSpawns/main/assets/gallery/all_families.png)
-![The 25 families of the five skeleton species, from above](https://raw.githubusercontent.com/Stiven-Gjekaj/OnTheOriginOfSpawns/main/assets/gallery/skeleton_families.png)
+![The 15 families of the zombie, the husk, and the drowned, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/all_families.png)
+![The 25 families of the five skeleton species, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/skeleton_families.png)
 
 > **Alpha.** The zombie, the husk, the drowned, the skeleton, the stray, the
 > bogged, the wither skeleton, and the parched are complete. Each one has
@@ -166,6 +166,6 @@ Do not upload a copy of the file to a different site.
 
 If you like the mod, you can support it on
 [Ko-fi](https://ko-fi.com/stivengjekaj).
-Report problems on [GitHub](https://github.com/Stiven-Gjekaj/OnTheOriginOfSpawns/issues).
+Report problems on [GitHub](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/issues).
 Read about each gene and family on the
 [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/).
