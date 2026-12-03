@@ -16,7 +16,7 @@ The build puts them in `dist/_astro/`.
 ## Images
 
 The mod icon, the banner, and the notebook item come from this repository.
-They have the same licence as the mod: all rights reserved.
+They have the same licence as the mod: CC BY-NC 4.0.
 Refer to `LICENSE` at the root of the repository.
 
 The pictures in `public/shots/` are screenshots of the game with the mod.
