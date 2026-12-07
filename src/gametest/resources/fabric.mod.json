@@ -3,7 +3,7 @@
 	"id": "originofspawns-test",
 	"version": "0.0.0",
 	"name": "On the Origin of Spawns tests",
-	"license": "CC-BY-NC-4.0",
+	"license": "GPL-3.0-or-later",
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [

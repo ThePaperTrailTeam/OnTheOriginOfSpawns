@@ -12,7 +12,7 @@
 		"sources": "https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns",
 		"issues": "https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/issues"
 	},
-	"license": "CC-BY-NC-4.0",
+	"license": "GPL-3.0-or-later",
 	"icon": "assets/originofspawns/icon.png",
 	"environment": "*",
 	"entrypoints": {
