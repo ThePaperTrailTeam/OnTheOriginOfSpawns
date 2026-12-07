@@ -18,7 +18,7 @@ can read the evolution of your world on the bodies of its mobs.
 ![Minecraft](https://img.shields.io/badge/minecraft-26.3-5b8c32?style=for-the-badge)
 ![Fabric](https://img.shields.io/badge/fabric-0.19.5-dbd0b4?style=for-the-badge)
 ![Java](https://img.shields.io/badge/java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=ffffff)
-[![CC BY-NC licence](https://img.shields.io/badge/cc_by--nc_licence-3a3f47?style=for-the-badge)](LICENSE)
+[![GPL-3.0 licence](https://img.shields.io/badge/gpl--3.0_licence-3a3f47?style=for-the-badge)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/ThePaperTrailTeam/OnTheOriginOfSpawns?style=for-the-badge&label=release&color=16181c)](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest)
 [![Modrinth](https://img.shields.io/badge/modrinth-download-00af5c?style=for-the-badge&logo=modrinth&logoColor=ffffff)](https://modrinth.com/mod/tvKIdALe)
 [![CurseForge](https://img.shields.io/badge/curseforge-download-f16436?style=for-the-badge&logo=curseforge&logoColor=ffffff)](https://www.curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns)
@@ -178,6 +178,5 @@ If you like On the Origin of Spawns, you can support its development here.
 
 ## Licence
 
-The mod is under the CC BY-NC 4.0 licence. You can fork, change, and share
-it with credit, but not for a commercial purpose. See [LICENSE](LICENSE). This is not an official Minecraft product. Mojang and Microsoft do not
+The mod is under the GPL-3.0-or-later licence. Each copy and fork must keep this licence and publish its source. See [LICENSE](LICENSE). This is not an official Minecraft product. Mojang and Microsoft do not
 approve it, and it has no connection with them.
