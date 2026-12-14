@@ -469,9 +469,9 @@ def keen_edge():
 
 def sweep():
     # Wide, strong shoulders: the tops of the arms and the first two rows are
-    # bright, with a dark line under them.
+    # bright, with a soft line of shade under them.
     bright = Mark("#F0B8A8")
-    dark = Mark("#5A2018")
+    dark = Mark("#9A5048")
     for arm in ARMS:
         put(bright, arm, ("top",))
         put(bright, arm, SIDES, rows=(0, 1))
@@ -542,7 +542,7 @@ def gilded_blade():
 
 def sprint():
     # Long, thin legs: dark outer columns and a pale line down the middle.
-    dark = Mark("#2A1410")
+    dark = Mark("#7E4038")
     pale = Mark("#F0B0A0")
     for leg in LEGS:
         put(dark, leg, SIDES, cols=(0, 3))
@@ -565,7 +565,7 @@ def scent_tracker():
 def vault():
     # Strong, bent legs: a bright thigh and a dark knee on each leg.
     bright = Mark("#F2A890")
-    dark = Mark("#4A1A14")
+    dark = Mark("#8A4440")
     for leg in LEGS:
         put(bright, leg, SIDES, rows=(1, 2, 3))
         put(dark, leg, SIDES, rows=(6, 7))
@@ -593,8 +593,8 @@ def duck():
     # the shoulders, a darker stripe goes down the spine, and the top of the
     # body and the high rows of its sides are dark, so the back looks bent
     # from the front and the side too.
-    dark = Mark("#4A1C18")
-    spine = Mark("#2A0C0A")
+    dark = Mark("#8A4A42")
+    spine = Mark("#6A3430")
     for x, y, f, col, row in pixels(BODY, ("back",)):
         if col in (3, 4):
             spine.put((x, y))
@@ -648,4 +648,5 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, label="zombified piglin genes",
-              texture="assets/minecraft/textures/entity/piglin/zombified_piglin.png")
+              texture="assets/minecraft/textures/entity/piglin/zombified_piglin.png",
+              fur=("sweep", "vault", "sprint", "duck", "tarnish", "golem_rot"))

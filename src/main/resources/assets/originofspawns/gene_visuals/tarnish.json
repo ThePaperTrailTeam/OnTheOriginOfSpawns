@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/tarnish_1.png",
 				"tint": "#A09A40"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tarnish_2.png",
+				"tint": "#6A8A3A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tarnish_3.png",
+				"tint": "#A09A40"
+			}
 		}
 	]
 }

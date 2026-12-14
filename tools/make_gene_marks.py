@@ -217,7 +217,7 @@ def furry(mark, seed):
     fringe = Mark(mark.tint, alpha=110, order=mark.order, regions=mark.regions, materials=mark.materials,
                   size=mark.size, target=mark.target, height=mark.height)
     for x, y in cells:
-        if (x, y + 1) not in cells and strand(x, y + 1, seed) < 45:
+        if (x, y + 1) not in cells and y + 1 < mark.height and strand(x, y + 1, seed) < 45:
             fringe.put((x, y + 1))
     return [fringe] if fringe.pixels else []
 

@@ -12,7 +12,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/vault_1.png",
-				"tint": "#4A1A14"
+				"tint": "#8A4440"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/vault_2.png",
+				"tint": "#F2A890"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/vault_3.png",
+				"tint": "#8A4440"
 			}
 		}
 	]

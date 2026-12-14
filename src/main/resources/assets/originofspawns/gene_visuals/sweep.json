@@ -12,7 +12,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sweep_1.png",
-				"tint": "#5A2018"
+				"tint": "#9A5048"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sweep_2.png",
+				"tint": "#F0B8A8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sweep_3.png",
+				"tint": "#9A5048"
 			}
 		}
 	]
