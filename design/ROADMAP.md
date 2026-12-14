@@ -121,7 +121,7 @@ The husk and the drowned come out together in one alpha release.
 - Add extinction in a category.
 - Set the speed of evolution from the difficulty and a gamerule.
 
-### Milestone 3: Player perks and classes
+### Milestone 3: Player perks and classes (done)
 
 - Add the first start pages in the notebook: a quote of Darwin, the
   inheritance page, and the pick of an inherited gene from 5 player families.
