@@ -7,6 +7,7 @@
 		"AbstractHoglinRendererMixin",
 		"AbstractSkeletonRendererMixin",
 		"AbstractZombieRendererMixin",
+		"BeeRendererMixin",
 		"BlazeRendererMixin",
 		"BoggedTextureMixin",
 		"BreezeRendererMixin",

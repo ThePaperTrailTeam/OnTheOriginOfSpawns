@@ -131,6 +131,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			checkMarkAndModel(context, singleplayer, EntityTypes.POLAR_BEAR, "test_bear_mark",
 					Identifier.withDefaultNamespace("textures/entity/bear/polarbear.png"), "polar_bear");
 			checkCubHasNoMarks(context, singleplayer);
+			// No bee gene changes the model. The bee marks go on its plain, angry, nectar, and angry nectar textures.
+			checkBeeTextures(context, singleplayer, false);
+			checkBeeTextures(context, singleplayer, true);
 			// No shulker gene changes the model, so the shulker check has no gene model.
 			checkMark(context, singleplayer, EntityTypes.SHULKER, "test_shulker_mark",
 					Identifier.withDefaultNamespace("textures/entity/shulker/shulker.png"), "shulker", false);
@@ -367,6 +370,73 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 				.getEntitiesOfClass(net.minecraft.world.entity.animal.polarbear.PolarBear.class,
 						server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(16.0),
 						bear -> bear.getCustomName() != null)
+				.forEach(net.minecraft.world.entity.Entity::discard));
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that the bee marks go on the plain, the angry, the nectar, and the angry nectar texture of an adult, and
+	 * that a baby keeps its vanilla texture. The renderer swaps to the baby model for a baby, so the babies come in a
+	 * check of their own.
+	 */
+	private static void checkBeeTextures(ClientGameTestContext context, TestSingleplayerContext singleplayer, boolean baby) {
+		Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_bee_mark");
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			for (int i = 0; i < 4; i++) {
+				var bee = EntityTypes.BEE.create(player.level(), EntitySpawnReason.COMMAND);
+				bee.setNoAi(true);
+				bee.setNoGravity(true);
+				bee.setPersistenceRequired();
+				bee.setBaby(baby);
+				bee.setPos(player.position().add(i - 1.5, 1.0, 3.0));
+				bee.setAttached(ModAttachments.GENES, new CarriedGenes(List.of(mark)));
+				// An anger with no target stays: the anger at a creative player stops at once.
+				if ((i & 1) != 0) {
+					bee.setTimeToRemainAngry(100000L);
+				}
+				((io.github.stivengjekaj.originofspawns.mixin.BeeAccessor) bee).originofspawns$setHasNectar((i & 2) != 0);
+				bee.setCustomName(net.minecraft.network.chat.Component.literal("bee " + i));
+				player.level().addFreshEntity(bee);
+			}
+		});
+		context.waitTicks(20);
+		String failure = context.computeOnClient(client -> {
+			var bees = client.level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
+					client.player.getBoundingBox().inflate(8.0), bee -> bee.getCustomName() != null);
+			java.util.Set<Identifier> bases = new java.util.HashSet<>();
+			for (var bee : bees) {
+				EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+				EntityRenderState render = dispatcher.extractEntity(bee, 1.0F);
+				LivingEntityRenderer<?, ?, ?> renderer = (LivingEntityRenderer<?, ?, ?>) dispatcher.getRenderer(bee);
+				var state = (net.minecraft.client.renderer.entity.state.BeeRenderState) render;
+				String name = "textures/entity/bee/bee" + (state.isAngry ? "_angry" : "") + (state.hasNectar ? "_nectar" : "")
+						+ (baby ? "_baby" : "") + ".png";
+				Identifier base = Identifier.withDefaultNamespace(name);
+				bases.add(base);
+				Identifier baked = textureOf(renderer, render);
+				if (baby) {
+					if (!baked.equals(base)) {
+						return "A baby bee gets gene marks on " + base;
+					}
+					continue;
+				}
+				if (baked.equals(base)) {
+					return "The bee gets no gene marks on " + base;
+				}
+				String texture = checkRegionMark(client, base, baked, "bee");
+				if (texture != null) {
+					return texture + " on " + base;
+				}
+			}
+			return bases.size() == 4 ? null : "The client saw " + bases.size() + " bee textures, not 4: " + bases;
+		});
+		singleplayer.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().level()
+				.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
+						server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(16.0),
+						bee -> bee.getCustomName() != null)
 				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);
