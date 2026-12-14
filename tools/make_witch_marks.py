@@ -90,7 +90,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark as SquareMark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark as SquareMark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_illager_region_map import HAND_PIXELS
 from make_pillager_marks import ALL, BODY, COAT, HEAD, LEG, SIDES, pixels
@@ -110,7 +110,7 @@ EYES = {(9, 14), (10, 14), (13, 14), (14, 14)}
 
 SKIN = ("#A39483", "#80725E")
 GLASS = ("#C8E8F0", "#88B8C8")
-POTIONS = ("#D02828", "#3A60E0", "#40B040", "#8A3AC0", "#E0C030")
+POTIONS = ("#B02E2E", "#3E62BE", "#48A048", "#7E3EA8", "#C8AC3A")
 CORK = "#9A6A3A"
 LEATHER = ("#6A4428", "#4A2E18")
 
@@ -156,7 +156,7 @@ def strong_brew():
     # Stained, purple fingers: the hands are skin with purple stains, darker
     # on the tips of the fingers.
     skin = Mark(SKIN[0])
-    stain = Mark("#8A3AA0")
+    stain = Mark("#7A3E8E")
     dark = Mark("#5A1A70")
     for x, y, face, col, row in hand_pixels():
         if row == 3 or face == "bottom":
@@ -235,8 +235,8 @@ def blinding_brew_model():
 def wither_brew():
     # A black band with a skull on the hat: a black band on rows 2 and 3 of the
     # middle part of the hat, and a pale skull with dark eyes on its front.
-    band = Mark("#0C0C0C")
-    bone = Mark("#E8E4D8")
+    band = Mark("#1E1C22")
+    bone = Mark("#D6D2C4")
     eye = Mark("#201818")
     for x, y, face, col, row in pixels(HAT_MIDDLE, SIDES):
         if row in (2, 3):
@@ -353,7 +353,7 @@ def sure_aim_model():
 def wide_splash():
     # Splash stains on the robe: splashes of purple, green, and blue, each a
     # small star of 5 pixels, on each face of the robe.
-    marks = [Mark("#A050D0"), Mark("#50C050"), Mark("#5080E0")]
+    marks = [Mark("#8C52B4"), Mark("#52A852"), Mark("#5480C4")]
     spots = {"front": ((1, 11), (6, 14), (2, 17)), "back": ((2, 4), (5, 9), (2, 13), (5, 16)),
              "right": ((2, 6), (3, 13)), "left": ((2, 8), (3, 15))}
     k = 0
@@ -370,7 +370,7 @@ def glass_shards():
     # Glass shards in the sleeves: small, pale blue shards of glass, each with
     # a bright point, in the crossed arms.
     shard = Mark(GLASS[1])
-    bright = Mark("#F0FCFF")
+    bright = Mark("#DCECF0")
     for x, y, face, col, row in sleeve_pixels():
         n = noise100(x, y, 1505)
         if n < 7:
@@ -383,7 +383,7 @@ def healing_draught():
     # A red vial on the belt: a small red vial at the right hip of the front
     # of the robe (columns 1 and 2, rows 9 to 12), with a pale glass rim, a
     # cork, and a bright point.
-    red = Mark("#D02020")
+    red = Mark("#B02A2A")
     glass = Mark(GLASS[0])
     cork = Mark(CORK)
     x0, y0 = COAT["front"][:2]
@@ -396,8 +396,8 @@ def healing_draught():
 def fire_draught():
     # An orange band on the hat: an orange band on rows 2 and 3 of the middle
     # part of the hat, with a bright upper row.
-    orange = Mark("#F08020")
-    bright = Mark("#FFC040")
+    orange = Mark("#D2782C")
+    bright = Mark("#E4B048")
     for x, y, face, col, row in pixels(HAT_MIDDLE, SIDES):
         if row == 2:
             bright.put((x, y))
@@ -410,7 +410,7 @@ def swift_draught():
     # Light blue stockings: rows 4 to 9 of the legs are light blue, with a
     # white stripe on row 8. Rows 8 and 9 show under the robe.
     blue = Mark("#80C0F0")
-    white = Mark("#F0F8FF")
+    white = Mark("#DCE8EE")
     for x, y, face, col, row in pixels(LEG, SIDES):
         if 4 <= row <= 9:
             (white if row == 8 else blue).put((x, y))
@@ -483,8 +483,8 @@ def feather_draught_model():
 def mending_hand():
     # A soft green glow on the hands: the hands are pale green, with bright
     # points.
-    glow = Mark("#80E8A0")
-    bright = Mark("#D8FFE4")
+    glow = Mark("#6CC48A")
+    bright = Mark("#BCE2C8")
     for x, y, face, col, row in hand_pixels():
         (bright if (col + row) % 3 == 0 else glow).put((x, y))
     return [glow, bright]
@@ -511,7 +511,7 @@ def coven_ward():
     # charm hangs under the arms, on rows 10 to 12, and the chain shows on
     # rows 8 and 9.
     silver = Mark("#C8CCD0")
-    bright = Mark("#F4F8FC")
+    bright = Mark("#DCE0E4")
     chain = Mark("#8A8E92")
     x0, y0 = COAT["front"][:2]
     chain.put([(x0 + c, y0 + r) for c in (2, 5) for r in (8, 9)])
@@ -523,7 +523,7 @@ def coven_ward():
 def blood_pact():
     # A red cord on the wrist: on the bar of the crossed arms, red cords on
     # columns 2 and 5 of the front and the top, where the wrists are.
-    cord = Mark("#B01818")
+    cord = Mark("#962626")
     for face in ("front", "top"):
         x0, y0, w, h = CROSSED_BAR[face]
         cord.put([(x0 + c, y0 + r) for c in (2, 5) for r in range(h)])
@@ -591,7 +591,7 @@ def rain_dance():
     # Drops of rain on the brim: pale blue drops, each with a bright point,
     # on the top of the brim and on its edge.
     drop = Mark("#A8D8F0")
-    bright = Mark("#F0FAFF")
+    bright = Mark("#D8E8F0")
     for x, y, face, col, row in pixels(HAT_BRIM, ("top",) + SIDES):
         n = noise100(x, y, 1603)
         if n < 6:
@@ -633,7 +633,7 @@ def bog_breath():
     # on the chin, and on the cheeks next to the mouth. The nose hides the
     # middle of the mouth.
     mist = Mark("#9ACD8A")
-    pale = Mark("#C8F0B8")
+    pale = Mark("#B4D8A6")
     mist.put([(9, 16), (14, 16), (9, 17), (14, 17), (10, 17), (13, 17)])
     pale.put([(8, 16), (15, 16), (8, 17), (15, 17)])
     return [mist, pale]
@@ -717,12 +717,26 @@ MODEL_MAKERS = [long_brew_model, blinding_brew_model, long_arm_model, double_thr
                 shared_draught_model, feather_draught_model, last_rites_model, leech_jar_model]
 
 
+WITCH = vanilla("assets/minecraft/textures/entity/witch/witch.png")
+
+# The genes whose marks keep the noise of the robe, with the depth of the
+# noise. A flat mark on the robe looks pasted on.
+FOLLOW = {"lingering_brew": 0.7, "strong_brew": 0.7, "rust_brew": 0.6, "wide_splash": 0.6, "mending_hand": 0.5,
+          "bog_circle": 0.6, "mudskin": 0.6, "toad_leap": 0.6, "swamp_stride": 0.6, "quick_hand": 0.5,
+          "healing_draught": 0.5, "blood_pact": 0.5}
+
+
 def main():
     os.makedirs(MARK_DIR, exist_ok=True)
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, SquareMark):
+                    follow(mark, WITCH, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

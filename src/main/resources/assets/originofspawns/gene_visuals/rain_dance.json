@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rain_dance_1.png",
-				"tint": "#F0FAFF"
+				"tint": "#D8E8F0"
 			}
 		}
 	]

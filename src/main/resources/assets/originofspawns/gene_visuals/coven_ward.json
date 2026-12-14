@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/coven_ward_1.png",
-				"tint": "#F4F8FC"
+				"tint": "#DCE0E4"
 			}
 		},
 		{

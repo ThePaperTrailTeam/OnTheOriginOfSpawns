@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/glass_shards_1.png",
-				"tint": "#F0FCFF"
+				"tint": "#DCECF0"
 			}
 		}
 	]

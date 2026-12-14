@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bog_breath_1.png",
-				"tint": "#C8F0B8"
+				"tint": "#B4D8A6"
 			}
 		}
 	]

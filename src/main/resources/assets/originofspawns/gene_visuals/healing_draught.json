@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/healing_draught_0.png",
-				"tint": "#D02020"
+				"tint": "#B02A2A"
 			}
 		},
 		{

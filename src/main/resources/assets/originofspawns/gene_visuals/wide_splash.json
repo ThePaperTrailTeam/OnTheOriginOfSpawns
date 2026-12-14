@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_splash_0.png",
-				"tint": "#A050D0"
+				"tint": "#8C52B4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_splash_1.png",
-				"tint": "#50C050"
+				"tint": "#52A852"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_splash_2.png",
-				"tint": "#5080E0"
+				"tint": "#5480C4"
 			}
 		}
 	]

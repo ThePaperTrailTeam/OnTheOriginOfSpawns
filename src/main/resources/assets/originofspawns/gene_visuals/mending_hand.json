@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mending_hand_0.png",
-				"tint": "#80E8A0"
+				"tint": "#6CC48A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mending_hand_1.png",
-				"tint": "#D8FFE4"
+				"tint": "#BCE2C8"
 			}
 		}
 	]

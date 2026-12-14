@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/strong_brew_1.png",
-				"tint": "#8A3AA0"
+				"tint": "#7A3E8E"
 			}
 		},
 		{

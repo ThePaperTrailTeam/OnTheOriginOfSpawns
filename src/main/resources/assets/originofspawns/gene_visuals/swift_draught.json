@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swift_draught_1.png",
-				"tint": "#F0F8FF"
+				"tint": "#DCE8EE"
 			}
 		}
 	]
