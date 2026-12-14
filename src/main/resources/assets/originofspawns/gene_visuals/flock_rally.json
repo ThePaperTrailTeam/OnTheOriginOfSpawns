@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/flock_rally_0.png",
-				"tint": "#D7D7DB"
+				"tint": "#D3D7E1"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/flock_rally_1.png",
-				"tint": "#14141E"
+				"tint": "#2A3050"
 			}
 		}
 	]

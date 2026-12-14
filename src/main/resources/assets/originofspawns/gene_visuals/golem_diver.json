@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/golem_diver_1.png",
-				"tint": "#2A2A38"
+				"tint": "#3A3E58"
 			}
 		}
 	]

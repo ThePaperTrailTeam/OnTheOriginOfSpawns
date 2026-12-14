@@ -186,7 +186,7 @@ def golem_diver():
     # across the back, the wing bases, and the wing tips, each with a dark
     # edge.
     scar = Mark("#C8C8D0")
-    dark = Mark("#2A2A38")
+    dark = Mark("#3A3E58")
     for part, starts in ((BODY, (0, 4)), (WING_BASE, (0, 4)), (WING_TIP, (0, 5, 10))):
         x0, y0, w, h = part["top"]
         for s0 in starts:
@@ -328,14 +328,18 @@ def sun_shade():
 
 
 def ember_hide():
-    black = Mark("#141010")
-    ember = Mark("#E8601A")
+    # A scorched hide: patches of dark, charred hide on the body, the head,
+    # and the tail, with a few embers that still glow in them.
+    char = Mark("#2E2A38")
+    ember = Mark("#C86A30")
     for part in (BODY, HEAD) + TAIL:
         for x, y, f, col, row in pixels(part, ALL):
             if part is HEAD and f == "front":
                 continue
-            (ember if noise100(x, y, 2301) < 14 else black).put((x, y))
-    return [black, ember]
+            n = noise100(x // 2, y // 2, 2301)
+            if n < 45:
+                (ember if noise100(x, y, 2302) < 7 else char).put((x, y))
+    return [char, ember]
 
 
 def pale_bone():
@@ -440,8 +444,10 @@ def gnaw():
 
 
 def sleepless_bite():
-    purple = Mark("#8A30C8")
-    dark = Mark("#4A1870")
+    # Bruised, sleepless hide: soft patches of a violet bruise on the back
+    # and the wing bases.
+    purple = Mark("#6A4A9A", alpha=190)
+    dark = Mark("#4A3470", alpha=200)
     for part, seed in ((BODY, 2401), (WING_BASE, 2402)):
         for x, y, f, col, row in pixels(part, ("top",)):
             n = noise100(x // 2, y // 2, seed)
@@ -453,7 +459,7 @@ def sleepless_bite():
 def echo_cry():
     # Ripple lines on the wings: pale blue lines in rings round the place
     # where the wing meets the body, on the tops and the bottoms.
-    line = Mark("#9AC8E8")
+    line = Mark("#9AC8E8", alpha=120)
     for wing, offset in ((WING_BASE, 0), (WING_TIP, 6)):
         for x, y, f, col, row in pixels(wing, FLAT):
             d = ((col + offset) ** 2 + (row - 4) ** 2) ** 0.5
@@ -502,11 +508,14 @@ def big_flock():
 
 
 def pack_wing():
-    blue = Mark("#2A78E8")
+    # Strong wing veins: the long bones of the wings show as lighter veins in
+    # the membrane, with a soft shade beside each vein.
+    vein = Mark("#7684B8")
+    shade = Mark("#323C6A", alpha=150)
     for x, y, f, col, row in pixels(WING_TIP, FLAT + ("front", "back"), cols=(3, 4, 8, 9)):
-        blue.put((x, y))
-    put(blue, WING_BASE, FLAT + ("front", "back"), cols=(3,))
-    return [blue]
+        (vein if col in (3, 8) else shade).put((x, y))
+    put(vein, WING_BASE, FLAT + ("front", "back"), cols=(3,))
+    return [vein, shade]
 
 
 def flock_shield():
@@ -523,29 +532,31 @@ def flock_shield():
 
 
 def last_flight():
-    # A red mark on the chest: a red diamond on the front of the belly, and
-    # a red band on the front of the body.
-    red = Mark("#D01818")
-    for row in range(0, 6):
-        half = 2 - abs(row - 2.5) // 1
-        for col in range(5):
-            if abs(col - 2) <= half:
-                red.put(at(BODY, "bottom", col, row))
-    put(red, BODY, ("front",))
-    return [red]
+    # An old wound on the belly: a ragged, dull red wound in the middle of
+    # the belly, with pale, scarred hide round it.
+    wound = Mark("#8A3A44")
+    scar = Mark("#B8B0C8")
+    for col in range(5):
+        for row in range(6):
+            d = abs(col - 2) + abs(row - 2.5) + noise100(col, row, 2501) % 2
+            if d < 1.6:
+                wound.put(at(BODY, "bottom", col, row))
+            elif d < 2.8:
+                scar.put(at(BODY, "bottom", col, row))
+    return [wound, scar]
 
 
 def flock_rally():
-    # White wing tips: the outer five columns of the wing tips are a clean,
-    # bright white, top and bottom, with a wide, dark band of two columns on
-    # their inner edge. The tips are whole, not torn, and the front edge of
-    # the wing stays as it is.
-    white = Mark("#FAFAFF")
-    band = Mark("#14141E")
-    put(white, WING_TIP, FLAT + ("front", "back"), cols=(8, 9, 10, 11, 12))
-    put(white, WING_TIP, ("left",))
+    # Pale wing tips: the outer five columns of the wing tips are a pale,
+    # cold gray, top and bottom, with a soft, dark blue band of two columns
+    # on their inner edge. The tips are whole, not torn, and the front edge
+    # of the wing stays as it is.
+    pale = Mark("#D8DCE6")
+    band = Mark("#2A3050")
+    put(pale, WING_TIP, FLAT + ("front", "back"), cols=(8, 9, 10, 11, 12))
+    put(pale, WING_TIP, ("left",))
     put(band, WING_TIP, FLAT + ("front", "back"), cols=(6, 7))
-    return [white, band]
+    return [pale, band]
 
 
 def swarm_dive():
