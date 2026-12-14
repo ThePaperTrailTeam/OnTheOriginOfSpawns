@@ -12,6 +12,7 @@ const ev = site.evolution;
 const pick = (list, re) => list.filter((x) => re.test(x));
 // The state of the world rules of milestone 2d.
 const m2d = site.worldRules.milestone;
+const m5 = site.roadmap.find((r) => r.key === "Milestone 5");
 const w2d = m2d.done ? { status: "released", text: undefined } : { status: "development", text: `${m2d.key}, in development` };
 const genesFor = (p) => site.genes.filter((g) => g.counters === p);
 ---
@@ -168,9 +169,9 @@ const genesFor = (p) => site.genes.filter((g) => g.counters === p);
     </section>
 
     <section class="section">
-      <div class="section-head"><h2>Coming later</h2></div>
+      <div class="section-head"><h2>{m5?.done ? "Multiplayer" : "Coming later"}</h2></div>
       <div class="grid grid-2">
-        <div class="callout"><h4><Status status="planned" text="Milestone 5" />Shared pools</h4><p class="muted small">{ev.multiplayer.join(" ")}</p></div>
+        <div class="callout"><h4><Status status={m5?.done ? "released" : "planned"} text={m5?.done ? undefined : "Milestone 5"} />{m5?.done ? <a href={url("royal-society/#multiplayer")}>Shared pools</a> : "Shared pools"}</h4><p class="muted small">{ev.multiplayer.join(" ")}</p></div>
       </div>
     </section>
   </div>
