@@ -3514,14 +3514,21 @@ public sealed interface GeneEffect {
 
 	/**
 	 * A player that stares at the face of the mob gets the status effect. The stare is the vanilla stare test of the
-	 * enderman, in the follow range of the mob. A carved pumpkin on the head of the player stops it.
+	 * enderman, in the follow range of the mob. With {@code range}, the stare counts only in that many blocks, and the
+	 * follow range and the stare range genes do not change it. Looming: 8. A carved pumpkin on the head of the player
+	 * stops it.
 	 */
-	record StareEffect(Holder<MobEffect> effect, float seconds, int amplifier) implements GeneEffect {
+	record StareEffect(Holder<MobEffect> effect, float seconds, int amplifier, Optional<Float> range) implements GeneEffect {
 		public static final MapCodec<StareEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				MobEffect.CODEC.fieldOf("effect").forGetter(StareEffect::effect),
 				Codec.floatRange(0.0F, 3600.0F).fieldOf("seconds").forGetter(StareEffect::seconds),
-				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(StareEffect::amplifier)
+				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(StareEffect::amplifier),
+				Codec.floatRange(0.5F, 128.0F).optionalFieldOf("range").forGetter(StareEffect::range)
 		).apply(instance, StareEffect::new));
+
+		public StareEffect(Holder<MobEffect> effect, float seconds, int amplifier) {
+			this(effect, seconds, amplifier, Optional.empty());
+		}
 
 		@Override
 		public String type() {

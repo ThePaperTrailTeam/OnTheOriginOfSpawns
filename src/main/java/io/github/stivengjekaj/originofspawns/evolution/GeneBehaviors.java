@@ -2693,7 +2693,8 @@ public final class GeneBehaviors {
 		int stared = 0;
 		for (Player player : level.players()) {
 			if (player.isAlive() && !player.isSpectator() && NeutralMobs.isFoe(mob, player)
-					&& GeneCombat.staredBy(mob, player)) {
+					&& GeneCombat.staredBy(mob, player,
+							stare.range().map(Float::doubleValue).orElse(GeneCombat.stareRange(mob)))) {
 				player.addEffect(new MobEffectInstance(stare.effect(), Math.round(stare.seconds() * 20.0F),
 						stare.amplifier()), mob);
 				stared++;

@@ -228,4 +228,21 @@ public class PolarBearEffectsTest {
 		helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "the player gets Slowness");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theRangeOfAStareEffectDoesNotFollowTheFollowRange(GameTestHelper helper) {
+		PolarBear bear = bear(helper, new BlockPos(4, 1, 5));
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		anger(bear, player);
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(4, 1, 1))));
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, bear.getEyePosition());
+		var near = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.StareEffect(MobEffects.SLOWNESS, 2.0F, 0,
+				java.util.Optional.of(3.0F));
+		var far = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.StareEffect(MobEffects.SLOWNESS, 2.0F, 0,
+				java.util.Optional.of(8.0F));
+		helper.assertValueEqual(GeneBehaviors.stareEffect(bear, helper.getLevel(), near), 0,
+				"a player 4 blocks away is out of a range of 3 blocks, in a follow range of 20");
+		helper.assertValueEqual(GeneBehaviors.stareEffect(bear, helper.getLevel(), far), 1, "a range of 8 blocks reaches the player");
+		helper.succeed();
+	}
 }

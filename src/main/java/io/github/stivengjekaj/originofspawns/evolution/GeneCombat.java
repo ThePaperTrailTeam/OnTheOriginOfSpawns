@@ -238,7 +238,14 @@ public final class GeneCombat {
 	 * sees through it.
 	 */
 	public static boolean staredBy(Mob mob, Player player) {
-		return mob.distanceTo(player) <= stareRange(mob)
+		return staredBy(mob, player, stareRange(mob));
+	}
+
+	/**
+	 * Returns true if the player stares at the face of the mob in the range, in blocks.
+	 */
+	public static boolean staredBy(Mob mob, Player player, double range) {
+		return mob.distanceTo(player) <= range
 				&& (LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM.test(player) || has(mob, GeneEffect.StareThroughPumpkin.class))
 				&& mob.isLookingAtMe(player, 0.025, true, false, mob.getEyeY());
 	}
