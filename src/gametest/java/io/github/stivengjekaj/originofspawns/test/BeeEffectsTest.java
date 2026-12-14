@@ -42,7 +42,7 @@ public class BeeEffectsTest {
 	}
 
 	@GameTest
-	public void aBeeAndABredBabyGetGenesFromThePool(GameTestHelper helper) {
+	public void aBeeGetsGenesFromThePoolAndABredBabyFromItsParents(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(2, 1, 2);
 		GenePools pools = GenePools.get(helper.getLevel().getServer());
 		BiomeCategory category = category(helper, pos);
@@ -51,6 +51,10 @@ public class BeeEffectsTest {
 		Bee adult = helper.spawnWithNoFreeWill(EntityTypes.BEE, pos);
 		Bee mother = bee(helper, new BlockPos(5, 1, 5));
 		Bee father = bee(helper, new BlockPos(6, 1, 5));
+		for (Bee parent : java.util.List.of(mother, father)) {
+			parent.setAttached(ModAttachments.GENES, io.github.stivengjekaj.originofspawns.evolution.Evolution.carry(
+					helper.getLevel(), parent, java.util.List.of()));
+		}
 		mother.spawnChildFromBreeding(helper.getLevel(), father);
 		pools.setFrequency(BEE, category, SHELL, before);
 		CarriedGenes adultGenes = adult.getAttached(ModAttachments.GENES);
@@ -58,7 +62,9 @@ public class BeeEffectsTest {
 		var babies = helper.getLevel().getEntitiesOfClass(Bee.class, mother.getBoundingBox().inflate(2.0), Bee::isBaby);
 		helper.assertValueEqual(babies.size(), 1, "the parents make one baby");
 		CarriedGenes babyGenes = babies.getFirst().getAttached(ModAttachments.GENES);
-		helper.assertTrue(babyGenes != null && babyGenes.genes().contains(SHELL), "the bred baby takes the gene from the pool");
+		// The parents carry no gene, so the baby has none, or one gene after a mutation of 5%. It does not take the
+		// pool gene of 100%.
+		helper.assertTrue(babyGenes != null && babyGenes.genes().size() <= 1, "the bred baby takes the genes of its parents");
 		helper.assertTrue(NeutralMobs.isNeutralFighter(adult), "the bee is a neutral fighter");
 		helper.succeed();
 	}

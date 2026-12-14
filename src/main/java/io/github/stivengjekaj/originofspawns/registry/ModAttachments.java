@@ -96,6 +96,12 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> SHIELD_BLOCK = AttachmentRegistry.create(OriginOfSpawns.id("shield_block"));
 	/**
+	 * The two parents of a bred baby, from its birth until it gets their genes. The game does not save it.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents> PARENTS =
+			AttachmentRegistry.create(OriginOfSpawns.id("parents"));
+
+	/**
 	 * The game time when a mob that burns in daylight was last in water. The gene effect sun_proof needs it.
 	 */
 	public static final AttachmentType<Long> LAST_IN_WATER = AttachmentRegistry.create(OriginOfSpawns.id("last_in_water"));

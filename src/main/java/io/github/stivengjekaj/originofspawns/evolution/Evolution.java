@@ -181,7 +181,10 @@ public final class Evolution {
 		// A tame mob gets no new genes. A baby that its parents make gets genes, also when it is tame at birth.
 		boolean bred = mob.getAttached(ModAttachments.SPAWN_REASON) == EntitySpawnReason.BREEDING;
 		if (!mob.hasAttached(ModAttachments.GENES) && (bred || !NeutralMobs.outsidePool(mob))) {
-			rollGenes(mob, level);
+			// A bred baby takes the genes of its parents. With no parents in the world, it takes genes from the pool.
+			if (!(bred && Breeding.inheritGenes(mob, level))) {
+				rollGenes(mob, level);
+			}
 			if (mob.hasAttached(ModAttachments.GENES)) {
 				EntitySpawnReason reason = mob.getAttachedOrElse(ModAttachments.SPAWN_REASON, EntitySpawnReason.LOAD);
 				GeneBehaviors.onSpawn(mob, level, reason);

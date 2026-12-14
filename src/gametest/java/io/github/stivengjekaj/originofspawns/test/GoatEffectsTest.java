@@ -30,7 +30,7 @@ public class GoatEffectsTest {
 	}
 
 	@GameTest
-	public void aGoatAndABredBabyGetGenesFromThePool(GameTestHelper helper) {
+	public void aGoatGetsGenesFromThePoolAndABredBabyFromItsParents(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(2, 1, 2);
 		GenePools pools = GenePools.get(helper.getLevel().getServer());
 		BiomeCategory category = category(helper, pos);
@@ -39,6 +39,10 @@ public class GoatEffectsTest {
 		Goat adult = helper.spawnWithNoFreeWill(EntityTypes.GOAT, pos);
 		Goat mother = goat(helper, new BlockPos(5, 1, 5));
 		Goat father = goat(helper, new BlockPos(6, 1, 5));
+		for (Goat parent : java.util.List.of(mother, father)) {
+			parent.setAttached(ModAttachments.GENES, io.github.stivengjekaj.originofspawns.evolution.Evolution.carry(
+					helper.getLevel(), parent, java.util.List.of()));
+		}
 		mother.spawnChildFromBreeding(helper.getLevel(), father);
 		pools.setFrequency(GOAT, category, FLEECE, before);
 		CarriedGenes adultGenes = adult.getAttached(ModAttachments.GENES);
@@ -46,7 +50,9 @@ public class GoatEffectsTest {
 		var babies = helper.getLevel().getEntitiesOfClass(Goat.class, mother.getBoundingBox().inflate(2.0), Goat::isBaby);
 		helper.assertValueEqual(babies.size(), 1, "the parents make one baby");
 		CarriedGenes babyGenes = babies.getFirst().getAttached(ModAttachments.GENES);
-		helper.assertTrue(babyGenes != null && babyGenes.genes().contains(FLEECE), "the bred baby takes the gene from the pool");
+		// The parents carry no gene, so the baby has none, or one gene after a mutation of 5%. It does not take the
+		// pool gene of 100%.
+		helper.assertTrue(babyGenes != null && babyGenes.genes().size() <= 1, "the bred baby takes the genes of its parents");
 		helper.assertTrue(NeutralMobs.isNeutralFighter(adult), "the goat is a neutral fighter");
 		helper.succeed();
 	}

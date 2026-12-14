@@ -31,4 +31,14 @@ public abstract class AnimalMixin {
 					io.github.stivengjekaj.originofspawns.definition.PlayerActivity.FARM, 1.0, false);
 		}
 	}
+
+	/**
+	 * Records the parents of a baby before it joins the world, so that it takes their genes.
+	 */
+	@org.spongepowered.asm.mixin.injection.Inject(method = "finalizeSpawnChildFromBreeding", at = @At("HEAD"))
+	private void originofspawns$recordParents(ServerLevel level, net.minecraft.world.entity.animal.Animal partner,
+			net.minecraft.world.entity.AgeableMob baby, org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+		io.github.stivengjekaj.originofspawns.evolution.Breeding.recordParents(baby,
+				(net.minecraft.world.entity.animal.Animal) (Object) this, partner);
+	}
 }
