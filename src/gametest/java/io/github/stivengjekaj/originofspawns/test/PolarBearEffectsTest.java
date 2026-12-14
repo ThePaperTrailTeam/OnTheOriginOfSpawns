@@ -111,4 +111,40 @@ public class PolarBearEffectsTest {
 				"an angry polar bear has its first strike");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHotBloodMakesTheAngerOfAPolarBearLastTwoTimesAsLong(GameTestHelper helper) {
+		PolarBear plain = bear(helper, new BlockPos(1, 1, 1));
+		PolarBear hot = bear(helper, new BlockPos(5, 1, 5), "test_bear_hot_blood");
+		long now = helper.getLevel().getGameTime();
+		// The vanilla anger of a polar bear lasts 20 to 39 seconds.
+		for (int i = 0; i < 20; i++) {
+			plain.startPersistentAngerTimer();
+			hot.startPersistentAngerTimer();
+			long plainTicks = plain.getPersistentAngerEndTime() - now;
+			long hotTicks = hot.getPersistentAngerEndTime() - now;
+			helper.assertTrue(plainTicks >= 400 && plainTicks <= 780, "the vanilla anger time, not " + plainTicks);
+			helper.assertTrue(hotTicks >= 800 && hotTicks <= 1560, "two times the anger time, not " + hotTicks);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLongWatchStaysAngryAtAPlayerThatDied(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		PolarBear plain = bear(helper, new BlockPos(1, 1, 1));
+		PolarBear watch = bear(helper, new BlockPos(5, 1, 5), "test_bear_long_watch");
+		for (PolarBear each : java.util.List.of(plain, watch)) {
+			each.setPersistentAngerTarget(EntityReference.of(player));
+			each.setTimeToRemainAngry(100L);
+			each.setTarget(player);
+			each.playerDied(helper.getLevel(), player);
+		}
+		helper.assertFalse(plain.isAngry(), "a plain polar bear forgives a dead player");
+		helper.assertTrue(watch.isAngry(), "Long Watch stays angry");
+		helper.assertValueEqual(watch.getPersistentAngerEndTime() - helper.getLevel().getGameTime(), 6000L,
+				"it stays angry for 5 minutes");
+		helper.assertTrue(watch.getTarget() == null, "it does not chase the dead body");
+		helper.succeed();
+	}
 }
