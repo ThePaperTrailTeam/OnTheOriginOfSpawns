@@ -132,7 +132,7 @@ The visual column gives the region and the mark.
 | Close Ranks | Herdkin | `projectile` | 20% less damage taken with 2 or more hoglins near it | 20% more damage taken alone | Body: a thick mane |
 | Big Litter | Herdkin | `alone` | When it spawns, 1 more hoglin spawns with it | 10% less maximum health | Body: a round belly |
 | Mourning Herd | Herdkin | `critical` | When a hoglin dies in 16 blocks, it gets Strength for 10 seconds | 10% less maximum health | Head: dark, wet eyes |
-| Herd Rally | Herdkin | `melee` | 5% more damage for each hoglin in 8 blocks, up to 20% | 2 less armor | Head: red ear tags |
+| Herd Rally | Herdkin | `melee` | 5% more damage for each hoglin in 8 blocks, up to 20% | 2 less armor | Ears: torn, flushed ears with a pale notch |
 | Fungus Guard | Herdkin, sub Fearless | `wolf` | The hoglins in 8 blocks do not run from warped fungus | 10% less speed | Body: red crimson moss on the back |
 
 ### Fearless genes
@@ -144,7 +144,7 @@ The visual column gives the region and the mark.
 | Anchor Brave | Fearless | `player_death` | It does not run from respawn anchors | 10% less maximum health | Head: a glowing purple eye |
 | Steady Nerves | Fearless | `crowd` | It does not run from piglins, and it attacks them | 10% less speed | Head: a calm, steady look |
 | Overworld Hide | Fearless | `on_land` | In the Overworld, it turns into a zoglin after 60 seconds, not 15 | 10% less maximum health | Body: green moss and grass patches on the back and the flanks |
-| Bold Charge | Fearless, sub Charger | `unreached` | 20% more speed while it chases a player that holds warped fungus | 10% less maximum health | Legs: blue stripes |
+| Bold Charge | Fearless, sub Charger | `unreached` | 20% more speed while it chases a player that holds warped fungus | 10% less maximum health | Legs: bands of dark, bristly hair |
 
 ## Gene details
 
