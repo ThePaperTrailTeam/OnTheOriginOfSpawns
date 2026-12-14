@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ember_pelt_0.png",
-				"tint": "#7A1A12"
+				"tint": "#6A2A22"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ember_pelt_1.png",
-				"tint": "#521410"
+				"tint": "#4A1C18"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ember_pelt_2.png",
-				"tint": "#7A1A12"
+				"tint": "#6A2A22"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ember_pelt_3.png",
-				"tint": "#521410"
+				"tint": "#4A1C18"
 			}
 		}
 	]

@@ -215,8 +215,8 @@ def ram_rush():
 def rider_heal():
     # Green marks on the brow: green patches on the sides of the forehead,
     # and on the front part of the top of the head.
-    green = Mark("#4CB040")
-    dark = Mark("#2A7024")
+    green = Mark("#5A9040")
+    dark = Mark("#3A6A2C")
     forehead = cells(HEAD, "front", list(range(0, 6)) + list(range(10, 16)), range(8))
     top = cells(HEAD, "top", list(range(0, 6)) + list(range(10, 16)), range(10, 16))
     pattern([green, dark], forehead + top, 2201, (45, 25))
@@ -254,8 +254,8 @@ def victory_roar():
 def gore_rage():
     # Red veins round the eyes: a web of red veins on the cheeks, rows 16 to
     # 18 of the face, and on the sides over and behind the eyes.
-    vein = Mark("#C01818")
-    dark = Mark("#6A0808")
+    vein = Mark("#9A2A2A")
+    dark = Mark("#5A1A1A")
     cheeks = cells(HEAD, "front", list(range(0, 4)) + list(range(12, 16)), range(16, 19))
     over = [p for c in range(10, 16) for r in range(8, 12) for p in side(HEAD, c, r)]
     behind = [p for c in range(8, 12) for r in range(12, 16) for p in side(HEAD, c, r)]
@@ -343,8 +343,8 @@ def war_roar():
     # A red mouth: the lips and the jaw are dark red. These are the sides of
     # the mouth, the low rows of the jaw on the sides of the head (rows 18
     # and 19 of columns 6 to 15), and the corners of the low row of the face.
-    red = Mark("#A01414")
-    dark = Mark("#5A0808")
+    red = Mark("#8A2A26")
+    dark = Mark("#4A1A18")
     for f in ("right", "left"):
         red.put(cells(MOUTH, f, range(16), (0, 1)))
         dark.put(cells(MOUTH, f, range(16), (2,)))
@@ -559,25 +559,28 @@ def rider_rush_model():
 def wide_stride():
     # Pale stripes on the legs: pale vertical stripes in rows 4 to 12 of the
     # four sides of each leg.
-    pale = Mark("#E4DCCC")
-    dark = Mark("#3A302A")
+    pale = Mark("#C2B8A8", alpha=200)
+    dark = Mark("#4A3C34", alpha=200)
     pale.put(leg_cells(SIDES, (1, 2, 5, 6), range(4, 13)))
     dark.put(leg_cells(SIDES, (3, 4), range(4, 13)))
     return [pale, dark]
 
 
 def ember_pelt():
-    # Dark red legs: rows 13 to 26 of each leg are dark red, with darker red
-    # streaks. The metal band of the front legs, rows 20 to 22, stays.
-    red = Mark("#7A1A12")
-    dark = Mark("#4A0C08")
+    # Red-brown legs, as if scorched by embers: rows 13 to 26 of each leg
+    # have patches of red-brown hair with darker streaks, and the gray hair
+    # shows between them. The metal band of the front legs, rows 20 to 22,
+    # stays.
+    red = Mark("#6A2A22")
+    dark = Mark("#4A1C18")
     for leg in LEGS:
         for f in SIDES:
             for c in range(8):
                 for r in range(13, 27):
                     if leg is LEGS[0] and 20 <= r <= 22:
                         continue
-                    (dark if (c * 3 + r) % 7 == 0 else red).put(at(leg, f, c, r))
+                    if noise100(c // 2, r // 2, 2301 + SIDES.index(f)) < 62:
+                        (dark if (c * 3 + r) % 7 == 0 else red).put(at(leg, f, c, r))
     return [red, dark]
 
 
@@ -635,4 +638,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="ravager genes",
-              texture="assets/minecraft/textures/entity/illager/ravager.png")
+              texture="assets/minecraft/textures/entity/illager/ravager.png", fur=tuple(GENES))

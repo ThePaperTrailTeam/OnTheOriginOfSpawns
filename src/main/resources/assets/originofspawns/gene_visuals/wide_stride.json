@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_stride_0.png",
-				"tint": "#E4DCCC"
+				"tint": "#C2B8A8"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_stride_1.png",
-				"tint": "#3A302A"
+				"tint": "#4A3C34"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_stride_2.png",
-				"tint": "#E4DCCC"
+				"tint": "#C2B8A8"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wide_stride_3.png",
-				"tint": "#3A302A"
+				"tint": "#4A3C34"
 			}
 		}
 	]
