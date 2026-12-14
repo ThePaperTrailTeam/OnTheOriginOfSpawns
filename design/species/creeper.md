@@ -86,7 +86,7 @@ blast counts. A creeper whose blast kills a player counts for
 
 The creeper uses `fire`, `projectile`, `melee`, `explosion`, `fall`,
 `spotted`, `alone`, `crowd`, `critical`, `golem`, `player_death`,
-`in_water`, `on_land`, `night`, `day`, and `shield`.
+`in_water`, `on_land`, `night`, `day`, `shield`, and `snow`.
 It does not use `unreached`, because nearly every creeper that dies has not
 damaged a player. That pressure would win each time. The sun does not burn
 it, and wolves do not attack it, so it does not use `sunlight` or `wolf`.
@@ -122,6 +122,7 @@ The visual column gives the region and the mark.
 | Dodger | Rusher | `spotted` | It steps to the side when a player aims at it from far away | Its blast is 10% smaller | Feet: wide, flat feet |
 | Tracker | Rusher | `alone` | 50% more follow range | 10% less maximum health | Face: a wide, open mouth |
 | Wallcrawler | Rusher | `melee` | It climbs walls | 10% less maximum health | Feet: hooked claws. This changes the model |
+| Sun Basker | Rusher | `day` | 15% more speed in daylight | 15% less speed at night | Top of the head: a sun-warmed, yellow-green color |
 
 ### Skulker genes
 
@@ -133,6 +134,7 @@ The visual column gives the region and the mark.
 | Veiled | Skulker, sub Fumer | `projectile` | Players farther than 12 blocks do not see it | 10% less speed | Head: a faded, pale face |
 | Patient | Skulker | `alone` | It waits without a move until a player comes in 4 blocks, then it lights its fuse | Its blast is 10% smaller | Feet: roots that grow around the feet. This changes the model |
 | Surprise | Skulker | `critical` | Its blast does 30% more damage to a player that did not see it | 10% less maximum health | Face: a wider grin |
+| Snow Crust | Skulker | `snow` | Powder snow does not slow it and does not freeze it | Its fuse burns 20% longer in a biome that is not cold | Top of the head and back: a crust of snow |
 
 ### Fumer genes
 
