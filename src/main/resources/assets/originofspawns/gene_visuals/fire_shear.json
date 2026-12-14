@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_shear_0.png",
-				"tint": "#FF7A20"
+				"tint": "#F57A20"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_shear_1.png",
-				"tint": "#1A1010"
+				"tint": "#201616"
 			}
 		}
 	]

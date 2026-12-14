@@ -13,7 +13,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/storm_gale_1.png",
-				"tint": "#FFF8A0"
+				"tint": "#F5F5A0"
 			},
 			"target": "wind"
 		}

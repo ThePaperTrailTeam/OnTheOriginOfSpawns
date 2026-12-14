@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/true_aim_0.png",
-				"tint": "#2A8AFF"
+				"tint": "#2A8AF5"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/true_aim_1.png",
-				"tint": "#B8E0FF"
+				"tint": "#B8E0F5"
 			}
 		}
 	]

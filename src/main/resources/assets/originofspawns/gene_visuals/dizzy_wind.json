@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dizzy_wind_1.png",
-				"tint": "#E8C8FF"
+				"tint": "#E8C8F5"
 			}
 		}
 	]

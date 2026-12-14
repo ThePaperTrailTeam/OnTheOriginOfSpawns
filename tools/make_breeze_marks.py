@@ -46,7 +46,8 @@ Pixel plan for the Bounders.
 
 Pixel plan for the Whirlers.
 - Rapid Wind has fast, thin streaks: thin, mint lines in the wind.
-- Twin Charge: two small mouths, the gene model twin_charge_mouths.
+- Twin Charge has two small mouths on the texture: dark holes with a cyan
+  rim, on the low rows of the face.
 - Spin Up has rods with a dark blue spiral.
 - True Aim has a thin, blue line down to the place between the eyes.
 - Fast Charge has a pointed tip of wind: the bottom of the wind is gold.
@@ -371,28 +372,15 @@ def rapid_wind():
 
 
 def twin_charge():
-    # The mouths are the gene model twin_charge_mouths.
-    return []
-
-
-def twin_charge_model():
-    # Two small mouths: two small mouths, apart, between the eyes on
-    # the low face, that stick out a little. Each has a dark edge round a
-    # cyan front with a black hole in its low middle. On the bone head, the
-    # face is at z -4, the low row is from y -1 to 0, and the eyes are at x
-    # -4 and 3.
-    im = model_image()
-
-    def mouth(f, x, y):
-        if f != "front":
-            return "#0A0A1A"
-        if (x, y) == (1, 1):
-            return "#000000"
-        return "#60E0FF"
-    paint_box(im, 0, 0, 2, 2, 2, mouth)
-    parts = [{"bone": "head", "uv": [0, 0], "from": [x, -2, -5.5], "size": [2, 2, 2], "inflate": -0.1}
-             for x in (-3, 1)]
-    save_model("twin_charge_mouths", im, parts)
+    # Two small mouths on the texture, on the low rows of the face: each a
+    # dark wind hole with a light cyan rim over it. No model is in the mouth.
+    hole = Mark("#1A2434")
+    rim = Mark("#7ACCDC")
+    x0, y0 = HEAD["front"][0], HEAD["front"][1]
+    for col in (1, 5):
+        hole.put([(x0 + col, y0 + 6), (x0 + col + 1, y0 + 6)])
+        rim.put([(x0 + col, y0 + 5), (x0 + col + 1, y0 + 5)], 225)
+    return [hole, rim]
 
 
 def spin_up():
@@ -525,9 +513,9 @@ MODEL_GENES = {
     "wide_gust": (wide_gust_model, "wide_gust_wind"),
     "sky_hop": (sky_hop_model, "sky_hop_rods"),
     "lift_gust": (lift_gust_model, "lift_gust_curls"),
-    "twin_charge": (twin_charge_model, "twin_charge_mouths"),
 }
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="breeze genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="breeze genes",
+              texture="assets/minecraft/textures/entity/breeze/breeze.png")

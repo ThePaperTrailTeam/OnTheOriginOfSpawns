@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/choke_wind_2.png",
-				"tint": "#08080C"
+				"tint": "#19191D"
 			}
 		}
 	]

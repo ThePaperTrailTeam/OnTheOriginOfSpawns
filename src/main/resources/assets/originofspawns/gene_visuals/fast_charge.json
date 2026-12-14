@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fast_charge_0.png",
-				"tint": "#FFC820"
+				"tint": "#F5C820"
 			},
 			"target": "wind"
 		},
@@ -13,7 +13,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fast_charge_1.png",
-				"tint": "#FFE890"
+				"tint": "#F5E890"
 			},
 			"target": "wind"
 		}

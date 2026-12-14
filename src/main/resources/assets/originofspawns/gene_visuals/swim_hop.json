@@ -13,7 +13,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swim_hop_1.png",
-				"tint": "#C8E8FF"
+				"tint": "#C8E8F5"
 			},
 			"target": "wind"
 		}

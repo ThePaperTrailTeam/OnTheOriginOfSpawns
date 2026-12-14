@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/chill_wind_0.png",
-				"tint": "#A8DCFF"
+				"tint": "#A8DCF5"
 			},
 			"target": "wind"
 		}

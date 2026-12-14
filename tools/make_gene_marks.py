@@ -160,6 +160,9 @@ def follow(mark, tex=None, depth=0.9):
     """
     tex = tex or vanilla()
     for p, gray in list(mark.pixels.items()):
+        if not (0 <= p[0] < tex.width and 0 <= p[1] < tex.height):
+            # A mark for another texture, as the wind of the breeze.
+            continue
         mean = local_mean(tex, p)
         k = 1 + depth * (luma(tex.getpixel(p)) - mean) / max(mean, 1)
         mark.pixels[p] = max(60, min(255, round(gray * 0.92 * k)))
