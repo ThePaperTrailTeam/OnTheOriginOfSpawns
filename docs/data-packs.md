@@ -956,6 +956,12 @@ body. Barnacles uses `body`. The item that a dolphin carries in its mouth
 draws over the marks. A baby dolphin has its own model and texture, so it
 draws no gene marks and no gene models until it grows up. It keeps its
 genes.
+A panda has `head`, `body`, and the four leg bones of the creeper. `body`
+turns 90 degrees round X. The 7 personality textures have one layout, so
+one region map and one set of marks serve all 7. Thick Fluff uses `body` and
+the texture of the mob. A baby panda has its own model and textures, so it
+draws no gene marks and no gene models until it grows up. It keeps its
+genes.
 
     {
         "texture": "originofspawns:textures/entity/bone_leg.png",
@@ -1006,7 +1012,7 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
 ### Neutral mobs that fight the player
 
 These rules are for the species in the tag
-`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, bee, goat, and the dolphin.
+`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, bee, goat, dolphin, and the panda.
 
 - Each death of a wild mob counts in the pool, angry or not.
 - A tame mob is a mob of the tag with an owner, for example a tame wolf.
@@ -1048,6 +1054,11 @@ The species of the tag add these rules:
 - The dolphin: each death counts. A player cannot tame a dolphin. A baby
   gets genes from the pool. On a dolphin, `minecraft:movement_speed` is also
   its swim speed.
+- The panda: each death counts. A player cannot tame a panda. A bred baby
+  gets genes from the pool and its personality as in vanilla. In vanilla,
+  only an aggressive panda keeps a fight, and only aggressive pandas answer
+  a call. A panda with `fight_back`, the gain of the Grumps family, fights
+  with any personality.
 
 ### Entity tags
 
@@ -1059,7 +1070,7 @@ species to them.
 | `#originofspawns:no_random_equipment` | The species spawns with no random weapon, no random armor, and no random enchantments. A natural weapon, such as the bow of a skeleton, stays |
 | `#originofspawns:no_item_pickup` | The species does not pick up items, unless a gene gives it pickup |
 | `#originofspawns:no_vanilla_babies` | The species spawns no babies in vanilla ways. Its babies come only from a gene |
-| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, bee, goat, and the dolphin |
+| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, bee, goat, dolphin, and the panda |
 | `#originofspawns:no_vanilla_jockeys` | The species spawns with no rider in vanilla ways, for example the spider that carries a skeleton. A rider comes only from a gene |
 
 These tags are for the fields of effects, such as the `targets` of
