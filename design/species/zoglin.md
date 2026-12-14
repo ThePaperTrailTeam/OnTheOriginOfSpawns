@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Creeper Hunter | Maddened | `explosion` | It also attacks creepers, and creepers run from it | 10% less maximum health | Head: scorched, black ears |
 | Rabid Bite | Maddened, sub Gorer | `melee` | Its hits give Weakness for 3 seconds | 10% less damage | Head: a foaming mouth |
 
+## Display and parasite genes
+
+- Display genes: Skull Crest and Mad Squeal. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Bone Plates and Corpse Feeder.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
