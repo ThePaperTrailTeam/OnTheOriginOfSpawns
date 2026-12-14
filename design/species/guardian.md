@@ -148,6 +148,13 @@ The visual column gives the region and the mark.
 | Kin Grieving | Shoaler | `player_death` | When a guardian dies in 16 blocks, it heals 4 health | 10% less maximum health | Eye: a sad, drooping lid |
 | Guide Beam | Shoaler, sub Focuser | `unreached` | When it locks on a target, the guardians in 16 blocks target the same mob | 10% less maximum health | Spikes: blue tips |
 
+## Display and parasite genes
+
+- Display genes: School Call and Hull Cutter. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Coral Shell.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
