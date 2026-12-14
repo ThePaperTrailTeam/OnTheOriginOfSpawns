@@ -175,4 +175,36 @@ public class LlamaEffectsTest {
 		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(foe, hit, 10.0F) - 15.0F) < 0.001F, "the first strike on its target");
 		helper.succeed();
 	}
+
+	/**
+	 * Returns the vanilla goal of the llama that targets the mob that hurt it.
+	 */
+	static net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal hurtByTargetGoal(Llama llama) {
+		return ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) llama).originofspawns$targetSelector()
+				.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+				.filter(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::isInstance)
+				.map(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::cast).findFirst().orElseThrow();
+	}
+
+	@GameTest
+	public void aCaravanerCallsTheLlamasNearWhenSomethingHurtsIt(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		Llama near = llama(helper, new BlockPos(2, 1, 5));
+		Llama far = llama(helper, new BlockPos(6, 1, 5));
+		// The test makes the follow range 2 blocks, so the call stays in the test area. The near llama is 1 block
+		// away, and the far llama is 5 blocks away.
+		Llama plain = llama(helper, new BlockPos(1, 1, 5));
+		plain.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+		plain.setLastHurtByMob(pig);
+		hurtByTargetGoal(plain).start();
+		helper.assertTrue(near.getTarget() == null, "a plain llama calls no llama, as in vanilla");
+		plain.discard();
+		Llama caller = llama(helper, new BlockPos(1, 1, 5), "test_wolf_bayer");
+		caller.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+		caller.setLastHurtByMob(pig);
+		hurtByTargetGoal(caller).start();
+		helper.assertTrue(near.getTarget() == pig, "a Caravaner calls the near llama");
+		helper.assertTrue(far.getTarget() == pig, "the call reaches two times the follow range");
+		helper.succeed();
+	}
 }
