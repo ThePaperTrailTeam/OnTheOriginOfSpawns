@@ -569,4 +569,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="panda genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="panda genes",
+              texture="assets/minecraft/textures/entity/panda/panda.png")
