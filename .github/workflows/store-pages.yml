@@ -84,4 +84,14 @@ jobs:
           add assets/gallery/bogged.png "Alpha Bogged." "Sporecaps, Mirefolk, Venomers, Vinebound, and Mosshides, each with three genes" false
           add assets/gallery/wither_skeletons.png "Alpha Wither Skeletons." "Blademasters, Ashborn, Witherlords, Ramparts, and Soul Reapers, each with three genes" false
           add assets/gallery/parched.png "Alpha Parched." "Enfeeblers, Windcarvers, Vultures, Scorpions, and Fossils, each with three genes" false
+          add assets/gallery/neutral_families_small.png "Alpha Neutral Families: Small." "The families of the polar bear, the dolphin, the wolf, and the bee, from above" false
+          add assets/gallery/neutral_families_large.png "Alpha Neutral Families: Large." "The families of the iron golem, the panda, the llama, and the goat, from above" false
+          add assets/gallery/wolves.png "Alpha Wolves." "Biters, Coursers, Thickcoats, Denmates, and Bayers, each with three genes" false
+          add assets/gallery/polar_bears.png "Alpha Polar Bears." "Brawlers, Icehides, Cubkeepers, Seafarers, and Towerers, each with three genes" false
+          add assets/gallery/bees.png "Alpha Bees." "Lancers, Venomtails, Hivemates, Skimmers, and Hardshells, each with three genes" false
+          add assets/gallery/goats.png "Alpha Goats." "Headbutters, Crags, Screamers, Hornplates, and Snowfoots, each with three genes" false
+          add assets/gallery/dolphins.png "Alpha Dolphins." "Podkin, Divers, Snouts, Thickskins, and Wavemakers, each with three genes" false
+          add assets/gallery/pandas.png "Alpha Pandas." "Grapplers, Rollers, Fluffcoats, Grazers, and Grumps, each with three genes" false
+          add assets/gallery/llamas.png "Alpha Llamas." "Spitters, Caravaners, Woolcoats, Packbeasts, and Highlanders, each with three genes" false
+          add assets/gallery/iron_golems.png "Alpha Iron Golems." "Smashers, Tossers, Plateborn, Forgeborn, and Villagewards, each with three genes" false
           add assets/gallery/info_panel.png "Mob Info Panel." "The panel shows what you know of the family and the genes of a mob" false
