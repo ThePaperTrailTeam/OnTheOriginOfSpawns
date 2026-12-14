@@ -82,7 +82,7 @@ Trapdoors wait in hiding and strike first. Bright light makes them slow.
 
 The spider uses `fire`, `projectile`, `melee`, `explosion`, `fall`,
 `unreached`, `spotted`, `alone`, `crowd`, `critical`, `golem`,
-`player_death`, `in_water`, `on_land`, `night`, `day`, and `shield`.
+`player_death`, `in_water`, `on_land`, `night`, `day`, `shield`, and `snow`.
 The sun does not burn it, and wolves do not attack it, so it does not use
 `sunlight` or `wolf`. It also uses this pressure.
 
@@ -117,6 +117,7 @@ The visual column gives the region and the mark.
 | Dart | Jumper, sub Trapdoor | `projectile` | It steps to the side when a player aims at it from far away | 10% less damage | Body: pale stripes |
 | Quickbite | Jumper | `crowd` | It attacks 25% faster | 10% less damage | Head: long, curved fangs. This changes the model |
 | Bound | Jumper | `fire` | 20% more speed | 10% less maximum health | Legs: thin, long legs |
+| Frost Hair | Jumper | `snow` | It walks on powder snow and does not freeze | 10% less speed in a biome that is not cold | Body: frosted tips on the hairs |
 
 ### Fang genes
 
