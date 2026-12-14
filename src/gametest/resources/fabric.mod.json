@@ -74,6 +74,7 @@
 			"io.github.stivengjekaj.originofspawns.test.ConvergenceTest",
 			"io.github.stivengjekaj.originofspawns.test.PlayerEvolutionTest",
 			"io.github.stivengjekaj.originofspawns.test.PlayerPerksTest",
+			"io.github.stivengjekaj.originofspawns.test.EpigeneticsTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [
