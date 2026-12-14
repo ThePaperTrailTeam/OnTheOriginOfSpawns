@@ -102,23 +102,23 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Heavy Paw | Brawler | `melee` | 20% more damage | It attacks 15% slower | Legs: dark, heavy front paws |
+| Heavy Paw | Brawler | `melee` | 20% more damage | It attacks 15% slower | Legs: long, warm gray fur over the paws |
 | Armor Gnaw | Brawler | `critical` | Its hits damage armor two times as much | 10% less speed | Head: a scarred muzzle |
 | Shield Swat | Brawler | `shield` | Its hits disable a raised shield for 5 seconds, as an axe does | 10% less maximum health | Body: torn fur on the shoulders |
-| Pounce Charge | Brawler | `unreached` | It leaps at its target from 3 to 6 blocks away | 10% less maximum health | Legs: strong hind legs with gray bands |
+| Pounce Charge | Brawler | `unreached` | It leaps at its target from 3 to 6 blocks away | 10% less maximum health | Legs: shade in the fur over strong thigh muscles |
 | Red Fury | Brawler | `alone` | 30% more damage while its health is under half | 10% less maximum health | Body: red scars on the flanks |
-| Frost Bite | Brawler, sub Icehide | `snow` | Its hits freeze the target for 2 seconds | 10% less damage | Front legs: blue frost and ice crystals on the paws |
+| Frost Bite | Brawler, sub Icehide | `snow` | Its hits freeze the target for 2 seconds | 10% less damage | Legs: frost in the fur tips |
 
 ### Icehide genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Blubber | Icehide | `projectile` | 30% less damage from projectiles | 10% less speed | Body: a pale band on the low rump |
+| Blubber | Icehide | `projectile` | 30% less damage from projectiles | 10% less speed | Body: thick, creamy fur in heavy strands on the belly |
 | Ice Crust | Icehide | `cold` | 2 more armor | 10% less speed | Body: plates of ice on the back. This changes the model |
-| Wet Fur | Icehide | `fire` | Half the damage from fire | 10% less maximum health | Body: wet, dark fur on the flanks |
-| Shock Fat | Icehide | `explosion` | Half the damage from explosions | 10% less speed | Body: a dense, gray patch on the chest |
+| Wet Fur | Icehide | `fire` | Half the damage from fire | 10% less maximum health | Body: wet, slicked gray strands with glints |
+| Shock Fat | Icehide | `explosion` | Half the damage from explosions | 10% less speed | Body: dense, warm gray fur on the chest |
 | Snow Pads | Icehide | `fall` | Half the damage from falls | 10% less maximum health | Legs: wide, pale pads on the paws |
-| Den Wall | Icehide, sub Cubkeeper | `crowd` | 20% less damage taken while a polar bear cub is in 8 blocks | 10% less speed | Body: a pale ring of fur round the neck |
+| Den Wall | Icehide, sub Cubkeeper | `crowd` | 20% less damage taken while a polar bear cub is in 8 blocks | 10% less speed | Neck: a ruff of long cream fur |
 
 ### Cubkeeper genes
 
@@ -127,9 +127,9 @@ The visual column gives the region and the mark.
 | Cub Call | Cubkeeper | `spotted` | When something hurts it, it calls the polar bears in 24 blocks | Players hear it from two times farther | Head: wide, round ears |
 | Long Watch | Cubkeeper | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less speed | Head: a scar over the eye |
 | Hot Blood | Cubkeeper | `melee` | Its anger lasts two times as long | 10% less maximum health | Head: dark red eyes |
-| Warning Growl | Cubkeeper | `crowd` | Players in 4 blocks get Weakness | 10% less maximum health | Body: a dark stripe along the throat and the low shoulders |
+| Warning Growl | Cubkeeper | `crowd` | Players in 4 blocks get Weakness | 10% less maximum health | Throat: a ridge of darker, bristling fur |
 | Keen Watch | Cubkeeper | `unreached` | Two times the follow range | 10% less speed | Body: a cream stripe down the nape |
-| Shore Guard | Cubkeeper, sub Seafarer | `in_water` | 20% more damage while it is in water | 10% less maximum health | Hind legs: wet, dark fur |
+| Shore Guard | Cubkeeper, sub Seafarer | `in_water` | 20% more damage while it is in water | 10% less maximum health | Hind legs: wet, gray strands of fur |
 
 ### Seafarer genes
 
@@ -137,21 +137,21 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Strong Stroke | Seafarer | `in_water` | 30% more speed in water | 10% less maximum health | Legs: dark webs between the toes |
 | Boat Breaker | Seafarer | `boat` | Its hits break boats | 10% less speed | Legs: wood splinters in the fur of the front legs |
-| Slick Coat | Seafarer | `trident` | Half the damage from tridents | 10% less maximum health | Body: slick, oily fur on the back |
+| Slick Coat | Seafarer | `trident` | Half the damage from tridents | 10% less maximum health | Body: flat-lying gray fur with a faint sheen |
 | Pull Down | Seafarer | `unreached` | Its hits pull a player in water down | 10% less damage | Head: a dark, wet face |
-| Seal Hunter | Seafarer | `alone` | 20% more speed while its target is a player | 10% less maximum health | Body: a dark stripe down the back |
-| Breach | Seafarer, sub Towerer | `on_land` | From water, it leaps at a target on land from 3 to 6 blocks away | 10% less maximum health | Body: pale wave marks on the sides |
+| Seal Hunter | Seafarer | `alone` | 20% more speed while its target is a player | 10% less maximum health | Back: a band of gray fur |
+| Breach | Seafarer, sub Towerer | `on_land` | From water, it leaps at a target on land from 3 to 6 blocks away | 10% less maximum health | Body: wet, slicked fur on the low flanks |
 
 ### Towerer genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Tall Stance | Towerer | `projectile` | It is 10% larger | 10% less speed | Body: a long, pale chest |
-| Hammer Blow | Towerer | `critical` | Its hits push the target back two times as far | 10% less damage | Legs: heavy, dark front legs |
+| Tall Stance | Towerer | `projectile` | It is 10% larger | 10% less speed | Body: long cream fur along the chest |
+| Hammer Blow | Towerer | `critical` | Its hits push the target back two times as far | 10% less damage | Legs: long, dense fur over the front paws |
 | Wide Swipe | Towerer | `crowd` | Each hit also hurts the other players in 2 blocks with half the damage | 10% less maximum health | Body: wide, strong shoulders |
 | Front Guard | Towerer | `shield` | 30% less damage from the front | 10% less speed | Body: a thick ruff on the chest |
 | Looming | Towerer | `spotted` | A player that looks at it from 8 blocks or less gets Slowness for 2 seconds | 10% less maximum health | Head: dark rings round the eyes |
-| Bulk | Towerer, sub Brawler | `explosion` | 20% more maximum health | 10% less speed | Body: a broad, heavy back |
+| Bulk | Towerer, sub Brawler | `explosion` | 20% more maximum health | 10% less speed | Body: a warm shade of thick fur on the back and the flanks |
 
 ## Gene details
 
