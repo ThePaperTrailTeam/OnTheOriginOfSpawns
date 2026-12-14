@@ -7,7 +7,7 @@ All values are first drafts. The beta stage balances them.
 
 The allay is a small, blue spirit of the pillager outposts and the woodland
 mansions, where it sits in cages. It has 20 health, and it heals 1 health
-each second. It does not attack. It flies. When a player gives it an item,
+each half second. It does not attack. It flies. When a player gives it an item,
 it collects items of the same kind in 32 blocks and brings them to that
 player, or to a note block that played near it. When it dances to a jukebox
 and a player gives it an amethyst shard, it makes a copy of itself. Then it
@@ -159,7 +159,7 @@ The visual column gives the region and the mark.
 | Songkeepers, Note Follower | They change the range in which it hears a note block |
 | Lullaby | It works as a regeneration while music plays |
 | Wisps, Ghost Flight | They work as a speed while it flees |
-| Wisps | They change the vanilla heal of 1 health each second |
+| Wisps | They change the vanilla heal of 1 health each half second |
 | Phase Dodge | It works as the pillager Evasion, also against melee attacks |
 | Freebirds, Raider Ward | They work as the camouflage effect against raiders and vexes |
 | Sky Escape | It works as a jump on hurt, up. It also avoids lava when it goes to an item |
