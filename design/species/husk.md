@@ -149,6 +149,13 @@ The visual column gives the region and the mark.
 | Mirage Water | Parcher | `contact` | Players in 12 blocks see a false pool of water at its feet, and the husk is 50% harder to see | 10% less maximum health | Feet: a wet shimmer |
 | Dust Lung | Parcher | `cold` | When it dies, it leaves a cloud of Hunger, 3 blocks wide | 4 less maximum health | Chest: a sunken, dusty ribcage |
 
+## Display and parasite genes
+
+- Display genes: Tomb Guard and Solar Flare. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Embalmed and Sunbaked.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
