@@ -65,12 +65,14 @@ public class GoatEffectsTest {
 	}
 
 	/**
-	 * Makes a goat with AI that rams at once.
+	 * Makes a goat with AI that rams after 1 second, and does no long jump.
 	 */
 	static Goat rammer(GameTestHelper helper, BlockPos pos, String... genes) {
 		Goat goat = goat(helper, pos, genes);
 		goat.setNoAi(false);
-		goat.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS);
+		// The ram starts after 1 second, when the goat stands on the floor. A mob in the air finds no path to the
+		// start of its ram.
+		goat.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS, 20);
 		goat.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS);
 		goat.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, 100000);
 		return goat;
