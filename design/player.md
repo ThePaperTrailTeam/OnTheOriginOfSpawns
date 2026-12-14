@@ -1,0 +1,208 @@
+# Player evolution
+
+This file gives the numbers for milestone 3: the inherited genes, the
+evolution classes, the perks, the two schools, and epigenetics.
+The rules are in [DESIGN.md](DESIGN.md), in "Player adaptations",
+"First start", "Evolution classes", and "Player evolution modes".
+This file adds the values that the code needs.
+
+## Knowledge
+
+- The knowledge percentage counts two kinds of entries: the known families
+  and the known genes of all species that carry genes.
+  With 45 species, this is 225 families and 1,335 genes, 1,560 entries.
+- A seen family counts as half an entry.
+- The value is the sum of the entries, divided by the total, rounded down to
+  a whole percent.
+- Data packs that add species also add entries.
+  Thus, the percentage can fall when a pack adds a species.
+  The slots that are open stay open.
+- Reason: a family and its genes are what the player learns in a fight.
+  90% is the work of a long world.
+
+## First start
+
+- The three pages of DESIGN.md come first: the quote, the inheritance page,
+  and the pick of the inherited gene.
+- A fourth page lets the player pick the school: Lamarck or Darwin.
+  The page shows the two schools side by side, with one sentence each.
+- The player cannot close the notebook on page 3 or page 4 without a pick.
+  If the player presses Escape, the notebook closes, and the pages come
+  back the next time.
+- Page 1 shows this quote from "On the Origin of Species", chapter 3: "I
+  have called this principle, by which each slight variation, if useful, is
+  preserved, by the term of Natural Selection."
+- Do not use the quote "It is not the strongest of the species that
+  survives". Darwin did not write it.
+
+## Inherited genes
+
+Each player family has one inherited gene.
+An inherited gene has no cost.
+It grows from tier 1 to tier 3 with use.
+Each gene counts its own use.
+
+| Family | Gene | Tier 1 | Tier 2 | Tier 3 | Use | To tier 2 | To tier 3 |
+|---|---|---|---|---|---|---|---|
+| Fabers | Mason's Reach | 1 more block of block reach | 1.5 more | 2 more, and the player places blocks two times as fast when it holds the use key | Blocks placed | 1,000 | 8,000 |
+| Warriors | Battle Blood | 6% more melee damage | 12% more | 18% more, and a kill heals 1 heart | Melee damage dealt | 1,000 | 8,000 |
+| Wayfarers | Long Stride | 6% more speed | 10% more | 14% more, and a step height of 1 block when sprinting | Blocks traveled | 20,000 | 150,000 |
+| Fossors | Stone Sense | 15% faster mining under the surface | 30% faster | 45% faster, and ores in 4 blocks glow for 2 seconds after a mined block | Blocks mined under the surface | 1,000 | 8,000 |
+| Cultors | Green Thumb | Crops in 6 blocks grow 15% faster | 30% faster | 45% faster, and a harvested crop drops one more item 25% of the time | Crops harvested and animals bred | 300 | 2,500 |
+
+- "Under the surface" means that the block has no view of the sky, or it is
+  under y 40.
+- The glow of Stone Sense shows only to the player that has the gene.
+- A tier never goes down.
+
+## Evolution classes
+
+- The main family comes from the inherited gene. It acts at tier 2.
+- The second family comes from the play style. It acts at tier 1.
+- The family of the inherited gene can never be the second family.
+
+| Family | Tier 1 gain | Tier 1 cost | Tier 2 gain | Tier 2 cost |
+|---|---|---|---|---|
+| Fabers | 0.5 more block reach | 5% slower attack speed | 1 more block reach | 8% slower attack speed |
+| Warriors | 0.5 more melee damage | 5% slower mining | 1 more melee damage | 8% slower mining |
+| Wayfarers | 3% more speed | Half a heart less | 6% more speed | 1 heart less |
+| Fossors | 10% faster mining | Takes fall damage from 0.5 blocks lower | 20% faster mining | 1 block lower |
+| Cultors | Hunger drops 10% more slowly | 5% less melee damage | 20% more slowly | 8% less melee damage |
+
+### Activity
+
+- The mod counts points in the five categories of DESIGN.md.
+- One point is: one block placed, 2 damage dealt, 20 blocks traveled, one
+  block mined under the surface, or one crop harvested or animal bred.
+- Each point loses half of its weight after 2 hours of play.
+  The weight uses the play time of the player, not the time of the world.
+- The second family is the category with the most weight, after the main
+  family.
+- A player with less than 100 points of total weight has no second family.
+- The second family changes only when another category leads by 10% or more
+  of the total weight.
+  Thus, the class does not flip back and forth.
+
+### Mobs against the classes
+
+- Each in-game day, each player that was online that day counts as a
+  pressure for the main and the second family.
+- The pressure raises the genes of all species that counter it, in the
+  category where the player spent the most time that day.
+- The raise is the selection rate of the gene, times 3 for the main family
+  and times 1 for the second family.
+
+| Family | Pressure | Reason |
+|---|---|---|
+| Fabers | `projectile` | Builders shoot from walls and towers |
+| Warriors | `melee` | Fighters hit up close |
+| Wayfarers | `unreached` | Explorers run past the mobs |
+| Fossors | `alone` | Miners dig alone in the caves |
+| Cultors | `golem` | Farms have iron golems |
+
+- The same rule applies to the inherited family, through the main family.
+
+## Perks
+
+- A perk takes a slot from 2 to 8.
+- The XP cost of a perk is in the table: 5, 10, or 15 levels.
+- To remove a perk from a slot costs nothing.
+  To put a perk in a slot costs its full XP cost, each time.
+  This is the change cost.
+- A player with the Lamarck school pays no XP. See "Schools".
+- A player cannot have the two perks of these pairs at the same time:
+  - Ruminant and Carnivore.
+  - Night eyes and Bioluminescence.
+  - Gills and Hard shell.
+  - Lean frame and Thick hide.
+  - Nocturnal and Hibernation.
+
+| Perk | XP | Gain | Cost |
+|---|---|---|---|
+| Thick hide | 10 | 10% less damage taken | 10% less speed |
+| Night eyes | 10 | Night vision in the dark | Blindness for 3 seconds when the player first stands in full sun |
+| Cold blood | 5 | Hunger drops 20% more slowly | Weakness in snowy biomes |
+| Gills | 10 | Two times the air under water | On land, the air bar drops slowly after 10 minutes in the sun, and comes back in water or rain |
+| Lean frame | 10 | 15% more sprint speed | 2 fewer hearts |
+| Scent mask | 10 | Mobs notice the player from 25% nearer | Animals run from the player |
+| Hollow bones | 5 | 40% less fall damage | 30% more knockback taken |
+| Hard shell | 10 | 2 more armor points | The player sinks in water and swims 30% more slowly |
+| Heat sink | 10 | 40% less fire and lava damage | Powder snow freezes the player two times as fast |
+| Ruminant | 5 | Eat grass and leaves by use on the block: 1 food each | Meat gives half food |
+| Carnivore | 5 | Raw meat gives the food of cooked meat, with no hunger effect | Plant food gives half food |
+| Fat stores | 5 | Saturation drops 30% more slowly | 20% slower swim speed |
+| Adrenaline | 15 | Under 4 hearts: Speed I and Strength I for 8 seconds, once each 60 seconds | Slowness I and Hunger I for 8 seconds after the burst |
+| Axolotl blood | 10 | Natural healing is 50% faster | Natural healing uses 50% more hunger |
+| Venom glands | 15 | Melee hits give Poison I for 3 seconds | Healing potions heal 50% less |
+| Echolocation | 15 | When sneaking, mobs in 16 blocks glow for the player | Mobs hear the player from 50% farther |
+| Keen nose | 10 | The player sees particle trails of mobs in 24 blocks | Rotten flesh and a zombie in 4 blocks give Nausea |
+| Long arms | 10 | 1 more block of reach | 10% slower attack speed |
+| Claws | 5 | An empty hand digs dirt, sand, and gravel as fast as a stone shovel | Tools lose durability 25% faster |
+| Gecko pads | 15 | Climb walls while sneaking against them | 30% more fall damage |
+| Spring legs | 5 | Jump boost of half a block | Each jump uses 50% more hunger |
+| Camouflage skin | 15 | Invisible after 2 seconds still in grass, ferns, or leaves | Works only with no chestplate |
+| Nocturnal | 10 | 20% more damage at night | 20% less damage in the day |
+| Hibernation | 10 | Sleep restores all hunger and health | Slowness I for 60 seconds after sleep |
+| Pack instinct | 10 | 15% more damage with a tame wolf or another player in 12 blocks | 15% less damage alone |
+| Symbiosis | 10 | Tame animals in 8 blocks heal the player half a heart each 10 seconds | The player takes 25% of the damage of those tame animals |
+| Immune memory | 10 | Each bad effect that the player survives is 20% shorter the next time, to 60% at most | Good effects are 20% shorter |
+| Tough stomach | 5 | No bad effect from rotten flesh, spider eyes, raw chicken, or pufferfish | Golden apples give half their effects |
+| Bioluminescence | 5 | The player gives light level 10 | Mobs notice the player from 50% farther at night |
+| Mimic scent | 15 | Zombies, husks, and drowned do not target the player until it attacks one | Villagers trade 20% worse, and iron golems are angry at the player |
+
+- Each perk counts as a pressure, as the classes do.
+  The table of perk pressures comes with the engine work.
+
+## Schools
+
+- The player picks a school on page 4 of the first start.
+- The school never changes.
+- Lamarck: perks cost no XP.
+  A new perk starts at 25% of its gain and its cost, and grows to 100% with
+  use: 2 hours of play with the perk in a slot.
+  A perk that leaves its slot keeps its growth for 1 hour of play, then
+  starts again at 25%.
+- Darwin: perks cost XP, and act at 100% at once.
+  When a slot opens, the notebook offers 3 random perks for it.
+  The player picks one of the three.
+  A new set of 3 costs 3 levels.
+  The offer of a slot stays until the player picks.
+- The perks that a pair forbids are never in an offer.
+- Reason: Lamarck is slow and free. Darwin is fast, but the player must
+  take what the dice give.
+
+## Epigenetics
+
+- The mod counts the play time of the player in each biome category.
+- After 3 hours of play in one category, in the last 6 hours of play, the
+  player gets the buff of that category.
+- A player has one buff at a time: the category with the most time.
+- The buff fades after 1 hour of play away from its category.
+
+| Category | Buff |
+|---|---|
+| Hot | 15% less fire damage |
+| Cold | Powder snow freezes the player 50% more slowly |
+| Wet | 30% more air under water |
+| Temperate | 5% faster natural healing |
+| Nether | 15% less damage from lava |
+| End | 20% less fall damage |
+
+- The notebook shows the buff and the time in each category.
+
+## Notebook
+
+- A new "Player" tab opens the page of the player.
+- The page shows the inherited gene and its tier with the progress to the
+  next tier, the main and the second family, the 8 slots, the knowledge
+  percentage with the next slot, the school, and the epigenetic buff.
+- A slot shows its perk with the gain and the cost.
+  A closed slot shows the knowledge that opens it.
+- The perk list shows all 30 perks with their XP cost.
+  A perk that a pair forbids shows the name of the other perk.
+
+## Visuals
+
+- Each perk, each player family, and each inherited gene has an icon of 16
+  by 16 pixels, in the style of the family icons of the mobs.
+- Code makes the art, as for all art of the mod.
