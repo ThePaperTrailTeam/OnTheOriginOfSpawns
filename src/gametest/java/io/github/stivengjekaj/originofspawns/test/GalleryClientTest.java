@@ -111,6 +111,60 @@ public class GalleryClientTest implements FabricClientGameTest {
 					List.of("stinger", "pincers", "carapace"),
 					List.of("amber_heart", "stoneskin", "petrified"))));
 
+	/**
+	 * The scenes of the neutral mobs that fight the player. With ORIGINOFSPAWNS_GALLERY=neutral, the test makes only
+	 * these pictures and their overhead picture, so the pictures of the other species do not change.
+	 */
+	private static final List<Scene> NEUTRAL_SCENES = List.of(
+			new Scene("wolves", EntityTypes.WOLF, Blocks.PODZOL, List.of(
+					List.of("strong_jaw", "bone_crush", "rend"),
+					List.of("lope", "spring_leap", "night_prowl"),
+					List.of("shaggy_fur", "frost_coat", "bristle"),
+					List.of("alpha_mark", "pack_bond", "grooming"),
+					List.of("moon_howl", "hot_temper", "old_grudge"))),
+			new Scene("polar_bears", EntityTypes.POLAR_BEAR, Blocks.SNOW_BLOCK, List.of(
+					List.of("heavy_paw", "red_fury", "armor_gnaw"),
+					List.of("ice_crust", "blubber", "snow_pads"),
+					List.of("hot_blood", "keen_watch", "long_watch"),
+					List.of("strong_stroke", "seal_hunter", "slick_coat"),
+					List.of("wide_swipe", "looming", "hammer_blow"))),
+			new Scene("bees", EntityTypes.BEE, Blocks.GRASS_BLOCK, List.of(
+					List.of("fury_sting", "needle_point", "second_sting"),
+					List.of("deep_venom", "sap_venom", "rot_venom"),
+					List.of("swarm_might", "long_buzz", "hive_memory"),
+					List.of("night_flight", "fast_wings", "zigzag"),
+					List.of("chitin", "round_shell", "burst_shell"))),
+			new Scene("goats", EntityTypes.GOAT, Blocks.STONE, List.of(
+					List.of("iron_horns", "ram_fury", "hard_shove"),
+					List.of("crag_dodge", "peak_jump", "cliff_toss"),
+					List.of("mad_ram", "dread_bleat", "herd_bleat"),
+					List.of("horn_shell", "rock_coat", "stone_brow"),
+					List.of("frost_ram", "ice_beard", "snow_slide"))),
+			new Scene("dolphins", EntityTypes.DOLPHIN, Blocks.PRISMARINE, List.of(
+					List.of("pod_strength", "sore_temper", "sea_grudge"),
+					List.of("swift_fin", "breach_strike", "deep_lung"),
+					List.of("hard_snout", "bruise", "breath_steal"),
+					List.of("barnacles", "tough_skin", "trident_scar"),
+					List.of("wake", "tail_slap", "whirl"))),
+			new Scene("pandas", EntityTypes.PANDA, Blocks.MOSS_BLOCK, List.of(
+					List.of("bear_hug", "crush_grip", "sore_loser"),
+					List.of("somersault", "roly_poly", "bounce"),
+					List.of("thick_fluff", "thorny_fur", "arrow_fluff"),
+					List.of("bamboo_feast", "sneeze_fit", "full_belly"),
+					List.of("sour_mood", "glare", "bully"))),
+			new Scene("llamas", EntityTypes.LLAMA, Blocks.PACKED_MUD, List.of(
+					List.of("acid_spit", "blinding_spit", "far_spit"),
+					List.of("lead_llama", "herd_pride", "bad_mood"),
+					List.of("thick_wool", "frost_wool", "burr_wool"),
+					List.of("big_frame", "heavy_load", "trail_rest"),
+					List.of("cliff_spring", "fleet_hooves", "dodge_step"))),
+			new Scene("iron_golems", EntityTypes.IRON_GOLEM, Blocks.STONE_BRICKS, List.of(
+					List.of("sledge_fist", "rage_core", "iron_sweep"),
+					List.of("hurl", "launch_swing", "quake_step"),
+					List.of("thick_plating", "riveted", "belly_plate"),
+					List.of("second_forge", "iron_mend", "raid_mend"),
+					List.of("village_wrath", "iron_grudge", "bell_call"))));
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		if (System.getenv("ORIGINOFSPAWNS_GALLERY") == null) {
@@ -121,7 +175,10 @@ public class GalleryClientTest implements FabricClientGameTest {
 			server.runCommand("time set noon");
 			server.runCommand("weather clear");
 			context.runOnClient(client -> setHudHidden(client, true));
-			for (Scene scene : java.util.stream.Stream.concat(SCENES.stream(), SKELETON_SCENES.stream()).toList()) {
+			boolean neutral = "neutral".equals(System.getenv("ORIGINOFSPAWNS_GALLERY"));
+			List<Scene> scenes = neutral ? NEUTRAL_SCENES
+					: java.util.stream.Stream.concat(SCENES.stream(), SKELETON_SCENES.stream()).toList();
+			for (Scene scene : scenes) {
 				server.runOnServer(s -> stage(s, scene));
 				context.waitTicks(40);
 				// The light under the new blocks updates a few ticks late, so a mob can catch fire first.
@@ -132,6 +189,14 @@ public class GalleryClientTest implements FabricClientGameTest {
 				clear(server);
 				// Pyre leaves fire on the floor, which must not burn the mobs of the next scene.
 				server.runCommand("execute at @p run fill ~-24 ~ ~-8 ~24 ~4 ~24 air replace minecraft:fire");
+			}
+			if (neutral) {
+				// Eight rows are too far for one picture, so the small mobs and the large mobs have a picture each.
+				overhead(context, singleplayer, List.of(NEUTRAL_SCENES.get(2), NEUTRAL_SCENES.get(0),
+						NEUTRAL_SCENES.get(4), NEUTRAL_SCENES.get(1)), "neutral_families_small", 6.0);
+				overhead(context, singleplayer, List.of(NEUTRAL_SCENES.get(3), NEUTRAL_SCENES.get(6),
+						NEUTRAL_SCENES.get(5), NEUTRAL_SCENES.get(7)), "neutral_families_large", 7.0);
+				return;
 			}
 			overhead(context, singleplayer, SCENES, "all_families", 6.5);
 			// The tall wither skeletons stand in the back row, so they do not hide a row behind them.
@@ -162,8 +227,10 @@ public class GalleryClientTest implements FabricClientGameTest {
 			mob.setPersistenceRequired();
 			mob.setItemSlot(EquipmentSlot.MAINHAND, weapon(scene.type(), i));
 			mob.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
-			double x = (i - (scene.mobs().size() - 1) / 2.0) * 1.6;
-			mob.snapTo(base.getX() + 0.5 + x, base.getY(), base.getZ() + 5.5, 180.0F - (float) x * 6.0F, 0.0F);
+			// A wide mob, such as a panda, needs more space in the row. A small mob, such as a bee, stands nearer.
+			double x = (i - (scene.mobs().size() - 1) / 2.0) * Math.max(1.6, scene.type().getWidth() + 0.6);
+			double z = scene.type().getHeight() < 1.0F ? 4.0 : 5.5;
+			mob.snapTo(base.getX() + 0.5 + x, base.getY(), base.getZ() + z, 180.0F - (float) x * 6.0F, 0.0F);
 			mob.setYHeadRot(mob.getYRot());
 			mob.setYBodyRot(mob.getYRot());
 			mob.setAttached(ModAttachments.GENES, Evolution.carry(level, mob, scene.mobs().get(i).stream()
