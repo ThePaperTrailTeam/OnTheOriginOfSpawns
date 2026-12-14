@@ -169,6 +169,9 @@ The husk and the drowned come out together in one alpha release.
 - Add the genes, the families, and the minor family names for each vanilla
   hostile species.
 - Balance the genes, the families, the perks, and the classes.
+- Review the look of each gene, each gene model, and each texture of all
+  species, one species at a time.
+  Remake each one that does not look good and polished.
 - Fix the problems that players report.
 
 ## After version 1.0.0
