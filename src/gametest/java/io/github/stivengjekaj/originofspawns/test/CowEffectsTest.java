@@ -205,8 +205,8 @@ public class CowEffectsTest {
 		helper.succeed();
 	}
 
-	static net.minecraft.world.entity.ai.goal.PanicGoal panicGoal(Cow cow) {
-		return ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) cow).originofspawns$goalSelector().getAvailableGoals()
+	static io.github.stivengjekaj.originofspawns.mixin.PanicGoalInvoker panicGoal(Cow cow) {
+		return (io.github.stivengjekaj.originofspawns.mixin.PanicGoalInvoker) ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) cow).originofspawns$goalSelector().getAvailableGoals()
 				.stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
 				.filter(net.minecraft.world.entity.ai.goal.PanicGoal.class::isInstance)
 				.map(net.minecraft.world.entity.ai.goal.PanicGoal.class::cast).findFirst().orElseThrow();
@@ -220,10 +220,10 @@ public class CowEffectsTest {
 		// The last hurt was 100 ticks ago: a vanilla cow panics for 40 ticks, this cow for 120.
 		slow.setAttached(ModAttachments.PANIC_AT, now - 100L);
 		plain.setAttached(ModAttachments.PANIC_AT, now - 100L);
-		helper.assertTrue(panicGoal(slow).canUse(), "the cow still panics after 100 ticks");
-		helper.assertFalse(panicGoal(plain).canUse(), "a plain cow does not panic after 100 ticks");
+		helper.assertTrue(panicGoal(slow).originofspawns$shouldPanic(), "the cow still panics after 100 ticks");
+		helper.assertFalse(panicGoal(plain).originofspawns$shouldPanic(), "a plain cow does not panic after 100 ticks");
 		slow.setAttached(ModAttachments.PANIC_AT, now - 130L);
-		helper.assertFalse(panicGoal(slow).canUse(), "after 120 ticks the panic ends");
+		helper.assertFalse(panicGoal(slow).originofspawns$shouldPanic(), "after 120 ticks the panic ends");
 		helper.succeed();
 	}
 
@@ -236,12 +236,12 @@ public class CowEffectsTest {
 		far.snapTo(caller.position().add(0.0, 0.0, 7.0));
 		double speed = near.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
 		caller.hurtServer(level, level.damageSources().playerAttack(PlayerPerksTest.player(helper)), 1.0F);
-		helper.assertTrue(panicGoal(near).canUse(), "the cow in 6 blocks panics with the caller");
+		helper.assertTrue(panicGoal(near).originofspawns$shouldPanic(), "the cow in 6 blocks panics with the caller");
 		helper.assertTrue(Math.abs(near.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
 				- speed * 1.2) < 1.0E-4, "the cow runs 20% faster");
-		helper.assertFalse(panicGoal(far).canUse(), "a cow out of the radius does not panic");
+		helper.assertFalse(panicGoal(far).originofspawns$shouldPanic(), "a cow out of the radius does not panic");
 		near.setAttached(ModAttachments.PANIC_UNTIL, level.getGameTime());
-		panicGoal(near).canUse();
+		panicGoal(near).originofspawns$shouldPanic();
 		helper.assertTrue(Math.abs(near.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
 				- speed) < 1.0E-4, "the speed goes back when the call ends");
 		helper.succeed();
