@@ -148,6 +148,13 @@ The visual column gives the region and the mark.
 | Egg Spit | Infester | `unreached` | It spits an egg at its target from 6 blocks, one time each 6 seconds. The egg gives Infested for 4 seconds | 10% less damage | Head: a green mouth |
 | Gut Bite | Infester, sub Gnawer | `player_death` | Its hits give Hunger for 4 seconds | 10% less maximum health | Body: a green belly |
 
+## Display and parasite genes
+
+- Display genes: Swarm Rally and Blood Call. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Feeding Bite and Cobble Skin.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
