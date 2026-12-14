@@ -762,6 +762,17 @@ const start = {
   notebookName: t(`item.${NS}.beagle_notebook`),
 };
 
+// The records of the notebook: the advancements of the mod, in the order of
+// Records.ALL. Each one has the name of a chapter of "On the Origin of Species".
+const recordsJava = read(`${JAVA}/notebook/Records.java`);
+const recordIds = Object.fromEntries([...recordsJava.matchAll(/static final String ([A-Z_]+) = "([a-z_]+)";/g)].map((m) => [m[1], m[2]]));
+const recordAll = /List<String> ALL = List\.of\(([^)]*)\)/.exec(recordsJava);
+if (!recordAll) throw new Error("Records.java has no list ALL. Check the regex of build.mjs.");
+const records = recordAll[1].split(",").map((x) => recordIds[x.trim()]).map((id) => {
+  if (!id || !lang[`advancements.${NS}.${id}.title`]) throw new Error(`The record ${id} has no title in the language file.`);
+  return { id, title: t(`advancements.${NS}.${id}.title`), text: t(`advancements.${NS}.${id}.description`) };
+});
+
 // Small WebP copies of the mob pictures, for the lists of mobs. A list with
 // 45 full pictures is too heavy for a phone. The copies go in public/thumbs/,
 // and the build makes a copy again only when its picture changes.
@@ -822,6 +833,7 @@ const out = {
   society: plainDeep(society),
   groups,
   start,
+  records,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
