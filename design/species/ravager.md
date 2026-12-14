@@ -131,7 +131,7 @@ The visual column gives the region and the mark.
 | Plate Hide | Ironback | `melee` | 4 more armor | 10% less speed | Legs: riveted iron plates on the tops of the legs |
 | Arrow Hide | Ironback | `projectile` | 30% less damage from projectiles | 10% less speed | Body: thick, dark patches on the back flanks |
 | Blast Pelt | Ironback | `explosion` | Half the damage from explosions | 10% less speed | Body: soot and ash on the rump |
-| Ember Pelt | Ironback | `fire` | Half the damage from fire and lava | 10% less speed | Legs: dark red legs |
+| Ember Pelt | Ironback | `fire` | Half the damage from fire and lava | 10% less speed | Legs: patches of scorched, red brown hair |
 | Steady Stance | Ironback | `shield` | A shield block never stuns it | It does not roar | Legs: a wide, pale pad round each foot. This changes the model |
 | Spiked Hide | Ironback, sub Impaler | `critical` | A melee attacker takes 2 damage | 10% less speed | Body: two rows of short, dark spikes on the back. This changes the model |
 
