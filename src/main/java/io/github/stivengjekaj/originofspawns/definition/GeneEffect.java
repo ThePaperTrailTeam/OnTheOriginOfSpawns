@@ -893,7 +893,11 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is not a raider in an active raid. This is the opposite of {@code in_raid}.
 		 */
-		NOT_IN_RAID;
+		NOT_IN_RAID,
+		/**
+		 * The mob is on a lead, or it follows a player that holds its food.
+		 */
+		ON_LEAD;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 

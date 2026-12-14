@@ -224,7 +224,20 @@ public final class GeneCombat {
 					.coldEnoughToSnow(entity.blockPosition(), entity.level().getSeaLevel());
 			case IN_RAID -> inRaid(entity);
 			case NOT_IN_RAID -> !inRaid(entity);
+			case ON_LEAD -> onLead(entity);
 		};
+	}
+
+	/**
+	 * Returns true if the mob is on a lead, or if it follows a player that holds its food.
+	 */
+	public static boolean onLead(LivingEntity entity) {
+		if (entity instanceof Mob mob && mob.isLeashed()) {
+			return true;
+		}
+		return entity instanceof Mob mob && ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$goalSelector()
+				.getAvailableGoals().stream().anyMatch(goal -> goal.isRunning()
+						&& goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.TemptGoal);
 	}
 
 	/**

@@ -282,4 +282,16 @@ public class CowEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aDroverIsFasterOnALead(GameTestHelper helper) {
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_drove");
+		var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
+		double base = cow.getAttributeValue(speed);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.onLead(cow), "a free cow is not on a lead");
+		cow.setLeashedTo(PlayerPerksTest.player(helper), true);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.onLead(cow), "the cow is on a lead");
+		helper.succeedWhen(() -> helper.assertTrue(Math.abs(cow.getAttributeValue(speed) - base * 1.2) < 1.0E-4,
+				"the cow on a lead is 20% faster: " + cow.getAttributeValue(speed)));
+	}
 }
