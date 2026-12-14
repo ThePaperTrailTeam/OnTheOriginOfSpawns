@@ -112,6 +112,7 @@ The visual column gives the region and the mark.
 | Sharp Vexes | Conjurer, sub Fangcaller | `spotted` | Its vexes do 30% more damage | 10% less fang damage | Head: a vex skull on the hood. This changes the model |
 | Vengeful Vexes | Conjurer | `critical` | When it dies, 3 vexes come out and attack the killer | 4 less maximum health | Body: a cage of bone on the chest |
 | Venom Vexes | Conjurer | `unreached` | The hits of its vexes give Poison for 3 seconds | 10% less maximum health | Arms: green runes |
+| Raid Captain | Conjurer | `raid` | In a raid, its vexes live 50% longer | Out of a raid, it calls one vex fewer | Collar of the robe: gold trim |
 
 ### Curser genes
 
