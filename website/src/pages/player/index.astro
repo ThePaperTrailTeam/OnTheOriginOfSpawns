@@ -25,17 +25,24 @@ const pages = [
   ["3", "Pick your inherited gene", "Pick one of the 5 player families. Its inherited gene takes slot 1, and the family is your main family."],
   ["4", "Pick your school", "Pick Lamarck or Darwin. The school sets how you get perks. It never changes."],
 ];
+const fam = (activity) => p.families.find((f) => f.activity === activity)?.name ?? activity;
+const nightEyes = p.perks.find((x) => x.id === "night_eyes");
 const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the first start");
 ---
-<Layout title="Player evolution" description="Knowledge, the inherited genes, the 5 player classes, the 30 perks, the two schools, and epigenetics in On the Origin of Spawns.">
-  <PageHeader eyebrow="Player evolution" title="You evolve too">
-    The mobs adapt to you, and you adapt to them. You start with one inherited gene. Your play style gives you a class. Knowledge opens slots for perks. Each perk has a gain and a cost. Then the mobs evolve to counter what you picked.
+<Layout title="Your evolution" description="Your inherited gene, your class, the perks, the two schools, and epigenetics in On the Origin of Spawns.">
+  <PageHeader eyebrow="Your evolution" title="You evolve too">
+    The mobs adapt to you, so you adapt back. But each gift has a price, and the mobs read your choices as they read your kills.
   </PageHeader>
 
   <div class="page container">
-    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{p.milestone.title}</span></div>
+    <ol class="short">
+      <li><strong>You inherit one gene.</strong> On the first start you pick one of {p.families.length}. It grows stronger as you use it, and it never leaves you. <a href="#inherited">The inherited genes</a></li>
+      <li><strong>Your play gives you a class.</strong> Fight a lot, and you join the {fam("fight")}. Build a lot, and you join the {fam("place")}. The mobs answer your class. <a href="#classes">The classes</a></li>
+      <li><strong>Knowledge opens perk slots.</strong> Each page of the notebook that you fill brings the next slot closer. <a href="#knowledge">Knowledge and slots</a></li>
+      <li><strong>Each perk is a trade.</strong> {nightEyes && <>{nightEyes.name}: {nightEyes.gain.charAt(0).toLowerCase() + nightEyes.gain.slice(1)} The cost: {nightEyes.cost.charAt(0).toLowerCase() + nightEyes.cost.slice(1)} </>}The mobs evolve to beat the perks that you trust. <a href="#perks">The {p.perks.length} perks</a></li>
+    </ol>
 
-    <nav class="toc card tight" aria-label="On this page">
+    <nav class="toc" aria-label="On this page">
       <a href="#first-start">First start</a>
       <a href="#inherited">Inherited genes</a>
       <a href="#knowledge">Knowledge and slots</a>
@@ -225,7 +232,10 @@ const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the fi
 
 <style>
   .toc { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
-  .toc a { font-size: var(--fs-sm); font-weight: 600; }
+  .toc a { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--text-muted); text-decoration: none; }
+  .short { display: grid; gap: var(--s-3); max-width: var(--measure); font-size: var(--fs-md); padding-left: 1.4em; }
+  .short li { margin: 0; }
+  .short a { font-size: var(--fs-sm); font-style: italic; margin-left: 4px; }
   .note { margin-top: var(--s-4); max-width: 80ch; }
   .more { margin-top: var(--s-4); }
   .nowrap { white-space: nowrap; }
