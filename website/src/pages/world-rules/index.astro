@@ -1,0 +1,205 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Icon from "../../components/Icon.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const w = site.worldRules;
+const names = Object.fromEntries(site.evolution.categories.map((c) => [c.id, c.name]));
+const status = w.milestone.done ? "released" : "development";
+const statusLabel = w.milestone.done ? undefined : `${w.milestone.key}, in development`;
+
+// Put the values of a message in place of its %s marks.
+const fill = (msg, ...args) => args.reduce((s, a) => s.replace("%s", a), msg);
+// Find a number in the text of the rules. The build fails if the text changes its form.
+const num = (list, re, what) => {
+  for (const x of list) { const m = re.exec(x); if (m) return m.slice(1); }
+  throw new Error(`world rules: no text for ${what}`);
+};
+
+// The neighbor map. Each category has a place on the map. The lines come from the data.
+const place = { temperate: [200, 48], cold: [60, 140], hot: [340, 140], wet: [200, 232], nether: [480, 140], end: [480, 40] };
+for (const n of w.flow.neighbors) if (!place[n.id]) throw new Error(`world rules: no place on the map for ${n.id}`);
+const edges = [];
+for (const n of w.flow.neighbors) for (const m of n.neighbors) if (n.id < m) edges.push([n.id, m]);
+const flowPct = num([w.flow.text], /moves (\d+)% of the way/, "the gene flow")[0];
+// "Reason: the End is an island." becomes "The End is an island."
+const reason = (x) => x && x.replace(/^Reason: (.)/, (_, c) => c.toUpperCase());
+const island = reason(w.design.pools.find((x) => /^Reason: the End/.test(x)));
+
+const [warnKills, days] = num(w.extinction, /At (\d+) kills in (\d+) days, all players get a warning/, "the warning");
+const [deadKills, deadDays] = num(w.extinction, /At (\d+) kills in \d+ days, the species goes extinct in the category for (\d+) in-game days/, "the extinction");
+const still = num(w.extinction, /(Spawners, [^.]*\.)/, "the spawns that stay")[0];
+const comeBack = w.extinction.find((x) => /comes back/.test(x));
+const farm = reason(w.design.extinction.find((x) => /^Reason: a mob farm/.test(x)));
+const place1 = w.places.hot;
+const steps = [
+  ["predator", "Each kill counts", `Each mob that a player kills counts for its species in the biome category of the death. A kill counts for ${days} in-game days. A tame mob and a built iron golem do not count.`, null],
+  ["clock", `${warnKills} kills: a warning`, `At ${warnKills} kills in ${days} days, all players get a warning one time.`, fill(w.messages.rare, "zombies", place1)],
+  ["lock", `${deadKills} kills: extinct`, `At ${deadKills} kills in ${days} days, the species is extinct in that category for ${deadDays} in-game days. It does not spawn there naturally. ${still}`, fill(w.messages.extinct, "zombies", place1)],
+  ["check", `After ${deadDays} days: the return`, comeBack, fill(w.messages.back, "zombies", place1)],
+];
+
+const convergence = w.convergence.join(" ");
+const matchPct = num([convergence], /a gene at (\d+)% or more/, "the match")[0];
+const convergenceMsg = fill(w.messages.convergence, "spiders", "zombies", place1, w.fireText);
+// "Convergent evolution: two species ..." becomes "Two species ...".
+const example = w.design.species.find((x) => /^Convergent evolution:/.test(x))?.replace(/^Convergent evolution: (.)/, (_, c) => c.toUpperCase());
+
+const gamerules = w.gamerules.map((g) => ({
+  ...g,
+  example: g.value === "true" ? "false" : (/For example, (-?\d+)/.exec(g.result) || [])[1],
+}));
+for (const g of gamerules) if (!g.example) throw new Error(`world rules: no example value for ${g.name}`);
+const speedRule = gamerules.find((g) => /evolution_speed$/.test(g.name));
+---
+<Layout title="World rules" description="Gene flow, the speed of evolution, extinction, and convergent evolution in On the Origin of Spawns.">
+  <PageHeader eyebrow="World rules" title="The world shapes each species">
+    These rules act on all gene pools of a world. Genes move between biome categories. The difficulty sets the speed of evolution. A species that players kill too much goes extinct for some days. Two species under the same pressure can grow the same defense.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{w.milestone.title}</span></div>
+
+    <section class="section" id="gene-flow">
+      <div class="section-head">
+        <h2>Gene flow</h2>
+        <p>Each species has a gene pool for each biome category. Once each in-game day, the pools of neighbor categories mix a little. Each gene moves {flowPct}% of the way to its frequency in each neighbor pool. Thus, a gene that grows in one category spreads slowly to the next ones.</p>
+      </div>
+      <div class="grid grid-2">
+        <figure class="card flow-map">
+          <div class="map" role="img" aria-label={`The neighbor categories: ${w.flow.neighbors.map((n) => `${names[n.id]}: ${n.neighbors.length ? n.neighbors.map((m) => names[m]).join(", ") : "none"}`).join(". ")}.`}>
+            <svg viewBox="0 0 540 280" aria-hidden="true">
+              {edges.map(([a, b]) => <line x1={place[a][0]} y1={place[a][1]} x2={place[b][0]} y2={place[b][1]} />)}
+              <rect class="island" x="430" y="6" width="100" height="72" rx="12" />
+            </svg>
+            {w.flow.neighbors.map((n) => (
+              <div class={`node${n.neighbors.length ? "" : " alone"}`} style={`left:${(place[n.id][0] / 540) * 100}%;top:${(place[n.id][1] / 280) * 100}%`}>
+                <span class="mc-slot sm"><Icon name={n.id} /></span>
+                <span class="name">{names[n.id]}</span>
+              </div>
+            ))}
+          </div>
+          <figcaption class="muted small">A line joins two neighbor categories. The End has no neighbors.</figcaption>
+        </figure>
+        <div class="stack">
+          <div class="card">
+            <h3>The End is alone</h3>
+            <p class="muted">{island || "The End has no neighbors."}</p>
+          </div>
+          <div class="card">
+            <h3>The rules</h3>
+            <p class="muted small">{w.flow.text}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="speed">
+      <div class="section-head">
+        <h2>Speed of evolution</h2>
+        <p>The difficulty of the world sets how fast the pools change. Each death changes the pool by the selection rate of the gene, times the speed of the difficulty.</p>
+      </div>
+      <div class="grid grid-4">
+        {w.speed.levels.map((l) => (
+          <div class="card tight speed">
+            <div class="speed-value">{l.value === 0 ? "0" : `${l.value}x`}</div>
+            <h3>{l.difficulty}</h3>
+            <p class="muted small">{l.value === 0 ? "No evolution." : l.value === 1 ? "The normal speed." : l.value < 1 ? "Slower evolution." : "Faster evolution."}</p>
+          </div>
+        ))}
+      </div>
+      <p class="muted small note">{w.speed.text} The gamerule <code>{speedRule.name}</code> sets a different speed. See <a href="#gamerules">Gamerules</a>.</p>
+    </section>
+
+    <section class="section" id="extinction">
+      <div class="section-head">
+        <h2>Extinction</h2>
+        <p>If players kill a species too much in one biome category, the species goes extinct there for some days. Then it comes back with the genes of its neighbors, as founders do.</p>
+      </div>
+      <ol class="steps grid grid-4">
+        {steps.map(([ic, title, text, msg]) => (
+          <li class="card tight">
+            <span class="mc-slot sm"><Icon name={ic} /></span>
+            <h3>{title}</h3>
+            <p class="muted small">{text}</p>
+            {msg && <p class="chat">{msg}</p>}
+          </li>
+        ))}
+      </ol>
+      <div class="grid grid-2 more">
+        <div class="callout"><h4>Why</h4><p class="muted small">{farm}</p></div>
+        <div class="callout"><h4>The notebook</h4><p class="muted small">{w.extinction.find((x) => /notebook marks/.test(x))}</p></div>
+      </div>
+    </section>
+
+    <section class="section" id="convergence">
+      <div class="section-head">
+        <h2>Convergent evolution</h2>
+        <p>{example}</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>A match</h3>
+          <p class="muted">Two species in the same biome category make a match when each one has a gene at {matchPct}% or more that counters the same pressure. The mod looks for new matches once each in-game day. When a new match starts, all players get a message:</p>
+          <p class="chat">{convergenceMsg}</p>
+        </div>
+        <div class="card">
+          <h3>The rules</h3>
+          <p class="muted small">{convergence}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="gamerules">
+      <div class="section-head">
+        <h2>Gamerules</h2>
+        <p>Two gamerules change these rules for one world. An operator sets them with the <code>/gamerule</code> command.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Gamerule</th><th>Default</th><th>Result</th><th>Example</th></tr></thead>
+          <tbody>
+            {gamerules.map((g) => (
+              <tr>
+                <td><code>{g.name}</code></td>
+                <td><code>{g.value}</code></td>
+                <td>{g.result}</td>
+                <td class="nowrap"><code>/gamerule {g.name} {g.example}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small note">The data pack guide gives the full rules and the files of the world data. See <a href={url("data-packs/#dp-world-rules")}>World rules</a> in the data pack guide.</p>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .flow-map { margin: 0; display: grid; gap: var(--s-3); }
+  .map { position: relative; width: 100%; aspect-ratio: 540 / 280; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map line { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; opacity: 0.7; }
+  .map .island { fill: none; stroke: var(--border-strong, var(--border)); stroke-width: 2; stroke-dasharray: 6 6; }
+  .node {
+    position: absolute; transform: translate(-50%, -50%);
+    display: grid; justify-items: center; gap: 2px;
+  }
+  .node .name { font-size: var(--fs-xs); font-weight: 600; background: var(--surface); padding: 0 4px; border-radius: 4px; }
+  .node.alone .name { color: var(--text-muted); }
+  .speed { text-align: center; display: grid; gap: var(--s-1); }
+  .speed-value { font-family: var(--font-display); font-size: var(--fs-xl, 1.6rem); color: var(--accent); }
+  .note { margin-top: var(--s-4); max-width: 80ch; }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { display: grid; gap: var(--s-2); align-content: start; }
+  .more { margin-top: var(--s-4); }
+  .chat {
+    font-family: var(--font-display); font-size: var(--fs-sm); color: #ffff55;
+    background: rgba(0, 0, 0, 0.55); padding: var(--s-2) var(--s-3); border-radius: 4px; margin-top: var(--s-2);
+  }
+  .nowrap { white-space: nowrap; }
+  @media (max-width: 560px) { .node .mc-slot.sm { width: 28px; height: 28px; } .node .mc-slot.sm :global(svg) { width: 18px; height: 18px; } }
+</style>
