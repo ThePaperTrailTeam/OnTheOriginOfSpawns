@@ -157,7 +157,7 @@ The husk and the drowned come out together in one alpha release.
 - Show a small sketch of the mob on its page, with its real gene textures.
 - Play a page-turn sound when the player changes a tab.
 
-### Milestone 5: Multiplayer and the Royal Society
+### Milestone 5: Multiplayer and the Royal Society (done)
 
 - Test shared pools and separate perks on a server.
 - Add the Royal Society block and the XP cost of a share.
