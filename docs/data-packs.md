@@ -1156,6 +1156,78 @@ A perk is a player adaptation.
 | `xp_cost` | integer, 0 or more | | The XP levels that the player pays |
 | `incompatible_with` | list of perk ids | `[]` | The perks that the player cannot have at the same time |
 
+## World rules
+
+These rules act on all pools of a world. They are not in data packs.
+
+### Speed of evolution
+
+The speed multiplies the selection rate of each gene at each death. It is 0
+on Peaceful, 0.5 on Easy, 1 on Normal, and 1.5 on Hard. Peaceful has no
+selection. The speed does not change the decay or the gene flow.
+
+### Gene flow
+
+Each in-game day, after the decay, each gene in a pool moves 2% of the way
+to its frequency in each neighbor pool of the same species. A pool that does
+not exist yet takes no part.
+
+| Category | Neighbors |
+|---|---|
+| `temperate` | `hot`, `cold`, `wet` |
+| `hot` | `temperate`, `wet`, `nether` |
+| `cold` | `temperate`, `wet` |
+| `wet` | `temperate`, `hot`, `cold` |
+| `nether` | `hot` |
+| `end` | None |
+
+### Extinction
+
+- Each kill of a mob by a player counts for its species in the category of
+  the biome of the death. Only a species that can carry genes counts. A tame
+  mob and a built iron golem do not count.
+- A count goes away after 3 in-game days.
+- At 225 kills in 3 days, all players get a warning, one time.
+- At 300 kills in 3 days, the species goes extinct in the category for 5
+  in-game days. Its natural spawns stop there, also the spawns of new
+  chunks. Spawners, spawn eggs, commands, raids, structures, and babies
+  still make the mob. The kills of an extinct species do not count.
+- After 5 days, the species comes back. Its pool becomes a copy of the
+  neighbor pool with the most genes over 0. With the same number of genes,
+  the pool with the higher sum of frequencies wins. A species in the End, or
+  with no neighbor pool, comes back with its own pool.
+- All players get a message when the species goes extinct and when it comes
+  back. The notebook marks the species on its tab, and the category on its
+  genes page.
+
+### Convergent evolution
+
+Each in-game day, after the decay and the gene flow, the mod looks for
+matches. A match is two species in the same category, each with a gene at
+50% or more that counters the same pressure. For each species, the gene with
+the highest frequency stands for the pressure. When a new match starts, all
+players get a message, for example "Convergent evolution: the spiders and
+the zombies of the hot biomes both resist fire." The text of a pressure is
+the translation key `pressure.<namespace>.<path>.text`. A match ends when a
+gene falls under 50%. The Convergence page of the notebook shows each match
+of now, with only the species that the player discovered: a species with a
+known or a seen family, other than the neutral family.
+
+### Gamerules
+
+| Gamerule | Default | Result |
+|---|---|---|
+| `originofspawns:evolution_speed` | `-1` | The speed of evolution in percent. 100 is the speed on Normal. The default, -1, follows the difficulty. For example, 200 makes evolution two times as fast as on Normal, and 0 stops it |
+| `originofspawns:extinction` | `true` | With `false`, no kill counts, no species goes extinct, and an extinct species spawns again |
+
+### World data
+
+| File | Contents |
+|---|---|
+| `data/originofspawns/gene_pools.dat` | The gene pools, and the day of the last decay |
+| `data/originofspawns/extinctions.dat` | The kills of players of the last 3 days, the extinct species with the day when they come back, and the warnings that the players got |
+| `data/originofspawns/convergences.dat` | The matches of convergent evolution of now |
+
 ## Debug commands
 
 The commands need permission level 2.
