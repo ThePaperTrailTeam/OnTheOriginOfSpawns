@@ -24,10 +24,10 @@ gives the uv of each part):
 Each gene keeps to its own zone, so that the marks stack:
 - The face. Herd Panic has a ring round each eye, on the face and on the
   front column of the sides. Winter Shag has the brow: row 0 of the face over
-  the eyes, the brow rows of the top, and rows 0 and 1 of the sides.
+  the eyes, the brow rows of the top, and rows 1 and 2 of the sides.
   Some strands of Winter Shag hang into the high row of the ring of Herd
   Panic. Herd Guard has the middle of the brow: columns 2 to 5 of row 0 of the
-  face, and the middle of the top of the head.
+  face, the middle of the top of the head, and row 0 of the sides.
 - The neck and the shoulders. Bull Neck has rows 0 to 3 of the back, the
   spine columns of the sides there, and the spine rows of the chest.
   Oxhide has the creases on the shoulders: rows 0 to 5 of the sides,
@@ -112,6 +112,7 @@ def legs(rows, faces=("right", "front", "left", "back")):
 def full_udder():
     # A full, deep pink udder with pale tips: the udder box and the udder on
     # the belly turn deep pink. The low row of each is pale, as full teats.
+    # The pink also shows on the low edge of the back half of the sides.
     pink = Mark(PINK, alpha=230)
     tip = Mark(TIP, alpha=220)
     for x, y in UDDER.cells(("right", "front", "left", "back")):
@@ -124,20 +125,26 @@ def full_udder():
                 edge = c in (3, 8) and r in (12, 17)
                 if not edge:
                     (tip if r == 17 and c in (4, 7) else pink).put(b.at("front", c, r))
+    # The full udder swells out under the low edge of the sides, so a
+    # breeder sees it from the side.
+    for r in range(13, 17):
+        put(pink, flank(9, r))
+        if r in (13, 15):
+            put(tip, flank(8, r))
     return [pink, tip]
 
 
 def cream_milk():
     # A cream belly that fades into the coat on the low sides: the belly is
     # cream, and the cream thins out over the two low columns of the sides.
-    cream = Mark(CREAM, alpha=170, order=-1)
-    fade = Mark(CREAM, alpha=110, order=-1)
-    thin = Mark(CREAM, alpha=60, order=-1)
+    cream = Mark(CREAM, alpha=190, order=-1)
+    fade = Mark(CREAM, alpha=175, order=-1)
+    thin = Mark(CREAM, alpha=105, order=-1)
     for c in range(12):
         for r in range(1, 18):
             put(cream, belly(c, r))
     for r in range(1, 18):
-        put(fade, [p for p in flank(9, r) if noise100(p[0], p[1], 7101) < 85])
+        put(fade, flank(9, r))
         put(thin, [p for p in flank(8, r) if noise100(p[0], p[1], 7102) < 60])
     return [cream, fade, thin]
 
@@ -182,8 +189,13 @@ def deep_brisket():
     for c in range(2, 10):
         if noise100(c, 0, 7301) < 70:
             put(deep, belly(c, 1))
+    # From the side, the fold hangs under the front of the body: the low
+    # columns of the front rows of the sides are dark.
     for c in (8, 9):
-        put(deep, flank(c, 0))
+        put(dark, flank(c, 0) + flank(c, 1))
+        put(deep, flank(c, 2))
+    for c in (6, 7):
+        put(deep, flank(c, 0) + flank(c, 1))
     for c in range(12):
         if noise100(c, 9, 7302) < 40:
             dark.pixels.pop(chest(c, 7)[0], None)
@@ -215,7 +227,7 @@ def quick_fattening():
     # A round, light belly: a light oval fills the middle of the belly, and
     # it rounds out over the low columns of the sides, so the belly looks
     # full.
-    light = Mark(PALE, alpha=185)
+    light = Mark(PALE, alpha=215)
     core = []
     for c in range(12):
         for r in range(4, 11):
@@ -244,6 +256,8 @@ def oxhide():
         for k in range(length):
             c = c0 + k
             r = r0 + (1 if k >= 3 else 0)
+            if c > 5 and r < 3:
+                break
             put(crease, flank(c, r))
             put(lit, flank(c, r - 1))
     lit.pixels = {p: g for p, g in lit.pixels.items() if p not in crease.pixels}
@@ -268,7 +282,7 @@ def sunbleached_hide():
 def winter_shag():
     # Long, rough hair on the brow, over the top of the eyes: long, rough
     # strands of a lighter brown cover the front of the top of the head and
-    # the brow over each eye, and they hang down the high rows of the sides.
+    # the brow over each eye, and they hang down rows 1 and 2 of the sides.
     hair = Mark("#A6845E", alpha=235)
     tuft = Mark("#C8A878", alpha=225)
     cells = []
@@ -280,8 +294,8 @@ def winter_shag():
         if noise100(c, 1, 7602) < 60:
             cells.append(face(c, 1))
     for c in range(1, 6):
-        cells += head_side(c, 0)
         cells += head_side(c, 1)
+        cells += head_side(c, 2)
     scatter([hair, tuft], cells, 100, 7601)
     return [hair, tuft]
 
@@ -364,7 +378,8 @@ def bull_neck():
 
 def herd_guard():
     # A dark, curly forelock between the horns: dark curls cover the middle
-    # of the top of the head and fall to the middle of the brow.
+    # of the top of the head and fall to the middle of the brow and over the
+    # high row of the sides.
     curl = Mark(DARK, alpha=225)
     lit = Mark("#7A5A48", alpha=215)
     for c in range(2, 6):
@@ -374,6 +389,10 @@ def herd_guard():
         (lit if c in (2, 4) else curl).put(face(c, 0))
     lit.put(face(3, 1))
     curl.put(face(4, 1))
+    # The curls fall over the high row of each side of the head, so the
+    # forelock shows from the side.
+    for c in range(1, 6):
+        put(lit if c % 3 == 1 else curl, head_side(c, 0))
     return [curl, lit]
 
 
@@ -429,7 +448,7 @@ MODEL_GENES = {
     "long_horns": (long_horns_model, "long_horns_horns"),
 }
 
-FUR = ("wet_nurse", "marbled_flank", "quick_fattening", "bull_neck", "herd_guard")
+FUR = ("wet_nurse", "marbled_flank", "quick_fattening", "bull_neck")
 
 
 if __name__ == "__main__":

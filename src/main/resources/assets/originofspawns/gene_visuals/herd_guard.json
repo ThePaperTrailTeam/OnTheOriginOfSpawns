@@ -14,20 +14,6 @@
 				"texture": "originofspawns:textures/gene_marks/herd_guard_1.png",
 				"tint": "#7A5A48"
 			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/herd_guard_2.png",
-				"tint": "#3A2A2C"
-			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/herd_guard_3.png",
-				"tint": "#7A5A48"
-			}
 		}
 	]
 }
