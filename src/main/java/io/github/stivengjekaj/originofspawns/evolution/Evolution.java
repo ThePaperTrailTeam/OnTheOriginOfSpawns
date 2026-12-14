@@ -269,6 +269,9 @@ public final class Evolution {
 		if (entity instanceof Player && source.getEntity() instanceof Mob killer) {
 			if (entity instanceof ServerPlayer victim) {
 				Discovery.learn(victim, killer);
+				if (countersPerks(victim, killer)) {
+					io.github.stivengjekaj.originofspawns.notebook.Records.grant(victim, io.github.stivengjekaj.originofspawns.notebook.Records.DIFFICULTIES_ON_THEORY);
+				}
 			}
 			onPlayerKilled(level, killer, source);
 			raiseVictim(entity, source);
@@ -278,9 +281,14 @@ public final class Evolution {
 		}
 		if (source.getEntity() instanceof ServerPlayer slayer) {
 			io.github.stivengjekaj.originofspawns.player.PlayerActivities.onKill(slayer, mob);
+			if (mob.hasAttached(ModAttachments.GENES)) {
+				io.github.stivengjekaj.originofspawns.notebook.Records.grant(slayer, io.github.stivengjekaj.originofspawns.notebook.Records.STRUGGLE_FOR_EXISTENCE);
+			}
 		}
-		if (source.getEntity() instanceof Player) {
-			Extinction.onPlayerKill(level, mob, level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
+		if (source.getEntity() instanceof Player
+				&& Extinction.onPlayerKill(level, mob, level.getServer().overworld().getGameTime() / TICKS_PER_DAY)
+						== Extinction.Result.EXTINCT && source.getEntity() instanceof ServerPlayer slayer) {
+			io.github.stivengjekaj.originofspawns.notebook.Records.grant(slayer, io.github.stivengjekaj.originofspawns.notebook.Records.EXTINCTION);
 		}
 		if (source.getEntity() instanceof ServerPlayer killer) {
 			Discovery.learn(killer, mob);
@@ -299,6 +307,25 @@ public final class Evolution {
 		for (CrowdTracker.Death death : crowd) {
 			select(level, mob.getType(), death.category(), new DeathContext(source, Set.of(DeathCondition.CROWD)));
 		}
+	}
+
+	/**
+	 * Returns true if the killer mob carries a gene that counters the pressure of a perk of the player.
+	 */
+	public static boolean countersPerks(ServerPlayer player, Mob killer) {
+		CarriedGenes carried = killer.getAttached(ModAttachments.GENES);
+		if (carried == null) {
+			return false;
+		}
+		var perks = player.level().registryAccess().lookupOrThrow(ModRegistries.PERK);
+		java.util.Set<ResourceKey<Pressure>> pressures = new java.util.HashSet<>();
+		for (var slot : io.github.stivengjekaj.originofspawns.player.PlayerEvolution.of(player).slots) {
+			slot.perk().map(perks::getValue).flatMap(io.github.stivengjekaj.originofspawns.definition.Perk::pressure)
+					.ifPresent(pressures::add);
+		}
+		Registry<Gene> genes = player.level().registryAccess().lookupOrThrow(ModRegistries.GENE);
+		return carried.genes().stream().map(genes::getValue)
+				.anyMatch(gene -> gene != null && pressures.contains(gene.counters()));
 	}
 
 	/**

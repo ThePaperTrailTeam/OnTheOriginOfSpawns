@@ -151,7 +151,11 @@ public final class PlayerKnowledge {
 	 */
 	public static int update(ServerPlayer player) {
 		PlayerEvolution data = PlayerEvolution.of(player);
-		int slots = slotsFor(percent(player));
+		int percent = percent(player);
+		if (percent >= io.github.stivengjekaj.originofspawns.notebook.Records.FULL_KNOWLEDGE) {
+			io.github.stivengjekaj.originofspawns.notebook.Records.grant(player, io.github.stivengjekaj.originofspawns.notebook.Records.RECAPITULATION);
+		}
+		int slots = slotsFor(percent);
 		if (slots <= data.openSlots) {
 			return 0;
 		}

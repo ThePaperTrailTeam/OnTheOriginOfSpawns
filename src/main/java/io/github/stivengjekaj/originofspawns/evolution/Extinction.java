@@ -52,15 +52,17 @@ public final class Extinction {
 	/**
 	 * Counts the kill of a mob by a player, in the category of the biome of the death. It sends the warning at
 	 * {@link #WARNING_KILLS} kills, and makes the species extinct at {@link #EXTINCT_KILLS} kills.
+	 *
+	 * @return what the kill did. A kill that does not count is {@link Result#IGNORED}
 	 */
-	public static void onPlayerKill(ServerLevel level, Mob mob, long day) {
+	public static Result onPlayerKill(ServerLevel level, Mob mob, long day) {
 		MinecraftServer server = level.getServer();
 		if (!enabled(server) || NeutralMobs.outsidePool(mob) || !hasGenes(server, mob.getType())) {
-			return;
+			return Result.IGNORED;
 		}
 		Extinctions.Key key = new Extinctions.Key(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
 				BiomeCategory.of(level.getBiome(mob.blockPosition())));
-		count(server, Extinctions.get(server), key, day);
+		return count(server, Extinctions.get(server), key, day);
 	}
 
 	/**
@@ -137,6 +139,7 @@ public final class Extinction {
 			}
 			broadcast(server, Component.translatable("message.originofspawns.back", plural(key.species()),
 					biomes(key.category())));
+			io.github.stivengjekaj.originofspawns.notebook.Records.grantAll(server, io.github.stivengjekaj.originofspawns.notebook.Records.GEOLOGICAL_SUCCESSION);
 		}
 		return back;
 	}

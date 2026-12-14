@@ -69,6 +69,8 @@ public final class Discovery {
 						&& player.hasLineOfSight(mob))) {
 			int total = seconds.merge(mob.getUUID(), 1, Integer::sum);
 			if (total >= SEEN_SECONDS) {
+				Records.observe(player, mob);
+				Records.grant(player, Records.VARIATION_UNDER_NATURE);
 				see(player, mob);
 			}
 		}
@@ -104,6 +106,8 @@ public final class Discovery {
 		if (genes == null) {
 			return false;
 		}
+		Records.observe(player, mob);
+		Records.grant(player, Records.VARIATION_UNDER_NATURE);
 		// A fight that ends in a death also teaches the genes of the mob.
 		io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.learnGenes(player, genes.genes());
 		String key = genes.family().translationKey();
@@ -113,6 +117,7 @@ public final class Discovery {
 		}
 		player.setAttached(ModAttachments.DISCOVERED, found.with(Set.of(key)));
 		io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.update(player);
+		Records.checkHybrids(player);
 		return true;
 	}
 }

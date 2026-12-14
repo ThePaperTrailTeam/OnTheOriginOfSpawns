@@ -68,6 +68,7 @@ public final class PlayerActions {
 		data.dirty = true;
 		data.save(player);
 		PlayerEffects.refreshAttributes(player);
+		io.github.stivengjekaj.originofspawns.notebook.Records.grant(player, io.github.stivengjekaj.originofspawns.notebook.Records.INSTINCT);
 		return PlayerPerks.Result.DONE;
 	}
 

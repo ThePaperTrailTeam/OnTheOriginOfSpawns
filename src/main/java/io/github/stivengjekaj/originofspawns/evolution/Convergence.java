@@ -40,6 +40,7 @@ public final class Convergence {
 		List<Convergences.Match> started = data.update(matches(server.registryAccess().lookupOrThrow(ModRegistries.GENE), pools));
 		for (Convergences.Match match : started) {
 			server.getPlayerList().broadcastSystemMessage(message(match), false);
+			io.github.stivengjekaj.originofspawns.notebook.Records.grantAll(server, io.github.stivengjekaj.originofspawns.notebook.Records.MUTUAL_AFFINITIES);
 		}
 		return started;
 	}
