@@ -49,6 +49,11 @@ It has no genes and no families of its own. It uses the villager genes.
   pool.
 - The zombie villager does not use the pressures of the zombie.
 
+## Display and parasite genes
+
+- The zombie villager uses the display genes and the parasite counters of
+  the villager, as [villager.md](villager.md) says.
+
 ## Body
 
 - The zombie villager has the zombie villager model and texture.
