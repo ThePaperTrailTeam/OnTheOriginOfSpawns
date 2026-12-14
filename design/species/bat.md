@@ -24,7 +24,7 @@ not 30.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 10, 2 for each major family |
+| Genes | 11: 3 for Flitter, and 2 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
@@ -125,6 +125,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Membrane Dart | Flitter | `player` | 30% more speed | 10% less maximum health | Wings: long, thin wings with pale edges |
 | Zig Flight | Flitter, sub Echoer | `player` | It steps aside from an aimed shot, one time each 6 seconds | 10% less maximum health | Wings: dark bars across the wing tips |
+| Phantom Wing | Flitter | `player` | When a player comes in 8 blocks, it cries as a phantom, and the player takes it for a phantom | Cats scare it, as they scare phantoms, and 10% less maximum health | Wings: blue-gray wings with pale, ragged edges, as of a phantom |
 
 ### Guanobat genes
 
@@ -155,6 +156,7 @@ The visual column gives the region and the mark.
 | Colonials, Huddle Roost | "3 or more bats in 6 blocks" is a `grouped` state with a count of 3 |
 | Colony Alarm | It works as a call on hurt. The called bats wake |
 | All genes | The bat does not attack |
+| Phantom Wing | A mimic gene. It plays the cry of a phantom, and the mob info panel shows a phantom to a player that does not know the gene. It works only while phantoms live in the same category, as [milestone-8.md](../milestone-8.md) says |
 
 ## Habitat selection
 
