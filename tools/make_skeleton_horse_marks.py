@@ -636,4 +636,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="skeleton horse genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="skeleton horse genes",
+              texture="assets/minecraft/textures/entity/horse/horse_skeleton.png")
