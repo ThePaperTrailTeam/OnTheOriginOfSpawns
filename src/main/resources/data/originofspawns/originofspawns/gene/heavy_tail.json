@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:dolphin/thickskin",
+	"sub_family": "originofspawns:dolphin/wavemaker",
+	"gains": [
+		{
+			"type": "cleave",
+			"part": 0.5,
+			"radius": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

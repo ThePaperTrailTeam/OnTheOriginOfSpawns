@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:dolphin",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": 0.15,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attack_interval",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": 0.2,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attack_interval",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": 0.3,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attack_interval",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:dolphin/thickskin",
+	"gains": [
+		{
+			"type": "thorns",
+			"damage": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "swim_speed",
+			"multiplier": 0.9
+		}
+	]
+}

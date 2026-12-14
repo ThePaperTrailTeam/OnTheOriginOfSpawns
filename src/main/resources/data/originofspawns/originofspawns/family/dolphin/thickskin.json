@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:dolphin",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 2,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "swim_speed",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 3,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "swim_speed",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 4,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "swim_speed",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

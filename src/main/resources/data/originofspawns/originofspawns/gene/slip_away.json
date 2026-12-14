@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:dolphin/diver",
+	"gains": [
+		{
+			"type": "dodge_melee",
+			"chance": 0.15
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

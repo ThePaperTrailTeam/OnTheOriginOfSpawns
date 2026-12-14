@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:dolphin/wavemaker",
+	"gains": [
+		{
+			"type": "push_on_hurt",
+			"radius": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

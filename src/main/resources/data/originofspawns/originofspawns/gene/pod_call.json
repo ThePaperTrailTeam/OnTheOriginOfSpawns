@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:dolphin/podkin",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 32
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

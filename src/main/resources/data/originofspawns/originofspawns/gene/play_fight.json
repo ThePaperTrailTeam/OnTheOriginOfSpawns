@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:warm",
+	"family": "originofspawns:dolphin/wavemaker",
+	"sub_family": "originofspawns:dolphin/podkin",
+	"gains": [
+		{
+			"type": "ally_effect_on_hit",
+			"effect": "minecraft:strength",
+			"seconds": 5,
+			"radius": 12
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

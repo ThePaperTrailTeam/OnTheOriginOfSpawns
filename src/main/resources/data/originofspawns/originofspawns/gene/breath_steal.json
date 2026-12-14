@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:in_water",
+	"family": "originofspawns:dolphin/snout",
+	"gains": [
+		{
+			"type": "drain_air",
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

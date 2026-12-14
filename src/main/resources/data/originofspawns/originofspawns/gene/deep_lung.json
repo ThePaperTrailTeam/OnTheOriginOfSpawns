@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:on_land",
+	"family": "originofspawns:dolphin/diver",
+	"gains": [
+		{
+			"type": "air_time",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

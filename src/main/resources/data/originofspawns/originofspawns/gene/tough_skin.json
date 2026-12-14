@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:dolphin/thickskin",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "swim_speed",
+			"multiplier": 0.9
+		}
+	]
+}

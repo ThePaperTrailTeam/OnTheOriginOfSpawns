@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:player_death",
+	"family": "originofspawns:dolphin/podkin",
+	"gains": [
+		{
+			"type": "anger_after_death",
+			"seconds": 300
+		}
+	],
+	"downsides": [
+		{
+			"type": "swim_speed",
+			"multiplier": 0.9
+		}
+	]
+}

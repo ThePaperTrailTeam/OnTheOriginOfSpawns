@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:dolphin/snout",
+	"sub_family": "originofspawns:dolphin/thickskin",
+	"gains": [
+		{
+			"type": "armor_break",
+			"multiplier": 2,
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

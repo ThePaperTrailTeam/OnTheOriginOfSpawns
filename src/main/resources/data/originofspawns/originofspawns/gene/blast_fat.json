@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:dolphin",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:dolphin/thickskin",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_explosion",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "swim_speed",
+			"multiplier": 0.9
+		}
+	]
+}

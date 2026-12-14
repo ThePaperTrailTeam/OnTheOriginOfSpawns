@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:dolphin",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "knockback",
+					"multiplier": 1.25,
+					"hits": "melee"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "knockback",
+					"multiplier": 1.5,
+					"hits": "melee"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "knockback",
+					"multiplier": 2,
+					"hits": "melee"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}
