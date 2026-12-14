@@ -1,0 +1,37 @@
+{
+	"region_map": "originofspawns:textures/region/skeleton.png",
+	"layers": [
+		{
+			"regions": [
+				"face",
+				"scalp",
+				"ribs"
+			],
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bleached_bone_0.png",
+				"tint": "#F6F4EE"
+			},
+			"order": -1
+		},
+		{
+			"regions": [
+				"face",
+				"scalp",
+				"ribs"
+			],
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bleached_bone_1.png",
+				"tint": "#FFFDF6"
+			},
+			"order": -1
+		}
+	]
+}

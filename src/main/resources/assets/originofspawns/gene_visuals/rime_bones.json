@@ -1,0 +1,41 @@
+{
+	"region_map": "originofspawns:textures/region/skeleton.png",
+	"layers": [
+		{
+			"regions": [
+				"arms",
+				"hands",
+				"legs",
+				"lower_legs",
+				"feet"
+			],
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rime_bones_0.png",
+				"tint": "#EEF4F6"
+			},
+			"order": -1
+		},
+		{
+			"regions": [
+				"arms",
+				"hands",
+				"legs",
+				"lower_legs",
+				"feet"
+			],
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rime_bones_1.png",
+				"tint": "#A8C0CC"
+			},
+			"order": -1
+		}
+	]
+}

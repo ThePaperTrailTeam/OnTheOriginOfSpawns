@@ -93,6 +93,12 @@ Pixel plan for the Hexers. Two Hexer genes are gene models that glow.
 - Hexmark has violet runes on the back of the head (x 25 to 29, y 10 to
   14) and on the outer faces of the upper arms (rows 1 to 4), and the gene
   model hexmark_runes makes them glow.
+
+The new genes of the sunlight and the snow pressures.
+- Bleached Bone (Ossified) bleaches the skull and the ribs a lighter color,
+  under the marks (order -1).
+- Rime Bones (Rattlers) has a rime of frost on the arms and the legs,
+  thicker on the low rows, under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -943,6 +949,41 @@ def hexmark_model():
     save_model("hexmark_runes", glow_texture(HEX), parts)
 
 
+def bleached_bone():
+    # Bleached bone: the skull and the ribs are bleached a lighter color by
+    # the sun, with the noise of the bone, and a few pale, dry specks. They
+    # go under the marks of other genes (order -1).
+    pale = Mark("#F6F4EE", alpha=170, order=-1, regions=["face", "scalp", "ribs"], materials=["bone"], size=16)
+    speck = Mark("#FFFDF6", alpha=200, order=-1, regions=["face", "scalp", "ribs"], materials=["bone"], size=16)
+    for y in range(16):
+        for x in range(16):
+            n = noise100(x, y, 161)
+            pale.put((x, y), 215 + n * 40 // 100)
+            if n > 90:
+                speck.put((x, y))
+    return [pale, speck]
+
+
+def rime_bones():
+    # A rime of frost on the arms and the legs: white rime in uneven patches,
+    # with pale blue gray edges, thicker on the low part of each limb. It
+    # goes under the marks of other genes (order -1).
+    limbs = ["arms", "hands", "legs", "lower_legs", "feet"]
+    rime = Mark("#EEF4F6", order=-1, regions=limbs, materials=["bone"])
+    edge = Mark("#A8C0CC", alpha=170, order=-1, regions=limbs, materials=["bone"])
+    for at in (arm, leg):
+        for face in SIDES:
+            for col in (0, 1):
+                for row in range(12):
+                    x, y = at(face, col, row)
+                    n = noise100(x, y, 162)
+                    if n < 18 + 3 * row:
+                        rime.put((x, y), 225 + noise100(x, y, 163) * 30 // 100)
+                    elif n < 26 + 3 * row:
+                        edge.put((x, y))
+    return [rime, edge]
+
+
 GENES = {
     "eagle_eye": eagle_eye,
     "deadeye": deadeye,
@@ -974,6 +1015,8 @@ GENES = {
     "blindshot": blindshot,
     "soulfire": soulfire,
     "hexmark": hexmark,
+    "bleached_bone": bleached_bone,
+    "rime_bones": rime_bones,
 }
 
 MODELS = {
