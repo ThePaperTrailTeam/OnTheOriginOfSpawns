@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "attribute_when", "when": "cold_biome", "attribute": "minecraft:max_health", "amount": 0.2, "operation": "add_multiplied_total" }],
+	"mutation_rate": 0
+}

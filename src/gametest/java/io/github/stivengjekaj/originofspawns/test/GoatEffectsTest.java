@@ -243,4 +243,133 @@ public class GoatEffectsTest {
 				"a 30% stronger jump looks about 30% farther");
 		helper.succeed();
 	}
+
+	static final ReusedEffects.Maker GOAT_MAKER = (helper, pos, genes) -> goat(helper, pos, genes);
+
+	@GameTest
+	public void theReusedCombatEffectsWorkOnAGoat(GameTestHelper helper) {
+		ReusedEffects.damageTaken(helper, GOAT_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHerdBleatAddsDamageForEachGoatNear(GameTestHelper helper) {
+		ReusedEffects.rally(helper, GOAT_MAKER, "test_rally_cry");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLedgeLeapLeapsAtThePrey(GameTestHelper helper) {
+		ReusedEffects.leap(helper, GOAT_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aCragDodgeStepsAsideFromAnAimedBow(GameTestHelper helper) {
+		ReusedEffects.sidestep(helper, GOAT_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGainsOfAGoatActOnThePlayerThatItRams(GameTestHelper helper) {
+		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_aura", "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		var hit = helper.getLevel().damageSources().noAggroMobAttack(goat);
+		goat.tickCount = 20;
+		io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.tick(goat, helper.getLevel());
+		helper.assertFalse(player.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "a calm goat gives no Weakness");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.modifyDamage(player, hit, 10.0F),
+				10.0F, "a calm goat has no first strike");
+		goat.setTarget(player);
+		io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.tick(goat, helper.getLevel());
+		helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.WEAKNESS), "the goat that rams the player gives Weakness");
+		helper.assertTrue(Math.abs(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.modifyDamage(player, hit, 10.0F)
+				- 15.0F) < 0.001F, "the goat has its first strike on the player that it rams");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aStoneBrowTakesNoExtraDamageFromACriticalHit(GameTestHelper helper) {
+		Goat brow = goat(helper, new BlockPos(1, 1, 1), "test_crit_immune");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		io.github.stivengjekaj.originofspawns.evolution.Evolution.markCritical(brow);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.modifyDamage(brow,
+				helper.getLevel().damageSources().playerAttack(player), 6.0F), 4.0F, "no extra damage from a critical hit");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSnowBlendHidesTheGoatFromAfar(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(1, 0, 1), net.minecraft.world.level.block.Blocks.SNOW_BLOCK);
+		helper.setBlock(new BlockPos(4, 0, 1), net.minecraft.world.level.block.Blocks.STONE);
+		Goat onSnow = goat(helper, new BlockPos(1, 1, 1), "test_snowdrift");
+		Goat onStone = goat(helper, new BlockPos(4, 1, 1), "test_snowdrift");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneEffects.hiddenBeyond(onSnow).orElse(-1.0F),
+				8.0F, "hidden past 8 blocks while its state is true");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneEffects.hiddenBeyond(onStone).isEmpty(),
+				"seen from far while its state is false");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSnowSlideLeavesPowderSnowOnlyInAir(GameTestHelper helper) {
+		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_rimefall");
+		io.github.stivengjekaj.originofspawns.evolution.GeneCombat.onDeath(goat, helper.getLevel());
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.POWDER_SNOW, new BlockPos(1, 1, 1));
+		Goat blocked = goat(helper, new BlockPos(4, 1, 1), "test_rimefall");
+		helper.setBlock(new BlockPos(4, 1, 1), net.minecraft.world.level.block.Blocks.OAK_FENCE);
+		io.github.stivengjekaj.originofspawns.evolution.GeneCombat.onDeath(blocked, helper.getLevel());
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.OAK_FENCE, new BlockPos(4, 1, 1));
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSnowStepGoatWalksOnPowderSnow(GameTestHelper helper) {
+		Goat plain = goat(helper, new BlockPos(1, 1, 1));
+		Goat walker = goat(helper, new BlockPos(5, 1, 5), "test_snowshoe");
+		helper.assertTrue(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(walker),
+				"the gene goat walks on powder snow");
+		helper.assertFalse(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(plain),
+				"a vanilla goat sinks in powder snow");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPeakGrudgeRamsTheNextPlayerAfterAKill(GameTestHelper helper) {
+		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_kill_watch");
+		var victim = CreeperEffectsTest.survivalPlayer(helper).player();
+		var next = CreeperEffectsTest.survivalPlayer(helper).player();
+		victim.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(2, 1, 1))));
+		next.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(4, 1, 1))));
+		victim.hurtServer(helper.getLevel(), helper.getLevel().damageSources().noAggroMobAttack(goat), 1000.0F);
+		helper.assertTrue(victim.isDeadOrDying(), "the goat kills the player");
+		helper.assertValueEqual(goat.getTarget(), next, "the goat targets the next player, and its ram goes at that player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anEchoPeakCallsTheHerdAtThePlayerThatItRams(GameTestHelper helper) {
+		Goat caller = goat(helper, new BlockPos(1, 1, 1), "test_goat_echo");
+		Goat herd = goat(helper, new BlockPos(5, 1, 5));
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		caller.setTarget(player);
+		caller.tickCount = 20;
+		io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.tick(caller, helper.getLevel());
+		helper.assertValueEqual(herd.getTarget(), player, "the herd targets the player, and its ram goes at that player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPeakBornHasMoreHealthOnlyInAColdBiome(GameTestHelper helper) {
+		Goat born = goat(helper, new BlockPos(1, 1, 1), "test_goat_peak_born");
+		boolean cold = io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(born,
+				io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.COLD_BIOME);
+		helper.succeedWhen(() -> {
+			var health = born.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+			double expected = health.getBaseValue() * (cold ? 1.2 : 1.0);
+			helper.assertTrue(Math.abs(health.getValue() - expected) < 0.0001, "the health follows the cold biome state");
+		});
+	}
 }
