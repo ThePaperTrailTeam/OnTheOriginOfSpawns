@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/shield_buster_1.png",
 				"tint": "#D8D0C0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_buster_2.png",
+				"tint": "#333333"
+			}
 		}
 	]
 }

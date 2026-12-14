@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/hold_grudge_1.png",
 				"tint": "#B04050"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hold_grudge_2.png",
+				"tint": "#F0C0C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hold_grudge_3.png",
+				"tint": "#B04050"
+			}
 		}
 	]
 }

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/saddle_guard_1.png",
 				"tint": "#B8B0A0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/saddle_guard_2.png",
+				"tint": "#2A3040"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/saddle_guard_3.png",
+				"tint": "#B8B0A0"
+			}
 		}
 	]
 }

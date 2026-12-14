@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/peak_born_1.png",
 				"tint": "#B8B4AC"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peak_born_2.png",
+				"tint": "#F5F5F5"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peak_born_3.png",
+				"tint": "#B8B4AC"
+			}
 		}
 	]
 }

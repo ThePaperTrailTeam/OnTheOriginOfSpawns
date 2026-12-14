@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/dust_dash_1.png",
 				"tint": "#886239"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dust_dash_2.png",
+				"tint": "#8A5A2E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dust_dash_3.png",
+				"tint": "#886239"
+			}
 		}
 	]
 }

@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/bone_frame_2.png",
 				"tint": "#18200E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_frame_3.png",
+				"tint": "#A6A08F"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_frame_4.png",
+				"tint": "#A8A08A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_frame_5.png",
+				"tint": "#18200E"
+			}
 		}
 	]
 }

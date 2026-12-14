@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/sand_leap_1.png",
 				"tint": "#706958"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_leap_2.png",
+				"tint": "#6C6960"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_leap_3.png",
+				"tint": "#706958"
+			}
 		}
 	]
 }

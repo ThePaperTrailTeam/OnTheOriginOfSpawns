@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/sand_spray_1.png",
 				"tint": "#836922"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_spray_2.png",
+				"tint": "#7B6A33"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_spray_3.png",
+				"tint": "#836922"
+			}
 		}
 	]
 }

@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/shield_vault_1.png",
 				"tint": "#9AA2AA"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_vault_2.png",
+				"tint": "#2A2E34"
+			}
 		}
 	]
 }

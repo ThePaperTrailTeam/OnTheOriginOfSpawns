@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/grave_barding_1.png",
 				"tint": "#5A5444"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grave_barding_2.png",
+				"tint": "#A6A08F"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grave_barding_3.png",
+				"tint": "#5A5444"
+			}
 		}
 	]
 }

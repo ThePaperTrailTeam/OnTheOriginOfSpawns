@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/night_trek_1.png",
 				"tint": "#616B72"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/night_trek_2.png",
+				"tint": "#546F7F"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/night_trek_3.png",
+				"tint": "#616B72"
+			}
 		}
 	],
 	"model": "originofspawns:night_trek_eyes"

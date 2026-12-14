@@ -21,6 +21,20 @@
 				"texture": "originofspawns:textures/gene_marks/sand_spit_2.png",
 				"tint": "#636B69"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_spit_3.png",
+				"tint": "#1A0E0A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_spit_4.png",
+				"tint": "#5F6D6A"
+			}
 		}
 	]
 }

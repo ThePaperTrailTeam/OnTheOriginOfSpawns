@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/shield_kick_1.png",
 				"tint": "#77674F"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_kick_2.png",
+				"tint": "#1E1812"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_kick_3.png",
+				"tint": "#77674F"
+			}
 		}
 	]
 }

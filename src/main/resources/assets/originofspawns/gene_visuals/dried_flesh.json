@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/dried_flesh_2.png",
 				"tint": "#756753"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dried_flesh_3.png",
+				"tint": "#140A08"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dried_flesh_4.png",
+				"tint": "#8A3A22"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dried_flesh_5.png",
+				"tint": "#756753"
+			}
 		}
 	]
 }

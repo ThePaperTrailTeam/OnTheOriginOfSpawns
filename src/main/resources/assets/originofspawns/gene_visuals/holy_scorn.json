@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/holy_scorn_1.png",
 				"tint": "#1A1612"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_scorn_2.png",
+				"tint": "#A6A08F"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_scorn_3.png",
+				"tint": "#1A1612"
+			}
 		}
 	]
 }

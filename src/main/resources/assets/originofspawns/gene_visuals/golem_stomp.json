@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/golem_stomp_1.png",
 				"tint": "#9CA1A5"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/golem_stomp_2.png",
+				"tint": "#8A9098"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/golem_stomp_3.png",
+				"tint": "#9CA1A5"
+			}
 		}
 	]
 }

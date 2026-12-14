@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/snack_bite_1.png",
 				"tint": "#7A4A24"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snack_bite_2.png",
+				"tint": "#4A2A14"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snack_bite_3.png",
+				"tint": "#7A4A24"
+			}
 		}
 	]
 }

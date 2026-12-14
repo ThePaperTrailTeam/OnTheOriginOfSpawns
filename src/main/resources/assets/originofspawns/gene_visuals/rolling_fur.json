@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/rolling_fur_2.png",
 				"tint": "#F4F0EA"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rolling_fur_3.png",
+				"tint": "#A8A4A0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rolling_fur_4.png",
+				"tint": "#6E6A66"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rolling_fur_5.png",
+				"tint": "#F4F0EA"
+			}
 		}
 	]
 }

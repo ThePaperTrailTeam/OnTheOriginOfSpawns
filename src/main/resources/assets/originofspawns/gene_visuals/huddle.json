@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/huddle_1.png",
 				"tint": "#5E5246"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/huddle_2.png",
+				"tint": "#A89880"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/huddle_3.png",
+				"tint": "#5E5246"
+			}
 		}
 	]
 }

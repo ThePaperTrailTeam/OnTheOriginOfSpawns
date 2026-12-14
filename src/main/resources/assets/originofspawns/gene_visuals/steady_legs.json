@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/steady_legs_1.png",
 				"tint": "#5A5A60"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/steady_legs_2.png",
+				"tint": "#8A8A8E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/steady_legs_3.png",
+				"tint": "#5A5A60"
+			}
 		}
 	]
 }

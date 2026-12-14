@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/charred_flesh_1.png",
 				"tint": "#E06A18"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/charred_flesh_2.png",
+				"tint": "#0E0A08"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/charred_flesh_3.png",
+				"tint": "#E06A18"
+			}
 		}
 	]
 }

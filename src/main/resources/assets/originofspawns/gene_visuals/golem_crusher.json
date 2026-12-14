@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/golem_crusher_1.png",
 				"tint": "#4A4E52"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/golem_crusher_2.png",
+				"tint": "#A0A4A8"
+			}
 		}
 	]
 }

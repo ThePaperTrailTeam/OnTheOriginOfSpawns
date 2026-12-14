@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rock_coat_1.png",
 				"tint": "#4A4644"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rock_coat_2.png",
+				"tint": "#8A8682"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rock_coat_3.png",
+				"tint": "#4A4644"
+			}
 		}
 	]
 }

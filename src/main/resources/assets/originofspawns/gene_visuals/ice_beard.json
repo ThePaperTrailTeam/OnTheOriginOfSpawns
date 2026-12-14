@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/ice_beard_1.png",
 				"tint": "#8CC8F0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ice_beard_2.png",
+				"tint": "#F5F5F5"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ice_beard_3.png",
+				"tint": "#8CC8F0"
+			}
 		}
 	]
 }

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/far_spit_1.png",
 				"tint": "#6A6A70"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/far_spit_2.png",
+				"tint": "#1C1C20"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/far_spit_3.png",
+				"tint": "#6A6A70"
+			}
 		}
 	]
 }

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/bamboo_armor_1.png",
 				"tint": "#2A6A14"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bamboo_armor_2.png",
+				"tint": "#5AB030"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bamboo_armor_3.png",
+				"tint": "#2A6A14"
+			}
 		}
 	]
 }

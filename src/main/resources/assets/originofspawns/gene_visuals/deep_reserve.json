@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/deep_reserve_1.png",
 				"tint": "#5D6A7E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_reserve_2.png",
+				"tint": "#4A586C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_reserve_3.png",
+				"tint": "#5D6A7E"
+			}
 		}
 	]
 }

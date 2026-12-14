@@ -22,6 +22,28 @@
 				"tint": "#9AA593"
 			},
 			"order": -1
+		},
+		{
+			"regions": [
+				"torso"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ghost_gallop_2.png",
+				"tint": "#9DA397"
+			},
+			"order": -1
+		},
+		{
+			"regions": [
+				"torso"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ghost_gallop_3.png",
+				"tint": "#9AA593"
+			},
+			"order": -1
 		}
 	]
 }

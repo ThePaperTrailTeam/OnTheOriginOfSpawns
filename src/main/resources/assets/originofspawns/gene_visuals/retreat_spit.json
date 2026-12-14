@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/retreat_spit_1.png",
 				"tint": "#5A3A26"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/retreat_spit_2.png",
+				"tint": "#2A1A12"
+			}
 		}
 	]
 }

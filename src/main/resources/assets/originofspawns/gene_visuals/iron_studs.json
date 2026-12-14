@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/iron_studs_2.png",
 				"tint": "#636A72"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/iron_studs_3.png",
+				"tint": "#3A2416"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/iron_studs_4.png",
+				"tint": "#656A6E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/iron_studs_5.png",
+				"tint": "#636A72"
+			}
 		}
 	]
 }

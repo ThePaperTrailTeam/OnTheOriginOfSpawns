@@ -5,21 +5,42 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_cloth_0.png",
-				"tint": "#B42018"
+				"tint": "#963026"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_cloth_1.png",
-				"tint": "#B15511"
+				"tint": "#A75725"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_cloth_2.png",
-				"tint": "#826A21"
+				"tint": "#82672F"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fire_cloth_3.png",
+				"tint": "#963026"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fire_cloth_4.png",
+				"tint": "#A75725"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fire_cloth_5.png",
+				"tint": "#82672F"
 			}
 		}
 	]

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/sore_loser_1.png",
 				"tint": "#6A0808"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sore_loser_2.png",
+				"tint": "#C01818"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sore_loser_3.png",
+				"tint": "#6A0808"
+			}
 		}
 	]
 }

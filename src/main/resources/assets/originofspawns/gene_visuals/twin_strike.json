@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/twin_strike_1.png",
 				"tint": "#2A2420"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_strike_2.png",
+				"tint": "#E8E0C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_strike_3.png",
+				"tint": "#2A2420"
+			}
 		}
 	]
 }

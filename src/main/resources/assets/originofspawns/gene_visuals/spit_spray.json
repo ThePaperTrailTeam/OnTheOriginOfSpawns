@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/spit_spray_1.png",
 				"tint": "#241A12"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/spit_spray_2.png",
+				"tint": "#4A2E1A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/spit_spray_3.png",
+				"tint": "#241A12"
+			}
 		}
 	]
 }

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/raid_scent_1.png",
 				"tint": "#3A2A26"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_scent_2.png",
+				"tint": "#272525"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_scent_3.png",
+				"tint": "#3A2A26"
+			}
 		}
 	],
 	"model": "originofspawns:raid_scent_nostrils"

@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/old_feud_2.png",
 				"tint": "#8A8078"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/old_feud_3.png",
+				"tint": "#F4C0C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/old_feud_4.png",
+				"tint": "#B04050"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/old_feud_5.png",
+				"tint": "#8A8078"
+			}
 		}
 	]
 }

@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/ram_dash_2.png",
 				"tint": "#5A2A1E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_dash_3.png",
+				"tint": "#716856"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_dash_4.png",
+				"tint": "#756751"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_dash_5.png",
+				"tint": "#5A2A1E"
+			}
 		}
 	]
 }

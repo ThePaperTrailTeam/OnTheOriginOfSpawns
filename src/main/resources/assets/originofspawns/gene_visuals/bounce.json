@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/bounce_1.png",
 				"tint": "#9A968E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bounce_2.png",
+				"tint": "#E8E4DC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bounce_3.png",
+				"tint": "#9A968E"
+			}
 		}
 	]
 }

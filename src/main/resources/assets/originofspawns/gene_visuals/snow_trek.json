@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/snow_trek_1.png",
 				"tint": "#C8CCD4"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_trek_2.png",
+				"tint": "#ECECEC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_trek_3.png",
+				"tint": "#C8CCD4"
+			}
 		}
 	]
 }

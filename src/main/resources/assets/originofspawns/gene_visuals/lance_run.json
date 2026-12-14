@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/lance_run_1.png",
 				"tint": "#4A5A34"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lance_run_2.png",
+				"tint": "#141C0E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lance_run_3.png",
+				"tint": "#4A5A34"
+			}
 		}
 	],
 	"model": "originofspawns:lance_run_mane"

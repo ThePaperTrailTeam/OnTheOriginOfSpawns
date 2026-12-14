@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/throat_bite_1.png",
 				"tint": "#3A3030"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/throat_bite_2.png",
+				"tint": "#151313"
+			}
 		}
 	]
 }

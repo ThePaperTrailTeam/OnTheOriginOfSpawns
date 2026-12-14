@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rotten_barding_1.png",
 				"tint": "#2E2618"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rotten_barding_2.png",
+				"tint": "#5A4A30"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rotten_barding_3.png",
+				"tint": "#2E2618"
+			}
 		}
 	]
 }

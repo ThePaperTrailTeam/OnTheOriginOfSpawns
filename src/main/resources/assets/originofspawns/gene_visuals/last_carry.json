@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/last_carry_2.png",
 				"tint": "#5A3A24"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/last_carry_3.png",
+				"tint": "#6F6959"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/last_carry_4.png",
+				"tint": "#A82820"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/last_carry_5.png",
+				"tint": "#5A3A24"
+			}
 		}
 	]
 }

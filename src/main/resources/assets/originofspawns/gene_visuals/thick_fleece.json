@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/thick_fleece_1.png",
 				"tint": "#8A7A64"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thick_fleece_2.png",
+				"tint": "#E0D0B4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thick_fleece_3.png",
+				"tint": "#8A7A64"
+			}
 		}
 	]
 }

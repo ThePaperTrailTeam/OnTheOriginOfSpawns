@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/saddle_wall_0.png",
-				"tint": "#2E3A78"
+				"tint": "#3E4A74"
 			}
 		},
 		{
@@ -26,7 +26,35 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/saddle_wall_3.png",
-				"tint": "#1A1E3C"
+				"tint": "#2A2E44"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/saddle_wall_4.png",
+				"tint": "#3E4A74"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/saddle_wall_5.png",
+				"tint": "#6E695B"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/saddle_wall_6.png",
+				"tint": "#A04A28"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/saddle_wall_7.png",
+				"tint": "#2A2E44"
 			}
 		}
 	]

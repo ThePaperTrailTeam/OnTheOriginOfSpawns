@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/peak_runner_1.png",
 				"tint": "#C8CCD0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peak_runner_2.png",
+				"tint": "#ECECEC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peak_runner_3.png",
+				"tint": "#C8CCD0"
+			}
 		}
 	]
 }

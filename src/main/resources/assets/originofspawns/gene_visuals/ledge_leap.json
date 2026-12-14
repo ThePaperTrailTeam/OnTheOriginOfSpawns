@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/ledge_leap_1.png",
 				"tint": "#787064"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ledge_leap_2.png",
+				"tint": "#B0A898"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ledge_leap_3.png",
+				"tint": "#787064"
+			}
 		}
 	]
 }

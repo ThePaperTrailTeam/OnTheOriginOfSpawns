@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/last_howl_1.png",
 				"tint": "#C8C0B4"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/last_howl_2.png",
+				"tint": "#F5F4EC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/last_howl_3.png",
+				"tint": "#C8C0B4"
+			}
 		}
 	]
 }

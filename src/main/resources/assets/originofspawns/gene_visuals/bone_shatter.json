@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/bone_shatter_1.png",
 				"tint": "#1A1612"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_shatter_2.png",
+				"tint": "#A7A08E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_shatter_3.png",
+				"tint": "#1A1612"
+			}
 		}
 	]
 }

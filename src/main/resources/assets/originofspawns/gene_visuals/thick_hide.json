@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/thick_hide_2.png",
 				"tint": "#776650"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thick_hide_3.png",
+				"tint": "#1A120A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thick_hide_4.png",
+				"tint": "#7A6448"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thick_hide_5.png",
+				"tint": "#776650"
+			}
 		}
 	]
 }

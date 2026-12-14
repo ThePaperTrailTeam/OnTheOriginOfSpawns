@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/high_vault_1.png",
 				"tint": "#1E2A14"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/high_vault_2.png",
+				"tint": "#9FA686"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/high_vault_3.png",
+				"tint": "#1E2A14"
+			}
 		}
 	]
 }

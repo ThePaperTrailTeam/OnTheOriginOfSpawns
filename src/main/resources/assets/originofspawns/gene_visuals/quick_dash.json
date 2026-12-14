@@ -28,6 +28,20 @@
 				"texture": "originofspawns:textures/gene_marks/quick_dash_3.png",
 				"tint": "#79664B"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_dash_4.png",
+				"tint": "#736852"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_dash_5.png",
+				"tint": "#79664B"
+			}
 		}
 	]
 }

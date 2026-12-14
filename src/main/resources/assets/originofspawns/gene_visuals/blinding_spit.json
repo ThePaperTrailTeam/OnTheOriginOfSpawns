@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/blinding_spit_2.png",
 				"tint": "#2A2A30"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blinding_spit_3.png",
+				"tint": "#E2EEF5"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blinding_spit_4.png",
+				"tint": "#8A8A84"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blinding_spit_5.png",
+				"tint": "#2A2A30"
+			}
 		}
 	]
 }

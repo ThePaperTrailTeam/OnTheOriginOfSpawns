@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/dread_bleat_0.png",
 				"tint": "#353331"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dread_bleat_1.png",
+				"tint": "#353331"
+			}
 		}
 	]
 }

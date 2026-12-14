@@ -5,20 +5,41 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spear_charge_0.png",
-				"tint": "#C01818"
+				"tint": "#9A2C28"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spear_charge_1.png",
-				"tint": "#4A0808"
+				"tint": "#4A1A16"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spear_charge_2.png",
+				"tint": "#6C6961"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/spear_charge_3.png",
+				"tint": "#9A2C28"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/spear_charge_4.png",
+				"tint": "#4A1A16"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/spear_charge_5.png",
 				"tint": "#6C6961"
 			}
 		}

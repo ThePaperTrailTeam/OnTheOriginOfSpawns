@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rage_roar_1.png",
 				"tint": "#8A3A10"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rage_roar_2.png",
+				"tint": "#F07820"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rage_roar_3.png",
+				"tint": "#8A3A10"
+			}
 		}
 	]
 }

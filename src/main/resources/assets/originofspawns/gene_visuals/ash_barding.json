@@ -21,6 +21,20 @@
 				"texture": "originofspawns:textures/gene_marks/ash_barding_2.png",
 				"tint": "#F57A20"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ash_barding_3.png",
+				"tint": "#8A8A88"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ash_barding_4.png",
+				"tint": "#1A1816"
+			}
 		}
 	]
 }

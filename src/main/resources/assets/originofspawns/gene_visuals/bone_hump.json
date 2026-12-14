@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/bone_hump_2.png",
 				"tint": "#3A2E22"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_hump_3.png",
+				"tint": "#6E685D"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_hump_4.png",
+				"tint": "#6C6962"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_hump_5.png",
+				"tint": "#3A2E22"
+			}
 		}
 	]
 }

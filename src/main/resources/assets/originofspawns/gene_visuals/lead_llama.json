@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/lead_llama_1.png",
 				"tint": "#7A0808"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lead_llama_2.png",
+				"tint": "#E01818"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lead_llama_3.png",
+				"tint": "#7A0808"
+			}
 		}
 	]
 }

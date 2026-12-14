@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/alarm_bleat_1.png",
 				"tint": "#A8A090"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/alarm_bleat_2.png",
+				"tint": "#F5F0D0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/alarm_bleat_3.png",
+				"tint": "#A8A090"
+			}
 		}
 	]
 }

@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/hard_kick_2.png",
 				"tint": "#71685A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hard_kick_3.png",
+				"tint": "#0E0A08"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hard_kick_4.png",
+				"tint": "#676870"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hard_kick_5.png",
+				"tint": "#71685A"
+			}
 		}
 	]
 }

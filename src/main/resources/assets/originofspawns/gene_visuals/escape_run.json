@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/escape_run_1.png",
 				"tint": "#5A5448"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/escape_run_2.png",
+				"tint": "#6D685F"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/escape_run_3.png",
+				"tint": "#5A5448"
+			}
 		}
 	]
 }

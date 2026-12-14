@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/alpha_mark_1.png",
 				"tint": "#A08E7C"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/alpha_mark_2.png",
+				"tint": "#2A1C14"
+			}
 		}
 	]
 }

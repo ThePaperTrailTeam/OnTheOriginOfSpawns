@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rend_1.png",
 				"tint": "#5A0808"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rend_2.png",
+				"tint": "#A81212"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rend_3.png",
+				"tint": "#5A0808"
+			}
 		}
 	]
 }

@@ -322,9 +322,9 @@ def fire_cloth():
     # A red cloth over the back: a red cloth lies over the back end of the
     # back and hangs down the rump and the high sides, with a hem of orange
     # and yellow flames.
-    red = Mark("#B42018")
-    orange = Mark("#FF7A18")
-    yellow = Mark("#FFD040")
+    red = Mark("#963026")
+    orange = Mark("#C8682C")
+    yellow = Mark("#DCAE50")
     for x, y, f, col, row in pixels(BODY, ("top",), rows=range(6)):
         (orange if row == 5 and col % 3 == 0 else red).put((x, y))
 
@@ -353,10 +353,10 @@ def saddle_wall():
     # A thick saddle blanket: a woven blanket of indigo and cream stripes
     # lies on the back round the hump, and hangs down the high sides, with a
     # thick, dark hem.
-    indigo = Mark("#2E3A78")
+    indigo = Mark("#3E4A74")
     cream = Mark("#E8DCC0")
     rust = Mark("#A04A28")
-    hem = Mark("#1A1E3C")
+    hem = Mark("#2A2E44")
 
     def weave(n):
         return (indigo, indigo, cream, rust, cream, indigo)[n % 6]
@@ -401,8 +401,8 @@ def last_carry():
 def spear_charge():
     # A red band round the body: a wide, red band round the body in front
     # of the hump, with dark edges and a pale spear point on each side.
-    red = Mark("#C01818")
-    edge = Mark("#4A0808")
+    red = Mark("#9A2C28")
+    edge = Mark("#4A1A16")
     point = Mark("#F0E8D8")
     tip = {(21, 4), (22, 4), (21, 5), (22, 5), (21, 6), (21, 7)}
     for c in range(20, 24):
@@ -799,4 +799,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="camel husk genes",
-              texture="assets/minecraft/textures/entity/camel/camel_husk.png")
+              texture="assets/minecraft/textures/entity/camel/camel_husk.png", fur=tuple(GENES))

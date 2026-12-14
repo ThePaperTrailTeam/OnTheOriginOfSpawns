@@ -21,6 +21,20 @@
 				"texture": "originofspawns:textures/gene_marks/snow_blend_2.png",
 				"tint": "#7A90A8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_blend_3.png",
+				"tint": "#F5F5F5"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_blend_4.png",
+				"tint": "#C4DAEE"
+			}
 		}
 	]
 }

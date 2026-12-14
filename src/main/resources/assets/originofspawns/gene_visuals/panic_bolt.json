@@ -16,6 +16,13 @@
 				"type": "erase",
 				"texture": "originofspawns:textures/gene_marks/panic_bolt_mask.png"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/panic_bolt_1.png",
+				"tint": "#A7A08C"
+			}
 		}
 	]
 }

@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/horde_hide_2.png",
 				"tint": "#D8C8A0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/horde_hide_3.png",
+				"tint": "#3A4250"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/horde_hide_4.png",
+				"tint": "#2E4A2A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/horde_hide_5.png",
+				"tint": "#D8C8A0"
+			}
 		}
 	]
 }

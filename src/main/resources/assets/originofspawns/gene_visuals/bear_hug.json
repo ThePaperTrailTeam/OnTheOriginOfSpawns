@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/bear_hug_1.png",
 				"tint": "#5A5A5E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bear_hug_2.png",
+				"tint": "#080808"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bear_hug_3.png",
+				"tint": "#5A5A5E"
+			}
 		}
 	]
 }

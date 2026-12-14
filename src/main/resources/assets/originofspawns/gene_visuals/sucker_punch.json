@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/sucker_punch_1.png",
 				"tint": "#8A3040"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sucker_punch_2.png",
+				"tint": "#E8A0A8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sucker_punch_3.png",
+				"tint": "#8A3040"
+			}
 		}
 	]
 }

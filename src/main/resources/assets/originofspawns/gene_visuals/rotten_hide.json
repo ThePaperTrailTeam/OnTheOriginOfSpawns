@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rotten_hide_1.png",
 				"tint": "#9FAE5B"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rotten_hide_2.png",
+				"tint": "#1E2A10"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rotten_hide_3.png",
+				"tint": "#9FAE5B"
+			}
 		}
 	]
 }

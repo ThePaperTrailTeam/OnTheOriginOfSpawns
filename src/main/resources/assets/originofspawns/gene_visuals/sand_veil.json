@@ -25,6 +25,19 @@
 				"tint": "#74684F"
 			},
 			"order": -1
+		},
+		{
+			"regions": [
+				"torso",
+				"spine",
+				"scalp"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_veil_1.png",
+				"tint": "#74684F"
+			},
+			"order": -1
 		}
 	]
 }

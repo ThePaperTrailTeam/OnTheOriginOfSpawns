@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/loud_roar_1.png",
 				"tint": "#B0A89C"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/loud_roar_2.png",
+				"tint": "#E8E0D4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/loud_roar_3.png",
+				"tint": "#B0A89C"
+			}
 		}
 	]
 }

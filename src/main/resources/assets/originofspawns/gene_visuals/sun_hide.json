@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/sun_hide_1.png",
 				"tint": "#6A5A3A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sun_hide_2.png",
+				"tint": "#2E2A1A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sun_hide_3.png",
+				"tint": "#6A5A3A"
+			}
 		}
 	]
 }

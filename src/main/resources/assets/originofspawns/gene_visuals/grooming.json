@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/grooming_1.png",
 				"tint": "#EAD6B8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grooming_2.png",
+				"tint": "#F5F2DC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grooming_3.png",
+				"tint": "#EAD6B8"
+			}
 		}
 	]
 }

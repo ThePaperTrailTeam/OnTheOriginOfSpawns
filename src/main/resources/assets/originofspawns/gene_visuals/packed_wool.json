@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/packed_wool_2.png",
 				"tint": "#C8B49A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/packed_wool_3.png",
+				"tint": "#9A8670"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/packed_wool_4.png",
+				"tint": "#5A4A3A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/packed_wool_5.png",
+				"tint": "#C8B49A"
+			}
 		}
 	]
 }
