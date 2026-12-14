@@ -122,7 +122,7 @@ Each gene counts its own use.
 | Thick hide | 10 | 10% less damage taken | 10% less speed |
 | Night eyes | 10 | Night vision in the dark | Blindness for 3 seconds when the player first stands in full sun |
 | Cold blood | 5 | Hunger drops 20% more slowly | Weakness in snowy biomes |
-| Gills | 10 | Two times the air under water | On land, the air bar drops slowly after 10 minutes in the sun, and comes back in water or rain |
+| Gills | 10 | Two times the air under water | After 10 minutes in the sun on land, the air bar does not fill. It drops 10 air each second, and at 0 the player takes 2 drown damage each second. Water or rain sets the time back to 0 |
 | Lean frame | 10 | 15% more sprint speed | 2 fewer hearts |
 | Scent mask | 10 | Mobs notice the player from 25% nearer | Animals run from the player |
 | Hollow bones | 5 | 40% less fall damage | 30% more knockback taken |
@@ -147,9 +147,12 @@ Each gene counts its own use.
 | Symbiosis | 10 | Tame animals in 8 blocks heal the player half a heart each 10 seconds | The player takes 25% of the damage of those tame animals |
 | Immune memory | 10 | Each bad effect that the player survives is 20% shorter the next time, to 60% at most | Good effects are 20% shorter |
 | Tough stomach | 5 | No bad effect from rotten flesh, spider eyes, raw chicken, or pufferfish | Golden apples give half their effects |
-| Bioluminescence | 5 | The player gives light level 10 | Mobs notice the player from 50% farther at night |
-| Mimic scent | 15 | Zombies, husks, and drowned do not target the player until it attacks one | Villagers trade 20% worse, and iron golems are angry at the player |
+| Bioluminescence | 5 | The player gives light level 10. The light block removes itself 2 seconds after its player leaves it | Mobs notice the player from 50% farther at night |
+| Mimic scent | 15 | Zombies, husks, and drowned do not target the player. After the player hits one of them, they target it again for 2 minutes | Villagers trade 20% worse, and iron golems are angry at the player |
 
+- "Notice" and "hear" use the vanilla visibility of the player. A range
+  over 100% cannot reach past the follow range of a mob, so "50% farther"
+  is less for most mobs.
 - Each perk counts as a pressure, as the classes do. A perk has the weight
   1. The weights of the same pressure add.
 
