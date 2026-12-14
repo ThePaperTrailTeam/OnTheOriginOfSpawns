@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/pig.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_wallow_0.png",
+				"tint": "#3E3036"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_wallow_1.png",
+				"tint": "#C8C0C4"
+			},
+			"order": -1
+		}
+	]
+}

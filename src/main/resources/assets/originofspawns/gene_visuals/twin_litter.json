@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/pig.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_litter_0.png",
+				"tint": "#D86A7A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_litter_1.png",
+				"tint": "#F4B8B8"
+			}
+		}
+	]
+}

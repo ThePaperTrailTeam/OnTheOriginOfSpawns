@@ -2572,6 +2572,37 @@ for key, color in SHEEP_DYES.items():
     BRED_WOOL[key] = (SHEEP_WOOL_PATH, color, SHEEP_WOOL_CUBES)
 
 
+# The pig, from PigModel and the 6 pixel legs of QuadrupedModel. The body
+# turns by 90 degrees round x. The cold pig has a coat over the body.
+PIG_FAMILIES = {
+    "porkers": ["lard_back", "twin_litter", "mast_fattening"],
+    "rooters": ["truffle_snout", "gleaner", "carrot_scent"],
+    "saddlebacks": ["long_boost", "quick_trot", "heavy_trot"],
+    "wallowers": ["dried_mud", "curly_coat", "deep_wallow"],
+    "bristlebacks": ["boar_bristle", "boar_shield", "wild_stripes"],
+}
+PIG_EXTRA = bred_extra(PIG_FAMILIES, {
+    "porkers": ["lard_back", "mast_fattening"], "rooters": ["truffle_snout", "gleaner"],
+    "saddlebacks": ["long_boost", "quick_trot"], "wallowers": ["dried_mud", "curly_coat"],
+    "bristlebacks": ["boar_bristle", "wild_stripes"],
+}, "bristlebacks")
+PIG_PIVOTS = {
+    "head": (0, 12, -6), "body": (0, 11, 2, 90, 0, 0),
+    "right_hind_leg": (-3, 18, 7), "left_hind_leg": (3, 18, 7),
+    "right_front_leg": (-3, 18, -5), "left_front_leg": (3, 18, -5),
+}
+PIG_CUBES = [
+    ("head", (0, 0), (-4, -4, -8), (8, 8, 8), False),
+    ("head", (16, 16), (-2, 0, -9), (4, 3, 1), False),
+    ("body", (28, 8), (-5, -10, -7), (10, 16, 8), False),
+] + [(leg, (0, 16), (-2, 0, -2), (4, 6, 4), False) for leg in SHEEP_LEGS]
+PIG_COAT = [("body", (28, 32), (-5, -10, -7), (10, 16, 8), False, 0.5)]
+PIG_FRAME, PIG_CLOSEUP = (24, 4, 48, 30), ((50, 32), (0, 14))
+for key, name, wraps in (("pig", "pig_temperate", ()), ("pig_warm", "pig_warm", ()), ("pig_cold", "pig_cold", PIG_COAT)):
+    add_bred(key, "assets/minecraft/textures/entity/pig/" + name + ".png", PIG_CUBES, PIG_PIVOTS, PIG_FRAME,
+             PIG_CLOSEUP, PIG_FAMILIES, PIG_EXTRA, COW_VIEWS, wraps)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

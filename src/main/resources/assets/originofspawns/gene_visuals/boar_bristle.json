@@ -1,0 +1,33 @@
+{
+	"region_map": "originofspawns:textures/region/pig.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/boar_bristle_0.png",
+				"tint": "#4A2E30"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/boar_bristle_1.png",
+				"tint": "#6E4A44"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/boar_bristle_2.png",
+				"tint": "#4A2E30"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/boar_bristle_3.png",
+				"tint": "#6E4A44"
+			}
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/pig.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_trot_0.png",
+				"tint": "#4A2E30"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_trot_1.png",
+				"tint": "#D8C8B0"
+			}
+		}
+	]
+}

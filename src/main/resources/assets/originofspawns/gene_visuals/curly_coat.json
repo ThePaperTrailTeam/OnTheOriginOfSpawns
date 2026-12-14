@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/pig.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/curly_coat_0.png",
+				"tint": "#F4DCC4"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/curly_coat_1.png",
+				"tint": "#6E4A44"
+			},
+			"order": -1
+		}
+	]
+}
