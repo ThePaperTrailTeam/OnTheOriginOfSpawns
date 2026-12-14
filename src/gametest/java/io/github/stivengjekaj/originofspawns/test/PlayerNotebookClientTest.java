@@ -8,6 +8,7 @@ import io.github.stivengjekaj.originofspawns.client.screen.NotebookScreen;
 import io.github.stivengjekaj.originofspawns.client.screen.PlayerPage;
 import io.github.stivengjekaj.originofspawns.player.PlayerActionPayload;
 import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
+import io.github.stivengjekaj.originofspawns.player.PlayerKnowledge;
 import io.github.stivengjekaj.originofspawns.player.PlayerPerks;
 import io.github.stivengjekaj.originofspawns.registry.ModItems;
 
@@ -28,6 +29,26 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			// The player knows each family and enough genes for 30%, so the knowledge opens 3 perk slots.
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				java.util.Set<String> names = new java.util.HashSet<>();
+				var families = PlayerKnowledge.familyEntries(server);
+				families.forEach(entry -> names.add(entry.names().iterator().next()));
+				player.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED,
+						new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(names, java.util.Set.of()));
+				var genes = PlayerKnowledge.geneEntries(server).stream().sorted().toList();
+				int total = families.size() + genes.size();
+				int needed = (int) Math.ceil(total * 0.305) - families.size();
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.knownGenes.addAll(genes.subList(0, needed));
+				data.save(player);
+				PlayerKnowledge.update(player);
+				if (PlayerEvolution.of(player).openSlots != 3) {
+					throw new AssertionError("30% opens 3 perk slots, not " + PlayerEvolution.of(player).openSlots);
+				}
+			});
+			context.waitTicks(3);
 			useNotebook(singleplayer);
 			context.waitForScreen(FirstStartScreen.class);
 			context.waitTicks(2);
@@ -54,7 +75,6 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				PlayerEvolution data = PlayerEvolution.of(player);
-				data.openSlots = 3;
 				data.inheritedUse = 420.0;
 				data.save(player);
 			});
@@ -67,12 +87,13 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 				PlayerPerks.put(player, 1, OriginOfSpawns.id("gills"));
 				PlayerEvolution data = PlayerEvolution.of(player);
 				data.slots.set(0, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id("thick_hide")), 72_000L));
-				data.secondFamily = Optional.of(OriginOfSpawns.id("warriors"));
+				// 150 points of fight make Warriors the second family at the next second.
+				data.activity.put(OriginOfSpawns.id("warriors"), 150.0);
 				data.epigenetics = new PlayerEvolution.Epigenetics(java.util.Collections.nCopies(200, "temperate"),
 						java.util.Map.of(), Optional.of("temperate"), 0L);
 				data.save(player);
 			});
-			context.waitTicks(5);
+			context.waitTicks(30);
 			context.takeScreenshot("player_tab");
 			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.PERKS));
 			context.waitTicks(2);
