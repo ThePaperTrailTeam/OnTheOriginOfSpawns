@@ -64,6 +64,10 @@ Pixel plan for the Acids.
 - Acid Pool: bubbles in the gel, the gene model acid_pool_bubbles.
 - Dissolve has green, sunken eyes: dark green eyes, and dark rings round them
   on the front of the gel.
+
+The new gene of the day pressure.
+- Sun Gel (Giants) has a warm, light yellow green on the top of the gel and
+  on rows 0 to 2 of its sides, under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -456,6 +460,21 @@ def dissolve():
     return [eye, ring]
 
 
+def sun_gel():
+    # Warmer, clearer gel on the top of the body: the top of the gel and the
+    # high rows of its sides are a warm, light yellow green, as gel in the
+    # sun, lightest in the middle of the top. It goes under the marks of
+    # other genes (order -1).
+    warm = Mark("#C8E878", alpha=170, order=-1)
+    light = Mark("#E4F4A8", alpha=150, order=-1)
+    for x, y, face, col, row in pixels(GEL, ("top",)):
+        (light if 2 <= col <= 5 and 2 <= row <= 5 else warm).put((x, y), 225 + noise100(x, y, 361) * 30 // 100)
+    for x, y, face, col, row in pixels(GEL, SIDES):
+        if row < 2 or row == 2 and noise100(x, y, 362) < 50:
+            warm.put((x, y), 225 + noise100(x, y, 363) * 30 // 100)
+    return [warm, light]
+
+
 GENES = {
     "great_blob": great_blob,
     "heavy_body": heavy_body,
@@ -487,6 +506,7 @@ GENES = {
     "burning_gel": burning_gel,
     "acid_pool": acid_pool,
     "dissolve": dissolve,
+    "sun_gel": sun_gel,
 }
 
 # Each gene with a model: the maker of the model and its name.

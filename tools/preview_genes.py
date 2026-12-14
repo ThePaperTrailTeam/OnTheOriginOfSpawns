@@ -484,7 +484,7 @@ ENDERMITE_EXTRA = {
 
 # The families of the slime, from design/species/slime.md.
 SLIME_FAMILIES = {
-    "giants": ["great_blob", "heavy_body", "thick_gel", "swell", "mother_gel", "wide_reach"],
+    "giants": ["great_blob", "heavy_body", "thick_gel", "swell", "mother_gel", "wide_reach", "sun_gel"],
     "splitters": ["many_pieces", "tiny_teeth", "quick_split", "scatter", "gel_trap", "bud"],
     "gluers": ["sticky_hit", "gel_trail", "gum_skin", "glue_grip", "sticky_pounce", "cling"],
     "bouncers": ["high_hop", "long_hop", "quick_hop", "slam", "water_hop", "acid_landing"],
