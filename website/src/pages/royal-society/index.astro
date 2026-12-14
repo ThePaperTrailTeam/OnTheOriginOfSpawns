@@ -90,7 +90,7 @@ const exampleFamily = site.families.find((f) => f.species === "zombie")?.name ??
               <span class="arrow" aria-hidden="true">&rarr;</span>
               <span class="mc-slot lg" title={s.desk.name}><img src={url("img/royal_society_desk.png")} alt={s.desk.name} width="48" height="48" /></span>
             </div>
-            <p class="muted small">{find(s.desk.rules, /^Recipe:/, "the recipe").replace(/^Recipe: /, "")}</p>
+            <p class="muted small">{cap(find(s.desk.rules, /^Recipe:/, "the recipe").replace(/^Recipe: /, ""))}</p>
           </div>
           <div class="card cost">
             <h3>The cost of a share</h3>
