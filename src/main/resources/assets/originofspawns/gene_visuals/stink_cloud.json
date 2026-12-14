@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/sulfur_cube.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stink_cloud_0.png",
+				"tint": "#A88A20"
+			}
+		}
+	]
+}

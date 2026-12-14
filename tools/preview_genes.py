@@ -2231,6 +2231,15 @@ def cubes_of(tex, genes, baby=False):
     # The ghast texture has 2x2 pixels for each uv unit.
     cubes = [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": 0.0, "mirror": m,
               "texture": tex, "scale": MOB.get("tex_scale", 1.0)} for b, uv, f, s, m in body]
+    if MOB.get("inner"):
+        # The inner cube of the sulfur cube: SulfurCubeInnerLayer draws it
+        # with its own texture, with the layers that have the target
+        # "inner". The outer cube is see-through.
+        for cube in cubes:
+            cube["translucent"] = True
+        inner = zombie(MOB["inner"][0], genes, target="inner")
+        cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": 0.0, "mirror": m,
+                   "texture": inner, "scale": 1.0} for b, uv, f, s, m in MOB["inner"][1]]
     if MOB.get("wool"):
         # The wool of a sheep: SheepWoolLayer draws the fur model with the
         # wool texture, and the dye color multiplies it. The layers with the
@@ -2331,7 +2340,9 @@ def zombie(tex, genes, baby=False, outer=False, target=None):
                 if target is not None:
                     if layer.get("target") != target:
                         continue
-                elif layer.get("target") == "wind":
+                elif layer.get("target") not in (None, "outer"):
+                    # A layer of another texture: the wind of the breeze,
+                    # or the inner cube of the sulfur cube.
                     continue
                 else:
                     on_outer = layer.get("target") == "outer"
@@ -2452,6 +2463,8 @@ BRED_VIEWS = {}
 # The wool of a sheep: the texture, the dye color, and the cubes of the fur
 # model, with an inflate. A sheared sheep has no entry.
 BRED_WOOL = {}
+# The inner cube of a look: its texture and its cubes.
+BRED_INNER = {}
 
 
 def bred_extra(families, picks, night_family):
@@ -3087,6 +3100,29 @@ add_bred("nautilus", "assets/minecraft/textures/entity/nautilus/nautilus.png", Z
          NAUTILUS_EXTRA, [(145, 15), (-35, -30), (-90, 5)])
 
 
+# The sulfur cube, from SulfurCubeModel: a see-through outer cube, and an
+# inner cube with its own texture.
+SULFUR_CUBE_FAMILIES = {
+    "gulpers": ["deep_gulp", "strong_digest", "tight_seal"],
+    "rebounders": ["rubber_skin", "slick_skin", "air_pocket"],
+    "fissioners": ["triple_split", "heir_split", "slime_fed"],
+    "brimstoners": ["ember_core", "steady_fuse", "stink_cloud"],
+    "crusters": ["hard_rind", "fire_crust", "heavy_core"],
+}
+SULFUR_CUBE_EXTRA = bred_extra(SULFUR_CUBE_FAMILIES, {
+    "gulpers": ["deep_gulp", "tight_seal"], "rebounders": ["rubber_skin", "air_pocket"],
+    "fissioners": ["triple_split", "slime_fed"], "brimstoners": ["ember_core", "stink_cloud"],
+    "crusters": ["hard_rind", "heavy_core"],
+}, "brimstoners")
+SULFUR_CUBE_CUBES = [("body", (0, 0), (-9, -9, -9), (18, 18, 18), False)]
+SULFUR_CUBE_FRAME, SULFUR_CUBE_CLOSEUP = (16, 0, 32, 30), ((34, 32), (0, 15))
+add_bred("sulfur_cube", "assets/minecraft/textures/entity/sulfur_cube/sulfur_cube_outer.png", SULFUR_CUBE_CUBES,
+         {"body": (0, 15, 0)}, SULFUR_CUBE_FRAME, SULFUR_CUBE_CLOSEUP, SULFUR_CUBE_FAMILIES, SULFUR_CUBE_EXTRA,
+         [(-30, 20), (150, 20), (-30, -35)])
+BRED_INNER["sulfur_cube"] = ("assets/minecraft/textures/entity/sulfur_cube/sulfur_cube_inner.png",
+                             [("body", (0, 36), (-8, -8, -8), (16, 16, 16), False)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
@@ -3274,6 +3310,9 @@ def set_mob(species):
             # turn, from behind at a turn, and from the side, a little from
             # above.
             MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
+    MOB["inner"] = None
+    if species in BRED_INNER:
+        MOB["inner"] = (find_zombie_texture(BRED_INNER[species][0]), BRED_INNER[species][1])
     MOB["wool"] = None
     if species in BRED_WOOL:
         path, color, wool_cubes = BRED_WOOL[species]

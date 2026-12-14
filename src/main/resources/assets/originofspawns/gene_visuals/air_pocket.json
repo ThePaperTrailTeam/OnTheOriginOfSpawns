@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/sulfur_cube.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/air_pocket_0.png",
+				"tint": "#F5F0D3"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/air_pocket_1.png",
+				"tint": "#8A8458"
+			}
+		}
+	]
+}
