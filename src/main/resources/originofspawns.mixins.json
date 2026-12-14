@@ -38,6 +38,7 @@
 		"CreeperMixin",
 		"CrossbowItemMixin",
 		"CubeMobMoveControlMixin",
+		"DolphinMixin",
 		"EndermanLookForPlayerGoalMixin",
 		"EndermanMixin",
 		"EndermanTakeBlockGoalMixin",

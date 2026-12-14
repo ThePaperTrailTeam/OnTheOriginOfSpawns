@@ -83,4 +83,24 @@ public class DolphinEffectsTest {
 				"a dolphin that fights the player has its first strike");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSwimSpeedGeneMakesTheDolphinSwimFaster(GameTestHelper helper) {
+		SkeletonHorseEffectsTest.flood(helper);
+		Dolphin plain = dolphin(helper, new BlockPos(1, 1, 1));
+		Dolphin swimmer = dolphin(helper, new BlockPos(6, 1, 1), "test_horse_swim");
+		for (Dolphin each : java.util.List.of(plain, swimmer)) {
+			each.setNoGravity(true);
+			each.baseTick();
+			helper.assertTrue(each.isInWater(), "the dolphin is in water");
+			each.setDeltaMovement(Vec3.ZERO);
+			each.setSpeed(0.2F);
+			each.travel(new Vec3(0.0, 0.0, 1.0));
+		}
+		double plainSpeed = Math.hypot(plain.getDeltaMovement().x, plain.getDeltaMovement().z);
+		double swimSpeed = Math.hypot(swimmer.getDeltaMovement().x, swimmer.getDeltaMovement().z);
+		helper.assertTrue(plainSpeed > 0.0, "the plain dolphin swims");
+		helper.assertTrue(Math.abs(swimSpeed - plainSpeed * 1.3) < 0.0001, "30% more push in water, not " + swimSpeed / plainSpeed);
+		helper.succeed();
+	}
 }
