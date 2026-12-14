@@ -275,16 +275,16 @@ public class PlayerPage {
 				"biome_category.originofspawns." + key)).orElse(Component.translatable("screen.originofspawns.notebook.player.none"));
 		y = line(graphics, font, Component.translatable("screen.originofspawns.notebook.player.buff", buff), left, y,
 				width, INK);
-		MutableComponent minutes = Component.empty();
+		// The six categories in two rows of three, so that no name and its time break apart.
+		int cellWidth = width / 3;
+		int cell = 0;
 		for (Map.Entry<Epigenetics.Category, Integer> entry : Epigenetics.minutes(data).entrySet()) {
-			if (!minutes.getSiblings().isEmpty()) {
-				minutes.append("  ");
-			}
-			minutes.append(Component.translatable("screen.originofspawns.notebook.player.minutes",
+			Component text = Component.translatable("screen.originofspawns.notebook.player.minutes",
 					Component.translatable("biome_category.originofspawns." + entry.getKey().key() + ".short"),
-					entry.getValue()));
+					entry.getValue());
+			graphics.text(font, text, left + (cell % 3) * cellWidth, y + (cell / 3) * (font.lineHeight + 1), FADED_INK, false);
+			cell++;
 		}
-		line(graphics, font, minutes, left, y, width, FADED_INK);
 	}
 
 	private int familyLine(GuiGraphicsExtractor graphics, Font font, String key, Optional<Identifier> family, int left,
