@@ -242,6 +242,7 @@ The states for `when` are:
 | `not_cold_biome` | The mob is in a biome that is not cold enough for snow |
 | `in_raid` | The mob is a raider in an active raid |
 | `not_in_raid` | The mob is not a raider in an active raid |
+| `on_lead` | The mob is on a lead, or it follows a player that holds its food |
 
 #### Hits
 
@@ -854,6 +855,26 @@ act on a sting that hurts its target and on each hit of a golem. The spit of
 a llama is a projectile hit, so the effects with `hits` `projectile` act on
 it: `damage_dealt_when` changes the spit damage (1 in vanilla). `throw_rate`
 and `throw_range` change the time and the range of the spit.
+
+#### Farm animals
+
+| Type | Fields | Result |
+|---|---|---|
+| `extra_milk` | `chance` | When a player milks the mob with a bucket, or fills a bowl at a mooshroom, a second empty container of the stack in the hand also fills, with this chance. With one container in the hand, nothing more happens. The largest chance counts |
+| `milk_effect` | `effect`, `seconds`, `amplifier` (`0`) | The milk bucket or the stew from the mob also gives the status effect. The milk first removes all effects, as in vanilla |
+| `milk_cooldown` | `seconds` | The mob gives milk or stew only one time in this many seconds. The largest time counts |
+| `drops` | `item`, `count`, `chance` (`1`) | Changes the death drops. A positive count adds this many of the item, with the chance. A negative count takes this many away, but the mob still drops at least one. A mob that dies on fire drops the smelted item |
+| `shear_drops` | `count` (`1`) | The shears give this many more of the item that they give, for example a mushroom of a mooshroom |
+| `growth_aura` | `radius` (`8`), `multiplier` | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it |
+| `calf_growth` | `multiplier` (`1`), `food_multiplier` (`1`) | A bred baby of the mob starts with its age divided by the multiplier. Food that a player gives to a baby with this effect makes it grow the food multiplier times as much |
+| `panic_time` | `multiplier` | Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds old |
+| `panic_call` | `radius` (`12`), `speed` (`0`), `seconds` (`4`) | When something hurts the mob, the mobs of its species in the radius panic for the seconds, and run faster by the speed part |
+| `guard_young` | `radius` (`4`), `damage` (`2`), `cooldown_seconds` (`3`), `range` (`12`) | When a hostile mob comes in the radius of a baby of the same species in the range, the mob charges it and hits it for the damage, one time each cooldown. It does not attack players |
+| `burn_limit` | `seconds` | The mob does not burn longer than this after it leaves the fire. The smallest time counts |
+
+A mob that converts into a species that carries all of its genes keeps them,
+and its pedigree. A sheared mooshroom becomes a cow with the same genes.
+For `push_on_hurt`, a `strength` of 0.5 pushes a mob about 3 blocks.
 
 #### Players
 
