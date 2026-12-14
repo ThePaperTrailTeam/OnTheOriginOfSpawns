@@ -135,7 +135,7 @@ public class DeathFactsTest {
 	@GameTest
 	public void golemKillIsAGolemDeath(GameTestHelper helper) {
 		Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 4));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 4));
 		Set<DeathCondition> facts = Evolution.facts(zombie, helper.getLevel().damageSources().mobAttack(golem),
 				helper.getLevel());
 		helper.assertTrue(facts.contains(DeathCondition.GOLEM), "golem");

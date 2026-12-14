@@ -221,7 +221,7 @@ public class CreeperEffectsTest {
 	 */
 	static float blastDamageToGolem(GameTestHelper helper, String... genes) {
 		Creeper creeper = creeperWith(helper, new BlockPos(1, 1, 2), genes);
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 2));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 2));
 		float before = golem.getHealth();
 		explode(creeper);
 		float lost = before - golem.getHealth();
@@ -248,13 +248,13 @@ public class CreeperEffectsTest {
 	@GameTest(environment = BLASTS, padding = 8)
 	public void aBlastGivesItsEffectsToTheEntitiesThatItHurts(GameTestHelper helper) {
 		Creeper plain = creeperWith(helper, new BlockPos(1, 1, 1));
-		IronGolem plainGolem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 1));
+		IronGolem plainGolem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 1));
 		explode(plain);
 		helper.assertTrue(plainGolem.getHealth() < plainGolem.getMaxHealth(), "the plain blast hurts the golem");
 		helper.assertTrue(plainGolem.getActiveEffects().isEmpty(), "the plain blast gives no effects");
 		plainGolem.discard();
 		Creeper stunner = creeperWith(helper, new BlockPos(1, 1, 1), "test_concussion");
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 1));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 1));
 		explode(stunner);
 		helper.assertTrue(golem.hasEffect(MobEffects.NAUSEA), "the blast gives Nausea");
 		helper.assertValueEqual(golem.getEffect(MobEffects.SLOWNESS).getDuration(), 100, "Slowness for 5 seconds");
@@ -297,8 +297,8 @@ public class CreeperEffectsTest {
 	public void anAftershockIsASmallerSecondBlast(GameTestHelper helper) {
 		explode(creeperWith(helper, new BlockPos(1, 1, 1), "test_aftershock"));
 		// The golems come after the first blast. The second blast has a radius of 1.5, so it reaches 3 blocks.
-		IronGolem near = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 1));
-		IronGolem far = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 1));
+		IronGolem near = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 1));
+		IronGolem far = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 1));
 		helper.runAfterDelay(30, () -> helper.assertValueEqual(near.getHealth(), near.getMaxHealth(),
 				"no second blast before 2 seconds"));
 		helper.runAfterDelay(45, () -> {
@@ -308,7 +308,7 @@ public class CreeperEffectsTest {
 		});
 		helper.runAfterDelay(50, () -> {
 			// A golem at the place of the blasts takes damage from a blast of each size.
-			IronGolem later = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 1));
+			IronGolem later = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 1));
 			helper.runAfterDelay(50, () -> {
 				helper.assertValueEqual(later.getHealth(), later.getMaxHealth(), "no third blast");
 				helper.succeed();

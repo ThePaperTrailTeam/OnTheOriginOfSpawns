@@ -249,7 +249,7 @@ public class SkeletonHorseEffectsTest {
 		helper.assertValueEqual(grounded.getHealth(), grounded.getMaxHealth(), "no damage from the lightning");
 		helper.assertTrue(grounded.getRemainingFireTicks() <= 0, "no fire from the lightning");
 		SkeletonHorse brace = MountEffectsTest.mob(helper, EntityTypes.SKELETON_HORSE, new BlockPos(1, 1, 6), "test_golem_bait");
-		var golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 6));
+		var golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 6));
 		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.modifyDamage(brace,
 				level.damageSources().mobAttack(golem), 4.0F), 6.0F, "the damage from a golem changes");
 		helper.setBlock(new BlockPos(4, 1, 4), Blocks.WATER);

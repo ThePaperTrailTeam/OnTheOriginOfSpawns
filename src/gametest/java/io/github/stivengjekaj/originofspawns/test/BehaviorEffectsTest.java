@@ -297,7 +297,7 @@ public class BehaviorEffectsTest {
 	public void golemsTurnToTheBait(GameTestHelper helper) {
 		Zombie bait = zombieWith(helper, new BlockPos(1, 1, 1), "test_attract_golems");
 		Zombie plain = zombieWith(helper, new BlockPos(5, 1, 5));
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1));
 		golem.setTarget(plain);
 		GeneBehaviors.attractGolems(bait, helper.getLevel(), new GeneEffect.AttractGolems(16.0F));
 		helper.assertTrue(golem.getTarget() == bait, "the golem attacks the bait first");

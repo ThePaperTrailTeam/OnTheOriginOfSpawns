@@ -170,7 +170,7 @@ public class RavagerEffectsTest {
 	@GameTest
 	public void aSweepHornsHurtsTheVanillaTargetsNearTheTargetButNotTheRaiders(GameTestHelper helper) {
 		Ravager ravager = ravager(helper, new BlockPos(1, 1, 1), "test_sweep_horns");
-		var golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 4));
+		var golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 4));
 		var villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(5, 1, 4));
 		var pillager = MountEffectsTest.mob(helper, EntityTypes.PILLAGER, new BlockPos(4, 1, 5));
 		Pig pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
@@ -258,7 +258,7 @@ public class RavagerEffectsTest {
 		Ravager ravager = ravager(helper, new BlockPos(2, 1, 2), "test_twin_strike");
 		var vindicator = MountEffectsTest.mob(helper, EntityTypes.VINDICATOR, new BlockPos(2, 1, 2));
 		vindicator.startRiding(ravager, true, false);
-		var golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(2, 1, 5));
+		var golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(2, 1, 5));
 		io.github.stivengjekaj.originofspawns.evolution.GeneCombat.onHit(ravager, golem);
 		helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the vindicator on the ravager hits the golem");
 		helper.succeed();

@@ -66,7 +66,7 @@ final class ReusedEffects {
 
 	static void damageToGolems(GameTestHelper helper, Maker maker) {
 		Mob mob = maker.at(helper, new BlockPos(5, 1, 5), "test_golem_bane");
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 1));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 1));
 		helper.assertValueEqual(GeneCombat.modifyDamage(golem, helper.getLevel().damageSources().mobAttack(mob), 4.0F),
 				6.0F, "1.5 times the damage to a golem");
 	}

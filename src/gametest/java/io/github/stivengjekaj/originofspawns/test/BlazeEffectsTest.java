@@ -115,11 +115,11 @@ public class BlazeEffectsTest {
 
 	@GameTest(environment = CreeperEffectsTest.BLASTS)
 	public void deepBurnMakesTheFireOfTheFireballsLonger(GameTestHelper helper) {
-		IronGolem plainTarget = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
+		IronGolem plainTarget = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
 		hitWithFireball(helper, blazeWith(helper, new BlockPos(1, 1, 1)), plainTarget);
 		helper.assertValueEqual(plainTarget.getRemainingFireTicks(), 100, "a plain fireball burns for 5 seconds");
 		plainTarget.discard();
-		IronGolem target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
+		IronGolem target = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
 		hitWithFireball(helper, blazeWith(helper, new BlockPos(1, 1, 1), "test_deep_burn"), target);
 		helper.assertValueEqual(target.getRemainingFireTicks(), 220, "the fireball burns for 6 more seconds");
 		helper.succeed();
@@ -321,7 +321,7 @@ public class BlazeEffectsTest {
 	@GameTest
 	public void skyGuardMakesTheBlazeRiseOverAGolem(GameTestHelper helper) {
 		Pig pig = CreeperEffectsTest.pigAt(helper, new BlockPos(6, 1, 1));
-		helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
+		MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
 		helper.assertValueEqual(riseInOneStep(helper, blazeWith(helper, new BlockPos(2, 1, 2)), pig), 0.0,
 				"a plain blaze does not rise");
 		helper.assertTrue(riseInOneStep(helper, blazeWith(helper, new BlockPos(2, 1, 2), "test_sky_guard"), pig) > 0.0,
@@ -483,7 +483,7 @@ public class BlazeEffectsTest {
 
 	@GameTest
 	public void whiteHeatAndGolemMeltChangeTheDamageOfTheFireballs(GameTestHelper helper) {
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
 		Blaze hot = blazeWith(helper, new BlockPos(1, 1, 1), "test_white_heat");
 		helper.assertValueEqual(GeneCombat.modifyDamage(golem, fireballHit(helper, hot), 5.0F), 7.0F,
 				"40% more damage from a fireball");

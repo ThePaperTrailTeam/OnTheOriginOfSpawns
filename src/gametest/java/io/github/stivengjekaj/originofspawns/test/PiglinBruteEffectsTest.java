@@ -94,7 +94,7 @@ public class PiglinBruteEffectsTest {
 	public void rustAxeGivesWeaknessOnlyToIronGolems(GameTestHelper helper) {
 		PiglinBrute brute = bruteWith(helper, new BlockPos(4, 1, 4), "test_rust_axe");
 		Pig pig = CreeperEffectsTest.pigAt(helper, new BlockPos(1, 1, 1));
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 6));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 6));
 		GeneCombat.onHit(brute, pig);
 		GeneCombat.onHit(brute, golem);
 		helper.assertFalse(pig.hasEffect(MobEffects.WEAKNESS), "a pig gets no Weakness");

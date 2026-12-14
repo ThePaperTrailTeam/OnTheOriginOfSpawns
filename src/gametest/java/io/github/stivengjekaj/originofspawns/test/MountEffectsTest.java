@@ -64,7 +64,7 @@ public class MountEffectsTest {
 
 	@GameTest
 	public void theRidersOfAMountGetItsGuardAndTheMountDoesNot(GameTestHelper helper) {
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(7, 1, 7));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(7, 1, 7));
 		var player = CreeperEffectsTest.survivalPlayer(helper).player();
 		var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
 		sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
@@ -190,7 +190,7 @@ public class MountEffectsTest {
 	public void theKickDoesTwoTimesTheDamageToAGolemAndStopsAShield(GameTestHelper helper) {
 		var level = helper.getLevel();
 		Mob camel = mob(helper, EntityTypes.CAMEL_HUSK, new BlockPos(1, 1, 6), "test_kick");
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 6));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(6, 1, 6));
 		GeneCombat.kick(camel, level, golem);
 		helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 12.0F, "(4 + 2) times 2 to a golem");
 		var player = CreeperEffectsTest.shieldedPlayer(helper);

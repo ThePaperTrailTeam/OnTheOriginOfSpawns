@@ -357,11 +357,11 @@ public class GhastEffectsTest {
 
 	@GameTest(environment = CreeperEffectsTest.BLASTS, padding = 8)
 	public void emberSpitSetsTheTargetOfTheFireballOnFire(GameTestHelper helper) {
-		IronGolem plainTarget = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, BLAST);
+		IronGolem plainTarget = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, BLAST);
 		hitWithFireball(helper, ghastWith(helper, new BlockPos(5, 1, 5)), plainTarget);
 		helper.assertValueEqual(plainTarget.getRemainingFireTicks(), 0, "a plain fireball does not set the target on fire");
 		plainTarget.discard();
-		IronGolem target = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, BLAST);
+		IronGolem target = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, BLAST);
 		hitWithFireball(helper, ghastWith(helper, new BlockPos(5, 1, 5), "test_ember_spit"), target);
 		helper.assertValueEqual(target.getRemainingFireTicks(), 80, "the fireball sets the target on fire for 4 seconds");
 		helper.succeed();
@@ -369,11 +369,11 @@ public class GhastEffectsTest {
 
 	@GameTest(environment = CreeperEffectsTest.BLASTS, padding = 8)
 	public void golemBombDoesMoreBlastDamageToGolems(GameTestHelper helper) {
-		IronGolem plainGolem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, BLAST.east(1));
+		IronGolem plainGolem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, BLAST.east(1));
 		explodeFireball(helper, ghastWith(helper, new BlockPos(5, 1, 5)), BLAST);
 		float plain = plainGolem.getMaxHealth() - plainGolem.getHealth();
 		plainGolem.discard();
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, BLAST.east(1));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, BLAST.east(1));
 		explodeFireball(helper, ghastWith(helper, new BlockPos(5, 1, 5), "test_golem_bane"), BLAST);
 		float bomb = golem.getMaxHealth() - golem.getHealth();
 		helper.assertTrue(plain > 0.0F, "the plain blast hurts the golem");

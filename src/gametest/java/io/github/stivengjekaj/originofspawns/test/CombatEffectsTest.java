@@ -77,7 +77,7 @@ public class CombatEffectsTest {
 	@GameTest
 	public void golemsDoMoreDamage(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_golem_bait");
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 3));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(3, 1, 3));
 		helper.assertValueEqual(GeneCombat.modifyDamage(zombie, helper.getLevel().damageSources().mobAttack(golem), 4.0F),
 				6.0F, "golem damage");
 		helper.assertValueEqual(GeneCombat.modifyDamage(zombie, helper.getLevel().damageSources().generic(), 4.0F),

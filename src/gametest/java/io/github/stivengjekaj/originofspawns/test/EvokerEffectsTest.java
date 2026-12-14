@@ -320,7 +320,7 @@ public class EvokerEffectsTest {
 	public void mindTrickHidesTheEvokerFromIronGolems(GameTestHelper helper) {
 		Evoker tricked = evokerWith(helper, new BlockPos(1, 1, 1), "test_mind_trick");
 		Evoker plain = evokerWith(helper, new BlockPos(1, 1, 4));
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 2));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 2));
 		golem.setTarget(tricked);
 		helper.assertTrue(golem.getTarget() == null, "the golem ignores the evoker");
 		golem.setTarget(plain);

@@ -497,7 +497,7 @@ public class BreezeEffectsTest {
 	}
 
 	static IronGolem golemAt(GameTestHelper helper) {
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, BURST.east());
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, BURST.east());
 		golem.setNoGravity(true);
 		return golem;
 	}

@@ -358,7 +358,7 @@ public class GuardianEffectsTest {
 	@GameTest(environment = CreeperEffectsTest.BLASTS, maxTicks = 200)
 	public void aPlainGuardianStopsItsLaserOnANearTarget(GameTestHelper helper) {
 		pool(helper);
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, SHOOTER.east(2));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, SHOOTER.east(2));
 		Guardian guardian = shooter(helper, golem);
 		helper.runAtTickTime(150, () -> {
 			helper.assertTrue(guardian.getTarget() == null, "the guardian drops a target in 3 blocks");
@@ -370,7 +370,7 @@ public class GuardianEffectsTest {
 	@GameTest(environment = CreeperEffectsTest.BLASTS, maxTicks = 200)
 	public void closeSnapFiresAtOnceOnANearTarget(GameTestHelper helper) {
 		pool(helper);
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, SHOOTER.east(2));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, SHOOTER.east(2));
 		shooter(helper, golem, "test_close_snap");
 		// The goal waits 10 ticks before the lock, and the laser fires one tick after it.
 		helper.succeedWhen(() -> {
@@ -395,7 +395,7 @@ public class GuardianEffectsTest {
 	}
 
 	static IronGolem target(GameTestHelper helper) {
-		return helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, TARGET);
+		return MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, TARGET);
 	}
 
 	/**

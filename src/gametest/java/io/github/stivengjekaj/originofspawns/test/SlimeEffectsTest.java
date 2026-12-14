@@ -430,7 +430,7 @@ public class SlimeEffectsTest {
 	 * Tests damage to and the damage taken effects on a cube of each size.
 	 */
 	static void damageGenesWorkAtEachSize(GameTestHelper helper, EntityType<? extends AbstractCubeMob> type) {
-		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 1));
+		IronGolem golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(1, 1, 1));
 		for (int size : SIZES) {
 			AbstractCubeMob cube = cubeWith(helper, type, new BlockPos(5, 1, 5), size, "test_golem_bane",
 					"test_evoker_wards");

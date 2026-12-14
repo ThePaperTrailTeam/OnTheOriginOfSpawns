@@ -161,7 +161,7 @@ public class WitherSkeletonEffectsTest {
 	@GameTest
 	public void damageToATagHitsGolemsHarder(GameTestHelper helper) {
 		WitherSkeleton wither = witherWith(helper, new BlockPos(1, 1, 1), "test_golem_bane");
-		var golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1));
+		var golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1));
 		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 4));
 		var hit = helper.getLevel().damageSources().mobAttack(wither);
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "a pig is not in the tag");
