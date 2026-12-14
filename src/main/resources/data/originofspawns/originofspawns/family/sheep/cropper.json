@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:sheep",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "graze_rate",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "graze_strip",
+					"chance": 0.2,
+					"radius": 1
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "graze_rate",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "graze_strip",
+					"chance": 0.15,
+					"radius": 1
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "graze_rate",
+					"multiplier": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "graze_strip",
+					"chance": 0.1,
+					"radius": 1
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:sheep/muttoner",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": 4,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

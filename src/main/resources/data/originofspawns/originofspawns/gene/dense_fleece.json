@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:sheep/fleecer",
+	"gains": [
+		{
+			"type": "shear_drops",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:sheep/cropper",
+	"gains": [
+		{
+			"type": "graze_rate",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "graze_strip",
+			"chance": 1,
+			"radius": 1
+		}
+	]
+}

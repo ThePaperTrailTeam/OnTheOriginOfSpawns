@@ -1,0 +1,71 @@
+{
+	"species": "minecraft:sheep",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:mutton",
+					"count": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "shear_drops",
+					"count": -1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:mutton",
+					"count": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "shear_drops",
+					"count": -1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:mutton",
+					"count": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "shear_drops",
+					"count": -1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

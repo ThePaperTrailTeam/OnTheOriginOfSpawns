@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:sheep/flocker",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:safe_fall_distance",
+			"amount": 5,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "panic_jump",
+			"chance": 0.05,
+			"blocks": 1.5
+		}
+	]
+}

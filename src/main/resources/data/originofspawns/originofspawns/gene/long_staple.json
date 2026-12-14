@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:sheep/fleecer",
+	"gains": [
+		{
+			"type": "shear_drops",
+			"count": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "regrow_meals",
+			"count": 2
+		}
+	]
+}

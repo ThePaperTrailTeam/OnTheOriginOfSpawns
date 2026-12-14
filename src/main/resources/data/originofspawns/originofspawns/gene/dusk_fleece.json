@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sheep/tinter",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hostile": true,
+			"when": "night"
+		}
+	],
+	"downsides": [
+		{
+			"type": "wool_color",
+			"color": "gray"
+		}
+	]
+}

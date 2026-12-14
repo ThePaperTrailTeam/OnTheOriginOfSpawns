@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:sheep/tinter",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"when": "hot_biome"
+		},
+		{
+			"type": "damage_taken",
+			"damage_types": "#originofspawns:hot_blocks",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "wool_color",
+			"color": "brown"
+		}
+	]
+}

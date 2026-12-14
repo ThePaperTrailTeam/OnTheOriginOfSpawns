@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:sheep",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 14
+				}
+			],
+			"debuffs": [
+				{
+					"type": "wool_color",
+					"chance": 0.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 12
+				}
+			],
+			"debuffs": [
+				{
+					"type": "wool_color",
+					"chance": 0.4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "wool_color",
+					"chance": 0.25
+				}
+			]
+		}
+	]
+}
