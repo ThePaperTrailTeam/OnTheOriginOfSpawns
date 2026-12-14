@@ -471,7 +471,8 @@ public sealed interface GeneEffect {
 			Map.entry("hidden_from_hunters", HiddenFromHunters.CODEC),
 			Map.entry("calm_near_tempter", CalmNearTempter.CODEC),
 			Map.entry("tempt_call", TemptCall.CODEC),
-			Map.entry("panic_jump", PanicJump.CODEC)
+			Map.entry("panic_jump", PanicJump.CODEC),
+			Map.entry("shear_second_color", ShearSecondColor.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8162,6 +8163,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "panic_jump";
+		}
+	}
+
+	/**
+	 * When a player shears the sheep, it also drops this much wool of its second color: the natural color of its other
+	 * parent. A sheep from the pool takes a random natural color of its biome. Piebald: 1.
+	 */
+	record ShearSecondColor(int count) implements GeneEffect {
+		public static final MapCodec<ShearSecondColor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(ShearSecondColor::count)
+		).apply(instance, ShearSecondColor::new));
+
+		@Override
+		public String type() {
+			return "shear_second_color";
 		}
 	}
 }

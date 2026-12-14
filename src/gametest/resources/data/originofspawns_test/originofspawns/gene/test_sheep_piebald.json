@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "shear_second_color", "count": 1 }],
+	"mutation_rate": 0
+}

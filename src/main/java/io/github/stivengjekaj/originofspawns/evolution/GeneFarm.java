@@ -97,6 +97,13 @@ public final class GeneFarm {
 			return;
 		}
 		ItemStack first = drops.getFirst().copy();
+		if (mob instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep && mob.level() instanceof ServerLevel level) {
+			int second = GeneEffects.of(mob).filter(GeneEffect.ShearSecondColor.class::isInstance)
+					.mapToInt(effect -> ((GeneEffect.ShearSecondColor) effect).count()).sum();
+			if (second > 0) {
+				drops.add(new ItemStack(net.minecraft.world.item.Items.WOOL.pick(secondColor(sheep, level)), second));
+			}
+		}
 		int change = 0;
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			if (effect instanceof GeneEffect.ShearDrops shear && (shear.chance() >= 1.0F || mob.getRandom().nextFloat() < shear.chance())) {
@@ -248,6 +255,12 @@ public final class GeneFarm {
 	 * world.
 	 */
 	public static void onBred(Mob first, Mob second, net.minecraft.world.entity.AgeableMob baby) {
+		if (baby instanceof net.minecraft.world.entity.animal.sheep.Sheep lamb) {
+			// The second color is the natural color of the parent whose color the lamb does not have.
+			net.minecraft.world.item.DyeColor a = naturalColor(first);
+			net.minecraft.world.item.DyeColor b = naturalColor(second);
+			lamb.setAttached(ModAttachments.SECOND_COLOR, a == lamb.getColor() ? b : a);
+		}
 		double multiplier = java.util.stream.Stream.of(first, second).flatMap(GeneEffects::of)
 				.filter(GeneEffect.CalfGrowth.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.CalfGrowth) effect).multiplier()).max().orElse(1.0);
@@ -579,5 +592,26 @@ public final class GeneFarm {
 			mob.needsSync = true;
 			mob.removeAttached(ModAttachments.PANIC_JUMP);
 		}
+	}
+
+	static net.minecraft.world.item.DyeColor naturalColor(Mob mob) {
+		net.minecraft.world.item.DyeColor color = mob.getAttached(ModAttachments.NATURAL_COLOR);
+		if (color != null) {
+			return color;
+		}
+		return mob instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep ? sheep.getColor() : net.minecraft.world.item.DyeColor.WHITE;
+	}
+
+	/**
+	 * Returns the second color of a sheep. A sheep with no parents gets a random natural color of its biome the first
+	 * time.
+	 */
+	public static net.minecraft.world.item.DyeColor secondColor(net.minecraft.world.entity.animal.sheep.Sheep sheep, ServerLevel level) {
+		net.minecraft.world.item.DyeColor color = sheep.getAttached(ModAttachments.SECOND_COLOR);
+		if (color == null) {
+			color = net.minecraft.world.entity.animal.sheep.Sheep.getRandomSheepColor(level, sheep.blockPosition());
+			sheep.setAttached(ModAttachments.SECOND_COLOR, color);
+		}
+		return color;
 	}
 }

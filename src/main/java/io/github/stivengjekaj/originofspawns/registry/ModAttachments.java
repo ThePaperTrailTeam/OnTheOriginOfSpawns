@@ -551,6 +551,12 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Float> PANIC_JUMP = AttachmentRegistry.create(OriginOfSpawns.id("panic_jump"));
 
+	/**
+	 * The second wool color of a sheep: the natural color of its other parent. The game saves it.
+	 */
+	public static final AttachmentType<net.minecraft.world.item.DyeColor> SECOND_COLOR = AttachmentRegistry.createPersistent(
+			OriginOfSpawns.id("second_color"), net.minecraft.world.item.DyeColor.CODEC);
+
 	private ModAttachments() {
 	}
 

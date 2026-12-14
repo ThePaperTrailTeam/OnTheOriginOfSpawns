@@ -176,4 +176,29 @@ public class SheepEffectsTest {
 		helper.assertFalse(sheep.hasAttached(jump), "the jump is used");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPiebaldLambGivesOneWoolOfTheColorOfItsOtherParent(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Sheep white = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_piebald");
+		Sheep black = sheep(helper, new BlockPos(3, 1, 2), "test_sheep_piebald");
+		black.setColor(DyeColor.BLACK);
+		black.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.NATURAL_COLOR, DyeColor.BLACK);
+		white.spawnChildFromBreeding(level, black);
+		var lambs = level.getEntitiesOfClass(Sheep.class, white.getBoundingBox().inflate(3.0), Sheep::isBaby);
+		helper.assertValueEqual(lambs.size(), 1, "one lamb");
+		Sheep lamb = lambs.getFirst();
+		DyeColor expected = lamb.getColor() == DyeColor.WHITE ? DyeColor.BLACK : DyeColor.WHITE;
+		helper.assertValueEqual(lamb.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.SECOND_COLOR),
+				expected, "the second color is the color of the other parent");
+		// The test makes the lamb an adult with the gene, so that it can be sheared.
+		lamb.setAge(0);
+		lamb.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+				new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(java.util.List.of(
+						net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns_test", "test_sheep_piebald"))));
+		lamb.shear(level, SoundSource.PLAYERS, new ItemStack(Items.SHEARS));
+		// The lamb has a color other than the second color, so each wool of the second color comes from the gene.
+		helper.assertValueEqual(CowEffectsTest.dropped(helper, lamb, Items.WOOL.pick(expected)), 1, "the shears also give the second color");
+		helper.succeed();
+	}
 }
