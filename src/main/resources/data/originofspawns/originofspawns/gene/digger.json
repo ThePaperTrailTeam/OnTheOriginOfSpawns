@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:spider",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:dry",
 	"family": "originofspawns:spider/trapdoor",
 	"gains": [
 		{

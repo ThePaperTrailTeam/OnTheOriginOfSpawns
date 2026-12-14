@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:bogged",
-	"counters": "originofspawns:alone",
+	"counters": "originofspawns:night",
 	"family": "originofspawns:bogged/mosshide",
 	"sub_family": "originofspawns:bogged/vinebound",
 	"gains": [

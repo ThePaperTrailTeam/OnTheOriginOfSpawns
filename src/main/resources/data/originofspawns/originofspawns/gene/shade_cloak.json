@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:piglin",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:night",
 	"family": "originofspawns:piglin/huntsman",
 	"gains": [
 		{

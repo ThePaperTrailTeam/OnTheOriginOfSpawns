@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:breeze",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:cold",
 	"family": "originofspawns:breeze/tempest",
 	"gains": [
 		{

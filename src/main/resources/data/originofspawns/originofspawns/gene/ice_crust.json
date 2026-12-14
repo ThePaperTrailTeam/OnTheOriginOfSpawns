@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:polar_bear",
-	"counters": "originofspawns:melee",
+	"counters": "originofspawns:cold",
 	"family": "originofspawns:polar_bear/icehide",
 	"gains": [
 		{

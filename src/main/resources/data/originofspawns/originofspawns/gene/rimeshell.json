@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:stray",
-	"counters": "originofspawns:melee",
+	"counters": "originofspawns:cold",
 	"family": "originofspawns:stray/glacier",
 	"sub_family": "originofspawns:stray/frostbiter",
 	"gains": [

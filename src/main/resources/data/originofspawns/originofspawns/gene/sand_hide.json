@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:parched",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:day",
 	"family": "originofspawns:parched/scorpion",
 	"gains": [
 		{

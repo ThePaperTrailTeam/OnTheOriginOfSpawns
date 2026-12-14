@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:skeleton_horse",
-	"counters": "originofspawns:melee",
+	"counters": "originofspawns:cold",
 	"family": "originofspawns:skeleton_horse/tidestrider",
 	"gains": [
 		{

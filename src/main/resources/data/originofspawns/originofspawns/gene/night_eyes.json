@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:cave_spider",
-	"counters": "originofspawns:melee",
+	"counters": "originofspawns:night",
 	"family": "originofspawns:cave_spider/gloomer",
 	"sub_family": "originofspawns:cave_spider/scurrier",
 	"gains": [

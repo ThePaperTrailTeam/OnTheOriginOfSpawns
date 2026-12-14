@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:ravager",
-	"counters": "originofspawns:alone",
+	"counters": "originofspawns:raid",
 	"family": "originofspawns:ravager/warbeast",
 	"gains": [
 		{

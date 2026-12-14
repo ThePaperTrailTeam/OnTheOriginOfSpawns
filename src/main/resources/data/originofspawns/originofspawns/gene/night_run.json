@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:skeleton_horse",
-	"counters": "originofspawns:alone",
+	"counters": "originofspawns:night",
 	"family": "originofspawns:skeleton_horse/wraithrunner",
 	"gains": [
 		{

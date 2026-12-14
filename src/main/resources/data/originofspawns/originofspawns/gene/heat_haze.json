@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:blaze",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:dry",
 	"family": "originofspawns:blaze/smolderer",
 	"sub_family": "originofspawns:blaze/hoverer",
 	"gains": [

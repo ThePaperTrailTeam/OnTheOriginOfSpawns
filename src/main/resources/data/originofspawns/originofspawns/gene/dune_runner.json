@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:husk",
-	"counters": "originofspawns:unreached",
+	"counters": "originofspawns:dry",
 	"family": "originofspawns:husk/dunecrawler",
 	"gains": [
 		{

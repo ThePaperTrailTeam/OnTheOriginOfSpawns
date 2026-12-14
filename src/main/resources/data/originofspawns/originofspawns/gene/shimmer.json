@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:evoker",
-	"counters": "originofspawns:unreached",
+	"counters": "originofspawns:night",
 	"family": "originofspawns:evoker/trickster",
 	"gains": [
 		{

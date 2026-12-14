@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:husk",
-	"counters": "originofspawns:melee",
+	"counters": "originofspawns:day",
 	"family": "originofspawns:husk/scorcher",
 	"gains": [
 		{

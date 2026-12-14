@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:vindicator",
-	"counters": "originofspawns:alone",
+	"counters": "originofspawns:raid",
 	"family": "originofspawns:vindicator/guardsman",
 	"gains": [
 		{

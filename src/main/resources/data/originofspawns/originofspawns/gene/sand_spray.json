@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:camel_husk",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:dry",
 	"family": "originofspawns:camel_husk/sandkicker",
 	"gains": [
 		{

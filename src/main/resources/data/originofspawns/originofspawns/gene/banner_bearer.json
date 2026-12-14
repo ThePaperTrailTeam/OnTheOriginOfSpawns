@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:pillager",
-	"counters": "originofspawns:alone",
+	"counters": "originofspawns:raid",
 	"family": "originofspawns:pillager/captain",
 	"gains": [
 		{

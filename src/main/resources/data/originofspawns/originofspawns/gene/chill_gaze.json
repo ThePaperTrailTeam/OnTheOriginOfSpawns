@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:enderman",
-	"counters": "originofspawns:unreached",
+	"counters": "originofspawns:cold",
 	"family": "originofspawns:enderman/gazer",
 	"gains": [
 		{

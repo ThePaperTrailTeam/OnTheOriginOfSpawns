@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:zombie",
-	"counters": "originofspawns:spotted",
+	"counters": "originofspawns:night",
 	"family": "originofspawns:zombie/stalker",
 	"gains": [
 		{

@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:hoglin",
-	"counters": "originofspawns:melee",
+	"counters": "originofspawns:dry",
 	"family": "originofspawns:hoglin/charger",
 	"sub_family": "originofspawns:hoglin/tusker",
 	"gains": [
