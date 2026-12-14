@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "self_effect_on_hurt", "effect": "minecraft:strength", "seconds": 3 }],
+	"mutation_rate": 0
+}

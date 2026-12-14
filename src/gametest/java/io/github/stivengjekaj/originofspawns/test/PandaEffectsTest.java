@@ -207,4 +207,168 @@ public class PandaEffectsTest {
 		helper.assertTrue(grudge.getTarget() == player, "it attacks the player again when it sees the player");
 		helper.succeed();
 	}
+
+	static final ReusedEffects.Maker PANDA_MAKER = (helper, pos, genes) -> panda(helper, pos, genes);
+
+	@GameTest
+	public void theReusedCombatEffectsWorkOnAPanda(GameTestHelper helper) {
+		ReusedEffects.armorBreak(helper, PANDA_MAKER);
+		ReusedEffects.damageTaken(helper, PANDA_MAKER);
+		ReusedEffects.callOnHurt(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPinDownGivesSlownessWithEachHit(GameTestHelper helper) {
+		ReusedEffects.effectOnHit(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theRealHitOfAPandaRunsItsHitGenes(GameTestHelper helper) {
+		ReusedEffects.meleeHitGenes(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aShieldPryStopsARaisedShield(GameTestHelper helper) {
+		ReusedEffects.meleeShieldBreak(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBullyHitsHarderWithPandasNear(GameTestHelper helper) {
+		ReusedEffects.rally(helper, PANDA_MAKER, "test_rally_cry");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPlayRoughPushesTheTargetBack(GameTestHelper helper) {
+		ReusedEffects.knockback(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBounceLeapsAtThePrey(GameTestHelper helper) {
+		ReusedEffects.leap(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aThornyFurHurtsAMeleeAttacker(GameTestHelper helper) {
+		ReusedEffects.thorns(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSnackBiteHealsWithEachHit(GameTestHelper helper) {
+		ReusedEffects.healOnHit(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSecondHelpingHealsOneTime(GameTestHelper helper) {
+		ReusedEffects.healOnce(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aBambooFeastHealsOutOfCombat(GameTestHelper helper) {
+		ReusedEffects.regenerate(helper, PANDA_MAKER);
+	}
+
+	@GameTest
+	public void aSoreLoserHitsHarderWhileItIsWounded(GameTestHelper helper) {
+		Panda loser = panda(helper, new BlockPos(1, 1, 1), "test_bear_red_fury");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
+		var hit = helper.getLevel().damageSources().mobAttack(loser);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "normal damage at full health");
+		loser.setHealth(loser.getMaxHealth() / 2.0F - 1.0F);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 13.0F, "30% more damage under half health");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aTumbleTackleHitsAPlayerHarderTheFirstTime(GameTestHelper helper) {
+		Panda tackle = panda(helper, new BlockPos(4, 1, 4), "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var hit = helper.getLevel().damageSources().mobAttack(tackle);
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "no extra damage to a player that it does not fight");
+		tackle.setTarget(player);
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, hit, 10.0F) - 15.0F) < 0.001F, "the first hit");
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "the next hit");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLazyBonesTakesNoExtraDamageFromACriticalHit(GameTestHelper helper) {
+		Panda lazy = panda(helper, new BlockPos(1, 1, 1), "test_crit_immune");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		io.github.stivengjekaj.originofspawns.evolution.Evolution.markCritical(lazy);
+		helper.assertValueEqual(GeneCombat.modifyDamage(lazy, helper.getLevel().damageSources().playerAttack(player), 6.0F),
+				4.0F, "no extra damage from a critical hit");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGrumpySnackGetsStrengthWhenSomethingHurtsIt(GameTestHelper helper) {
+		Panda snack = panda(helper, new BlockPos(1, 1, 1), "test_panda_grumpy_snack");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 4));
+		GeneCombat.onHurt(snack, helper.getLevel().damageSources().mobAttack(pig));
+		var strength = snack.getEffect(MobEffects.STRENGTH);
+		helper.assertTrue(strength != null && strength.getDuration() == 60, "the panda gets Strength for 3 seconds");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRollyPolyStepsAsideFromAnAimedBow(GameTestHelper helper) {
+		ReusedEffects.sidestep(helper, PANDA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRollerIsFasterWhileItsTargetIsAPlayer(GameTestHelper helper) {
+		Panda roller = panda(helper, new BlockPos(4, 1, 4), "test_bear_seal_hunter");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var speed = roller.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		GeneBehaviors.tick(roller, helper.getLevel());
+		helper.assertValueEqual(speed.getValue(), speed.getBaseValue(), "no extra speed with no target");
+		roller.setTarget(player);
+		GeneBehaviors.tick(roller, helper.getLevel());
+		helper.assertTrue(Math.abs(speed.getValue() - speed.getBaseValue() * 1.2) < 0.0001, "20% more speed at a player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGlareWeakensAStaringPlayerOnlyWhileThePandaFightsThePlayer(GameTestHelper helper) {
+		Panda glare = panda(helper, new BlockPos(4, 1, 5));
+		glare.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(6.0);
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(4, 1, 1))));
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, glare.getEyePosition());
+		var stare = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.StareEffect(MobEffects.WEAKNESS, 2.0F, 0,
+				java.util.Optional.of(8.0F));
+		helper.assertValueEqual(GeneBehaviors.stareEffect(glare, helper.getLevel(), stare), 0, "a calm panda weakens no one");
+		glare.setTarget(player);
+		helper.assertValueEqual(GeneBehaviors.stareEffect(glare, helper.getLevel(), stare), 1, "a panda that fights the player weakens it");
+		helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "the player gets Weakness");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anAttackIntervalGeneMakesTheMeleeGoalOfThePandaSlower(GameTestHelper helper) throws ReflectiveOperationException {
+		var method = net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class.getDeclaredMethod("getAttackInterval");
+		method.setAccessible(true);
+		int[] intervals = new int[2];
+		Panda[] pandas = {panda(helper, new BlockPos(1, 1, 1)), panda(helper, new BlockPos(5, 1, 5), "test_bear_heavy_paw")};
+		for (int i = 0; i < 2; i++) {
+			var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) pandas[i]).originofspawns$goalSelector()
+					.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+					.filter(net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class::isInstance).findFirst().orElseThrow();
+			intervals[i] = (int) method.invoke(goal);
+		}
+		helper.assertValueEqual(intervals[0], 20, "the vanilla panda attacks each second");
+		helper.assertValueEqual(intervals[1], 23, "15% slower attacks");
+		helper.succeed();
+	}
 }
