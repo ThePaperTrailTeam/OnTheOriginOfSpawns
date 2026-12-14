@@ -145,6 +145,13 @@ The visual column gives the region and the mark.
 | Rear Up | Stomper | `crowd` | Its kick also hits the other mobs and players in 2 blocks | 10% less speed | Mane: a wild, raised mane. This changes the model |
 | Trample Run | Stomper, sub Galloper | `player_death` | Its kick pushes the attacker back two times as far | 10% less maximum health | Tail: a long, ragged tail. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Last Charge and Lance Run. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Rotten Hide and Undying Flesh.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
