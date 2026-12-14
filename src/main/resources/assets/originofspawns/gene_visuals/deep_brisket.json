@@ -21,6 +21,13 @@
 				"texture": "originofspawns:textures/gene_marks/deep_brisket_2.png",
 				"tint": "#D2C3A8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_brisket_3.png",
+				"tint": "#D2C3A8"
+			}
 		}
 	]
 }

@@ -127,10 +127,12 @@ def full_udder():
                     (tip if r == 17 and c in (4, 7) else pink).put(b.at("front", c, r))
     # The full udder swells out under the low edge of the sides, so a
     # breeder sees it from the side.
-    for r in range(13, 17):
-        put(pink, flank(9, r))
-        if r in (13, 15):
-            put(tip, flank(8, r))
+    # The low column is pale, as the full teats, and the column over it is
+    # deep pink. The pale reads on a dark cow, and the pink on a light one.
+    for r in range(13, 18):
+        put(tip, flank(9, r))
+        if 13 <= r <= 16:
+            put(pink, flank(8, r))
     return [pink, tip]
 
 
@@ -194,14 +196,18 @@ def deep_brisket():
     for c in (8, 9):
         put(dark, flank(c, 0) + flank(c, 1))
         put(deep, flank(c, 2))
-    for c in (6, 7):
-        put(deep, flank(c, 0) + flank(c, 1))
+    put(deep, flank(7, 0) + flank(7, 1))
+    # A lit edge over the fold, so that the fold also reads on a dark cow.
+    side_lit = Mark(PALE, alpha=200)
+    for r in (0, 1, 2):
+        put(side_lit, flank(6, r))
+    put(side_lit, flank(7, 2))
     for c in range(12):
         if noise100(c, 9, 7302) < 40:
             dark.pixels.pop(chest(c, 7)[0], None)
             dark.pixels.pop(chest(c, 7)[1], None)
             put(deep, chest(c, 7))
-    return [dark, deep, lit]
+    return [dark, deep, lit, side_lit]
 
 
 def marbled_flank():
@@ -283,8 +289,10 @@ def winter_shag():
     # Long, rough hair on the brow, over the top of the eyes: long, rough
     # strands of a lighter brown cover the front of the top of the head and
     # the brow over each eye, and they hang down rows 1 and 2 of the sides.
-    hair = Mark("#A6845E", alpha=235)
-    tuft = Mark("#C8A878", alpha=225)
+    # Light and dark strands, so that the hair reads on a dark and on a
+    # light cow.
+    hair = Mark("#5E4430", alpha=235)
+    tuft = Mark("#D8BC8C", alpha=230)
     cells = []
     for c in (0, 1, 6, 7):
         for r in range(1, 6):
@@ -391,9 +399,11 @@ def herd_guard():
     curl.put(face(4, 1))
     # The curls fall over the high row of each side of the head, so the
     # forelock shows from the side.
+    # The curls have pale lights, so that they also read on a dark cow.
+    shine = Mark("#B89478", alpha=225)
     for c in range(1, 6):
-        put(lit if c % 3 == 1 else curl, head_side(c, 0))
-    return [curl, lit]
+        put(shine if c % 2 == 1 else curl, head_side(c, 0))
+    return [curl, lit, shine]
 
 
 # The legs and the eyes.
@@ -409,20 +419,40 @@ def drove_stride():
     return [sock, edge]
 
 
+def herd_guard_model():
+    # The forelock also stands up out of the top of the head, between the
+    # horns, so that it shows in the outline of the cow: a low puff of dark
+    # curls, 4x2x3, with a small curl, 2x1x2, on top. On the bone head, -y is
+    # up, and the top of the head is at y -4, from x -4 to 4 and z -6 to 0.
+    # Each part sinks 0.1 pixel into the part under it. The curls have pale
+    # lights, so that they read on a dark cow too.
+    im = model_image(16, 16)
+
+    def curl(f, x, y):
+        return "#B89478" if (x + y) % 3 == 0 else DARK
+    paint_box(im, 0, 0, 4, 2, 3, curl)
+    paint_box(im, 0, 6, 2, 1, 2, curl)
+    parts = [{"bone": "head", "uv": [0, 0], "from": [-2, -5.9, -5], "size": [4, 2, 3]},
+             {"bone": "head", "uv": [0, 6], "from": [-1, -6.8, -4.5], "size": [2, 1, 2]}]
+    save_model("herd_guard_forelock", im, parts)
+
+
 def sure_hoof():
     # Dark bands over the hooves: rows 9 and 10 of each leg are dark, with a
     # soft edge in row 8.
     band = Mark(DARK, alpha=205)
     edge = Mark(DEEP, alpha=120)
     put(band, legs([9, 10]))
-    put(edge, [p for p in legs([8]) if noise100(p[0], p[1], 7901) < 65])
-    return [band, edge]
+    # A pale row over the band, so that the band also reads on dark legs.
+    lit = Mark(PALE, alpha=210)
+    put(lit, legs([8]))
+    return [band, lit]
 
 
 def herd_panic():
     # A pale ring round each eye: pale rings go round the eyes, over the
     # face and the front column of the sides of the head.
-    ring = Mark(PALE, alpha=200)
+    ring = Mark(PALE, alpha=235)
     cells = []
     for c in (0, 1, 2):
         cells += [face(c, 1), face(c, 4)]
@@ -432,6 +462,8 @@ def herd_panic():
         cells += [face(2, r), face(5, r)]
     for r in (1, 2, 3, 4):
         cells += head_side(0, r)
+    for r in (3, 4):
+        cells += head_side(1, r)
     put(ring, cells)
     return [ring]
 
@@ -446,6 +478,7 @@ GENES = {
 
 MODEL_GENES = {
     "long_horns": (long_horns_model, "long_horns_horns"),
+    "herd_guard": (herd_guard_model, "herd_guard_forelock"),
 }
 
 FUR = ("wet_nurse", "marbled_flank", "quick_fattening", "bull_neck")
