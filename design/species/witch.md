@@ -20,7 +20,7 @@ species.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 30, 6 for each major family |
+| Genes | 32: 7 for Alchemist and Coven, and 6 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |

@@ -13,7 +13,7 @@ the songs of the sea. It shares no genes and no families with the zombie.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 30, 6 for each major family |
+| Genes | 31: 7 for Riptide, and 6 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
