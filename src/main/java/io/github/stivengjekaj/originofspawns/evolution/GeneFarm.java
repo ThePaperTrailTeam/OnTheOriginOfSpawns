@@ -7,6 +7,7 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -14,12 +15,94 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.consume_effects.ConsumeEffect;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
 /**
  * The gene effects of the farm animals: milk, drops, growth, panic, and the guard of the young.
  */
 public final class GeneFarm {
 	private GeneFarm() {
+	}
+
+	/**
+	 * Registers the events of the farm genes.
+	 */
+	public static void register() {
+		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.hasAttached(ModAttachments.GENES)) {
+				// A loot table can hold other loot tables, and the event fires for each of them. The genes act one time.
+				boolean death = context.hasParameter(LootContextParams.DAMAGE_SOURCE);
+				long key = mob.level().getGameTime() * 2L + (death ? 1L : 0L);
+				Long last = mob.getAttached(ModAttachments.LOOT_TICK);
+				if (last != null && last == key || !death && !context.hasParameter(LootContextParams.TOOL)) {
+					return;
+				}
+				mob.setAttached(ModAttachments.LOOT_TICK, key);
+				if (death) {
+					deathDrops(mob, context.getLevel(), drops);
+				} else {
+					shearDrops(mob, drops);
+				}
+			}
+		});
+	}
+
+	/**
+	 * Changes the death drops of the mob with its drop effects.
+	 */
+	public static void deathDrops(Mob mob, ServerLevel level, List<ItemStack> drops) {
+		List<GeneEffect.Drops> effects = new ArrayList<>();
+		GeneEffects.of(mob).filter(GeneEffect.Drops.class::isInstance).forEach(effect -> effects.add((GeneEffect.Drops) effect));
+		for (GeneEffect.Drops effect : effects) {
+			ItemStack item = new ItemStack(effect.item());
+			ItemStack dropped = mob.isOnFire() ? smelted(level, item) : item;
+			if (effect.count() > 0) {
+				if (mob.getRandom().nextFloat() < effect.chance()) {
+					drops.add(dropped.copyWithCount(effect.count()));
+				}
+			} else {
+				int total = 0;
+				for (ItemStack stack : drops) {
+					if (ItemStack.isSameItem(stack, item) || ItemStack.isSameItem(stack, dropped)) {
+						total += stack.getCount();
+					}
+				}
+				int remove = Math.min(-effect.count(), total - 1);
+				for (ItemStack stack : drops) {
+					if (remove <= 0) {
+						break;
+					}
+					if (ItemStack.isSameItem(stack, item) || ItemStack.isSameItem(stack, dropped)) {
+						int taken = Math.min(remove, stack.getCount());
+						stack.shrink(taken);
+						remove -= taken;
+					}
+				}
+				drops.removeIf(ItemStack::isEmpty);
+			}
+		}
+	}
+
+	/**
+	 * Adds the shear drop effects of the mob to the items that the shears give: more of the first item.
+	 */
+	public static void shearDrops(Mob mob, List<ItemStack> drops) {
+		int extra = GeneEffects.of(mob).filter(GeneEffect.ShearDrops.class::isInstance)
+				.mapToInt(effect -> ((GeneEffect.ShearDrops) effect).count()).sum();
+		if (extra > 0 && !drops.isEmpty()) {
+			drops.add(drops.getFirst().copyWithCount(extra));
+		}
+	}
+
+	/**
+	 * Returns the item that a furnace makes from the item, or the item if no furnace recipe takes it.
+	 */
+	static ItemStack smelted(ServerLevel level, ItemStack item) {
+		SingleRecipeInput input = new SingleRecipeInput(item);
+		return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level)
+				.map(recipe -> recipe.value().assemble(input)).filter(result -> !result.isEmpty()).orElse(item);
 	}
 
 	/**

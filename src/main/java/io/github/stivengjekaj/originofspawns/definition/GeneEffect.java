@@ -454,7 +454,9 @@ public sealed interface GeneEffect {
 			Map.entry("golem_anger", GolemAnger.CODEC),
 			Map.entry("extra_milk", ExtraMilk.CODEC),
 			Map.entry("milk_effect", MilkEffect.CODEC),
-			Map.entry("milk_cooldown", MilkCooldown.CODEC)
+			Map.entry("milk_cooldown", MilkCooldown.CODEC),
+			Map.entry("drops", Drops.CODEC),
+			Map.entry("shear_drops", ShearDrops.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7868,6 +7870,39 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "milk_cooldown";
+		}
+	}
+
+	/**
+	 * Changes the drops of the mob when it dies. A positive count adds this many of the item, with the chance. A
+	 * negative count takes this many of the item away, but the mob still drops at least one of it. A mob that dies on
+	 * fire drops the smelted item, as in vanilla. Beefers: beef +2, +1, and +1 with a chance of 0.5.
+	 */
+	record Drops(Holder<Item> item, int count, float chance) implements GeneEffect {
+		public static final MapCodec<Drops> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Item.CODEC.fieldOf("item").forGetter(Drops::item),
+				Codec.intRange(-16, 16).fieldOf("count").forGetter(Drops::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(Drops::chance)
+		).apply(instance, Drops::new));
+
+		@Override
+		public String type() {
+			return "drops";
+		}
+	}
+
+	/**
+	 * When a player shears the mob, it drops this many more of the item that the shears give. A Hider mooshroom: 1 more
+	 * mushroom.
+	 */
+	record ShearDrops(int count) implements GeneEffect {
+		public static final MapCodec<ShearDrops> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(ShearDrops::count)
+		).apply(instance, ShearDrops::new));
+
+		@Override
+		public String type() {
+			return "shear_drops";
 		}
 	}
 }

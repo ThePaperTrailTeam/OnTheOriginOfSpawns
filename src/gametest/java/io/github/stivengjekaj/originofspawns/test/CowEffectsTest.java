@@ -111,4 +111,53 @@ public class CowEffectsTest {
 		}
 		helper.succeed();
 	}
+
+	static int dropped(GameTestHelper helper, net.minecraft.world.entity.Entity near, Item item) {
+		return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				near.getBoundingBox().inflate(2.0), entity -> entity.getItem().is(item))
+				.stream().mapToInt(entity -> entity.getItem().getCount()).sum();
+	}
+
+	@GameTest
+	public void aBeeferCowDropsMoreBeefAndLeather(GameTestHelper helper) {
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_beef");
+		cow.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(PlayerPerksTest.player(helper)), 1000.0F);
+		// A vanilla cow drops 1 to 3 beef and 0 to 2 leather.
+		int beef = dropped(helper, cow, Items.BEEF);
+		int leather = dropped(helper, cow, Items.LEATHER);
+		helper.assertTrue(beef >= 3 && beef <= 5, "2 more beef: " + beef);
+		helper.assertTrue(leather >= 1 && leather <= 3, "1 more leather: " + leather);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLeanCowOnFireStillDropsOneCookedBeef(GameTestHelper helper) {
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_lean");
+		cow.igniteForSeconds(5.0F);
+		cow.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(PlayerPerksTest.player(helper)), 1000.0F);
+		helper.assertValueEqual(dropped(helper, cow, Items.COOKED_BEEF), 1, "the cow still drops one beef, and the fire cooks it");
+		helper.assertValueEqual(dropped(helper, cow, Items.BEEF), 0, "no raw beef");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theExtraBeefOfACowOnFireIsCooked(GameTestHelper helper) {
+		java.util.List<ItemStack> drops = new java.util.ArrayList<>(java.util.List.of(new ItemStack(Items.COOKED_BEEF, 2)));
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_beef");
+		cow.igniteForSeconds(5.0F);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.deathDrops(cow, helper.getLevel(), drops);
+		int cooked = drops.stream().filter(stack -> stack.is(Items.COOKED_BEEF)).mapToInt(ItemStack::getCount).sum();
+		helper.assertValueEqual(cooked, 4, "the 2 extra beef are cooked");
+		helper.assertFalse(drops.stream().anyMatch(stack -> stack.is(Items.BEEF)), "no raw beef");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHiderMooshroomGivesOneMoreMushroomToTheShears(GameTestHelper helper) {
+		MushroomCow cow = MountEffectsTest.mob(helper, EntityTypes.MOOSHROOM, new BlockPos(2, 1, 2), "test_cow_beef");
+		cow.shear(helper.getLevel(), net.minecraft.sounds.SoundSource.PLAYERS, new ItemStack(Items.SHEARS));
+		helper.assertValueEqual(dropped(helper, cow, Items.RED_MUSHROOM) + dropped(helper, cow, Items.BROWN_MUSHROOM), 6,
+				"5 mushrooms and 1 more");
+		helper.succeed();
+	}
 }

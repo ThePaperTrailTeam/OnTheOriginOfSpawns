@@ -105,6 +105,7 @@ public final class Evolution {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register(Evolution::onLoad);
+		GeneFarm.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register(Evolution::onDeath);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			GeneCombat.onHurt(entity, source);

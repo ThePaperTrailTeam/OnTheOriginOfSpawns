@@ -508,6 +508,12 @@ public final class ModAttachments {
 	public static final AttachmentType<Long> MILKED_AT =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("milked_at"), com.mojang.serialization.Codec.LONG);
 
+	/**
+	 * The game time of the last drop change of the genes, two times, plus one for a death. A loot table that holds other
+	 * loot tables fires the drop event more than one time, and the genes act only one time. The game does not save it.
+	 */
+	public static final AttachmentType<Long> LOOT_TICK = AttachmentRegistry.create(OriginOfSpawns.id("loot_tick"));
+
 	private ModAttachments() {
 	}
 

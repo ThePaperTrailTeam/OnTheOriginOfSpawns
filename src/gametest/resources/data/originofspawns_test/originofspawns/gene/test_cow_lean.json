@@ -1,0 +1,7 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"downsides": [{ "type": "drops", "item": "minecraft:beef", "count": -16 }],
+	"mutation_rate": 0
+}
