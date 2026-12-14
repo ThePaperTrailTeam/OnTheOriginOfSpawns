@@ -1,6 +1,6 @@
 {
 	"species": "minecraft:camel_husk",
-	"counters": "originofspawns:night",
+	"counters": "originofspawns:alone",
 	"family": "originofspawns:camel_husk/dunewalker",
 	"gains": [
 		{
