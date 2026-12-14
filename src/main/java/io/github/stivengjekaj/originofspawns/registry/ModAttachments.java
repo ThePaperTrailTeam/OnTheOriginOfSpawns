@@ -103,6 +103,12 @@ public final class ModAttachments {
 					io.github.stivengjekaj.originofspawns.evolution.Pedigree.CODEC);
 
 	/**
+	 * The kin species of a hybrid: the species of its gene from a border biome. The notebook names both species.
+	 */
+	public static final AttachmentType<net.minecraft.resources.Identifier> HYBRID =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("hybrid"), net.minecraft.resources.Identifier.CODEC);
+
+	/**
 	 * The two parents of a bred baby, from its birth until it gets their genes. The game does not save it.
 	 */
 	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents> PARENTS =

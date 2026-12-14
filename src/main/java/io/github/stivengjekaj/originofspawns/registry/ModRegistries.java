@@ -33,6 +33,8 @@ public final class ModRegistries {
 			ResourceKey.createRegistryKey(OriginOfSpawns.id("inherited_gene"));
 	public static final ResourceKey<Registry<io.github.stivengjekaj.originofspawns.definition.Boss>> BOSS =
 			ResourceKey.createRegistryKey(OriginOfSpawns.id("boss"));
+	public static final ResourceKey<Registry<io.github.stivengjekaj.originofspawns.definition.Kin>> KIN =
+			ResourceKey.createRegistryKey(OriginOfSpawns.id("kin"));
 
 	private ModRegistries() {
 	}
@@ -40,6 +42,7 @@ public final class ModRegistries {
 	public static void register() {
 		DynamicRegistries.register(PRESSURE, Pressure.CODEC);
 		DynamicRegistries.register(BOSS, io.github.stivengjekaj.originofspawns.definition.Boss.CODEC);
+		DynamicRegistries.register(KIN, io.github.stivengjekaj.originofspawns.definition.Kin.CODEC);
 		// The client needs genes, perks, and families for the notebook, the perk screen, and the info panel.
 		DynamicRegistries.registerSynced(GENE, Gene.CODEC);
 		DynamicRegistries.registerSynced(PERK, Perk.CODEC);

@@ -264,6 +264,9 @@ public final class Evolution {
 		CarriedGenes carried = carry(level, mob, rolled);
 		mob.setAttached(ModAttachments.GENES, carried);
 		GeneEffects.applyAttributes(mob, GeneEffects.sources(level.registryAccess(), carried));
+		// A mob in a border biome can be a hybrid with a gene of a kin species.
+		Hybrids.onSpawn(mob, level);
+		carried = mob.getAttached(ModAttachments.GENES);
 		// The first mob of a family in a category is the split of the family, for the tree of the notebook.
 		if (carried.family().kind() != FamilyResult.Kind.NEUTRAL) {
 			io.github.stivengjekaj.originofspawns.notebook.SplitDays.get(level.getServer()).record(species, category,
