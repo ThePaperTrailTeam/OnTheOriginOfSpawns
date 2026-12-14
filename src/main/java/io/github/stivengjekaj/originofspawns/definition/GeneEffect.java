@@ -411,7 +411,44 @@ public sealed interface GeneEffect {
 			Map.entry("ore_glow", OreGlow.CODEC),
 			Map.entry("crop_growth", CropGrowth.CODEC),
 			Map.entry("extra_harvest", ExtraHarvest.CODEC),
-			Map.entry("hunger_rate", HungerRate.CODEC)
+			Map.entry("hunger_rate", HungerRate.CODEC),
+			Map.entry("night_vision_in_dark", NightVisionInDark.CODEC),
+			Map.entry("sun_blind", SunBlind.CODEC),
+			Map.entry("status_when", StatusWhen.CODEC),
+			Map.entry("sun_air_loss", SunAirLoss.CODEC),
+			Map.entry("notice_range", NoticeRange.CODEC),
+			Map.entry("animals_flee", AnimalsFlee.CODEC),
+			Map.entry("knockback_taken", KnockbackTaken.CODEC),
+			Map.entry("sink", Sink.CODEC),
+			Map.entry("freeze_rate", FreezeRate.CODEC),
+			Map.entry("graze", Graze.CODEC),
+			Map.entry("food_value", FoodValue.CODEC),
+			Map.entry("raw_meat", RawMeat.CODEC),
+			Map.entry("saturation_rate", SaturationRate.CODEC),
+			Map.entry("adrenaline", Adrenaline.CODEC),
+			Map.entry("adrenaline_crash", AdrenalineCrash.CODEC),
+			Map.entry("natural_healing", NaturalHealing.CODEC),
+			Map.entry("potion_healing", PotionHealing.CODEC),
+			Map.entry("echolocation", Echolocation.CODEC),
+			Map.entry("mob_trails", MobTrails.CODEC),
+			Map.entry("nausea_triggers", NauseaTriggers.CODEC),
+			Map.entry("claws", Claws.CODEC),
+			Map.entry("tool_wear", ToolWear.CODEC),
+			Map.entry("wall_climb", WallClimb.CODEC),
+			Map.entry("jump_hunger", JumpHunger.CODEC),
+			Map.entry("camouflage", Camouflage.CODEC),
+			Map.entry("sleep_restore", SleepRestore.CODEC),
+			Map.entry("after_sleep", AfterSleep.CODEC),
+			Map.entry("symbiosis", Symbiosis.CODEC),
+			Map.entry("shared_damage", SharedDamage.CODEC),
+			Map.entry("immune_memory", ImmuneMemory.CODEC),
+			Map.entry("good_effects", GoodEffects.CODEC),
+			Map.entry("tough_stomach", ToughStomach.CODEC),
+			Map.entry("golden_apple", GoldenApple.CODEC),
+			Map.entry("glow_light", GlowLight.CODEC),
+			Map.entry("mimic_scent", MimicScent.CODEC),
+			Map.entry("trade_penalty", TradePenalty.CODEC),
+			Map.entry("golem_anger", GolemAnger.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -421,6 +458,15 @@ public sealed interface GeneEffect {
 					: DataResult.error(() -> "Unknown gene effect type: " + type));
 
 	String type();
+
+	/**
+	 * Returns the effect with its strength scaled by the factor. The factor 1 gives the full effect. The Lamarck school
+	 * uses a factor under 1 for a perk that still grows. A multiplier moves toward 1, and an amount moves toward 0. An
+	 * effect with no strength returns itself.
+	 */
+	default GeneEffect scaled(double factor) {
+		return this;
+	}
 
 	/**
 	 * Changes an attribute of the mob, for example its speed or its maximum health.
@@ -799,7 +845,15 @@ public sealed interface GeneEffect {
 		/**
 		 * The entity is under the surface: no sky is above it, or it is under y 40.
 		 */
-		UNDERGROUND;
+		UNDERGROUND,
+		/**
+		 * A tame wolf or another player is in 12 blocks of the player.
+		 */
+		PACK_NEAR,
+		/**
+		 * No tame wolf and no other player is in 12 blocks of the player. This is the opposite of {@code pack_near}.
+		 */
+		NO_PACK;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -7021,6 +7075,584 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "hunger_rate";
+		}
+	}
+
+	/**
+	 * The player gets Night Vision while the light at its eyes is this level or lower.
+	 */
+	record NightVisionInDark(int maxLight) implements GeneEffect {
+		public static final MapCodec<NightVisionInDark> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.INT.optionalFieldOf("max_light", 7).forGetter(NightVisionInDark::maxLight)
+		).apply(instance, NightVisionInDark::new));
+
+		@Override
+		public String type() {
+			return "night_vision_in_dark";
+		}
+	}
+
+	/**
+	 * The player gets Blindness for the seconds when it first stands in full sun.
+	 */
+	record SunBlind(float seconds) implements GeneEffect {
+		public static final MapCodec<SunBlind> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("seconds", 3.0F).forGetter(SunBlind::seconds)
+		).apply(instance, SunBlind::new));
+
+		@Override
+		public String type() {
+			return "sun_blind";
+		}
+	}
+
+	/**
+	 * The player has the status effect while the state is true.
+	 */
+	record StatusWhen(Holder<MobEffect> effect, int amplifier, When when) implements GeneEffect {
+		public static final MapCodec<StatusWhen> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(StatusWhen::effect),
+				Codec.INT.optionalFieldOf("amplifier", 0).forGetter(StatusWhen::amplifier),
+				When.CODEC.fieldOf("when").forGetter(StatusWhen::when)
+		).apply(instance, StatusWhen::new));
+
+		@Override
+		public String type() {
+			return "status_when";
+		}
+	}
+
+	/**
+	 * On land, after the seconds in the sun, the air of the player drops slowly. Water or rain fills it again.
+	 */
+	record SunAirLoss(float afterSeconds) implements GeneEffect {
+		public static final MapCodec<SunAirLoss> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("after_seconds", 600.0F).forGetter(SunAirLoss::afterSeconds)
+		).apply(instance, SunAirLoss::new));
+
+		@Override
+		public String type() {
+			return "sun_air_loss";
+		}
+	}
+
+	/**
+	 * Multiplies the range from which mobs notice the player, while the state is true. 0.75 is 25% nearer.
+	 */
+	record NoticeRange(float multiplier, When when) implements GeneEffect {
+		public static final MapCodec<NoticeRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(NoticeRange::multiplier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(NoticeRange::when)
+		).apply(instance, NoticeRange::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new NoticeRange((float) (1.0 + (multiplier - 1.0) * factor), when);
+		}
+
+		@Override
+		public String type() {
+			return "notice_range";
+		}
+	}
+
+	/**
+	 * Animals in the radius run from the player.
+	 */
+	record AnimalsFlee(float radius) implements GeneEffect {
+		public static final MapCodec<AnimalsFlee> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("radius", 8.0F).forGetter(AnimalsFlee::radius)
+		).apply(instance, AnimalsFlee::new));
+
+		@Override
+		public String type() {
+			return "animals_flee";
+		}
+	}
+
+	/**
+	 * Multiplies the knockback that the player takes.
+	 */
+	record KnockbackTaken(float multiplier) implements GeneEffect {
+		public static final MapCodec<KnockbackTaken> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(KnockbackTaken::multiplier)
+		).apply(instance, KnockbackTaken::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new KnockbackTaken((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "knockback_taken";
+		}
+	}
+
+	/**
+	 * The player sinks in water by this speed each tick.
+	 */
+	record Sink(float speed) implements GeneEffect {
+		public static final MapCodec<Sink> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("speed", 0.03F).forGetter(Sink::speed)
+		).apply(instance, Sink::new));
+
+		@Override
+		public String type() {
+			return "sink";
+		}
+	}
+
+	/**
+	 * Multiplies how fast powder snow freezes the player.
+	 */
+	record FreezeRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<FreezeRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(FreezeRate::multiplier)
+		).apply(instance, FreezeRate::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new FreezeRate((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "freeze_rate";
+		}
+	}
+
+	/**
+	 * The player eats grass and leaves by use on the block. Each gives this food.
+	 */
+	record Graze(int food) implements GeneEffect {
+		public static final MapCodec<Graze> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.INT.optionalFieldOf("food", 1).forGetter(Graze::food)
+		).apply(instance, Graze::new));
+
+		@Override
+		public String type() {
+			return "graze";
+		}
+	}
+
+	/**
+	 * Multiplies the food and the saturation of the food items of the tag.
+	 */
+	record FoodValue(TagKey<Item> items, float multiplier) implements GeneEffect {
+		public static final MapCodec<FoodValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				TagKey.hashedCodec(Registries.ITEM).fieldOf("items").forGetter(FoodValue::items),
+				Codec.FLOAT.fieldOf("multiplier").forGetter(FoodValue::multiplier)
+		).apply(instance, FoodValue::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new FoodValue(items, (float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "food_value";
+		}
+	}
+
+	/**
+	 * Raw meat gives the food of cooked meat, with no Hunger effect.
+	 */
+	record RawMeat() implements GeneEffect {
+		public static final MapCodec<RawMeat> CODEC = MapCodec.unit(new RawMeat());
+
+		@Override
+		public String type() {
+			return "raw_meat";
+		}
+	}
+
+	/**
+	 * Multiplies how fast the saturation of the player drops. 0.7 is 30% more slowly.
+	 */
+	record SaturationRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<SaturationRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(SaturationRate::multiplier)
+		).apply(instance, SaturationRate::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new SaturationRate((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "saturation_rate";
+		}
+	}
+
+	/**
+	 * Under the health, the player gets Speed I and Strength I for the seconds, one time in each cooldown.
+	 */
+	record Adrenaline(float health, float seconds, float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<Adrenaline> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("health", 8.0F).forGetter(Adrenaline::health),
+				Codec.FLOAT.optionalFieldOf("seconds", 8.0F).forGetter(Adrenaline::seconds),
+				Codec.FLOAT.optionalFieldOf("cooldown_seconds", 60.0F).forGetter(Adrenaline::cooldownSeconds)
+		).apply(instance, Adrenaline::new));
+
+		@Override
+		public String type() {
+			return "adrenaline";
+		}
+	}
+
+	/**
+	 * After an adrenaline burst, the player gets Slowness I and Hunger I for the seconds.
+	 */
+	record AdrenalineCrash(float seconds) implements GeneEffect {
+		public static final MapCodec<AdrenalineCrash> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("seconds", 8.0F).forGetter(AdrenalineCrash::seconds)
+		).apply(instance, AdrenalineCrash::new));
+
+		@Override
+		public String type() {
+			return "adrenaline_crash";
+		}
+	}
+
+	/**
+	 * Multiplies the speed of the natural healing of the player, and the hunger that it uses.
+	 */
+	record NaturalHealing(float speed, float hunger) implements GeneEffect {
+		public static final MapCodec<NaturalHealing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("speed", 1.0F).forGetter(NaturalHealing::speed),
+				Codec.FLOAT.optionalFieldOf("hunger", 1.0F).forGetter(NaturalHealing::hunger)
+		).apply(instance, NaturalHealing::new));
+
+		@Override
+		public String type() {
+			return "natural_healing";
+		}
+	}
+
+	/**
+	 * Multiplies the health that a healing potion gives the player.
+	 */
+	record PotionHealing(float multiplier) implements GeneEffect {
+		public static final MapCodec<PotionHealing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(PotionHealing::multiplier)
+		).apply(instance, PotionHealing::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new PotionHealing((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "potion_healing";
+		}
+	}
+
+	/**
+	 * While the player sneaks, the mobs in the radius glow for that player only.
+	 */
+	record Echolocation(float radius) implements GeneEffect {
+		public static final MapCodec<Echolocation> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("radius", 16.0F).forGetter(Echolocation::radius)
+		).apply(instance, Echolocation::new));
+
+		@Override
+		public String type() {
+			return "echolocation";
+		}
+	}
+
+	/**
+	 * The player sees particle trails of the mobs in the radius.
+	 */
+	record MobTrails(float radius) implements GeneEffect {
+		public static final MapCodec<MobTrails> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("radius", 24.0F).forGetter(MobTrails::radius)
+		).apply(instance, MobTrails::new));
+
+		@Override
+		public String type() {
+			return "mob_trails";
+		}
+	}
+
+	/**
+	 * Rotten flesh and a zombie in the radius give the player Nausea.
+	 */
+	record NauseaTriggers(float radius) implements GeneEffect {
+		public static final MapCodec<NauseaTriggers> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("radius", 4.0F).forGetter(NauseaTriggers::radius)
+		).apply(instance, NauseaTriggers::new));
+
+		@Override
+		public String type() {
+			return "nausea_triggers";
+		}
+	}
+
+	/**
+	 * An empty hand digs the blocks of the tag originofspawns:claw_diggable at this speed. A stone shovel digs at 4.
+	 */
+	record Claws(float speed) implements GeneEffect {
+		public static final MapCodec<Claws> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("speed", 4.0F).forGetter(Claws::speed)
+		).apply(instance, Claws::new));
+
+		@Override
+		public String type() {
+			return "claws";
+		}
+	}
+
+	/**
+	 * Multiplies the durability that tools lose.
+	 */
+	record ToolWear(float multiplier) implements GeneEffect {
+		public static final MapCodec<ToolWear> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(ToolWear::multiplier)
+		).apply(instance, ToolWear::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new ToolWear((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "tool_wear";
+		}
+	}
+
+	/**
+	 * The player climbs walls while it sneaks against them.
+	 */
+	record WallClimb() implements GeneEffect {
+		public static final MapCodec<WallClimb> CODEC = MapCodec.unit(new WallClimb());
+
+		@Override
+		public String type() {
+			return "wall_climb";
+		}
+	}
+
+	/**
+	 * Multiplies the hunger that each jump uses.
+	 */
+	record JumpHunger(float multiplier) implements GeneEffect {
+		public static final MapCodec<JumpHunger> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(JumpHunger::multiplier)
+		).apply(instance, JumpHunger::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new JumpHunger((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "jump_hunger";
+		}
+	}
+
+	/**
+	 * The player is invisible after the seconds still in grass, ferns, or leaves, with no chestplate.
+	 */
+	record Camouflage(float seconds) implements GeneEffect {
+		public static final MapCodec<Camouflage> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("seconds", 2.0F).forGetter(Camouflage::seconds)
+		).apply(instance, Camouflage::new));
+
+		@Override
+		public String type() {
+			return "camouflage";
+		}
+	}
+
+	/**
+	 * A sleep until the morning restores all hunger and health.
+	 */
+	record SleepRestore() implements GeneEffect {
+		public static final MapCodec<SleepRestore> CODEC = MapCodec.unit(new SleepRestore());
+
+		@Override
+		public String type() {
+			return "sleep_restore";
+		}
+	}
+
+	/**
+	 * After a sleep, the player gets the status effect for the seconds.
+	 */
+	record AfterSleep(Holder<MobEffect> effect, float seconds, int amplifier) implements GeneEffect {
+		public static final MapCodec<AfterSleep> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(AfterSleep::effect),
+				Codec.FLOAT.optionalFieldOf("seconds", 60.0F).forGetter(AfterSleep::seconds),
+				Codec.INT.optionalFieldOf("amplifier", 0).forGetter(AfterSleep::amplifier)
+		).apply(instance, AfterSleep::new));
+
+		@Override
+		public String type() {
+			return "after_sleep";
+		}
+	}
+
+	/**
+	 * Tame animals of the player in the radius heal the player by the amount, one time in each interval.
+	 */
+	record Symbiosis(float radius, float heal, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<Symbiosis> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("radius", 8.0F).forGetter(Symbiosis::radius),
+				Codec.FLOAT.optionalFieldOf("heal", 1.0F).forGetter(Symbiosis::heal),
+				Codec.FLOAT.optionalFieldOf("interval_seconds", 10.0F).forGetter(Symbiosis::intervalSeconds)
+		).apply(instance, Symbiosis::new));
+
+		@Override
+		public String type() {
+			return "symbiosis";
+		}
+	}
+
+	/**
+	 * The player takes this part of the damage of its tame animals in the radius.
+	 */
+	record SharedDamage(float part, float radius) implements GeneEffect {
+		public static final MapCodec<SharedDamage> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("part", 0.25F).forGetter(SharedDamage::part),
+				Codec.FLOAT.optionalFieldOf("radius", 8.0F).forGetter(SharedDamage::radius)
+		).apply(instance, SharedDamage::new));
+
+		@Override
+		public String type() {
+			return "shared_damage";
+		}
+	}
+
+	/**
+	 * Each bad effect that the player survives is shorter the next time, by the step, to the max.
+	 */
+	record ImmuneMemory(float step, float max) implements GeneEffect {
+		public static final MapCodec<ImmuneMemory> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("step", 0.2F).forGetter(ImmuneMemory::step),
+				Codec.FLOAT.optionalFieldOf("max", 0.6F).forGetter(ImmuneMemory::max)
+		).apply(instance, ImmuneMemory::new));
+
+		@Override
+		public String type() {
+			return "immune_memory";
+		}
+	}
+
+	/**
+	 * Multiplies the time of the good effects of the player.
+	 */
+	record GoodEffects(float multiplier) implements GeneEffect {
+		public static final MapCodec<GoodEffects> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(GoodEffects::multiplier)
+		).apply(instance, GoodEffects::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new GoodEffects((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "good_effects";
+		}
+	}
+
+	/**
+	 * No bad effect from the food items of the tag originofspawns:tough_stomach.
+	 */
+	record ToughStomach() implements GeneEffect {
+		public static final MapCodec<ToughStomach> CODEC = MapCodec.unit(new ToughStomach());
+
+		@Override
+		public String type() {
+			return "tough_stomach";
+		}
+	}
+
+	/**
+	 * Multiplies the time of the effects of golden apples.
+	 */
+	record GoldenApple(float multiplier) implements GeneEffect {
+		public static final MapCodec<GoldenApple> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(GoldenApple::multiplier)
+		).apply(instance, GoldenApple::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new GoldenApple((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "golden_apple";
+		}
+	}
+
+	/**
+	 * The player gives light of this level.
+	 */
+	record GlowLight(int level) implements GeneEffect {
+		public static final MapCodec<GlowLight> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.INT.optionalFieldOf("level", 10).forGetter(GlowLight::level)
+		).apply(instance, GlowLight::new));
+
+		@Override
+		public String type() {
+			return "glow_light";
+		}
+	}
+
+	/**
+	 * The mobs of the tag do not target the player until it attacks one of them.
+	 */
+	record MimicScent(TagKey<EntityType<?>> mobs) implements GeneEffect {
+		public static final MapCodec<MimicScent> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				TagKey.hashedCodec(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(MimicScent::mobs)
+		).apply(instance, MimicScent::new));
+
+		@Override
+		public String type() {
+			return "mimic_scent";
+		}
+	}
+
+	/**
+	 * Multiplies the prices of villager trades.
+	 */
+	record TradePenalty(float multiplier) implements GeneEffect {
+		public static final MapCodec<TradePenalty> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.fieldOf("multiplier").forGetter(TradePenalty::multiplier)
+		).apply(instance, TradePenalty::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new TradePenalty((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
+		public String type() {
+			return "trade_penalty";
+		}
+	}
+
+	/**
+	 * Iron golems in the radius are angry at the player.
+	 */
+	record GolemAnger(float radius) implements GeneEffect {
+		public static final MapCodec<GolemAnger> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.FLOAT.optionalFieldOf("radius", 16.0F).forGetter(GolemAnger::radius)
+		).apply(instance, GolemAnger::new));
+
+		@Override
+		public String type() {
+			return "golem_anger";
 		}
 	}
 }

@@ -216,6 +216,8 @@ public final class GeneCombat {
 			case NO_VILLAGER_NEAR -> villagersNear(entity) == 0;
 			case SPRINTING -> entity.isSprinting();
 			case UNDERGROUND -> !entity.level().canSeeSky(entity.blockPosition()) || entity.getY() < UNDERGROUND_Y;
+			case PACK_NEAR -> packNear(entity);
+			case NO_PACK -> !packNear(entity);
 		};
 	}
 
@@ -573,6 +575,17 @@ public final class GeneCombat {
 	 * Under this height, a place is under the surface also with sky above it.
 	 */
 	public static final int UNDERGROUND_Y = 40;
+	public static final double PACK_RADIUS = 12.0;
+
+	/**
+	 * Returns true if a tame wolf or another player is in 12 blocks of the entity.
+	 */
+	public static boolean packNear(LivingEntity entity) {
+		AABB area = entity.getBoundingBox().inflate(PACK_RADIUS);
+		return !entity.level().getEntities(entity, area, other -> other.isAlive()
+				&& (other instanceof Player player && !player.isSpectator()
+						|| other instanceof net.minecraft.world.entity.animal.wolf.Wolf wolf && wolf.isTame())).isEmpty();
+	}
 
 	/**
 	 * The distance in which a villager counts for the {@code near_villager} state.
