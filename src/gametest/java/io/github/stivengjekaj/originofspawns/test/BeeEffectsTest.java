@@ -1,0 +1,102 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
+import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.NeutralMobs;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.bee.Bee;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Checks the genes of a bee: the pool, the babies, the anger, the sting, and the reused effects.
+ */
+public class BeeEffectsTest {
+	static final Identifier BEE = Identifier.withDefaultNamespace("bee");
+	static final Identifier SHELL = Identifier.fromNamespaceAndPath("originofspawns_test", "test_bee_shell");
+
+	static Bee bee(GameTestHelper helper, BlockPos pos, String... genes) {
+		Bee bee = MountEffectsTest.mob(helper, EntityTypes.BEE, pos, genes);
+		bee.setNoGravity(true);
+		return bee;
+	}
+
+	static void anger(Bee bee, net.minecraft.world.entity.player.Player player) {
+		bee.setPersistentAngerTarget(EntityReference.of(player));
+		bee.startPersistentAngerTimer();
+	}
+
+	static BiomeCategory category(GameTestHelper helper, BlockPos pos) {
+		return BiomeCategory.of(helper.getLevel().getBiome(helper.absolutePos(pos)));
+	}
+
+	@GameTest
+	public void aBeeAndABredBabyGetGenesFromThePool(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		float before = pools.frequency(BEE, category, SHELL);
+		pools.setFrequency(BEE, category, SHELL, 1.0F);
+		Bee adult = helper.spawnWithNoFreeWill(EntityTypes.BEE, pos);
+		Bee mother = bee(helper, new BlockPos(5, 1, 5));
+		Bee father = bee(helper, new BlockPos(6, 1, 5));
+		mother.spawnChildFromBreeding(helper.getLevel(), father);
+		pools.setFrequency(BEE, category, SHELL, before);
+		CarriedGenes adultGenes = adult.getAttached(ModAttachments.GENES);
+		helper.assertTrue(adultGenes != null && adultGenes.genes().contains(SHELL), "the bee takes the gene from the pool");
+		var babies = helper.getLevel().getEntitiesOfClass(Bee.class, mother.getBoundingBox().inflate(2.0), Bee::isBaby);
+		helper.assertValueEqual(babies.size(), 1, "the parents make one baby");
+		CarriedGenes babyGenes = babies.getFirst().getAttached(ModAttachments.GENES);
+		helper.assertTrue(babyGenes != null && babyGenes.genes().contains(SHELL), "the bred baby takes the gene from the pool");
+		helper.assertTrue(NeutralMobs.isNeutralFighter(adult), "the bee is a neutral fighter");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachDeathOfABeeCountsAngryOrNot(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		Bee calm = bee(helper, pos);
+		float before = pools.frequency(BEE, category, SHELL);
+		calm.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(calm.isDeadOrDying(), "the calm bee dies");
+		float afterCalm = pools.frequency(BEE, category, SHELL);
+		helper.assertTrue(afterCalm > before, "the death of a calm bee raises the fire gene");
+		Bee angry = bee(helper, new BlockPos(5, 1, 5));
+		anger(angry, CreeperEffectsTest.survivalPlayer(helper).player());
+		helper.assertTrue(angry.isAngry(), "the second bee is angry");
+		angry.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(pools.frequency(BEE, category, SHELL) > afterCalm, "the death of an angry bee raises it too");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGainsOfABeeActOnAPlayerOnlyWhileItIsAngry(GameTestHelper helper) {
+		Bee smother = bee(helper, new BlockPos(1, 1, 1), "test_aura", "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		var hit = helper.getLevel().damageSources().sting(smother);
+		smother.tickCount = 20;
+		GeneBehaviors.tick(smother, helper.getLevel());
+		helper.assertFalse(player.hasEffect(MobEffects.WEAKNESS), "a calm bee gives no Weakness");
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "a calm bee has no first strike");
+		anger(smother, player);
+		GeneBehaviors.tick(smother, helper.getLevel());
+		helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "an angry bee gives Weakness");
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, hit, 10.0F) - 15.0F) < 0.001F,
+				"an angry bee has its first strike");
+		helper.succeed();
+	}
+}
