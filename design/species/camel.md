@@ -139,6 +139,13 @@ The visual column gives the region and the mark.
 | Knee Calluses | Kicker | `player` | 2 armor | 10% less speed | Legs: gray, thick calluses on the knees |
 | Sour Temper | Kicker, sub Burdener | `predator` | When a mob hurts its rider, it kicks that mob for 3 damage | After something hurts it, it does not take a new rider for 5 seconds | Head: dark, flat ears |
 
+## Display and parasite genes
+
+- Display genes: Tall Hump and Bactrian Coat. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Knee Calluses and Strong Back.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
