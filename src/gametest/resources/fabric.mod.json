@@ -72,6 +72,7 @@
 			"io.github.stivengjekaj.originofspawns.test.IronGolemEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.ExtinctionTest",
 			"io.github.stivengjekaj.originofspawns.test.ConvergenceTest",
+			"io.github.stivengjekaj.originofspawns.test.PlayerEvolutionTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [

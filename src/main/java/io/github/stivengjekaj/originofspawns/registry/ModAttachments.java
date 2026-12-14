@@ -52,6 +52,16 @@ public final class ModAttachments {
 					.syncWith(DiscoveredFamilies.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
 
 	/**
+	 * The evolution of a player: the inherited gene, the school, the perks, the classes, and epigenetics. The player
+	 * keeps it after death. Only the player gets it on the client, for the notebook and the client perks.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.player.PlayerEvolution> PLAYER =
+			AttachmentRegistry.create(OriginOfSpawns.id("player"), builder -> builder
+					.persistent(io.github.stivengjekaj.originofspawns.player.PlayerEvolution.CODEC).copyOnDeath()
+					.syncWith(io.github.stivengjekaj.originofspawns.player.PlayerEvolution.STREAM_CODEC,
+							AttachmentSyncPredicate.targetOnly()));
+
+	/**
 	 * The game time when a mob first got its genes. Living evolution needs the age of the mob.
 	 */
 	public static final AttachmentType<Long> BORN =
