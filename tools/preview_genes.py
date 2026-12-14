@@ -107,6 +107,7 @@ POLAR_BEAR_PATH = "assets/minecraft/textures/entity/bear/polarbear.png"
 # The bee has a plain, an angry, a nectar, and an angry nectar texture, with
 # one layout. The families show the plain bee. The close-ups show all four.
 BEE_PATH = "assets/minecraft/textures/entity/bee/bee.png"
+GOAT_PATH = "assets/minecraft/textures/entity/goat/goat.png"
 BEE_TEXTURES = {"bee": "bee", "bee_angry": "bee_angry", "bee_nectar": "bee_nectar",
                 "bee_angry_nectar": "bee_angry_nectar"}
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
@@ -703,6 +704,15 @@ BEE_FAMILIES = {
     "hardshells": ["chitin", "soot_shell", "burst_shell", "round_shell", "bane_ward", "spiked_shell"],
 }
 
+# The families of the goat, from design/species/goat.md.
+GOAT_FAMILIES = {
+    "headbutters": ["thick_skull", "long_charge", "shield_buster", "hard_shove", "ram_fury", "iron_horns"],
+    "crags": ["peak_jump", "soft_hooves", "cliff_toss", "ledge_leap", "crag_dodge", "snow_step"],
+    "screamers": ["alarm_bleat", "mad_ram", "peak_grudge", "herd_bleat", "dread_bleat", "mad_charge"],
+    "hornplates": ["horn_shell", "thick_fleece", "rock_coat", "singed_fleece", "stone_brow", "stiff_legs"],
+    "snowfoots": ["ice_beard", "snow_blend", "frost_ram", "peak_born", "snow_slide", "echo_peak"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -807,6 +817,11 @@ BEE_EXTRA = next_family_extra(BEE_FAMILIES, {
     "hivemates": ["long_buzz", "swarm_might"], "skimmers": ["fast_wings", "night_flight"],
     "hardshells": ["chitin", "round_shell"],
 }, "skimmers")
+GOAT_EXTRA = next_family_extra(GOAT_FAMILIES, {
+    "headbutters": ["iron_horns", "ram_fury"], "crags": ["peak_jump", "crag_dodge"],
+    "screamers": ["mad_ram", "herd_bleat"], "hornplates": ["horn_shell", "thick_fleece"],
+    "snowfoots": ["frost_ram", "snow_slide"],
+}, "screamers")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1550,6 +1565,34 @@ BEE_CUBES = [
     ("back_legs", (26, 5), (-5, 0, 0), (7, 2, 0), False),
 ]
 BEE_FRAME, BEE_CLOSEUP = (36, -30, 72, 50), ((80, 72), (0, 44))
+
+# The goat, from GoatModel. The head holds the ears and the beard, and its
+# children: the two horns and "nose", the long head box, which turns by 55
+# degrees round x. The body has two cubes: the long back half and the big,
+# shaggy front half. Each leg has its own pixels. The hind legs are short.
+GOAT_HEAD = (1, 14, 0)
+GOAT_PIVOTS = {
+    "head": GOAT_HEAD, "left_horn": GOAT_HEAD, "right_horn": GOAT_HEAD,
+    "nose": child_pivot(GOAT_HEAD, (0, -8, -8), (55, 0, 0)),
+    "body": (0, 24, 0),
+    "left_hind_leg": (1, 14, 4), "right_hind_leg": (-3, 14, 4),
+    "left_front_leg": (1, 14, -6), "right_front_leg": (-3, 14, -6),
+}
+GOAT_CUBES = [
+    ("head", (2, 61), (-6, -11, -10), (3, 2, 1), False),
+    ("head", (2, 61), (2, -11, -10), (3, 2, 1), True),
+    ("head", (23, 52), (-0.5, -3, -14), (0, 7, 5), False),
+    ("left_horn", (12, 55), (-0.01, -16, -10), (2, 7, 2), False),
+    ("right_horn", (12, 55), (-2.99, -16, -10), (2, 7, 2), False),
+    ("nose", (34, 46), (-3, -4, -8), (5, 7, 10), False),
+    ("body", (1, 1), (-4, -17, -7), (9, 11, 16), False),
+    ("body", (0, 28), (-5, -18, -8), (11, 14, 11), False),
+    ("left_hind_leg", (36, 29), (0, 4, 0), (3, 6, 3), False),
+    ("right_hind_leg", (49, 29), (0, 4, 0), (3, 6, 3), False),
+    ("left_front_leg", (49, 2), (0, 0, 0), (3, 10, 3), False),
+    ("right_front_leg", (35, 2), (0, 0, 0), (3, 10, 3), False),
+]
+GOAT_FRAME, GOAT_CLOSEUP = (24, 4, 48, 30), ((50, 34), (0, 11))
 CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP = (28, 27, 56, 56), ((56, 56), (0, 1))
 
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
@@ -1589,6 +1632,7 @@ NETHER_LOOKS.update({key: (WOLF_CUBES, wolf_pivots(angle), None, [], WOLF_FRAME,
 NETHER_LOOKS["polar_bear"] = (POLAR_BEAR_CUBES, POLAR_BEAR_PIVOTS, None, [], POLAR_BEAR_FRAME, POLAR_BEAR_CLOSEUP,
                               False)
 NETHER_LOOKS.update({key: (BEE_CUBES, BEE_PIVOTS, None, [], BEE_FRAME, BEE_CLOSEUP, False) for key in BEE_TEXTURES})
+NETHER_LOOKS["goat"] = (GOAT_CUBES, GOAT_PIVOTS, None, [], GOAT_FRAME, GOAT_CLOSEUP, False)
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2203,6 +2247,7 @@ SPECIES = {
     "polar_bear": (POLAR_BEAR_PATH, None, POLAR_BEAR_FAMILIES, POLAR_BEAR_EXTRA, []),
     **{key: ("assets/minecraft/textures/entity/bee/" + name + ".png", None, BEE_FAMILIES, BEE_EXTRA, [])
        for key, name in BEE_TEXTURES.items()},
+    "goat": (GOAT_PATH, None, GOAT_FAMILIES, GOAT_EXTRA, []),
 }
 
 
@@ -2297,9 +2342,10 @@ def set_mob(species):
     MOB["wind"] = None
     MOB["held"] = (stone_sword() if species == "wither_skeleton"
                    else carried_block() if species == "enderman_carrying" else [])
-    # The bones of the skeleton horse and the fur of the polar bear are near
-    # white, so their previews have a mid gray background. The other species have a white background.
-    MOB["background"] = GRAY if species in ("skeleton_horse", "polar_bear") else WHITE
+    # The bones of the skeleton horse and the fur of the polar bear and the
+    # goat are near white, so their previews have a mid gray background. The
+    # other species have a white background.
+    MOB["background"] = GRAY if species in ("skeleton_horse", "polar_bear", "goat") else WHITE
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.
@@ -2362,6 +2408,10 @@ def set_mob(species):
             # side, a little from above.
             MOB["sheet_views"] = [(-35, 20), (145, 20), (-90, 10)]
             MOB["grow"] = 3
+        if species == "goat":
+            # The goat is long. Its sheets look at it from the front at a turn,
+            # from behind at a turn, and from the side, a little from above.
+            MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
 
 
