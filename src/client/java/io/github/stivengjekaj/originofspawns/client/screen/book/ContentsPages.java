@@ -172,8 +172,7 @@ public class ContentsPages {
 	 * Returns true if the player observed the species, or knows or saw a family of it.
 	 */
 	public static boolean observed(NotebookPayload.Page page) {
-		PlayerEvolution data = FirstStartScreen.data();
-		return data.notes.observed().containsKey(page.species()) || page.families().stream()
+		return NotebookScreen.observedSpecies(page.species()) || page.families().stream()
 				.anyMatch(family -> family.kind() != FamilyResult.Kind.NEUTRAL && family.knowledge() != Knowledge.NONE);
 	}
 
@@ -193,7 +192,10 @@ public class ContentsPages {
 		screen.title(graphics, Component.translatable("screen.originofspawns.notebook.chapter.contents"));
 		List<Page> pages = layout();
 		int spread = Math.clamp(screen.contentsSpread(), 0, spreads(pages) - 1);
-		if (spread == 0) {
+		if (spread == 0 && NotebookScreen.readOnly() != null) {
+			BookArt.wrapped(graphics, font, Component.translatable("screen.originofspawns.notebook.read_only",
+					NotebookScreen.readOnly().owner()), screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), BookArt.RED_INK, 2);
+		} else if (spread == 0) {
 			int knowledge = screen.knowledge();
 			int next = Math.max(PlayerKnowledge.slotsFor(knowledge), FirstStartScreen.data().openSlots) + 1;
 			Component text = next > PlayerEvolution.PERK_SLOTS

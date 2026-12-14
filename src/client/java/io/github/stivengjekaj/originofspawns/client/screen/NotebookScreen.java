@@ -87,6 +87,11 @@ public class NotebookScreen extends Screen {
 	private static int contentsSpread;
 	private static int convergenceSpread;
 
+	/**
+	 * The notebook of another player that is open now, or null for the notebook of the player.
+	 */
+	private static NotebookPayload.ReadOnly readOnly;
+
 	private final List<NotebookPayload.Page> pages;
 	private final List<Convergences.Match> convergences;
 	private final int knowledge;
@@ -109,6 +114,7 @@ public class NotebookScreen extends Screen {
 	 */
 	public NotebookScreen(NotebookPayload payload, boolean openPlayer) {
 		super(Component.translatable("item.originofspawns.beagle_notebook"));
+		readOnly = payload.readOnly().orElse(null);
 		this.pages = payload.pages();
 		this.convergences = payload.convergences();
 		this.knowledge = payload.knowledge();
@@ -122,6 +128,37 @@ public class NotebookScreen extends Screen {
 		}
 		if (openPlayer) {
 			chapter = Chapter.PLAYER;
+		}
+	}
+
+	/**
+	 * Returns the notebook of another player that is open now, or null.
+	 */
+	public static NotebookPayload.ReadOnly readOnly() {
+		return readOnly;
+	}
+
+	/**
+	 * Returns the genes that the open notebook knows.
+	 */
+	public static java.util.Set<Identifier> knownGenes() {
+		return readOnly != null ? readOnly.pages().genes() : FirstStartScreen.data().knownGenes;
+	}
+
+	/**
+	 * Returns true if the open notebook observed the species.
+	 */
+	public static boolean observedSpecies(Identifier species) {
+		return readOnly != null ? readOnly.pages().observed().containsKey(species)
+				: FirstStartScreen.data().notes.observed().containsKey(species);
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		if (readOnly == null) {
+			net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+					new io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.ClosedPayload());
 		}
 	}
 

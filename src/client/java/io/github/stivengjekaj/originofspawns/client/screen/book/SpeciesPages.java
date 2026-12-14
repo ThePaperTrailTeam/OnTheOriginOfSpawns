@@ -302,7 +302,7 @@ public class SpeciesPages {
 	}
 
 	private static boolean knownGene(Identifier gene) {
-		return FirstStartScreen.data().knownGenes.contains(gene);
+		return NotebookScreen.knownGenes().contains(gene);
 	}
 
 	private static Component geneName(Identifier gene) {

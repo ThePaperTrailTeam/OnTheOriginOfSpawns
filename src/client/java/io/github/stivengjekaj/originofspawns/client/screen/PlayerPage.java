@@ -102,6 +102,9 @@ public class PlayerPage {
 	}
 
 	void init() {
+		if (NotebookScreen.readOnly() != null) {
+			return;
+		}
 		PlayerEvolution data = data();
 		if (section == Section.SLOTS) {
 			initSlots(data);
@@ -244,6 +247,11 @@ public class PlayerPage {
 	void draw(GuiGraphicsExtractor graphics) {
 		Font font = screen.font();
 		screen.title(graphics, Component.translatable("screen.originofspawns.notebook.player"));
+		if (NotebookScreen.readOnly() != null) {
+			BookArt.wrapped(graphics, font, Component.translatable("screen.originofspawns.notebook.read_only.player"),
+					screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), FADED_INK, 3);
+			return;
+		}
 		PlayerEvolution data = data();
 		if (section == Section.SLOTS) {
 			drawSummary(graphics, font, data, screen.leftX());
