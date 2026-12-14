@@ -68,7 +68,7 @@ public class NotebookPagesTest {
 		var species = NotebookPages.species(helper.getLevel().getServer());
 		helper.assertTrue(species.contains(EntityTypes.GIANT), "a species with families only");
 		helper.assertTrue(species.contains(EntityTypes.HUSK), "a species with genes only");
-		helper.assertFalse(species.contains(EntityTypes.PIG), "a species with nothing");
+		helper.assertFalse(species.contains(EntityTypes.ARMOR_STAND), "a species with nothing");
 		helper.succeed();
 	}
 
