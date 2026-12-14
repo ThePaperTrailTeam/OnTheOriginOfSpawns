@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/iron_grudge_0.png",
-				"tint": "#F52020"
+				"tint": "#A83A2A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/iron_grudge_1.png",
-				"tint": "#8A0C0C"
+				"tint": "#6A2A22"
 			}
 		}
 	]

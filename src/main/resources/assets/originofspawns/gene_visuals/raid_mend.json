@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/raid_mend_0.png",
-				"tint": "#3A9A28"
+				"tint": "#5A8A2A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/raid_mend_1.png",
-				"tint": "#7AD848"
+				"tint": "#7AA838"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/raid_mend_2.png",
-				"tint": "#F5D030"
+				"tint": "#E0C040"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/raid_mend_3.png",
-				"tint": "#1E5A14"
+				"tint": "#3A5A22"
 			}
 		}
 	]

@@ -28,7 +28,7 @@ stack:
   has columns 0 to 2 of rows 3 to 9 of the sides, and rows 5 to 9 of the
   back.
 - The chest (the front of the body). Village Wrath has columns 6 to 11 (a
-  banner). Column 0 is at the right of the golem. Rage Core has rows 0 to 5
+  ridge). Column 0 is at the right of the golem. Rage Core has rows 0 to 5
   of the outer columns, Crack Seal rows 6 to 11 of columns 0 to 5, and Raid
   Mend rows 6 to 11 of columns 12 to 17. Thick Plating is a gene model: plates
   of iron on the high outer corners of the chest.
@@ -178,8 +178,8 @@ def village_watch():
 def second_forge():
     # A bright brow: a band of bright, new iron with a hot orange edge runs
     # round the brow, and the top of the head shines.
-    bright = Mark("#FFFFFF")
-    hot = Mark("#FFB040")
+    bright = Mark("#F0EEEA")
+    hot = Mark("#D89050")
     shine = Mark("#E8F0F8")
     for c in range(8):
         hot.put(head_front(c, 3)[0])
@@ -192,10 +192,10 @@ def second_forge():
 
 
 def iron_grudge():
-    # Red eyes: the eyes glow bright red, and a dark red glow fills the eye
+    # Red eyes: the eyes glow red, and a dark red glow fills the eye
     # row and the front edge of each side of the head.
-    red = Mark("#FF2020")
-    glow = Mark("#8A0C0C")
+    red = Mark("#A83A2A")
+    glow = Mark("#6A2A22")
     put(red, EYES)
     for c in range(8):
         for r in (5, 6):
@@ -211,8 +211,8 @@ def iron_grudge():
 def bell_call():
     # A bright mark on the nose: the nose is bright gold, with a pale shine,
     # and a gold ring lies round its root on the face.
-    gold = Mark("#F8C830")
-    shine = Mark("#FFF4B0")
+    gold = Mark("#D8B850")
+    shine = Mark("#F0E0A0")
     put(gold, NOSE)
     for x in (26, 27):
         shine.put((x, 2))
@@ -227,8 +227,8 @@ def hearth_bond():
     # Orange marks round the eyes: warm orange marks run back from the eyes
     # over the middle of each side of the head, and a warm orange band
     # crosses the high back of the head.
-    orange = Mark("#FF8A20")
-    dark = Mark("#A04A10")
+    orange = Mark("#B86A3A")
+    dark = Mark("#8A5A3A")
     for c in (3, 4):
         for r in range(3, 10):
             put(dark if c == 3 or r in (3, 9) else orange, head_side(c, r))
@@ -260,27 +260,30 @@ def sworn_foe():
 # The chest.
 
 def village_wrath():
-    # A banner pattern on the chest: a blue banner with a white edge and a
-    # gold cross hangs down the middle of the chest.
-    blue = Mark("#2850B8")
-    white = Mark("#F0F0F0")
-    gold = Mark("#F0C030")
+    # A forged ridge on the chest: a raised ridge of thick, dark iron runs
+    # down the middle of the chest, with a bright, worn top where it catches
+    # the light, and a deep shade at each side.
+    ridge = Mark("#8A847C")
+    top = Mark("#E0DCD6")
+    shade = Mark("#5E5852")
     for c in range(6, 12):
         for r in range(12):
+            x, y = chest(c, r)[0]
             if c in (6, 11):
-                white.put(chest(c, r)[0])
-            elif r == 5 or c in (8, 9) and 2 <= r <= 9:
-                gold.put(chest(c, r)[0])
+                if noise100(x, y, 6101) < 60:
+                    shade.put((x, y))
+            elif c in (8, 9):
+                top.put((x, y))
             else:
-                blue.put(chest(c, r)[0])
-    return [blue, white, gold]
+                ridge.put((x, y))
+    return [ridge, top, shade]
 
 
 def rage_core():
     # Red cracks on the chest: glowing red cracks with a dark red glow split
     # the dark, hot iron of the high outer parts of the chest.
-    red = Mark("#FF3010")
-    glow = Mark("#A02008")
+    red = Mark("#C8502A")
+    glow = Mark("#8A3A22")
     iron = Mark("#6A5852")
     cracks = crack_paths(6, 6, (4,), 5301)
     for c in range(6):
@@ -311,11 +314,12 @@ def crack_seal():
 
 def raid_mend():
     # A green flower on the chest: a large, green flower with a gold middle
-    # grows on the low part of the chest at the left of the golem.
-    leaf = Mark("#3A9A28")
-    petal = Mark("#7AD848")
-    middle = Mark("#F8D030")
-    dark = Mark("#1E5A14")
+    # grows on the low part of the chest at the left of the golem, with a few
+    # leaves round it.
+    leaf = Mark("#5A8A2A")
+    petal = Mark("#7AA838")
+    middle = Mark("#E0C040")
+    dark = Mark("#3A5A22")
     for c in range(12, 18):
         for r in range(6, 12):
             dx, dy = c - 14.5, r - 8.5
@@ -325,9 +329,12 @@ def raid_mend():
             elif d <= 3.3:
                 petal.put(chest(c, r)[0])
             elif d <= 6.5:
-                leaf.put(chest(c, r)[0])
-            else:
-                dark.put(chest(c, r)[0])
+                x, y = chest(c, r)[0]
+                n = noise100(x, y, 6103)
+                if n < 45:
+                    leaf.put((x, y))
+                elif n < 60:
+                    dark.put((x, y))
     return [leaf, petal, middle, dark]
 
 
@@ -340,7 +347,8 @@ def thick_plating():
 def thick_plating_model():
     # Extra plates of iron: two thick plates of dark iron with bright rivets
     # lie on the high outer corners of the chest, over the shoulders, each
-    # turned a little out. The middle of the chest stays open for the banner.
+    # turned a little out. The middle of the chest stays open for the ridge
+    # of Village Wrath.
     # Each plate is 4 wide, 3 high, and 1 thick, on the bone body.
     im = model_image(32, 16)
 
@@ -390,11 +398,13 @@ def living_vines():
 
 def heat_shield():
     # Dark, scorched iron on the back: the middle of the back is dark,
-    # scorched iron, black at the middle and brown at the edges.
-    black = Mark("#1A1614")
-    burnt = Mark("#4A3020")
+    # scorched iron, darkest at the middle and brown at the edges.
+    black = Mark("#3A302A")
+    burnt = Mark("#6A5040")
     for c in range(5, 13):
         for r in range(12):
+            if (c in (5, 12) or r in (0, 11)) and noise100(c, r, 5102) < 50:
+                continue
             (black if 7 <= c <= 10 and noise100(c, r, 5101) < 70 else burnt).put(body_back(c, r)[0])
     return [black, burnt]
 
@@ -402,8 +412,8 @@ def heat_shield():
 def cold_iron():
     # Frost on the iron: white frost with ice blue edges covers two strips
     # of the back, beside the scorched middle.
-    frost = Mark("#F4FCFF")
-    ice = Mark("#8CC8F0")
+    frost = Mark("#EEF2F4")
+    ice = Mark("#C4D8E2")
     for c in (3, 4, 13, 14):
         for r in range(12):
             (ice if (c + r) % 3 == 0 else frost).put(body_back(c, r)[0])
@@ -444,10 +454,14 @@ def belly_plate():
 def iron_mend():
     # Bright, new iron patches: bright patches of new iron with dark seams
     # cover the back of the waist.
-    bright = Mark("#FFFFFF")
-    seam = Mark("#5A5A60")
+    bright = Mark("#F0EEEA")
+    seam = Mark("#8A8A90")
     for x, y in WAIST_BACK:
-        (seam if x in (21, 25, 29) or y == 78 else bright).put((x, y))
+        if x in (21, 25, 29) or y == 78:
+            if noise100(x, y, 6104) >= 30:
+                seam.put((x, y))
+        else:
+            bright.put((x, y))
     return [bright, seam]
 
 
@@ -477,13 +491,18 @@ def launch_swing():
 
 
 def raid_breaker():
-    # Banner cloth on the arm: strips of blue banner cloth with a white edge
-    # wrap the sides of the upper arms.
-    blue = Mark("#2850B8")
-    white = Mark("#F0F0F0")
+    # Battered upper arms: the sides of the upper arms are dented and
+    # scratched from many raids, with dark dents and bright scratches.
+    dent = Mark("#7A746E")
+    scratch = Mark("#DCD8D0")
     for r in range(3, 13):
-        put(white if r in (3, 12) or r == 8 else blue, arm(ARM_SIDES, r))
-    return [blue, white]
+        for x, y in arm(ARM_SIDES, r):
+            n = noise100(x, y, 6102)
+            if n < 30:
+                dent.put((x, y))
+            elif n < 45:
+                scratch.put((x, y))
+    return [dent, scratch]
 
 
 def iron_reach():
@@ -554,8 +573,8 @@ def scrap_feed():
 
 
 def sledge_fist():
-    # Dark, heavy fists: the ends of the fists are black, heavy iron.
-    black = Mark("#141214")
+    # Dark, heavy fists: the ends of the fists are dark, heavy iron.
+    black = Mark("#3E3A3E")
     edge = Mark("#4A4A52")
     put(edge, arm(ALL_ARM, 28))
     put(black, arm(ALL_ARM, 29))
@@ -585,7 +604,7 @@ def fling():
 def hurl():
     # Dark bands on the legs: two dark bands with gray edges cross the
     # middle of the legs.
-    dark = Mark("#1A1A1E")
+    dark = Mark("#4A4A50")
     gray = Mark("#6A6A72")
     for r, mark in zip(range(5, 11), (gray, dark, gray, gray, dark, gray)):
         put(mark, leg_row(r))
@@ -596,7 +615,7 @@ def quake_step():
     # Cracked feet: deep, dark cracks with pale dust in them run up the feet
     # from the ground.
     iron = Mark("#8A8076")
-    crack = Mark("#1A1614")
+    crack = Mark("#3E3630")
     dust = Mark("#D8C8B0")
     cracks = crack_paths(44, 5, tuple(range(1, 44, 4)), 5310)
     for r in range(11, 16):

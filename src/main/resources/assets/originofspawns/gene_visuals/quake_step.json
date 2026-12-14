@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quake_step_1.png",
-				"tint": "#1A1614"
+				"tint": "#3E3630"
 			}
 		},
 		{
