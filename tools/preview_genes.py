@@ -451,7 +451,7 @@ ENDERMAN_FAMILIES = {
     "gazers": ["dread_gaze", "chill_gaze", "mind_gaze", "far_gaze", "weak_gaze", "hollow_eyes"],
     "haulers": ["block_throw", "heavy_block", "stone_grip", "shield_breaker", "burden", "dust_throw"],
     "bruisers": ["heavy_fist", "void_punch", "ender_rage", "stone_skin", "wide_swing", "long_reach"],
-    "rainwalkers": ["dry_skin", "storm_stride", "splash_proof", "wet_fury", "ice_veins", "mud_hands"],
+    "rainwalkers": ["dry_skin", "storm_stride", "splash_proof", "wet_fury", "ice_veins", "mud_hands", "dust_skin"],
 }
 
 ENDERMAN_EXTRA = {

@@ -1,0 +1,44 @@
+{
+	"texture": "originofspawns:textures/entity/dust_skin_specks.png",
+	"texture_width": 16,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "right_leg",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				0,
+				-1
+			],
+			"size": [
+				2,
+				30,
+				2
+			],
+			"inflate": 0.1
+		},
+		{
+			"bone": "left_leg",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				0,
+				-1
+			],
+			"size": [
+				2,
+				30,
+				2
+			],
+			"inflate": 0.1,
+			"mirror": true
+		}
+	]
+}

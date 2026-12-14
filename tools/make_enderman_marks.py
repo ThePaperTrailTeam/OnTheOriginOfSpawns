@@ -71,6 +71,8 @@ Pixel plan for the Rainwalkers.
 - Ice Veins has pale blue veins on the body.
 - Mud Hands has mud on the hands: brown mud on the lower arms, an overlay on
   the arms.
+- Dust Skin has specks the color of dust on the legs, more of them near the
+  feet, an overlay on the legs, out over the other leg overlays.
 This script needs Pillow.
 """
 import json
@@ -107,14 +109,15 @@ def pixels(part, faces):
                 yield x0 + col, y0 + row, face, col, row
 
 
-def limb_overlay(name, bones, color, glow=False):
+def limb_overlay(name, bones, color, glow=False, inflate=0.08):
     """Save a gene model of a thin skin over each limb of the bones.
 
     color(face, col, row) gives the color of a pixel of the overlay, or None
     for a clear pixel. Row 0 is the top of the limb (the shoulder or the hip)
     and row 29 is its end (the hand or the foot). On the top and the bottom
     faces, the row is -1 and 30. The overlay is 0.08 pixel larger than the
-    limb, so that it covers it.
+    limb, so that it covers it. A larger inflate puts the overlay out over
+    another overlay on the same limb, so that the two do not flicker.
     """
     im = Image.new("RGBA", (16, 32), (0, 0, 0, 0))
 
@@ -126,7 +129,7 @@ def limb_overlay(name, bones, color, glow=False):
     parts = []
     for bone in bones:
         top = -2 if bone in ARMS else 0
-        part = {"bone": bone, "uv": [0, 0], "from": [-1, top, -1], "size": [2, 30, 2], "inflate": 0.08}
+        part = {"bone": bone, "uv": [0, 0], "from": [-1, top, -1], "size": [2, 30, 2], "inflate": inflate}
         if bone.startswith("left"):
             part["mirror"] = True
         if glow:
@@ -588,6 +591,24 @@ def mud_hands_model():
     limb_overlay("mud_hands_mud", ARMS, mud)
 
 
+def dust_skin():
+    # The specks are the overlay dust_skin_specks.
+    return []
+
+
+def dust_skin_model():
+    # Dust on the legs: small specks the color of dry dust on the legs, more
+    # of them near the feet, in two tones. The overlay is 0.1 pixel larger
+    # than the limb, out over the other leg overlays, so that the two do not
+    # flicker.
+    def speck(face, col, row):
+        n = noise100(col + 3 * len(face), row, 1751)
+        if n < 4 + max(row - 14, 0):
+            return "#8A7C66" if n % 2 else "#64584A"
+        return None
+    limb_overlay("dust_skin_specks", LEGS, speck, inflate=0.1)
+
+
 GENES = {
     "far_step": far_step,
     "shadow_step": shadow_step,
@@ -619,6 +640,7 @@ GENES = {
     "wet_fury": wet_fury,
     "ice_veins": ice_veins,
     "mud_hands": mud_hands,
+    "dust_skin": dust_skin,
 }
 
 # Each gene with a model: the maker of the model and its name.
@@ -644,6 +666,7 @@ MODEL_GENES = {
     "storm_stride": (storm_stride_model, "storm_stride_stripes"),
     "wet_fury": (wet_fury_model, "wet_fury_lines"),
     "mud_hands": (mud_hands_model, "mud_hands_mud"),
+    "dust_skin": (dust_skin_model, "dust_skin_specks"),
 }
 
 MODELS = {gene: "originofspawns:" + name for gene, (_, name) in MODEL_GENES.items()}
