@@ -1,0 +1,65 @@
+---
+// The mobs of the guide, in the groups of the notebook. A new species or a
+// new group comes from the mod files, so it shows here with no change.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import site from "../../data/site.json";
+import { url, speciesById } from "../../lib/site.js";
+import { firstSentence, introOf, lower } from "../../lib/guide.js";
+---
+<Layout title="Mobs" description="The field guide to the mobs of On the Origin of Spawns: how each one adapts, and what its families look like.">
+  <PageHeader eyebrow="The field guide" title="The mobs">
+    Each mob here evolves on its own. A husk learns nothing from the zombies that you burn. Pick a mob to see how it adapts to you, and how to recognize each of its families.
+  </PageHeader>
+
+  <div class="page container">
+    <nav class="groups small" aria-label="Groups">
+      {site.groups.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
+    </nav>
+
+    {site.groups.map((g) => (
+      <section class="group" id={g.id}>
+        <h2>{g.name}</h2>
+        <ul class="mobs">
+          {g.species.map((id) => {
+            const sp = speciesById[id];
+            return (
+              <li>
+                <a href={url(`mobs/${id}/`)}>
+                  <span class="frame">{sp.thumb && <img src={url(sp.thumb)} alt="" loading="lazy" decoding="async" height="120" />}</span>
+                  <span class="name">{sp.name}</span>
+                  <span class="line">{firstSentence(introOf(sp))}</span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Layout>
+
+<style>
+  .groups { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-4); }
+  .groups a { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--text-muted); }
+  .group { margin-top: var(--s-7); }
+  .group h2 { padding-bottom: var(--s-2); border-bottom: 1px solid var(--line); }
+  .mobs { list-style: none; padding: 0; margin: var(--s-5) 0 0; display: grid; gap: var(--s-6) var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); }
+  .mobs li { margin: 0; }
+  .mobs a { display: grid; gap: var(--s-2); color: var(--text); text-decoration: none; }
+  .frame {
+    display: grid; place-items: center; height: 150px; padding: 12px; margin: 4px;
+    background: var(--surface); border: 1.5px solid var(--line); outline: 1px solid var(--line); outline-offset: 3px;
+  }
+  .frame img { height: 120px; width: auto; max-width: 100%; object-fit: contain; }
+  .name { font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1.1; margin-top: var(--s-1); }
+  .line { font-size: var(--fs-sm); color: var(--text-muted); font-style: italic; line-height: 1.4; }
+  .mobs a:hover .name { color: var(--accent); }
+  .mobs a:hover .frame { background: var(--surface-2); }
+  @media (max-width: 480px) {
+    .mobs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) var(--s-3); }
+    .frame { height: 120px; }
+    .frame img { height: 96px; }
+    .line { display: none; }
+  }
+</style>

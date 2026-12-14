@@ -1,0 +1,211 @@
+---
+// The field guide entry of one mob: a plate, how it adapts, its families,
+// and at the end the full list of its genes.
+import Layout from "../../layouts/Layout.astro";
+import MobShot from "../../components/MobShot.astro";
+import site from "../../data/site.json";
+import { url, familiesOf, genesOf, famName, speciesById, an } from "../../lib/site.js";
+import { plural, lower, deed, answersOf, introOf, groupOf, neighbours, roman, guideOrder } from "../../lib/guide.js";
+
+export function getStaticPaths() {
+  return site.species.map((sp) => ({ params: { id: sp.id } }));
+}
+
+const sp = speciesById[Astro.params.id];
+const name = lower(sp.name);
+const many = plural(sp.name);
+const group = groupOf(sp.id);
+const fams = familiesOf(sp.id);
+const genes = genesOf(sp.id);
+const answers = answersOf(sp.id);
+const { prev, next } = neighbours(sp.id);
+// The plates are numbered through the whole guide, as in a printed book.
+const plateNo = (guideOrder.indexOf(sp.id)) * 6 + 1;
+const notes = [...new Set([...sp.equipment, ...sp.geneRules, ...sp.conversion, ...sp.babies, ...sp.jockeys, ...sp.built])];
+const geneLink = (g) => `#gene-${g.id}`;
+// A text as a part of a sentence: a small first letter and no last stop.
+const clause = (x) => x.charAt(0).toLowerCase() + x.slice(1).replace(/\.$/, "");
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+---
+<Layout title={sp.name} description={`How the ${name} adapts in On the Origin of Spawns: its families, what they look like, and what they do.`}>
+  <article class="page container entry">
+    <nav class="crumbs small" aria-label="Path"><a href={url("mobs/")}>Mobs</a> <span aria-hidden="true">/</span> <a href={url(`mobs/#${group.id}`)}>{group.name}</a></nav>
+
+    <header class="top">
+      <div class="title">
+        <div class="eyebrow">{group.name}</div>
+        <h1>The {sp.name}</h1>
+        <p class="intro">{introOf(sp)}</p>
+        <p class="muted">At the start of a world, each {name} is plain, as in the picture. Each {name} that dies tells its pool how it died. The next {many} carry the genes that answer it.</p>
+      </div>
+      <figure class="plate">
+        <MobShot shot={sp.shot} alt={`A plain ${name}`} height={300} />
+        <figcaption><span class="no">Plate {roman(plateNo)}.</span> The {name}, as it first spawns.{sp.shot?.back && " Point at the plate to see its back."}</figcaption>
+      </figure>
+    </header>
+
+    <section class="section" id="adapts">
+      <div class="section-head">
+        <h2>How it adapts to you</h2>
+        <p>The way that you kill {many} decides what comes next. These are the answers of the {name}.</p>
+      </div>
+      <dl class="answers">
+        {answers.map(({ pressure, genes: list }) => (
+          <div class="answer">
+            <dt>{deed(pressure)}</dt>
+            <dd>
+              {list.map((g) => (
+                <p><a class="gene-name" href={geneLink(g)} style={`--fam:var(--${g.family})`}>{g.name}</a>: {clause(g.gains)}.</p>
+              ))}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="muted small">A gene also has a cost. The full list at the end of the page gives each cost.</p>
+    </section>
+
+    <section class="section" id="families">
+      <div class="section-head">
+        <h2>The {fams.length} families</h2>
+        <p>When a {name} carries enough genes of one kind, it joins a family. A family gives one strong gain and one strong cost. The genes also mark the body, so you can read a {name} before it reaches you.</p>
+      </div>
+      <ol class="families">
+        {fams.map((f, i) => {
+          const own = genes.filter((g) => g.family === f.id);
+          const top = f.tiers[2];
+          return (
+            <li class="family" id={f.id} style={`--fam:var(--${f.id})`}>
+              <figure class="plate">
+                <MobShot shot={f.thumb ? { front: f.thumb, back: null, wide: f.shot?.wide } : f.shot} alt={`${an(name)} ${name} of the ${f.name}, with all the genes of the family`} height={200} />
+                <figcaption><span class="no">Plate {roman(plateNo + i + 1)}.</span> {f.name}, with all {own.length} genes of the family.</figcaption>
+              </figure>
+              <div class="family-text">
+                <h3>{f.name}</h3>
+                <p class="summary">{f.summary}</p>
+                <p class="strength"><span class="label">At full strength</span> {cap(clause(top.buff))}, but {clause(top.debuff)}.</p>
+                <h4>What to look for</h4>
+                <ul class="marks">
+                  {own.map((g) => <li><a href={geneLink(g)}>{g.name}</a>: <span class="look">{g.look.replace(/\. This changes the model$/, "").replace(/\.$/, "")}.</span></li>)}
+                </ul>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+
+    {notes.length > 0 && (
+      <section class="section" id="notes">
+        <div class="section-head"><h2>Field notes</h2></div>
+        <ul class="notes prose">{notes.map((x) => <li>{x}</li>)}</ul>
+      </section>
+    )}
+
+    <section class="section" id="genes">
+      <details class="all-genes">
+        <summary><h2>Full gene list</h2><span class="muted">All {genes.length} genes of the {name}, with their gains and costs</span></summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Gene</th><th>Family</th><th>Comes from</th><th>Gain</th><th>Cost</th></tr></thead>
+            <tbody>
+              {genes.map((g) => {
+                const p = site.pressures.find((x) => x.id === g.counters);
+                return (
+                  <tr id={`gene-${g.id}`}>
+                    <th scope="row" style={`--fam:var(--${g.family})`}>{g.name}</th>
+                    <td>{famName(g.family)}{g.sub && <span class="muted">, a little {famName(g.sub)}</span>}</td>
+                    <td>{p ? deed(p) : g.counters}</td>
+                    <td>{g.gains}</td>
+                    <td>{g.downsides}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted">The <a href={url(`genes/?species=${sp.id}`)}>gene reference</a> shows each gene with its picture. The <a href={url(`families/?species=${sp.id}`)}>family reference</a> gives the tiers, the minor families, and the hybrids.</p>
+      </details>
+    </section>
+
+    <nav class="turn" aria-label="Other mobs">
+      {prev ? <a href={url(`mobs/${prev}/`)} rel="prev"><span class="muted small">Before</span><span class="n">{speciesById[prev].name}</span></a> : <span></span>}
+      <a class="all" href={url("mobs/")}>All mobs</a>
+      {next ? <a href={url(`mobs/${next}/`)} rel="next" class="nx"><span class="muted small">Next</span><span class="n">{speciesById[next].name}</span></a> : <span></span>}
+    </nav>
+  </article>
+</Layout>
+
+<script>
+  // A link to a gene opens the full list first.
+  function openFor(hash) {
+    if (!hash.startsWith("#gene-")) return;
+    const d = document.querySelector(".all-genes");
+    if (d) d.open = true;
+    document.querySelector(hash)?.scrollIntoView();
+  }
+  openFor(location.hash);
+  addEventListener("hashchange", () => openFor(location.hash));
+</script>
+
+<style>
+  .crumbs { padding-top: var(--s-5); color: var(--text-muted); }
+  .crumbs a { color: var(--text-muted); }
+  .top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: var(--s-7); align-items: start; padding-top: var(--s-5); }
+  .title { display: grid; gap: var(--s-4); align-content: start; padding-top: var(--s-5); }
+  .intro { font-size: var(--fs-md); max-width: var(--measure); }
+  .intro::first-letter { font-family: var(--font-display); font-size: 3.4em; float: left; line-height: 0.85; padding: 0.06em 0.08em 0 0; color: var(--accent); }
+  .top .muted { max-width: var(--measure); }
+  .top .plate { position: sticky; top: calc(var(--header-h) + var(--s-4)); }
+
+  .answers { margin: 0; display: grid; gap: 0; max-width: 960px; }
+  .answer { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-5); padding: var(--s-3) 0; border-top: 1px solid var(--border); }
+  .answer:last-child { border-bottom: 1px solid var(--border); }
+  .answer dt { font-style: italic; color: var(--text); }
+  .answer dd { margin: 0; }
+  .answer dd p + p { margin-top: var(--s-1); }
+  .gene-name { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--fam); text-decoration: none; }
+  .gene-name:hover { text-decoration: underline; }
+  .answers + p { margin-top: var(--s-3); }
+
+  .families { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .family { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--s-6); padding: var(--s-6) 0; margin: 0; border-top: 1px solid var(--border); }
+  .family:nth-child(even) { grid-template-columns: minmax(0, 1fr) 260px; }
+  .family:nth-child(even) .plate { order: 2; }
+  .family-text { display: grid; gap: var(--s-3); align-content: start; max-width: var(--measure); }
+  .family h3 { font-size: var(--fs-2xl); color: var(--fam); }
+  .summary { font-size: var(--fs-md); }
+  .label { font-family: var(--font-caps); color: var(--text-muted); margin-right: 4px; }
+  .family h4 { font-family: var(--font-caps); font-weight: 400; font-size: var(--fs-md); color: var(--text-muted); margin-top: var(--s-2); }
+  .marks { padding: 0; list-style: none; display: grid; gap: var(--s-1); font-size: var(--fs-sm); }
+  .marks li { margin: 0; }
+  .marks a { color: var(--text); font-weight: 600; text-decoration-color: var(--fam); }
+  .look { color: var(--text-muted); font-style: italic; }
+
+  .notes { display: grid; gap: var(--s-2); }
+
+  .all-genes > summary { list-style: none; display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-top: 3px double var(--line); border-bottom: 1px solid var(--border); }
+  .all-genes > summary::-webkit-details-marker { display: none; }
+  .all-genes > summary h2::after { content: " +"; color: var(--text-faint); }
+  .all-genes[open] > summary h2::after { content: " \2212"; }
+  .all-genes .table-wrap { margin-top: var(--s-4); }
+  .all-genes th[scope="row"] { font-family: var(--font-caps); font-size: var(--fs-base); color: var(--fam); white-space: nowrap; border-bottom: 1px solid var(--border); }
+  .all-genes tr:target td, .all-genes tr:target th { background: var(--accent-soft); }
+  .all-genes > p { margin-top: var(--s-3); }
+
+  .turn { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-4); align-items: center; margin-top: var(--s-8); padding-top: var(--s-4); border-top: 3px double var(--line); }
+  .turn a { display: grid; text-decoration: none; color: var(--text); }
+  .turn .n { font-family: var(--font-display); font-size: var(--fs-lg); }
+  .turn .nx { text-align: right; }
+  .turn .all { font-family: var(--font-caps); color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .top { grid-template-columns: 1fr; gap: var(--s-5); }
+    .top .plate { position: static; order: -1; }
+    .title { padding-top: 0; }
+    .family, .family:nth-child(even) { grid-template-columns: 1fr; gap: var(--s-4); }
+    .family:nth-child(even) .plate { order: 0; }
+    .family .plate { max-width: 320px; }
+    .answer { grid-template-columns: 1fr; gap: var(--s-1); }
+    .all-genes table { font-size: var(--fs-xs); }
+  }
+</style>
