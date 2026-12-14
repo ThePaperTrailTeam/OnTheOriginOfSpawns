@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Acid Pool | Acid | `crowd` | When it dies, it leaves a cloud of Poison | 10% less maximum health | Body: bubbles in the gel. This changes the model |
 | Dissolve | Acid, sub Giant | `golem` | Two times the damage to golems | 10% less speed | Face: green, sunken eyes |
 
+## Display and parasite genes
+
+- Display genes: Burning Gel and High Hop. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Thick Gel and Sun Gel.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
