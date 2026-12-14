@@ -1,6 +1,7 @@
 {
 	"activity": "mine",
 	"pressure": "originofspawns:alone",
+	"pressure_weight": 1.15,
 	"tiers": [
 		{
 			"gains": [

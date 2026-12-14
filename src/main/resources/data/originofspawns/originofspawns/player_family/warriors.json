@@ -1,6 +1,7 @@
 {
 	"activity": "fight",
 	"pressure": "originofspawns:melee",
+	"pressure_weight": 0.7,
 	"tiers": [
 		{
 			"gains": [

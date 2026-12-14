@@ -92,15 +92,16 @@ public final class PlayerPressure {
 
 	/**
 	 * Returns the pressures of a player with their weights: 3 for the main family, 1 for the second family, and 1 for
-	 * each perk. Two sources of the same pressure add their weights.
+	 * each perk. The pressure weight of a family multiplies its weight. Two sources of the same pressure add their
+	 * weights.
 	 */
 	public static Map<ResourceKey<Pressure>, Float> pressures(PlayerEvolution data, RegistryAccess access) {
 		Map<ResourceKey<Pressure>, Float> pressures = new HashMap<>();
 		var families = access.lookupOrThrow(ModRegistries.PLAYER_FAMILY);
-		PlayerClasses.mainFamily(data, access).map(families::getValue).map(PlayerFamily::pressure)
-				.ifPresent(pressure -> pressures.merge(pressure, MAIN_FAMILY_WEIGHT, Float::sum));
-		data.secondFamily.map(families::getValue).map(PlayerFamily::pressure)
-				.ifPresent(pressure -> pressures.merge(pressure, SECOND_FAMILY_WEIGHT, Float::sum));
+		PlayerClasses.mainFamily(data, access).map(families::getValue).ifPresent(family ->
+				pressures.merge(family.pressure(), MAIN_FAMILY_WEIGHT * family.pressureWeight(), Float::sum));
+		data.secondFamily.map(families::getValue).ifPresent(family ->
+				pressures.merge(family.pressure(), SECOND_FAMILY_WEIGHT * family.pressureWeight(), Float::sum));
 		var perks = access.lookupOrThrow(ModRegistries.PERK);
 		for (PlayerEvolution.Slot slot : data.slots) {
 			slot.perk().map(perks::getValue).flatMap(Perk::pressure)

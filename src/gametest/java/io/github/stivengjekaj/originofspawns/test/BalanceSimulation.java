@@ -89,29 +89,24 @@ final class BalanceSimulation {
 	 * A player profile: how the player kills, and the daily pressure of its class and its two perks.
 	 */
 	enum Profile {
-		MELEE("melee", "warriors", List.of("thick_hide", "hollow_bones"), Map.of("melee", 4.0F, "critical", 1.0F),
-				0.0F, 0.35F, 0.05F, 0.1F, 0.4F),
-		BOW("projectile", "fabers", List.of("keen_nose", "night_eyes"),
-				Map.of("projectile", 3.0F, "spotted", 1.0F, "night", 1.0F), 0.0F, 0.4F, 0.6F, 0.5F, 0.1F),
-		FIRE("fire", "wayfarers", List.of("heat_sink", "cold_blood"),
-				Map.of("unreached", 3.0F, "fire", 1.0F, "cold", 1.0F), 0.6F, 0.1F, 0.05F, 0.25F, 0.2F);
+		MELEE("melee", "warriors", List.of("thick_hide", "hollow_bones"), 0.0F, 0.35F, 0.05F, 0.1F, 0.4F),
+		BOW("projectile", "fabers", List.of("keen_nose", "night_eyes"), 0.0F, 0.4F, 0.6F, 0.5F, 0.1F),
+		FIRE("fire", "wayfarers", List.of("heat_sink", "cold_blood"), 0.6F, 0.1F, 0.05F, 0.25F, 0.2F);
 
 		final String main;
 		final String playerClass;
 		final List<String> perks;
-		final Map<String, Float> daily;
 		final float fire;
 		final float critical;
 		final float spotted;
 		final float unreached;
 		final float shield;
 
-		Profile(String main, String playerClass, List<String> perks, Map<String, Float> daily, float fire,
-				float critical, float spotted, float unreached, float shield) {
+		Profile(String main, String playerClass, List<String> perks, float fire, float critical, float spotted,
+				float unreached, float shield) {
 			this.main = main;
 			this.playerClass = playerClass;
 			this.perks = perks;
-			this.daily = daily;
 			this.fire = fire;
 			this.critical = critical;
 			this.spotted = spotted;
@@ -177,6 +172,29 @@ final class BalanceSimulation {
 	}
 
 	/**
+	 * Returns the daily pressure of the profile: its class as the main family, with the pressure weight of the class,
+	 * and 1 for each perk, as PlayerPressure counts them.
+	 */
+	Map<String, Float> daily(Profile profile) {
+		Map<String, Float> daily = new TreeMap<>();
+		daily.putAll(classPressure(profile.playerClass));
+		var perks = level.registryAccess().lookupOrThrow(ModRegistries.PERK);
+		for (String perk : profile.perks) {
+			perks.getValue(PlayerPerksTest.id(perk)).pressure().ifPresent(pressure ->
+					daily.merge(pressure.identifier().getPath(), PlayerPressure.PERK_WEIGHT, Float::sum));
+		}
+		return daily;
+	}
+
+	/**
+	 * Returns the daily pressure of a class as the main family, with its pressure weight.
+	 */
+	Map<String, Float> classPressure(String name) {
+		var family = level.registryAccess().lookupOrThrow(ModRegistries.PLAYER_FAMILY).getValue(PlayerPerksTest.id(name));
+		return Map.of(family.pressure().identifier().getPath(), PlayerPressure.MAIN_FAMILY_WEIGHT * family.pressureWeight());
+	}
+
+	/**
 	 * Returns the genes that the species can carry, except the genes that only the tests add.
 	 */
 	List<Map.Entry<ResourceKey<Gene>, Gene>> genesOf(EntityType<?> type) {
@@ -206,7 +224,7 @@ final class BalanceSimulation {
 		}
 		Extinctions extinctions = new Extinctions();
 		Map<ResourceKey<Pressure>, Float> daily = new HashMap<>();
-		profile.daily.forEach((key, weight) -> daily.put(pressure(key), weight));
+		daily(profile).forEach((key, weight) -> daily.put(pressure(key), weight));
 		Map<Identifier, Float> highest = new HashMap<>();
 		Map<Identifier, int[]> tierDays = new TreeMap<>();
 		families(type).forEach(family -> tierDays.put(family, new int[] {-1, -1, -1}));

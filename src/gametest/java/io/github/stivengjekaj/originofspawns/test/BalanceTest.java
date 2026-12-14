@@ -180,7 +180,7 @@ public class BalanceTest {
 					.append(", critical ").append(profile.critical).append(", spotted ").append(profile.spotted)
 					.append(", unreached ").append(profile.unreached).append(", shield ").append(profile.shield)
 					.append(" | ").append(profile.playerClass).append(" | ").append(String.join(", ", profile.perks))
-					.append(" | ").append(new TreeMap<>(profile.daily)).append(" |\n");
+					.append(" | ").append(simulation.daily(profile)).append(" |\n");
 		}
 
 		out.append("\n## Days until adaptation is visible\n\n");
@@ -351,13 +351,13 @@ public class BalanceTest {
 		}
 
 		out.append("\n## The strength of each class and perk\n\n");
-		out.append("Only the daily pressure of one class (weight 3) or one perk (weight 1) acts, in each category, on all ")
+		out.append("Only the daily pressure of one class (weight 3 times its pressure weight) or one perk (weight 1) acts, in each category, on all ")
 				.append("species. The value is the part of the mobs that carries a gene against it, the mean of all species ")
 				.append("and categories. A low value means that the mobs cannot adapt to it, so it is strong.\n\n");
 		out.append("| Class or perk | XP cost | Day 15 | Day 30 |\n|---|---|---|---|\n");
 		var perkRegistry = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PERK);
 		Map<String, Map<String, Float>> sets = new java.util.LinkedHashMap<>();
-		BalanceSimulation.CLASSES.forEach((name, pressure) -> sets.put(name, Map.of(pressure, 3.0F)));
+		BalanceSimulation.CLASSES.keySet().forEach(name -> sets.put(name, simulation.classPressure(name)));
 		for (var entry : new TreeMap<>(perkRegistry.entrySet().stream().collect(
 				java.util.stream.Collectors.toMap(e -> e.getKey().identifier().getPath(), Map.Entry::getValue))).entrySet()) {
 			entry.getValue().pressure().ifPresent(pressure -> sets.put(entry.getKey(), Map.of(pressure.identifier().getPath(), 1.0F)));

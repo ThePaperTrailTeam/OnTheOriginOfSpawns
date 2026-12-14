@@ -34,8 +34,31 @@ public class PlayerPressureTest {
 		data.slots.set(0, new PlayerEvolution.Slot(Optional.of(PlayerPerksTest.id("thick_hide")), 0L));
 		data.slots.set(1, new PlayerEvolution.Slot(Optional.of(PlayerPerksTest.id("night_eyes")), 0L));
 		var pressures = PlayerPressure.pressures(data, helper.getLevel().registryAccess());
-		helper.assertValueEqual(pressures, Map.of(pressure("projectile"), 3.0F, pressure("melee"), 2.0F,
-				pressure("night"), 1.0F), "Fabers 3 times, Warriors and thick hide 1 time each, night eyes 1 time");
+		float fabers = weight(helper, "fabers");
+		float warriors = weight(helper, "warriors");
+		helper.assertValueEqual(pressures, Map.of(pressure("projectile"), 3.0F * fabers,
+				pressure("melee"), warriors + 1.0F, pressure("night"), 1.0F),
+				"Fabers 3 times, Warriors and thick hide 1 time each, night eyes 1 time, with the class weights");
+		helper.succeed();
+	}
+
+	static float weight(GameTestHelper helper, String family) {
+		return helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PLAYER_FAMILY)
+				.getValue(PlayerPerksTest.id(family)).pressureWeight();
+	}
+
+	@GameTest
+	public void aClassHasAPressureWeightOfOneUnlessItsDataGivesOne(GameTestHelper helper) {
+		String tiers = "\"tiers\": [{}, {}]";
+		var plain = com.google.gson.JsonParser.parseString(
+				"{\"activity\": \"fight\", \"pressure\": \"originofspawns:melee\", " + tiers + "}");
+		var weighted = com.google.gson.JsonParser.parseString(
+				"{\"activity\": \"fight\", \"pressure\": \"originofspawns:melee\", \"pressure_weight\": 0.5, "
+						+ tiers + "}");
+		var ops = com.mojang.serialization.JsonOps.INSTANCE;
+		var codec = io.github.stivengjekaj.originofspawns.definition.PlayerFamily.CODEC;
+		helper.assertValueEqual(codec.parse(ops, plain).getOrThrow().pressureWeight(), 1.0F, "the default weight");
+		helper.assertValueEqual(codec.parse(ops, weighted).getOrThrow().pressureWeight(), 0.5F, "the weight of the data");
 		helper.succeed();
 	}
 
