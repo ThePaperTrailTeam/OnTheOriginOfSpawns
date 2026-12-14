@@ -9,11 +9,11 @@ can read the evolution of your world on the bodies of its mobs.
   illagers, the endermen, the slimes, the Nether mobs, the flyers, the
   guardian, the undead mounts, the silverfish, the shulker, the ravager, the
   creaking, and eight neutral mobs that fight back
-- **1,335** genes, each with a gain, a downside, and a look
+- **1,353** genes, each with a gain, a downside, and a look
 - **225** families, and **1,350** named family mixes
 - **33** causes of death that drive the selection
 - **6** biome pools for each species
-- **7,680,127** possible gene mixes
+- **8,272,989** possible gene mixes
 
 ![The 15 families of the zombie, the husk, and the drowned, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/all_families.png)
 ![The 25 families of the five skeleton species, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/skeleton_families.png)

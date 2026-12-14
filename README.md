@@ -11,7 +11,7 @@ natural selection. Burn the zombies, and their children resist fire. Shoot
 them, and they grow armor plates. Every gene changes how a mob looks, so you
 can read the evolution of your world on the bodies of its mobs.
 
-| 45 | 1,335 | 225 | 1,350 | 33 | 6 | 7,680,127 |
+| 45 | 1,353 | 225 | 1,350 | 33 | 6 | 8,272,989 |
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | species | genes | families | named family mixes | causes of death | biome pools for each species | possible gene mixes |
 
@@ -50,8 +50,9 @@ can read the evolution of your world on the bodies of its mobs.
 > nautilus, the zombie horse, the skeleton horse, the silverfish, the
 > shulker, the ravager, the creaking, the wolf, the polar bear, the bee, the
 > goat, the dolphin, the panda, the llama, and the iron golem.
-> Each species has 5 families, 20 minor families, and 10 hybrids. Each
-> species has 30 genes, but the shulker has 15.
+> Each species has 5 families, 20 minor families, and 10 hybrids. Most
+> species have 30 genes. Ten species have 31, four have 32, and the shulker
+> has 15. Run `python3 tools/count_content.py` for the counts.
 > The numbers above count the main branch.
 > The Beagle Notebook shows the gene pools and what you know of each family.
 > The last eight are neutral mobs that fight the player.
