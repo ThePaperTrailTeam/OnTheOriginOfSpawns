@@ -75,13 +75,69 @@ public class NotebookScreen extends Screen {
 	private int scroll;
 	private int maxScroll;
 
+	private final PlayerPage playerPage;
+
 	public NotebookScreen(NotebookPayload payload) {
+		this(payload, false);
+	}
+
+	/**
+	 * @param openPlayer true to open the Player tab, for example after the first start
+	 */
+	public NotebookScreen(NotebookPayload payload, boolean openPlayer) {
 		super(Component.translatable("item.originofspawns.beagle_notebook"));
 		this.pages = payload.pages();
 		this.convergences = payload.convergences();
-		if (lastSpecies > pages.size()) {
+		this.playerPage = new PlayerPage(this, payload.knowledge());
+		if (lastSpecies > pages.size() + 1) {
 			lastSpecies = 0;
 		}
+		if (openPlayer) {
+			lastSpecies = playerIndex();
+		}
+	}
+
+	/**
+	 * Returns the index of the Player tab. It comes after the Convergence tab.
+	 */
+	public int playerIndex() {
+		return pages.size() + 1;
+	}
+
+	/**
+	 * Returns the page of the player. A test uses it.
+	 */
+	public PlayerPage playerPage() {
+		return playerPage;
+	}
+
+	int left() {
+		return left;
+	}
+
+	int top() {
+		return top;
+	}
+
+	int pageWidth() {
+		return pageWidth;
+	}
+
+	int pageHeight() {
+		return pageHeight;
+	}
+
+	net.minecraft.client.gui.Font font() {
+		return font;
+	}
+
+	<T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable
+			& net.minecraft.client.gui.narration.NarratableEntry> T add(T widget) {
+		return addRenderableWidget(widget);
+	}
+
+	void rebuild() {
+		rebuildWidgets();
 	}
 
 	/**
@@ -111,7 +167,7 @@ public class NotebookScreen extends Screen {
 	}
 
 	public void show(int species, Section section) {
-		lastSpecies = Math.clamp(species, 0, pages.size());
+		lastSpecies = Math.clamp(species, 0, playerIndex());
 		lastSection = section;
 		scroll = 0;
 		revealOpenTab = true;
@@ -135,10 +191,21 @@ public class NotebookScreen extends Screen {
 				.bounds(convergenceX, top + PADDING - 4, convergenceWidth, TAB_HEIGHT).build();
 		convergenceTab.active = lastSpecies != convergenceIndex();
 		addRenderableWidget(convergenceTab);
+		Component playerName = Component.translatable("screen.originofspawns.notebook.player");
+		int playerWidth = font.width(playerName) + 12;
+		int playerX = convergenceX - 2 - playerWidth;
+		Button playerTab = Button.builder(playerName, button -> show(playerIndex(), lastSection))
+				.bounds(playerX, top + PADDING - 4, playerWidth, TAB_HEIGHT).build();
+		playerTab.active = lastSpecies != playerIndex();
+		addRenderableWidget(playerTab);
+		if (lastSpecies == playerIndex()) {
+			playerPage.init(playerX - 6);
+			return;
+		}
 		if (lastSpecies == convergenceIndex() || pages.isEmpty()) {
 			return;
 		}
-		int sectionX = convergenceX - 6;
+		int sectionX = playerX - 6;
 		for (Section section : List.of(Section.FAMILIES, Section.GENES)) {
 			Component name = sectionName(section);
 			int tabWidth = font.width(name) + 12;
@@ -253,6 +320,10 @@ public class NotebookScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		if (lastSpecies == playerIndex()) {
+			playerPage.draw(graphics);
+			return;
+		}
 		if (lastSpecies == convergenceIndex()) {
 			drawConvergence(graphics);
 			return;
@@ -433,6 +504,13 @@ public class NotebookScreen extends Screen {
 
 	private static Component categoryName(BiomeCategory category) {
 		return Component.translatable("biome_category.originofspawns." + category.getSerializedName() + ".short");
+	}
+
+	@Override
+	public void tick() {
+		if (lastSpecies == playerIndex()) {
+			playerPage.tick();
+		}
 	}
 
 	@Override

@@ -122,7 +122,10 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 		io.github.stivengjekaj.originofspawns.client.player.PerkSenses.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(GeneTextures::clear));
 		ClientPlayNetworking.registerGlobalReceiver(NotebookPayload.TYPE,
-				(payload, context) -> context.client().gui.setScreen(new NotebookScreen(payload)));
+				(payload, context) -> context.client().gui.setScreen(
+						io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen.data().firstStartDone()
+								? new NotebookScreen(payload)
+								: new io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen(payload)));
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, OriginOfSpawns.id("mob_info"), new MobInfoHud());
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof AbstractZombieRenderer<?, ?, ?>) {

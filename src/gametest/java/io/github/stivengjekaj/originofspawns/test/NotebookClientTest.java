@@ -22,6 +22,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			// The player ended the first start, so the notebook opens on its normal pages.
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				io.github.stivengjekaj.originofspawns.player.PlayerEvolution data =
+						io.github.stivengjekaj.originofspawns.player.PlayerEvolution.of(player);
+				data.inherited = java.util.Optional.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("stone_sense"));
+				data.school = java.util.Optional.of(io.github.stivengjekaj.originofspawns.player.PlayerEvolution.School.LAMARCK);
+				data.save(player);
+			});
+			context.waitTicks(3);
 			singleplayer.getServer().runCommand("originofspawns pool set minecraft:zombie hot originofspawns:cinder 0.42");
 			singleplayer.getServer().runOnServer(server -> {
 				// The zombies are extinct in the hot biomes, and they match the spiders there.

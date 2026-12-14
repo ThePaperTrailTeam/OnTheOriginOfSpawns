@@ -1,0 +1,118 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import java.util.Optional;
+
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
+import io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen;
+import io.github.stivengjekaj.originofspawns.client.screen.NotebookScreen;
+import io.github.stivengjekaj.originofspawns.client.screen.PlayerPage;
+import io.github.stivengjekaj.originofspawns.player.PlayerActionPayload;
+import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
+import io.github.stivengjekaj.originofspawns.player.PlayerPerks;
+import io.github.stivengjekaj.originofspawns.registry.ModItems;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Opens the notebook of a new player: the four pages of the first start, then the Player tab. It takes a screenshot
+ * of each page at the default window size.
+ */
+public class PlayerNotebookClientTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			useNotebook(singleplayer);
+			context.waitForScreen(FirstStartScreen.class);
+			context.waitTicks(2);
+			context.takeScreenshot("first_start_1");
+			showPage(context, 1);
+			context.takeScreenshot("first_start_2");
+			context.runOnClient(client -> {
+				FirstStartScreen screen = (FirstStartScreen) client.gui.screen();
+				screen.show(2);
+				screen.choose(OriginOfSpawns.id("masons_reach"));
+			});
+			context.waitTicks(2);
+			context.takeScreenshot("first_start_3");
+			context.runOnClient(client -> ClientPlayNetworking.send(new PlayerActionPayload(
+					PlayerActionPayload.Action.INHERITED, 0, "originofspawns:masons_reach")));
+			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 3);
+			context.waitTicks(2);
+			context.takeScreenshot("first_start_4");
+			// Escape closes the notebook, and the school page comes back the next time.
+			context.setScreen(() -> null);
+			context.waitTicks(2);
+			useNotebook(singleplayer);
+			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 3);
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.openSlots = 3;
+				data.inheritedUse = 420.0;
+				data.save(player);
+			});
+			context.runOnClient(client -> ClientPlayNetworking.send(new PlayerActionPayload(
+					PlayerActionPayload.Action.SCHOOL, 0, "lamarck")));
+			context.waitForScreen(NotebookScreen.class);
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				PlayerPerks.put(player, 0, OriginOfSpawns.id("thick_hide"));
+				PlayerPerks.put(player, 1, OriginOfSpawns.id("gills"));
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.slots.set(0, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id("thick_hide")), 72_000L));
+				data.secondFamily = Optional.of(OriginOfSpawns.id("warriors"));
+				data.epigenetics = new PlayerEvolution.Epigenetics(java.util.Collections.nCopies(200, "temperate"),
+						java.util.Map.of(), Optional.of("temperate"), 0L);
+				data.save(player);
+			});
+			context.waitTicks(5);
+			context.takeScreenshot("player_tab");
+			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.PERKS));
+			context.waitTicks(2);
+			context.takeScreenshot("player_perks");
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.school = Optional.of(PlayerEvolution.School.DARWIN);
+				PlayerPerks.ensureOffers(player, data);
+				data.save(player);
+			});
+			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.SLOTS));
+			context.waitTicks(5);
+			context.takeScreenshot("player_darwin");
+			String failure = context.computeOnClient(client -> {
+				NotebookScreen screen = (NotebookScreen) client.gui.screen();
+				for (var child : screen.children()) {
+					if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget
+							&& (widget.getX() < 0 || widget.getRight() > screen.width || widget.getBottom() > screen.height)) {
+						return "A button is out of the screen: " + widget.getMessage().getString();
+					}
+				}
+				return null;
+			});
+			if (failure != null) {
+				throw new AssertionError(failure);
+			}
+		}
+	}
+
+	private static void useNotebook(TestSingleplayerContext singleplayer) {
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BEAGLE_NOTEBOOK));
+			player.getItemInHand(InteractionHand.MAIN_HAND).use(player.level(), player, InteractionHand.MAIN_HAND);
+		});
+	}
+
+	private static void showPage(ClientGameTestContext context, int page) {
+		context.runOnClient(client -> ((FirstStartScreen) client.gui.screen()).show(page));
+		context.waitTicks(2);
+	}
+}
