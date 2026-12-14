@@ -15,6 +15,7 @@
 		"AbstractWindChargeMixin",
 		"AnimalMixin",
 		"BeeAccessor",
+		"StructureTemplatePoolAccessor",
 		"BeeMixin",
 		"BehaviorUtilsMixin",
 		"BlazeAccessor",

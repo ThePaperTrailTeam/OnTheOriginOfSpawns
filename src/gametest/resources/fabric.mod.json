@@ -83,6 +83,7 @@
 			"io.github.stivengjekaj.originofspawns.test.RoyalSocietyDeskTest",
 			"io.github.stivengjekaj.originofspawns.test.FieldNotesTest",
 			"io.github.stivengjekaj.originofspawns.test.NaturalistTest",
+			"io.github.stivengjekaj.originofspawns.test.StudyTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [
@@ -95,6 +96,7 @@
 			"io.github.stivengjekaj.originofspawns.test.SkeletonGenesClientTest",
 			"io.github.stivengjekaj.originofspawns.test.HuskDrownedWorldClientTest",
 			"io.github.stivengjekaj.originofspawns.test.GalleryClientTest",
+			"io.github.stivengjekaj.originofspawns.test.SocietyClientTest",
 			"io.github.stivengjekaj.originofspawns.test.WikiShotsClientTest"
 		]
 	},
