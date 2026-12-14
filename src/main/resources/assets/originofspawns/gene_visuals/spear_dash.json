@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spear_dash_0.png",
-				"tint": "#F5C090"
+				"tint": "#ECB89C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spear_dash_1.png",
-				"tint": "#4A2010"
+				"tint": "#8A4A38"
 			}
 		}
 	]

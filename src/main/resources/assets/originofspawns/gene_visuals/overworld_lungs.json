@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/overworld_lungs_0.png",
-				"tint": "#2D1919"
+				"tint": "#3A1814"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/overworld_lungs_1.png",
-				"tint": "#F08080"
+				"tint": "#D87A78"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/overworld_lungs_2.png",
-				"tint": "#F5D8C0"
+				"tint": "#F2D0BC"
 			}
 		}
 	]

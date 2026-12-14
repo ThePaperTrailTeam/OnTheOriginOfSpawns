@@ -282,12 +282,13 @@ def wound_hunter():
 
 
 def spear_dash():
-    bright = Mark("#F8C090")
-    dark = Mark("#4A2010")
+    # Strong legs for a dash: the thighs are lit by strong muscles, and a
+    # soft shade marks the knee.
+    bright = Mark("#ECB89C", alpha=170)
+    dark = Mark("#8A4A38", alpha=190)
     for leg in LEGS:
-        put(bright, leg, SIDES, rows=(0, 1, 2, 3))
+        put(bright, leg, SIDES, rows=(0, 1, 2))
         put(dark, leg, SIDES, rows=(6,))
-        put(dark, leg, ("front",), rows=(7,))
     return [bright, dark]
 
 
@@ -384,7 +385,7 @@ def blood_kin():
 def kin_rally():
     # A band of kin colors: a band of red and gold on rows 3 and 4 of each
     # arm.
-    red = Mark("#C01818")
+    red = Mark("#9A2A28")
     gold = Mark(GOLD[0])
     for arm in ARMS:
         put(red, arm, SIDES, rows=(3,))
@@ -394,40 +395,52 @@ def kin_rally():
 
 
 def ember_kin():
-    orange = Mark("#FF7A20")
-    hot = Mark("#FFC040")
+    # Ember cracks in the skin of the body: thin, broken cracks that glow a
+    # dull ember orange, hotter in a few places.
+    orange = Mark("#C8642C")
+    hot = Mark("#ECB050")
     for x, y, f, col, row in pixels(BODY, SIDES):
-        if row in (2, 5, 8):
-            (hot if (col + row) % 4 == 0 else orange).put((x, y))
+        bend = noise100(col // 2, 0, 2601 + row) % 2
+        if row in (2 + bend, 6 + bend) and noise100(x, y, 2602) < 80:
+            (hot if noise100(x, y, 2603) < 25 else orange).put((x, y))
     return [orange, hot]
 
 
 # The Firewalkers.
 
 def fire_skin():
-    dark = Mark("#3A1C10")
-    char = Mark("#1A0C06")
+    # Burnt skin: patches of dark, scorched skin on the body and the arms,
+    # with a charred middle and a few cracks that still glow. The patches
+    # have soft edges, and the pink skin shows between them.
+    burnt = Mark("#6A3424")
+    char = Mark("#40201A")
+    ember = Mark("#B8582C")
+    edge = Mark("#8A4A38", alpha=130)
     for part in (BODY,) + ARMS:
         for x, y, f, col, row in pixels(part, SIDES):
-            n = noise100(x, y, 2501)
-            if n < 70:
-                (char if n < 25 else dark).put((x, y))
-    return [dark, char]
+            n = noise100(x // 2, y // 2, 2501)
+            if n < 20:
+                (ember if noise100(x, y, 2502) < 8 else char).put((x, y))
+            elif n < 38:
+                burnt.put((x, y))
+            elif n < 46:
+                edge.put((x, y))
+    return [burnt, char, ember, edge]
 
 
 def overworld_lungs():
-    # Wide, flared nostrils, and a pale chest: two large, dark nostrils on
+    # Wide, flared nostrils, and a deep chest: two large, dark nostrils on
     # the snout, with a pink rim and flared sides on the face, and the chest
-    # is a pale, light skin.
-    dark = Mark("#1A0606")
-    rim = Mark("#F08080")
-    pale = Mark("#F8D8C0")
+    # is a paler, light skin that fades into the skin round it.
+    dark = Mark("#3A1814")
+    rim = Mark("#D87A78")
+    pale = Mark("#F2D0BC", alpha=170)
     dark.put([at(SNOUT, "front", c, r) for c in (0, 1, 2, 3) for r in (1, 2) if c != 1 and c != 2 or r == 2])
     rim.put([at(SNOUT, "front", c, r) for c in range(4) for r in (0, 3)])
     rim.put([face(2, 4), face(2, 5), face(7, 4), face(7, 5)])
     for x, y, f, col, row in pixels(BODY, ("front",), rows=range(0, 7)):
         if 0 < col < 7 and not (row == 0 and col in (1, 6)):
-            pale.put((x, y))
+            pale.put((x, y), 255 if 1 < col < 6 and row < 5 else 200)
     return [dark, rim, pale]
 
 
@@ -442,12 +455,15 @@ def ash_lung():
 
 
 def hot_blade():
-    hot = Mark("#FF9A20")
-    white = Mark("#FFF0A0")
+    # Hot hands: the hands glow with heat, an ember orange on the wrists
+    # that gets hotter and lighter to the fingers.
+    warm = Mark("#C8703A", alpha=170)
+    hot = Mark("#E0944A")
+    light = Mark("#ECC478")
     for arm in ARMS:
         for x, y, f, col, row in pixels(arm, SIDES + ("bottom",), rows=range(8, 12)):
-            (white if row >= 10 or f == "bottom" else hot).put((x, y))
-    return [hot, white]
+            (light if row == 11 or f == "bottom" else hot if row == 10 else warm).put((x, y))
+    return [warm, hot, light]
 
 
 def soul_brave():
