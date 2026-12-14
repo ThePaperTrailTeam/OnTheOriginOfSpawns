@@ -1,13 +1,14 @@
 # Data packs
 
 Data packs define the pressures, the genes, the families, the perks, the
-player families, and the inherited genes of the mod.
+player families, the inherited genes, the bosses, and the kin groups of the
+mod.
 Each entry is a JSON file at this path:
 
     data/<namespace>/originofspawns/<registry>/<name>.json
 
-The registries are `pressure`, `gene`, `family`, `perk`, `player_family`, and
-`inherited_gene`.
+The registries are `pressure`, `gene`, `family`, `perk`, `player_family`,
+`inherited_gene`, `boss`, and `kin`.
 The world reads these files when it loads.
 A file with an error stops the world from loading, and the log names the file.
 
@@ -23,6 +24,7 @@ A death counts for a pressure when it matches all the parts of the pressure.
 |---|---|---|---|
 | `damage_types` | damage type tag, with `#` | none | The damage types that count for this pressure |
 | `conditions` | list of conditions | `[]` | The conditions of the death that must all be true |
+| `weight` | number, 0 to 10 | `1` | Multiplies the selection rate of each gene that counters this pressure. Use a low weight for an event that occurs many times, for example a trade |
 
 A pressure needs `damage_types`, `conditions`, or both.
 
@@ -54,17 +56,34 @@ A pressure needs `damage_types`, `conditions`, or both.
 | `raid` | The mob died as a part of a raid |
 | `heart_far` | The heart of a creaking broke from a player or a blast, and the creaking was more than 16 blocks from its heart |
 | `heart_trail` | The heart of a creaking broke from a player or a blast, and in the 30 seconds before, a player hurt the creaking and the heart showed the trail |
+| `predator` | Another mob killed the mob |
+| `player` | A player killed the mob |
+| `zombie` | A zombie, or a mob of a zombie kind, killed the mob |
+| `heat` | Fire killed the mob, or the mob died in a hot or a nether biome |
+| `trade` | A player traded with the villager or the wandering trader. This is not a death. Each trade counts one time |
+| `cure` | A player cured a zombie villager. This is not a death. It counts in the villager pool of the biome category of the cure |
+| `protected` | At the end of each in-game day, the villager lives in a protected village. This is not a death. A protected village has an iron golem in 32 blocks of the villager, and a bed for each villager in 48 blocks |
+
+The `raid` condition is also true when a raid starts. Each villager in 48
+blocks of the center of the raid counts one time for each raid. A death from
+a raider in an active raid also counts for `raid`.
 
 The mod has these pressures: `fire`, `projectile`, `melee`, `explosion`,
 `fall`, `unreached`, `sunlight`, `spotted`, `alone`, `crowd`, `critical`,
 `golem`, `player_death`, `in_water`, `on_land`, `cold`, `night`, `boat`,
 `contact`, `trident`, `wolf`, `shield`, `snow`, `warm`, `dry`, `shears`, `smite`, `day`,
-`fuse`, `bane`, `raid`, `heart_far`, and `heart_trail`.
+`fuse`, `bane`, `raid`, `heart_far`, `heart_trail`, `predator`, `drown`,
+`heat`, `hunger`, `player`, `zombie`, `trade`, `protected`, and `cure`.
+The `player` pressure has the weight 0.5, and the `trade` pressure has the
+weight 0.1.
 A creeper that explodes does not die, so its blast does not count for a
 pressure. A blast that kills a player counts for `player_death`.
 The `contact` pressure uses the tag `#originofspawns:contact`: cacti and sweet
 berry bushes. The `trident` pressure uses the tag `#originofspawns:trident`.
 The `melee` pressure uses the tag `#originofspawns:melee`.
+The `drown` pressure uses the tag `#originofspawns:drown`: drowning, and a
+water mob that dries out. The `hunger` pressure uses the tag
+`#originofspawns:hunger`: starvation.
 
 A creaking that a heart protects takes no damage. It dies when its heart
 breaks. The player that breaks the heart is the killer, so the death counts
@@ -1087,6 +1106,14 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
   category, or its mutation rate if that is higher.
 - A mob carries a maximum of 5 genes. The genes with the highest frequency
   stay.
+- A baby that a player breeds takes the genes of its parents, not the pool.
+  A gene of both parents always passes. A gene of one parent passes with a
+  chance of 50%. A gene that is not in the pool of the species goes. Over 5
+  genes, the genes of the family with the most points stay first. Then, with
+  a chance of 5%, one gene mutates: a gene from the pool takes the place of
+  one gene. This is true for each species that a player can breed and that
+  has genes. A new species needs no code for it.
+- A bred baby does not count for the pool when it dies.
 
 ### Neutral mobs that fight the player
 
@@ -1299,6 +1326,50 @@ and it never changes.
 The language files name it with `inherited_gene.<namespace>.<path>`, and the
 text of page 3 of the first start with `.desc` after the key.
 
+## Boss
+
+A boss has a lineage. Each time that a player defeats the boss, its lineage
+level goes up by one, to its highest level. The boss spawns with as many
+genes as its level, from its own genes. The pools of its feeders set which
+genes are the most likely.
+
+    { "entity": "minecraft:wither", "feeders": ["minecraft:wither_skeleton", "minecraft:skeleton"], "category": "nether" }
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `entity` | entity type | none | The boss |
+| `feeders` | list of entity types | `[]` | The species whose pools feed the boss |
+| `category` | biome category | none | The category of the feeder pools. With no category, the pools of all categories count |
+| `max_level` | integer, 0 to 5 | `5` | The highest lineage level |
+
+The strength of a pressure is the sum of the frequencies of the feeder genes
+that counter it. Each gene of the boss has the weight 1, plus 4 times the
+strength of its pressure as a part of the strongest pressure. So a boss
+mostly gets the genes that counter what its feeders fight most.
+
+The mod has these bosses: `wither`, `ender_dragon`, `warden`, and
+`elder_guardian`.
+
+## Kin
+
+A kin group is a list of species that are near family. A mob that spawns in
+a border biome can be a hybrid: it carries one gene of a kin species.
+
+    { "species": ["minecraft:cow", "minecraft:mooshroom"] }
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `species` | list of entity types | none | The species of the group |
+
+- A border is a place with another biome category in 32 blocks.
+- A new mob in a border is a hybrid with a chance of 10%.
+- The gene comes from the pool of a kin species in the other category.
+- When the mob already has 5 genes, the kin gene takes the place of the last
+  gene.
+
+The mod has these kin groups: `zombies`, `skeletons`, `spiders`, `hoglins`,
+and `cows`.
+
 ## World rules
 
 These rules act on all pools of a world. They are not in data packs.
@@ -1362,6 +1433,7 @@ known or a seen family, other than the neutral family.
 |---|---|---|
 | `originofspawns:evolution_speed` | `-1` | The speed of evolution in percent. 100 is the speed on Normal. The default, -1, follows the difficulty. For example, 200 makes evolution two times as fast as on Normal, and 0 stops it |
 | `originofspawns:extinction` | `true` | With `false`, no kill counts, no species goes extinct, and an extinct species spawns again |
+| `originofspawns:boss_lineage` | `true` | With `false`, a boss spawns with no genes, and a defeat does not raise its level |
 
 ### World data
 
@@ -1373,6 +1445,18 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/pool_history.dat` | One sample of each pool for each of the last 60 in-game days, with the days when the species was extinct |
 | `data/originofspawns/split_days.dat` | The first day that a mob of each family spawned in each category |
 | `data/originofspawns/player_days.dat` | The day of now for the daily pressure of the players, and what each player did in it |
+| `data/originofspawns/lineage.dat` | The lineage level of each boss, and each fight that a boss lost, with its day, its level, and its genes |
+| `data/originofspawns/breeding_lines.dat` | The named lines of each breeder, with each bred mob of a line: its parents, its generation, its genes, and its day |
+
+### Pedigree
+
+- Each bred mob keeps its pedigree: its two parents and its generation. A
+  mob from the wild has the generation 0. A baby has the generation of its
+  older parent, plus one.
+- A player can start a line with a name tag. The mob must be of generation 2
+  or more, and must have no line. The name of the tag is the name of the
+  line, and the player is its breeder.
+- A baby takes the line of a parent with a line.
 
 ### Advancements
 
