@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:bogged",
+	"counters": "originofspawns:sunlight",
+	"family": "originofspawns:bogged/mirefolk",
+	"gains": [
+		{
+			"type": "sunburn",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

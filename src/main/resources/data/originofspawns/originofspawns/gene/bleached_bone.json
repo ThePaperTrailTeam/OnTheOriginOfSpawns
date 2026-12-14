@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:skeleton",
+	"counters": "originofspawns:sunlight",
+	"family": "originofspawns:skeleton/ossified",
+	"gains": [
+		{
+			"type": "sunburn",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

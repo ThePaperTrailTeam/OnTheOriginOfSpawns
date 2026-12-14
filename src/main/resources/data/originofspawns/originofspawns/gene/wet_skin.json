@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:drowned",
+	"counters": "originofspawns:sunlight",
+	"family": "originofspawns:drowned/riptide",
+	"gains": [
+		{
+			"type": "sun_proof",
+			"after_water_seconds": 60
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fire",
+			"multiplier": 1.2
+		}
+	]
+}

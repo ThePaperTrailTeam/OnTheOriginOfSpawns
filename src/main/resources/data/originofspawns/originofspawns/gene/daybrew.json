@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:witch",
+	"counters": "originofspawns:day",
+	"family": "originofspawns:witch/alchemist",
+	"gains": [
+		{
+			"type": "drink",
+			"potion": "minecraft:swiftness",
+			"when": "day",
+			"cooldown_seconds": 30
+		}
+	],
+	"downsides": [
+		{
+			"type": "potion_damage",
+			"multiplier": 0.8,
+			"when": "night"
+		}
+	]
+}

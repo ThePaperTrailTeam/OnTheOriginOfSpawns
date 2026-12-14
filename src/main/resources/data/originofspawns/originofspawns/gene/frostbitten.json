@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:zombie",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:zombie/tank",
+	"gains": [
+		{
+			"type": "freeze_immune"
+		},
+		{
+			"type": "effect_on_hit",
+			"effect": "minecraft:slowness",
+			"seconds": 2,
+			"when": "cold_biome",
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "hot_biome",
+			"multiplier": 0.9
+		}
+	]
+}

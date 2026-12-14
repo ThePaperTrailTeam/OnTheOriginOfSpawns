@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:parched",
+	"counters": "originofspawns:wolf",
+	"family": "originofspawns:parched/fossil",
+	"gains": [
+		{
+			"type": "ignored_by",
+			"mobs": "minecraft:wolf"
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"multiplier": 0.85,
+			"hits": "any"
+		}
+	]
+}

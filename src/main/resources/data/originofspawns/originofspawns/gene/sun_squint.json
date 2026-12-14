@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:pillager",
+	"counters": "originofspawns:day",
+	"family": "originofspawns:pillager/crossbowman",
+	"gains": [
+		{
+			"type": "throw_range",
+			"multiplier": 1.2,
+			"target": "any",
+			"when": "day"
+		}
+	],
+	"downsides": [
+		{
+			"type": "throw_range",
+			"multiplier": 0.85,
+			"target": "any",
+			"when": "night"
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:skeleton",
+	"counters": "originofspawns:snow",
+	"family": "originofspawns:skeleton/rattler",
+	"gains": [
+		{
+			"type": "freeze_immune"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "hot_biome",
+			"multiplier": 0.85
+		}
+	]
+}

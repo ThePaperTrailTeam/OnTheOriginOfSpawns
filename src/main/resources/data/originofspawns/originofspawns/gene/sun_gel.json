@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:slime",
+	"counters": "originofspawns:day",
+	"family": "originofspawns:slime/giant",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 5,
+			"idle_seconds": 0,
+			"when": "day"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:scale",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

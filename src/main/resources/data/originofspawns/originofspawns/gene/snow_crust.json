@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:creeper",
+	"counters": "originofspawns:snow",
+	"family": "originofspawns:creeper/ambusher",
+	"gains": [
+		{
+			"type": "walk_on_powder_snow"
+		},
+		{
+			"type": "freeze_immune"
+		}
+	],
+	"downsides": [
+		{
+			"type": "fuse_time",
+			"multiplier": 1.2,
+			"when": "not_cold_biome"
+		}
+	]
+}

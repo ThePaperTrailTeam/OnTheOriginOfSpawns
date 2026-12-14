@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:spider",
+	"counters": "originofspawns:snow",
+	"family": "originofspawns:spider/jumper",
+	"gains": [
+		{
+			"type": "walk_on_powder_snow"
+		},
+		{
+			"type": "freeze_immune"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_cold_biome",
+			"multiplier": 0.9
+		}
+	]
+}

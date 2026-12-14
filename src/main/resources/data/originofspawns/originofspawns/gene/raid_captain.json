@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:evoker",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:evoker/conjurer",
+	"gains": [
+		{
+			"type": "vex_life",
+			"multiplier": 1.5,
+			"when": "in_raid"
+		}
+	],
+	"downsides": [
+		{
+			"type": "vex_count",
+			"count": 2,
+			"when": "not_in_raid"
+		}
+	]
+}

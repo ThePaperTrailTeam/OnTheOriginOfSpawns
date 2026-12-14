@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:wither_skeleton",
+	"counters": "originofspawns:wolf",
+	"family": "originofspawns:wither_skeleton/witherlord",
+	"gains": [
+		{
+			"type": "effect_on_hurt",
+			"effect": "minecraft:wither",
+			"seconds": 2,
+			"hits": "melee",
+			"attackers": "minecraft:wolf"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

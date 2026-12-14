@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:stray",
+	"counters": "originofspawns:sunlight",
+	"family": "originofspawns:stray/glacier",
+	"gains": [
+		{
+			"type": "sun_proof",
+			"when": "cold_biome"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_cold_biome",
+			"multiplier": 0.85
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:creeper",
+	"counters": "originofspawns:day",
+	"family": "originofspawns:creeper/rusher",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "day",
+			"multiplier": 1.15
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "night",
+			"multiplier": 0.85
+		}
+	]
+}
