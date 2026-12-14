@@ -142,6 +142,13 @@ The visual column gives the region and the mark.
 | Raider Ward | Freebird | `predator` | Raiders and vexes target it only in 4 blocks | In a cage or a closed room, 10% less speed | Head: a dark blue band across the brow |
 | Sky Escape | Freebird, sub Wisp | `heat` | When something hurts it, or when its item falls into lava, it flies 8 blocks up and away | 10% less maximum health | Arms: dark blue arms |
 
+## Display and parasite genes
+
+- Display genes: Twin Chime and Wide Search. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Lullaby.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
