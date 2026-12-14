@@ -152,11 +152,15 @@ These features are for version 1.0.0. Some are not complete.
   at once from 3 random offers
 - Epigenetics: 3 hours in one biome category gives you its buff
 - Mobs that evolve against the classes and the perks of the players
-- A Player tab in the notebook for your gene, your families, and your slots
+- A Player chapter in the notebook for your gene, your families, and your
+  slots
 - A panel that shows the family and the genes of the mob that you look at
-- The Beagle Notebook, with a tab for each species, a page of genes, a page
-  of the families that you found, and later charts, family trees, and
-  predictions
+- The Beagle Notebook, an open book with ribbons for its chapters: Contents
+  with the face of each species, Species, Player, Convergence, and Records
+- For each species: a live field sketch of the typical mob of each biome
+  category, the genes, the family tree, a chart of the last 60 days, the
+  day when each family split, and a prediction of the change to come
+- 12 advancements named after the chapters of "On the Origin of Species"
 - The Royal Society block and the Naturalist villager, to share notebook
   pages for XP
 - Gene pools that all players in a world share
