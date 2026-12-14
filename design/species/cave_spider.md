@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Stone Jaws | Geode | `golem` | 20% more damage | 10% less speed | Head: gray stone fangs |
 | Deepslate Plates | Geode | `projectile` | 30% less damage from projectiles | 15% less speed | Body: dark deepslate plates |
 
+## Display and parasite genes
+
+- Display genes: Brood Call and Chime. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Nest Mend and Amethyst Shell.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
