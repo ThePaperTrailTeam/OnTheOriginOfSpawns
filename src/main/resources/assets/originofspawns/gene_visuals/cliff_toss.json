@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/goat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cliff_toss_0.png",
+				"tint": "#3A2C20"
+			}
+		}
+	]
+}

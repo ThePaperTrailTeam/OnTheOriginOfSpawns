@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/goat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stiff_legs_0.png",
+				"tint": "#6A6A70"
+			}
+		}
+	]
+}

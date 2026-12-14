@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/goat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rock_coat_0.png",
+				"tint": "#8A8682"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rock_coat_1.png",
+				"tint": "#4A4644"
+			}
+		}
+	]
+}
