@@ -10,7 +10,7 @@ This file adds the values that the code needs.
 
 - The knowledge percentage counts two kinds of entries: the known families
   and the known genes of all species that carry genes.
-  With 45 species, this is 225 families and 1,335 genes, 1,560 entries.
+  With 45 species, this is 225 families and 1,353 genes, 1,578 entries.
 - A seen family counts as half an entry.
 - The value is the sum of the entries, divided by the total, rounded down to
   a whole percent.
@@ -174,9 +174,9 @@ Each gene counts its own use.
 | Hollow bones | `critical` | 1 | The player jumps on the mobs from above |
 | Hard shell | `shield` | 2 | The player takes the hits as a shield does |
 | Heat sink | `fire` | 1 | The player fights in fire and lava |
-| Ruminant | `day` | 5 | The player grazes in the open by day |
+| Ruminant | `day` | 10 | The player grazes in the open by day |
 | Carnivore | `crowd` | 1 | The player hunts the herds |
-| Fat stores | `snow` | 5 | The player lives in long winters |
+| Fat stores | `snow` | 10 | The player lives in long winters |
 | Adrenaline | `player_death` | 3 | The player fights at the edge of death |
 | Axolotl blood | `alone` | 1 | The player heals in long fights alone |
 | Venom glands | `melee` | 1 | The poison comes with a melee hit |
@@ -188,13 +188,13 @@ Each gene counts its own use.
 | Spring legs | `critical` | 1 | The player hits on the jump |
 | Camouflage skin | `spotted` | 1 | The player waits unseen and watches |
 | Nocturnal | `night` | 7 | The player fights at night |
-| Hibernation | `day` | 5 | The player sleeps at night and is out by day |
-| Pack instinct | `wolf` | 5 | The player hunts with wolves |
-| Symbiosis | `wolf` | 5 | Tame animals fight next to the player |
-| Immune memory | `raid` | 5 | The player survives the potions of witches in raids |
+| Hibernation | `day` | 10 | The player sleeps at night and is out by day |
+| Pack instinct | `wolf` | 10 | The player hunts with wolves |
+| Symbiosis | `wolf` | 10 | Tame animals fight next to the player |
+| Immune memory | `raid` | 10 | The player survives the potions of witches in raids |
 | Tough stomach | `dry` | 10 | The player lives in dry, poor land |
 | Bioluminescence | `night` | 7 | The light of the player shows the mobs at night |
-| Mimic scent | `sunlight` | 5 | The undead walk next to the player until the sun burns them |
+| Mimic scent | `sunlight` | 10 | The undead walk next to the player until the sun burns them |
 
 ## Schools
 
