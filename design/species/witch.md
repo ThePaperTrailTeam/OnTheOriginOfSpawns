@@ -126,6 +126,7 @@ The visual column gives the region and the mark.
 | Shade Draught | Alchemist | `spotted` | When it first sees a player, it drinks Invisibility for 10 seconds, one time each 60 seconds | 10% less maximum health | Head: a gray, pale face |
 | Shared Draught | Alchemist, sub Coven | `crowd` | When it drinks a potion, the monsters in 4 blocks get the same effect | 10% less speed | Body: a bowl at the belt. This changes the model |
 | Feather Draught | Alchemist | `fall` | When it falls, it drinks Slow Falling | 10% less speed | Hat: a feather on the hat. This changes the model |
+| Daybrew | Alchemist | `day` | In daylight, it drinks a potion of Swiftness when it sees a player, one time each 30 seconds | At night, its potions of Harming do 20% less damage | Hat: a band of gold thread |
 
 ### Coven genes
 
@@ -137,6 +138,7 @@ The visual column gives the region and the mark.
 | Blood Pact | Coven | `critical` | It shares the damage that it takes with the witches in 8 blocks | 10% less speed | Hands: a red cord on the wrist |
 | Bog Circle | Coven, sub Bog Hag | `in_water` | The witches in 8 blocks get Dolphin's Grace in water | 10% less maximum health | Legs: wet, green hems |
 | Last Rites | Coven | `alone` | When a witch dies in 16 blocks, it heals 6 health | 10% less damage | Hat: a ring of candles on the hat. This changes the model |
+| Raid Brewer | Coven | `raid` | In a raid, it throws a potion of Healing at a hurt raider two times as often | Out of a raid, it drinks a potion of Healing 25% less often | Belt: a purple pouch |
 
 ### Bog Hag genes
 
