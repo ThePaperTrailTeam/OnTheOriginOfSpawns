@@ -150,8 +150,41 @@ Each gene counts its own use.
 | Bioluminescence | 5 | The player gives light level 10 | Mobs notice the player from 50% farther at night |
 | Mimic scent | 15 | Zombies, husks, and drowned do not target the player until it attacks one | Villagers trade 20% worse, and iron golems are angry at the player |
 
-- Each perk counts as a pressure, as the classes do.
-  The table of perk pressures comes with the engine work.
+- Each perk counts as a pressure, as the classes do. A perk has the weight
+  1. The weights of the same pressure add.
+
+| Perk | Pressure | Reason |
+|---|---|---|
+| Thick hide | `melee` | The player stands and fights up close |
+| Night eyes | `night` | The player hunts in the dark |
+| Cold blood | `cold` | The player lives in the cold |
+| Gills | `in_water` | The player fights in water |
+| Lean frame | `unreached` | The player runs past the mobs |
+| Scent mask | `unreached` | The mobs notice the player late |
+| Hollow bones | `critical` | The player jumps on the mobs from above |
+| Hard shell | `shield` | The player takes the hits as a shield does |
+| Heat sink | `fire` | The player fights in fire and lava |
+| Ruminant | `day` | The player grazes in the open by day |
+| Carnivore | `crowd` | The player hunts the herds |
+| Fat stores | `snow` | The player lives in long winters |
+| Adrenaline | `player_death` | The player fights at the edge of death |
+| Axolotl blood | `alone` | The player heals in long fights alone |
+| Venom glands | `melee` | The poison comes with a melee hit |
+| Echolocation | `night` | The player finds the mobs in the dark |
+| Keen nose | `spotted` | The player tracks the mobs before the kill |
+| Long arms | `melee` | The player hits from farther, but still in melee |
+| Claws | `alone` | The player digs alone |
+| Gecko pads | `fall` | The mobs fall when they follow the player up walls |
+| Spring legs | `critical` | The player hits on the jump |
+| Camouflage skin | `spotted` | The player waits unseen and watches |
+| Nocturnal | `night` | The player fights at night |
+| Hibernation | `day` | The player sleeps at night and is out by day |
+| Pack instinct | `wolf` | The player hunts with wolves |
+| Symbiosis | `wolf` | Tame animals fight next to the player |
+| Immune memory | `raid` | The player survives the potions of witches in raids |
+| Tough stomach | `dry` | The player lives in dry, poor land |
+| Bioluminescence | `night` | The light of the player shows the mobs at night |
+| Mimic scent | `sunlight` | The undead walk next to the player until the sun burns them |
 
 ## Schools
 
