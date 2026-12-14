@@ -151,6 +151,13 @@ The visual column gives the region and the mark.
 | Soulfire | Hexer, sub Marksman | `in_water` | Its arrows set the target on fire | The sun burns it two times faster | Eyes: blue soul flames that glow. This changes the model |
 | Hexmark | Hexer | `alone` | Each arrow hit gives the player Glowing for 10 seconds, so other skeletons find the player | Its runes glow, so players see it in the dark | Bones: runes that glow |
 
+## Display and parasite genes
+
+- Display genes: Bugler and Warcry. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Marrowmend and Thickbone.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
