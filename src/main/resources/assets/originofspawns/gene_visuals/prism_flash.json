@@ -5,42 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/prism_flash_0.png",
-				"tint": "#F53030"
+				"tint": "#E4C8CC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/prism_flash_1.png",
-				"tint": "#F59A20"
+				"tint": "#E1D5B2"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/prism_flash_2.png",
-				"tint": "#F5E32F"
+				"tint": "#CADEC2"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/prism_flash_3.png",
-				"tint": "#40D040"
-			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/prism_flash_4.png",
-				"tint": "#3080F5"
-			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/prism_flash_5.png",
-				"tint": "#A040E0"
+				"tint": "#C4D4E4"
 			}
 		}
 	]

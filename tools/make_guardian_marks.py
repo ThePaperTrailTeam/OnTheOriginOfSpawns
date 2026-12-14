@@ -18,24 +18,25 @@ the eye, a lid over it, a ring round it, or lines on the face round it.
 The gene models use the bones head, spike0 to spike11, and tail2.
 
 Pixel plan for the Beamers.
-- Deep Beam has a white, hot pupil, the white of the eye glows orange, and
-  hot rays shine out from the eye.
+- Deep Beam has a hot eye: an amber pupil, and a warm white of the eye that
+  is hotter in the middle.
 - Tiring Gaze has a gray ring round the pupil, in the white of the eye.
 - Hull Cutter has a wide, dark red band round the middle of the body.
 - Split Beam has two pupils: a dark red pupil at each end of the white of
   the eye, and the middle pupil turns white.
-- Dying Glare has red veins that run out from the eye over the face.
-- Prism Flash has a ring of many colors: the white of the eye is a rainbow,
-  with sparks of the same colors round it.
+- Dying Glare has a bloodshot eye: a sore pink white with thin red veins.
+- Prism Flash has a pearly eye: a soft sheen of pale colors in the white of
+  the eye.
 
 Pixel plan for the Focusers.
 - Quick Focus has a narrow, slit pupil: a gold iris with a black slit.
-- Steady Lock has a thick, gold ring round the eye.
+- Steady Lock has a deep eye socket: a thick rim of darker plate round the
+  eye, lit on its top edge.
 - Close Snap has a bright tail tip: the end of the tail and the fin are a
   bright yellow.
 - Wide Eye: a large, wide eye, the gene model wide_eye_eye.
-- Kill Focus has a half-closed lid: a flat, dark lid over the high half of
-  the eye.
+- Kill Focus has a half-closed lid of plate skin over the high row of the
+  eye, and two old scars under the eye.
 - Pulse Beam has glowing, cyan lines on the body.
 
 Pixel plan for the Spikebacks.
@@ -59,7 +60,7 @@ Pixel plan for the Darters.
 Pixel plan for the Shoalers.
 - School Call has rows of small, pale spots on the body.
 - Shoal Ward has thin, blue bands round the body.
-- Pack Gaze has a thin, blue rim round the white of the eye.
+- Pack Gaze has a blue eye: a pale sea blue white of the eye.
 - Alarm Pulse has ripple lines round the tail.
 - Kin Grieving has a sad, drooping lid: a lid that droops at both ends,
   with a blue tear under the eye.
@@ -140,17 +141,16 @@ def spike_tips(mark, rows=(0, 1, 2)):
 # The Beamers.
 
 def deep_beam():
-    # A white, hot pupil: the pupil is white, the white of the eye glows
-    # orange, and hot, yellow rays shine out from the eye over the face.
-    white = Mark("#FFFFF0")
-    hot = Mark("#FF9A20")
-    ray = Mark("#FFE070")
-    put(white, PUPIL, ALL)
-    put_face(hot, EYE_WHITE)
-    put_face(ray, [(2, 4), (1, 3), (0, 2), (9, 4), (10, 3), (11, 2), (2, 8), (1, 9), (0, 10), (9, 8), (10, 9),
-                   (11, 10), (5, 4), (5, 3), (6, 3), (6, 2), (5, 8), (5, 9), (6, 9), (6, 10), (2, 6), (1, 6), (9, 6),
-                   (10, 6)])
-    return [white, hot, ray]
+    # A hot eye: the pupil glows a deep amber, and the white of the eye
+    # turns a warm cream that is hotter in the middle, as an eye that
+    # holds its beam a long time. Only the eye changes.
+    pupil = Mark("#D88A3A")
+    warm = Mark("#E6CC9E")
+    hot = Mark("#EEB872")
+    put(pupil, PUPIL, ALL)
+    put_face(warm, [(c, r) for c, r in EYE_WHITE if c in (3, 4, 7, 8)])
+    put_face(hot, [(c, r) for c, r in EYE_WHITE if c in (5, 6)])
+    return [pupil, warm, hot]
 
 
 def tiring_gaze():
@@ -191,26 +191,22 @@ def split_beam():
 
 
 def dying_glare():
-    # Red veins run out from the eye over the face, and the white of the eye
-    # is pink.
-    vein = Mark("#C01818")
-    pink = Mark("#F0B0B0")
-    put_face(pink, EYE_WHITE)
-    put_face(vein, [(2, 4), (1, 3), (0, 3), (2, 8), (1, 9), (1, 10), (9, 4), (10, 3), (11, 2), (9, 8), (10, 9),
-                    (11, 9), (5, 4), (5, 3), (6, 2), (6, 8), (6, 9), (7, 10), (2, 6), (1, 6), (9, 6), (10, 6)])
-    return [vein, pink]
+    # A bloodshot eye: the white of the eye turns a sore, pale pink, and thin,
+    # dark red veins run in from its ends toward the pupil.
+    sore = Mark("#E2C4BC")
+    vein = Mark("#9A3A3C")
+    put_face(sore, EYE_WHITE)
+    put_face(vein, [(3, 5), (4, 6), (3, 7), (8, 5), (7, 6), (8, 7)])
+    return [sore, vein]
 
 
 def prism_flash():
-    # A ring of many colors: the white of the eye is a rainbow, a band of a
-    # color in each column, and sparks of the same colors lie round the eye.
-    colors = ("#FF3030", "#FF9A20", "#FFE830", "#40D040", "#3080FF", "#A040E0")
+    # A pearly eye: the white of the eye has a soft sheen of pale pink, pale
+    # gold, pale green, and pale blue, as the inside of a shell.
+    colors = ("#E4C8CC", "#E8DCB8", "#CCE0C4", "#C4D4E4")
     marks = [Mark(c) for c in colors]
-    for c, mark in zip(range(3, 9), marks):
-        put_face(mark, [(c, r) for r in range(5, 8)])
-    sparks = ((1, 3), (3, 2), (6, 2), (9, 3), (10, 5), (10, 8), (8, 10), (5, 10), (2, 9), (1, 6), (0, 4), (11, 7))
-    for n, cell in enumerate(sparks):
-        put_face(marks[n % 6], [cell])
+    for n, (c, r) in enumerate(EYE_WHITE):
+        put_face(marks[(c + r) % 4], [(c, r)])
     return marks
 
 
@@ -227,11 +223,14 @@ def quick_focus():
 
 
 def steady_lock():
-    gold = Mark("#E0A020")
-    dark = Mark("#6A4A08")
-    put_face(gold, ring(1, 3, 10, 9) + ring(2, 4, 9, 8))
-    put_face(dark, [(1, 3), (10, 3), (1, 9), (10, 9)])
-    return [gold, dark]
+    # A deep, steady eye socket: a thick rim of darker plate round the eye,
+    # lit on its top edge, so the eye sits deep in the face and looks hard
+    # and still.
+    rim = Mark("#4C6C5E")
+    light = Mark("#8CAE9E")
+    put_face(rim, [(c, r) for c, r in ring(2, 4, 9, 8) if r != 4])
+    put_face(light, [(c, 4) for c in range(2, 10)])
+    return [rim, light]
 
 
 def close_snap():
@@ -262,13 +261,16 @@ def wide_eye_model():
 
 
 def kill_focus():
-    # Kill marks: a red ring round the eye, with notches cut in it, and a row
-    # of short, red tally marks over it, one for each kill.
-    red = Mark("#C81818")
-    tally = Mark("#7A0808")
-    put_face(red, [(c, r) for c, r in ring(1, 3, 10, 9) if (c + r) % 3 != 0])
-    put_face(tally, [(c, r) for c in (2, 4, 6, 8) for r in (0, 1)] + [(c, 1) for c in (3, 5, 7)])
-    return [red, tally]
+    # A cold, half-closed eye: a heavy lid of plate skin covers the high row
+    # of the eye, with a dark line where it meets the eye, and two old,
+    # healed scars cross the face plate under the eye.
+    lid = Mark("#5E8676")
+    edge = Mark("#2E4A40")
+    scar = Mark("#A8C0B4")
+    put_face(lid, [(c, 5) for c in range(3, 9)])
+    put_face(edge, [(c, 6) for c in (3, 8)])
+    put_face(scar, [(3, 9), (4, 10), (5, 11), (7, 9), (8, 10)])
+    return [lid, edge, scar]
 
 
 def pulse_beam():
@@ -524,13 +526,13 @@ def shoal_ward():
 
 
 def pack_gaze():
-    # A blue rim round the eye: a blue rim round the white of the eye, and
-    # the ends of the white are a pale blue, so the eye looks blue.
-    blue = Mark("#2A8AFF")
-    pale = Mark("#A8D8FF")
-    put_face(blue, ring(2, 4, 9, 8))
-    put_face(pale, [(c, r) for c in (3, 4, 7, 8) for r in range(5, 8)])
-    return [blue, pale]
+    # A blue eye, as the eyes of a shoal: the white of the eye turns a pale
+    # sea blue, darker at its ends.
+    pale = Mark("#BCD0DA")
+    deep = Mark("#7E9CB0")
+    put_face(pale, [(c, r) for c, r in EYE_WHITE if 4 <= c <= 7])
+    put_face(deep, [(c, r) for c, r in EYE_WHITE if c in (3, 8)])
+    return [pale, deep]
 
 
 def alarm_pulse():
