@@ -39,7 +39,7 @@
 	"screen.originofspawns.desk.cost": "Cost: %s levels",
 	"screen.originofspawns.desk.no_cost": "No new pages to share",
 	"screen.originofspawns.desk.share": "Share",
-	"screen.originofspawns.desk.hint": "Put the notebooks of two or more players here.",
+	"screen.originofspawns.desk.hint": "Put in two or more notebooks.",
 	"message.originofspawns.desk.nothing_new": "The notebooks have no new pages for each other.",
 	"message.originofspawns.desk.not_enough_xp": "You do not have the XP levels for this share.",
 	"item.originofspawns.beagle_notebook.owner": "Notebook of %s",
