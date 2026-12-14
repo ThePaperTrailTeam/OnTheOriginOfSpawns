@@ -86,6 +86,10 @@ each other.
 
 ![All 25 skeleton families from above: skeletons, strays, bogged, parched, and wither skeletons, each on its own floor](assets/gallery/skeleton_families.png)
 
+![The families of four neutral mobs from above: polar bears on snow, dolphins on prismarine, wolves on podzol, and bees on grass](assets/gallery/neutral_families_small.png)
+
+![The families of four more neutral mobs from above: goats on stone, llamas on mud, pandas on moss, and iron golems on stone bricks](assets/gallery/neutral_families_large.png)
+
 | | |
 |:---:|:---:|
 | ![Five zombies, one of each family, each with three genes](assets/gallery/zombies.png) | ![Five husks, one of each family, each with three genes](assets/gallery/husks.png) |
@@ -96,8 +100,16 @@ each other.
 | Skeletons: Marksmen, Rattlers, Ossified, Legions, and Hexers | Strays: Glaciers, Blizzards, Drifters, Frostbiters, and Wailers |
 | ![Five bogged, one of each family, each with three genes](assets/gallery/bogged.png) | ![Five wither skeletons, one of each family, each with three genes](assets/gallery/wither_skeletons.png) |
 | Bogged: Sporecaps, Mirefolk, Venomers, Vinebound, and Mosshides | Wither skeletons: Blademasters, Ashborn, Witherlords, Ramparts, and Soul Reapers |
-| ![Five parched, one of each family, each with three genes](assets/gallery/parched.png) | |
-| Parched: Enfeeblers, Windcarvers, Vultures, Scorpions, and Fossils | |
+| ![Five parched, one of each family, each with three genes](assets/gallery/parched.png) | ![Five wolves, one of each family, each with three genes](assets/gallery/wolves.png) |
+| Parched: Enfeeblers, Windcarvers, Vultures, Scorpions, and Fossils | Wolves: Biters, Coursers, Thickcoats, Denmates, and Bayers |
+| ![Five polar bears, one of each family, each with three genes](assets/gallery/polar_bears.png) | ![Five bees, one of each family, each with three genes](assets/gallery/bees.png) |
+| Polar bears: Brawlers, Icehides, Cubkeepers, Seafarers, and Towerers | Bees: Lancers, Venomtails, Hivemates, Skimmers, and Hardshells |
+| ![Five goats, one of each family, each with three genes](assets/gallery/goats.png) | ![Five dolphins, one of each family, each with three genes](assets/gallery/dolphins.png) |
+| Goats: Headbutters, Crags, Screamers, Hornplates, and Snowfoots | Dolphins: Podkin, Divers, Snouts, Thickskins, and Wavemakers |
+| ![Five pandas, one of each family, each with three genes](assets/gallery/pandas.png) | ![Five llamas, one of each family, each with three genes](assets/gallery/llamas.png) |
+| Pandas: Grapplers, Rollers, Fluffcoats, Grazers, and Grumps | Llamas: Spitters, Caravaners, Woolcoats, Packbeasts, and Highlanders |
+| ![Five iron golems, one of each family, each with three genes](assets/gallery/iron_golems.png) | |
+| Iron golems: Smashers, Tossers, Plateborn, Forgeborn, and Villagewards | |
 
 ## Download
 
