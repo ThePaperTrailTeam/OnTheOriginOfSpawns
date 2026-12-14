@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/anchor_brave_1.png",
-				"tint": "#F0C0FF"
+				"tint": "#F0C0F5"
 			}
 		},
 		{

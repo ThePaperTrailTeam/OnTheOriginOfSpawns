@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/big_litter_0.png",
-				"tint": "#F8C8B0"
+				"tint": "#F5C8B0"
 			}
 		},
 		{

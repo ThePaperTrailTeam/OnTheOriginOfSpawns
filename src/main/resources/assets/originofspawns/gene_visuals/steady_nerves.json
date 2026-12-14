@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/steady_nerves_1.png",
-				"tint": "#2A1A12"
+				"tint": "#2B1B13"
 			}
 		}
 	]

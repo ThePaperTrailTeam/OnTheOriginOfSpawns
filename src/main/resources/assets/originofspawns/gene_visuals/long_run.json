@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/long_run_1.png",
-				"tint": "#F8C8A0"
+				"tint": "#F5C8A0"
 			}
 		}
 	]

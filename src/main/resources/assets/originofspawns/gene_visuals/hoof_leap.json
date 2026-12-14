@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hoof_leap_0.png",
-				"tint": "#F8BC8C"
+				"tint": "#F5BC8C"
 			}
 		},
 		{

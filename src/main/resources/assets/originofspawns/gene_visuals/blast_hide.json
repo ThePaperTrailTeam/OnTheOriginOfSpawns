@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blast_hide_1.png",
-				"tint": "#160C08"
+				"tint": "#261C18"
 			}
 		}
 	]
