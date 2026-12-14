@@ -21,7 +21,7 @@ The gene models use the bones head, tail_tip, left_wing_tip, and
 right_wing_tip.
 
 Pixel plan for the Swoopers.
-- Talon Dive: long, hooked fangs, the gene model talon_dive_fangs.
+- Talon Dive has two pale fangs on the texture, at the corners of the mouth.
 - Rending Bite has a red mouth, with red drops on the front of the head.
 - Wing Slam has heavy, dark wing edges: the front edges and the tips.
 - Golem Diver has wide, gray scars on the back and the wings.
@@ -142,22 +142,16 @@ def eye_plates(name, gene, color, eyes=(0, 1), cols=2, rows=1):
 # The Swoopers.
 
 def talon_dive():
-    # The fangs are the gene model talon_dive_fangs.
-    return []
-
-
-def talon_dive_model():
-    # Long, hooked fangs: two long, pale fangs hang down from the front of
-    # the mouth, and their ends hook forward. On the bone head, the head is
-    # from x -4 to 3, y -2 to 1, and z -5 to 0.
-    im = model_image()
-    paint_box(im, 0, 0, 1, 3, 1, lambda f, x, y: "#F0E8D0" if y < 2 else "#C8BCA0")
-    paint_box(im, 0, 8, 1, 1, 1, lambda f, x, y: "#FFFFF0")
-    parts = []
-    for x in (-3.5, 1.5):
-        parts.append({"bone": "head", "uv": [0, 0], "from": [x, 1, -4.8], "size": [1, 3, 1], "inflate": -0.1})
-        parts.append({"bone": "head", "uv": [0, 8], "from": [x, 3.4, -5.6], "size": [1, 1, 1], "inflate": -0.15})
-    save_model("talon_dive_fangs", im, parts)
+    # Long fangs on the texture: two pale fangs at the corners of the mouth,
+    # in the bottom row of the front of the head, each with a dark gum pixel
+    # over it. No model is in the mouth.
+    fang = Mark("#D8D0BA")
+    gum = Mark("#3A2E3E")
+    for col, row in ((1, 2), (5, 2)):
+        fang.put((HEAD["front"][0] + col, HEAD["front"][1] + row))
+    for col, row in ((1, 1), (5, 1)):
+        gum.put((HEAD["front"][0] + col, HEAD["front"][1] + row), 230)
+    return [fang, gum]
 
 
 def rending_bite():
@@ -588,7 +582,6 @@ GENES = {
 }
 
 MODEL_GENES = {
-    "talon_dive": (talon_dive_model, "talon_dive_fangs"),
     "steep_dive": (steep_dive_model, "steep_dive_tail"),
     "first_dive": (first_dive_model, "first_dive_eyes"),
     "swift_wing": (swift_wing_model, "swift_wing_wings"),
@@ -602,4 +595,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="phantom genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="phantom genes",
+              texture="assets/minecraft/textures/entity/phantom/phantom.png")

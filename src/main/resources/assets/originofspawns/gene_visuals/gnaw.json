@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/gnaw_0.png",
-				"tint": "#F8F4E8"
+				"tint": "#DBD7CD"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/flock_rally_0.png",
-				"tint": "#FAFAFF"
+				"tint": "#D7D7DB"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pale_bone_0.png",
-				"tint": "#F4F0E4"
+				"tint": "#DBD7CC"
 			}
 		}
 	]
