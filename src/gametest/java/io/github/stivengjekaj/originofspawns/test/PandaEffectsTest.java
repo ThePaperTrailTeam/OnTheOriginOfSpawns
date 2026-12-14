@@ -371,4 +371,16 @@ public class PandaEffectsTest {
 		helper.assertValueEqual(intervals[1], 23, "15% slower attacks");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSecondHelpingHealsEightHealthOneTime(GameTestHelper helper) {
+		Panda helping = panda(helper, new BlockPos(4, 1, 4), "test_panda_second_helping");
+		var source = helper.getLevel().damageSources().generic();
+		helping.hurtServer(helper.getLevel(), source, 12.0F);
+		helper.assertValueEqual(helping.getHealth(), 16.0F, "20 - 12 is 8, under half, and the gene heals 8");
+		// The panda is still in its hurt time, so a hit of 20 takes only the 8 over the first hit.
+		helping.hurtServer(helper.getLevel(), source, 20.0F);
+		helper.assertValueEqual(helping.getHealth(), 8.0F, "the gene heals only one time");
+		helper.succeed();
+	}
 }

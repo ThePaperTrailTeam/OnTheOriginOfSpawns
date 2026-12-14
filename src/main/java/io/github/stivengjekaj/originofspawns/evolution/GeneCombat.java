@@ -1523,7 +1523,8 @@ public final class GeneCombat {
 	}
 
 	/**
-	 * Heals the mob to full health one time in its life, when its health drops under the threshold.
+	 * Heals the mob one time in its life, when its health drops under the threshold: by the amount of the gene, or to
+	 * full health.
 	 */
 	private static void healOnce(Mob mob, ServerLevel level) {
 		if (!mob.isAlive() || mob.getAttachedOrElse(ModAttachments.HEAL_ONCE_USED, false)) {
@@ -1532,7 +1533,7 @@ public final class GeneCombat {
 		var heal = GeneEffects.of(mob).filter(GeneEffect.HealOnce.class::isInstance).map(GeneEffect.HealOnce.class::cast)
 				.findFirst();
 		if (heal.isPresent() && mob.getHealth() < mob.getMaxHealth() * heal.get().threshold()) {
-			mob.setHealth(mob.getMaxHealth());
+			mob.setHealth(heal.get().amount().map(amount -> mob.getHealth() + amount).orElse(mob.getMaxHealth()));
 			mob.setAttached(ModAttachments.HEAL_ONCE_USED, true);
 			level.sendParticles(ParticleTypes.BUBBLE, mob.getX(), mob.getY(0.5), mob.getZ(), 30, 0.4, 0.6, 0.4, 0.1);
 		}

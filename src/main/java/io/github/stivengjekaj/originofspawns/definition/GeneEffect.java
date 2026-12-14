@@ -1932,12 +1932,18 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * One time in its life, the mob heals to full health when its health drops under the part of its maximum.
+	 * One time in its life, the mob heals when its health drops under the part of its maximum. With {@code amount}, it
+	 * heals that much health. With no {@code amount}, it heals to full health. Second Helping: 8.
 	 */
-	record HealOnce(float threshold) implements GeneEffect {
+	record HealOnce(float threshold, Optional<Float> amount) implements GeneEffect {
 		public static final MapCodec<HealOnce> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("threshold", 0.5F).forGetter(HealOnce::threshold)
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("threshold", 0.5F).forGetter(HealOnce::threshold),
+				Codec.floatRange(0.5F, 1024.0F).optionalFieldOf("amount").forGetter(HealOnce::amount)
 		).apply(instance, HealOnce::new));
+
+		public HealOnce(float threshold) {
+			this(threshold, Optional.empty());
+		}
 
 		@Override
 		public String type() {

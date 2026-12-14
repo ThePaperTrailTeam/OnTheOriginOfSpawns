@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "heal_once", "amount": 8 }],
+	"mutation_rate": 0
+}
