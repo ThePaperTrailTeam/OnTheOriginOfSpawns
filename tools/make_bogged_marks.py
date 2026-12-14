@@ -105,6 +105,10 @@ Pixel plan for the Mosshides.
   arms only. The head and the bones keep their color.
 - Barkskin has plates of wet bark on the forearms (arm rows 6 to 8) and on
   the thighs (leg rows 1 to 3).
+
+The new gene of the sunlight pressure.
+- Mud Mantle (Mirefolk) has patches of dried mud on the ribs and on leg
+  rows 0 to 3, under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -862,6 +866,35 @@ def barkskin():
                         bark.put(at(face, col, row))
     return [bark, groove, shine]
 
+def mud_mantle():
+    # Patches of dried mud on the ribs and the legs, as a mantle that keeps
+    # the sun off: pale, dry mud in round patches, with a darker edge, on
+    # the bone of the ribs and of the high rows of the legs (rows 0 to 3,
+    # over the Wader mud). It goes under the marks of other genes (order
+    # -1).
+    mud = Mark(DRY[0], order=-1, materials=["bone"])
+    edge = Mark(DRY[1], order=-1, materials=["bone"])
+    ribs = Mark(DRY[0], order=-1, regions=["ribs"], materials=["bone"], size=16)
+    rib_edge = Mark(DRY[1], order=-1, regions=["ribs"], materials=["bone"], size=16)
+    for y in range(16):
+        for x in range(16):
+            n = noise100(x // 2, y // 2, 291)
+            if n < 35:
+                ribs.put((x, y), 225 + noise100(x, y, 292) * 30 // 100)
+            elif n < 45:
+                rib_edge.put((x, y))
+    for face in SIDES:
+        for col in (0, 1):
+            for row in range(4):
+                x, y = leg(face, col, row)
+                n = noise100(x, y // 2, 293)
+                if n < 40:
+                    mud.put((x, y), 225 + noise100(x, y, 294) * 30 // 100)
+                elif n < 52:
+                    edge.put((x, y))
+    return [ribs, rib_edge, mud, edge]
+
+
 GENES = {
     "puffball": puffball,
     "shelfback": shelfback,
@@ -893,6 +926,7 @@ GENES = {
     "swamp_shroud": swamp_shroud,
     "bog_mist": bog_mist,
     "barkskin": barkskin,
+    "mud_mantle": mud_mantle,
 }
 
 MODELS = {

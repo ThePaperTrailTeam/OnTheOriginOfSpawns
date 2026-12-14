@@ -1,0 +1,55 @@
+{
+	"region_map": "originofspawns:textures/region/skeleton.png",
+	"layers": [
+		{
+			"regions": [
+				"ribs"
+			],
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mud_mantle_0.png",
+				"tint": "#9A8466"
+			},
+			"order": -1
+		},
+		{
+			"regions": [
+				"ribs"
+			],
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mud_mantle_1.png",
+				"tint": "#7E6A50"
+			},
+			"order": -1
+		},
+		{
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mud_mantle_2.png",
+				"tint": "#9A8466"
+			},
+			"order": -1
+		},
+		{
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mud_mantle_3.png",
+				"tint": "#7E6A50"
+			},
+			"order": -1
+		}
+	]
+}
