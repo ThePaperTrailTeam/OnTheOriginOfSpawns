@@ -22,6 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.phys.Vec3;
 
@@ -92,6 +93,33 @@ public class LineageTest {
 			wither.discard();
 		} finally {
 			lineage.setLevel(EntityTypes.WITHER, before);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aKillingBlowOfAPlayerRaisesTheLevelOfTheDragonAndTheWither(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Lineage lineage = Lineage.get(level.getServer());
+		var player = PlayerPerksTest.player(helper);
+		for (var type : List.of(EntityTypes.ENDER_DRAGON, EntityTypes.WITHER)) {
+			int before = lineage.level(type);
+			try {
+				lineage.setLevel(type, 1);
+				int fights = lineage.fights(type).size();
+				Mob boss = type.create(level, EntitySpawnReason.TRIGGERED);
+				boss.setNoAi(true);
+				boss.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 1, 2))), 0.0F, 0.0F);
+				level.addFreshEntity(boss);
+				// The real damage path: the dragon sends the damage to its body part, and the death event fires in die.
+				boss.hurtServer(level, level.damageSources().playerAttack(player), 100000.0F);
+				helper.assertTrue(boss.isDeadOrDying() || boss.getHealth() <= 1.0F, type + " takes the killing blow");
+				helper.assertValueEqual(lineage.level(type), 2, "the death of the " + type + " raises its level");
+				helper.assertValueEqual(lineage.fights(type).size(), fights + 1, "the world keeps the fight of the " + type);
+				boss.discard();
+			} finally {
+				lineage.setLevel(type, before);
+			}
 		}
 		helper.succeed();
 	}
