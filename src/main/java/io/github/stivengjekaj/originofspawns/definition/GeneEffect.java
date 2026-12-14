@@ -465,7 +465,9 @@ public sealed interface GeneEffect {
 			Map.entry("burn_limit", BurnLimit.CODEC),
 			Map.entry("wool_color", WoolColor.CODEC),
 			Map.entry("regrow_meals", RegrowMeals.CODEC),
-			Map.entry("feed_regrow", FeedRegrow.CODEC)
+			Map.entry("feed_regrow", FeedRegrow.CODEC),
+			Map.entry("graze_rate", GrazeRate.CODEC),
+			Map.entry("graze_strip", GrazeStrip.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8060,6 +8062,36 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "feed_regrow";
+		}
+	}
+
+	/**
+	 * The mob starts to eat grass this many times as often. The largest multiplier counts. Croppers: 1.25, 1.5, 2.
+	 */
+	record GrazeRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<GrazeRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 20.0F).fieldOf("multiplier").forGetter(GrazeRate::multiplier)
+		).apply(instance, GrazeRate::new));
+
+		@Override
+		public String type() {
+			return "graze_rate";
+		}
+	}
+
+	/**
+	 * When the mob eats a grass block, each grass block in the radius around it also turns to dirt, with the chance.
+	 * Croppers: 0.2, 0.15, 0.1 in 1 block. Quick Graze: 1 in 1 block, a 3 by 3 area.
+	 */
+	record GrazeStrip(float chance, int radius) implements GeneEffect {
+		public static final MapCodec<GrazeStrip> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(GrazeStrip::chance),
+				Codec.intRange(1, 4).optionalFieldOf("radius", 1).forGetter(GrazeStrip::radius)
+		).apply(instance, GrazeStrip::new));
+
+		@Override
+		public String type() {
+			return "graze_strip";
 		}
 	}
 }

@@ -66,4 +66,36 @@ public class SheepEffectsTest {
 		helper.assertTrue(plain.isSheared(), "wheat does not grow the wool of a plain sheep");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aQuickGrazerEatsTwiceAsOftenAndStripsTheGrassAroundIt(GameTestHelper helper) {
+		Sheep sheep = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_graze");
+		Sheep plain = sheep(helper, new BlockPos(5, 1, 5));
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.grazeBound(sheep, 1000), 500,
+				"the roll of the meal has half the bound");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.grazeBound(plain, 1000), 1000,
+				"a plain sheep keeps the vanilla bound");
+		for (int x = 1; x <= 3; x++) {
+			for (int z = 1; z <= 3; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+			}
+		}
+		helper.setBlock(new BlockPos(3, 0, 3), net.minecraft.world.level.block.Blocks.STONE);
+		var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) sheep).originofspawns$goalSelector().getAvailableGoals()
+				.stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+				.filter(net.minecraft.world.entity.ai.goal.EatBlockGoal.class::isInstance).findFirst().orElseThrow();
+		goal.start();
+		for (int i = 0; i < 40; i++) {
+			goal.tick();
+		}
+		for (int x = 1; x <= 3; x++) {
+			for (int z = 1; z <= 3; z++) {
+				if (x != 3 || z != 3) {
+					helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.DIRT, new BlockPos(x, 0, z));
+				}
+			}
+		}
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.STONE, new BlockPos(3, 0, 3));
+		helper.succeed();
+	}
 }

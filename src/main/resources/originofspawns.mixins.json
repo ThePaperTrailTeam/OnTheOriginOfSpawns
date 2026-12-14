@@ -15,6 +15,7 @@
 		"AbstractWindChargeMixin",
 		"AnimalMixin",
 		"BeeAccessor",
+		"EatBlockGoalMixin",
 		"SheepMixin",
 		"StructureTemplatePoolAccessor",
 		"BeeMixin",

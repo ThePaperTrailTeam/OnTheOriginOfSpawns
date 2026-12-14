@@ -452,4 +452,39 @@ public final class GeneFarm {
 			}
 		}
 	}
+
+	/**
+	 * Returns the bound of the random roll that starts the meal of a grazing mob, with its graze rate. A smaller bound
+	 * makes the meal come more often.
+	 */
+	public static int grazeBound(Mob mob, int bound) {
+		if (!mob.hasAttached(ModAttachments.GENES)) {
+			return bound;
+		}
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.GrazeRate.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.GrazeRate) effect).multiplier()).max().orElse(1.0);
+		return Math.max(1, (int) Math.round(bound / multiplier));
+	}
+
+	/**
+	 * Turns the grass blocks around a grass block that the mob ate to dirt, with the graze strip effects. Only grass
+	 * blocks change.
+	 */
+	public static void stripGrass(Mob mob, net.minecraft.world.level.Level level, net.minecraft.core.BlockPos eaten) {
+		if (!mob.hasAttached(ModAttachments.GENES)) {
+			return;
+		}
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (!(effect instanceof GeneEffect.GrazeStrip strip)) {
+				continue;
+			}
+			for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+					eaten.offset(-strip.radius(), 0, -strip.radius()), eaten.offset(strip.radius(), 0, strip.radius()))) {
+				if (!pos.equals(eaten) && level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+						&& mob.getRandom().nextFloat() < strip.chance()) {
+					level.setBlock(pos.immutable(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+				}
+			}
+		}
+	}
 }
