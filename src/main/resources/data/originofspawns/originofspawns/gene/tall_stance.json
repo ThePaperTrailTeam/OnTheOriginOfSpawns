@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:polar_bear/towerer",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:scale",
+			"amount": 0.1,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:polar_bear/towerer",
+	"gains": [
+		{
+			"type": "damage_from_front",
+			"multiplier": 0.7
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

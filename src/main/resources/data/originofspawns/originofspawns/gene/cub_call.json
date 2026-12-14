@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:polar_bear/cubkeeper",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:boat",
+	"family": "originofspawns:polar_bear/seafarer",
+	"gains": [
+		{
+			"type": "break_boats",
+			"hits": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

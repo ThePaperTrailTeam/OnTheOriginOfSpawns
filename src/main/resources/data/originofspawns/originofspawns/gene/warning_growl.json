@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:polar_bear/cubkeeper",
+	"gains": [
+		{
+			"type": "aura",
+			"effect": "minecraft:weakness",
+			"radius": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

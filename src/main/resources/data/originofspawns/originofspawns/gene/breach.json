@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:on_land",
+	"family": "originofspawns:polar_bear/seafarer",
+	"sub_family": "originofspawns:polar_bear/towerer",
+	"gains": [
+		{
+			"type": "leap",
+			"min_distance": 3,
+			"max_distance": 6,
+			"cooldown_seconds": 5,
+			"miss_stun_seconds": 1,
+			"medium": "breach"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

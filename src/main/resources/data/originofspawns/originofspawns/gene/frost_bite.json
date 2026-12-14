@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:snow",
+	"family": "originofspawns:polar_bear/brawler",
+	"sub_family": "originofspawns:polar_bear/icehide",
+	"gains": [
+		{
+			"type": "freeze_on_hit",
+			"seconds": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

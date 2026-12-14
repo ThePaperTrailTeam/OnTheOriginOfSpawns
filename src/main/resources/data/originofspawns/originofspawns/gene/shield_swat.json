@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:polar_bear/brawler",
+	"gains": [
+		{
+			"type": "shield_break",
+			"seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

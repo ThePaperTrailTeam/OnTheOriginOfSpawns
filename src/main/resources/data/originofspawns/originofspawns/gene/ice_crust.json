@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:polar_bear/icehide",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

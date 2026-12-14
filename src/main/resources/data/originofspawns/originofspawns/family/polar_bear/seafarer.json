@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:polar_bear",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "swim_speed",
+					"multiplier": 1.2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "swim_speed",
+					"multiplier": 1.3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "swim_speed",
+					"multiplier": 1.4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

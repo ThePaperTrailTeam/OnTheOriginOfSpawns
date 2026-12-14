@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:in_water",
+	"family": "originofspawns:polar_bear/cubkeeper",
+	"sub_family": "originofspawns:polar_bear/seafarer",
+	"gains": [
+		{
+			"type": "damage_dealt_when",
+			"when": "in_water",
+			"multiplier": 1.2,
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

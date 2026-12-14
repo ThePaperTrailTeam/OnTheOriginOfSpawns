@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:polar_bear/icehide",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_projectile",
+			"multiplier": 0.7
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

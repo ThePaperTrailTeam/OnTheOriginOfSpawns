@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:polar_bear/icehide",
+	"sub_family": "originofspawns:polar_bear/cubkeeper",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "baby_near",
+			"multiplier": 0.8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

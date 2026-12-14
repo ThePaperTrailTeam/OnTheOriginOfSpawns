@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:polar_bear/cubkeeper",
+	"gains": [
+		{
+			"type": "anger_time",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

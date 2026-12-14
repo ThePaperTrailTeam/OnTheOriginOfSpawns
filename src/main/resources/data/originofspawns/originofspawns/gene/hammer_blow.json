@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:polar_bear/towerer",
+	"gains": [
+		{
+			"type": "knockback",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

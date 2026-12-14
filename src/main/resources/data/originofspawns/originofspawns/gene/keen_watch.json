@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:polar_bear/cubkeeper",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:follow_range",
+			"amount": 1,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
