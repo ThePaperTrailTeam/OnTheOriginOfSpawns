@@ -117,7 +117,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Sun Shade | Nightwing | `sunlight` | The sun burns it only one time each 4 seconds, not each second | 10% less damage | Wings: dark, thick wings |
-| Ember Hide | Nightwing | `fire` | Half the fire damage | 10% less flying speed | Body: a scorched, black hide |
+| Ember Hide | Nightwing | `fire` | Half the fire damage | 10% less flying speed | Body: patches of charred hide with a few embers |
 | Pale Bone | Nightwing | `smite` | Smite does half the extra damage | 10% less maximum health | Body: white ribs on the body |
 | Dusk Mend | Nightwing | `night` | It heals 1 health each 3 seconds at night | 10% less damage | Head: green, glowing eyes |
 | Moon Eye | Nightwing | `player_death` | It sees invisible players in 16 blocks | 10% less flying speed | Head: a large, pale eye |
@@ -139,9 +139,9 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Big Flock | Swarmwing | `crowd` | When it spawns, 1 more phantom spawns with it | 10% less maximum health | Body: small spots on the back |
-| Pack Wing | Swarmwing | `melee` | 20% more damage with 2 or more phantoms near it | 20% less damage alone | Wings: blue bands on the wings |
+| Pack Wing | Swarmwing | `melee` | 20% more damage with 2 or more phantoms near it | 20% less damage alone | Wings: light veins in the wings |
 | Flock Shield | Swarmwing | `projectile` | 20% less damage taken with 2 or more phantoms near it | 20% more damage taken alone | Body: thick, dark scales |
-| Last Flight | Swarmwing | `critical` | When it dies, the phantoms in 16 blocks get Strength for 10 seconds | 10% less maximum health | Body: a red mark on the chest |
+| Last Flight | Swarmwing | `critical` | When it dies, the phantoms in 16 blocks get Strength for 10 seconds | 10% less maximum health | Body: an old, dull red wound on the belly |
 | Flock Rally | Swarmwing | `spotted` | 5% more damage for each phantom in 8 blocks, up to 20% | 10% less maximum health | Wings: white wing tips |
 | Swarm Dive | Swarmwing, sub Swooper | `unreached` | When it swoops, the phantoms in 16 blocks swoop at the same target | 10% less maximum health | Tail: a forked, red tail. This changes the model |
 
