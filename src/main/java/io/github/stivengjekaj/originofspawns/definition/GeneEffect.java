@@ -468,7 +468,9 @@ public sealed interface GeneEffect {
 			Map.entry("feed_regrow", FeedRegrow.CODEC),
 			Map.entry("graze_rate", GrazeRate.CODEC),
 			Map.entry("graze_strip", GrazeStrip.CODEC),
-			Map.entry("hidden_from_hunters", HiddenFromHunters.CODEC)
+			Map.entry("hidden_from_hunters", HiddenFromHunters.CODEC),
+			Map.entry("calm_near_tempter", CalmNearTempter.CODEC),
+			Map.entry("tempt_call", TemptCall.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8114,6 +8116,35 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "hidden_from_hunters";
+		}
+	}
+
+	/**
+	 * The mob does not panic while a player that holds its food is in the radius. Shepherd Bond: 8 blocks.
+	 */
+	record CalmNearTempter(float radius) implements GeneEffect {
+		public static final MapCodec<CalmNearTempter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(CalmNearTempter::radius)
+		).apply(instance, CalmNearTempter::new));
+
+		@Override
+		public String type() {
+			return "calm_near_tempter";
+		}
+	}
+
+	/**
+	 * While the mob follows a player that holds its food, the mobs of its species in the radius follow that player too.
+	 * Bellwether: 16 blocks.
+	 */
+	record TemptCall(float radius) implements GeneEffect {
+		public static final MapCodec<TemptCall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 16.0F).forGetter(TemptCall::radius)
+		).apply(instance, TemptCall::new));
+
+		@Override
+		public String type() {
+			return "tempt_call";
 		}
 	}
 }

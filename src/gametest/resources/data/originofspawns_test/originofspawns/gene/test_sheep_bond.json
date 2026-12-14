@@ -1,0 +1,10 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "calm_near_tempter", "radius": 8 },
+		{ "type": "tempt_call", "radius": 8 }
+	],
+	"mutation_rate": 0
+}

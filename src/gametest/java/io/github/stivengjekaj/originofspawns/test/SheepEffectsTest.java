@@ -113,4 +113,46 @@ public class SheepEffectsTest {
 		helper.assertTrue(near.getTarget() == sheep, "a wolf 2 blocks away targets the sheep");
 		helper.succeed();
 	}
+
+	static <T extends net.minecraft.world.entity.ai.goal.Goal> net.minecraft.world.entity.ai.goal.WrappedGoal goal(Sheep sheep, Class<T> type) {
+		return ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) sheep).originofspawns$goalSelector().getAvailableGoals()
+				.stream().filter(wrapped -> type.isInstance(wrapped.getGoal())).findFirst().orElseThrow();
+	}
+
+	@GameTest
+	public void aShepherdBondSheepDoesNotPanicNearAPlayerWithWheat(GameTestHelper helper) {
+		Sheep sheep = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_bond");
+		var player = PlayerPerksTest.player(helper);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+		sheep.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1.0F);
+		var panic = (io.github.stivengjekaj.originofspawns.mixin.PanicGoalInvoker) goal(sheep, net.minecraft.world.entity.ai.goal.PanicGoal.class).getGoal();
+		helper.assertFalse(panic.originofspawns$shouldPanic(), "the sheep does not panic near the player with wheat");
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		helper.assertTrue(panic.originofspawns$shouldPanic(), "the sheep panics when the player has no wheat");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aBellwetherCallsTheFlockToThePlayerThatTemptsIt(GameTestHelper helper) {
+		Sheep leader = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_bond");
+		// A mob with no AI does not stand on the ground and finds no path, so the follower has AI with no goals.
+		Sheep follower = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, new BlockPos(6, 1, 6));
+		var player = PlayerPerksTest.player(helper);
+		player.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(1.5, 1.0, 1.5)));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT));
+		var tempt = goal(leader, net.minecraft.world.entity.ai.goal.TemptGoal.class);
+		helper.assertTrue(tempt.canUse(), "the player with wheat tempts the leader");
+		tempt.start();
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.tempter(leader) == player, "the leader follows the player");
+		// A mob finds a path only when it stands on the ground, so the call comes after the sheep land.
+		helper.runAfterDelay(30, () -> {
+			io.github.stivengjekaj.originofspawns.evolution.GeneFarm.temptCall(leader, helper.getLevel(),
+					new io.github.stivengjekaj.originofspawns.definition.GeneEffect.TemptCall(8.0F));
+			helper.assertTrue(follower.getNavigation().isInProgress(), "the other sheep walks to the player: tempter "
+					+ io.github.stivengjekaj.originofspawns.evolution.GeneFarm.tempter(leader) + ", ground " + follower.onGround()
+					+ ", distance " + follower.distanceTo(leader) + ", to player " + follower.distanceTo(player));
+			tempt.stop();
+			helper.succeed();
+		});
+	}
 }

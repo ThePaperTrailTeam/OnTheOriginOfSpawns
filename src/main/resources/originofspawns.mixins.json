@@ -146,6 +146,7 @@
 		"MushroomCowMixin",
 		"PanicGoalInvoker",
 		"PanicGoalMixin",
+		"TemptGoalAccessor",
 		"ZombieVillagerMixin",
 		"RaidsMixin",
 		"SkeletonHorseMixin",

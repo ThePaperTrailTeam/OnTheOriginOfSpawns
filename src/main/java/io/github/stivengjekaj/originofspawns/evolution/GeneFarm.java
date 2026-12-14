@@ -199,6 +199,10 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 10 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.TemptCall.class::isInstance).map(GeneEffect.TemptCall.class::cast)
+					.findFirst().ifPresent(call -> temptCall(mob, level, call));
+		}
 		if (mob.getRemainingFireTicks() > 0) {
 			GeneEffects.of(mob).filter(GeneEffect.BurnLimit.class::isInstance)
 					.mapToInt(effect -> Math.round(((GeneEffect.BurnLimit) effect).seconds() * 20.0F)).min()
@@ -282,6 +286,9 @@ public final class GeneFarm {
 				speed.removeModifier(PANIC_SPEED);
 			}
 			until = null;
+		}
+		if (panics && calmNearTempter(mob)) {
+			return false;
 		}
 		if (panics) {
 			mob.setAttached(ModAttachments.PANIC_AT, time);
@@ -484,6 +491,49 @@ public final class GeneFarm {
 						&& mob.getRandom().nextFloat() < strip.chance()) {
 					level.setBlock(pos.immutable(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
 				}
+			}
+		}
+	}
+
+	/**
+	 * Returns true if a player that holds the food of the mob is in the radius of its calm effect.
+	 */
+	static boolean calmNearTempter(Mob mob) {
+		if (!(mob instanceof net.minecraft.world.entity.animal.Animal animal) || !mob.hasAttached(ModAttachments.GENES)) {
+			return false;
+		}
+		double radius = GeneEffects.of(mob).filter(GeneEffect.CalmNearTempter.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.CalmNearTempter) effect).radius()).max().orElse(0.0);
+		return radius > 0.0 && !mob.level().getEntitiesOfClass(Player.class, mob.getBoundingBox().inflate(radius),
+				player -> player.distanceTo(mob) <= radius && !player.isSpectator()
+						&& (animal.isFood(player.getMainHandItem()) || animal.isFood(player.getOffhandItem()))).isEmpty();
+	}
+
+	/**
+	 * Returns the player that the tempt goal of the mob follows now, or null.
+	 */
+	public static Player tempter(Mob mob) {
+		for (var goal : ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$goalSelector().getAvailableGoals()) {
+			if (goal.isRunning() && goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.TemptGoal tempt) {
+				return ((io.github.stivengjekaj.originofspawns.mixin.TemptGoalAccessor) tempt).originofspawns$player();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Makes the mobs of the species near a tempted mob walk to the player that tempts it.
+	 */
+	public static void temptCall(Mob mob, ServerLevel level, GeneEffect.TemptCall call) {
+		Player player = tempter(mob);
+		if (player == null) {
+			return;
+		}
+		for (net.minecraft.world.entity.PathfinderMob other : level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class,
+				mob.getBoundingBox().inflate(call.radius()), other -> other != mob && other.getType() == mob.getType()
+						&& other.distanceTo(mob) <= call.radius() && tempter(other) == null)) {
+			if (other.distanceTo(player) > 2.5) {
+				other.getNavigation().moveTo(player, 1.0);
 			}
 		}
 	}
