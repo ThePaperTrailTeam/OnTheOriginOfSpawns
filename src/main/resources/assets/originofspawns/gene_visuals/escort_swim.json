@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/dolphin.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/escort_swim_0.png",
+				"tint": "#F4FAFF"
+			}
+		}
+	]
+}
