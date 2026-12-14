@@ -172,6 +172,7 @@ The husk and the drowned come out together in one alpha release.
 - Review the look of each gene, each gene model, and each texture of all
   species, one species at a time.
   Remake each one that does not look good and polished.
+  Use the checklist in [art-guidelines.md](art-guidelines.md).
 - Fix the problems that players report.
 
 ## After version 1.0.0
