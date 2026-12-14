@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/high_lift_0.png",
-				"tint": "#F5F5F5"
+				"tint": "#E8E0EC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/high_lift_1.png",
-				"tint": "#5A5468"
+				"tint": "#7A6E84"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/steep_lift_0.png",
-				"tint": "#9CE4F5"
+				"tint": "#C8C0D4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/steep_lift_1.png",
-				"tint": "#10304C"
+				"tint": "#5A5068"
 			}
 		}
 	]

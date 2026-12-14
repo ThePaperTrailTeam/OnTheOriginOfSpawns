@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heir_shell_0.png",
-				"tint": "#F5F5E4"
+				"tint": "#E8DCE4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heir_shell_1.png",
-				"tint": "#3A3040"
+				"tint": "#5A4A5E"
 			}
 		}
 	]

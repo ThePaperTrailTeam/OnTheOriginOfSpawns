@@ -22,14 +22,14 @@ the dark colors, and the dark part shows on the light colors.
 
 Each gene keeps to its own zone, so that the marks stack:
 - The lid top. Thick Lid has the rim, the outer 2 rows and columns. Heir
-  Shell has a cross through the middle. Double Shot has two rings in the
+  Shell has worn patches in the middle. Double Shot has two vents in the
   front right and the back left quarters. High Lift has spots in the two
   other quarters.
-- The lid sides. High Lift has spots in rows 1 and 2. Blink Shut has a seam
-  in rows 4 and 5. Snap Lid has teeth on the corners of the lid, rows 7 to
+- The lid sides. High Lift has spots in rows 1 and 2. Blink Shut has a worn seam
+  in rows 4 and 5. Snap Lid has ridges on the corners of the lid, rows 8 to
   11.
-- The base. Quick Blink has sparks on the high part, rows 0 to 3. Steep
-  Lift has a band in rows 4 and 5. Blast Lid has sooty patches at the ends
+- The base. Quick Blink has glowing cracks on the high part, rows 0 to 3. Steep
+  Lift has growth ridges in rows 4 and 5. Blast Lid has sooty patches at the ends
   of rows 6 and 7, and Split Reach has buds in the middle of rows 6 and 7.
 - The head. Hot Shot has the back half of the top and the high rows of the
   back. Heavy Air has the low rows of the back and the back half of the
@@ -76,34 +76,35 @@ def base_opaque(col, row):
 # The lid top.
 
 def thick_lid():
-    # A thick, dark rim on the lid: the outer row and column of the top are
-    # near black, and the next row and column are a light gray edge.
-    dark = Mark("#18141C")
-    edge = Mark("#A8A0B0")
+    # A thick lid: the outer row and column of the top are a deep shade of
+    # the shell, where the lid is thicker, with a few gaps, and the next row
+    # and column are a light edge on the lit side.
+    dark = Mark("#4A3A52")
+    edge = Mark("#C0B4C8")
     for c in range(16):
         for r in range(16):
             ring = min(c, r, 15 - c, 15 - r)
-            if ring == 0:
+            if ring == 0 and noise100(c, r, 8105) >= 20:
                 dark.put(at(LID, "top", c, r))
-            elif ring == 1:
+            elif ring == 1 and (c == 1 or r == 1):
                 edge.put(at(LID, "top", c, r))
     return [dark, edge]
 
 
 def heir_shell():
-    # A pale cross on the lid: two arms, 2 pixels wide, cross in the middle of
-    # the top. A dark line runs along each side of each arm.
-    pale = Mark("#FFF8E4")
-    dark = Mark("#3A3040")
-    inner = range(2, 14)
-    for k in inner:
-        for m in (7, 8):
-            pale.put([at(LID, "top", k, m), at(LID, "top", m, k)])
-    for k in inner:
-        for m in (6, 9):
-            if k not in (6, 7, 8, 9):
-                dark.put([at(LID, "top", k, m), at(LID, "top", m, k)])
-    return [pale, dark]
+    # An old, worn lid: the middle of the top is worn pale in soft, uneven
+    # patches, as an old shell that many shulkers lived in, with a few dark
+    # pits in the worn places.
+    pale = Mark("#E8DCE4")
+    pit = Mark("#5A4A5E")
+    for c in range(3, 13):
+        for r in range(3, 13):
+            if c in (6, 7, 8, 9) and r in (6, 7, 8, 9) or noise100(c, r, 8101) < 45:
+                if noise100(c, r, 8102) < 12:
+                    pit.put(at(LID, "top", c, r))
+                elif noise100(c, r, 8103) < 80:
+                    pale.put(at(LID, "top", c, r), 150 + noise100(c, r, 8104))
+    return [pale, pit]
 
 
 # The four quarters of the top, between the rim and the cross: columns and
@@ -112,25 +113,25 @@ QUARTERS = {"front right": (2, 10), "back left": (10, 2), "front left": (10, 10)
 
 
 def double_shot():
-    # Two dark rings on the lid: a dark violet ring of 4x4, with a light ring
-    # inside it, in the front right and the back left quarters of the top.
-    # The violet ring shows on a black shulker too.
-    dark = Mark("#30084C")
-    light = Mark("#E0D0F0")
+    # Two vents in the lid: in the front right and the back left quarters of
+    # the top, a small, dark pit of 2x2 opens in the shell, with a pale,
+    # raised lip on its high and its left edge.
+    dark = Mark("#4A3058")
+    lip = Mark("#D8C8E0")
     for name in ("front right", "back left"):
         c0, r0 = QUARTERS[name]
-        for c in range(4):
-            for r in range(4):
-                edge = c in (0, 3) or r in (0, 3)
-                (dark if edge else light).put(at(LID, "top", c0 + c, r0 + r))
-    return [dark, light]
+        for c in (1, 2):
+            for r in (1, 2):
+                dark.put(at(LID, "top", c0 + c, r0 + r))
+        lip.put([at(LID, "top", c0 + c, r0) for c in (1, 2)] + [at(LID, "top", c0, r0 + r) for r in (1, 2)])
+    return [dark, lip]
 
 
 def high_lift():
     # White spots on the lid: spots with a white middle and gray corners, in
     # the two other quarters of the top, and in rows 1 and 2 of the sides.
-    white = Mark("#FFFFFF")
-    rim = Mark("#5A5468")
+    white = Mark("#E8E0EC")
+    rim = Mark("#7A6E84")
     for name in ("front left", "back right"):
         c0, r0 = QUARTERS[name]
         for dc, dr in ((0, 0), (2, 2)):
@@ -146,58 +147,66 @@ def high_lift():
 # The lid sides.
 
 def blink_shut():
-    # A purple seam on the lid: a bright violet seam runs round the sides of
-    # the lid in row 4, with a dark line under it in row 5.
-    seam = Mark("#E868FF")
-    dark = Mark("#2A0C3A")
-    seam.put(all_sides(LID, range(16), (4,)))
-    dark.put(all_sides(LID, range(16), (5,)))
+    # A worn seam on the lid: where the lid shuts, row 4 of the sides is
+    # worn pale in uneven runs, and row 5 under it has a soft shade in
+    # places.
+    seam = Mark("#C8A8D0")
+    dark = Mark("#5A4466")
+    for f in SIDES:
+        for c in range(16):
+            if noise100(c, SIDES.index(f), 8111) >= 30:
+                seam.put(at(LID, f, c, 4), 150 + noise100(c, 4, 8112))
+            if noise100(c, SIDES.index(f), 8113) >= 50:
+                dark.put(at(LID, f, c, 5), 140 + noise100(c, 5, 8114))
     return [seam, dark]
 
 
 def snap_lid():
-    # Teeth on the edge of the lid: the corners of the lid, rows 8 to 11,
-    # are rows of white teeth with dark gaps, and row 7 over them is a dark
-    # gum line.
-    tooth = Mark("#F4F0DC")
-    gap = Mark("#1C1414")
+    # Serrated lid edges: the corners of the lid, rows 8 to 11, are pale,
+    # worn ridges of shell with shaded grooves between them.
+    ridge = Mark("#D8CCD8")
+    groove = Mark("#5A4A5E")
     for f in SIDES:
         for c in list(range(4)) + list(range(12, 16)):
-            gap.put(at(LID, f, c, 7))
             for r in range(8, 12):
-                (gap if c in (1, 14) or (c in (2, 13) and r == 11) else tooth).put(at(LID, f, c, r))
-    return [tooth, gap]
+                (groove if c in (1, 14) or (c in (2, 13) and r == 11) else ridge).put(at(LID, f, c, r))
+    return [ridge, groove]
 
 
 # The base.
 
 def quick_blink():
-    # Purple sparks on the base: sparks of violet, each a cross with a white
-    # middle, on the high part of the base.
-    spark = Mark("#B030FF")
-    core = Mark("#FFFFFF")
+    # A faint glow in the base: a soft, violet light shows through a few thin
+    # cracks in the high part of the base, brighter in the middle of each
+    # crack.
+    glow = Mark("#B890D0")
+    core = Mark("#E4D4EC")
     for f in SIDES:
-        for c, r in ((5, 1), (9, 2)):
-            core.put(at(BASE, f, c, r))
-            spark.put([at(BASE, f, c + dc, r + dr) for dc, dr in ((-1, 0), (1, 0), (0, -1), (0, 1))
-                       if base_opaque(c + dc, r + dr)])
-    return [spark, core]
+        for c, r0 in ((5, 0), (9, 1)):
+            for r in range(r0, r0 + 3):
+                if base_opaque(c, r):
+                    (core if r == r0 + 1 else glow).put(at(BASE, f, c, r))
+    return [glow, core]
 
 
 def steep_lift():
-    # Light blue bands on the base: a light blue band in row 5, with a dark
-    # blue line over it in row 4.
-    blue = Mark("#9CE4FF")
-    line = Mark("#10304C")
-    blue.put(all_sides(BASE, range(16), (5,)))
-    line.put(all_sides(BASE, range(16), (4,)))
-    return [blue, line]
+    # Growth ridges on the base: row 5 of the sides has uneven runs of pale,
+    # new shell, and row 4 over them has a soft shade in places.
+    new = Mark("#C8C0D4")
+    shade = Mark("#5A5068")
+    for f in SIDES:
+        for c in range(16):
+            if noise100(c, SIDES.index(f), 8115) >= 30:
+                new.put(at(BASE, f, c, 5), 150 + noise100(c, 5, 8116))
+            if noise100(c, SIDES.index(f), 8117) >= 50:
+                shade.put(at(BASE, f, c, 4), 140 + noise100(c, 4, 8118))
+    return [new, shade]
 
 
 def blast_lid():
     # Sooty patches on the base: patches of soot and pale ash at the two ends
     # of rows 6 and 7 of each side.
-    soot = Mark("#1C1A18")
+    soot = Mark("#3A3438")
     ash = Mark("#B8B0A8")
     for f in SIDES:
         for c in list(range(0, 5)) + list(range(11, 16)):
@@ -210,7 +219,7 @@ def blast_lid():
 def split_reach():
     # Small buds on the base: two small, pale buds in the middle of rows 6
     # and 7 of each side. Each bud has a dark shade at its low right.
-    bud = Mark("#F8E8F4")
+    bud = Mark("#EAD8E6")
     shade = Mark("#4A2A44")
     for f in SIDES:
         for c in (5, 9):
@@ -233,8 +242,8 @@ def side(col, row):
 def hot_shot():
     # An orange head: the back half of the top and the high rows of the back
     # are orange, with a darker orange edge.
-    orange = Mark("#FF8A1C")
-    dark = Mark("#C85A10")
+    orange = Mark("#C8844A")
+    dark = Mark("#A86438")
     orange.put(cells(HEAD, "top", range(6), (0, 1)))
     dark.put(cells(HEAD, "top", range(6), (2,)))
     orange.put(cells(HEAD, "back", range(6), (0,)))
@@ -257,8 +266,8 @@ def heavy_air():
 def scatter_bud():
     # A pink head: the front half of the top, and columns 3 and 4 of the
     # sides, are pink.
-    pink = Mark("#F49AC0")
-    dark = Mark("#C8608C")
+    pink = Mark("#D8A0B4")
+    dark = Mark("#B87890")
     pink.put(cells(HEAD, "top", range(6), (3, 4, 5)))
     for c in range(3, 5):
         for r in range(6):
@@ -269,7 +278,7 @@ def scatter_bud():
 def sight_blink():
     # Wide, pale eyes: the eyes open up into rows 1 and 2 over them, with pale
     # whites and a gray rim, and row 0 is a pale brow.
-    white = Mark("#FFFFFF")
+    white = Mark("#F0EEE2")
     rim = Mark("#8A8478")
     brow = Mark("#F8F8E8")
     for c0 in (0, 4):
@@ -284,8 +293,8 @@ def seeker_shot():
     # under them and round the front corners of the head, in the front
     # column of the sides. The glowing lenses are the gene model
     # seeker_shot_eyes.
-    eye = Mark("#FFF27A")
-    glow = Mark("#E8C030")
+    eye = Mark("#EEE09A")
+    glow = Mark("#D8C068")
     eye.put(cells(HEAD, "front", (0, 1, 4, 5), (3,)))
     glow.put(cells(HEAD, "front", (2, 3), (3,)))
     glow.put(cells(HEAD, "front", range(6), (4, 5)))
@@ -299,7 +308,7 @@ def seeker_shot_model():
     # the bone head, the head is from x -3 to 3, y 0 to 6, and z -3 to 3. The
     # eye row is y 3 to 4.
     im = model_image(16, 16)
-    paint_box(im, 0, 0, 2, 1, 2, lambda f, x, y: "#FFFFE0" if f == "front" and x == 1 else "#FFF27A")
+    paint_box(im, 0, 0, 2, 1, 2, lambda f, x, y: "#F4F0D4" if f == "front" and x == 1 else "#EEE09A")
     parts = [{"bone": "head", "uv": [0, 0], "from": [x, 3, -4], "size": [2, 1, 2], "inflate": -0.05, "glow": True}
              for x in (-3, 1)]
     save_model("seeker_shot_eyes", im, parts)

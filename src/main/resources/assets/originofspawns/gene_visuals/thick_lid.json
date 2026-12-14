@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_lid_0.png",
-				"tint": "#18141C"
+				"tint": "#4A3A52"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_lid_1.png",
-				"tint": "#A8A0B0"
+				"tint": "#C0B4C8"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sight_blink_0.png",
-				"tint": "#F5F5F5"
+				"tint": "#F0EEE2"
 			}
 		},
 		{

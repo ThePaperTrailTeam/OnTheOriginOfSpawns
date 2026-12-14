@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/seeker_shot_0.png",
-				"tint": "#F5F27A"
+				"tint": "#EEE09A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/seeker_shot_1.png",
-				"tint": "#E8C030"
+				"tint": "#D8C068"
 			}
 		}
 	],
