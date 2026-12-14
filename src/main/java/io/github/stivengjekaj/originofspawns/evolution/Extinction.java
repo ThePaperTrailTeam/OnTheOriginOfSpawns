@@ -157,11 +157,14 @@ public final class Extinction {
 
 	/**
 	 * Returns true if a natural spawn of the species must not happen at the place, because the species is extinct
-	 * in its category. Spawners, spawn eggs, commands, raids, structures, and babies still make the mob.
+	 * in its category. A natural spawn is a spawn of the vanilla spawn rules, of a new chunk, of the phantoms of a
+	 * player that does not sleep, and of a patrol. Spawners, spawn eggs, commands, raids, structures, and babies still
+	 * make the mob.
 	 */
 	public static boolean blocksSpawn(ServerLevel level, EntityType<?> type, EntitySpawnReason reason,
 			net.minecraft.core.BlockPos pos) {
-		if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION) {
+		if (reason != EntitySpawnReason.NATURAL && reason != EntitySpawnReason.CHUNK_GENERATION
+				&& reason != EntitySpawnReason.PATROL) {
 			return false;
 		}
 		MinecraftServer server = level.getServer();

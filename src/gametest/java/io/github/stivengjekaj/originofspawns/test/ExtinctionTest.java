@@ -167,4 +167,45 @@ public class ExtinctionTest {
 		helper.assertValueEqual(Extinctions.get(server).kills(key, day), before + 1, "the kill counts");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void anExtinctPillagerHasNoPatrolAndAnExtinctPhantomNoSpawnButARaidStillComes(GameTestHelper helper)
+			throws ReflectiveOperationException {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		for (int x = 0; x <= 7; x++) {
+			for (int z = 0; z <= 7; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		BlockPos pos = helper.absolutePos(new BlockPos(3, 1, 3));
+		BiomeCategory category = BiomeCategory.of(level.getBiome(pos));
+		Extinctions data = Extinctions.get(server);
+		Extinctions.Key pillager = new Extinctions.Key(Identifier.withDefaultNamespace("pillager"), category);
+		Extinctions.Key phantom = new Extinctions.Key(Identifier.withDefaultNamespace("phantom"), category);
+		var spawnMember = net.minecraft.world.level.levelgen.PatrolSpawner.class.getDeclaredMethod("spawnPatrolMember",
+				net.minecraft.server.level.ServerLevel.class, BlockPos.class, net.minecraft.util.RandomSource.class, boolean.class);
+		spawnMember.setAccessible(true);
+		var spawner = new net.minecraft.world.level.levelgen.PatrolSpawner();
+		try {
+			data.makeExtinct(pillager, Long.MAX_VALUE);
+			data.makeExtinct(phantom, Long.MAX_VALUE);
+			helper.assertFalse((boolean) spawnMember.invoke(spawner, level, pos, level.getRandom(), true),
+					"the leader of a patrol does not spawn, so the patrol does not spawn");
+			helper.assertTrue(Extinction.blocksSpawn(level, EntityTypes.PILLAGER, EntitySpawnReason.PATROL, pos), "no patrol");
+			helper.assertFalse(Extinction.blocksSpawn(level, EntityTypes.PILLAGER, EntitySpawnReason.EVENT, pos),
+					"a raid still spawns its pillagers");
+			helper.assertTrue(Extinction.blocksSpawn(level, EntityTypes.PHANTOM, EntitySpawnReason.NATURAL, pos),
+					"the phantom spawner asks with the natural spawn reason");
+			data.lift(pillager);
+			helper.assertTrue((boolean) spawnMember.invoke(spawner, level, pos, level.getRandom(), true),
+					"a pillager that is not extinct spawns in a patrol");
+		} finally {
+			data.lift(pillager);
+			data.lift(phantom);
+			level.getEntitiesOfClass(net.minecraft.world.entity.monster.illager.Pillager.class,
+					new net.minecraft.world.phys.AABB(pos).inflate(2.0)).forEach(net.minecraft.world.entity.Entity::discard);
+		}
+		helper.succeed();
+	}
 }
