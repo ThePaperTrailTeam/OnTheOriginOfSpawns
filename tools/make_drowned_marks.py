@@ -84,6 +84,12 @@ Pixel plan for the Sirens. Three Siren genes are gene models.
   the shoulders, and the back, the gene model chorus_earring.
 - Wreckcaller: a rusty ship's bell on a cord over the top of the chest,
   the gene model wreckcaller_bell.
+
+The new gene of the sunlight pressure.
+- Wet Skin (Riptides) has darker, wet skin with small glints on the arms
+  and on the edges of the face (columns 0 and 7 and row 7 of the face, and
+  the column of each side of the head next to the face), under the marks
+  (order -1).
 This script needs Pillow.
 """
 import json
@@ -1014,6 +1020,29 @@ def wreckcaller_model():
     save_model("wreckcaller_bell", im, parts)
 
 
+def wet_skin():
+    # Darker, wet skin on the arms and the edges of the face: the skin is a
+    # deeper sea green, as if it just came out of the water, with small,
+    # pale wet glints. It goes under the marks of other genes (order -1).
+    wet = Mark("#2E5A52", alpha=120, order=-1)
+    glint = Mark("#A8D8CC", alpha=200, order=-1)
+    pixels = []
+    for face in (OUTER, FRONT, INNER, BACK):
+        for col in range(4):
+            for row in range(12):
+                pixels += arm(face, col, row)
+    for row in range(8):
+        pixels += [(8, 8 + row), (15, 8 + row)]
+        pixels += [head_side(0, 0, row), head_side(1, 0, row)]
+    for col in range(8):
+        pixels.append((8 + col, 15))
+    for x, y in pixels:
+        wet.put((x, y), 225 + noise100(x, y, 301) * 30 // 100)
+        if noise100(x, y, 302) < 8:
+            glint.put((x, y))
+    return [wet, glint]
+
+
 GENES = {
     "undertow": undertow,
     "torrent": torrent,
@@ -1045,6 +1074,7 @@ GENES = {
     "shoal": shoal,
     "chorus": chorus,
     "wreckcaller": wreckcaller,
+    "wet_skin": wet_skin,
 }
 
 MODELS = {

@@ -208,7 +208,7 @@ HUSK_EXTRA = {
 }
 # The families of the drowned, from design/species/drowned.md.
 DROWNED_FAMILIES = {
-    "riptides": ["undertow", "torrent", "surge", "capsizer", "breacher", "gills"],
+    "riptides": ["undertow", "torrent", "surge", "capsizer", "breacher", "gills", "wet_skin"],
     "harpooners": ["tridentborn", "barbed", "volley", "scavenger", "spearfisher", "stormcaller"],
     "abyssals": ["lure", "pressure_hide", "blind_hunter", "ink", "deepcold", "glowspot"],
     "barnacled": ["barnacle_crust", "coral_growth", "shellback", "anchor", "pearlheart", "kelpwrapped"],
