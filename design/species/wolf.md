@@ -151,6 +151,13 @@ The visual column gives the region and the mark.
 | Bone Crush | Biter | `crowd` | Its hits damage armor two times as much | 10% less speed | Head: chipped, yellow teeth |
 | Snarl | Biter, sub Bayer | `spotted` | When it hits a player, the wolves in 16 blocks target that player | 10% less damage | Head: dark, curled lips |
 
+## Display and parasite genes
+
+- Display genes: Moon Howl and Hot Temper. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Grooming and Shaggy Fur.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
