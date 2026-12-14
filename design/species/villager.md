@@ -97,7 +97,9 @@ Wanderers survive by luck and by flight. They do little work.
 
 - A villager gets genes of any family.
 - Its profession gives 2 points to the family of the profession. The
-  points count as one more gene of that family for the family rules.
+  points count for the minor family, the hybrid, and the major family
+  alone, as [DESIGN.md](../DESIGN.md) says in "Profession points of
+  villagers". They do not make a pure family.
 - These are the groups:
 
 | Family | Professions |
@@ -294,8 +296,10 @@ The major family comes first, and the sub family comes second.
 A pure family has all its points in one major family.
 It has the name of its major family, for example "Tillers".
 It gives the tier 3 effects of that family.
-The 2 points of the profession count, so a farmer with 2 Tiller genes and
-no other gene is a pure Tiller.
+The 2 points of the profession do not count for a pure family. A pure
+villager needs 3 genes of its family, for example a farmer with 3 Tiller
+genes. A farmer with 2 Tiller genes and no other gene is a Tiller alone:
+tier 2 effects.
 
 ## Hybrids
 
