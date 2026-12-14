@@ -750,6 +750,18 @@ const dataPacks = mdToHtml(read("docs/data-packs.md"));
 // ---------------------------------------------------------------------------
 // Output
 
+// The facts of the Getting started guide: what the mod needs, and the
+// recipe of the Beagle Notebook.
+const modJson = readJson(path.join(RES, "fabric.mod.json"));
+const notebookRecipe = readJson(path.join(MOD_DATA, "recipe/beagle_notebook.json"));
+if (notebookRecipe.type !== "minecraft:crafting_shapeless") throw new Error("The guide says that the notebook recipe is shapeless. The recipe file changed.");
+const start = {
+  java: String(modJson.depends.java || "").replace(/^>=\s*/, ""),
+  fabricApi: "fabric-api" in modJson.depends,
+  notebookRecipe: notebookRecipe.ingredients.map((i) => itemName(typeof i === "string" ? i : i.item)),
+  notebookName: t(`item.${NS}.beagle_notebook`),
+};
+
 // Small WebP copies of the mob pictures, for the lists of mobs. A list with
 // 45 full pictures is too heavy for a phone. The copies go in public/thumbs/,
 // and the build makes a copy again only when its picture changes.
@@ -809,6 +821,7 @@ const out = {
   player: plainDeep(player),
   society: plainDeep(society),
   groups,
+  start,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
