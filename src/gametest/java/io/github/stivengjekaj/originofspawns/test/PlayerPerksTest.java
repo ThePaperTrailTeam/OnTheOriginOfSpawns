@@ -89,7 +89,7 @@ public class PlayerPerksTest {
 	public void aPerkCostsItsXpTheSlotMustBeOpenAndAPairIsForbidden(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		PlayerEvolution data = PlayerEvolution.of(player);
-		data.openSlots = 3;
+		data.openSlots = 2;
 		data.save(player);
 		player.setExperienceLevels(12);
 		helper.assertValueEqual(PlayerPerks.put(player, 0, id("thick_hide")), PlayerPerks.Result.DONE, "the first perk");
@@ -101,7 +101,7 @@ public class PlayerPerksTest {
 		helper.assertValueEqual(PlayerPerks.put(player, 1, id("gills")), PlayerPerks.Result.NOT_ENOUGH_XP,
 				"gills cost 10 levels");
 		helper.assertValueEqual(PlayerPerks.put(player, 2, id("claws")), PlayerPerks.Result.SLOT_CLOSED,
-				"the slot 4 is closed at 3 open slots");
+				"the slot 4 is closed at 2 open perk slots");
 		PlayerPerks.remove(player, 0);
 		helper.assertValueEqual(player.experienceLevel, 2, "a removal costs nothing");
 		data = PlayerEvolution.of(player);
@@ -342,7 +342,7 @@ public class PlayerPerksTest {
 		ServerPlayer player = player(helper);
 		PlayerEvolution data = give(player, "thick_hide");
 		data.school = Optional.of(PlayerEvolution.School.DARWIN);
-		data.openSlots = 3;
+		data.openSlots = 2;
 		data.save(player);
 		data = PlayerEvolution.of(player);
 		for (int roll = 0; roll < 40; roll++) {

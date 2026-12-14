@@ -209,10 +209,11 @@ public final class PlayerPerks {
 	}
 
 	/**
-	 * Returns true if the perk slot is open. The perk slots are the slots 2 to 8, with the indexes 0 to 6.
+	 * Returns true if the perk slot is open. The perk slots are the gene slots 2 to 8, with the indexes 0 to 6. The
+	 * field {@code openSlots} counts the open perk slots.
 	 */
 	public static boolean isOpen(PlayerEvolution data, int index) {
-		return index >= 0 && index < PlayerEvolution.PERK_SLOTS && index + 2 <= data.openSlots;
+		return index >= 0 && index < PlayerEvolution.PERK_SLOTS && index < data.openSlots;
 	}
 
 	/**
