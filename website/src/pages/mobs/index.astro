@@ -6,6 +6,9 @@ import PageHeader from "../../components/PageHeader.astro";
 import site from "../../data/site.json";
 import { url, speciesById } from "../../lib/site.js";
 import { firstSentence, introOf, lower } from "../../lib/guide.js";
+
+// The link to the breeding guide shows when its milestone is done.
+const breedingOpen = site.roadmap.find((r) => r.key === site.breeding.milestone)?.done;
 ---
 <Layout title="Mobs" description="The field guide to the mobs of On the Origin of Spawns: how each one adapts, and what its families look like.">
   <PageHeader eyebrow="The field guide" title="The mobs">
@@ -13,6 +16,7 @@ import { firstSentence, introOf, lower } from "../../lib/guide.js";
   </PageHeader>
 
   <div class="page container">
+    {breedingOpen && <p class="breed"><a href={url("breeding/")}>Breed your own lines</a>: pick the parents, and their babies carry what you chose.</p>}
     <nav class="groups small" aria-label="Groups">
       {site.groups.map((g) => <a href={`#${g.id}`}>{g.name}</a>)}
     </nav>
@@ -40,6 +44,8 @@ import { firstSentence, introOf, lower } from "../../lib/guide.js";
 </Layout>
 
 <style>
+  .breed { font-size: var(--fs-md); margin-bottom: var(--s-5); }
+  .breed a { font-family: var(--font-caps); }
   .groups { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-4); }
   .groups a { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--text-muted); }
   .group { margin-top: var(--s-7); }

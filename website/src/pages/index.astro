@@ -25,6 +25,8 @@ const looks = (seen.length === 3 ? seen : tankGenes.slice(0, 3)).map((g) => `${g
 // A strip of mobs, one from each group of the notebook.
 const strip = site.groups.map((g) => ({ group: g, sp: speciesById[g.species[0]] })).filter((x) => x.sp?.thumb);
 const recipe = start.notebookRecipe;
+// The breeding guide joins the guides when its milestone is done.
+const breedingOpen = site.roadmap.find((r) => r.key === site.breeding.milestone)?.done;
 ---
 <Layout description={`${tagline}. ${overview[0]}`}>
   <div class="home">
@@ -94,6 +96,7 @@ const recipe = start.notebookRecipe;
       <ul class="contents">
         <li><a href={url("start/")}><span class="t">Getting started</span><span class="d">your first world, step by step</span></a></li>
         <li><a href={url("mobs/")}><span class="t">The mobs</span><span class="d">{site.species.length} mobs, how each adapts, and how to read them</span></a></li>
+        {breedingOpen && <li><a href={url("breeding/")}><span class="t">Breeding</span><span class="d">pass genes on, and breed pure lines</span></a></li>}
         <li><a href={url("player/")}><span class="t">Your evolution</span><span class="d">inherited genes, perks, classes, and schools</span></a></li>
         <li><a href={url("notebook/")}><span class="t">The notebook</span><span class="d">each tab, and what it tells you</span></a></li>
         <li><a href={url("royal-society/")}><span class="t">Multiplayer</span><span class="d">the Royal Society, the desk, and the Naturalist</span></a></li>
