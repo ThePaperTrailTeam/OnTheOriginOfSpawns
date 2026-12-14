@@ -82,6 +82,10 @@ things on the belt are on body rows 4 to 8 and on the coat.
 - Greed has a gold tooth at the corner of the mouth, beside the nose.
 - Escape Artist has torn trousers: holes and frayed threads on the rows of
   the trousers under the coat.
+
+The new gene of the day pressure.
+- Sun Squint (Crossbowmen) has red brown, sunburnt cheeks (y 15 and 16)
+  and a dark crease over each eye (y 13), under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -707,6 +711,19 @@ def escape_artist():
 
 
 
+def sun_squint():
+    # Sunburnt cheeks and squint lines: the cheeks under the eyes are red
+    # brown from the sun, and a dark crease lies over each eye, where the
+    # lids close a little against the light. It goes under the marks of
+    # other genes (order -1).
+    burn = Mark("#B87A62", alpha=160, order=-1)
+    crease = Mark("#5E5048", alpha=200, order=-1)
+    for x, y in ((9, 15), (10, 15), (13, 15), (14, 15), (9, 16), (14, 16), (8, 15), (15, 15)):
+        burn.put((x, y), 225 + noise100(x, y, 371) * 30 // 100)
+    crease.put([(9, 13), (10, 13), (13, 13), (14, 13)])
+    return [burn, crease]
+
+
 GENES = {
     "piercer": piercer,
     "long_bolt": long_bolt,
@@ -738,6 +755,7 @@ GENES = {
     "saboteur": saboteur,
     "greed": greed,
     "escape_artist": escape_artist,
+    "sun_squint": sun_squint,
 }
 
 MODELS = {

@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/illager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sun_squint_0.png",
+				"tint": "#B87A62"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sun_squint_1.png",
+				"tint": "#5E5048"
+			},
+			"order": -1
+		}
+	]
+}

@@ -372,7 +372,7 @@ CAVE_SPIDER_EXTRA = {
 
 # The families of the pillager, from design/species/pillager.md.
 PILLAGER_FAMILIES = {
-    "crossbowmen": ["piercer", "long_bolt", "heavy_bolt", "overdraw", "quick_charge", "splinter"],
+    "crossbowmen": ["piercer", "long_bolt", "heavy_bolt", "overdraw", "quick_charge", "splinter", "sun_squint"],
     "bombardiers": ["rocketeer", "flak", "incendiary", "smoke_shell", "powder_keg", "blast_proof"],
     "captains": ["banner_bearer", "war_horn", "rally_cry", "patrol_leader", "grudge", "formation"],
     "scouts": ["fleet_foot", "spyglass", "pathseeker", "evasion", "camouflage", "signal_smoke"],
