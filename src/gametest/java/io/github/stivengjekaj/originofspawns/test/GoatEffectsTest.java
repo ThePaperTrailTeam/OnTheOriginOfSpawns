@@ -372,4 +372,19 @@ public class GoatEffectsTest {
 			helper.assertTrue(Math.abs(health.getValue() - expected) < 0.0001, "the health follows the cold biome state");
 		});
 	}
+
+	@GameTest
+	public void aLoudGoatMakesLouderSteps(GameTestHelper helper) {
+		var listener = CreeperEffectsTest.survivalPlayer(helper);
+		listener.player().setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(3, 1, 3))));
+		Goat plain = goat(helper, new BlockPos(1, 1, 1));
+		((io.github.stivengjekaj.originofspawns.mixin.GoatAccessor) plain).originofspawns$playStepSound(plain.blockPosition(),
+				net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.GOAT_STEP), 0.15F, "a plain step");
+		Goat loud = goat(helper, new BlockPos(5, 1, 5), "test_bee_loud");
+		((io.github.stivengjekaj.originofspawns.mixin.GoatAccessor) loud).originofspawns$playStepSound(loud.blockPosition(),
+				net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.GOAT_STEP), 0.3F, "a loud step");
+		helper.succeed();
+	}
 }

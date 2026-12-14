@@ -57,6 +57,8 @@
 		"GhastMoveControlMixin",
 		"GhastRandomFloatAroundGoalMixin",
 		"GhastShootFireballGoalMixin",
+		"GoatAccessor",
+		"GoatMixin",
 		"GuardianAttackGoalMixin",
 		"GuardianMixin",
 		"HoglinAiAccessor",
