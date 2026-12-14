@@ -172,7 +172,8 @@ public class BalanceTest {
 		out.append("| Speed of evolution | ").append(BalanceSimulation.SPEED).append(" (Normal) |\n");
 		out.append("| Mobs rolled each day | ").append(BalanceSimulation.SAMPLES).append(" |\n");
 		out.append("| Adaptation is visible at this part of the mobs with a counter gene | ").append(BalanceSimulation.ADAPTED_SHARE).append(" |\n");
-		out.append("| A family reaches a tier at this part of the mobs | ").append(BalanceSimulation.TIER_SHARE).append(" |\n\n");
+		out.append("| A family reaches tier 1 or 2 at this part of the mobs | ").append(BalanceSimulation.TIER_SHARE).append(" |\n");
+		out.append("| A family reaches tier 3 at this part of the mobs | ").append(BalanceSimulation.TIER_THREE_SHARE).append(" |\n\n");
 		out.append("| Profile | Kills | Class | Perks | Daily pressure |\n|---|---|---|---|---|\n");
 		for (BalanceSimulation.Profile profile : BalanceSimulation.Profile.values()) {
 			out.append("| ").append(lower(profile)).append(" | ").append(profile.main).append(", fire ").append(profile.fire)

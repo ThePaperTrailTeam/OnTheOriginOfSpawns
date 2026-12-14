@@ -56,6 +56,8 @@ final class BalanceSimulation {
 	static final int SAMPLES = 100;
 	/** A family reaches a tier on the first day that this part of the mobs has the family at that tier. */
 	static final float TIER_SHARE = 0.05F;
+	/** A pure family is rare, so tier 3 needs a smaller part of the mobs: 1 mob in 50. */
+	static final float TIER_THREE_SHARE = 0.02F;
 	/** Adaptation is visible on the first day that this part of the mobs carries a gene against the main pressure. */
 	static final float ADAPTED_SHARE = 0.25F;
 	static final float NIGHT_SHARE = 0.75F;
@@ -288,7 +290,7 @@ final class BalanceSimulation {
 			for (var entry : reached.entrySet()) {
 				int[] days = tierDays.computeIfAbsent(entry.getKey(), id -> new int[] {-1, -1, -1});
 				for (int tier = 0; tier < 3; tier++) {
-					if (days[tier] < 0 && entry.getValue()[tier] >= TIER_SHARE * SAMPLES) {
+					if (days[tier] < 0 && entry.getValue()[tier] >= (tier == 2 ? TIER_THREE_SHARE : TIER_SHARE) * SAMPLES) {
 						days[tier] = day;
 					}
 				}
