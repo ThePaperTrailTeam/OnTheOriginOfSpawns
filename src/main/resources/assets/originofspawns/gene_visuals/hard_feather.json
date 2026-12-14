@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/chicken.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hard_feather_0.png",
+				"tint": "#3E3A48"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hard_feather_1.png",
+				"tint": "#5A7078"
+			},
+			"order": -1
+		}
+	]
+}

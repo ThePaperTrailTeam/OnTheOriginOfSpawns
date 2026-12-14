@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/chicken.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/silkie_down_0.png",
+				"tint": "#D9D2C4"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/silkie_down_1.png",
+				"tint": "#D7D3CA"
+			},
+			"order": -1
+		}
+	]
+}

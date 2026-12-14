@@ -2603,6 +2603,49 @@ for key, name, wraps in (("pig", "pig_temperate", ()), ("pig_warm", "pig_warm", 
              PIG_CLOSEUP, PIG_FAMILIES, PIG_EXTRA, COW_VIEWS, wraps)
 
 
+# The chicken, from AdultChickenModel and ColdChickenModel. The body turns
+# by 90 degrees round x. The cold chicken has a hood of feathers on the head
+# and a tail plane on the body.
+CHICKEN_FAMILIES = {
+    "layers": ["daily_clutch", "double_yolk", "broody_hen"],
+    "broilers": ["plump_breast", "quick_feathering", "heavy_shank"],
+    "flutterers": ["long_wing", "high_roost", "flap_escape"],
+    "gamecocks": ["game_peck", "hard_feather", "dawn_crow"],
+    "plumers": ["topknot", "silkie_down", "frizzle"],
+}
+CHICKEN_EXTRA = bred_extra(CHICKEN_FAMILIES, {
+    "layers": ["double_yolk", "broody_hen"], "broilers": ["plump_breast", "heavy_shank"],
+    "flutterers": ["long_wing", "high_roost"], "gamecocks": ["hard_feather", "dawn_crow"],
+    "plumers": ["topknot", "frizzle"],
+}, "flutterers")
+CHICKEN_PIVOTS = {
+    "head": (0, 15, -4), "body": (0, 16, 0, 90, 0, 0),
+    "right_leg": (-2, 19, 1), "left_leg": (1, 19, 1),
+    "right_wing": (-4, 13, 0), "left_wing": (4, 13, 0),
+}
+CHICKEN_CUBES = [
+    ("head", (0, 0), (-2, -6, -2), (4, 6, 3), False),
+    ("head", (14, 0), (-2, -4, -4), (4, 2, 2), False),
+    ("head", (14, 4), (-1, -2, -3), (2, 2, 2), False),
+    ("body", (0, 9), (-3, -4, -3), (6, 8, 6), False),
+    ("right_leg", (26, 0), (-1, 0, -3), (3, 5, 3), False),
+    ("left_leg", (26, 0), (-1, 0, -3), (3, 5, 3), False),
+    ("right_wing", (24, 13), (0, 0, -3), (1, 4, 6), False),
+    ("left_wing", (24, 13), (-1, 0, -3), (1, 4, 6), False),
+]
+CHICKEN_COLD_CUBES = CHICKEN_CUBES + [
+    ("body", (38, 9), (0, 3, -1), (0, 3, 5), False),
+    ("head", (44, 0), (-3, -7, -2.015), (6, 3, 4), False),
+]
+CHICKEN_FRAME, CHICKEN_CLOSEUP = (14, -5, 28, 22), ((30, 24), (0, 16))
+CHICKEN_VIEWS = [(-35, 15), (145, 15), (-90, 5)]
+for key, name, cubes in (("chicken", "chicken_temperate", CHICKEN_CUBES),
+                         ("chicken_warm", "chicken_warm", CHICKEN_CUBES),
+                         ("chicken_cold", "chicken_cold", CHICKEN_COLD_CUBES)):
+    add_bred(key, "assets/minecraft/textures/entity/chicken/" + name + ".png", cubes, CHICKEN_PIVOTS,
+             CHICKEN_FRAME, CHICKEN_CLOSEUP, CHICKEN_FAMILIES, CHICKEN_EXTRA, CHICKEN_VIEWS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
@@ -2699,7 +2742,8 @@ def set_mob(species):
     # previews have a mid gray background. The other species have a white
     # background.
     MOB["background"] = (GRAY if species in ("skeleton_horse", "polar_bear", "goat", "iron_golem",
-                                             "iron_golem_cracked") or species in LLAMA_TEXTURES else WHITE)
+                                             "iron_golem_cracked") or species in LLAMA_TEXTURES
+                         or species in BRED_VIEWS else WHITE)
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.

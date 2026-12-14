@@ -1,0 +1,41 @@
+{
+	"mob_texture": true,
+	"texture_width": 64,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				15
+			],
+			"from": [
+				-2,
+				-7.9,
+				-2.5
+			],
+			"size": [
+				4,
+				2,
+				4
+			]
+		},
+		{
+			"bone": "head",
+			"uv": [
+				18,
+				15
+			],
+			"from": [
+				-1,
+				-8.8,
+				-1.5
+			],
+			"size": [
+				2,
+				1,
+				2
+			]
+		}
+	]
+}
