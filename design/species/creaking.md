@@ -157,6 +157,13 @@ The visual column gives the region and the mark.
 | Kill Watch | Starer | `player_death` | After it kills a player, it targets the nearest other player in 24 blocks | It stays still for 0.5 seconds after a player looks away | Head: dull red glints in the eyes and dark red resin on the twigs |
 | Heart Twitch | Starer, sub Twitcher | `heart_far` | When a player comes in 8 blocks of its heart, it moves for 3 seconds, also while a player looks at it | It stays still for 0.5 seconds after a player looks away | Legs: thin cracks with an orange glow in them |
 
+## Display and parasite genes
+
+- Display genes: Heart Sense and Stare Back. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Hard Heart.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
