@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:llama",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "damage_dealt_when",
+					"when": "always",
+					"hits": "projectile",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "throw_rate",
+					"multiplier": 0.83
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_dealt_when",
+					"when": "always",
+					"hits": "projectile",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "throw_rate",
+					"multiplier": 0.87
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_dealt_when",
+					"when": "always",
+					"hits": "projectile",
+					"multiplier": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "throw_rate",
+					"multiplier": 0.91
+				}
+			]
+		}
+	]
+}

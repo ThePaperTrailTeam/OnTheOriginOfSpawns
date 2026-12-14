@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:llama/packbeast",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"hits": "projectile",
+			"multiplier": 0.9
+		}
+	]
+}

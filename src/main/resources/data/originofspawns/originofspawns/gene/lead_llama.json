@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:llama/caravaner",
+	"gains": [
+		{
+			"type": "call_on_sight",
+			"radius": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

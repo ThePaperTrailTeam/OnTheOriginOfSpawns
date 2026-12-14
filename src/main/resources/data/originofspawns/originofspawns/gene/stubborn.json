@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:llama/packbeast",
+	"gains": [
+		{
+			"type": "critical_immunity"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

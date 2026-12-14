@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:llama/spitter",
+	"gains": [
+		{
+			"type": "throw_rate",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"hits": "projectile",
+			"multiplier": 0.9
+		}
+	]
+}

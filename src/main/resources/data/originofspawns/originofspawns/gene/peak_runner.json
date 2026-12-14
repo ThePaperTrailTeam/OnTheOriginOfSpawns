@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:warm",
+	"family": "originofspawns:llama/highlander",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "cold_biome",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"hits": "projectile",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:llama/highlander",
+	"gains": [
+		{
+			"type": "kick",
+			"damage": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

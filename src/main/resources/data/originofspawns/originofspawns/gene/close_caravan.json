@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:llama/caravaner",
+	"sub_family": "originofspawns:llama/woolcoat",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "grouped",
+			"multiplier": 0.7,
+			"damage_types": "#minecraft:is_projectile"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

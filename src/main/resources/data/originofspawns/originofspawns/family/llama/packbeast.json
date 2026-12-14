@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:llama",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0.15,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_dealt_when",
+					"when": "always",
+					"hits": "projectile",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0.2,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_dealt_when",
+					"when": "always",
+					"hits": "projectile",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0.3,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_dealt_when",
+					"when": "always",
+					"hits": "projectile",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

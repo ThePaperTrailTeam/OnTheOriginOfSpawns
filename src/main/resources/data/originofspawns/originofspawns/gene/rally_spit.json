@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:llama/spitter",
+	"sub_family": "originofspawns:llama/caravaner",
+	"gains": [
+		{
+			"type": "call_on_hit",
+			"radius": 16,
+			"hits": "projectile"
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"hits": "projectile",
+			"multiplier": 0.9
+		}
+	]
+}

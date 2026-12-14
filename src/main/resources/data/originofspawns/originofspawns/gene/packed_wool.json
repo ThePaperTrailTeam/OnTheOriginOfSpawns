@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:llama/woolcoat",
+	"sub_family": "originofspawns:llama/packbeast",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_explosion",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns:snow",
+	"family": "originofspawns:llama/packbeast",
+	"sub_family": "originofspawns:llama/highlander",
+	"gains": [
+		{
+			"type": "walk_on_powder_snow"
+		},
+		{
+			"type": "speed_when",
+			"when": "on_snow",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"hits": "projectile",
+			"multiplier": 0.9
+		}
+	]
+}
