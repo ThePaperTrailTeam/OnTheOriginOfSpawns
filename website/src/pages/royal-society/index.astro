@@ -33,13 +33,11 @@ const exampleFamily = site.families.find((f) => f.species === "zombie")?.name ??
 ---
 <Layout title="The Royal Society" description="Notebooks with owners, the Royal Society desk, the Naturalist villager, field notes, and the study in On the Origin of Spawns.">
   <PageHeader eyebrow="Multiplayer" title="The Royal Society">
-    Science is better together. Each Beagle Notebook belongs to one player and carries their pages. Put the notebooks of your friends in a Royal Society desk, and each owner gets the pages of the others. The Naturalist villager trades notebooks, field notes, and desks.
+    On a server, you and your friends fight the same gene pools. Each of you keeps a notebook. Find a village with a study, and put your notebooks in the Royal Society desk. Each of you gets the pages of the others.
   </PageHeader>
 
   <div class="page container">
-    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{s.milestone.title}</span></div>
-
-    <nav class="toc card tight" aria-label="On this page">
+    <nav class="toc" aria-label="On this page">
       <a href="#notebooks">Notebooks with owners</a>
       <a href="#desk">The desk</a>
       <a href="#naturalist">The Naturalist</a>
@@ -194,7 +192,7 @@ const exampleFamily = site.families.find((f) => f.species === "zombie")?.name ??
 
 <style>
   .toc { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
-  .toc a { font-size: var(--fs-sm); font-weight: 600; }
+  .toc a { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--text-muted); text-decoration: none; }
   .note { margin-top: var(--s-4); max-width: 80ch; }
   .pix { image-rendering: pixelated; vertical-align: -3px; margin-right: 4px; }
   .shot { margin: 0; display: grid; gap: var(--s-2); align-content: start; }
