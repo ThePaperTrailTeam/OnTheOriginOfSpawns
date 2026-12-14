@@ -698,6 +698,10 @@ GOAT_CLOSEUPS = nether_closeup("goat", "Goat")
 DOLPHIN_CLOSEUPS = nether_closeup("dolphin", "Dolphin", ZOMBIE_NAUTILUS_VIEWS)
 PANDA_CLOSEUPS = {key: nether_closeup(key, "Panda, " + (key[6:] or "normal"),
                                      ZOMBIE_NAUTILUS_VIEWS) for key in pg.PANDA_TEXTURES}
+LLAMA_CLOSEUPS = {key: nether_closeup(key, title)
+                  for key, title in (("llama", "Llama, creamy"), ("llama_white", "Llama, white"),
+                                     ("llama_brown", "Llama, brown"), ("llama_gray", "Llama, gray"),
+                                     ("llama_carpet", "Llama, creamy, tame, red carpet"))}
 
 SPECIES = {
     "zombie": (pg.ZOMBIE_PATH, pg.BABY_PATH, CLOSEUPS),
@@ -751,6 +755,7 @@ SPECIES = {
     "goat": (pg.GOAT_PATH, None, GOAT_CLOSEUPS),
     "dolphin": (pg.DOLPHIN_PATH, None, DOLPHIN_CLOSEUPS),
     **{key: (pg.SPECIES[key][0], None, PANDA_CLOSEUPS[key]) for key in PANDA_CLOSEUPS},
+    **{key: (pg.SPECIES[key][0], None, LLAMA_CLOSEUPS[key]) for key in LLAMA_CLOSEUPS},
 }
 
 

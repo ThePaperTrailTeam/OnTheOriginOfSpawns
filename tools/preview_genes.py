@@ -114,6 +114,12 @@ DOLPHIN_PATH = "assets/minecraft/textures/entity/dolphin/dolphin.png"
 PANDA_PATH = "assets/minecraft/textures/entity/panda/panda.png"
 PANDA_TEXTURES = {"panda": "panda", **{"panda_" + p: "panda_" + p for p in (
     "aggressive", "brown", "lazy", "playful", "weak", "worried")}}
+# The llama has 4 colors, with one layout. The families show the creamy
+# llama. "llama_carpet" is a tame creamy llama with a red carpet, which
+# LlamaDecorLayer draws over the marks.
+LLAMA_TEXTURES = {"llama": "llama_creamy", "llama_white": "llama_white", "llama_brown": "llama_brown",
+                  "llama_gray": "llama_gray", "llama_carpet": "llama_creamy"}
+LLAMA_CARPET_PATH = "assets/minecraft/textures/entity/equipment/llama_body/red.png"
 BEE_TEXTURES = {"bee": "bee", "bee_angry": "bee_angry", "bee_nectar": "bee_nectar",
                 "bee_angry_nectar": "bee_angry_nectar"}
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
@@ -737,6 +743,15 @@ PANDA_FAMILIES = {
     "grumps": ["grumble_call", "hold_grudge", "sour_mood", "bully", "glare", "sucker_punch"],
 }
 
+# The families of the llama, from design/species/llama.md.
+LLAMA_FAMILIES = {
+    "spitters": ["acid_spit", "rapid_spit", "far_spit", "spit_spray", "blinding_spit", "rally_spit"],
+    "caravaners": ["caravan_call", "old_feud", "bad_mood", "herd_pride", "lead_llama", "close_caravan"],
+    "woolcoats": ["thick_wool", "felted_wool", "damp_wool", "frost_wool", "burr_wool", "packed_wool"],
+    "packbeasts": ["big_frame", "steady_legs", "heavy_load", "trail_rest", "stubborn", "snow_trek"],
+    "highlanders": ["fleet_hooves", "cliff_spring", "dodge_step", "kick_back", "peak_runner", "retreat_spit"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -856,6 +871,11 @@ PANDA_EXTRA = next_family_extra(PANDA_FAMILIES, {
     "fluffcoats": ["thick_fluff", "damp_fur"], "grazers": ["bamboo_feast", "full_belly"],
     "grumps": ["sour_mood", "glare"],
 }, "grumps")
+LLAMA_EXTRA = next_family_extra(LLAMA_FAMILIES, {
+    "spitters": ["acid_spit", "far_spit"], "caravaners": ["herd_pride", "lead_llama"],
+    "woolcoats": ["thick_wool", "packed_wool"], "packbeasts": ["big_frame", "heavy_load"],
+    "highlanders": ["fleet_hooves", "dodge_step"],
+}, "highlanders")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1676,6 +1696,28 @@ PANDA_CUBES = [
 PANDA_FRAME, PANDA_CLOSEUP = (26, 2, 52, 28), ((54, 32), (0, 12))
 CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP = (28, 27, 56, 56), ((56, 56), (0, 1))
 
+# The llama, from LlamaModel: the head bone holds the snout, the neck, and
+# the two ears. The body turns by 90 degrees round x. The four legs have the
+# same pixels. The chests show only on a llama with a chest, so the previews
+# do not draw them.
+LLAMA_PIVOTS = {
+    "head": (0, 7, -6), "body": (0, 5, 2, 90, 0, 0),
+    "right_hind_leg": (-3.5, 10, 6), "left_hind_leg": (3.5, 10, 6),
+    "right_front_leg": (-3.5, 10, -5), "left_front_leg": (3.5, 10, -5),
+}
+LLAMA_CUBES = [
+    ("head", (0, 0), (-2, -14, -10), (4, 4, 9), False),
+    ("head", (0, 14), (-4, -16, -6), (8, 18, 6), False),
+    ("head", (17, 0), (-4, -19, -4), (3, 3, 2), False),
+    ("head", (17, 0), (1, -19, -4), (3, 3, 2), False),
+    ("body", (29, 0), (-6, -10, -7), (12, 18, 10), False),
+    ("right_hind_leg", (29, 29), (-2, 0, -2), (4, 14, 4), False),
+    ("left_hind_leg", (29, 29), (-2, 0, -2), (4, 14, 4), False),
+    ("right_front_leg", (29, 29), (-2, 0, -2), (4, 14, 4), False),
+    ("left_front_leg", (29, 29), (-2, 0, -2), (4, 14, 4), False),
+]
+LLAMA_FRAME, LLAMA_CLOSEUP = (26, 17, 52, 46), ((50, 48), (0, 3))
+
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
 # the sheets (VIEW_X, VIEW_Y, VIEW_W, VIEW_H), the frame of the close-ups,
 # and whether the sheets look down on it.
@@ -1717,6 +1759,8 @@ NETHER_LOOKS["goat"] = (GOAT_CUBES, GOAT_PIVOTS, None, [], GOAT_FRAME, GOAT_CLOS
 NETHER_LOOKS["dolphin"] = (DOLPHIN_CUBES, DOLPHIN_PIVOTS, None, [], DOLPHIN_FRAME, DOLPHIN_CLOSEUP, False)
 NETHER_LOOKS.update({key: (PANDA_CUBES, PANDA_PIVOTS, None, [], PANDA_FRAME, PANDA_CLOSEUP, False)
                      for key in PANDA_TEXTURES})
+NETHER_LOOKS.update({key: (LLAMA_CUBES, LLAMA_PIVOTS, None, [], LLAMA_FRAME, LLAMA_CLOSEUP, False)
+                     for key in LLAMA_TEXTURES})
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2163,8 +2207,9 @@ def cubes_of(tex, genes, baby=False):
     for gene in genes:
         cubes += [c for c in gene_cubes(gene, tex, baby) if c["bone"] not in MOB["hidden"]]
     # The collar of a tame wolf draws over the marks, as WolfCollarLayer does.
+    # The carpet of a tame llama does the same.
     if MOB.get("collar"):
-        cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": 0.01, "mirror": m,
+        cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": MOB["collar_inflate"], "mirror": m,
                    "texture": MOB["collar"], "scale": 1.0} for b, uv, f, s, m in body]
     if MOB["grow"] != 1:
         cubes = [grow(c, MOB["grow"]) for c in cubes]
@@ -2335,6 +2380,8 @@ SPECIES = {
     "dolphin": (DOLPHIN_PATH, None, DOLPHIN_FAMILIES, DOLPHIN_EXTRA, []),
     **{key: ("assets/minecraft/textures/entity/panda/" + name + ".png", None, PANDA_FAMILIES, PANDA_EXTRA, [])
        for key, name in PANDA_TEXTURES.items()},
+    **{key: ("assets/minecraft/textures/entity/llama/" + name + ".png", None, LLAMA_FAMILIES, LLAMA_EXTRA, [])
+       for key, name in LLAMA_TEXTURES.items()},
 }
 
 
@@ -2429,10 +2476,11 @@ def set_mob(species):
     MOB["wind"] = None
     MOB["held"] = (stone_sword() if species == "wither_skeleton"
                    else carried_block() if species == "enderman_carrying" else [])
-    # The bones of the skeleton horse and the fur of the polar bear and the
-    # goat are near white, so their previews have a mid gray background. The
-    # other species have a white background.
-    MOB["background"] = GRAY if species in ("skeleton_horse", "polar_bear", "goat") else WHITE
+    # The bones of the skeleton horse and the fur of the polar bear, the
+    # goat, and the llama are near white, so their previews have a mid gray
+    # background. The other species have a white background.
+    MOB["background"] = (GRAY if species in ("skeleton_horse", "polar_bear", "goat") or species in LLAMA_TEXTURES
+                         else WHITE)
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.
@@ -2510,7 +2558,18 @@ def set_mob(species):
             # sheets look at it from the front at a turn, from behind at a turn
             # from below, and from the side.
             MOB["sheet_views"] = [(-35, 15), (145, -20), (-90, 5)]
+        if species in LLAMA_TEXTURES:
+            # The llama is tall. Its sheets look at it from the front at a
+            # turn, from behind at a turn, and from the side, a little from
+            # above.
+            MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
+    MOB["collar_inflate"] = 0.01
+    if species == "llama_carpet":
+        # The carpet of a tame llama: LlamaDecorLayer draws the cubes of the
+        # llama 0.5 pixel larger with the carpet texture, over the marks.
+        MOB["collar"] = find_zombie_texture(LLAMA_CARPET_PATH)
+        MOB["collar_inflate"] = 0.5
 
 
 def wolf_collar():
