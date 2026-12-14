@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "damage_taken_when", "when": "baby_near", "multiplier": 0.8 }],
+	"mutation_rate": 0
+}

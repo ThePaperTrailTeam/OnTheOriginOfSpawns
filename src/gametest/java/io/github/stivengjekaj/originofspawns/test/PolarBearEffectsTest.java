@@ -167,4 +167,17 @@ public class PolarBearEffectsTest {
 		helper.assertTrue(far.getTarget() == null, "a plain adult at the same distance does not hear it");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDenWallTakesLessDamageWhileACubIsNear(GameTestHelper helper) {
+		PolarBear wall = bear(helper, new BlockPos(1, 1, 1), "test_bear_den_wall");
+		var hit = helper.getLevel().damageSources().generic();
+		helper.assertValueEqual(GeneCombat.modifyDamage(wall, hit, 10.0F), 10.0F, "full damage with no cub near");
+		bear(helper, new BlockPos(4, 1, 1));
+		helper.assertValueEqual(GeneCombat.modifyDamage(wall, hit, 10.0F), 10.0F, "an adult near is not a cub");
+		cub(helper, new BlockPos(1, 1, 6));
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(wall, hit, 10.0F) - 8.0F) < 0.001F,
+				"20% less damage with a cub in 8 blocks");
+		helper.succeed();
+	}
 }

@@ -211,6 +211,7 @@ public final class GeneCombat {
 			case RIDDEN -> entity.getFirstPassenger() instanceof Mob;
 			case RAIDER_GROUP -> raidersNear(entity) >= 2;
 			case NO_RAIDER -> raidersNear(entity) == 0;
+			case BABY_NEAR -> babiesNear(entity, groupRadius) > 0;
 		};
 	}
 
@@ -545,6 +546,15 @@ public final class GeneCombat {
 	public static int raidersNear(LivingEntity entity) {
 		return entity.level().getEntitiesOfClass(net.minecraft.world.entity.raid.Raider.class,
 				entity.getBoundingBox().inflate(RAIDER_RADIUS), other -> other != entity && other.isAlive()).size();
+	}
+
+	/**
+	 * Returns the number of living babies of the same species in the radius of the entity.
+	 */
+	public static int babiesNear(LivingEntity entity, double radius) {
+		AABB area = entity.getBoundingBox().inflate(radius);
+		return entity.level().getEntities(entity.getType(), area, other -> other != entity && other.isAlive()
+				&& other instanceof LivingEntity living && living.isBaby()).size();
 	}
 
 	public static int sameSpeciesNear(LivingEntity entity, double radius) {

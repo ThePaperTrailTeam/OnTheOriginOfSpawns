@@ -765,7 +765,12 @@ public sealed interface GeneEffect {
 		/**
 		 * No other raider is in 8 blocks of the mob.
 		 */
-		NO_RAIDER;
+		NO_RAIDER,
+		/**
+		 * A baby of the same species is in 8 blocks of the mob, for example a polar bear cub near a polar bear. An
+		 * effect with a radius uses its radius in place of 8 blocks.
+		 */
+		BABY_NEAR;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
