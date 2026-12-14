@@ -153,6 +153,16 @@ public class GoatEffectsTest {
 	}
 
 	@GameTest
+	public void aCliffTossThrowsTheTargetUp(GameTestHelper helper) {
+		Goat toss = goat(helper, new BlockPos(1, 1, 1), "test_goat_toss");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));
+		ramNow(helper, toss, pig);
+		helper.assertTrue(Math.abs(pig.getDeltaMovement().y - Math.sqrt(2.0 * 0.08 * 2.0)) < 0.001,
+				"the ram throws the pig up about 2 blocks, at " + pig.getDeltaMovement().y);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
 		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
 		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));

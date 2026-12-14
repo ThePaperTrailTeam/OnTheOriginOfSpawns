@@ -56,7 +56,7 @@ public abstract class RamTargetMixin {
 	}
 
 	/**
-	 * The charge push genes push the target of the ram farther.
+	 * The charge push genes push the target of the ram farther, and a charge lift gene throws it up.
 	 */
 	@WrapOperation(method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/animal/goat/Goat;J)V",
 			at = @At(value = "INVOKE",
@@ -64,5 +64,6 @@ public abstract class RamTargetMixin {
 	private void originofspawns$ramPush(LivingEntity target, double power, double x, double z, DamageSource source,
 			float damage, Operation<Void> original, @Local(argsOnly = true) Goat body) {
 		original.call(target, power * GeneGoats.pushMultiplier(body), x, z, source, damage);
+		GeneGoats.lift(body, target);
 	}
 }

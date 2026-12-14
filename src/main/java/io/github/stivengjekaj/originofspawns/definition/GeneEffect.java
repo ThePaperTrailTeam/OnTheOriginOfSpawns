@@ -400,7 +400,8 @@ public sealed interface GeneEffect {
 			Map.entry("flank_shield", FlankShield.CODEC),
 			Map.entry("target_after_kill", TargetAfterKill.CODEC),
 			Map.entry("keep_stinger", KeepStinger.CODEC),
-			Map.entry("sting_poison", StingPoison.CODEC)
+			Map.entry("sting_poison", StingPoison.CODEC),
+			Map.entry("charge_lift", ChargeLift.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6821,6 +6822,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "sting_poison";
+		}
+	}
+
+	/**
+	 * The ram of a goat also throws its target up, about this many blocks high. The largest number counts. Cliff Toss:
+	 * 2.
+	 */
+	record ChargeLift(float blocks) implements GeneEffect {
+		public static final MapCodec<ChargeLift> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("blocks", 2.0F).forGetter(ChargeLift::blocks)
+		).apply(instance, ChargeLift::new));
+
+		@Override
+		public String type() {
+			return "charge_lift";
 		}
 	}
 }
