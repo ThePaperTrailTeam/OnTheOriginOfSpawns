@@ -74,6 +74,15 @@ public final class GenePools extends SavedData {
 		setDirty();
 	}
 
+	/**
+	 * Returns the species that have a pool, and the categories of their pools.
+	 */
+	public Map<Identifier, java.util.Set<BiomeCategory>> pools() {
+		Map<Identifier, java.util.Set<BiomeCategory>> result = new HashMap<>();
+		species.forEach((id, pools) -> result.put(id, java.util.Set.copyOf(pools.keySet())));
+		return result;
+	}
+
 	public float frequency(Identifier speciesId, BiomeCategory category, Identifier gene) {
 		return pool(speciesId, category).getOrDefault(gene, 0.0F);
 	}

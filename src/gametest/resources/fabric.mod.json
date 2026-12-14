@@ -77,6 +77,7 @@
 			"io.github.stivengjekaj.originofspawns.test.EpigeneticsTest",
 			"io.github.stivengjekaj.originofspawns.test.PlayerPressureTest",
 			"io.github.stivengjekaj.originofspawns.test.PlayerActionsTest",
+			"io.github.stivengjekaj.originofspawns.test.NotebookHistoryTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [
