@@ -141,6 +141,13 @@ The visual column gives the region and the mark.
 | Thick Whorl | Nacreshell | `predator` | 4 armor | 10% less speed | Shell: a thick, dark whorl at the center |
 | Armor Fit | Nacreshell, sub Chamberer | `predator` | Nautilus armor gives 50% more armor | 10% less speed | Shell: pale, worn marks where the armor sits |
 
+## Display and parasite genes
+
+- Display genes: Lantern Eye and Pearl Shell. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Thick Whorl.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
