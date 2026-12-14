@@ -91,14 +91,18 @@ Each gene counts its own use.
   category where the player spent the most time that day.
 - The raise is the selection rate of the gene, times 3 for the main family
   and times 1 for the second family.
+- Each family also has a pressure weight, which multiplies its raise.
+  Each pressure has a different number of genes that counter it. The
+  weights make the mobs adapt to each class at the same speed. The balance
+  simulation set them.
 
-| Family | Pressure | Reason |
-|---|---|---|
-| Fabers | `projectile` | Builders shoot from walls and towers |
-| Warriors | `melee` | Fighters hit up close |
-| Wayfarers | `unreached` | Explorers run past the mobs |
-| Fossors | `alone` | Miners dig alone in the caves |
-| Cultors | `crowd` | Farms and villages are full of animals and people, so the mobs come in groups to break through |
+| Family | Pressure | Weight | Reason |
+|---|---|---|---|
+| Fabers | `projectile` | 1 | Builders shoot from walls and towers |
+| Warriors | `melee` | 0.7 | Fighters hit up close |
+| Wayfarers | `unreached` | 1 | Explorers run past the mobs |
+| Fossors | `alone` | 1.15 | Miners dig alone in the caves |
+| Cultors | `crowd` | 1 | Farms and villages are full of animals and people, so the mobs come in groups to break through |
 
 - The same rule applies to the inherited family, through the main family.
 
@@ -154,40 +158,43 @@ Each gene counts its own use.
   over 100% cannot reach past the follow range of a mob, so "50% farther"
   is less for most mobs.
 - Each perk counts as a pressure, as the classes do. A perk has the weight
-  1. The weights of the same pressure add.
+  1, times its pressure weight. The weights of the same pressure add.
+- The pressure weight of a perk is more than 1 when few species have a gene
+  that counters its pressure. Then those species adapt faster, so that the
+  mobs answer the perk at all. The highest pressure weight is 10.
 
-| Perk | Pressure | Reason |
-|---|---|---|
-| Thick hide | `melee` | The player stands and fights up close |
-| Night eyes | `night` | The player hunts in the dark |
-| Cold blood | `cold` | The player lives in the cold |
-| Gills | `in_water` | The player fights in water |
-| Lean frame | `unreached` | The player runs past the mobs |
-| Scent mask | `unreached` | The mobs notice the player late |
-| Hollow bones | `critical` | The player jumps on the mobs from above |
-| Hard shell | `shield` | The player takes the hits as a shield does |
-| Heat sink | `fire` | The player fights in fire and lava |
-| Ruminant | `day` | The player grazes in the open by day |
-| Carnivore | `crowd` | The player hunts the herds |
-| Fat stores | `snow` | The player lives in long winters |
-| Adrenaline | `player_death` | The player fights at the edge of death |
-| Axolotl blood | `alone` | The player heals in long fights alone |
-| Venom glands | `melee` | The poison comes with a melee hit |
-| Echolocation | `night` | The player finds the mobs in the dark |
-| Keen nose | `spotted` | The player tracks the mobs before the kill |
-| Long arms | `melee` | The player hits from farther, but still in melee |
-| Claws | `alone` | The player digs alone |
-| Gecko pads | `fall` | The mobs fall when they follow the player up walls |
-| Spring legs | `critical` | The player hits on the jump |
-| Camouflage skin | `spotted` | The player waits unseen and watches |
-| Nocturnal | `night` | The player fights at night |
-| Hibernation | `day` | The player sleeps at night and is out by day |
-| Pack instinct | `wolf` | The player hunts with wolves |
-| Symbiosis | `wolf` | Tame animals fight next to the player |
-| Immune memory | `raid` | The player survives the potions of witches in raids |
-| Tough stomach | `dry` | The player lives in dry, poor land |
-| Bioluminescence | `night` | The light of the player shows the mobs at night |
-| Mimic scent | `sunlight` | The undead walk next to the player until the sun burns them |
+| Perk | Pressure | Weight | Reason |
+|---|---|---|---|
+| Thick hide | `melee` | 1 | The player stands and fights up close |
+| Night eyes | `night` | 7 | The player hunts in the dark |
+| Cold blood | `cold` | 10 | The player lives in the cold |
+| Gills | `in_water` | 5 | The player fights in water |
+| Lean frame | `unreached` | 1 | The player runs past the mobs |
+| Scent mask | `unreached` | 1 | The mobs notice the player late |
+| Hollow bones | `critical` | 1 | The player jumps on the mobs from above |
+| Hard shell | `shield` | 2 | The player takes the hits as a shield does |
+| Heat sink | `fire` | 1 | The player fights in fire and lava |
+| Ruminant | `day` | 5 | The player grazes in the open by day |
+| Carnivore | `crowd` | 1 | The player hunts the herds |
+| Fat stores | `snow` | 5 | The player lives in long winters |
+| Adrenaline | `player_death` | 3 | The player fights at the edge of death |
+| Axolotl blood | `alone` | 1 | The player heals in long fights alone |
+| Venom glands | `melee` | 1 | The poison comes with a melee hit |
+| Echolocation | `night` | 7 | The player finds the mobs in the dark |
+| Keen nose | `spotted` | 1 | The player tracks the mobs before the kill |
+| Long arms | `melee` | 1 | The player hits from farther, but still in melee |
+| Claws | `alone` | 1 | The player digs alone |
+| Gecko pads | `fall` | 3 | The mobs fall when they follow the player up walls |
+| Spring legs | `critical` | 1 | The player hits on the jump |
+| Camouflage skin | `spotted` | 1 | The player waits unseen and watches |
+| Nocturnal | `night` | 7 | The player fights at night |
+| Hibernation | `day` | 5 | The player sleeps at night and is out by day |
+| Pack instinct | `wolf` | 5 | The player hunts with wolves |
+| Symbiosis | `wolf` | 5 | Tame animals fight next to the player |
+| Immune memory | `raid` | 5 | The player survives the potions of witches in raids |
+| Tough stomach | `dry` | 10 | The player lives in dry, poor land |
+| Bioluminescence | `night` | 7 | The light of the player shows the mobs at night |
+| Mimic scent | `sunlight` | 5 | The undead walk next to the player until the sun burns them |
 
 ## Schools
 
