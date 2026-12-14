@@ -479,7 +479,8 @@ public sealed interface GeneEffect {
 			Map.entry("fattening", Fattening.CODEC),
 			Map.entry("glean", Glean.CODEC),
 			Map.entry("trample_farmland", TrampleFarmland.CODEC),
-			Map.entry("boost_time", BoostTime.CODEC)
+			Map.entry("boost_time", BoostTime.CODEC),
+			Map.entry("breath", Breath.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8300,6 +8301,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "boost_time";
+		}
+	}
+
+	/**
+	 * The mob holds its breath under water this many times as long. More than one effect multiplies together. Deep
+	 * Wallow: 2.
+	 */
+	record Breath(float multiplier) implements GeneEffect {
+		public static final MapCodec<Breath> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 20.0F).fieldOf("multiplier").forGetter(Breath::multiplier)
+		).apply(instance, Breath::new));
+
+		@Override
+		public String type() {
+			return "breath";
 		}
 	}
 }

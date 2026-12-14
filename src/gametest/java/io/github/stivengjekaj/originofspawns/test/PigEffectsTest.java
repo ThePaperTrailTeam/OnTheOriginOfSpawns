@@ -111,4 +111,21 @@ public class PigEffectsTest {
 		helper.assertTrue(plain.getEntityData().get(key) <= 980, "a plain pig keeps the vanilla boost");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 200)
+	public void aDeepWallowPigHoldsItsBreathLonger(GameTestHelper helper) {
+		for (int x : new int[] {2, 5}) {
+			for (int y = 1; y <= 3; y++) {
+				helper.setBlock(new BlockPos(x, y, 2), net.minecraft.world.level.block.Blocks.WATER);
+			}
+		}
+		Pig wallower = pig(helper, new BlockPos(2, 1, 2), "test_pig_wallow");
+		Pig plain = pig(helper, new BlockPos(5, 1, 2));
+		helper.runAfterDelay(120, () -> {
+			helper.assertTrue(plain.getAirSupply() < plain.getMaxAirSupply() - 80, "the plain pig loses its air: " + plain.getAirSupply());
+			helper.assertTrue(wallower.getAirSupply() > plain.getAirSupply() + 30,
+					"the wallower keeps more air: " + wallower.getAirSupply() + " to " + plain.getAirSupply());
+			helper.succeed();
+		});
+	}
 }

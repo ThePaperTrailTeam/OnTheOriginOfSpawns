@@ -243,6 +243,22 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
+	/**
+	 * A breath gene makes the mob lose its air more slowly: a part of the air losses do not happen.
+	 */
+	@Inject(method = "decreaseAirSupply", at = @At("RETURN"), cancellable = true)
+	private void originofspawns$breath(int air, CallbackInfoReturnable<Integer> info) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (info.getReturnValueI() >= air || !self.hasAttached(ModAttachments.GENES) || self.level().isClientSide()) {
+			return;
+		}
+		double multiplier = GeneEffects.of(self).filter(GeneEffect.Breath.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.Breath) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		if (multiplier > 1.0 && self.getRandom().nextDouble() >= 1.0 / multiplier) {
+			info.setReturnValue(air);
+		}
+	}
+
 	@Inject(method = "baseTick", at = @At("TAIL"))
 	private void originofspawns$tickGenes(CallbackInfo info) {
 		LivingEntity self = (LivingEntity) (Object) this;
