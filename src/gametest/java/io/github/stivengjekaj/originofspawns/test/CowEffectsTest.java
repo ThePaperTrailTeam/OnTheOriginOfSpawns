@@ -160,4 +160,48 @@ public class CowEffectsTest {
 				"5 mushrooms and 1 more");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aWetNurseMakesTheCalvesNearItGrowTwiceAsFastOneTimeEachSecond(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cow nurse = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_nurse");
+		Cow second = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(3, 1, 2), "test_cow_nurse");
+		Cow calf = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(4, 1, 4));
+		calf.setAge(-24000);
+		var aura = (io.github.stivengjekaj.originofspawns.definition.GeneEffect.GrowthAura)
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(nurse)
+						.filter(io.github.stivengjekaj.originofspawns.definition.GeneEffect.GrowthAura.class::isInstance).findFirst().orElseThrow();
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.growthAura(nurse, level, aura);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.growthAura(second, level, aura);
+		helper.assertValueEqual(calf.getAge(), -24000 + 20, "the calf takes one more second of growth, one time in this second");
+		Cow far = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2).offset(0, 0, 0));
+		far.setAge(-24000);
+		far.snapTo(nurse.position().add(9.0, 0.0, 0.0));
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.growthAura(nurse, level, aura);
+		helper.assertValueEqual(far.getAge(), -24000, "a calf out of the radius does not take the aura");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aQuickFatteningCalfStartsOlderAndFoodMakesItGrowTwiceAsMuch(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cow mother = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_nurse");
+		Cow father = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(3, 1, 2), "test_cow_nurse");
+		mother.spawnChildFromBreeding(level, father);
+		var calves = level.getEntitiesOfClass(Cow.class, mother.getBoundingBox().inflate(3.0), Cow::isBaby);
+		helper.assertValueEqual(calves.size(), 1, "the parents make one calf");
+		Cow calf = calves.getFirst();
+		helper.assertValueEqual(calf.getAge(), -16000, "the calf starts with its age divided by 1.5");
+		helper.assertTrue(calf.getAttached(ModAttachments.GENES).genes()
+				.contains(net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns_test", "test_cow_nurse")),
+				"the calf takes the gene of both parents");
+		int before = calf.getAge();
+		calf.ageUp(10, true);
+		helper.assertValueEqual(calf.getAge() - before, 400, "food gives two times the growth");
+		Cow plain = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(5, 1, 5));
+		plain.setAge(-20000);
+		plain.ageUp(10, true);
+		helper.assertValueEqual(plain.getAge(), -19800, "a plain calf grows as in vanilla");
+		helper.succeed();
+	}
 }

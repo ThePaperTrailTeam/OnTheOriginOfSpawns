@@ -40,5 +40,7 @@ public abstract class AnimalMixin {
 			net.minecraft.world.entity.AgeableMob baby, org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
 		io.github.stivengjekaj.originofspawns.evolution.Breeding.recordParents(baby,
 				(net.minecraft.world.entity.animal.Animal) (Object) this, partner);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onBred((net.minecraft.world.entity.animal.Animal) (Object) this,
+				partner, baby);
 	}
 }

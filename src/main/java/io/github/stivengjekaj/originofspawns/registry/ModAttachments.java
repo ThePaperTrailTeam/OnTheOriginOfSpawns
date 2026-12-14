@@ -514,6 +514,11 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> LOOT_TICK = AttachmentRegistry.create(OriginOfSpawns.id("loot_tick"));
 
+	/**
+	 * The second (the game time divided by 20) when a baby last took a growth aura. The game does not save it.
+	 */
+	public static final AttachmentType<Long> GROWTH_AURA_AT = AttachmentRegistry.create(OriginOfSpawns.id("growth_aura_at"));
+
 	private ModAttachments() {
 	}
 

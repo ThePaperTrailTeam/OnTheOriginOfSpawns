@@ -456,7 +456,9 @@ public sealed interface GeneEffect {
 			Map.entry("milk_effect", MilkEffect.CODEC),
 			Map.entry("milk_cooldown", MilkCooldown.CODEC),
 			Map.entry("drops", Drops.CODEC),
-			Map.entry("shear_drops", ShearDrops.CODEC)
+			Map.entry("shear_drops", ShearDrops.CODEC),
+			Map.entry("growth_aura", GrowthAura.CODEC),
+			Map.entry("calf_growth", CalfGrowth.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7903,6 +7905,38 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "shear_drops";
+		}
+	}
+
+	/**
+	 * The babies of the same species in the radius grow up faster: the multiplier gives the speed of their growth. A
+	 * baby takes the aura one time each second, also near more than one mob with the aura. Wet Nurse: 2 in 8 blocks.
+	 */
+	record GrowthAura(float radius, float multiplier) implements GeneEffect {
+		public static final MapCodec<GrowthAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(GrowthAura::radius),
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(GrowthAura::multiplier)
+		).apply(instance, GrowthAura::new));
+
+		@Override
+		public String type() {
+			return "growth_aura";
+		}
+	}
+
+	/**
+	 * A baby of the mob grows up faster: it starts with its age divided by the multiplier. When a player feeds a baby
+	 * with this effect, the food makes it grow the food multiplier times as much. Quick Fattening: 1.5 and 2.
+	 */
+	record CalfGrowth(float multiplier, float foodMultiplier) implements GeneEffect {
+		public static final MapCodec<CalfGrowth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 10.0F).optionalFieldOf("multiplier", 1.0F).forGetter(CalfGrowth::multiplier),
+				Codec.floatRange(1.0F, 10.0F).optionalFieldOf("food_multiplier", 1.0F).forGetter(CalfGrowth::foodMultiplier)
+		).apply(instance, CalfGrowth::new));
+
+		@Override
+		public String type() {
+			return "calf_growth";
 		}
 	}
 }

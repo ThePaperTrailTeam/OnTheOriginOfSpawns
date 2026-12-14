@@ -250,6 +250,7 @@ public abstract class LivingEntityMixin {
 			GeneEffects.tick(self, level);
 			if (self instanceof Mob mob) {
 				GeneBehaviors.tick(mob, level);
+				io.github.stivengjekaj.originofspawns.evolution.GeneFarm.tick(mob, level);
 				if (mob.tickCount % 20 == 0) {
 					Evolution.trackSpotter(mob, level);
 				}

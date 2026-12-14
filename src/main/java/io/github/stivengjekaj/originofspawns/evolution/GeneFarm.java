@@ -168,4 +168,56 @@ public final class GeneFarm {
 				consumable.sound(), consumable.hasConsumeParticles(), consumeEffects));
 		return copy;
 	}
+
+	/**
+	 * Runs the farm effects that act each tick.
+	 */
+	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
+			GeneEffects.of(mob).filter(GeneEffect.GrowthAura.class::isInstance).map(GeneEffect.GrowthAura.class::cast)
+					.max(java.util.Comparator.comparingDouble(GeneEffect.GrowthAura::multiplier))
+					.ifPresent(aura -> growthAura(mob, level, aura));
+		}
+	}
+
+	/**
+	 * Makes the babies of the same species in the radius of the aura grow faster for one second.
+	 */
+	public static void growthAura(Mob mob, ServerLevel level, GeneEffect.GrowthAura aura) {
+		long second = level.getGameTime() / 20L;
+		for (net.minecraft.world.entity.AgeableMob baby : level.getEntitiesOfClass(net.minecraft.world.entity.AgeableMob.class,
+				mob.getBoundingBox().inflate(aura.radius()), other -> other.getType() == mob.getType() && other.getAge() < 0
+						&& other.distanceTo(mob) <= aura.radius())) {
+			Long last = baby.getAttached(ModAttachments.GROWTH_AURA_AT);
+			if (last != null && last == second) {
+				continue;
+			}
+			baby.setAttached(ModAttachments.GROWTH_AURA_AT, second);
+			baby.setAge(Math.min(0, baby.getAge() + Math.round(20.0F * (aura.multiplier() - 1.0F))));
+		}
+	}
+
+	/**
+	 * Makes a bred baby start younger, by the calf growth of its parents. The game calls it before the baby joins the
+	 * world.
+	 */
+	public static void onBred(Mob first, Mob second, net.minecraft.world.entity.AgeableMob baby) {
+		double multiplier = java.util.stream.Stream.of(first, second).flatMap(GeneEffects::of)
+				.filter(GeneEffect.CalfGrowth.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.CalfGrowth) effect).multiplier()).max().orElse(1.0);
+		if (multiplier > 1.0 && baby.getAge() < 0) {
+			baby.setAge((int) Math.round(baby.getAge() / multiplier));
+		}
+	}
+
+	/**
+	 * Returns the growth from food for a baby, with its calf growth.
+	 *
+	 * @param seconds the growth in seconds that the food gives in vanilla
+	 */
+	public static int foodGrowth(net.minecraft.world.entity.AgeableMob baby, int seconds) {
+		double multiplier = GeneEffects.of(baby).filter(GeneEffect.CalfGrowth.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.CalfGrowth) effect).foodMultiplier()).max().orElse(1.0);
+		return (int) Math.round(seconds * multiplier);
+	}
 }

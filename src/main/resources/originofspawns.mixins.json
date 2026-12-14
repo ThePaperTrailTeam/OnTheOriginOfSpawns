@@ -139,6 +139,7 @@
 		"ConversionTrackerMixin",
 		"NameTagItemMixin",
 		"AbstractCowMixin",
+		"AgeableMobMixin",
 		"AbstractVillagerMixin",
 		"MushroomCowMixin",
 		"ZombieVillagerMixin",

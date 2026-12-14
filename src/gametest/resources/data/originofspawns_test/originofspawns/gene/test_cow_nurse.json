@@ -1,0 +1,10 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "growth_aura", "radius": 8, "multiplier": 2 },
+		{ "type": "calf_growth", "multiplier": 1.5, "food_multiplier": 2 }
+	],
+	"mutation_rate": 0
+}
