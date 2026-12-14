@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:panda/grazer",
+	"gains": [
+		{
+			"type": "heal_once",
+			"amount": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

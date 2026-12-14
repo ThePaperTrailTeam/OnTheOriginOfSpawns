@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:panda/grazer",
+	"sub_family": "originofspawns:panda/grump",
+	"gains": [
+		{
+			"type": "self_effect_on_hurt",
+			"effect": "minecraft:strength",
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

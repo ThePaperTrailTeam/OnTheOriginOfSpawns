@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:panda/grump",
+	"sub_family": "originofspawns:panda/grappler",
+	"gains": [
+		{
+			"type": "effect_on_hit",
+			"effect": "minecraft:weakness",
+			"seconds": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

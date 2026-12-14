@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:panda/grump",
+	"gains": [
+		{
+			"type": "anger_time",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

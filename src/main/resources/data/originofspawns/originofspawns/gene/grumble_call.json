@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:panda/grump",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

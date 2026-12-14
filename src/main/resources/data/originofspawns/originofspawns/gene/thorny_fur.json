@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:panda/fluffcoat",
+	"gains": [
+		{
+			"type": "thorns",
+			"damage": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

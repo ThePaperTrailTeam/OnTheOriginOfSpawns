@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:panda/grazer",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
