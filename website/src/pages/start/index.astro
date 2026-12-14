@@ -123,7 +123,7 @@ const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
             <p>Each page of a mob has four tabs:</p>
             <ul>
               <li><strong>Genes</strong>: how common each gene is in each kind of biome.</li>
-              <li><strong>Families</strong>: the families that you know. A family stays "???" until you learn it.</li>
+              <li><strong>Families</strong>: the families that you know. You learn a family when you kill one of its mobs, or when one kills you.</li>
               <li><strong>History</strong>: a chart of the last 30 days. You see your own deeds in the lines.</li>
               <li><strong>Tree</strong>: when each family split from the plain mob.</li>
             </ul>
@@ -165,7 +165,7 @@ const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
         <h2><span class="n">VI.</span> Pick your perks</h2>
         <div class="body two">
           <div class="prose">
-            <p>You evolve too, but you choose how. Open the Player tab of the notebook. It has {slots.length + 1} gene slots: your inherited gene takes the first, and your knowledge opens the others, from {slots[1].knowledge} to {slots.at(-1).knowledge}.</p>
+            <p>You evolve too, but you choose how. Open the Player chapter of the notebook. It has {slots.length + 1} gene slots: your inherited gene takes the first, and your knowledge opens the others, from {slots[1].knowledge} to {slots.at(-1).knowledge}.</p>
             <p>Click an empty slot, then a perk. Each perk has a gain and a cost.{gills && <> Take {gills.name}: {clause(gills.gain)}. But {clause(gills.cost)}.</>} Some perks cannot go together.</p>
             <p>Your school decides how you get a perk:</p>
             <ul>
@@ -177,12 +177,12 @@ const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
           </div>
           <div class="figs">
             <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("player-perks")} alt="The Perks page of the notebook, with the perks and their XP costs" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 8.</span> The Perks page. The number is the XP cost for the Darwin school.</figcaption>
+              <div class="plate-frame"><img src={shot("notebook-player")} alt="The Player chapter of the notebook, with the inherited gene, the knowledge, and the slots" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 8.</span> The Player chapter: your inherited gene, your knowledge, and the slots that it opens.</figcaption>
             </figure>
             <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("player-darwin")} alt="The Slots page with an offer of three random perks" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 9.</span> A Darwin player gets three random perks for each slot.</figcaption>
+              <div class="plate-frame"><img src={shot("notebook-perks")} alt="The Perks tab of the notebook, with each perk and its XP cost" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 9.</span> The Perks tab. The number is the XP cost for the Darwin school.</figcaption>
             </figure>
           </div>
         </div>
