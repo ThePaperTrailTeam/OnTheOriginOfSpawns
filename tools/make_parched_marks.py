@@ -97,6 +97,10 @@ Pixel plan for the Fossils.
 - Last Stand has one broken rib: a gap in the front rib (x 23, y 22), with
   pale, jagged ends and a piece that has dropped (y 24). A tear in the body
   wrap over it (x 21 to 25, y 54 to 56) shows the break.
+
+The new gene of the wolf pressure.
+- Dry Bones (Fossils) has fine dry cracks and patches of pale dust on all
+  the bone, under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -789,6 +793,21 @@ def last_stand():
     return [erase("last_stand", "gap", [(23, 22)] + tear), end, dark, piece]
 
 
+def dry_bones():
+    # Cracked, dusty bones: fine dry cracks run along the bone, and pale
+    # dust lies in patches over it. They go under the marks of other genes
+    # (order -1).
+    dust = Mark(SAND[0], alpha=200, order=-1, materials=["bone"], size=16)
+    crack = Mark("#8A7E66", order=-1, materials=["bone"], size=16)
+    for y in range(16):
+        for x in range(16):
+            if noise100(x, y, 321) < 6:
+                crack.put((x, y))
+            elif noise100(x // 2, y // 2, 322) < 35:
+                dust.put((x, y), 225 + noise100(x, y, 323) * 30 // 100)
+    return [dust, crack]
+
+
 GENES = {
     "sap": sap,
     "fumble": fumble,
@@ -820,6 +839,7 @@ GENES = {
     "stoneskin": stoneskin,
     "sediment": sediment,
     "last_stand": last_stand,
+    "dry_bones": dry_bones,
 }
 
 MODELS = {

@@ -313,7 +313,7 @@ PARCHED_FAMILIES = {
     "windcarvers": ["long_wind", "gust_shot", "tailwind", "wind_dodge", "whirlwind_volley", "quickwind"],
     "vultures": ["carrion_eye", "circler", "gorge", "flock", "glide", "watcher"],
     "scorpions": ["stinger", "pincers", "carapace", "sand_hide", "venom_sac", "tail_whip"],
-    "fossils": ["petrified", "amber_heart", "bedrock_bones", "stoneskin", "sediment", "last_stand"],
+    "fossils": ["petrified", "amber_heart", "bedrock_bones", "stoneskin", "sediment", "last_stand", "dry_bones"],
 }
 
 PARCHED_EXTRA = {
