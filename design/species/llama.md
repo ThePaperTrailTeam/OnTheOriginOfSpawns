@@ -155,6 +155,13 @@ The visual column gives the region and the mark.
 | Peak Runner | Highlander | `warm` | 20% more speed in a cold biome | 10% less damage | Body: a pale ruff on the neck |
 | Retreat Spit | Highlander, sub Spitter | `crowd` | It keeps 8 blocks away from its target while it spits | 10% less maximum health | Head: dark fur behind the ears |
 
+## Display and parasite genes
+
+- Display genes: Caravan Call and Rally Spit. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Trail Rest and Thick Wool.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
