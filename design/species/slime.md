@@ -101,6 +101,7 @@ The visual column gives the region and the mark.
 | Swell | Giant | `alone` | After 60 seconds out of combat, it grows one size, up to size 4 | 10% less maximum health | Core: a swollen core |
 | Mother Gel | Giant, sub Splitter | `critical` | When it splits, its pieces get Resistance for 10 seconds | It hops 10% less often | Body: small cubes in the gel. This changes the model |
 | Wide Reach | Giant | `unreached` | It hits from 1 block farther | 10% less damage | Face: a wide, open mouth |
+| Sun Gel | Giant | `day` | It heals 1 health each 5 seconds in daylight | It is 10% smaller | Top of the body: warmer, clearer gel |
 
 ### Splitter genes
 
