@@ -1,0 +1,108 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
+import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.NeutralMobs;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Checks the genes of an iron golem: the pool, the built golems, the anger, the hit, and the reused effects.
+ */
+public class IronGolemEffectsTest {
+	static final Identifier IRON_GOLEM = Identifier.withDefaultNamespace("iron_golem");
+	static final Identifier SKIN = Identifier.fromNamespaceAndPath("originofspawns_test", "test_iron_golem_skin");
+
+	static IronGolem golem(GameTestHelper helper, BlockPos pos, String... genes) {
+		return MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, pos, genes);
+	}
+
+	static BiomeCategory category(GameTestHelper helper, BlockPos pos) {
+		return BiomeCategory.of(helper.getLevel().getBiome(helper.absolutePos(pos)));
+	}
+
+	@GameTest
+	public void anIronGolemGetsGenesFromThePool(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		float before = pools.frequency(IRON_GOLEM, category, SKIN);
+		pools.setFrequency(IRON_GOLEM, category, SKIN, 1.0F);
+		IronGolem golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, pos);
+		pools.setFrequency(IRON_GOLEM, category, SKIN, before);
+		CarriedGenes genes = golem.getAttached(ModAttachments.GENES);
+		helper.assertTrue(genes != null && genes.genes().contains(SKIN), "the iron golem takes the gene from the pool");
+		helper.assertTrue(NeutralMobs.isNeutralFighter(golem), "the iron golem is a neutral fighter");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachDeathOfAnIronGolemCountsAngryOrNot(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		IronGolem calm = golem(helper, pos);
+		float before = pools.frequency(IRON_GOLEM, category, SKIN);
+		calm.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(calm.isDeadOrDying(), "the calm golem dies");
+		float afterCalm = pools.frequency(IRON_GOLEM, category, SKIN);
+		helper.assertTrue(afterCalm > before, "the death of a calm golem raises the fire gene");
+		IronGolem angry = golem(helper, new BlockPos(5, 1, 5));
+		angry.setTarget(CreeperEffectsTest.survivalPlayer(helper).player());
+		angry.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(pools.frequency(IRON_GOLEM, category, SKIN) > afterCalm, "the death of an angry golem raises it too");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGainsOfAnIronGolemActOnAPlayerOnlyWhileItFightsThatPlayer(GameTestHelper helper) {
+		IronGolem fighter = golem(helper, new BlockPos(1, 1, 1), "test_aura", "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		var hit = helper.getLevel().damageSources().mobAttack(fighter);
+		fighter.tickCount = 20;
+		GeneBehaviors.tick(fighter, helper.getLevel());
+		helper.assertFalse(player.hasEffect(MobEffects.WEAKNESS), "a calm golem gives no Weakness");
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "a calm golem has no first strike");
+		fighter.setTarget(player);
+		GeneBehaviors.tick(fighter, helper.getLevel());
+		helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "an iron golem that fights the player gives Weakness");
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, hit, 10.0F) - 15.0F) < 0.001F,
+				"an iron golem that fights the player has its first strike");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBuiltIronGolemGetsNoGenesAndItsDeathDoesNotCount(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(3, 1, 3);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		float before = pools.frequency(IRON_GOLEM, category, SKIN);
+		pools.setFrequency(IRON_GOLEM, category, SKIN, 1.0F);
+		IronGolem built = EntityTypes.IRON_GOLEM.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		built.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(pos)), 0.0F, 0.0F);
+		built.setNoAi(true);
+		// A player builds a golem: the game marks it before it adds the golem to the world.
+		built.setPlayerCreated(true);
+		helper.getLevel().addFreshEntity(built);
+		pools.setFrequency(IRON_GOLEM, category, SKIN, before);
+		helper.assertFalse(built.hasAttached(ModAttachments.GENES), "a built golem gets no genes");
+		helper.assertTrue(NeutralMobs.outsidePool(built), "a built golem is out of the pool");
+		built.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(built.isDeadOrDying(), "the built golem dies");
+		helper.assertValueEqual(pools.frequency(IRON_GOLEM, category, SKIN), before, "the death of a built golem does not count");
+		helper.succeed();
+	}
+}
