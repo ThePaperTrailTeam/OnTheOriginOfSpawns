@@ -69,6 +69,7 @@
 		"HurtByTargetGoalAccessor",
 		"HurtByTargetGoalMixin",
 		"InfestedBlockMixin",
+		"IronGolemMixin",
 		"LargeFireballMixin",
 		"LavaFluidMixin",
 		"LeapAtTargetGoalMixin",

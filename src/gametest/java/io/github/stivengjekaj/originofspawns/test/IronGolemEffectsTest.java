@@ -105,4 +105,18 @@ public class IronGolemEffectsTest {
 		helper.assertValueEqual(pools.frequency(IRON_GOLEM, category, SKIN), before, "the death of a built golem does not count");
 		helper.succeed();
 	}
+
+	static final ReusedEffects.Maker GOLEM_MAKER = (helper, pos, genes) -> golem(helper, pos, genes);
+
+	@GameTest
+	public void theRealHitOfAnIronGolemRunsItsHitGenes(GameTestHelper helper) {
+		ReusedEffects.meleeHitGenes(helper, GOLEM_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aShieldSmashStopsARaisedShield(GameTestHelper helper) {
+		ReusedEffects.meleeShieldBreak(helper, GOLEM_MAKER);
+		helper.succeed();
+	}
 }
