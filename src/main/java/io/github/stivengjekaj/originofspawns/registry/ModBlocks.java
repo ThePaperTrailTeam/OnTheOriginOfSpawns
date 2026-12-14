@@ -1,20 +1,40 @@
 package io.github.stivengjekaj.originofspawns.registry;
 
+import java.util.Set;
+
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.player.GlowLightBlock;
+import io.github.stivengjekaj.originofspawns.society.RoyalSocietyDeskBlock;
+import io.github.stivengjekaj.originofspawns.society.RoyalSocietyDeskBlockEntity;
+import io.github.stivengjekaj.originofspawns.society.RoyalSocietyDeskMenu;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 
 public final class ModBlocks {
 	public static final ResourceKey<Block> GLOW_LIGHT_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("glow_light"));
 	public static final Block GLOW_LIGHT = Registry.register(BuiltInRegistries.BLOCK, GLOW_LIGHT_KEY,
 			new GlowLightBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT).setId(GLOW_LIGHT_KEY).noLootTable()));
+
+	public static final ResourceKey<Block> DESK_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("royal_society_desk"));
+	public static final Block DESK = Registry.register(BuiltInRegistries.BLOCK, DESK_KEY,
+			new RoyalSocietyDeskBlock(BlockBehaviour.Properties.of().setId(DESK_KEY).mapColor(MapColor.COLOR_BROWN)
+					.strength(2.5F).sound(SoundType.WOOD).ignitedByLava().noOcclusion()));
+	public static final BlockEntityType<RoyalSocietyDeskBlockEntity> DESK_ENTITY = Registry.register(
+			BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("royal_society_desk"),
+			new BlockEntityType<>(RoyalSocietyDeskBlockEntity::new, Set.of(DESK)));
+	public static final MenuType<RoyalSocietyDeskMenu> DESK_MENU = Registry.register(BuiltInRegistries.MENU,
+			OriginOfSpawns.id("royal_society_desk"), new MenuType<>(RoyalSocietyDeskMenu::new, FeatureFlags.VANILLA_SET));
 
 	private ModBlocks() {
 	}

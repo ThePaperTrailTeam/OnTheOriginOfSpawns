@@ -19,6 +19,15 @@ public final class ModItems {
 	public static final Item BEAGLE_NOTEBOOK = Registry.register(BuiltInRegistries.ITEM, BEAGLE_NOTEBOOK_KEY,
 			new BeagleNotebookItem(new Item.Properties().setId(BEAGLE_NOTEBOOK_KEY).stacksTo(1)));
 
+	public static final ResourceKey<Item> DESK_KEY =
+			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("royal_society_desk"));
+	public static final Item DESK = Registry.register(BuiltInRegistries.ITEM, DESK_KEY,
+			new net.minecraft.world.item.BlockItem(ModBlocks.DESK, new Item.Properties().setId(DESK_KEY)
+					.useBlockDescriptionPrefix()));
+
+	private static final ResourceKey<CreativeModeTab> FUNCTIONAL =
+			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("functional_blocks"));
+
 	private static final ResourceKey<CreativeModeTab> TOOLS =
 			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities"));
 
@@ -27,5 +36,6 @@ public final class ModItems {
 
 	public static void register() {
 		CreativeModeTabEvents.modifyOutputEvent(TOOLS).register(output -> output.accept(BEAGLE_NOTEBOOK));
+		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL).register(output -> output.accept(DESK));
 	}
 }

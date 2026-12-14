@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		"SSS",
+		"BGB",
+		"P P"
+	],
+	"key": {
+		"S": "#minecraft:wooden_slabs",
+		"B": "minecraft:book",
+		"G": "minecraft:spyglass",
+		"P": "#minecraft:planks"
+	},
+	"result": {
+		"id": "originofspawns:royal_society_desk"
+	}
+}
