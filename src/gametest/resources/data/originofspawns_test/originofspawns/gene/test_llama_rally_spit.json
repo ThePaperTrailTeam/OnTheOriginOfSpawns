@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:llama",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "call_on_hit", "radius": 8, "hits": "projectile" }],
+	"mutation_rate": 0
+}

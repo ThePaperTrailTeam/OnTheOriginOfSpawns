@@ -239,4 +239,85 @@ public class LlamaEffectsTest {
 		helper.assertTrue(feud.getTarget() == player, "it attacks the player again when it sees the player");
 		helper.succeed();
 	}
+
+	/**
+	 * Returns the damage source of a spit of the llama, as the vanilla spit makes it.
+	 */
+	static net.minecraft.world.damagesource.DamageSource spitHit(GameTestHelper helper, Llama llama) {
+		var spit = new net.minecraft.world.entity.projectile.LlamaSpit(helper.getLevel(), llama);
+		return helper.getLevel().damageSources().spit(spit, llama);
+	}
+
+	@GameTest
+	public void aSpitterSpitDoesTwoTimesTheDamage(GameTestHelper helper) {
+		Llama plain = llama(helper, new BlockPos(1, 1, 1));
+		Llama hard = llama(helper, new BlockPos(5, 1, 5), "test_llama_hard_spit");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 3));
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, spitHit(helper, plain), 1.0F), 1.0F, "the vanilla spit does 1 damage");
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, spitHit(helper, hard), 1.0F), 2.0F, "the Spitter spit does 2");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHerdPrideSpitHitsHarderWithLlamasNear(GameTestHelper helper) {
+		Llama pride = llama(helper, new BlockPos(4, 1, 4), "test_rally_cry");
+		llama(helper, new BlockPos(2, 1, 4));
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(pig, spitHit(helper, pride), 10.0F) - 10.5F) < 0.001F,
+				"5% more spit damage for the one llama near");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRapidSpitAndAFarSpitChangeTheTimeAndTheRangeOfTheSpit(GameTestHelper helper) {
+		Llama plain = llama(helper, new BlockPos(1, 1, 1));
+		Llama rapid = llama(helper, new BlockPos(5, 1, 1), "test_quick_fire");
+		Llama far = llama(helper, new BlockPos(5, 1, 5), "test_eagle_eye");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(1, 1, 5));
+		helper.assertValueEqual(GeneBehaviors.scaleThrowInterval(plain, 40), 40, "the vanilla llama spits each 2 seconds");
+		helper.assertValueEqual(GeneBehaviors.scaleThrowInterval(rapid, 40), 27, "1.5 times as often");
+		helper.assertValueEqual(GeneBehaviors.throwRangeMultiplier(far, pig), 1.5F, "the spit reaches 1.5 times as far");
+		// The llama spits with the vanilla ranged attack goal, which the throw genes change.
+		var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) rapid).originofspawns$goalSelector()
+				.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+				.filter(net.minecraft.world.entity.ai.goal.RangedAttackGoal.class::isInstance).findFirst();
+		helper.assertTrue(goal.isPresent(), "the llama spits with the ranged attack goal");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anAcidSpitPoisonsTheTarget(GameTestHelper helper) {
+		Llama acid = llama(helper, new BlockPos(1, 1, 1), "test_llama_acid_spit");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 4));
+		GeneCombat.onProjectileHit(acid, pig);
+		var poison = pig.getEffect(MobEffects.POISON);
+		helper.assertTrue(poison != null && poison.getDuration() == 60, "the spit gives Poison for 3 seconds");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRallySpitCallsTheLlamasToThePlayerThatItHits(GameTestHelper helper) {
+		Llama rally = llama(helper, new BlockPos(1, 1, 1), "test_llama_rally_spit");
+		Llama herd = llama(helper, new BlockPos(5, 1, 5));
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		GeneCombat.onProjectileHit(rally, player);
+		helper.assertTrue(herd.getTarget() == null, "a spit at a player that it does not fight calls no one");
+		rally.setTarget(player);
+		GeneCombat.onProjectileHit(rally, player);
+		helper.assertTrue(herd.getTarget() == player, "the spit calls the herd to the player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aKickBackKicksAPlayerThatHurtsIt(GameTestHelper helper) {
+		Llama kicker = llama(helper, new BlockPos(1, 1, 1), "test_kick");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 1, 1))));
+		float health = player.getHealth();
+		helper.assertValueEqual(GeneCombat.kick(kicker, helper.getLevel(), player), 1, "the llama kicks the player");
+		helper.assertTrue(player.getHealth() < health, "the kick hurts the player");
+		helper.succeed();
+	}
+
 }
