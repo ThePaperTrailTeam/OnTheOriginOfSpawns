@@ -239,6 +239,55 @@ public class BeeEffectsTest {
 	}
 
 	@GameTest
+	public void theReusedCombatEffectsWorkOnABee(GameTestHelper helper) {
+		ReusedEffects.thorns(helper, BEE_MAKER);
+		ReusedEffects.damageTaken(helper, BEE_MAKER);
+		ReusedEffects.deathCloud(helper, BEE_MAKER);
+		ReusedEffects.callOnHurt(helper, BEE_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSwarmMightAddsDamageForEachBeeNear(GameTestHelper helper) {
+		ReusedEffects.rally(helper, BEE_MAKER, "test_rally_cry");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aZigzagStepsAsideFromAnAimedBow(GameTestHelper helper) {
+		ReusedEffects.sidestep(helper, BEE_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBarbedStingMakesTheStingsOfTheBeeSlower(GameTestHelper helper) throws ReflectiveOperationException {
+		var method = net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class.getDeclaredMethod("getAttackInterval");
+		method.setAccessible(true);
+		int[] intervals = new int[2];
+		Bee[] bees = {bee(helper, new BlockPos(1, 1, 1)), bee(helper, new BlockPos(5, 1, 5), "test_bee_barbed")};
+		for (int i = 0; i < 2; i++) {
+			var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) bees[i]).originofspawns$goalSelector()
+					.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+					.filter(net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class::isInstance).findFirst().orElseThrow();
+			intervals[i] = (int) method.invoke(goal);
+		}
+		helper.assertValueEqual(intervals[0], 20, "the vanilla bee stings each second");
+		helper.assertValueEqual(intervals[1], 23, "15% slower stings");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFuryStingHitsHarderWhileItIsWounded(GameTestHelper helper) {
+		Bee fury = bee(helper, new BlockPos(1, 1, 1), "test_gore_rage");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
+		var sting = helper.getLevel().damageSources().sting(fury);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, sting, 10.0F), 10.0F, "normal damage at full health");
+		fury.setHealth(4.0F);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, sting, 10.0F), 13.0F, "30% more damage under half health");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void anAlarmScentSendsTheHiveAtAStungPlayer(GameTestHelper helper) {
 		var player = CreeperEffectsTest.survivalPlayer(helper).player();
 		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
@@ -248,5 +297,66 @@ public class BeeEffectsTest {
 		helper.assertTrue(stinger.doHurtTarget(helper.getLevel(), player), "the bee stings the player");
 		helper.assertValueEqual(hivemate.getTarget(), player, "the other bee targets the player");
 		helper.succeed();
+	}
+
+	@GameTest
+	public void aDiveStingDivesAtATargetBelow(GameTestHelper helper) {
+		Bee diver = bee(helper, new BlockPos(1, 4, 1), "test_bee_dive");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		diver.setTarget(pig);
+		var dive = io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(diver)
+				.filter(io.github.stivengjekaj.originofspawns.definition.GeneEffect.Dive.class::isInstance)
+				.map(io.github.stivengjekaj.originofspawns.definition.GeneEffect.Dive.class::cast).findFirst().orElseThrow();
+		helper.assertTrue(GeneBehaviors.dive(diver, dive), "the bee dives at the pig below");
+		helper.assertTrue(diver.getDeltaMovement().y < 0.0 && diver.getDeltaMovement().x > 0.0, "the dive goes down at the pig");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFlitDodgesAMeleeHit(GameTestHelper helper) {
+		Bee flit = bee(helper, new BlockPos(1, 1, 1), "test_bee_flit");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 1));
+		helper.assertTrue(GeneCombat.dodgesMelee(flit, helper.getLevel().damageSources().mobAttack(pig)), "the bee dodges the hit");
+		helper.assertFalse(GeneCombat.dodgesMelee(flit, helper.getLevel().damageSources().generic()), "no dodge of other damage");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBaneWardTakesLessExtraDamageFromBaneOfArthropods(GameTestHelper helper) {
+		Bee ward = bee(helper, new BlockPos(1, 1, 1), "test_bane_plate");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var sword = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
+		sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+				.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.BANE_OF_ARTHROPODS), 2);
+		player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, sword);
+		// 7 damage of the sword and 5 extra damage of Bane of Arthropods II.
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(ward, helper.getLevel().damageSources().playerAttack(player), 12.0F)
+				- 7.0F) < 0.001F, "the gene takes away the extra damage of Bane of Arthropods");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void wetWingsTakeNoDamageFromDrowning(GameTestHelper helper) {
+		Bee wet = bee(helper, new BlockPos(1, 1, 1), "test_bee_wet_wings");
+		helper.assertValueEqual(GeneCombat.modifyDamage(wet, helper.getLevel().damageSources().drown(), 1.0F), 0.0F,
+				"no damage from drowning");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theFlyingSpeedGenesActOnABee(GameTestHelper helper) {
+		Bee fast = bee(helper, new BlockPos(1, 1, 1), "test_bee_fast_wings");
+		io.github.stivengjekaj.originofspawns.evolution.GeneEffects.applyAttributes(fast,
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.sources(helper.getLevel().registryAccess(),
+						fast.getAttached(ModAttachments.GENES)));
+		var flying = fast.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED);
+		helper.assertTrue(Math.abs(flying.getValue() - flying.getBaseValue() * 1.2) < 0.0001, "20% more flying speed");
+		Bee escort = bee(helper, new BlockPos(5, 1, 5), "test_bee_escort");
+		bee(helper, new BlockPos(6, 1, 5));
+		helper.succeedWhen(() -> {
+			var speed = escort.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FLYING_SPEED);
+			helper.assertTrue(Math.abs(speed.getValue() - speed.getBaseValue() * 1.2) < 0.0001,
+					"20% more flying speed with another bee near");
+		});
 	}
 }
