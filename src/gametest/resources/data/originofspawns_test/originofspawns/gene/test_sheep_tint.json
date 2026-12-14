@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "hidden_from_hunters", "blocks": 4, "hostile": true }],
+	"mutation_rate": 0
+}

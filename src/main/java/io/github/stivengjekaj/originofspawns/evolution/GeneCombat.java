@@ -1590,7 +1590,18 @@ public final class GeneCombat {
 	 */
 	public static boolean ignores(Mob mob, LivingEntity target) {
 		return GeneEffects.of(target).anyMatch(effect -> effect instanceof GeneEffect.IgnoredBy ignored
-				&& ignored.mobs().contains(mob.getType().builtInRegistryHolder()));
+				&& ignored.mobs().contains(mob.getType().builtInRegistryHolder())
+				|| effect instanceof GeneEffect.HiddenFromHunters hidden && hiddenFrom(mob, target, hidden));
+	}
+
+	/**
+	 * Returns true if the hidden effect of the target hides it from the mob: the mob is a hunter of the effect, it is
+	 * farther than the blocks, and the state of the target is true.
+	 */
+	static boolean hiddenFrom(Mob mob, LivingEntity target, GeneEffect.HiddenFromHunters hidden) {
+		boolean hunter = hidden.hunters().contains(mob.getType().builtInRegistryHolder())
+				|| hidden.hostile() && mob instanceof net.minecraft.world.entity.monster.Enemy;
+		return hunter && mob.distanceTo(target) > hidden.blocks() && test(target, hidden.when());
 	}
 
 	/**

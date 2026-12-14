@@ -98,4 +98,19 @@ public class SheepEffectsTest {
 		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.STONE, new BlockPos(3, 0, 3));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aTinterIsHiddenFromWolvesAndHostileMobsFartherThanItsBlocks(GameTestHelper helper) {
+		Sheep sheep = sheep(helper, new BlockPos(1, 1, 1), "test_sheep_tint");
+		var wolf = HabitatSocialTest.mob(helper, EntityTypes.WOLF, new BlockPos(7, 1, 1));
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 7));
+		var near = HabitatSocialTest.mob(helper, EntityTypes.WOLF, new BlockPos(3, 1, 1));
+		wolf.setTarget(sheep);
+		zombie.setTarget(sheep);
+		near.setTarget(sheep);
+		helper.assertTrue(wolf.getTarget() == null, "a wolf 6 blocks away does not target the sheep");
+		helper.assertTrue(zombie.getTarget() == null, "a zombie 6 blocks away does not target the sheep");
+		helper.assertTrue(near.getTarget() == sheep, "a wolf 2 blocks away targets the sheep");
+		helper.succeed();
+	}
 }

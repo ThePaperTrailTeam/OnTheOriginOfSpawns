@@ -467,7 +467,8 @@ public sealed interface GeneEffect {
 			Map.entry("regrow_meals", RegrowMeals.CODEC),
 			Map.entry("feed_regrow", FeedRegrow.CODEC),
 			Map.entry("graze_rate", GrazeRate.CODEC),
-			Map.entry("graze_strip", GrazeStrip.CODEC)
+			Map.entry("graze_strip", GrazeStrip.CODEC),
+			Map.entry("hidden_from_hunters", HiddenFromHunters.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8092,6 +8093,27 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "graze_strip";
+		}
+	}
+
+	/**
+	 * The hunters target the mob only in this many blocks while the state is true. With {@code hostile}, the hostile mobs
+	 * also count as hunters. Tinters: wolves in 14, 12, and 8 blocks. Dusk Fleece: wolves and hostile mobs in 6 blocks at
+	 * night.
+	 */
+	record HiddenFromHunters(float blocks, HolderSet<EntityType<?>> hunters, boolean hostile, When when) implements GeneEffect {
+		public static final MapCodec<HiddenFromHunters> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 128.0F).fieldOf("blocks").forGetter(HiddenFromHunters::blocks),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("hunters",
+						HolderSet.direct(net.minecraft.world.entity.EntityTypes.WOLF.builtInRegistryHolder()))
+						.forGetter(HiddenFromHunters::hunters),
+				Codec.BOOL.optionalFieldOf("hostile", false).forGetter(HiddenFromHunters::hostile),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HiddenFromHunters::when)
+		).apply(instance, HiddenFromHunters::new));
+
+		@Override
+		public String type() {
+			return "hidden_from_hunters";
 		}
 	}
 }
