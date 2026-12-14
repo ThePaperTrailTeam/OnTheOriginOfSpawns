@@ -1,0 +1,277 @@
+"""Make the gene visuals of the camel, from design/species/camel.md.
+
+Usage: python3 tools/make_camel_marks.py (from the root of the repository)
+
+The camel texture is 128x128, and it uses the camel region map. The baby
+has its own model and shows no marks. The saddle draws over the marks. The
+parts (make_camel_husk_region_map.py gives the uv of each part):
+- the body. It does not turn: its top face is the back, its bottom face is
+  the belly, its front face is the chest, and its back face is the rump. On
+  a side, the script counts the columns from the chest (0) to the rump (26),
+  and the rows from the back (0) to the belly (11). On the top and the
+  bottom, the script counts the columns across (0 to 14) and the rows from
+  the rump (0) to the chest (26).
+- the hump, on the middle of the back.
+- the low neck, that goes forward from the body, and the high neck, that
+  stands up. The top of the low neck is the crest. The back face of the high
+  neck is the back of the neck.
+- the ears.
+- the four legs. Each leg has its own pixels: 21 rows, with the foot in rows
+  19 and 20. Row 9 to 11 is the knee. The back face is the back of the leg.
+Each gene keeps to its own zone, so that the marks stack:
+- The ears: Sour Temper.
+- The neck. Strong Back has the crest: the top of the low neck and the back
+  of the high neck. Bactrian Coat has the low neck: its bottom and rows 4 to
+  7 of its sides.
+- The hump: the top of the hump is the pale top of Tall Hump.
+- The body. Broad Saddle has rows 0 to 3 of columns 8 to 18 of the sides.
+  Sand Coat has patches on rows 5 to 11 of the sides. Quick Recovery has the
+  middle of the belly.
+- The legs. High Perch has rows 1 to 3. Dash Kick has the knees on the sides
+  of the legs, and Knee Calluses on the front. Hind Kick has rows 7 to 11 of
+  the back of the hind legs. Dune Stride has rows 14 to 17, and Sand Pads the
+  feet, rows 18 to 20 and the bottom.
+Sun Coat and the pale lower legs of Far Dash change the color of a whole
+part. They go under the marks of the other genes (order -1).
+Tall Hump is also a gene model on the bone hump: a taller hump that uses the
+texture of the camel.
+This script needs Pillow.
+"""
+import json
+import os
+
+from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, write_species
+from make_husk_marks import MODEL_DIR
+
+REGION_MAP = "originofspawns:textures/region/camel.png"
+TEXTURES = ["assets/minecraft/textures/entity/camel/camel.png"]
+
+BODY = Box(0, 25, 15, 12, 27)
+HUMP = Box(74, 0, 9, 5, 11)
+LOW_NECK = Box(60, 24, 7, 8, 19)
+HIGH_NECK = Box(21, 0, 7, 14, 7)
+EARS = (Box(45, 0, 3, 1, 2), Box(67, 0, 3, 1, 2))
+HIND_LEGS = (Box(58, 16, 5, 21, 5), Box(94, 16, 5, 21, 5))
+FRONT_LEGS = (Box(0, 0, 5, 21, 5), Box(0, 26, 5, 21, 5))
+LEGS = HIND_LEGS + FRONT_LEGS
+SIDES = ("right", "front", "left", "back")
+
+DARK = "#4A3428"
+DEEP = "#6E5038"
+PALE = "#F0DCB4"
+SAND = "#D8B878"
+GRAY = "#8E8478"
+
+
+def flank(c, r):
+    return BODY.side(c, r, "front")
+
+
+def legs(rows, faces=SIDES, which=LEGS):
+    return [p for b in which for p in b.cells(faces, rows=rows)]
+
+
+# The Loper genes.
+
+def far_dash():
+    # Long, pale lower legs: the low half of each leg is pale, from under
+    # the knee to the foot, with a ragged high edge.
+    pale = Mark(PALE, alpha=170, order=-1)
+    put(pale, ragged(legs(range(12, 19)), legs([12]), 55, 3101))
+    return [pale]
+
+
+def quick_recovery():
+    # A lean, dark line on the belly: a thin, dark line runs along the
+    # middle of the belly, from the chest to the hind legs.
+    line = Mark(DARK, alpha=200)
+    edge = Mark(DEEP, alpha=120)
+    for r in range(4, 24):
+        put(line, [BODY.at("bottom", 7, r)])
+        put(edge, [BODY.at("bottom", 6, r), BODY.at("bottom", 8, r)])
+    return [line, edge]
+
+
+def dash_kick():
+    # Dark, scuffed knees: the knees are dark on the sides of each leg. The
+    # dark is rough, with a softer row over and under it.
+    dark = Mark(DARK, alpha=190)
+    edge = Mark(DEEP, alpha=120)
+    for x, y in legs((10,), ("right", "left")):
+        dark.put((x, y))
+    for x, y in legs((9, 11), ("right", "left")):
+        (dark if noise100(x, y, 3201) < 45 else edge).put((x, y))
+    return [dark, edge]
+
+
+# The Trekker genes.
+
+def tall_hump():
+    # A tall, full hump with a pale top: the gene model tall_hump_hump, and
+    # a pale top on the hump. The model uses the top of the hump, so it is
+    # pale too.
+    pale = Mark(PALE, alpha=200)
+    edge = Mark(PALE, alpha=110)
+    put(pale, HUMP.cells("top"))
+    put(edge, HUMP.cells(SIDES, rows=[0]))
+    return [pale, edge]
+
+
+def tall_hump_model():
+    # A taller hump: a second hump, 7x2x9, on the top of the vanilla hump,
+    # and a small cap, 5x1x7, on top of it. On the bone hump, -y is up, and
+    # the top of the hump is at y -5. Each part sinks 0.1 pixel into the part
+    # under it. The saddle sits round the hump, so it draws over the sides.
+    parts = [
+        {"bone": "hump", "uv": [76, 2], "from": [-3.5, -6.9, -4.5], "size": [7, 2, 9]},
+        {"bone": "hump", "uv": [80, 4], "from": [-2.5, -7.8, -3.5], "size": [5, 1, 7]},
+    ]
+    model = {"mob_texture": True, "texture_width": 128, "texture_height": 128, "parts": parts}
+    with open(os.path.join(MODEL_DIR, "tall_hump_hump.json"), "w") as fh:
+        json.dump(model, fh, indent="\t")
+        fh.write("\n")
+
+
+def sun_coat():
+    # Pale, sun-bleached fur on the back: the back is pale, and the pale
+    # fades down the high rows of the sides.
+    pale = Mark(PALE, alpha=150, order=-1)
+    fade = Mark(PALE, alpha=80, order=-1)
+    put(pale, BODY.cells("top"))
+    for c in range(27):
+        put(fade, flank(c, 0))
+    return [pale, fade]
+
+
+def bactrian_coat():
+    # Long, shaggy fur on the low neck: long strands of darker fur hang from
+    # the low neck, on its bottom and on the low rows of its sides. The
+    # strands are of uneven length, so the low edge is ragged.
+    shag = Mark("#A07440", alpha=190)
+    strand = Mark(DEEP, alpha=180)
+    for x, y in LOW_NECK.cells("bottom"):
+        (strand if x % 3 == 0 else shag).put((x, y))
+    for c in range(19):
+        top = 4 + noise100(c, 0, 3251) % 3
+        for r in range(top, 8):
+            for p in LOW_NECK.side(c, r, "front"):
+                (strand if p[0] % 3 == 0 else shag).put(p)
+    return [shag, strand]
+
+
+# The Burdener genes.
+
+def broad_saddle():
+    # A broad, pale patch where the saddle sits: a pale patch lies on the
+    # high rows of each side, under the saddle, with a soft edge.
+    pale = Mark(PALE, alpha=190)
+    cells = [p for c in range(9, 18) for r in range(4) for p in flank(c, r)]
+    put(pale, cells)
+    near = [p for c in range(8, 19) for r in range(4) for p in flank(c, r)]
+    return [pale, soft(pale, near, 100, 3301, 70)]
+
+
+def strong_back():
+    # A thick, dark ridge on the top of the neck: the crest of the low neck
+    # and the back of the high neck are dark, with a lighter edge.
+    dark = Mark(DARK, alpha=175)
+    edge = Mark(DEEP, alpha=110)
+    for c in range(7):
+        for r in range(19):
+            (edge if c in (0, 6) else dark).put(LOW_NECK.at("top", c, r))
+        for r in range(14):
+            (edge if c in (0, 6) else dark).put(HIGH_NECK.at("back", c, r))
+    return [dark, edge]
+
+
+def high_perch():
+    # Pale bands round the top of the legs: rows 1 to 3 of each leg are
+    # pale.
+    band = Mark(PALE, alpha=200)
+    put(band, legs((1, 2, 3)))
+    return [band]
+
+
+# The Sandtreader genes.
+
+def sand_pads():
+    # Wide, pale pads on the feet: the feet are pale, with a darker line
+    # where the pad meets the leg.
+    pad = Mark("#E8D4AC", alpha=215)
+    line = Mark(DEEP, alpha=150)
+    put(pad, legs((19, 20)) + [p for b in LEGS for p in b.cells("bottom")])
+    put(line, [p for p in legs((18,)) if noise100(*p, 3401) < 60])
+    return [pad, line]
+
+
+def sand_coat():
+    # Sand-colored patches that break the outline: round patches of sand
+    # color lie on the low rows of the sides, and some run over the edge
+    # onto the belly.
+    sand = Mark("#E6CFA0", alpha=215)
+    cells = []
+    for cc, cr, rc, rr in ((4, 7, 2.5, 2), (11, 9, 3, 2.2), (19, 6.5, 2.5, 1.8), (24, 9.5, 2, 2)):
+        for c in range(27):
+            for r in range(5, 12):
+                if ((c - cc) / rc) ** 2 + ((r - cr) / rr) ** 2 <= 1:
+                    cells += flank(c, r)
+    put(sand, cells)
+    near = [p for c in range(27) for r in range(5, 12) for p in flank(c, r)]
+    return [sand, soft(sand, near, 110, 3501, 75)]
+
+
+def dune_stride():
+    # Dark socks on all four legs: rows 14 to 17 of each leg are dark, with
+    # a ragged high edge.
+    sock = Mark(DARK, alpha=210)
+    put(sock, ragged(legs(range(14, 18)), legs([14]), 55, 3601))
+    return [sock]
+
+
+# The Kicker genes.
+
+def hind_kick():
+    # Dark hocks on the hind legs: the back of each hind leg is dark at the
+    # hock, rows 7 to 11, with a soft edge on the sides over the knee.
+    hock = Mark(DARK, alpha=210)
+    edge = Mark(DEEP, alpha=130)
+    put(hock, legs(range(7, 12), ("back",), HIND_LEGS))
+    for b in HIND_LEGS:
+        for r in (7, 8):
+            put(edge, [b.at("right", 0, r), b.at("left", 4, r)])
+    return [hock, edge]
+
+
+def knee_calluses():
+    # Gray, thick calluses on the knees: the front of each knee is a gray,
+    # rough callus.
+    callus = Mark(GRAY, alpha=215)
+    crack = Mark("#5E564E", alpha=200)
+    for x, y in legs((8, 9, 10, 11), ("front",)):
+        (crack if noise100(x, y, 3701) < 25 else callus).put((x, y))
+    return [callus, crack]
+
+
+def sour_temper():
+    # Dark, flat ears: the ears are dark.
+    dark = Mark(DARK, alpha=225)
+    for b in EARS:
+        put(dark, b.cells())
+    return [dark]
+
+
+GENES = {
+    "far_dash": far_dash, "quick_recovery": quick_recovery, "dash_kick": dash_kick,
+    "tall_hump": tall_hump, "sun_coat": sun_coat, "bactrian_coat": bactrian_coat,
+    "broad_saddle": broad_saddle, "strong_back": strong_back, "high_perch": high_perch,
+    "sand_pads": sand_pads, "sand_coat": sand_coat, "dune_stride": dune_stride,
+    "hind_kick": hind_kick, "knee_calluses": knee_calluses, "sour_temper": sour_temper,
+}
+
+MODEL_GENES = {
+    "tall_hump": (tall_hump_model, "tall_hump_hump"),
+}
+
+
+if __name__ == "__main__":
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "camel genes", depth=0.5)

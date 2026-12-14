@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/camel.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tall_hump_0.png",
+				"tint": "#DBC8A4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tall_hump_1.png",
+				"tint": "#DBC8A4"
+			}
+		}
+	],
+	"model": "originofspawns:tall_hump_hump"
+}

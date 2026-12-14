@@ -2682,6 +2682,23 @@ for key, name, cubes, piv in (("horse", "horse_chestnut", EQUINE_CUBES, EQUINE_P
 BRED_OVER["horse_creamy_white"] = "assets/minecraft/textures/entity/horse/horse_markings_white.png"
 
 
+# The camel, from AdultCamelModel, with the bones of the camel husk.
+CAMEL_FAMILIES = {
+    "lopers": ["far_dash", "quick_recovery", "dash_kick"],
+    "trekkers": ["tall_hump", "sun_coat", "bactrian_coat"],
+    "burdeners": ["broad_saddle", "strong_back", "high_perch"],
+    "sandtreaders": ["sand_pads", "sand_coat", "dune_stride"],
+    "kickers": ["hind_kick", "knee_calluses", "sour_temper"],
+}
+CAMEL_EXTRA = bred_extra(CAMEL_FAMILIES, {
+    "lopers": ["far_dash", "dash_kick"], "trekkers": ["tall_hump", "sun_coat"],
+    "burdeners": ["broad_saddle", "strong_back"], "sandtreaders": ["sand_coat", "dune_stride"],
+    "kickers": ["hind_kick", "sour_temper"],
+}, "sandtreaders")
+add_bred("camel", "assets/minecraft/textures/entity/camel/camel.png", CAMEL_HUSK_CUBES, CAMEL_HUSK_PIVOTS,
+         CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP, CAMEL_FAMILIES, CAMEL_EXTRA, HORSE_VIEWS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

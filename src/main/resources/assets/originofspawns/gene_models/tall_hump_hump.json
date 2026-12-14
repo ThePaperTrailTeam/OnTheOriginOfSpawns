@@ -1,0 +1,41 @@
+{
+	"mob_texture": true,
+	"texture_width": 128,
+	"texture_height": 128,
+	"parts": [
+		{
+			"bone": "hump",
+			"uv": [
+				76,
+				2
+			],
+			"from": [
+				-3.5,
+				-6.9,
+				-4.5
+			],
+			"size": [
+				7,
+				2,
+				9
+			]
+		},
+		{
+			"bone": "hump",
+			"uv": [
+				80,
+				4
+			],
+			"from": [
+				-2.5,
+				-7.8,
+				-3.5
+			],
+			"size": [
+				5,
+				1,
+				7
+			]
+		}
+	]
+}

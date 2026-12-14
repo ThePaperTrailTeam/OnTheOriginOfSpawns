@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/camel.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sour_temper_0.png",
+				"tint": "#4A3428"
+			}
+		}
+	]
+}
