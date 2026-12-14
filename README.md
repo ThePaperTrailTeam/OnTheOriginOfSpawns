@@ -131,7 +131,15 @@ These features are for version 1.0.0. Some are not complete.
 - Genes that change how mobs look, fight, sense, and spawn
 - A downside for each gene, and a maximum of 5 genes for each mob
 - 5 major families and 20 minor families for each species, with hybrids
-- Extinction of a species in a biome category
+- Gene flow between neighbor biome categories, and an End that evolves
+  alone
+- A speed of evolution from the difficulty, or from the gamerule
+  `originofspawns:evolution_speed`. Peaceful has no evolution
+- Extinction of a species in a biome category after 300 kills in 3 days,
+  and its return with the genes of a neighbor category. The gamerule
+  `originofspawns:extinction` turns it off
+- Convergent evolution: a message when two species grow genes against the
+  same pressure, and a Convergence page in the notebook
 - 30 player perks, each with a gain and a cost
 - 1 to 7 perk slots, from the knowledge percentage of your notebook
 - A panel that shows the family and the genes of the mob that you look at
