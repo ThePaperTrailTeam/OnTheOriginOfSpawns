@@ -26,7 +26,7 @@ are its main predators.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 15, 3 for each major family |
+| Genes | 16: 4 for Shadecoat, and 3 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
@@ -123,6 +123,7 @@ The visual column gives the region and the mark.
 | Snow Coat | Shadecoat | `cold` | In a snowy biome, predators target it only in 6 blocks, and it takes no damage from freezing | 10% less speed out of the snowy biomes | Body: white tips on the fur |
 | Dust Coat | Shadecoat | `heat` | In a desert or a badlands, predators target it only in 6 blocks, and it takes half the damage from hot blocks | 10% less speed out of the hot biomes | Body: gold-brown tips on the fur |
 | Still Freeze | Shadecoat, sub Bolter | `predator` | When a predator comes in 8 blocks while it sits in tall grass, ferns, or flowers, it freezes, and the predator does not see it | It flees 2 blocks later | Head: dark rings round the eyes |
+| Fox Ears | Shadecoat | `predator` | Wolves do not hunt it | 1 less maximum health | Ears: orange ears with dark tips, as the ears of a fox |
 
 ### Peltbearer genes
 
@@ -161,6 +162,7 @@ The visual column gives the region and the mark.
 | Clover Charm | A golden carrot still makes it ready to breed |
 | Moon Hare | Luck works as an aura at night |
 | The Killer Bunny | It uses the rabbit genes. A gain that acts on predators acts on players too while it is hostile |
+| Fox Ears | A mimic gene. Wolves take it for a fox, and they do not hunt it. It works only while foxes live in the same category, as [milestone-8.md](../milestone-8.md) says |
 
 ## Breeding
 
