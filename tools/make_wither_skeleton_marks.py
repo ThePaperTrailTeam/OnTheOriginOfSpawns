@@ -94,6 +94,10 @@ Pixel plan for the Soul Reapers.
   erase in a dither on them, so that they are half see-through.
 - Soul Drain has blue light between the fingers: arm rows 10 and 11, and a
   dim blue on row 9.
+
+The new gene of the wolf pressure.
+- Charred Marrow (Witherlords) has thin, dark cracks with a charred brown
+  edge along all the bone, with no glow, under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -824,6 +828,27 @@ def soul_drain():
             dim.put(arm(face, col, 9), 200)
     return [light, dim]
 
+def charred_marrow():
+    # Charred bones: thin, dark cracks run along the bones, as if the marrow
+    # burned inside them, with a charred brown edge beside each crack. The
+    # cracks have no glow. They go under the marks of other genes (order
+    # -1).
+    crack = Mark("#16141A", order=-1, materials=["bone"], size=16)
+    char = Mark("#4A3A32", alpha=200, order=-1, materials=["bone"], size=16)
+    cracks = set()
+    for y in range(16):
+        for x in range(16):
+            if noise100(x, y // 3, 311) < 9:
+                cracks.add((x, y))
+    for x, y in cracks:
+        crack.put((x, y))
+    for x, y in cracks:
+        for n in ((x - 1) % 16, y), ((x + 1) % 16, y):
+            if n not in cracks and noise100(*n, 312) < 60:
+                char.put(n)
+    return [crack, char]
+
+
 GENES = {
     "duelist": duelist,
     "parry": parry,
@@ -855,6 +880,7 @@ GENES = {
     "soul_hunger": soul_hunger,
     "ghost_step": ghost_step,
     "soul_drain": soul_drain,
+    "charred_marrow": charred_marrow,
 }
 
 MODELS = {

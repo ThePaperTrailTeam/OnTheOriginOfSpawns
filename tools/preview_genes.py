@@ -293,7 +293,7 @@ BOGGED_EXTRA = {
 WITHER_SKELETON_FAMILIES = {
     "blademasters": ["duelist", "parry", "cleave", "lunge", "bladestorm", "executioner"],
     "ashborn": ["cinderblade", "pyre", "lavawalker", "cauterize", "smoke_screen", "ember_eyes"],
-    "witherlords": ["deep_wither", "wither_aura", "decay_touch", "skull_shot", "black_rot", "grave_chill"],
+    "witherlords": ["deep_wither", "wither_aura", "decay_touch", "skull_shot", "black_rot", "grave_chill", "charred_marrow"],
     "ramparts": ["brickplate", "holdfast", "sentinel", "brickshield", "garrison", "smite_ward"],
     "soul_reapers": ["soulstride", "soul_link", "vengeful_spirit", "soul_hunger", "ghost_step", "soul_drain"],
 }

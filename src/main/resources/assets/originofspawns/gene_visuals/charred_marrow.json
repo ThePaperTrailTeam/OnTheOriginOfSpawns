@@ -1,0 +1,27 @@
+{
+	"region_map": "originofspawns:textures/region/skeleton.png",
+	"layers": [
+		{
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/charred_marrow_0.png",
+				"tint": "#16141A"
+			},
+			"order": -1
+		},
+		{
+			"materials": [
+				"bone"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/charred_marrow_1.png",
+				"tint": "#4A3A32"
+			},
+			"order": -1
+		}
+	]
+}
