@@ -153,6 +153,13 @@ The visual column gives the region and the mark.
 | Silent Steps | Trapdoor | `melee` | It makes no sound | 10% less maximum health | Legs: soft, furred feet |
 | Eye Shine | Trapdoor | `unreached` | Its eyes shine purple, and a player that looks at it hears the stare of an enderman | 10% less maximum health | Head: purple eyes on the glow layer of the eyes |
 
+## Display and parasite genes
+
+- Display genes: Nest Call and Hunger Venom. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Silk Armor.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
