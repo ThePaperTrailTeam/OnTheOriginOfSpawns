@@ -142,6 +142,13 @@ The visual column gives the region and the mark.
 | Silkie Down | Plumer, sub Layer | `cold` | It takes no damage from freezing, and it drops 1 more feather | 10% less speed in rain | Body: soft, fluffy down with no clear feather lines |
 | Frizzle | Plumer | `heat` | Half the damage from fire and from hot blocks | 1 less maximum health | Body: feathers that curl up and out on the back |
 
+## Display and parasite genes
+
+- Display genes: Dawn Crow, Topknot, and Double Yolk. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Hard Feather and Heavy Shank.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
