@@ -147,4 +147,24 @@ public class PolarBearEffectsTest {
 		helper.assertTrue(watch.getTarget() == null, "it does not chase the dead body");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aCubkeeperHearsAHurtCubFromTwoTimesFarther(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		PolarBear cub = cub(helper, new BlockPos(4, 1, 4));
+		// The test makes the follow range of the cub 2 blocks, so the call stays in the test area.
+		cub.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+		PolarBear near = bear(helper, new BlockPos(4, 1, 6));
+		PolarBear keeper = bear(helper, new BlockPos(8, 1, 4), "test_bear_keeper");
+		PolarBear far = bear(helper, new BlockPos(0, 1, 4));
+		cub.setLastHurtByMob(pig);
+		((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) cub).originofspawns$targetSelector().getAvailableGoals()
+				.stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+				.filter(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::isInstance)
+				.findFirst().orElseThrow().start();
+		helper.assertValueEqual(near.getTarget(), pig, "the vanilla call reaches the adult near the cub");
+		helper.assertValueEqual(keeper.getTarget(), pig, "the Cubkeeper hears the call from two times farther");
+		helper.assertTrue(far.getTarget() == null, "a plain adult at the same distance does not hear it");
+		helper.succeed();
+	}
 }
