@@ -256,10 +256,10 @@ SKELETON_EXTRA = {
 }
 # The families of the stray, from design/species/stray.md.
 STRAY_FAMILIES = {
-    "glaciers": ["iceplate", "permafrost", "shatterhide", "rimeshell", "glacial_wall", "icebound"],
+    "glaciers": ["iceplate", "permafrost", "shatterhide", "rimeshell", "glacial_wall", "icebound", "rime_veil"],
     "blizzards": ["squall", "snowdrift", "hailshot", "gale", "frostwind", "stormborn"],
     "drifters": ["snowshoe", "iceskate", "pathfinder", "avalanche", "snowburrow", "driftline"],
-    "frostbiters": ["frostbite", "icicle", "numbing_shot", "coldsnap", "rimefall", "brittle_shot"],
+    "frostbiters": ["frostbite", "icicle", "numbing_shot", "coldsnap", "rimefall", "brittle_shot", "cold_rattle"],
     "wailers": ["pale", "wail", "frozen_gaze", "hollow_cry", "mourner", "ghostshot"],
 }
 

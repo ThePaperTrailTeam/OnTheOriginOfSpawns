@@ -102,6 +102,13 @@ Pixel plan for the Wailers.
 - Ghostshot has hands that fade: a pale blue-white on arm rows 8 and 9,
   and the hands (rows 10 and 11, and the bottom of the arm) are erased in
   a dither, so that they are half see-through.
+
+The new genes of the sunlight and the wolf pressures.
+- Rime Veil (Glaciers) has a thin rime of frost on the cloth of the top of
+  the hood and of the shoulders, under the marks (order -1).
+- Cold Rattle (Frostbiters) has frost on the ribs, and the frost comes
+  through the cloth in the rib rows (y 22 and 24), under the marks (order
+  -1).
 This script needs Pillow.
 """
 import json
@@ -879,6 +886,43 @@ def ghostshot():
     fade.put((45, 16)).put((44, 17))
     return [fade, erase("ghostshot", "hands", gone, order=1)]
 
+def rime_veil():
+    # A thin rime of frost on the cloth of the skull top and the shoulders:
+    # fine, white frost in uneven specks, with pale blue gray between them.
+    # It is a thin color change under the marks of other genes (order -1),
+    # so the snow of Stormborn and Snowburrow lies over it.
+    rime = Mark(RIME[0], order=-1, target="outer")
+    edge = Mark("#B8CCD6", alpha=200, order=-1, target="outer")
+    top = [(x, y) for x in range(8, 16) for y in range(0, 8)]
+    shoulders = [(x, y) for x in list(range(20, 28)) + list(range(44, 52)) for y in range(16, 20)]
+    for x, y in top + shoulders:
+        n = noise100(x, y, 261)
+        if n < 50:
+            rime.put((x, y), 225 + noise100(x, y, 262) * 30 // 100)
+        elif n < 70:
+            edge.put((x, y))
+    return [rime, edge]
+
+
+def cold_rattle():
+    # Frost on the ribs: a frost blue tint and white rime on the ribs, which
+    # show through the holes and the gaps of the cloth, and the frost of the
+    # ribs comes through the cloth in rows 22 and 24 of the body, the rows of
+    # the ribs. It goes under the marks of other genes (order -1).
+    tint = Mark(ICE[1], alpha=110, order=-1, regions=["ribs"], materials=["bone"], size=16).fill()
+    rime = Mark(RIME[0], alpha=220, order=-1, regions=["ribs"], materials=["bone"], size=16)
+    for y in range(16):
+        for x in range(16):
+            if noise100(x, y, 263) < 30:
+                rime.put((x, y), 225 + noise100(x, y, 264) * 30 // 100)
+    seep = Mark(RIME[1], order=-1, target="outer")
+    for x in range(16, 40):
+        for y in (22, 24):
+            if noise100(x, y, 265) < 60:
+                seep.put((x, y), 225 + noise100(x, y, 266) * 30 // 100)
+    return [tint, rime, seep]
+
+
 GENES = {
     "iceplate": iceplate,
     "permafrost": permafrost,
@@ -910,6 +954,8 @@ GENES = {
     "hollow_cry": hollow_cry,
     "mourner": mourner,
     "ghostshot": ghostshot,
+    "rime_veil": rime_veil,
+    "cold_rattle": cold_rattle,
 }
 
 MODELS = {
