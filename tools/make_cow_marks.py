@@ -288,10 +288,10 @@ def sunbleached_hide():
 def winter_shag():
     # Long, rough hair on the brow, over the top of the eyes: long, rough
     # strands of a lighter brown cover the front of the top of the head and
-    # the brow over each eye, and they hang down rows 1 and 2 of the sides.
+    # the brow over each eye, and they hang down rows 1 to 3 of the sides.
     # Light and dark strands, so that the hair reads on a dark and on a
     # light cow.
-    hair = Mark("#5E4430", alpha=235)
+    hair = Mark("#3A2820", alpha=235)
     tuft = Mark("#D8BC8C", alpha=230)
     cells = []
     for c in (0, 1, 6, 7):
@@ -304,7 +304,9 @@ def winter_shag():
     for c in range(1, 6):
         cells += head_side(c, 1)
         cells += head_side(c, 2)
-    scatter([hair, tuft], cells, 100, 7601)
+    for c in range(2, 6):
+        cells += head_side(c, 3)
+    scatter([tuft, hair], cells, 100, 7601)
     return [hair, tuft]
 
 
@@ -377,11 +379,17 @@ def bull_neck():
         put(deep, [p for p in back(c, 3) if noise100(p[0], p[1], 7701) < 70])
         put(dark, chest(c, 0))
         put(deep, chest(c, 1))
-    for r in (0, 1, 2):
+    # The head hides the front rows of the sides, so the crest runs back to
+    # row 4 there.
+    for r in range(5):
         put(dark, flank(0, r))
         put(dark, flank(1, r))
-        put(deep, [p for p in flank(2, r) if noise100(p[0], p[1], 7702) < 70])
-    return [dark, deep]
+    # A lit, ragged low edge of the crest, so that it also reads on a dark
+    # cow.
+    edge = Mark(PALE, alpha=170)
+    for r in range(5):
+        put(edge, [p for p in flank(2, r) if noise100(p[0], p[1], 7702) < 70])
+    return [dark, deep, edge]
 
 
 def herd_guard():
