@@ -91,7 +91,7 @@ Stalkers, and Tanks. Husks have Scorchers, Mummies, and Caravans. Drowned have
 Riptides, Harpooners, and Sirens.
 Each major family has 4 sub families, so each species has 20 minor families,
 each with its own name.
-A mob with all its genes in one family is a pure family, the strongest result.
+A mob with three genes of one family, and one gene or less of each other family, is a pure family, the strongest result.
 A mob with two families in balance is a hybrid.
 Each family has three tiers. A stronger family result gives a bigger buff and a
 smaller debuff.

@@ -99,7 +99,7 @@ It has gains and downsides, like a player perk.
 | `sub_family` | family id | none | The sub family tag. It gives 1 point. Only a few genes have one |
 | `gains` | list of effects | `[]` | The effects that help the mob |
 | `downsides` | list of effects | `[]` | The effects that hurt the mob |
-| `selection_rate` | number, 0 to 1 | `0.02` | The rise for each death, as a part of the distance to 100% |
+| `selection_rate` | number, 0 to 1 | `0.001` | The rise for each death, as a part of the distance to 100%. The fire genes of the mod use `0.003` |
 | `mutation_rate` | number, 0 to 1 | `0.003` | The smallest chance that a new mob gets the gene |
 | `decay_rate` | number, 0 to 1 | `0.01` | The loss for each Minecraft day, as a part of the frequency |
 
@@ -1200,7 +1200,7 @@ A main family tag gives 2 points, and a sub family tag gives 1 point.
 |---|---|---|
 | Neutral | No family has 4 points | None |
 | Major | One family has 4 points or more, and no other family has 2 | Tier 2 of the major |
-| Pure | One family has 6 points or more, and no other family has points | Tier 3 of the family |
+| Pure | One family has 6 points or more, and each other family has less than 4 points | Tier 3 of the family |
 | Minor | The major has 4 points or more, and a sub family has 2 or more | Tier 2 of the major, and tier 1 of the sub |
 | Hybrid | Two families have the same points, 4 or more | Tier 2 of each |
 
