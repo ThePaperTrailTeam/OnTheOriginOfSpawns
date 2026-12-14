@@ -82,7 +82,7 @@ final class BalanceSimulation {
 
 	/** The pressure of each of the 5 evolution classes. */
 	static final Map<String, String> CLASSES = new LinkedHashMap<>(Map.of(
-			"warriors", "melee", "fabers", "projectile", "fossors", "alone", "cultors", "golem",
+			"warriors", "melee", "fabers", "projectile", "fossors", "alone", "cultors", "crowd",
 			"wayfarers", "unreached"));
 
 	/**

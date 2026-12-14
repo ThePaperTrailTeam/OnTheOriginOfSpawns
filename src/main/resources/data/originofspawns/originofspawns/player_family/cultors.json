@@ -1,6 +1,6 @@
 {
 	"activity": "farm",
-	"pressure": "originofspawns:golem",
+	"pressure": "originofspawns:crowd",
 	"tiers": [
 		{
 			"gains": [
