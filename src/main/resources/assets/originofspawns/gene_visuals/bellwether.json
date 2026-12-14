@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/sheep.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bellwether_0.png",
+				"tint": "#6E6E76"
+			},
+			"target": "outer"
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bellwether_1.png",
+				"tint": "#9C9CA4"
+			},
+			"target": "outer"
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"region_map": "originofspawns:textures/region/sheep.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/piebald_0.png",
+				"tint": "#6A5444"
+			},
+			"order": -1,
+			"target": "outer"
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/piebald_1.png",
+				"tint": "#6A5444"
+			},
+			"order": -1
+		}
+	]
+}

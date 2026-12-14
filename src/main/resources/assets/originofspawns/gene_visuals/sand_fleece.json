@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/sheep.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_fleece_0.png",
+				"tint": "#C8A070"
+			},
+			"target": "outer"
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sand_fleece_1.png",
+				"tint": "#E0C8A0"
+			},
+			"target": "outer"
+		}
+	]
+}

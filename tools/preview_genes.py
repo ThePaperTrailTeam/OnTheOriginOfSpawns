@@ -2207,6 +2207,17 @@ def gene_cubes(gene, mob_tex=None, baby=False):
     return cubes
 
 
+def dyed(tex, color):
+    """Return the texture multiplied by a dye color, as the tint of a layer."""
+    out = tex.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            px[x, y] = (r * color[0] // 255, g * color[1] // 255, b * color[2] // 255, a)
+    return out
+
+
 def cubes_of(tex, genes, baby=False):
     """Return the cubes of the zombie and of the gene models of the genes.
 
@@ -2220,7 +2231,14 @@ def cubes_of(tex, genes, baby=False):
     # The ghast texture has 2x2 pixels for each uv unit.
     cubes = [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": 0.0, "mirror": m,
               "texture": tex, "scale": MOB.get("tex_scale", 1.0)} for b, uv, f, s, m in body]
-    if MOB["outer"]:
+    if MOB.get("wool"):
+        # The wool of a sheep: SheepWoolLayer draws the fur model with the
+        # wool texture, and the dye color multiplies it. The layers with the
+        # target "outer" go on the wool before the dye.
+        wool = dyed(zombie(MOB["wool"][0], genes, outer=True), MOB["wool"][1])
+        cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": inflate, "mirror": m,
+                   "texture": wool, "scale": 1.0} for b, uv, f, s, m, inflate in MOB["wool"][2]]
+    elif MOB["outer"]:
         outer = zombie(MOB["outer"][1 if baby else 0], genes, baby, outer=True)
         outer_body = ZOMBIE_CUBES if MOB["outer_target"] else body
         cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": MOB["outer_inflate"], "mirror": m,
@@ -2430,8 +2448,10 @@ SPECIES = {
 # entry of BRED gives a look: the cubes, the bones, the wraps (cubes with an
 # inflate, as a coat of fur), the frame, the close-up, the texture, the
 # families, the extra columns, and the views of the sheets.
-BRED = {}
 BRED_VIEWS = {}
+# The wool of a sheep: the texture, the dye color, and the cubes of the fur
+# model, with an inflate. A sheared sheep has no entry.
+BRED_WOOL = {}
 
 
 def bred_extra(families, picks, night_family):
@@ -2507,6 +2527,49 @@ for key, name, cubes, wraps in (("cow", "cow_temperate", COW_CUBES, ()), ("cow_w
                                 ("mooshroom_brown", "mooshroom_brown", COW_CUBES, ())):
     add_bred(key, "assets/minecraft/textures/entity/cow/" + name + ".png", cubes, COW_PIVOTS, COW_FRAME,
              COW_CLOSEUP, COW_FAMILIES, COW_EXTRA, COW_VIEWS, wraps)
+
+
+# The sheep, from SheepModel and SheepFurModel. The legs are the 12 pixel
+# legs of QuadrupedModel. The wool is a second model, with the wool texture
+# and the dye color: the head 0.6 pixel larger, the body 1.75, and the legs
+# 0.5. "sheep_sheared" has no wool.
+SHEEP_FAMILIES = {
+    "fleecers": ["dense_fleece", "long_staple", "winter_fleece"],
+    "tinters": ["dusk_fleece", "sand_fleece", "piebald"],
+    "croppers": ["quick_graze", "hay_belly", "shepherd_bond"],
+    "muttoners": ["fat_rump", "roman_nose", "early_lamb"],
+    "flockers": ["close_flock", "crag_foot", "bellwether"],
+}
+SHEEP_EXTRA = bred_extra(SHEEP_FAMILIES, {
+    "fleecers": ["dense_fleece", "winter_fleece"], "tinters": ["dusk_fleece", "piebald"],
+    "croppers": ["quick_graze", "shepherd_bond"], "muttoners": ["roman_nose", "early_lamb"],
+    "flockers": ["close_flock", "bellwether"],
+}, "flockers")
+SHEEP_LEGS = ("right_hind_leg", "left_hind_leg", "right_front_leg", "left_front_leg")
+SHEEP_PIVOTS = {
+    "head": (0, 6, -8), "body": (0, 5, 2, 90, 0, 0),
+    "right_hind_leg": (-3, 12, 7), "left_hind_leg": (3, 12, 7),
+    "right_front_leg": (-3, 12, -5), "left_front_leg": (3, 12, -5),
+}
+SHEEP_CUBES = [
+    ("head", (0, 0), (-3, -4, -6), (6, 6, 8), False),
+    ("body", (28, 8), (-4, -10, -7), (8, 16, 6), False),
+] + [(leg, (0, 16), (-2, 0, -2), (4, 12, 4), False) for leg in SHEEP_LEGS]
+SHEEP_WOOL_CUBES = [
+    ("head", (0, 0), (-3, -4, -4), (6, 6, 6), False, 0.6),
+    ("body", (28, 8), (-4, -10, -7), (8, 16, 6), False, 1.75),
+] + [(leg, (0, 16), (-2, 0, -2), (4, 6, 4), False, 0.5) for leg in SHEEP_LEGS]
+SHEEP_FRAME, SHEEP_CLOSEUP = (24, 2, 48, 30), ((50, 34), (0, 11))
+SHEEP_PATH = "assets/minecraft/textures/entity/sheep/sheep.png"
+SHEEP_WOOL_PATH = "assets/minecraft/textures/entity/sheep/sheep_wool.png"
+# The dye colors of the fleece: white, black, brown, and pink.
+SHEEP_DYES = {"sheep": (0xF9, 0xFF, 0xFE), "sheep_black": (0x1D, 0x1D, 0x21),
+              "sheep_brown": (0x83, 0x54, 0x32), "sheep_pink": (0xF3, 0x8B, 0xAA)}
+for key in list(SHEEP_DYES) + ["sheep_sheared"]:
+    add_bred(key, SHEEP_PATH, SHEEP_CUBES, SHEEP_PIVOTS, SHEEP_FRAME, SHEEP_CLOSEUP, SHEEP_FAMILIES,
+             SHEEP_EXTRA, COW_VIEWS)
+for key, color in SHEEP_DYES.items():
+    BRED_WOOL[key] = (SHEEP_WOOL_PATH, color, SHEEP_WOOL_CUBES)
 
 
 def set_mob(species):
@@ -2695,6 +2758,11 @@ def set_mob(species):
             # turn, from behind at a turn, and from the side, a little from
             # above.
             MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
+    MOB["wool"] = None
+    if species in BRED_WOOL:
+        path, color, wool_cubes = BRED_WOOL[species]
+        MOB["wool"] = (find_zombie_texture(path), color, wool_cubes)
+        MOB["outer_target"] = True
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
     MOB["collar_inflate"] = 0.01
     if species == "llama_carpet":

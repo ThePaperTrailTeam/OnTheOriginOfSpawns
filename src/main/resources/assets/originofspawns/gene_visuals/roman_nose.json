@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/sheep.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/roman_nose_0.png",
+				"tint": "#4E3C36"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/roman_nose_1.png",
+				"tint": "#6E5648"
+			}
+		}
+	]
+}
