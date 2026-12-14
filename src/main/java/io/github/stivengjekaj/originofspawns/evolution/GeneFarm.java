@@ -56,6 +56,14 @@ public final class GeneFarm {
 	 * Changes the death drops of the mob with its drop effects.
 	 */
 	public static void deathDrops(Mob mob, ServerLevel level, List<ItemStack> drops) {
+		int fat = mob.getAttachedOrElse(ModAttachments.FATTENING, 0);
+		if (fat > 0) {
+			GeneEffects.of(mob).filter(GeneEffect.Fattening.class::isInstance).map(GeneEffect.Fattening.class::cast)
+					.findFirst().ifPresent(fattening -> {
+						ItemStack item = new ItemStack(fattening.item());
+						drops.add((mob.isOnFire() ? smelted(level, item) : item).copyWithCount(Math.min(fat, fattening.max())));
+					});
+		}
 		List<GeneEffect.Drops> effects = new ArrayList<>();
 		GeneEffects.of(mob).filter(GeneEffect.Drops.class::isInstance).forEach(effect -> effects.add((GeneEffect.Drops) effect));
 		for (GeneEffect.Drops effect : effects) {
@@ -206,6 +214,11 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
+			GeneEffects.of(mob).filter(GeneEffect.DigUp.class::isInstance).map(GeneEffect.DigUp.class::cast)
+					.min(java.util.Comparator.comparingDouble(GeneEffect.DigUp::intervalSeconds))
+					.ifPresent(dig -> digUp(mob, level, dig, false));
+		}
 		if (mob.hasAttached(ModAttachments.PANIC_JUMP)) {
 			panicJump(mob);
 		}
@@ -635,5 +648,59 @@ public final class GeneFarm {
 		Breeding.recordParents(twin, parent, partner);
 		onBred(parent, partner, twin);
 		return twin;
+	}
+
+	/**
+	 * Lets the mob dig up an item from the block under it, when its dig time comes. A mob that a player rides does not
+	 * dig. The first dig comes at a random part of the interval.
+	 *
+	 * @param now true to dig now, also before the dig time. A test uses it
+	 * @return true if the mob dug up an item
+	 */
+	public static boolean digUp(Mob mob, ServerLevel level, GeneEffect.DigUp dig, boolean now) {
+		long time = level.getGameTime();
+		long interval = Math.round(dig.intervalSeconds() * 20.0F);
+		Long last = mob.getAttached(ModAttachments.DUG_AT);
+		if (last == null && !now) {
+			mob.setAttached(ModAttachments.DUG_AT, time - mob.getRandom().nextInt((int) Math.max(1L, interval)));
+			return false;
+		}
+		if (!now && time - last < interval || mob.getControllingPassenger() instanceof Player || !mob.onGround() && !now) {
+			return false;
+		}
+		net.minecraft.core.BlockPos below = mob.blockPosition().below();
+		if (!level.getBlockState(below).is(dig.blocks())) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.DUG_AT, time);
+		ItemStack item = new ItemStack(dig.items().get(mob.getRandom().nextInt(dig.items().size())));
+		mob.spawnAtLocation(level, item);
+		mob.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.DigScar scar) {
+				level.setBlock(below, net.minecraft.world.level.block.Blocks.COARSE_DIRT.defaultBlockState(), 3);
+				List<net.minecraft.core.BlockPos> grass = new ArrayList<>();
+				for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+					if (level.getBlockState(below.relative(side)).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)) {
+						grass.add(below.relative(side));
+					}
+				}
+				net.minecraft.util.Util.shuffle(grass, mob.getRandom());
+				for (int i = 0; i < Math.min(scar.strip(), grass.size()); i++) {
+					level.setBlock(grass.get(i), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 3);
+				}
+			}
+		}
+		fatten(mob);
+		return true;
+	}
+
+	/**
+	 * Counts one item that the mob dug up or ate from the ground, for its fattening effect.
+	 */
+	public static void fatten(Mob mob) {
+		if (GeneEffects.of(mob).anyMatch(GeneEffect.Fattening.class::isInstance)) {
+			mob.setAttached(ModAttachments.FATTENING, mob.getAttachedOrElse(ModAttachments.FATTENING, 0) + 1);
+		}
 	}
 }

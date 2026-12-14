@@ -473,7 +473,10 @@ public sealed interface GeneEffect {
 			Map.entry("tempt_call", TemptCall.CODEC),
 			Map.entry("panic_jump", PanicJump.CODEC),
 			Map.entry("shear_second_color", ShearSecondColor.CODEC),
-			Map.entry("extra_litter", ExtraLitter.CODEC)
+			Map.entry("extra_litter", ExtraLitter.CODEC),
+			Map.entry("dig_up", DigUp.CODEC),
+			Map.entry("dig_scar", DigScar.CODEC),
+			Map.entry("fattening", Fattening.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8194,6 +8197,60 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "extra_litter";
+		}
+	}
+
+	/**
+	 * On a block of the tag, the mob digs up one of the items, one time in this many seconds. It digs only while no player
+	 * rides it. The item drops on the ground. Rooters: 900, 600, 300 seconds. Truffle Snout: 600.
+	 */
+	record DigUp(float intervalSeconds, List<Holder<Item>> items, TagKey<net.minecraft.world.level.block.Block> blocks)
+			implements GeneEffect {
+		public static final MapCodec<DigUp> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 36000.0F).fieldOf("interval_seconds").forGetter(DigUp::intervalSeconds),
+				Item.CODEC.listOf(1, 16).optionalFieldOf("items", List.of(
+						net.minecraft.world.item.Items.POTATO.builtInRegistryHolder(),
+						net.minecraft.world.item.Items.CARROT.builtInRegistryHolder(),
+						net.minecraft.world.item.Items.BROWN_MUSHROOM.builtInRegistryHolder())).forGetter(DigUp::items),
+				TagKey.hashedCodec(Registries.BLOCK).optionalFieldOf("blocks", TagKey.create(Registries.BLOCK,
+						net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns", "rootable")))
+						.forGetter(DigUp::blocks)
+		).apply(instance, DigUp::new));
+
+		@Override
+		public String type() {
+			return "dig_up";
+		}
+	}
+
+	/**
+	 * When the mob digs up an item, the block where it digs turns to coarse dirt, and this many grass blocks next to it
+	 * turn to dirt. Rooters: 2, 1, 0. Truffle Snout: 0.
+	 */
+	record DigScar(int strip) implements GeneEffect {
+		public static final MapCodec<DigScar> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(0, 8).optionalFieldOf("strip", 0).forGetter(DigScar::strip)
+		).apply(instance, DigScar::new));
+
+		@Override
+		public String type() {
+			return "dig_scar";
+		}
+	}
+
+	/**
+	 * Each item that the mob digs up or eats from the ground gives it one more of the item in its death drops, up to the
+	 * largest count. The count lasts until the mob dies. Mast Fattening: raw porkchop, 3.
+	 */
+	record Fattening(Holder<Item> item, int max) implements GeneEffect {
+		public static final MapCodec<Fattening> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Item.CODEC.fieldOf("item").forGetter(Fattening::item),
+				Codec.intRange(1, 16).optionalFieldOf("max", 3).forGetter(Fattening::max)
+		).apply(instance, Fattening::new));
+
+		@Override
+		public String type() {
+			return "fattening";
 		}
 	}
 }

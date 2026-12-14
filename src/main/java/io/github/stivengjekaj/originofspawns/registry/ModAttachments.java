@@ -563,6 +563,18 @@ public final class ModAttachments {
 	public static final AttachmentType<net.minecraft.world.entity.animal.Animal> BRED_PARTNER =
 			AttachmentRegistry.create(OriginOfSpawns.id("bred_partner"));
 
+	/**
+	 * The game time of the last dig of a mob that digs up items. The game saves it.
+	 */
+	public static final AttachmentType<Long> DUG_AT =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("dug_at"), com.mojang.serialization.Codec.LONG);
+
+	/**
+	 * The items that a mob with the fattening effect dug up or ate from the ground. The game saves it.
+	 */
+	public static final AttachmentType<Integer> FATTENING =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("fattening"), com.mojang.serialization.Codec.INT);
+
 	private ModAttachments() {
 	}
 

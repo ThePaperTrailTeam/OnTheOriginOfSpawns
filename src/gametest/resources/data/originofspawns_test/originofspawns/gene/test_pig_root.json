@@ -1,0 +1,11 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "dig_up", "interval_seconds": 600 },
+		{ "type": "fattening", "item": "minecraft:porkchop", "max": 3 }
+	],
+	"downsides": [{ "type": "dig_scar", "strip": 2 }],
+	"mutation_rate": 0
+}
