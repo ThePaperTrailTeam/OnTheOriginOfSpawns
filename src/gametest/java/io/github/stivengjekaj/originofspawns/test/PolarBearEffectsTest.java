@@ -180,4 +180,35 @@ public class PolarBearEffectsTest {
 				"20% less damage with a cub in 8 blocks");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 40)
+	public void aBreachLeapsOnlyFromTheWaterAtATargetOnTheShore(GameTestHelper helper) {
+		for (int x = 1; x <= 2; x++) {
+			for (int z = 1; z <= 2; z++) {
+				helper.setBlock(new BlockPos(x, 1, z), net.minecraft.world.level.block.Blocks.WATER);
+				helper.setBlock(new BlockPos(x, 2, z), net.minecraft.world.level.block.Blocks.WATER);
+			}
+		}
+		helper.setBlock(new BlockPos(5, 1, 1), net.minecraft.world.level.block.Blocks.STONE);
+		PolarBear swimmer = bear(helper, new BlockPos(1, 1, 1));
+		// The bear on land is in the range of the leap, so only the water decides.
+		PolarBear walker = bear(helper, new BlockPos(2, 1, 5));
+		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 2, 1));
+		swimmer.setTarget(pig);
+		walker.setTarget(pig);
+		var leap = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.Leap(3.0F, 6.0F, 5.0F, 1.0F,
+				io.github.stivengjekaj.originofspawns.definition.GeneEffect.Leap.Medium.BREACH);
+		var breach = new io.github.stivengjekaj.originofspawns.evolution.goal.LeapGoal(swimmer, leap);
+		var dry = new io.github.stivengjekaj.originofspawns.evolution.goal.LeapGoal(walker, leap);
+		helper.runAfterDelay(5, () -> {
+			helper.assertTrue(swimmer.isInWater(), "the swimmer is in the water");
+			helper.assertTrue(breach.canUse(), "a breach from the water at the target on the shore");
+			double reach = walker.distanceTo(pig);
+			helper.assertTrue(reach >= 3.0 && reach <= 6.0, "the bear on land is in range, at " + reach);
+			helper.assertFalse(dry.canUse(), "no breach from the land");
+			breach.start();
+			helper.assertTrue(swimmer.getDeltaMovement().y > 0.8, "the breach jumps up");
+			helper.succeed();
+		});
+	}
 }
