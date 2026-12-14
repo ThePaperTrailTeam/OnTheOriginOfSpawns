@@ -147,6 +147,7 @@ The visual column gives the region and the mark.
 | Wet Fury | Rainwalker | `melee` | 20% more damage in rain or water | 10% less maximum health | Arms: blue lines on the arms |
 | Ice Veins | Rainwalker | `fire` | 50% less fire damage | 10% less speed | Body: pale blue veins |
 | Mud Hands | Rainwalker, sub Hauler | `spotted` | In the rain, its thrown block gives Slowness for 3 seconds | 10% less damage | Arms: mud on the hands |
+| Dust Skin | Rainwalker | `dry` | 50% less damage from water and rain | 10% less maximum health | Legs: specks the color of dust |
 
 ## Gene details
 
