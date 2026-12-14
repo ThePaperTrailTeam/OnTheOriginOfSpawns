@@ -28,6 +28,7 @@ SHORT = {
     "attack knockback": "minecraft:attack_knockback",
     "scale": "minecraft:scale",
     "flying speed": "minecraft:flying_speed",
+    "jump": "minecraft:jump_strength",
 }
 
 
@@ -73,6 +74,7 @@ def parse_effect(cell, types):
     """Return the effects of one cell (one for each tier) and their count."""
     cell = cell.strip()
     cell = cell.replace("bullet damage, ", "`damage_dealt_when`, `when` `always`, `hits` `projectile`, ")
+    cell = cell.replace("spit damage, ", "`damage_dealt_when`, `when` `always`, `hits` `projectile`, ")
     cell = re.sub(r"^melee damage ", "`minecraft:attack_damage` ", cell)
     m = re.fullmatch(r"`attribute` `(minecraft:[a-z_]+)` ([+-]?[\d.]+) `([a-z_]+)`", cell)
     if m:
@@ -111,21 +113,27 @@ def parse_effect(cell, types):
     else:
         for t in toks[1:]:
             mm = re.fullmatch(r"`([a-z_]+)` (.+)", t)
-            ma = re.fullmatch(r"`(minecraft:[a-z_]+)` ([+-][\d.]+)(?: `([a-z_]+)`)?", t)
-            mt = re.fullmatch(r"([+-][\d.]+) `([a-z_]+)`", t)
+            ma = re.fullmatch(r"(?:`(minecraft:[a-z_]+)`|([a-z ]+)) ([+-]?[\d.]+)(?: `([a-z_]+)`)?", t)
+            if ma and not ma.group(1) and ma.group(2) not in SHORT:
+                ma = None
+            mt = re.fullmatch(r"([+-]?[\d.]+) `([a-z_]+)`", t)
             if ma:
-                fields.append(["attribute", [ma.group(1)]])
-                fields.append(["amount", [num(ma.group(2))]])
-                fields.append(["operation", [ma.group(3) or "add_multiplied_total"]])
+                fields.append(["attribute", [ma.group(1) or SHORT[ma.group(2)]]])
+                fields.append(["amount", [num(ma.group(3))]])
+                fields.append(["operation", [ma.group(4) or "add_multiplied_total"]])
             elif mt:
                 fields[-2][1].append(num(mt.group(1)))
                 fields[-1][1][0] = mt.group(2)
-            elif re.fullmatch(r"[+-][\d.]+", t) and fields and fields[-1][0] == "operation":
+            elif re.fullmatch(r"[+-]?[\d.]+", t) and fields and fields[-1][0] == "operation":
                 fields[-2][1].append(num(t))
             elif mm:
                 fields.append([mm.group(1), [value(mm.group(2))]])
-            else:
+            elif not fields and re.fullmatch(r"`minecraft:[a-z_]+`", t):
+                fields.append(["effect", [value(t)]])
+            elif fields:
                 fields[-1][1].append(value(t))
+            else:
+                raise ValueError("field: " + t + " in " + cell)
     n = max([len(v) for _, v in fields] or [1])
     out = []
     for i in range(n):
