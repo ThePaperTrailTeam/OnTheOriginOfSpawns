@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/gold_rush_0.png",
-				"tint": "#F6D03D"
+				"tint": "#F5D03D"
 			}
 		}
 	]

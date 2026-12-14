@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/corpse_gas_2.png",
-				"tint": "#FFE0D8"
+				"tint": "#F5E0D8"
 			}
 		}
 	]

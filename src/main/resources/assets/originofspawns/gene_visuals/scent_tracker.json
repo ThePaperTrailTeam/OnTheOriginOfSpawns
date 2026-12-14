@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/scent_tracker_1.png",
-				"tint": "#3A0E10"
+				"tint": "#3D1113"
 			}
 		}
 	]

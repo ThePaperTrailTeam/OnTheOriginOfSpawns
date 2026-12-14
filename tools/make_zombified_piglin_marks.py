@@ -68,7 +68,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, settle, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_stray_marks import changed_pixels
 
@@ -136,13 +136,24 @@ def speckle(marks, part, faces, share, seed, cols=None, rows=None):
             (marks[1] if len(marks) > 1 and n < share / 3 else marks[0]).put((x, y))
 
 
-def write_all(genes, model_genes, region_map=REGION_MAP, label="genes"):
+def write_all(genes, model_genes, region_map=REGION_MAP, label="genes", texture=None, depth=0.6):
+    """Write the visuals and the models of the genes.
+
+    With a texture, each mark goes into the value range of that vanilla
+    texture, and it keeps the noise of the texture, with the depth.
+    """
     os.makedirs(MARK_DIR, exist_ok=True)
+    tex = vanilla(texture) if texture else None
     for make, _ in model_genes.values():
         make()
     models = {gene: "originofspawns:" + name for gene, (_, name) in model_genes.items()}
     for gene, make in genes.items():
-        write(gene, make(), models, region_map)
+        marks = make()
+        if tex is not None:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(settle(mark, tex), tex, depth)
+        write(gene, marks, models, region_map)
     owners = {}
     for gene in genes:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:
@@ -630,4 +641,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, label="zombified piglin genes")
+    write_all(GENES, MODEL_GENES, label="zombified piglin genes",
+              texture="assets/minecraft/textures/entity/piglin/zombified_piglin.png")

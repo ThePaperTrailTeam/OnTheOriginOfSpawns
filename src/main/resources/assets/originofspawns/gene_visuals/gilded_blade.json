@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/gilded_blade_0.png",
-				"tint": "#F6D03D"
+				"tint": "#F5D03D"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/gilded_blade_1.png",
-				"tint": "#FFF4A0"
+				"tint": "#F5F4A0"
 			}
 		}
 	]

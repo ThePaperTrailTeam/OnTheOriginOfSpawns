@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/nether_rot_0.png",
-				"tint": "#0E0A0E"
+				"tint": "#211D21"
 			}
 		},
 		{

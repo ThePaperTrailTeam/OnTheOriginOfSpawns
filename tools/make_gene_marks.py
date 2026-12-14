@@ -166,6 +166,27 @@ def follow(mark, tex=None, depth=0.9):
     return mark
 
 
+def settle(mark, tex=None):
+    """Move the tint of a mark into the value range of the vanilla texture.
+
+    A tint that is lighter than the lightest vanilla pixel, or darker than
+    the darkest one, looks pasted on. No channel is pure 0 or pure 255.
+    """
+    tex = tex or vanilla()
+    values = [luma(c) for c in tex.getdata() if c[3]]
+    low, high = min(values), max(values)
+    r, g, b = (int(mark.tint[i:i + 2], 16) for i in (1, 3, 5))
+    value = luma((r, g, b))
+    if value > high:
+        k = high / value
+        r, g, b = r * k, g * k, b * k
+    elif value < low:
+        r, g, b = r + low - value, g + low - value, b + low - value
+    r, g, b = (max(8, min(245, round(c))) for c in (r, g, b))
+    mark.tint = "#%02X%02X%02X" % (r, g, b)
+    return mark
+
+
 def head_side(side, col, row):
     """Return a pixel of a side of the head. Column 0 is next to the face."""
     return (7 - col, 8 + row) if side == 0 else (16 + col, 8 + row)
