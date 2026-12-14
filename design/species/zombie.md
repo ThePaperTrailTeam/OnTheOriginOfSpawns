@@ -9,7 +9,7 @@ All values are first drafts. The beta stage balances them.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 31: 7 for Tank, and 6 for each other major family |
+| Genes | 32: 7 for Tank and Stalker, and 6 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
@@ -128,6 +128,7 @@ The visual column gives the region and the mark.
 | Burrower | Stalker | `unreached` | At night, it can come up from the ground near a player | It cannot move for 2 seconds after it comes up | Feet and pants: dirt |
 | Lurker | Stalker | `spotted` | It stays out of the view of players. It can come close from behind. In 6 blocks, it attacks as a normal zombie | 25% less follow range | Scalp: a dark shadow, like a hood |
 | Nightborn | Stalker | `sunlight` | 20% more speed and damage at light level 6 or less | 20% less damage at light level 12 or more | Face: pale, bright eyes |
+| Fuse Hiss | Stalker | `unreached` | When a player comes in 4 blocks, it plays the hiss of a creeper, one time each 10 seconds | Players hear it from two times as far, and 2 less maximum health | Neck: a dark green, cracked patch, as the skin of a creeper |
 
 ### Tank genes
 
@@ -187,6 +188,7 @@ These rules make the gene table exact.
 | Leech | Each hit takes 3 XP points. When it dies, it drops the XP that it took, and no other XP |
 | Miasma | It has the Glowing effect all the time. Its aura gives Weakness I to players in 3 blocks, renewed each 2 seconds |
 | Plague Carrier | A zombie with the genes of the killer spawns where the player died, and wears the head of the player. The items of the player drop on the ground as in vanilla |
+| Fuse Hiss | A mimic gene. It plays the sound only, and it does not explode. It works only while creepers live in the same category, as [milestone-8.md](../milestone-8.md) says |
 
 ## Family details
 
