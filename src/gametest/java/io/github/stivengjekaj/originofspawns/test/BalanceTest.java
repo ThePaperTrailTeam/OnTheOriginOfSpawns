@@ -209,6 +209,46 @@ public class BalanceTest {
 					.append(" |\n");
 		}
 
+		out.append("\n## The notebook prediction\n\n");
+		out.append("The first day that the notebook predicts a change against the main pressure of the profile. ")
+				.append("The prediction needs a rise of ")
+				.append(io.github.stivengjekaj.originofspawns.notebook.Predictions.MIN_RISE).append(" in ")
+				.append(io.github.stivengjekaj.originofspawns.notebook.Predictions.DAYS).append(" days.\n\n");
+		out.append("| Profile | Median day | Runs with a prediction by day 7 | Runs with no prediction |\n|---|---|---|---|\n");
+		for (BalanceSimulation.Profile profile : BalanceSimulation.Profile.values()) {
+			List<Integer> days = runs.stream().filter(run -> run.profile() == profile)
+					.map(run -> run.predictedDay() < 0 ? 999 : run.predictedDay()).toList();
+			int value = median(days);
+			out.append("| ").append(lower(profile)).append(" | ").append(value >= 999 ? "never" : value).append(" | ")
+					.append(days.stream().filter(d -> d <= 7).count()).append(" of ").append(days.size()).append(" | ")
+					.append(days.stream().filter(d -> d >= 999).count()).append(" |\n");
+		}
+		out.append("\nThe days from day 8 to day 30 (23 days) on which the notebook shows the trend against the main ")
+				.append("pressure, the mean of the runs that adapt, for each threshold:\n\n| Profile");
+		for (float rise : BalanceSimulation.RISES) {
+			out.append(" | ").append(rise);
+		}
+		out.append(" |\n|---");
+		for (float rise : BalanceSimulation.RISES) {
+			out.append("|---");
+		}
+		out.append("|\n");
+		for (BalanceSimulation.Profile profile : BalanceSimulation.Profile.values()) {
+			out.append("| ").append(lower(profile));
+			for (int i = 0; i < BalanceSimulation.RISES.length; i++) {
+				int index = i;
+				double mean = runs.stream().filter(run -> run.profile() == profile && run.adaptedDay() > 0)
+						.mapToInt(run -> run.trendDays()[index]).average().orElse(0.0);
+				out.append(String.format(Locale.ROOT, " | %.1f", mean));
+			}
+			out.append(" |\n");
+		}
+		out.append("\nThe species with no prediction by day 7 under the melee profile, with the number of categories:\n\n");
+		Map<String, Integer> late = new TreeMap<>();
+		runs.stream().filter(run -> run.profile() == BalanceSimulation.Profile.MELEE
+				&& (run.predictedDay() < 0 || run.predictedDay() > 7)).forEach(run -> late.merge(name(run.species()), 1, Integer::sum));
+		out.append(late.isEmpty() ? "None" : late.toString()).append("\n");
+
 		out.append("\n## Genes that take over\n\n");
 		out.append("A gene takes over when its frequency is over ").append(TAKE_OVER)
 				.append(" in the category of the player on the last day.\n\n");

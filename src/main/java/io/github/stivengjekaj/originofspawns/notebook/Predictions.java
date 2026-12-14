@@ -73,9 +73,16 @@ public final class Predictions {
 	}
 
 	/**
-	 * Returns the gene that rose the most over the last 3 days, if it rose by 2% or more.
+	 * Returns the gene that rose the most over the last 3 days, if it rose by {@link #MIN_RISE} or more.
 	 */
 	public static Optional<Identifier> rising(List<PoolHistory.Sample> samples) {
+		return rising(samples, MIN_RISE);
+	}
+
+	/**
+	 * Returns the gene that rose the most over the last 3 days, if it rose by the minimum or more.
+	 */
+	public static Optional<Identifier> rising(List<PoolHistory.Sample> samples, float minRise) {
 		if (samples.size() < 2) {
 			return Optional.empty();
 		}
@@ -89,7 +96,7 @@ public final class Predictions {
 		Set<Identifier> genes = new HashSet<>(last.frequencies().keySet());
 		genes.addAll(base.frequencies().keySet());
 		Identifier best = null;
-		float bestRise = MIN_RISE;
+		float bestRise = minRise;
 		for (Identifier gene : genes.stream().sorted().toList()) {
 			float rise = last.frequencies().getOrDefault(gene, 0.0F) - base.frequencies().getOrDefault(gene, 0.0F);
 			if (rise >= bestRise && (best == null || rise > bestRise)) {

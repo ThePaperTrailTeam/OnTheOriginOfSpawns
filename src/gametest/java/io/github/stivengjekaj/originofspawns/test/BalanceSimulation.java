@@ -125,11 +125,18 @@ final class BalanceSimulation {
 	 * @param tierDays the first day that each family reaches tier 1, 2, and 3, or -1
 	 * @param counters the part of the mobs on the last day that carries a gene against each pressure
 	 * @param extinctions the days on which the species went extinct
+	 * @param predictedDay the first day that the notebook predicts a change against the main pressure, or -1
+	 * @param trendDays for each threshold of {@link #RISES}, the days from day 8 to day 30 on which the notebook
+	 *     predicts a change against the main pressure
 	 */
 	record Run(EntityType<?> species, BiomeCategory category, Profile profile, Map<Identifier, Float> finalPool,
 			Map<BiomeCategory, Map<Identifier, Float>> finalPools, Map<Identifier, Float> highest, int adaptedDay,
-			Map<Identifier, int[]> tierDays, Map<String, Float> counters, List<Integer> extinctions) {
+			Map<Identifier, int[]> tierDays, Map<String, Float> counters, List<Integer> extinctions, int predictedDay,
+			int[] trendDays) {
 	}
+
+	/** The thresholds of the notebook prediction that the simulation compares. */
+	static final float[] RISES = {0.02F, 0.01F, 0.005F, 0.003F};
 
 	/** Multiplies each selection, for a sweep of the rates. The value 1 uses the rates of the data. */
 	float selectionScale = 1.0F;
@@ -234,6 +241,10 @@ final class BalanceSimulation {
 		boolean aquatic = IN_WATER.contains(name);
 		Extinctions.Key key = new Extinctions.Key(species, category);
 		pools.decayTo(0L, id -> decayRate(id));
+		List<io.github.stivengjekaj.originofspawns.notebook.PoolHistory.Sample> history = new ArrayList<>();
+		history.add(new io.github.stivengjekaj.originofspawns.notebook.PoolHistory.Sample(0L, Map.of(), false));
+		int predictedDay = -1;
+		int[] trendDays = new int[RISES.length];
 
 		for (int day = 1; day <= DAYS; day++) {
 			Extinction.comeBack(level.getServer(), extinctions, pools, day);
@@ -292,6 +303,22 @@ final class BalanceSimulation {
 			for (BiomeCategory each : BiomeCategory.values()) {
 				pools.pool(species, each).forEach((gene, value) -> highest.merge(gene, value, Math::max));
 			}
+			history.add(new io.github.stivengjekaj.originofspawns.notebook.PoolHistory.Sample(day,
+					Map.copyOf(pools.pool(species, category)), false));
+			if (day >= 8 && day <= 30) {
+				for (int i = 0; i < RISES.length; i++) {
+					var trend = io.github.stivengjekaj.originofspawns.notebook.Predictions.rising(history, RISES[i]);
+					if (trend.isPresent() && genes.getValue(trend.get()).counters().equals(pressure(profile.main))) {
+						trendDays[i]++;
+					}
+				}
+			}
+			if (predictedDay < 0) {
+				var rising = io.github.stivengjekaj.originofspawns.notebook.Predictions.rising(history);
+				if (rising.isPresent() && genes.getValue(rising.get()).counters().equals(pressure(profile.main))) {
+					predictedDay = day;
+				}
+			}
 			int countered = 0;
 			Map<Identifier, int[]> reached = new HashMap<>();
 			for (int i = 0; i < SAMPLES; i++) {
@@ -337,7 +364,7 @@ final class BalanceSimulation {
 			finalPools.put(each, Map.copyOf(pools.pool(species, each)));
 		}
 		return new Run(type, category, profile, Map.copyOf(pools.pool(species, category)), finalPools, highest,
-				adaptedDay, tierDays, counterShare, extinct);
+				adaptedDay, tierDays, counterShare, extinct, predictedDay, trendDays);
 	}
 
 	private double decayRate(Identifier id) {
