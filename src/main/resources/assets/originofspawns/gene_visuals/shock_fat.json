@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shock_fat_0.png",
-				"tint": "#8C8C90"
+				"tint": "#A49C92"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shock_fat_1.png",
-				"tint": "#5E5E64"
+				"tint": "#BEB6AC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shock_fat_2.png",
+				"tint": "#D6CEC2"
 			}
 		}
 	]

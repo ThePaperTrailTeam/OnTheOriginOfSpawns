@@ -5,21 +5,42 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_blood_0.png",
-				"tint": "#6A0808"
+				"tint": "#6A1212"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_blood_1.png",
-				"tint": "#E82020"
+				"tint": "#B83030"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_blood_2.png",
-				"tint": "#9A2828"
+				"tint": "#9A3434"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hot_blood_3.png",
+				"tint": "#C49890"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hot_blood_4.png",
+				"tint": "#D4B0AA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hot_blood_5.png",
+				"tint": "#E2CAC4"
 			}
 		}
 	]

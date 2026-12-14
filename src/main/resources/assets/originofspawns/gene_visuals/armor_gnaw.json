@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/armor_gnaw_1.png",
-				"tint": "#C8606C"
+				"tint": "#B86A70"
 			}
 		},
 		{
@@ -20,6 +20,20 @@
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/armor_gnaw_2.png",
 				"tint": "#3A2A2C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/armor_gnaw_3.png",
+				"tint": "#B8ACAA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/armor_gnaw_4.png",
+				"tint": "#B86A70"
 			}
 		}
 	]

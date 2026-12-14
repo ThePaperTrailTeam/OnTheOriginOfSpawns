@@ -21,6 +21,20 @@
 				"texture": "originofspawns:textures/gene_marks/long_watch_2.png",
 				"tint": "#C8C0BC"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_watch_3.png",
+				"tint": "#C8707C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_watch_4.png",
+				"tint": "#C8C0BC"
+			}
 		}
 	]
 }

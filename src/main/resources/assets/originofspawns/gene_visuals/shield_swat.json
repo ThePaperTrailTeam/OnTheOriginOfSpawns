@@ -21,6 +21,20 @@
 				"texture": "originofspawns:textures/gene_marks/shield_swat_2.png",
 				"tint": "#E0D8D0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_swat_3.png",
+				"tint": "#A0908C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_swat_4.png",
+				"tint": "#E0D8D0"
+			}
 		}
 	]
 }

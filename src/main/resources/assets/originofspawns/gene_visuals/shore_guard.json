@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shore_guard_0.png",
-				"tint": "#4C545C"
+				"tint": "#868A8E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shore_guard_1.png",
-				"tint": "#2C3238"
+				"tint": "#A2A6AA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shore_guard_2.png",
+				"tint": "#BEC2C4"
 			}
 		}
 	]

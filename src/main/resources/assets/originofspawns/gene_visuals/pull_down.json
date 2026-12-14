@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pull_down_0.png",
-				"tint": "#3A4048"
+				"tint": "#7A8086"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pull_down_1.png",
-				"tint": "#22262C"
+				"tint": "#5A6066"
 			}
 		},
 		{
@@ -20,6 +20,20 @@
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pull_down_2.png",
 				"tint": "#C8D8E8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pull_down_3.png",
+				"tint": "#7A8086"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pull_down_4.png",
+				"tint": "#5A6066"
 			}
 		}
 	]

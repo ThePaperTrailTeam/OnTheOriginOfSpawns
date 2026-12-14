@@ -21,6 +21,20 @@
 				"texture": "originofspawns:textures/gene_marks/cub_call_2.png",
 				"tint": "#C4BCB6"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cub_call_3.png",
+				"tint": "#4A4442"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cub_call_4.png",
+				"tint": "#C4BCB6"
+			}
 		}
 	]
 }

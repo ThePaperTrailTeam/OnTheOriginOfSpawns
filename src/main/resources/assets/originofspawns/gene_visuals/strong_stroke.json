@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/strong_stroke_2.png",
 				"tint": "#8A9098"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/strong_stroke_3.png",
+				"tint": "#2A3038"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/strong_stroke_4.png",
+				"tint": "#F4EEE8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/strong_stroke_5.png",
+				"tint": "#8A9098"
+			}
 		}
 	]
 }

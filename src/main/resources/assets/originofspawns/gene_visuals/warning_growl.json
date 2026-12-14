@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/warning_growl_0.png",
-				"tint": "#1C1C20"
+				"tint": "#7E766E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/warning_growl_1.png",
-				"tint": "#6A6A70"
+				"tint": "#9A928A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/warning_growl_2.png",
+				"tint": "#B8B0A6"
 			}
 		}
 	]

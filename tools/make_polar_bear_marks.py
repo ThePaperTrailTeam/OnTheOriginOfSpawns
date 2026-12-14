@@ -155,6 +155,52 @@ def put(mark, cells):
     return mark
 
 
+# Fur. A mark on the bear must look like fur, not like paint: it goes in
+# strands that run down the body, some pixels of the white fur show through,
+# and its edge is ragged.
+
+def strand(x, y, seed):
+    """Return 0 to 99 for a pixel: a value that is near for the pixels of one
+    strand of fur, which runs down 2 or 3 rows."""
+    return noise100(x, (y + noise100(x, 0, seed) % 3) // 3, seed)
+
+
+def fur(cells, colors, seed, cover=75, alpha=255):
+    """Return marks of fur for the cells: colors are (deep, mid, tip).
+
+    Each strand has one of the three colors. A strand over cover is left
+    out, so the white fur shows between the strands.
+    """
+    marks = [Mark(c, alpha=alpha) for c in colors]
+    for x, y in cells:
+        s = strand(x, y, seed)
+        if s >= cover:
+            continue
+        k = 0 if s < cover // 3 else 1 if s < cover * 2 // 3 else 2
+        marks[k].put((x, y), 255 if (x + y) % 2 else 235)
+    return marks
+
+
+def furry(mark, seed):
+    """Make a flat mark look like fur, in place: drop the pixels of some
+    strands, shade the others along the strand, and return a soft fringe
+    mark for the pixels just under the edge of the mark."""
+    cells = set(mark.pixels)
+    if len(cells) < 8:
+        return []
+    for p in list(cells):
+        s = strand(p[0], p[1], seed)
+        if s < 14:
+            del mark.pixels[p]
+        else:
+            mark.pixels[p] = round(mark.pixels[p] * (0.86 + 0.14 * (s % 3) / 2))
+    fringe = Mark(mark.tint, alpha=110)
+    for x, y in cells:
+        if (x, y + 1) not in cells and strand(x, y + 1, seed) < 45:
+            fringe.put((x, y + 1))
+    return [fringe]
+
+
 # The head.
 
 def long_watch():
@@ -176,28 +222,24 @@ def long_watch():
 
 
 def hot_blood():
-    # Dark red eyes: each eye is a dark red block of 2x2 with a bright red
-    # middle, with dark red lids, and a thin red streak runs back from each
-    # eye along the side of the head.
-    red = Mark("#6A0808")
-    hot = Mark("#E82020")
-    lid = Mark("#9A2828")
+    # Hot, red eyes: each eye is a dark red block of 2x2 with a red middle,
+    # with sore red lids, and the fur behind each eye is flushed a faint pink.
+    red = Mark("#6A1212")
+    hot = Mark("#B83030")
+    lid = Mark("#9A3434")
     hot.put([(8, 10), (12, 10)])
     red.put([(9, 10), (11, 10), (8, 9), (12, 9)])
     lid.put([(9, 9), (11, 9), (10, 9), (10, 10)])
-    for c in (2, 3, 4, 5, 6):
-        (red if c >= 5 else lid).put(head_side(c, 3))
-    for c in (3, 4, 5, 6):
-        lid.put(head_side(c, 2))
-    return [red, hot, lid]
+    cells = [p for c in range(2, 7) for r in (2, 3) for p in head_side(c, r)]
+    return [red, hot, lid] + fur(cells, ("#C49890", "#D4B0AA", "#E2CAC4"), 2802, cover=80, alpha=190)
 
 
 def looming():
-    # Dark rings round the eyes: a black ring of fur runs round each eye, on
+    # Dark rings round the eyes: a ring of dark gray fur runs round each eye, on
     # the outer columns of the face and on the sides of the head over and
     # under the line of the eyes.
-    dark = Mark("#141414")
-    soft = Mark("#4A4A4E")
+    dark = Mark("#4A4542")
+    soft = Mark("#8C857E", alpha=210)
     put(dark, [(7, 9), (13, 9), (7, 10), (13, 10), (7, 11), (13, 11)])
     put(soft, [(7, 12), (13, 12)])
     for c in (3, 4, 5, 6):
@@ -207,10 +249,10 @@ def looming():
 
 
 def pull_down():
-    # A dark, wet face: the low part of the head and the sides of the snout
-    # are dark gray and wet, with pale wet glints.
-    wet = Mark("#3A4048")
-    drip = Mark("#22262C")
+    # A wet face: the low part of the head and the sides of the snout are
+    # wet, slicked gray fur, with pale wet glints.
+    wet = Mark("#7A8086")
+    drip = Mark("#5A6066")
     glint = Mark("#C8D8E8")
     for c in range(1, 7):
         for r in (5, 6):
@@ -251,7 +293,7 @@ def armor_gnaw():
     # across the top of the snout and over the nose, with short scars at
     # the corners of the front.
     bare = Mark("#B8ACAA")
-    scar = Mark("#C8606C")
+    scar = Mark("#B86A70")
     nose = Mark("#3A2A2C")
     for c in range(5):
         for r in range(3):
@@ -270,33 +312,22 @@ def armor_gnaw():
 # The neck and the chest.
 
 def den_wall():
-    # A pale ring of fur round the neck: a cream ring, with a gray shade at
-    # its back edge, round the front of the shoulders, over the back and
-    # down the sides.
-    cream = Mark("#F2DCA8")
-    shade = Mark("#B8A88A")
+    # A thick ruff of fur round the neck: long, cream strands of fur over
+    # the front of the shoulders, the back, and down the sides, thick at
+    # the neck and ragged where they end.
+    cells = []
     for c in range(6):
-        cream.put(shoulder(c, 0))
-        shade.put(shoulder(c, 1))
+        cells += shoulder(c, 0) + shoulder(c, 1) + (shoulder(c, 2) if (c * 5) % 3 else [])
     for c in range(12):
-        cream.put(shoulder_back(c, 0))
-        shade.put(shoulder_back(c, 1))
-    return [cream, shade]
+        cells += shoulder_back(c, 0) + shoulder_back(c, 1) + (shoulder_back(c, 2) if (c * 5) % 3 else [])
+    return fur(cells, ("#CDBC96", "#E2D2AE", "#F0E6CC"), 2301, cover=85, alpha=220)
 
 
 def warning_growl():
-    # A dark stripe down the throat: a black stripe, two pixels wide with
-    # gray edges, runs down the throat under the head, on the low front of
-    # each shoulder.
-    dark = Mark("#18181C")
-    edge = Mark("#6A6A70")
-    for r in range(5):
-        dark.put(shoulder(8, r))
-        dark.put(shoulder(9, r))
-        edge.put(shoulder(7, r))
-    edge.put(shoulder(8, 5))
-    edge.put(shoulder(9, 5))
-    return [dark, edge]
+    # Raised fur on the throat: a ridge of darker, bristling fur runs down
+    # the throat under the head, on the low front of each shoulder.
+    cells = [p for r in range(6) for c in (7, 8, 9) for p in shoulder(c, r) if not (c == 7 and r == 5)]
+    return fur(cells, ("#7E766E", "#9A928A", "#B8B0A6"), 2804, cover=85, alpha=220)
 
 
 def front_guard():
@@ -311,14 +342,10 @@ def front_guard():
 
 
 def shock_fat():
-    # A dense, gray patch on the chest: the low rows of the chest are dense
-    # gray fur, darker at the middle.
-    gray = Mark("#8C8C90")
-    dark = Mark("#5E5E64")
-    for c in range(12):
-        for r in range(5, 10):
-            (dark if 3 <= c <= 8 and r >= 7 else gray).put(chest(c, r))
-    return [gray, dark]
+    # Thick fur on the chest: the low rows of the chest have dense, warm gray
+    # fur in heavy strands, deeper in the middle.
+    cells = [p for c in range(12) for r in range(5, 10) for p in chest(c, r)]
+    return fur(cells, ("#A49C92", "#BEB6AC", "#D6CEC2"), 2803, cover=80, alpha=210)
 
 
 # The shoulders.
@@ -355,14 +382,10 @@ def wide_swipe():
 
 
 def tall_stance():
-    # A long, pale chest: a long cream band runs from the chest back along
-    # the low part of each shoulder, with a gray edge over it.
-    cream = Mark("#F4E2B4")
-    edge = Mark("#B8AC94")
-    for c in (7, 8, 9):
-        for r in range(6, 12):
-            (edge if c == 7 else cream).put(shoulder(c, r))
-    return [cream, edge]
+    # A long, pale chest: a band of long, cream fur runs from the chest back
+    # along the low part of each shoulder.
+    cells = [p for c in (7, 8, 9) for r in range(6, 12) for p in shoulder(c, r)]
+    return fur(cells, ("#D8C8A4", "#E8DABA", "#F2E8D0"), 2811, cover=85, alpha=210)
 
 
 def keen_watch():
@@ -381,43 +404,35 @@ def keen_watch():
 # The back.
 
 def seal_hunter():
-    # A dark stripe down the back: a black stripe with gray edges runs down
-    # the middle of the back half.
-    dark = Mark("#141418")
-    edge = Mark("#606068")
-    for c in range(5, 9):
-        for r in range(14):
-            (edge if c in (5, 8) else dark).put(back(c, r))
-    return [dark, edge]
+    # A darker line of fur down the back: a band of gray fur runs down the
+    # middle of the back half, as the low fur of a hunter that lies on ice.
+    cells = [p for c in range(5, 9) for r in range(14) for p in back(c, r)]
+    return fur(cells, ("#8A847E", "#A49E96", "#BEB8AE"), 2808, cover=82, alpha=215)
 
 
 def slick_coat():
-    # Slick, oily fur on the back: the fur beside the stripe is dark and
-    # slick, with blue and green oily sheens.
-    oil = Mark("#4A5058")
-    sheen = Mark("#6AA0A8")
-    for c in (2, 3, 4, 9, 10, 11):
-        for r in range(14):
-            (sheen if (c + r) % 4 == 0 else oil).put(back(c, r))
-    return [oil, sheen]
+    # Slick, oily fur on the back: the fur beside the stripe lies flat in
+    # gray strands, with a faint blue green sheen on their tips.
+    cells = [p for c in (2, 3, 4, 9, 10, 11) for r in range(14) for p in back(c, r)]
+    return fur(cells, ("#8A8E90", "#A4AAAA", "#A8C4C4"), 2807, cover=78, alpha=210)
 
 
 def bulk():
-    # A broad, heavy back: thick fur makes a soft gray shade on the edges of
-    # the back, the top of each flank, and the high rows of the rump, darker
-    # at the outer edges, so that the back looks broad and heavy.
-    soft = Mark("#DED8D2")
-    deep = Mark("#ACA49C")
+    # A broad, heavy back: thick fur makes a soft, warm shade on the edges of
+    # the back, the top of each flank, and the high rows of the rump, deeper
+    # at the outer edges, so the back looks broad and heavy. The shade is in
+    # strands of fur, and the white fur shows between them.
+    cells = []
     for c in (0, 1, 12, 13):
         for r in range(14):
-            (deep if c in (0, 13) else soft).put(back(c, r))
+            cells += back(c, r)
     for c in (0, 1):
         for r in range(14):
-            (deep if c == 0 else soft).put(flank(c, r))
+            cells += flank(c, r)
     for c in range(14):
         for r in range(6, 11):
-            (deep if r == 10 else soft).put(rump(c, r))
-    return [soft, deep]
+            cells += rump(c, r)
+    return fur(cells, ("#B4AA9E", "#CEC4B8", "#E2DACE"), 2101, cover=80, alpha=200)
 
 
 def ice_crust():
@@ -456,11 +471,11 @@ def ice_crust_model():
 # The flanks.
 
 def red_fury():
-    # Red scars on the flanks: three thick, red claw scars run at a slant
-    # across the front of each flank, each with a dark red low edge, and
-    # white fur between them.
-    red = Mark("#C81818")
-    dark = Mark("#6A0A0A")
+    # Scars on the flanks: three thick, pink red scars of an old fight run
+    # at a slant across the front of each flank, each with a dark red low
+    # edge, and white fur between them.
+    red = Mark("#B44C4C")
+    dark = Mark("#7A3034")
     for off in (-3, 0, 3):
         for c in range(2, 7):
             r = c - 2 + off
@@ -472,73 +487,65 @@ def red_fury():
 
 
 def wet_fur():
-    # Wet, dark fur on the flanks: the back of each flank is wet, dark gray
-    # fur in clumps, with a ragged edge and drips at its low edge.
-    wet = Mark("#56606A")
-    dark = Mark("#323840")
-    for c in range(2, 7):
-        for r in range(7, 14):
-            edge = r == 7 or c == 2
-            n = noise100(c, r, 8811)
-            if edge and n < 45:
-                continue
-            (dark if n < 30 or c == 6 and r % 2 else wet).put(flank(c, r))
-    return [wet, dark]
+    # Wet fur on the flanks: the back of each flank is wet, slicked fur in
+    # gray strands that run down, with a few bright, wet glints.
+    cells = [p for c in range(2, 7) for r in range(7, 14) for p in flank(c, r)]
+    marks = fur(cells, ("#8E9296", "#A6AAAE", "#C0C4C6"), 2805, cover=75, alpha=210)
+    glint = Mark("#F4F8F8")
+    for x, y in cells:
+        if strand(x, y, 2806) > 95:
+            glint.put((x, y))
+    return marks + [glint]
 
 
 def breach():
-    # Pale wave marks on the sides: pale, ice blue waves with blue troughs
-    # run along the low part of each flank.
-    foam = Mark("#E4F6FF")
-    wave = Mark("#7AB4D8")
-    for c in range(7, 11):
-        for r in range(14):
-            crest = 7 + (0, 1, 2, 1)[r % 4]
-            if c == crest:
-                foam.put(flank(c, r))
-            elif c == crest + 1:
-                wave.put(flank(c, r))
-    return [foam, wave]
+    # Wet fur on the low flanks, as a bear that comes out of the sea: the
+    # fur there is slicked down in darker, gray strands that run down, with
+    # a few bright, wet glints.
+    cells = [p for c in range(7, 12) for r in range(14) for p in flank(c, r)]
+    marks = fur(cells, ("#A4A6A6", "#BEC0C0", "#D2D4D2"), 2601, cover=70, alpha=200)
+    glint = Mark("#F4F8F8")
+    for x, y in cells:
+        if strand(x, y, 2602) > 96:
+            glint.put((x, y))
+    return marks + [glint]
 
 
 def blubber():
-    # A thick, pale belly: the belly and the low rows of the rump are thick,
-    # creamy fat fur, with a soft fold line at the top of the rump part.
-    fat = Mark("#F2E2BC")
-    fold = Mark("#C8B48C")
+    # A thick, fat belly: the belly and the low rows of the rump have thick,
+    # creamy fur in heavy strands, with a soft fold of shade at the top of
+    # the rump part.
+    cells = [p for c in range(14) for r in range(5) for p in rump(c, r)]
+    cells += [(11 + c, 30 + r) for c in range(14) for r in range(14)]
+    marks = fur(cells, ("#D8C8A4", "#E8DABA", "#F2E8D0"), 2201, cover=70, alpha=190)
+    fold = Mark("#C2B49A", alpha=150)
     for c in range(14):
-        for r in range(6):
-            (fold if r == 5 else fat).put(rump(c, r))
-    for c in range(14):
-        for r in range(14):
-            (fold if r % 4 == 3 else fat).put([(11 + c, 30 + r)])
-    return [fat, fold]
+        if strand(c, 5, 2202) < 70:
+            fold.put(rump(c, 5))
+    return marks + [fold]
 
 
 # The front legs.
 
 def frost_bite():
-    # Frost on the front legs: blue frost and white ice crystals cover the
-    # high rows of the front legs, where it strikes.
-    frost = Mark("#9CD4F0")
-    crystal = Mark("#FFFFFF")
-    deep = Mark("#5A9CC8")
-    for row in (2, 3):
+    # Frost in the fur of the front legs: the tips of some strands are white
+    # with frost and a pale ice blue, thick on rows 2 and 3, and fewer to row
+    # 5, as frost that clings to the fur where the paw strikes.
+    tip = Mark("#E6F2F8")
+    ice = Mark("#B4D2E4")
+    for row in range(2, 6):
         for x, y, f, c in leg_row(FRONT, FRONT_Y, row):
-            n = noise100(x, y, 7741)
-            (crystal if n < 25 else deep if n > 80 else frost).put((x, y))
-    return [frost, crystal, deep]
+            s = strand(x, y, 2501)
+            if s < 60 - (row - 2) * 14:
+                (tip if s % 3 else ice).put((x, y), 255 if (x + y) % 2 else 225)
+    return [tip, ice]
 
 
 def hammer_blow():
-    # Heavy, dark front legs: a dark gray band of heavy fur on rows 4 and 5
-    # of the front legs.
-    dark = Mark("#4A4A50")
-    edge = Mark("#7A7A80")
-    for row in (4, 5):
-        for x, y, f, c in leg_row(FRONT, FRONT_Y, row):
-            (edge if row == 4 else dark).put((x, y))
-    return [dark, edge]
+    # Heavy front legs: the fur of the front legs, rows 3 to 6, is long and
+    # dense, in darker, gray cream strands that hang down over the paws.
+    cells = [(x, y) for row in range(3, 7) for x, y, f, c in leg_row(FRONT, FRONT_Y, row)]
+    return fur(cells, ("#8E867E", "#ACA49A", "#C8C0B4"), 2401, cover=78, alpha=220)
 
 
 def boat_breaker():
@@ -557,38 +564,26 @@ def boat_breaker():
 
 
 def heavy_paw():
-    # Dark, heavy front paws: the low two rows of the front legs are dark and
-    # heavy, with a gray edge on top.
-    dark = Mark("#2A2A2E")
-    edge = Mark("#6A6A70")
-    for row in (8, 9):
-        for x, y, f, c in leg_row(FRONT, FRONT_Y, row):
-            (edge if row == 8 else dark).put((x, y))
-    return [dark, edge]
+    # Heavy front paws: thick, long fur hangs over the paws, in darker, warm
+    # gray strands on the low three rows of the front legs.
+    cells = [(x, y) for row in range(7, 10) for x, y, f, c in leg_row(FRONT, FRONT_Y, row)]
+    return fur(cells, ("#6E6862", "#8E8880", "#B0A89E"), 2801, cover=85, alpha=230)
 
 
 # The hind legs.
 
 def pounce_charge():
-    # Strong hind legs with gray bands: two gray bands with a pale gap
-    # between them on the high part of the hind legs.
-    gray = Mark("#6E6E74")
-    gap = Mark("#D8D4D0")
-    for row, m in ((2, gray), (3, gap), (4, gray)):
-        for x, y, f, c in leg_row(HIND, HIND_Y, row):
-            m.put((x, y))
-    return [gray, gap]
+    # Strong hind legs: the thick muscles of the thighs show as soft bands of
+    # shade in the fur, on the high part of the hind legs.
+    cells = [(x, y) for row in (2, 4) for x, y, f, c in leg_row(HIND, HIND_Y, row)]
+    return fur(cells, ("#A8A098", "#C2BAB0", "#D8D0C6"), 2810, cover=85, alpha=210)
 
 
 def shore_guard():
-    # Wet, dark fur on the legs: rows 5 and 6 of the hind legs are wet,
-    # dark fur in clumps.
-    wet = Mark("#4C545C")
-    dark = Mark("#2C3238")
-    for row in (5, 6):
-        for x, y, f, c in leg_row(HIND, HIND_Y, row):
-            (dark if noise100(x, y, 6611) < 40 else wet).put((x, y))
-    return [wet, dark]
+    # Wet fur on the legs: rows 5 to 7 of the hind legs are wet, slicked fur
+    # in gray strands.
+    cells = [(x, y) for row in range(5, 8) for x, y, f, c in leg_row(HIND, HIND_Y, row)]
+    return fur(cells, ("#868A8E", "#A2A6AA", "#BEC2C4"), 2809, cover=80, alpha=215)
 
 
 def strong_stroke():
@@ -634,6 +629,26 @@ MODEL_GENES = {
 }
 
 
+# The genes whose marks are drawn as fur already. The marks of the other
+# genes get the fur treatment of furry() before they are written.
+FUR_GENES = ("bulk", "blubber", "den_wall", "hammer_blow", "frost_bite", "breach", "heavy_paw", "hot_blood",
+             "shock_fat", "warning_growl", "wet_fur", "slick_coat", "seal_hunter", "shore_guard", "pounce_charge",
+             "tall_stance")
+
+
+def with_fur(gene, make):
+    def made():
+        marks = make()
+        if gene in FUR_GENES:
+            return marks
+        extra = []
+        for n, mark in enumerate(marks):
+            if isinstance(mark, TextureMark):
+                extra += furry(mark, 2700 + n * 31 + len(gene))
+        return marks + extra
+    return made
+
+
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="polar bear genes",
+    write_all({gene: with_fur(gene, make) for gene, make in GENES.items()}, MODEL_GENES, REGION_MAP, label="polar bear genes",
               texture="assets/minecraft/textures/entity/bear/polarbear.png")

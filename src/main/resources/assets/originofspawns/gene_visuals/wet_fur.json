@@ -5,14 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wet_fur_0.png",
-				"tint": "#56606A"
+				"tint": "#8E9296"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wet_fur_1.png",
-				"tint": "#323840"
+				"tint": "#A6AAAE"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_fur_2.png",
+				"tint": "#C0C4C6"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_fur_3.png",
+				"tint": "#F3F5F5"
 			}
 		}
 	]

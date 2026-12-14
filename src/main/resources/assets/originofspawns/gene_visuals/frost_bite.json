@@ -5,21 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_bite_0.png",
-				"tint": "#9CD4F0"
+				"tint": "#E6F2F5"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_bite_1.png",
-				"tint": "#F5F5F5"
-			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/frost_bite_2.png",
-				"tint": "#5A9CC8"
+				"tint": "#B4D2E4"
 			}
 		}
 	]

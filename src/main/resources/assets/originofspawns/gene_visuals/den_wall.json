@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/den_wall_0.png",
-				"tint": "#F2DCA8"
+				"tint": "#CDBC96"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/den_wall_1.png",
-				"tint": "#B8A88A"
+				"tint": "#E2D2AE"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/den_wall_2.png",
+				"tint": "#F0E6CC"
 			}
 		}
 	]

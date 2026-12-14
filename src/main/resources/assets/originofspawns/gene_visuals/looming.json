@@ -5,14 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/looming_0.png",
-				"tint": "#1D1D1D"
+				"tint": "#4A4542"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/looming_1.png",
-				"tint": "#4A4A4E"
+				"tint": "#8C857E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/looming_2.png",
+				"tint": "#4A4542"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/looming_3.png",
+				"tint": "#8C857E"
 			}
 		}
 	]

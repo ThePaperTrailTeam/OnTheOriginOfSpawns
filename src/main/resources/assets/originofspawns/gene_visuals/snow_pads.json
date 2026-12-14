@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/snow_pads_1.png",
 				"tint": "#6A5450"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_pads_2.png",
+				"tint": "#D4A8A4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_pads_3.png",
+				"tint": "#6A5450"
+			}
 		}
 	]
 }
