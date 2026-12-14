@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_ribs_0.png",
-				"tint": "#3A424A"
+				"tint": "#B8B0A0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_ribs_1.png",
-				"tint": "#7A8690"
+				"tint": "#E8E3D6"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_ribs_2.png",
-				"tint": "#A8B4BE"
+				"tint": "#9A9284"
 			}
 		}
 	],

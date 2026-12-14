@@ -21,8 +21,8 @@ the bones.
 
 Each gene keeps to its own zone, so that the marks stack:
 - The ribs. Rib Gaps erases the second and the fourth rib. Trident Ribs has
-  rows 3, 4, 6, and 7 of the ribs and the chest, two wide steel bands,
-  and steel plates across the gaps, a gene model. Charged Riders has the
+  rows 3, 4, 6, and 7 of the ribs and the chest, two wide bands of fused
+  bone, and plates of bone across the gaps, a gene model. Charged Riders has the
   first and the middle rib, and two cross bars of the spine on the top, out
   of the place of a saddle. Blast Ribs has the last rib and the shoulder. Rattle Flight is a gene model: loose ribs that
   hang under the body.
@@ -70,7 +70,7 @@ RING_ROWS = (3, 4, 6, 7)
 
 
 def rib_cells(ribs, rows=RIB_ROWS):
-    """Yield (col, row) of the ribs in the rows, but not in the rows of the steel rings."""
+    """Yield (col, row) of the ribs in the rows, but not in the rows of the fused bands."""
     for rib in ribs:
         for c in RIBS[rib]:
             for r in rows:
@@ -119,24 +119,24 @@ def rib_gaps():
 
 
 def trident_ribs():
-    # Steel rings round the ribs: two wide, dark steel bands go across the
-    # ribs on each side, and on round the frame of the chest, with a light
-    # top edge and a few dull rivets.
-    steel = Mark("#3A424A")
-    light = Mark("#7A8690")
-    rivet = Mark("#A8B4BE")
+    # Fused ribs: two wide bands of new bone grow across the ribs on each
+    # side, and on round the frame of the chest, with a pale top edge and a
+    # few knots where the ribs fused.
+    bone = Mark("#B8B0A0")
+    light = Mark("#F0EBDD")
+    rivet = Mark("#9A9284")
     for c in range(5, 16):
         for r in RING_ROWS:
-            m = light if r in (3, 6) else rivet if c in (6, 10, 14) else steel
+            m = light if r in (3, 6) else rivet if c in (6, 10, 14) else bone
             m.put(side(BODY, c, r))
     for x, y, f, col, row in pixels(BODY, ("front",), rows=RING_ROWS):
-        (light if row in (3, 6) else steel).put((x, y))
-    return [steel, light, rivet]
+        (light if row in (3, 6) else bone).put((x, y))
+    return [bone, light, rivet]
 
 
 def trident_ribs_model():
-    # Wide steel bands: the bands go on across the gaps between the ribs, as
-    # thin plates of dark steel on each side of the body and across the
+    # Wide bands of bone: the bands go on across the gaps between the ribs, as
+    # thin plates of new bone on each side of the body and across the
     # front of the chest, so that they are clear from the side and the
     # front. On the bone body, the sides are at x -5 and 5, the front of the
     # chest is at z -17, and the ribs are from z -11 to 0. Rows 3 and 4 of a
@@ -145,8 +145,8 @@ def trident_ribs_model():
 
     def band(f, x, y):
         if y == 0:
-            return "#7A8690"
-        return "#A8B4BE" if x % 4 == 1 else "#3A424A"
+            return "#F0EBDD"
+        return "#9A9284" if x % 4 == 1 else "#B8B0A0"
     paint_box(im, 0, 0, 0, 2, 11, band)
     paint_box(im, 0, 8, 10, 2, 0, band)
     parts = []
@@ -161,8 +161,8 @@ def charged_riders():
     # Blue lines on the ribs: bright blue lines of charge run down the first
     # and the middle rib, and across the front and the back cross bar of the
     # spine on the top, out of the place of a saddle.
-    blue = Mark("#40B0FF")
-    pale = Mark("#C8F0FF")
+    blue = Mark("#7AA4C0")
+    pale = Mark("#C8DCE6")
     for c, r in rib_cells((0, 2)):
         (pale if (c + r) % 3 == 0 else blue).put(side(BODY, c, r))
     for x, y, f, col, row in pixels(BODY, ("top",), rows=(8, 16)):
@@ -216,8 +216,8 @@ def bone_barding():
 def coral_bones():
     # Pink coral on the bones: pink coral with pale tips grows on the pelvis
     # and on the rump.
-    pink = Mark("#F070A0")
-    pale = Mark("#FFC8DC")
+    pink = Mark("#C87890")
+    pale = Mark("#E8B8C4")
     cells = []
     for c in range(0, 3):
         for r in range(2, 10):
@@ -273,7 +273,7 @@ def storm_cloak_model():
         if f != "top" or noise100(x, y, 7901) < 18:
             return None
         if x in (0, 9) or y in (0, 7) or noise100(x, y, 7902) < 15:
-            return "#2A2420"
+            return "#4A4440"
         return "#6A6A6E" if (x + y) % 4 else "#5A5A5E"
 
     def drape(f, x, y):
@@ -282,7 +282,7 @@ def storm_cloak_model():
         if y > hem or (y > 0 and noise100(x, y, 7904) < 12):
             return None
         if y == hem or x in (0, 7):
-            return "#2A2420" if (x + y) % 3 else "#8A4A20"
+            return "#4A4440" if (x + y) % 3 else "#7A5440"
         return "#6A6A6E" if (x + y) % 4 else "#5A5A5E"
     paint_box(im, 0, 0, 10, 0, 8, top)
     paint_box(im, 0, 12, 0, 6, 8, drape)
@@ -304,10 +304,10 @@ def squire_saddle_model():
     im = model_image(64, 32)
 
     def leather(f, x, y):
-        return "#3A2A1C" if (x + 2 * y) % 5 else "#1E140C"
+        return "#3A2A1C" if (x + 2 * y) % 5 else "#3A2A1E"
 
     def high(f, x, y):
-        return "#5A4228" if y == 0 else "#2A1C10"
+        return "#5A4228" if y == 0 else "#4A3624"
     paint_box(im, 0, 0, 8, 1, 6, leather)
     paint_box(im, 0, 8, 6, 2, 1, high)
     paint_box(im, 20, 8, 1, 4, 4, leather)
@@ -334,10 +334,10 @@ def helm_bond():
 
 
 def faithful_bones():
-    # A blue mark on the skull: a blue mark in the shape of a horseshoe on
-    # the top of the head, with a pale middle.
-    blue = Mark("#2A70E0")
-    pale = Mark("#A8D0FF")
+    # A polished skull: the top of the head is rubbed smooth and pale, where
+    # a rider's hand rested, with a soft shade at the edge of the worn place.
+    blue = Mark("#C8C0AC")
+    pale = Mark("#F2EEE2")
     shoe = {(1, 1), (1, 2), (1, 3), (1, 4), (2, 5), (3, 5), (4, 4), (4, 3), (4, 2), (4, 1)}
     for x, y, f, col, row in pixels(HEAD, ("top",)):
         if (col, row) in shoe:
@@ -350,7 +350,7 @@ def faithful_bones():
 def wide_trap():
     # Wide, glowing eye sockets: the glow is the gene model wide_trap_eyes.
     # A dark rim goes round each socket, wider than the socket.
-    rim = Mark("#1A1A1E")
+    rim = Mark("#2E2C2A")
     put_side(rim, HEAD, [(c, r) for c in range(1, 7) for r in (1, 2, 3) if (c, r) not in ((3, 1), (4, 1))])
     return [rim]
 
@@ -361,7 +361,7 @@ def wide_trap_model():
     # and z -2 to 5. The eye is in row 1 of the side, at y -10 to -9, and
     # in columns 3 and 4 from the back, at z 1 to 3.
     im = model_image(16, 16)
-    paint_box(im, 0, 0, 0, 2, 2, lambda f, x, y: "#E0F8FF" if (x + y) % 2 else "#80D8FF")
+    paint_box(im, 0, 0, 0, 2, 2, lambda f, x, y: "#D4E4EA" if (x + y) % 2 else "#8CB8C8")
     parts = [{"bone": "head", "uv": [0, 0], "from": [3.03, -10, 1], "size": [0, 2, 2], "glow": True},
              {"bone": "head", "uv": [0, 0], "from": [-3.03, -10, 1], "size": [0, 2, 2], "glow": True}]
     save_model("wide_trap_eyes", im, parts)
@@ -372,7 +372,7 @@ def blessed_skull():
     # pale bone, and a faint gold line of light runs down the middle of the
     # top of the snout and of its front.
     clean = Mark("#FAF6EC")
-    gold = Mark("#E0C060")
+    gold = Mark("#D8CC98")
     for x, y, f, col, row in pixels(SNOUT, ("right", "left", "top")):
         (gold if f == "top" and col in (1, 2) else clean).put((x, y))
     return [clean, gold]
@@ -382,8 +382,8 @@ def long_wait():
     # A dark, empty skull: the front and the bottom of the snout, the bottom
     # of the head, and the back of the head under the band of Helm Bond are
     # dark, as if the skull is hollow and empty.
-    dark = Mark("#26241F")
-    shade = Mark("#4A4740")
+    dark = Mark("#3E3A34")
+    shade = Mark("#5A564E")
     for part, faces in ((SNOUT, ("front", "bottom")), (HEAD, ("bottom", "back"))):
         for x, y, f, col, row in pixels(part, faces):
             if part is HEAD and f == "back" and row < 2:
@@ -398,8 +398,8 @@ def storm_kin():
     # White streaks in the mane: the back of the neck and the mane are dark
     # storm gray, and bright, pale blue streaks run down them, as lightning
     # in a storm cloud.
-    storm = Mark("#3A4250")
-    streak = Mark("#B8D8FF")
+    storm = Mark("#5E6470")
+    streak = Mark("#C4D2DE")
     for x, y, f, col, row in pixels(NECK, ("back",)):
         (streak if (col + row) % 4 == 0 or (col - row) % 7 == 0 else storm).put((x, y))
     for x, y, f, col, row in pixels(MANE, SIDES):
@@ -426,7 +426,7 @@ def storm_herald():
 def storm_herald_model():
     # A blue, sparking mane: three blue strands glow along the back of the
     # high neck, with white sparks.
-    mane_strands("storm_herald_mane", lambda f, x, y: "#F0FAFF" if y % 3 == 0 else "#40A0FF",
+    mane_strands("storm_herald_mane", lambda f, x, y: "#DCE6EC" if y % 3 == 0 else "#7A9CB8",
                  [(-0.5, -11, 7), (-0.5, -8, 7), (-0.5, -5, 7)], size=(1, 5, 1), turn=-45, glow=True)
 
 
@@ -473,7 +473,7 @@ def last_ride():
 def last_ride_model():
     # Torn ribbons in the mane: torn, faded red ribbons hang from the high
     # part of the mane, on both sides of the neck.
-    mane_strands("last_ride_ribbons", lambda f, x, y: "#C8B8A0" if y >= 3 else "#A02020",
+    mane_strands("last_ride_ribbons", lambda f, x, y: "#C8B8A0" if y >= 3 else "#7E4A40",
                  [(2.1, -9, 4), (-3.1, -9, 4), (2.1, -6, 4), (-3.1, -6, 4)], size=(1, 4, 1), turn=-15)
 
 
@@ -529,21 +529,21 @@ def night_run_model():
 def shore_bound():
     # Wet, dark legs: the high and the middle of each leg are dark and wet,
     # with bright, wet shines.
-    wet = Mark("#3A4A50")
-    shine = Mark("#C8E8F0")
+    wet = Mark("#5A6266")
+    shine = Mark("#C8D8DC")
     leg_put(wet, SIDES, (0, 2, 3, 5), lambda x, y, f, c, r: (c + r) % 4 != 0)
     leg_put(shine, SIDES, (0, 2, 3, 5), lambda x, y, f, c, r: (c + r) % 4 == 0)
     return [wet, shine]
 
 
 def grounded_bones():
-    # Copper bands on the legs: two copper bands go round each leg, with a
-    # green patina on them.
-    copper = Mark("#D07840")
-    patina = Mark("#40B898")
-    leg_put(copper, SIDES, (1, 4), lambda x, y, f, c, r: c != 2)
+    # Mineral stains on the legs: two rings of rust brown stain go round each
+    # leg, where the bones stood in wet ground, with a soft green tint in them.
+    stain = Mark("#A88464")
+    patina = Mark("#7A9A84")
+    leg_put(stain, SIDES, (1, 4), lambda x, y, f, c, r: c != 2)
     leg_put(patina, SIDES, (1, 4), lambda x, y, f, c, r: c == 2)
-    return [copper, patina]
+    return [stain, patina]
 
 
 def golem_brace():
@@ -561,8 +561,8 @@ def golem_brace():
 def deep_stride():
     # Blue gray hooves: the sides of each hoof are a deep blue gray, with a
     # pale blue shine.
-    blue = Mark("#3A5A8A")
-    shine = Mark("#8AB0D8")
+    blue = Mark("#5A6A7A")
+    shine = Mark("#9AAAB8")
     leg_put(blue, ("right", "left"), (9, 10), lambda x, y, f, c, r: not (r == 9 and c == 1))
     leg_put(shine, ("right", "left"), (9,), lambda x, y, f, c, r: c == 1)
     return [blue, shine]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_stride_0.png",
-				"tint": "#3A5A8A"
+				"tint": "#5A6A7A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_stride_1.png",
-				"tint": "#8AB0D8"
+				"tint": "#9AAAB8"
 			}
 		}
 	]

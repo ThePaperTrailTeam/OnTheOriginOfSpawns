@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/charged_riders_0.png",
-				"tint": "#40B0F5"
+				"tint": "#7AA4C0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/charged_riders_1.png",
-				"tint": "#C6EDF5"
+				"tint": "#C8DCE6"
 			}
 		}
 	]

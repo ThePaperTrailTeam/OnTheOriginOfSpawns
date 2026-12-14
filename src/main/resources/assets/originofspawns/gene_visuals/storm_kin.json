@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/storm_kin_0.png",
-				"tint": "#3A4250"
+				"tint": "#5E6470"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/storm_kin_1.png",
-				"tint": "#B8D8F5"
+				"tint": "#C4D2DE"
 			}
 		}
 	]

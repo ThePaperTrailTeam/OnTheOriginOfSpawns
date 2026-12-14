@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/faithful_bones_0.png",
-				"tint": "#2A70E0"
+				"tint": "#C8C0AC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/faithful_bones_1.png",
-				"tint": "#A8D0F5"
+				"tint": "#E7E3D8"
 			}
 		}
 	]
