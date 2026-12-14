@@ -148,6 +148,13 @@ The visual column gives the region and the mark.
 | Duck | Chaser | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: a low, bent back |
 | Pack Run | Chaser, sub Vengeful | `melee` | 20% more speed with 2 or more zombified piglins near it | 10% less speed alone | Legs: torn cloth at the knees |
 
+## Display and parasite genes
+
+- Display genes: Gold Rush and Horde Call. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Gold Flesh.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
