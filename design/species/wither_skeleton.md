@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Ghost Step | Soul Reaper | `projectile` | 25% chance to dodge a projectile | 10% less melee damage | Legs: faded and see-through |
 | Soul Drain | Soul Reaper | `melee` | Its hits take 1 food from a player | 2 less armor | Hands: blue light between the fingers |
 
+## Display and parasite genes
+
+- Display genes: Ember Eyes and Sentinel. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Cauterize and Brickplate.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
