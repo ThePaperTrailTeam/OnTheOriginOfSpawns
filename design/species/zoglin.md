@@ -133,7 +133,7 @@ The visual column gives the region and the mark.
 | Rib Cage | Boneback | `projectile` | 30% less damage from projectiles | 10% less speed | Body: ribs through the hide |
 | Bone Brace | Boneback | `golem` | Full knockback resistance | 10% less speed | Legs: thick bone on the legs |
 | Skull Crest | Boneback | `critical` | 6 more armor while its health is under half | 10% less maximum health | Head: a bone crest on the head. This changes the model |
-| Holy Bane | Boneback | `smite` | Smite does half the extra damage | 10% less maximum health | Body: dark runes on the bones |
+| Holy Bane | Boneback | `smite` | Smite does half the extra damage | 10% less maximum health | Body: pale, blistered burns and scorched tusks |
 | Spine Spikes | Boneback, sub Maddened | `crowd` | An attacker that hits it in melee takes 1 damage | 10% less maximum health | Body: bone spikes on the back. This changes the model |
 
 ### Maddened genes
