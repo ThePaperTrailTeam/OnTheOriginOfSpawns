@@ -510,7 +510,7 @@ public class WitchEffectsTest {
 	@GameTest
 	public void aVillagerThatLightningHitsBecomesAWitchWithGenes(GameTestHelper helper) {
 		Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 3));
-		helper.assertFalse(villager.hasAttached(ModAttachments.GENES), "a villager has no genes");
+		// Since milestone 6, a villager can carry genes. The new witch still gets genes of its own species.
 		LightningBolt bolt = EntityTypes.LIGHTNING_BOLT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
 		bolt.snapTo(villager.position());
 		villager.thunderHit(helper.getLevel(), bolt);

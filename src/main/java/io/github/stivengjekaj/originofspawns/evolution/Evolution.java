@@ -2,6 +2,7 @@ package io.github.stivengjekaj.originofspawns.evolution;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -406,10 +407,10 @@ public final class Evolution {
 		if (speed <= 0.0F) {
 			return;
 		}
-		Set<ResourceKey<Pressure>> matched = new HashSet<>();
+		Map<ResourceKey<Pressure>, Float> matched = new HashMap<>();
 		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry : access.lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
 			if (entry.getValue().matches(context)) {
-				matched.add(entry.getKey());
+				matched.put(entry.getKey(), entry.getValue().weight());
 			}
 		}
 		if (matched.isEmpty()) {
@@ -418,10 +419,27 @@ public final class Evolution {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : genesOf(access.lookupOrThrow(ModRegistries.GENE), type)) {
 			Gene gene = entry.getValue();
-			if (matched.contains(gene.counters())) {
-				pools.select(species, category, entry.getKey().identifier(), speed * gene.selectionRate());
+			Float weight = matched.get(gene.counters());
+			if (weight != null) {
+				pools.select(species, category, entry.getKey().identifier(), speed * gene.selectionRate() * weight);
 			}
 		}
+	}
+
+	/**
+	 * Counts an event that is not a death for the mob, for example a trade. The pressures of the condition raise the
+	 * genes of the species of the mob, in the category of its biome. An event mob with no genes counts too, because
+	 * the pool belongs to the species.
+	 */
+	public static void selectEvent(ServerLevel level, net.minecraft.world.entity.LivingEntity mob, DeathCondition condition) {
+		selectEvent(level, mob.getType(), BiomeCategory.of(level.getBiome(mob.blockPosition())), condition);
+	}
+
+	/**
+	 * Counts an event that is not a death for the species in the category.
+	 */
+	public static void selectEvent(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathCondition condition) {
+		select(level, type, category, new DeathContext(level.damageSources().generic(), Set.of(condition)));
 	}
 
 	/**
@@ -474,6 +492,22 @@ public final class Evolution {
 		}
 		if (source.getEntity() instanceof IronGolem) {
 			facts.add(DeathCondition.GOLEM);
+		}
+		if (source.getEntity() instanceof Mob killer && killer != mob) {
+			facts.add(DeathCondition.PREDATOR);
+		}
+		if (source.getEntity() instanceof Player) {
+			facts.add(DeathCondition.PLAYER);
+		}
+		if (source.getEntity() instanceof net.minecraft.world.entity.monster.zombie.Zombie) {
+			facts.add(DeathCondition.ZOMBIE);
+		}
+		if (source.getEntity() instanceof net.minecraft.world.entity.raid.Raider raider && raider.hasActiveRaid()) {
+			facts.add(DeathCondition.RAID);
+		}
+		BiomeCategory deathCategory = BiomeCategory.of(level.getBiome(mob.blockPosition()));
+		if (source.is(DamageTypeTags.IS_FIRE) || deathCategory == BiomeCategory.HOT || deathCategory == BiomeCategory.NETHER) {
+			facts.add(DeathCondition.HEAT);
 		}
 		facts.add(mob.isInWater() ? DeathCondition.IN_WATER : DeathCondition.ON_LAND);
 		boolean coldBiome = BiomeCategory.of(level.getBiome(mob.blockPosition())) == BiomeCategory.COLD;
@@ -644,6 +678,10 @@ public final class Evolution {
 		}
 		// One time each day: the extinct species come back, then the pools decay and flow, then the matches change.
 		Extinction.tick(server, day);
+		// The villagers that lived the day in a protected village count before the decay.
+		if (pools.lastDecayDay() >= 0L) {
+			Social.endDay(server);
+		}
 		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
 		pools.decayTo(day, id -> {
 			Gene gene = genes.getValue(id);

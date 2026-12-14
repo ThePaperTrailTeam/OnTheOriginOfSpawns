@@ -1,0 +1,6 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0
+}

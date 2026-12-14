@@ -114,7 +114,35 @@ public enum DeathCondition implements StringRepresentable {
 	 * The mob is a creaking that died when its heart broke, and in the 30 seconds before, a player hurt it and its heart
 	 * showed the trail of particles.
 	 */
-	HEART_TRAIL;
+	HEART_TRAIL,
+	/**
+	 * A mob that is not a player killed the mob.
+	 */
+	PREDATOR,
+	/**
+	 * Fire or lava killed the mob, or it died in a hot biome or in the Nether.
+	 */
+	HEAT,
+	/**
+	 * A player killed the mob.
+	 */
+	PLAYER,
+	/**
+	 * A zombie of any kind killed the mob, or turned it into a zombie.
+	 */
+	ZOMBIE,
+	/**
+	 * Not a death: a player traded with the mob.
+	 */
+	TRADE,
+	/**
+	 * Not a death: the mob lived a full day in a village with an iron golem and with a bed for each villager.
+	 */
+	PROTECTED,
+	/**
+	 * Not a death: a player cured a zombie villager.
+	 */
+	CURE;
 
 	public static final Codec<DeathCondition> CODEC = StringRepresentable.fromEnum(DeathCondition::values);
 

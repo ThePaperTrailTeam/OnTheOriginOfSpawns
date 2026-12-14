@@ -91,6 +91,7 @@
 			"io.github.stivengjekaj.originofspawns.test.TickCostTest",
 			"io.github.stivengjekaj.originofspawns.test.BreedingTest",
 			"io.github.stivengjekaj.originofspawns.test.PedigreeTest",
+			"io.github.stivengjekaj.originofspawns.test.HabitatSocialTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [

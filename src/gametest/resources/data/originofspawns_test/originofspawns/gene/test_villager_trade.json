@@ -1,0 +1,6 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0
+}
