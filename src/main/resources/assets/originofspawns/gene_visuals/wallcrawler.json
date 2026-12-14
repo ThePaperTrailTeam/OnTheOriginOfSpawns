@@ -1,5 +1,19 @@
 {
 	"region_map": "originofspawns:textures/region/creeper.png",
-	"layers": [],
-	"model": "originofspawns:wallcrawler_claws"
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wallcrawler_0.png",
+				"tint": "#1E4A16"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wallcrawler_1.png",
+				"tint": "#B6D290"
+			}
+		}
+	]
 }

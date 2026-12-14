@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/static_0.png",
-				"tint": "#A8E0FF"
+				"tint": "#A4D2EE"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/static_1.png",
-				"tint": "#FFFFFF"
+				"tint": "#E2F2FC"
 			}
 		}
 	]

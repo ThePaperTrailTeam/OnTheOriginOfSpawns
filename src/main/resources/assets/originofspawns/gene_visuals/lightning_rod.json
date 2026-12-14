@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lightning_rod_0.png",
-				"tint": "#8A4422"
+				"tint": "#7E4426"
 			}
 		}
 	],

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/concussion_0.png",
-				"tint": "#F0E8A0"
+				"tint": "#D4CC8A"
 			}
 		}
 	]

@@ -45,14 +45,15 @@ Pixel plan for the Rushers.
   the legs, with pale toe lines on row 4.
 - Tracker has a wide, open mouth: the mouth is 2 pixels wider (x 9 and 14,
   y 13 and 14).
-- Wallcrawler: hooked claws on the feet, the gene model wallcrawler_claws.
+- Wallcrawler has moss that grips: dark moss and pale lichen on leg rows 1
+  to 3, columns 2 and 3 of each side face.
 
 Pixel plan for the Skulkers.
 - Silent Fuse has a mouth that is sewn shut: the mouth is skin, with a dark
   seam across it (y 13) and pale stitches over the seam.
 - Leafskin has a pattern of leaves on the skin of the body: dark green leaf
   shapes with a pale vein, on all the side faces of the body.
-- Gloom has dark gray patches on the body.
+- Gloom has dark green gray patches on the body.
 - Veiled has a faded, pale face: a pale wash over the skin of the face, and
   dark gray eyes and mouth in place of black.
 - Patient: roots that grow round the feet and climb a little up the legs,
@@ -93,11 +94,13 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_stray_marks import changed_pixels
 
 REGION_MAP = "originofspawns:textures/region/creeper.png"
+CREEPER_PATH = "assets/minecraft/textures/entity/creeper/creeper.png"
+CREEPER = vanilla(CREEPER_PATH)
 
 # The top left pixel and the size of each face of each part.
 HEAD = {"front": (8, 8, 8, 8), "right": (0, 8, 8, 8), "left": (16, 8, 8, 8), "back": (24, 8, 8, 8),
@@ -178,11 +181,11 @@ def golem_breaker():
 
 
 def chain_reaction():
-    # Bright orange cracks on the body, as if the creeper were about to
+    # Ember orange cracks on the body, as if the creeper were about to
     # burst: branching lines of orange with a yellow core, on the front and
     # the back of the body.
-    crack = Mark("#FF8A20")
-    core = Mark("#FFE070")
+    crack = Mark("#D2702C")
+    core = Mark("#E4BE5C")
     for x0 in (20, 32):
         for y, x in ((21, 2), (22, 3), (23, 3), (24, 4), (25, 5), (26, 5), (27, 4), (28, 3), (29, 3),
                      (30, 2), (24, 2), (25, 1), (26, 0), (27, 6), (28, 7)):
@@ -207,7 +210,7 @@ def concussion():
     # Wide eyes with rings, as after a blast: a ring of pale yellow round
     # each black eye, over it (y 9), beside it (the columns next to it), and
     # under it where the mouth leaves room (y 12).
-    ring = Mark("#F0E8A0")
+    ring = Mark("#D4CC8A")
     for left, right in ((9, 10), (13, 14)):
         for x in (left, right):
             ring.put((x, 9))
@@ -314,28 +317,20 @@ def tracker():
 
 
 def wallcrawler():
-    # The claws are the gene model wallcrawler_claws.
-    return []
-
-
-def wallcrawler_model():
-    # Hooked claws on the feet: on each leg, two dark claws that stick out
-    # of the front of the foot and hook down, with pale tips. On a leg bone,
-    # the front of the foot is at z -2, and the ground is at y 6.
-    im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
-
-    def claw(face, x, y):
-        return "#D8D8C8" if face == "front" or y == 1 else "#2A3A2A"
-
-    # A claw: 1x1x2 at uv (0, 0).
-    paint_box(im, 0, 0, 1, 1, 2, claw)
-    parts = []
-    for bone in ("right_hind_leg", "left_hind_leg", "right_front_leg", "left_front_leg"):
-        for x in (-1.5, 0.5):
-            parts.append({"bone": bone, "uv": [0, 0], "from": [x, 5, -3.5], "size": [1, 1, 2],
-                          "pivot": [x + 0.5, 5.5, -2], "rotation": [-30, 0, 0]})
-    save_model("wallcrawler_claws", im, parts)
-
+    # Moss that grips the wall: patches of dark moss with pale lichen dots
+    # on the side faces of the legs, rows 1 to 3, columns 2 and 3, so the
+    # feet look rough and sticky. The moss keeps the noise of the skin.
+    moss = Mark(SKIN[3])
+    lichen = Mark("#B6D290")
+    for x, y, face, col, row in pixels(LEG, SIDES):
+        if 1 <= row <= 3 and col >= 2:
+            if (col + row + SIDES.index(face)) % 2 == 0:
+                lichen.put((x, y), 235)
+            else:
+                moss.put((x, y), 245 if row > 1 else 215)
+    follow(moss, CREEPER)
+    follow(lichen, CREEPER, 0.5)
+    return [moss, lichen]
 
 
 def silent_fuse():
@@ -375,8 +370,8 @@ def gloom():
     # Dark gray patches on the body, as a creeper that hides in the dark:
     # wide patches of dark gray with a softer gray edge, on all the faces of
     # the body.
-    patch = Mark("#3A3E3A")
-    edge = Mark("#5E625E")
+    patch = Mark("#26362A")
+    edge = Mark("#3E5A3A")
     for x, y, face, col, row in pixels(BODY, BODY):
         n = noise100(x // 2, y // 2, 351)
         if n < 30:
@@ -457,8 +452,8 @@ def toxic_blast():
     # Green-yellow blisters on the body: round blisters of 2 by 2 pixels,
     # each with a pale top, a green-yellow body, and a dark rim under it, on
     # all the side faces of the body.
-    top = Mark("#F0F8A0")
-    blister = Mark("#C8E040")
+    top = Mark("#D4DE8C")
+    blister = Mark("#A6BC44")
     rim = Mark("#4A5A10")
     for x, y, face, col, row in pixels(BODY, SIDES):
         if (col % 3 == 0 and row % 4 == 1 and noise100(x, y, 361) < 55
@@ -553,8 +548,8 @@ def spore_blast_model():
     parts.append({"bone": "head", "uv": [0, 0], "from": [4.5, -6, 0], "size": [2, 1, 2]})
     save_model("spore_blast_mushrooms", im, parts)
 
-COPPER = ("#C86A3A", "#E89060", "#8A4422", "#5AA08A")
-BLUE = ("#40A0FF", "#A8E0FF", "#FFFFFF", "#2A60C0")
+COPPER = ("#B8683E", "#D88C5E", "#7E4426", "#5A9C86")
+BLUE = ("#4890DC", "#A4D2EE", "#E2F2FC", "#2E5EA8")
 
 
 def lightning_rod():
@@ -703,14 +698,20 @@ MODELS = {
     "big_bang": "originofspawns:big_bang_belly",
     "short_fuse": "originofspawns:short_fuse_fuse",
     "leaper": "originofspawns:leaper_haunches",
-    "wallcrawler": "originofspawns:wallcrawler_claws",
     "patient": "originofspawns:patient_roots",
     "spore_blast": "originofspawns:spore_blast_mushrooms",
     "lightning_rod": "originofspawns:lightning_rod_spike",
 }
 
-MODEL_MAKERS = [big_bang_model, short_fuse_model, leaper_model, wallcrawler_model, patient_model,
+MODEL_MAKERS = [big_bang_model, short_fuse_model, leaper_model, patient_model,
                 spore_blast_model, lightning_rod_model]
+
+
+# The genes whose marks keep the noise of the creeper skin, with the depth of
+# the noise. A flat mark on the noisy creeper skin looks pasted on.
+FOLLOW = {"chain_reaction": 0.5, "golem_breaker": 0.9, "gloom": 0.9, "toxic_blast": 0.6, "stink": 0.9,
+          "static": 0.4, "grounded": 0.7, "thunderstruck": 0.6, "concussion": 0.5, "big_bang": 0.9,
+          "overcharge": 0.4, "conductor": 0.4, "leafskin": 0.7}
 
 
 def main():
@@ -718,7 +719,12 @@ def main():
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(mark, CREEPER, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

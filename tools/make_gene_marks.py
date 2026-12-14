@@ -152,6 +152,20 @@ def grain(mark, pixels, gray=255, depth=0.9, tex=None):
     return mark
 
 
+def follow(mark, tex=None, depth=0.9):
+    """Make the pixels of a mark keep the light and dark noise of the texture.
+
+    Each gray of the mark is the base, and the value of the vanilla pixel
+    under it, relative to the pixels around it, makes it lighter or darker.
+    """
+    tex = tex or vanilla()
+    for p, gray in list(mark.pixels.items()):
+        mean = local_mean(tex, p)
+        k = 1 + depth * (luma(tex.getpixel(p)) - mean) / max(mean, 1)
+        mark.pixels[p] = max(60, min(255, round(gray * 0.92 * k)))
+    return mark
+
+
 def head_side(side, col, row):
     """Return a pixel of a side of the head. Column 0 is next to the face."""
     return (7 - col, 8 + row) if side == 0 else (16 + col, 8 + row)
