@@ -151,6 +151,13 @@ The visual column gives the region and the mark.
 | Bog Breath | Bog Hag, sub Brewer | `melee` | Players in 4 blocks get Nausea | 10% less maximum health | Head: a green mist at the mouth |
 | Leech Jar | Bog Hag | `wolf` | Each potion hit heals it 1 health | 2 less armor | Body: a jar of leeches on the belt. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Coven Call and Daybrew. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Healing Draught and Rain Dance.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
