@@ -141,6 +141,13 @@ The visual column gives the region and the mark.
 | Heavy Step | Lumberer | `predator` | 80% knockback resistance, and 2 armor | 10% less speed | Legs: thick, gray legs |
 | Shove | Lumberer, sub Mossback | `predator` | When a hostile mob comes in 2 blocks, it shoves the mob 3 blocks away, one time each 4 seconds | 10% less maximum health | Head: a dark, wide brow |
 
+## Display and parasite genes
+
+- Display genes: Living Fossil and Great Frame. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Heavy Step.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
