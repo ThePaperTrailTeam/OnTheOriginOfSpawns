@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/armadillo.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/den_run_0.png",
+				"tint": "#B89A78"
+			}
+		}
+	]
+}

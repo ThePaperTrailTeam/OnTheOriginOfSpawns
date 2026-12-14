@@ -2985,6 +2985,49 @@ add_bred("sniffer", "assets/minecraft/textures/entity/sniffer/sniffer.png", SNIF
          SNIFFER_FRAME, SNIFFER_CLOSEUP, SNIFFER_FAMILIES, SNIFFER_EXTRA, HORSE_VIEWS, SNIFFER_MOSS)
 
 
+# The armadillo, from AdultArmadilloModel, walking. The shell and the body
+# are boxes at the same place; the previews draw the shell 0.3 pixel larger,
+# over the body. The ball shows only while it is rolled up.
+ARMADILLO_FAMILIES = {
+    "shedders": ["thick_bands", "quick_shed", "young_plates"],
+    "curlers": ["tight_curl", "bristle_bands", "quick_unroll"],
+    "denners": ["burrow_dig", "cool_den", "night_forage"],
+    "grubbers": ["bug_lick", "spider_scent", "fat_reserve"],
+    "scrubrunners": ["brush_dash", "thorn_skin", "den_run"],
+}
+ARMADILLO_EXTRA = bred_extra(ARMADILLO_FAMILIES, {
+    "shedders": ["thick_bands", "quick_shed"], "curlers": ["tight_curl", "bristle_bands"],
+    "denners": ["burrow_dig", "night_forage"], "grubbers": ["bug_lick", "fat_reserve"],
+    "scrubrunners": ["thorn_skin", "den_run"],
+}, "denners")
+ARMADILLO_BODY = (0, 21, 4)
+ARMADILLO_HEAD = child_pivot(ARMADILLO_BODY, (0, -2, -11))
+ARMADILLO_PIVOTS = {
+    "body": ARMADILLO_BODY, "tail": child_pivot(ARMADILLO_BODY, (0, -3, 1), (29, 0, 0)),
+    "head_cube": child_pivot(ARMADILLO_HEAD, (0, 0, 0), (-22.5, 0, 0)),
+    "right_ear": child_pivot(child_pivot(ARMADILLO_HEAD, (-1, -1, 0)), (-0.5, 0, -0.6), (10.8, -22.1, -4.1)),
+    "left_ear": child_pivot(child_pivot(ARMADILLO_HEAD, (1, -2, 0)), (0.5, 1, -0.6), (10.8, 22.1, 4.1)),
+    "right_hind_leg": (-2, 21, 4), "left_hind_leg": (2, 21, 4),
+    "right_front_leg": (-2, 21, -4), "left_front_leg": (2, 21, -4),
+}
+ARMADILLO_CUBES = [
+    ("body", (0, 40), (-4, -7, -10), (8, 8, 12), False),
+    ("tail", (44, 53), (-0.5, -0.0865, 0.0933), (1, 6, 1), False),
+    ("head_cube", (43, 15), (-1.5, -1, -1), (3, 5, 2), False),
+    ("right_ear", (43, 10), (-2, -3, 0), (2, 5, 0), False),
+    ("left_ear", (47, 10), (0, -3, 0), (2, 5, 0), False),
+    ("right_hind_leg", (51, 31), (-1, 0, -1), (2, 3, 2), False),
+    ("left_hind_leg", (42, 31), (-1, 0, -1), (2, 3, 2), False),
+    ("right_front_leg", (51, 43), (-1, 0, -1), (2, 3, 2), False),
+    ("left_front_leg", (42, 43), (-1, 0, -1), (2, 3, 2), False),
+]
+ARMADILLO_SHELL = [("body", (0, 20), (-4, -7, -10), (8, 8, 12), False, 0.3)]
+ARMADILLO_FRAME, ARMADILLO_CLOSEUP = (14, -8, 28, 18), ((30, 20), (0, 18))
+add_bred("armadillo", "assets/minecraft/textures/entity/armadillo/armadillo.png", ARMADILLO_CUBES,
+         ARMADILLO_PIVOTS, ARMADILLO_FRAME, ARMADILLO_CLOSEUP, ARMADILLO_FAMILIES, ARMADILLO_EXTRA, HORSE_VIEWS,
+         ARMADILLO_SHELL)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
