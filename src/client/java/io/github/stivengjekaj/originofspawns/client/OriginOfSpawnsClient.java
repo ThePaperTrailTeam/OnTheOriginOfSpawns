@@ -120,6 +120,8 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 		ResourceLoader.get(PackType.CLIENT_RESOURCES)
 				.registerReloadListener(OriginOfSpawns.id("gene_models"), new GeneModels());
 		io.github.stivengjekaj.originofspawns.client.player.PerkSenses.register();
+		net.minecraft.client.gui.screens.MenuScreens.register(io.github.stivengjekaj.originofspawns.registry.ModBlocks.DESK_MENU,
+				io.github.stivengjekaj.originofspawns.client.screen.RoyalSocietyDeskScreen::new);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(GeneTextures::clear));
 		ClientPlayNetworking.registerGlobalReceiver(NotebookPayload.TYPE,
 				(payload, context) -> context.client().gui.setScreen(
