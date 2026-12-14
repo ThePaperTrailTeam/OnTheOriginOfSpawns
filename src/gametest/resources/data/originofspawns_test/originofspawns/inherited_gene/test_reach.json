@@ -1,0 +1,10 @@
+{
+	"family": "originofspawns_test:test_builders",
+	"use": "place",
+	"uses": [10, 80],
+	"tiers": [
+		[{ "type": "attribute", "attribute": "minecraft:block_interaction_range", "amount": 1, "operation": "add_value" }],
+		[{ "type": "attribute", "attribute": "minecraft:block_interaction_range", "amount": 1.5, "operation": "add_value" }],
+		[{ "type": "attribute", "attribute": "minecraft:block_interaction_range", "amount": 2, "operation": "add_value" }]
+	]
+}

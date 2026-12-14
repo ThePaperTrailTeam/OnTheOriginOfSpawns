@@ -3,7 +3,9 @@ package io.github.stivengjekaj.originofspawns.registry;
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.definition.Family;
 import io.github.stivengjekaj.originofspawns.definition.Gene;
+import io.github.stivengjekaj.originofspawns.definition.InheritedGene;
 import io.github.stivengjekaj.originofspawns.definition.Perk;
+import io.github.stivengjekaj.originofspawns.definition.PlayerFamily;
 import io.github.stivengjekaj.originofspawns.definition.Pressure;
 
 import net.fabricmc.fabric.api.event.registry.DynamicRegistries;
@@ -25,6 +27,11 @@ public final class ModRegistries {
 	public static final ResourceKey<Registry<Perk>> PERK =
 			ResourceKey.createRegistryKey(OriginOfSpawns.id("perk"));
 
+	public static final ResourceKey<Registry<PlayerFamily>> PLAYER_FAMILY =
+			ResourceKey.createRegistryKey(OriginOfSpawns.id("player_family"));
+	public static final ResourceKey<Registry<InheritedGene>> INHERITED_GENE =
+			ResourceKey.createRegistryKey(OriginOfSpawns.id("inherited_gene"));
+
 	private ModRegistries() {
 	}
 
@@ -34,5 +41,7 @@ public final class ModRegistries {
 		DynamicRegistries.registerSynced(GENE, Gene.CODEC);
 		DynamicRegistries.registerSynced(PERK, Perk.CODEC);
 		DynamicRegistries.registerSynced(FAMILY, Family.CODEC);
+		DynamicRegistries.registerSynced(PLAYER_FAMILY, PlayerFamily.CODEC);
+		DynamicRegistries.registerSynced(INHERITED_GENE, InheritedGene.CODEC);
 	}
 }

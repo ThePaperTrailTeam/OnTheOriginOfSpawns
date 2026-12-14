@@ -141,6 +141,30 @@ public class DefinitionTest {
 	}
 
 	@GameTest
+	public void perkReadsGainsCostsAndPressure(GameTestHelper helper) {
+		Perk tough = get(helper, ModRegistries.PERK, "test_tough");
+		helper.assertValueEqual(tough.gains().size(), 1, "one gain");
+		helper.assertValueEqual(tough.costs(), List.of(new GeneEffect.AttributeChange(Attributes.MOVEMENT_SPEED, -0.1,
+				AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)), "the cost");
+		helper.assertValueEqual(tough.pressure().map(key -> key.identifier().getPath()), java.util.Optional.of("melee"), "the pressure");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void playerFamilyAndInheritedGeneRead(GameTestHelper helper) {
+		var family = get(helper, ModRegistries.PLAYER_FAMILY, "test_builders");
+		helper.assertValueEqual(family.activity(), io.github.stivengjekaj.originofspawns.definition.PlayerActivity.PLACE, "activity");
+		helper.assertValueEqual(family.tier(2).gains(), List.of(new GeneEffect.AttributeChange(Attributes.BLOCK_INTERACTION_RANGE, 1.0,
+				AttributeModifier.Operation.ADD_VALUE)), "tier 2 gain");
+		var gene = get(helper, ModRegistries.INHERITED_GENE, "test_reach");
+		helper.assertValueEqual(gene.family(), key(ModRegistries.PLAYER_FAMILY, "test_builders"), "family");
+		helper.assertValueEqual(gene.tierFor(9.0), 1, "tier 1 under 10 uses");
+		helper.assertValueEqual(gene.tierFor(10.0), 2, "tier 2 at 10 uses");
+		helper.assertValueEqual(gene.tierFor(80.0), 3, "tier 3 at 80 uses");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void unknownEffectTypeIsAnError(GameTestHelper helper) {
 		JsonObject json = JsonParser.parseString("{\"type\": \"no_such_effect\"}").getAsJsonObject();
 		DataResult<GeneEffect> result = GeneEffect.CODEC.parse(JsonOps.INSTANCE, json);
