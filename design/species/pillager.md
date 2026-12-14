@@ -105,6 +105,7 @@ The visual column gives the region and the mark.
 | Overdraw | Crossbowman | `critical` | 25% more bolt damage | It shoots 15% less often | Head: a scar over one eye |
 | Quick Charge | Crossbowman | `spotted` | It loads its crossbow 30% faster | Its bolts spread two times as much | Hands: worn, dark gloves |
 | Splinter | Crossbowman | `projectile` | Its bolts give Slowness for 2 seconds | 10% less bolt damage | Body: a belt of jagged bolts |
+| Sun Squint | Crossbowman | `day` | 20% more crossbow range in daylight | 20% less crossbow range at night | Face: sunburnt cheeks and squint lines |
 
 ### Bombardier genes
 
