@@ -1,12 +1,13 @@
 # Data packs
 
-Data packs define the pressures, the genes, the families, and the perks of the
-mod.
+Data packs define the pressures, the genes, the families, the perks, the
+player families, and the inherited genes of the mod.
 Each entry is a JSON file at this path:
 
     data/<namespace>/originofspawns/<registry>/<name>.json
 
-The registries are `pressure`, `gene`, `family`, and `perk`.
+The registries are `pressure`, `gene`, `family`, `perk`, `player_family`, and
+`inherited_gene`.
 The world reads these files when it loads.
 A file with an error stops the world from loading, and the log names the file.
 
@@ -212,6 +213,10 @@ The states for `when` are:
 | `baby_near` | A baby of the same species is in 8 blocks, for example a polar bear cub near a polar bear. An effect with a radius, such as `damage_taken_when`, uses its radius in place of 8 blocks |
 | `near_villager` | A villager is in 16 blocks. The wandering trader does not count |
 | `no_villager_near` | No villager is in 16 blocks |
+| `sprinting` | The entity sprints |
+| `underground` | No sky is above the entity, or it is under y 40 |
+| `pack_near` | A tame wolf or another player is in 12 blocks. It is for the player effects |
+| `no_pack` | No tame wolf and no other player is in 12 blocks |
 
 #### Hits
 
@@ -824,6 +829,62 @@ a llama is a projectile hit, so the effects with `hits` `projectile` act on
 it: `damage_dealt_when` changes the spit damage (1 in vanilla). `throw_rate`
 and `throw_range` change the time and the range of the spit.
 
+#### Players
+
+These types act on a player. A perk, a player family, an inherited gene, or
+an epigenetic buff gives them. The types of the mobs, such as `attribute`,
+`damage_taken`, `damage_taken_when`, `damage_dealt_when`, `effect_on_hit`,
+and `swim_speed`, also act on a player.
+
+| Type | Fields | Result |
+|---|---|---|
+| `place_speed` | `multiplier` | The player places blocks faster while it holds the use key. The multiplier divides the vanilla wait of 4 ticks |
+| `ore_glow` | `radius` (`4`), `seconds` (`2`) | After the player mines a block under the surface, the ores in the radius glow. Only that player sees the glow |
+| `crop_growth` | `radius` (`6`), `multiplier` | The crops in the radius grow faster. `0.15` gives 15% more random ticks |
+| `extra_harvest` | `chance` | A mature crop that the player harvests has this chance to drop one more item |
+| `hunger_rate` | `multiplier` | Multiplies the exhaustion of the player. `0.8` makes hunger drop 20% more slowly |
+| `night_vision_in_dark` | `max_light` (`7`) | The player has Night Vision while the light at its eyes is this level or lower. A Night Vision potion stays |
+| `sun_blind` | `seconds` (`3`) | Blindness for the seconds when the player first stands in full sun |
+| `status_when` | `effect`, `amplifier` (`0`), `when` | The player has the status effect while the state is true |
+| `sun_air_loss` | `after_seconds` (`600`) | After this time in the sun on land, the air of the player does not fill. It drops 10 each second, and at 0 the player drowns. Water or rain sets the time back to 0 |
+| `notice_range` | `multiplier`, `when` (`always`) | Multiplies the range from which mobs notice the player, while the state is true. It cannot reach past the follow range of a mob |
+| `animals_flee` | `radius` (`8`) | Animals that are not tame and not on a lead walk away from the player |
+| `knockback_taken` | `multiplier` | Multiplies the knockback that the player takes |
+| `sink` | `speed` (`0.03`) | The player sinks in water by this speed each tick |
+| `freeze_rate` | `multiplier` | Multiplies how fast powder snow freezes the player |
+| `graze` | `food` (`1`) | A hungry player eats grass, ferns, and leaves (the block tag `#originofspawns:graze`) by use with an empty hand. A grass block becomes dirt |
+| `food_value` | `items`, `multiplier` | Multiplies the food and the saturation of the items of the tag |
+| `raw_meat` | | Raw beef, porkchop, chicken, mutton, rabbit, cod, and salmon give the food of their cooked item, with no bad effect |
+| `saturation_rate` | `multiplier` | Multiplies how fast the saturation drops. `0.7` drops 30% more slowly |
+| `adrenaline` | `health` (`8`), `seconds` (`8`), `cooldown_seconds` (`60`) | At this health or lower, Speed I and Strength I for the seconds, one time in each cooldown |
+| `adrenaline_crash` | `seconds` (`8`) | Slowness I and Hunger I for the seconds after an `adrenaline` burst |
+| `natural_healing` | `speed` (`1`), `hunger` (`1`) | Multiplies the speed of the natural healing, and the hunger that it uses |
+| `potion_healing` | `multiplier` | Multiplies the health that the Instant Health effect gives |
+| `echolocation` | `radius` (`16`) | While the player sneaks, the mobs in the radius glow on its screen |
+| `mob_trails` | `radius` (`24`) | The player sees particles at the mobs that move in the radius |
+| `nausea_triggers` | `radius` (`4`) | A zombie or a dropped rotten flesh in the radius gives Nausea |
+| `claws` | `speed` (`4`) | An empty hand digs the blocks of the tag `#originofspawns:claw_diggable` at this speed. A stone shovel digs at 4 |
+| `tool_wear` | `multiplier` | Multiplies the durability that the tools in the hands lose |
+| `wall_climb` | | The player climbs a wall while it sneaks against it |
+| `jump_hunger` | `multiplier` | Multiplies the hunger of each jump |
+| `camouflage` | `seconds` (`2`) | After this time still, with leaves, grass, or a fern at the feet or the eyes, and no chestplate, the player is invisible |
+| `sleep_restore` | | A sleep that ends in the day restores all hunger and health |
+| `after_sleep` | `effect`, `seconds` (`60`), `amplifier` (`0`) | A status effect after a sleep that ends in the day |
+| `symbiosis` | `radius` (`8`), `heal` (`1`), `interval_seconds` (`10`) | While a tame animal of the player is in the radius, the player heals after each interval |
+| `shared_damage` | `part` (`0.25`), `radius` (`8`) | The player takes this part of the damage of its tame animals in the radius |
+| `immune_memory` | `step` (`0.2`), `max` (`0.6`) | Each bad effect that the player survives makes that effect shorter by the step, to the maximum |
+| `good_effects` | `multiplier` | Multiplies the time of the good effects |
+| `tough_stomach` | | No bad effect from the foods of the tag `#originofspawns:tough_stomach` |
+| `golden_apple` | `multiplier` | Multiplies the time of the effects of golden apples |
+| `glow_light` | `level` (`10`) | A light block of this level follows the eyes of the player |
+| `mimic_scent` | `mobs` | The mobs of the tag do not target the player. After the player hits one of them, they target it again for 2 minutes |
+| `trade_penalty` | `multiplier` | Villagers add this part of the base cost to each trade. `1.2` adds 20% |
+| `golem_anger` | `radius` (`16`) | Iron golems in the radius that no player built attack the player |
+
+A perk of the Lamarck school acts at a part of its strength while it grows.
+A multiplier then moves toward 1, and an amount moves toward 0. Effects with
+no strength, such as `wall_climb`, act in full.
+
 ### Gene visuals
 
 The look of a gene is in the resource packs, not in the data packs.
@@ -1105,6 +1166,13 @@ These tags are for the fields of effects, such as the `targets` of
 | `#originofspawns:ravager_targets` | The player, the villager, the wandering trader, and the iron golem: the targets of a vanilla ravager |
 | `#originofspawns:siege_breakable` (block) | Glass blocks and glass panes, the weak blocks that `siege` breaks |
 | `#originofspawns:shatterable` (block) | Fences, fence gates, glass blocks, and glass panes |
+| `#originofspawns:mimic_scent` | The zombie, the husk, and the drowned |
+| `#originofspawns:claw_diggable` (block) | Dirt, sand, gravel, clay, farmland, dirt path, soul sand, and soul soil |
+| `#originofspawns:graze` (block) | The grass block, short and tall grass, ferns, and leaves |
+| `#originofspawns:tough_stomach` (item) | Rotten flesh, spider eye, raw chicken, and pufferfish |
+| `#originofspawns:meat` (item) | Raw and cooked meat and fish, rabbit stew, and rotten flesh |
+| `#originofspawns:plant_food` (item) | Fruit, vegetables, berries, bread, cookies, and plant soups |
+| `#originofspawns:lava` (damage type) | Lava. The Nether buff of epigenetics uses it |
 
 ## Family
 
@@ -1147,14 +1215,80 @@ The names of the families are in the language files:
 
 ## Perk
 
-A perk is a player adaptation.
+A perk is a player adaptation. It takes one of the perk slots 2 to 8.
 
-    { "xp_cost": 5, "incompatible_with": ["originofspawns:carnivore"] }
+    {
+        "xp_cost": 10,
+        "incompatible_with": ["originofspawns:lean_frame"],
+        "pressure": "originofspawns:melee",
+        "gains": [
+            { "type": "damage_taken_when", "when": "always", "multiplier": 0.9 }
+        ],
+        "costs": [
+            { "type": "attribute", "attribute": "minecraft:movement_speed", "amount": -0.1, "operation": "add_multiplied_total" }
+        ]
+    }
 
 | Field | Type | Default | Description |
 |---|---|---|---|
-| `xp_cost` | integer, 0 or more | | The XP levels that the player pays |
-| `incompatible_with` | list of perk ids | `[]` | The perks that the player cannot have at the same time |
+| `xp_cost` | integer, 0 or more | | The XP levels that the player pays to put the perk in a slot. The Lamarck school pays nothing |
+| `incompatible_with` | list of perk ids | `[]` | The perks that the player cannot have at the same time. Name the pair in both perks |
+| `pressure` | pressure id | none | The daily pressure of a player with the perk |
+| `gains` | list of effects | `[]` | The effects that help the player |
+| `costs` | list of effects | `[]` | The effects that hurt the player |
+
+The language files name a perk with `perk.<namespace>.<path>`, and its texts
+with `.gain` and `.cost` after the key. The icon is
+`assets/<namespace>/textures/gui/player/perk/<path>.png`, 16 by 16 pixels.
+
+## Player family
+
+A player family is an evolution class.
+The inherited gene sets the main family, which acts at tier 2. The activity
+of the player sets the second family, which acts at tier 1.
+
+    {
+        "activity": "fight",
+        "pressure": "originofspawns:melee",
+        "tiers": [
+            { "gains": [...], "costs": [...] },
+            { "gains": [...], "costs": [...] }
+        ]
+    }
+
+| Field | Type | Description |
+|---|---|---|
+| `activity` | `place`, `fight`, `travel`, `mine`, or `farm` | The activity that gives points to the family |
+| `pressure` | pressure id | The daily pressure of a player in the family. The main family counts 3 times, and the second family 1 time |
+| `tiers` | list of 2 tiers | The effects of tier 1 and tier 2. Each tier has `gains` and `costs` |
+
+One point is one block placed, 2 damage dealt, 20 blocks traveled, one block
+mined under the surface, or one crop harvested or animal bred. Each point
+loses half of its weight after 2 hours of play.
+
+## Inherited gene
+
+An inherited gene takes gene slot 1. The player picks it at the first start,
+and it never changes.
+
+    {
+        "family": "originofspawns:warriors",
+        "use": "fight",
+        "melee_only": true,
+        "uses": [1000, 8000],
+        "tiers": [[...], [...], [...]]
+    }
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `family` | player family id | | The main family of the player |
+| `use` | activity | | The activity that makes the gene grow |
+| `melee_only` | boolean | `false` | Only melee damage counts, for the `fight` activity |
+| `uses` | list of 2 numbers | | The use that reaches tier 2 and tier 3 |
+| `tiers` | list of 3 lists of effects | | The effects of tier 1, tier 2, and tier 3 |
+
+The language files name it with `inherited_gene.<namespace>.<path>`, and the
+text of page 3 of the first start with `.desc` after the key.
 
 ## World rules
 
