@@ -453,4 +453,5 @@ GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, {}, REGION_MAP, label="bee genes")
+    write_all(GENES, {}, REGION_MAP, label="bee genes",
+              texture="assets/minecraft/textures/entity/bee/bee.png")
