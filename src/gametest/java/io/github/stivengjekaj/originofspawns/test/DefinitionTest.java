@@ -90,6 +90,10 @@ public class DefinitionTest {
 			if (!key.startsWith("gene.originofspawns.") && !key.startsWith("family.originofspawns.")) {
 				continue;
 			}
+			// The text of a family tier is a description, not a name. Two tiers can have the same text.
+			if (key.matches(".*\\.tier[0-9]+\\.(buff|debuff)")) {
+				continue;
+			}
 			String name = entry.getValue().getAsString().toLowerCase(java.util.Locale.ROOT).replaceAll("s$", "");
 			String other = seen.putIfAbsent(name, key);
 			helper.assertTrue(other == null, key + " has the same name as " + other);
