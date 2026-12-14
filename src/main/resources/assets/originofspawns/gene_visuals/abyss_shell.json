@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/nautilus.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/abyss_shell_0.png",
+				"tint": "#3E4E62"
+			},
+			"order": -1
+		}
+	]
+}

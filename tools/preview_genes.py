@@ -3069,6 +3069,24 @@ for key, name in (("strider", "strider"), ("strider_cold", "strider_cold")):
              STRIDER_FRAME, STRIDER_CLOSEUP, STRIDER_FAMILIES, STRIDER_EXTRA, [(-30, 15), (150, 15), (-90, 5)])
 
 
+# The nautilus, from NautilusModel, with the bones of the zombie nautilus.
+NAUTILUS_FAMILIES = {
+    "siphoners": ["jet_siphon", "quick_jet", "ram_jet"],
+    "chamberers": ["deep_chambers", "float_shell", "abyss_shell"],
+    "breathgivers": ["lingering_breath", "bubble_ring", "lantern_eye"],
+    "pufferhunters": ["puffer_bane", "grudge_charge", "guard_charge"],
+    "nacreshells": ["pearl_shell", "thick_whorl", "armor_fit"],
+}
+NAUTILUS_EXTRA = bred_extra(NAUTILUS_FAMILIES, {
+    "siphoners": ["jet_siphon", "ram_jet"], "chamberers": ["deep_chambers", "abyss_shell"],
+    "breathgivers": ["bubble_ring", "lantern_eye"], "pufferhunters": ["grudge_charge", "guard_charge"],
+    "nacreshells": ["pearl_shell", "thick_whorl"],
+}, "chamberers")
+add_bred("nautilus", "assets/minecraft/textures/entity/nautilus/nautilus.png", ZOMBIE_NAUTILUS_CUBES,
+         ZOMBIE_NAUTILUS_PIVOTS, ZOMBIE_NAUTILUS_FRAME, ZOMBIE_NAUTILUS_CLOSEUP, NAUTILUS_FAMILIES,
+         NAUTILUS_EXTRA, [(145, 15), (-35, -30), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

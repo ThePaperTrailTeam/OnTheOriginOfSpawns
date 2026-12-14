@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/nautilus.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lingering_breath_0.png",
+				"tint": "#F0C8B8"
+			},
+			"order": -1
+		}
+	]
+}

@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/nautilus.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bubble_ring_0.png",
+				"tint": "#F4ECDC"
+			}
+		}
+	]
+}
