@@ -189,4 +189,15 @@ public class IronGolemEffectsTest {
 		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.IRON_GOLEM_STEP), 2.0F, "a loud step");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aVillagewardHitsHarderNearAVillagerAndSofterFarFromOne(GameTestHelper helper) {
+		IronGolem ward = golem(helper, new BlockPos(1, 1, 1), "test_golem_villageward");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 1));
+		var hit = helper.getLevel().damageSources().mobAttack(ward);
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(pig, hit, 10.0F) - 9.0F) < 0.001F, "10% less damage with no villager near");
+		helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(6, 1, 6));
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(pig, hit, 10.0F) - 12.0F) < 0.001F, "20% more damage near a villager");
+		helper.succeed();
+	}
 }

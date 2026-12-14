@@ -1,0 +1,10 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "damage_dealt_when", "when": "near_villager", "multiplier": 1.2 },
+		{ "type": "damage_dealt_when", "when": "no_villager_near", "multiplier": 0.9 }
+	],
+	"mutation_rate": 0
+}

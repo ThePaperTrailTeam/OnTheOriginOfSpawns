@@ -212,6 +212,8 @@ public final class GeneCombat {
 			case RAIDER_GROUP -> raidersNear(entity) >= 2;
 			case NO_RAIDER -> raidersNear(entity) == 0;
 			case BABY_NEAR -> babiesNear(entity, groupRadius) > 0;
+			case NEAR_VILLAGER -> villagersNear(entity) > 0;
+			case NO_VILLAGER_NEAR -> villagersNear(entity) == 0;
 		};
 	}
 
@@ -550,6 +552,19 @@ public final class GeneCombat {
 	/**
 	 * Returns the number of other living raiders in 8 blocks of the entity.
 	 */
+	/**
+	 * The distance in which a villager counts for the {@code near_villager} state.
+	 */
+	private static final double VILLAGER_RADIUS = 16.0;
+
+	/**
+	 * Returns the number of living villagers in 16 blocks of the entity.
+	 */
+	public static int villagersNear(LivingEntity entity) {
+		return entity.level().getEntitiesOfClass(net.minecraft.world.entity.npc.villager.Villager.class,
+				entity.getBoundingBox().inflate(VILLAGER_RADIUS), net.minecraft.world.entity.LivingEntity::isAlive).size();
+	}
+
 	public static int raidersNear(LivingEntity entity) {
 		return entity.level().getEntitiesOfClass(net.minecraft.world.entity.raid.Raider.class,
 				entity.getBoundingBox().inflate(RAIDER_RADIUS), other -> other != entity && other.isAlive()).size();

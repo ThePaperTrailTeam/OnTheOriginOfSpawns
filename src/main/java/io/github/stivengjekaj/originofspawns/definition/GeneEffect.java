@@ -777,7 +777,15 @@ public sealed interface GeneEffect {
 		 * A baby of the same species is in 8 blocks of the mob, for example a polar bear cub near a polar bear. An
 		 * effect with a radius uses its radius in place of 8 blocks.
 		 */
-		BABY_NEAR;
+		BABY_NEAR,
+		/**
+		 * A villager is in 16 blocks of the mob, for example near the village of an iron golem.
+		 */
+		NEAR_VILLAGER,
+		/**
+		 * No villager is in 16 blocks of the mob. This is the opposite of {@code near_villager}.
+		 */
+		NO_VILLAGER_NEAR;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
