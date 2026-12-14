@@ -87,6 +87,7 @@ The skeleton uses the zombie pressures. It also uses these pressures.
 | `cold` | The skeleton dies in a cold biome, or freezing kills it | From the husk |
 | `wolf` | A wolf kills the skeleton | New |
 | `shield` | The killer held a shield up in the 10 seconds before the death | New |
+| `snow` | The skeleton dies while it snows on it | New |
 
 ## Genes
 
@@ -114,6 +115,7 @@ The visual column gives the region and the mark.
 | Hollow Bones | Rattler | `fall` | No fall damage, and it jumps 50% higher | 50% more damage from explosions | Bones: small holes, as in bird bones |
 | Lightfoot | Rattler | `spotted` | No step sounds and no idle sounds | 10% less arrow damage | Feet: wrapped in rags |
 | Fleetbone | Rattler, sub Legion | `critical` | 40% more speed when its health is under half | 20% less damage when its health is under half | Ribs: half of the ribs are gone, and a trail of loose vertebrae hangs from the pelvis. This changes the model |
+| Rime Bones | Rattler | `snow` | It does not freeze | 15% less speed in the Nether and in hot biomes | Arms and legs: a rime of frost |
 
 ### Ossified genes
 
@@ -125,6 +127,7 @@ The visual column gives the region and the mark.
 | Reassemble | Ossified, sub Hexer | `critical` | One time in its life, it falls into a pile of bones when it dies, and stands up again after 3 seconds with half its health | 4 less maximum health | Bones: wire that ties the joints together |
 | Bonewall | Ossified | `melee` | 50% less damage from projectiles that hit it from the front | It shoots 20% less often | Ribs: a rib cage that grows over the chest. This changes the model |
 | Holy Ward | Ossified | `wolf` | 50% less damage from Smite weapons, and wolves do not attack it | 25% more fire damage | Skull: carved runes on the brow |
+| Bleached Bone | Ossified | `sunlight` | The sun burns it for 50% less time | 10% less maximum health | Skull and ribs: bleached a lighter color, with the noise of the bone |
 
 ### Legion genes
 
