@@ -1,0 +1,21 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cow/dairy",
+	"sub_family": "originofspawns:cow/beefer",
+	"gains": [
+		{
+			"type": "growth_aura",
+			"radius": 8,
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

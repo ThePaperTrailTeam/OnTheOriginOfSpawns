@@ -1,0 +1,30 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cow/hider",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		},
+		{
+			"type": "drops",
+			"item": "minecraft:leather",
+			"count": 1
+		},
+		{
+			"type": "shear_drops",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cow/hornbearer",
+	"gains": [
+		{
+			"type": "push_on_hurt",
+			"radius": 3,
+			"strength": 0.5,
+			"melee_only": true,
+			"attacker_only": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

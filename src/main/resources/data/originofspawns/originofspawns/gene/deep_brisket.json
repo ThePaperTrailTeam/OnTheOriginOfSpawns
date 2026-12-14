@@ -1,0 +1,20 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:player",
+	"family": "originofspawns:cow/beefer",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:beef",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

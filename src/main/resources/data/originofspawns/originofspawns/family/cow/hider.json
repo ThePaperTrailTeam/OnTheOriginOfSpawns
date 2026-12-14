@@ -1,0 +1,92 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:leather",
+					"count": 1,
+					"chance": 0.5
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 1,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:beef",
+					"count": -1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:leather",
+					"count": 1,
+					"chance": 1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 2,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:beef",
+					"count": -1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:leather",
+					"count": 2,
+					"chance": 1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 4,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:beef",
+					"count": -1
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

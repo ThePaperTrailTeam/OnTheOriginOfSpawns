@@ -305,4 +305,48 @@ public class CowEffectsTest {
 		helper.assertValueEqual(cows.getFirst().getAttached(ModAttachments.GENES).genes(), genes, "the cow keeps the genes");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theGenesOfTheCowLoadForTheCowAndTheMooshroom(GameTestHelper helper) {
+		var registry = helper.getLevel().registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		var cow = io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(registry, EntityTypes.COW).stream()
+				.map(entry -> entry.getKey().identifier()).filter(id -> id.getNamespace().equals("originofspawns")).sorted().toList();
+		var mooshroom = io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(registry, EntityTypes.MOOSHROOM).stream()
+				.map(entry -> entry.getKey().identifier()).filter(id -> id.getNamespace().equals("originofspawns")).sorted().toList();
+		helper.assertTrue(!cow.isEmpty(), "the cow has genes");
+		helper.assertValueEqual(mooshroom, cow, "the mooshroom carries the genes of the cow");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aCowWithAPushOnHurtPushesItsAttackerAboutThreeBlocks(GameTestHelper helper) {
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_horns");
+		// A zombie with no AI does not move, so this zombie has AI with no goals, and no genes that change its knockback.
+		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(3, 1, 2));
+		HybridTest.clearGenes(helper.getLevel(), zombie);
+		zombie.setAttached(ModAttachments.GENES, new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(java.util.List.of()));
+		var start = zombie.position();
+		cow.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(zombie), 1.0F);
+		helper.runAfterDelay(40, () -> {
+			double moved = zombie.position().subtract(start).horizontalDistance();
+			helper.assertTrue(moved > 2.0 && moved < 4.5, "the zombie moves about 3 blocks: " + moved);
+			helper.succeed();
+		});
+	}
+
+	@GameTest
+	public void aCowWithAHigherSafeFallTakesNoFallDamageFromFiveBlocksAndWalksOnPowderSnow(GameTestHelper helper) {
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_horns");
+		io.github.stivengjekaj.originofspawns.evolution.GeneEffects.applyAttributes(cow,
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.sources(helper.getLevel().registryAccess(),
+						cow.getAttached(ModAttachments.GENES)));
+		Cow plain = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(4, 1, 2));
+		cow.causeFallDamage(5.0, 1.0F, helper.getLevel().damageSources().fall());
+		plain.causeFallDamage(5.0, 1.0F, helper.getLevel().damageSources().fall());
+		helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "no damage from 5 blocks");
+		helper.assertTrue(plain.getHealth() < plain.getMaxHealth(), "a plain cow takes damage from 5 blocks");
+		helper.assertTrue(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(cow), "the cow walks on powder snow");
+		helper.assertFalse(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(plain), "a plain cow sinks");
+		helper.succeed();
+	}
 }

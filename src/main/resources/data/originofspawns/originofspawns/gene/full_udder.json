@@ -1,0 +1,19 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:cow/dairy",
+	"gains": [
+		{
+			"type": "extra_milk",
+			"chance": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

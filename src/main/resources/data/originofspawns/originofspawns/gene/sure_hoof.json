@@ -1,0 +1,21 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:cow/drover",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:safe_fall_distance",
+			"amount": 3,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

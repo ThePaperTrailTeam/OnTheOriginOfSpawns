@@ -1,0 +1,27 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:cow/hider",
+	"sub_family": "originofspawns:cow/drover",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "walk_on_powder_snow"
+		},
+		{
+			"type": "shear_drops",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "hot_biome",
+			"multiplier": 0.9
+		}
+	]
+}

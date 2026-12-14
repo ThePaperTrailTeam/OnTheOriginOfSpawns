@@ -1,0 +1,56 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "push_on_hurt",
+					"radius": 3,
+					"strength": 0.27,
+					"melee_only": true,
+					"attacker_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "panic_time",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "push_on_hurt",
+					"radius": 3,
+					"strength": 0.35,
+					"melee_only": true,
+					"attacker_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "panic_time",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "push_on_hurt",
+					"radius": 3,
+					"strength": 0.5,
+					"melee_only": true,
+					"attacker_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "panic_time",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}
