@@ -90,15 +90,10 @@ thin.
 
 ## Family points
 
-The squid has 2 genes in each family, not 6. It uses the family rules for 2
-genes in each family, as the wandering trader does:
-
-| Points of the genes | Result |
-|---|---|
-| One family has 4 or more points (2 genes), and each other family has fewer than 2 points | Pure family: tier 3 effects from the major |
-| The major family has 4 or more points, and a second family has 2 or more | Minor family: tier 2 effects from the major, tier 1 effects from the sub |
-| Two families have the same points, 4 or more each | Hybrid: tier 2 effects from each of the two |
-| The major family has fewer than 4 points | Neutral: no family effects |
+The squid has 2 genes in each family, not 6. It uses the family rules of
+[DESIGN.md](../DESIGN.md) for these species: see "Species with 2 genes in
+each family". A family with both of its genes, and no gene of a second
+family, is pure. "Major family alone" does not occur.
 
 ## Pressures
 
