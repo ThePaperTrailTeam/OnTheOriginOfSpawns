@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/bee.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_venom_0.png",
+				"tint": "#38A020"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_venom_1.png",
+				"tint": "#A8F070"
+			}
+		}
+	]
+}

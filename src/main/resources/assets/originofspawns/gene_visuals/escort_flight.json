@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/bee.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/escort_flight_0.png",
+				"tint": "#3A2410"
+			}
+		}
+	]
+}
