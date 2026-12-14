@@ -102,7 +102,7 @@ def dense_fleece():
     # Tight, small curls over the whole fleece: each curl is a light pixel
     # over a dark pixel, in a close, broken grid over all the wool.
     light = wool(WOOL_LIGHT, 160, order=-1)
-    dark = wool(WOOL_DEEP, 110, order=-1)
+    dark = wool(WOOL_DEEP, 170, order=-1)
     cells = BODY.cells() + WOOL_HEAD.cells() + WOOL_LEG.cells()
     for x, y in cells:
         n = noise100(x // 2, y // 2, 8101)
@@ -254,7 +254,7 @@ def shepherd_bond():
     band = Mark(SKIN_DARK, alpha=215)
     for c in (0, 1, 4, 5):
         band.put(face(c, 3))
-    for c in (0, 1, 2, 3):
+    for c in (1, 2, 3, 4):
         put(band, HEAD.side(c, 3, "front"))
     # From the side, the band goes on across the wool of the cheek.
     wool_band = wool(SKIN_DARK, alpha=225)
@@ -286,7 +286,7 @@ def roman_nose():
         lit.put(face(c, 0))
     # In profile, the ridge shows on the front column of the sides.
     for r in (0, 1, 2):
-        put(ridge, HEAD.side(0, r, "front"))
+        put(ridge, HEAD.side(0, r, "front") + HEAD.side(1, r, "front"))
     return [ridge, lit]
 
 
@@ -304,6 +304,7 @@ def early_lamb():
     side = Mark("#D07884", alpha=235)
     for c in (0, 1):
         put(side, HEAD.side(c, 4, "front") + HEAD.side(c, 5, "front"))
+    put(side, HEAD.side(0, 3, "front"))
     return [pink, pale, side]
 
 
