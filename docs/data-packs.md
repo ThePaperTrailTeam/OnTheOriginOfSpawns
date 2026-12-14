@@ -937,6 +937,12 @@ mane), the four leg bones of the creeper, and `tail`. `body` and
 the marks. A wolf in wolf armor draws no gene models. A baby wolf has its own
 model and texture, so it draws no gene marks and no gene models until it
 grows up. It keeps its genes.
+A polar bear has `head`, `body`, and the four leg bones of the creeper.
+`body` turns 90 degrees round X. The game builds the polar bear mesh 1.2
+times larger, on the root of the model, so the gene models grow with it.
+Write the parts in the unscaled coordinates of the vanilla model. Ice Crust
+uses `body`. A cub has its own model and texture, so it draws no gene marks
+and no gene models until it grows up. It keeps its genes.
 
     {
         "texture": "originofspawns:textures/entity/bone_leg.png",
@@ -987,7 +993,7 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
 ### Neutral mobs that fight the player
 
 These rules are for the species in the tag
-`#originofspawns:neutral_fighters`. Now it holds only the wolf.
+`#originofspawns:neutral_fighters`. Now it holds the wolf, and the polar bear.
 
 - Each death of a wild mob counts in the pool, angry or not.
 - A tame mob is a mob of the tag with an owner, for example a tame wolf.
@@ -1010,6 +1016,14 @@ These rules are for the species in the tag
   `damage_dealt_when` with `players_only`, and the states `target_player`,
   `chasing_player`, and `sees_player`.
 
+The species of the tag add these rules:
+
+- The polar bear: each death counts. A player cannot tame or breed it, so
+  the rules of tame mobs never act on it. A cub gets genes from the pool. A
+  vanilla adult calls no other bear when something hurts it. A hurt cub
+  calls the adults near it, and `anger_range` on an adult makes it hear the
+  cub from farther.
+
 ### Entity tags
 
 These tags of entity types change vanilla spawns. A data pack can add a
@@ -1020,7 +1034,7 @@ species to them.
 | `#originofspawns:no_random_equipment` | The species spawns with no random weapon, no random armor, and no random enchantments. A natural weapon, such as the bow of a skeleton, stays |
 | `#originofspawns:no_item_pickup` | The species does not pick up items, unless a gene gives it pickup |
 | `#originofspawns:no_vanilla_babies` | The species spawns no babies in vanilla ways. Its babies come only from a gene |
-| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf |
+| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, and the polar bear |
 | `#originofspawns:no_vanilla_jockeys` | The species spawns with no rider in vanilla ways, for example the spider that carries a skeleton. A rider comes only from a gene |
 
 These tags are for the fields of effects, such as the `targets` of
