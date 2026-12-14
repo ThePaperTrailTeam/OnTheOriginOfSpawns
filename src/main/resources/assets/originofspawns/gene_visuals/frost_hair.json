@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/spider.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/frost_hair_0.png",
+				"tint": "#C8D2D6"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/frost_hair_1.png",
+				"tint": "#8A9AA4"
+			},
+			"order": -1
+		}
+	]
+}

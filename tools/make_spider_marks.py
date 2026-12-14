@@ -89,6 +89,11 @@ Pixel plan for the Trapdoors.
   edge behind it.
 - Silent Steps has soft, furred feet: the feet are pale gray fur, paler at
   the tip, with a ring of fur tufts above them.
+
+The new gene of the snow pressure.
+- Frost Hair (Jumpers) has white, frosted hair tips in fine specks on the
+  body and the abdomen, thicker on the top and the high rows of the sides,
+  under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -686,6 +691,27 @@ def silent_steps():
 
 
 
+def frost_hair():
+    # Frosted hair tips on the body: the tips of the hairs on the body and
+    # the abdomen are white with frost, in fine specks, thicker on the top
+    # and the high rows of the sides, with pale blue gray between them. It
+    # goes under the marks of other genes (order -1).
+    frost = Mark("#C8D2D6", alpha=210, order=-1)
+    cold = Mark("#8A9AA4", alpha=130, order=-1)
+    for part in (BODY, ABDOMEN):
+        for face in ("top",) + SIDES:
+            x0, y0, w, h = part[face]
+            for y in range(y0, y0 + h):
+                for x in range(x0, x0 + w):
+                    high = face == "top" or y - y0 < h // 2
+                    n = noise100(x, y, 341)
+                    if n < (16 if high else 6):
+                        frost.put((x, y), 225 + noise100(x, y, 342) * 30 // 100)
+                    elif n < (30 if high else 14):
+                        cold.put((x, y))
+    return [frost, cold]
+
+
 GENES = {
     "web_shot": web_shot,
     "tripwire": tripwire,
@@ -717,6 +743,7 @@ GENES = {
     "shadow_skin": shadow_skin,
     "ceiling_drop": ceiling_drop,
     "silent_steps": silent_steps,
+    "frost_hair": frost_hair,
 }
 
 MODELS = {

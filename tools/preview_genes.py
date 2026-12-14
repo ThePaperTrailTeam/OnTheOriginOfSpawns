@@ -336,7 +336,7 @@ CREEPER_FAMILIES = {
 # The families of the spider, from design/species/spider.md.
 SPIDER_FAMILIES = {
     "weavers": ["web_shot", "tripwire", "silk_armor", "cocoon", "snare_line", "web_walker"],
-    "jumpers": ["pounce", "springlegs", "big_eyes", "dart", "quickbite", "bound"],
+    "jumpers": ["pounce", "springlegs", "big_eyes", "dart", "quickbite", "bound", "frost_hair"],
     "fangs": ["venom_bite", "necrotic", "paralyze", "hunger_venom", "venom_blood", "spit"],
     "swarms": ["clutch", "nest_call", "hive_mind", "mother", "pack_hunter", "silk_signal"],
     "trapdoors": ["digger", "lurking_fangs", "day_hunter", "shadow_skin", "ceiling_drop", "silent_steps"],
