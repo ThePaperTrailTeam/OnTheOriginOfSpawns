@@ -33,8 +33,10 @@ public class NotebookScreen extends Screen {
 	private static final int PADDING = 8;
 	private static final int COLUMN_GAP = 6;
 	private static final int TAB_HEIGHT = 16;
-	private static final int PAGE_WIDTH = 360;
-	private static final int PAGE_HEIGHT = 210;
+	private static final int MAX_PAGE_WIDTH = 360;
+	private static final int MAX_PAGE_HEIGHT = 210;
+	private static final int ARROW_WIDTH = 14;
+	private static final int TAB_GAP = 2;
 	private static final int FAMILY_COLUMNS = 4;
 	private static final Component UNKNOWN = Component.literal("???");
 
@@ -42,6 +44,10 @@ public class NotebookScreen extends Screen {
 	 * The open tabs. The notebook opens on the same tabs the next time.
 	 */
 	private static int lastSpecies;
+	/**
+	 * The first species tab in view. The arrows and the mouse wheel move the tab row.
+	 */
+	private static int tabStart;
 	private static Section lastSection = Section.GENES;
 
 	/**
@@ -56,6 +62,16 @@ public class NotebookScreen extends Screen {
 	private final List<Convergences.Match> convergences;
 	private int left;
 	private int top;
+	private int pageWidth = MAX_PAGE_WIDTH;
+	private int pageHeight = MAX_PAGE_HEIGHT;
+	/**
+	 * The first species tab after the tabs in view.
+	 */
+	private int tabEnd;
+	/**
+	 * True when the open species tab must come into view at the next layout.
+	 */
+	private boolean revealOpenTab = true;
 	private int scroll;
 	private int maxScroll;
 
@@ -98,29 +114,23 @@ public class NotebookScreen extends Screen {
 		lastSpecies = Math.clamp(species, 0, pages.size());
 		lastSection = section;
 		scroll = 0;
+		revealOpenTab = true;
 		rebuildWidgets();
 	}
 
 	@Override
 	protected void init() {
-		left = (width - PAGE_WIDTH) / 2;
-		top = (height - PAGE_HEIGHT) / 2;
-		int x = left;
-		for (int i = 0; i < pages.size(); i++) {
-			Component name = tabName(pages.get(i));
-			int tabWidth = font.width(name) + 12;
-			int index = i;
-			Button tab = Button.builder(name, button -> show(index, lastSection))
-					.bounds(x, top - TAB_HEIGHT, tabWidth, TAB_HEIGHT).build();
-			tab.active = i != lastSpecies;
-			addRenderableWidget(tab);
-			x += tabWidth + 2;
-		}
+		// The page is smaller on a small screen, so that the tabs above it stay in view.
+		pageWidth = Math.min(MAX_PAGE_WIDTH, width - 8);
+		pageHeight = Math.min(MAX_PAGE_HEIGHT, height - TAB_HEIGHT - 8);
+		left = (width - pageWidth) / 2;
+		top = (height - pageHeight + TAB_HEIGHT) / 2;
+		addSpeciesTabs();
 		// The Convergence tab sits in the head of the page, so that it stays in view when the species tabs are wider
 		// than the screen.
 		Component convergenceName = Component.translatable("screen.originofspawns.notebook.convergence");
 		int convergenceWidth = font.width(convergenceName) + 12;
-		int convergenceX = left + PAGE_WIDTH - PADDING - convergenceWidth;
+		int convergenceX = left + pageWidth - PADDING - convergenceWidth;
 		Button convergenceTab = Button.builder(convergenceName, button -> show(convergenceIndex(), lastSection))
 				.bounds(convergenceX, top + PADDING - 4, convergenceWidth, TAB_HEIGHT).build();
 		convergenceTab.active = lastSpecies != convergenceIndex();
@@ -141,10 +151,103 @@ public class NotebookScreen extends Screen {
 		}
 	}
 
+	/**
+	 * Adds the species tabs that fit in the row above the page. When all tabs do not fit, two arrows at the ends of
+	 * the row page the tabs.
+	 */
+	private void addSpeciesTabs() {
+		int total = 0;
+		for (NotebookPayload.Page page : pages) {
+			total += tabWidth(page) + TAB_GAP;
+		}
+		boolean arrows = total - TAB_GAP > pageWidth;
+		int rowLeft = left + (arrows ? ARROW_WIDTH + TAB_GAP : 0);
+		int rowRight = left + pageWidth - (arrows ? ARROW_WIDTH + TAB_GAP : 0);
+		if (!arrows) {
+			tabStart = 0;
+		}
+		tabStart = Math.clamp(tabStart, 0, Math.max(pages.size() - 1, 0));
+		if (revealOpenTab && lastSpecies < pages.size()) {
+			if (lastSpecies < tabStart) {
+				tabStart = lastSpecies;
+			} else if (lastSpecies >= endFrom(tabStart, rowRight - rowLeft)) {
+				tabStart = startBefore(lastSpecies + 1, rowRight - rowLeft);
+			}
+		}
+		revealOpenTab = false;
+		tabEnd = endFrom(tabStart, rowRight - rowLeft);
+		int x = rowLeft;
+		for (int i = tabStart; i < tabEnd; i++) {
+			Component name = tabName(pages.get(i));
+			int index = i;
+			Button tab = Button.builder(name, button -> show(index, lastSection))
+					.bounds(x, top - TAB_HEIGHT, tabWidth(pages.get(i)), TAB_HEIGHT).build();
+			tab.active = i != lastSpecies;
+			addRenderableWidget(tab);
+			x += tabWidth(pages.get(i)) + TAB_GAP;
+		}
+		if (arrows) {
+			int width = rowRight - rowLeft;
+			Button back = Button.builder(Component.literal("<"), button -> pageTabs(startBefore(tabStart, width)))
+					.bounds(left, top - TAB_HEIGHT, ARROW_WIDTH, TAB_HEIGHT).build();
+			back.active = tabStart > 0;
+			addRenderableWidget(back);
+			Button next = Button.builder(Component.literal(">"), button -> pageTabs(tabEnd))
+					.bounds(left + pageWidth - ARROW_WIDTH, top - TAB_HEIGHT, ARROW_WIDTH, TAB_HEIGHT).build();
+			next.active = tabEnd < pages.size();
+			addRenderableWidget(next);
+		}
+	}
+
+	private int tabWidth(NotebookPayload.Page page) {
+		return font.width(tabName(page)) + 12;
+	}
+
+	/**
+	 * Returns the first tab after the tabs that fit in the width from the start tab. At least one tab fits.
+	 */
+	private int endFrom(int start, int width) {
+		int used = 0;
+		int end = start;
+		while (end < pages.size() && (end == start || used + tabWidth(pages.get(end)) <= width)) {
+			used += tabWidth(pages.get(end)) + TAB_GAP;
+			end++;
+		}
+		return end;
+	}
+
+	/**
+	 * Returns the first tab of the tabs that fit in the width and end just before the end tab.
+	 */
+	private int startBefore(int end, int width) {
+		int used = 0;
+		int start = end;
+		while (start > 0 && (start == end || used + tabWidth(pages.get(start - 1)) <= width)) {
+			used += tabWidth(pages.get(start - 1)) + TAB_GAP;
+			start--;
+		}
+		return start;
+	}
+
+	/**
+	 * Moves the tab row so that it starts at the tab.
+	 */
+	public void pageTabs(int start) {
+		tabStart = Math.clamp(start, 0, Math.max(pages.size() - 1, 0));
+		rebuildWidgets();
+	}
+
+	/**
+	 * Returns the first species tab in view, and the first tab after the tabs in view. A test uses it.
+	 */
+	public int[] visibleTabs() {
+		return new int[] {tabStart, tabEnd};
+	}
+
 	@Override
 	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractBackground(graphics, mouseX, mouseY, partialTick);
-		graphics.fill(left, top, left + PAGE_WIDTH, top + PAGE_HEIGHT, PAPER);
+		graphics.fill(left, top, left + pageWidth, top + pageHeight, PAPER);
 	}
 
 	@Override
@@ -189,7 +292,7 @@ public class NotebookScreen extends Screen {
 		}
 		List<Component> names = rows.keySet().stream().map(MobInfo::geneName).toList();
 		int nameWidth = names.stream().mapToInt(font::width).max().orElse(0) + COLUMN_GAP;
-		int columnWidth = (PAGE_WIDTH - PADDING * 2 - nameWidth) / BiomeCategory.values().length;
+		int columnWidth = (pageWidth - PADDING * 2 - nameWidth) / BiomeCategory.values().length;
 		for (BiomeCategory category : BiomeCategory.values()) {
 			int x = left + PADDING + nameWidth + category.ordinal() * columnWidth;
 			boolean extinct = page.extinct().contains(category);
@@ -198,7 +301,7 @@ public class NotebookScreen extends Screen {
 		}
 		y += ROW_HEIGHT + 2;
 		// The rows scroll with the mouse wheel when the species has more genes than the page holds.
-		int bottom = top + PAGE_HEIGHT - PADDING;
+		int bottom = top + pageHeight - PADDING;
 		int visibleRows = (bottom - y) / ROW_HEIGHT;
 		maxScroll = Math.max(rows.size() - visibleRows, 0);
 		scroll = Math.clamp(scroll, 0, maxScroll);
@@ -221,12 +324,19 @@ public class NotebookScreen extends Screen {
 			int track = bottom - trackTop;
 			int thumb = Math.max(track * visibleRows / rows.size(), 8);
 			int thumbTop = trackTop + (track - thumb) * scroll / maxScroll;
-			graphics.fill(left + PAGE_WIDTH - 4, thumbTop, left + PAGE_WIDTH - 2, thumbTop + thumb, FADED_INK);
+			graphics.fill(left + pageWidth - 4, thumbTop, left + pageWidth - 2, thumbTop + thumb, FADED_INK);
 		}
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+		// The mouse wheel over the tab row moves the tabs one at a time.
+		if (mouseY >= top - TAB_HEIGHT && mouseY < top && scrollY != 0.0) {
+			if (scrollY < 0.0 && tabEnd < pages.size() || scrollY > 0.0 && tabStart > 0) {
+				pageTabs(tabStart - (int) Math.signum(scrollY));
+			}
+			return true;
+		}
 		if (lastSection == Section.GENES && maxScroll > 0) {
 			scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, maxScroll);
 			return true;
@@ -247,7 +357,7 @@ public class NotebookScreen extends Screen {
 		graphics.text(font, Component.translatable("screen.originofspawns.notebook.found", found, seen, page.families().size()),
 				left + PADDING, y, FADED_INK, false);
 		y += ROW_HEIGHT + 2;
-		int columnWidth = (PAGE_WIDTH - PADDING * 2) / FAMILY_COLUMNS;
+		int columnWidth = (pageWidth - PADDING * 2) / FAMILY_COLUMNS;
 		for (FamilyResult.Kind kind : List.of(FamilyResult.Kind.PURE, FamilyResult.Kind.MINOR, FamilyResult.Kind.HYBRID,
 				FamilyResult.Kind.NEUTRAL)) {
 			List<NotebookPayload.FamilyEntry> entries = page.families().stream()
@@ -285,7 +395,7 @@ public class NotebookScreen extends Screen {
 					FADED_INK, false);
 			return;
 		}
-		int bottom = top + PAGE_HEIGHT - PADDING;
+		int bottom = top + pageHeight - PADDING;
 		for (Convergences.Match match : convergences) {
 			if (y + ROW_HEIGHT * 2 > bottom) {
 				break;
