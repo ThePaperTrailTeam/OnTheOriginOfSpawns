@@ -13,6 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import sharp from "sharp";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(SITE);
@@ -749,6 +750,37 @@ const dataPacks = mdToHtml(read("docs/data-packs.md"));
 // ---------------------------------------------------------------------------
 // Output
 
+// Small WebP copies of the mob pictures, for the lists of mobs. A list with
+// 45 full pictures is too heavy for a phone. The copies go in public/thumbs/,
+// and the build makes a copy again only when its picture changes.
+async function thumb(src, height) {
+  if (!src) return null;
+  const from = path.join(SITE, "public", src);
+  const rel = `thumbs/${src.replace(/^shots\//, "").replace(/\.png$/, "")}-${height}.webp`;
+  const to = path.join(SITE, "public", rel);
+  if (!fs.existsSync(to) || fs.statSync(to).mtimeMs < fs.statSync(from).mtimeMs) {
+    fs.mkdirSync(path.dirname(to), { recursive: true });
+    await sharp(from).resize({ height, withoutEnlargement: true }).webp({ quality: 82, alphaQuality: 90 }).toFile(to);
+  }
+  return rel;
+}
+for (const sp of species) sp.thumb = await thumb(sp.shot?.front, 240);
+for (const f of families) f.thumb = await thumb(f.shot?.front, 440);
+
+// The groups of the mobs, in the order of the Contents chapter of the
+// notebook. The client code keeps them in ContentsPages.GROUPS. A species
+// that no group names goes in the group "other", as in the notebook.
+const contentsJava = read("src/client/java/io/github/stivengjekaj/originofspawns/client/screen/book/ContentsPages.java");
+const groups = [...contentsJava.matchAll(/groups\.put\("([a-z_]+)",\s*List\.of\(([^)]*)\)\)/g)]
+  .map(([, id, list]) => ({ id, name: t(`screen.originofspawns.notebook.group.${id}`), species: [...list.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]) }));
+if (!groups.length) throw new Error("ContentsPages.java has no groups. Check the regex of build.mjs.");
+for (const g of groups) for (const sp of g.species) {
+  if (!speciesIds.includes(sp)) throw new Error(`The notebook group ${g.id} names ${sp}, but the mod has no species ${sp}.`);
+}
+const grouped = new Set(groups.flatMap((g) => g.species));
+const ungrouped = speciesIds.filter((sp) => !grouped.has(sp));
+if (ungrouped.length) groups.push({ id: "other", name: t("screen.originofspawns.notebook.group.other", "Other"), species: ungrouped });
+
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   repo: REPO,
@@ -776,6 +808,7 @@ const out = {
   worldRules: plainDeep(worldRules),
   player: plainDeep(player),
   society: plainDeep(society),
+  groups,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
