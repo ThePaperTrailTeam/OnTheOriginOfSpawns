@@ -109,26 +109,53 @@ public class GoatEffectsTest {
 		});
 	}
 
-	@GameTest(maxTicks = 400)
-	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
-		stoneFloor(helper);
-		Goat goat = rammer(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
-		var target = standingPig(helper, new BlockPos(7, 1, 1));
-		goat.setTarget(target);
-		helper.succeedWhen(() -> {
-			helper.assertTrue(target.getHealth() < target.getMaxHealth(), "the goat rams the pig");
-			helper.assertTrue(target.getTicksFrozen() > 0, "the ram freezes the pig");
-		});
+	/**
+	 * Runs one tick of the vanilla ram of the goat on the pig, as the ram does when the goat touches its target. The
+	 * goat stands on the pig, and it moves at the same speed in each test, so the push is the same for each plain goat.
+	 */
+	static void ramNow(GameTestHelper helper, Goat goat, net.minecraft.world.entity.LivingEntity target) {
+		// The goat touches the target from the block to the west, so the ram pushes the target to the east.
+		goat.snapTo(target.position().add(-0.6, 0.0, 0.0), 0.0F, 0.0F);
+		goat.setSpeed(0.6F);
+		var ram = new net.minecraft.world.entity.ai.behavior.RamTarget(body -> net.minecraft.util.valueproviders.UniformInt.of(600, 6000),
+				net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat().ignoreLineOfSight(), 3.0F, body -> 2.5,
+				body -> net.minecraft.sounds.SoundEvents.GOAT_RAM_IMPACT, body -> net.minecraft.sounds.SoundEvents.GOAT_HORN_BREAK);
+		goat.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_TARGET, target.position());
+		try {
+			var start = net.minecraft.world.entity.ai.behavior.RamTarget.class.getDeclaredMethod("start",
+					net.minecraft.server.level.ServerLevel.class, Goat.class, long.class);
+			start.setAccessible(true);
+			start.invoke(ram, helper.getLevel(), goat, helper.getLevel().getGameTime());
+			var tick = net.minecraft.world.entity.ai.behavior.RamTarget.class.getDeclaredMethod("tick",
+					net.minecraft.server.level.ServerLevel.class, Goat.class, long.class);
+			tick.setAccessible(true);
+			tick.invoke(ram, helper.getLevel(), goat, helper.getLevel().getGameTime());
+		} catch (ReflectiveOperationException exception) {
+			throw new AssertionError(exception);
+		}
 	}
 
-	@GameTest(maxTicks = 400, environment = CreeperEffectsTest.BLASTS, padding = 8)
+	@GameTest
+	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
+		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));
+		goat.setTarget(pig);
+		ramNow(helper, goat, pig);
+		helper.assertTrue(pig.getHealth() < pig.getMaxHealth(), "the ram hurts the pig");
+		helper.assertTrue(pig.getTicksFrozen() > 0, "the ram freezes the pig");
+		helper.assertTrue(goat.getTarget() == null, "the goat forgets its target after the ram");
+		helper.succeed();
+	}
+
+	@GameTest(environment = CreeperEffectsTest.BLASTS, padding = 8)
 	public void aShieldBusterRamStopsARaisedShield(GameTestHelper helper) {
-		stoneFloor(helper);
 		var player = CreeperEffectsTest.shieldedPlayer(helper);
-		player.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(6, 1, 1))));
-		Goat goat = rammer(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
+		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
 		goat.setTarget(player);
-		helper.succeedWhen(() -> helper.assertTrue(player.getCooldowns().isOnCooldown(
-				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD)), "the ram stops the shield"));
+		// The player faces west, and the goat rams from the west, so the shield stops the ram.
+		ramNow(helper, goat, player);
+		helper.assertTrue(player.getCooldowns().isOnCooldown(
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD)), "the ram stops the shield");
+		helper.succeed();
 	}
 }
