@@ -38,6 +38,10 @@ the feet, so no other mark goes there.
 - Arm skin, rows 4 to 6: Frenzy has the front face.
 - Legs: Lunger has the knees, rows 2 to 5 of all four faces.
 - Death Throes has no marks. Its look is the fuse, a gene model.
+- Frostbitten (Tanks) has cold, blue gray skin on the hands (arm rows 8 to
+  11 and the bottom of the arm) and on the edges of the face (x 8 and 15,
+  and the column of each side of the head next to the face), under the
+  marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -815,6 +819,33 @@ def plague_carrier():
     return [core, rim]
 
 
+def frostbitten():
+    # Frostbitten skin on the hands and the edges of the face: the skin is a
+    # cold blue gray, darker at the fingertips, with a few pale specks of
+    # frost. It goes under the marks of other genes (order -1).
+    cold = Mark("#6E8C94", alpha=170, order=-1)
+    deep = Mark("#4E6A74", alpha=170, order=-1)
+    frost = Mark("#D8E6EA", alpha=200, order=-1)
+    pixels = []
+    for face in SIDES:
+        for col in range(4):
+            for row in range(8, 12):
+                pixels += [(p, row) for p in arm(face, col, row)]
+    for u, v in ARMS:
+        pixels += [((u + 8 + c, v + r), 12) for c in range(4) for r in range(4)]
+    for r in range(8):
+        pixels += [((8, 8 + r), 0), ((15, 8 + r), 0), (head_side(0, 0, r), 0), (head_side(1, 0, r), 0)]
+    for (x, y), row in pixels:
+        n = noise100(x, y, 351)
+        if n < 10:
+            frost.put((x, y))
+        elif row >= 11 or n < 30:
+            deep.put((x, y), 225 + noise100(x, y, 352) * 30 // 100)
+        else:
+            cold.put((x, y), 225 + noise100(x, y, 352) * 30 // 100)
+    return [cold, deep, frost]
+
+
 GENES = {
     "lunger": lunger,
     "frenzy": frenzy,
@@ -842,6 +873,7 @@ GENES = {
     "leech": leech,
     "miasma": miasma,
     "plague_carrier": plague_carrier,
+    "frostbitten": frostbitten,
 }
 
 # The zombie genes with a visual that is written by hand, not by this script.

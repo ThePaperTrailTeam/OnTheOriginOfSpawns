@@ -138,7 +138,7 @@ MATERIALS = {"skin": 1, "cloth": 2, "eyes": 3, "bone": 4}
 FAMILIES = {
     "predators": ["bonerunner", "lunger", "frenzy", "bloodscent", "rabid", "death_throes"],
     "stalkers": ["cinder", "hush", "shade", "burrower", "lurker", "nightborn"],
-    "tanks": ["ironhide", "thickskull", "bloat", "stoneblood", "blastproof", "mender"],
+    "tanks": ["ironhide", "thickskull", "bloat", "stoneblood", "blastproof", "mender", "frostbitten"],
     "hordes": ["packcaller", "brood", "rally", "runt", "grave_call", "siege"],
     "blights": ["rotgut", "contagion", "sporebearer", "leech", "miasma", "plague_carrier"],
 }

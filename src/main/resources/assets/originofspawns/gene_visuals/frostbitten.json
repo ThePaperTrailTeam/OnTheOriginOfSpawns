@@ -1,0 +1,28 @@
+{
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/frostbitten_0.png",
+				"tint": "#6E8C94"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/frostbitten_1.png",
+				"tint": "#4E6A74"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/frostbitten_2.png",
+				"tint": "#D8E6EA"
+			},
+			"order": -1
+		}
+	]
+}
