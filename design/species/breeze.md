@@ -97,7 +97,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Hard Gust | Guster | `melee` | Its wind charges push two times farther | 10% less maximum health | Head: a wide, open mouth |
 | Lift Gust | Guster | `unreached` | Its wind charges throw the target up 4 blocks | 10% less maximum health | Rods: pale wind curls round the rods. This changes the model |
-| Shield Gust | Guster | `shield` | Its wind charges stop a shield for 3 seconds | 10% less movement speed | Head: a sharp, blue brow |
+| Shield Gust | Guster | `shield` | Its wind charges stop a shield for 3 seconds | 10% less movement speed | Head: a band of deep shade over the eyes |
 | Golem Gust | Guster | `golem` | Its wind charges push golems two times farther | 10% less maximum health | Wind: gray, heavy wind |
 | Disarm Gust | Guster | `spotted` | Its wind charges make a player drop the item in the off hand, one time each 20 seconds | 10% less maximum health | Head: narrow, white eyes |
 | Wide Gust | Guster, sub Tempest | `crowd` | Its wind charges have a 50% larger blast | 10% less movement speed | Wind: wide, spread wind. This changes the model |
@@ -122,7 +122,7 @@ The visual column gives the region and the mark.
 | Crash Down | Bounder | `crowd` | When it lands from a jump, the mobs and players in 3 blocks take 3 damage | 10% less maximum health | Wind: a ring of dust at the base |
 | Side Hop | Bounder | `melee` | It jumps aside from a melee hit, one time each 8 seconds | 10% less maximum health | Rods: rods that lean out |
 | Swim Hop | Bounder | `in_water` | It jumps out of water at full speed | 10% less movement speed | Wind: blue, wet wind |
-| Wind Ride | Bounder, sub Whirler | `alone` | It shoots a wind charge in the air at the top of each jump | Its jumps go 10% less far | Head: a mark of three lines |
+| Wind Ride | Bounder, sub Whirler | `alone` | It shoots a wind charge in the air at the top of each jump | Its jumps go 10% less far | Head: broken, pale streaks of wind on the brow |
 
 ### Whirler genes
 
@@ -131,7 +131,7 @@ The visual column gives the region and the mark.
 | Rapid Wind | Whirler | `spotted` | It shoots 30% more often | 10% less maximum health | Wind: fast, thin streaks |
 | Twin Charge | Whirler | `unreached` | It shoots two wind charges at once, a little apart | It shoots 10% less often | Head: two small mouths. This changes the model |
 | Spin Up | Whirler | `melee` | Each hit that it takes makes it shoot 10% more often, up to 40%, for 10 seconds | 10% less maximum health | Rods: rods with a spiral mark |
-| True Aim | Whirler | `alone` | Its wind charges fly straight at the target, with no spread | 10% less movement speed | Head: a blue mark between the eyes |
+| True Aim | Whirler | `alone` | Its wind charges fly straight at the target, with no spread | 10% less movement speed | Head: squint shadows by the eyes and a faint line of wind |
 | Fast Charge | Whirler | `crowd` | Its wind charges fly 50% faster | 10% less maximum health | Wind: a pointed tip of wind |
 | Eye of Storm | Whirler, sub Deflector | `player_death` | Each 10 seconds, it shoots a wind charge at each player in 16 blocks | 10% less maximum health | Head: a dark ring round the eyes |
 
