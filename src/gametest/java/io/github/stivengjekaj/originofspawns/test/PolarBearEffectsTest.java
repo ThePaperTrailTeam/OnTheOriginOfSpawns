@@ -245,4 +245,161 @@ public class PolarBearEffectsTest {
 		helper.assertValueEqual(GeneBehaviors.stareEffect(bear, helper.getLevel(), far), 1, "a range of 8 blocks reaches the player");
 		helper.succeed();
 	}
+
+	static final ReusedEffects.Maker BEAR = (helper, pos, genes) -> bear(helper, pos, genes);
+
+	@GameTest
+	public void theReusedCombatEffectsWorkOnAPolarBear(GameTestHelper helper) {
+		ReusedEffects.armorBreak(helper, BEAR);
+		ReusedEffects.damageTaken(helper, BEAR);
+		ReusedEffects.callOnHurt(helper, BEAR);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHammerBlowPushesTheTargetBack(GameTestHelper helper) {
+		ReusedEffects.knockback(helper, BEAR);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aWideSwipeHurtsThePlayersNearTheTarget(GameTestHelper helper) {
+		ReusedEffects.cleave(helper, BEAR);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aShieldSwatStopsARaisedShield(GameTestHelper helper) {
+		ReusedEffects.meleeShieldBreak(helper, BEAR);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPounceChargeLeapsAtThePrey(GameTestHelper helper) {
+		ReusedEffects.leap(helper, BEAR);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHeavyPawMakesTheMeleeGoalOfThePolarBearSlower(GameTestHelper helper) throws ReflectiveOperationException {
+		var method = net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class.getDeclaredMethod("getAttackInterval");
+		method.setAccessible(true);
+		int[] intervals = new int[2];
+		PolarBear[] bears = {bear(helper, new BlockPos(1, 1, 1)), bear(helper, new BlockPos(5, 1, 5), "test_bear_heavy_paw")};
+		for (int i = 0; i < 2; i++) {
+			var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) bears[i]).originofspawns$goalSelector()
+					.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+					.filter(net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class::isInstance).findFirst().orElseThrow();
+			intervals[i] = (int) method.invoke(goal);
+		}
+		helper.assertValueEqual(intervals[0], 20, "the vanilla polar bear attacks each second");
+		helper.assertValueEqual(intervals[1], 23, "15% slower attacks");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRedFuryHitsHarderWhileItIsWounded(GameTestHelper helper) {
+		PolarBear fury = bear(helper, new BlockPos(1, 1, 1), "test_bear_red_fury");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
+		var hit = helper.getLevel().damageSources().mobAttack(fury);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "normal damage at full health");
+		fury.setHealth(10.0F);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 13.0F, "30% more damage under half health");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFrostBiteFreezesTheTarget(GameTestHelper helper) {
+		PolarBear bear = bear(helper, new BlockPos(1, 1, 1), "test_bear_frost_bite");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 1));
+		GeneCombat.onHit(bear, pig);
+		helper.assertTrue(pig.getTicksFrozen() > 0, "the hit freezes the pig");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBoatBreakerBreaksABoatAfterThreeHits(GameTestHelper helper) {
+		PolarBear bear = bear(helper, new BlockPos(1, 1, 1), "test_bear_boat_breaker");
+		var boat = EntityTypes.OAK_BOAT.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+		boat.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(4, 1, 1))), 0.0F, 0.0F);
+		helper.getLevel().addFreshEntity(boat);
+		GeneCombat.onHit(bear, boat);
+		GeneCombat.onHit(bear, boat);
+		helper.assertTrue(boat.isAlive(), "the boat stands two hits");
+		GeneCombat.onHit(bear, boat);
+		helper.assertFalse(boat.isAlive(), "the third hit breaks the boat");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 40)
+	public void aPullDownHoldsAPlayerInTheWater(GameTestHelper helper) {
+		PolarBear bear = bear(helper, new BlockPos(1, 1, 1), "test_drag");
+		var swimmer = DrownedEffectsTest.swimmer(helper, new BlockPos(3, 2, 3));
+		GeneCombat.onHit(bear, swimmer);
+		helper.assertValueEqual(bear.getAttachedOrElse(ModAttachments.STATE,
+				io.github.stivengjekaj.originofspawns.evolution.BehaviorState.NONE).dragTarget(), swimmer.getId(),
+				"the polar bear holds the player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSwimSpeedGeneMakesThePolarBearSwimFaster(GameTestHelper helper) {
+		SkeletonHorseEffectsTest.flood(helper);
+		PolarBear plain = bear(helper, new BlockPos(1, 1, 1));
+		PolarBear swimmer = bear(helper, new BlockPos(6, 1, 1), "test_horse_swim");
+		for (PolarBear each : java.util.List.of(plain, swimmer)) {
+			each.setNoGravity(true);
+			each.baseTick();
+			helper.assertTrue(each.isInWater(), "the polar bear is in water");
+			each.setDeltaMovement(Vec3.ZERO);
+			each.setSpeed(0.2F);
+			each.travel(new Vec3(0.0, 0.0, 1.0));
+		}
+		double plainSpeed = Math.hypot(plain.getDeltaMovement().x, plain.getDeltaMovement().z);
+		double swimSpeed = Math.hypot(swimmer.getDeltaMovement().x, swimmer.getDeltaMovement().z);
+		helper.assertTrue(plainSpeed > 0.0, "the plain polar bear swims");
+		helper.assertTrue(Math.abs(swimSpeed - plainSpeed * 1.3) < 0.0001, "30% more push in water, not " + swimSpeed / plainSpeed);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSealHunterIsFasterWhileItsTargetIsAPlayer(GameTestHelper helper) {
+		PolarBear hunter = bear(helper, new BlockPos(4, 1, 4), "test_bear_seal_hunter");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(1, 1, 1))));
+		anger(hunter, player);
+		helper.onEachTick(() -> hunter.setTarget(player));
+		helper.succeedWhen(() -> {
+			var speed = hunter.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+			helper.assertTrue(Math.abs(speed.getValue() - speed.getBaseValue() * 1.2) < 0.0001,
+					"20% more speed while the target is a player");
+		});
+	}
+
+	@GameTest
+	public void aTallStanceMakesThePolarBearTenPercentLarger(GameTestHelper helper) {
+		PolarBear plain = bear(helper, new BlockPos(1, 1, 1));
+		PolarBear tall = bear(helper, new BlockPos(5, 1, 5), "test_bear_tall");
+		io.github.stivengjekaj.originofspawns.evolution.GeneEffects.applyAttributes(tall,
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.sources(helper.getLevel().registryAccess(),
+						tall.getAttached(ModAttachments.GENES)));
+		tall.refreshDimensions();
+		helper.assertTrue(Math.abs(tall.getBbWidth() - plain.getBbWidth() * 1.1F) < 0.001F, "10% wider");
+		helper.assertTrue(Math.abs(tall.getBbHeight() - plain.getBbHeight() * 1.1F) < 0.001F, "10% taller");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFrontGuardTakesLessDamageFromTheFront(GameTestHelper helper) {
+		PolarBear guard = bear(helper, new BlockPos(3, 1, 3), "test_bear_front_guard");
+		guard.setYBodyRot(0.0F);
+		// A body rotation of 0 faces the south, to positive z.
+		var front = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 6));
+		var back = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 0));
+		var sources = helper.getLevel().damageSources();
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(guard, sources.mobAttack(front), 10.0F) - 7.0F) < 0.001F,
+				"30% less damage from the front");
+		helper.assertValueEqual(GeneCombat.modifyDamage(guard, sources.mobAttack(back), 10.0F), 10.0F, "full damage from behind");
+		helper.succeed();
+	}
 }

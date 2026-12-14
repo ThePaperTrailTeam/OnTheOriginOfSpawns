@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:polar_bear",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "speed_when", "when": "target_player", "multiplier": 1.2 }],
+	"mutation_rate": 0
+}
