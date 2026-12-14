@@ -461,7 +461,8 @@ public sealed interface GeneEffect {
 			Map.entry("calf_growth", CalfGrowth.CODEC),
 			Map.entry("panic_time", PanicTime.CODEC),
 			Map.entry("panic_call", PanicCall.CODEC),
-			Map.entry("guard_young", GuardYoung.CODEC)
+			Map.entry("guard_young", GuardYoung.CODEC),
+			Map.entry("burn_limit", BurnLimit.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7991,6 +7992,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "guard_young";
+		}
+	}
+
+	/**
+	 * The mob does not burn longer than this many seconds after it leaves the fire. The smallest time counts.
+	 * Sunbleached Hide: 2.
+	 */
+	record BurnLimit(float seconds) implements GeneEffect {
+		public static final MapCodec<BurnLimit> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 60.0F).fieldOf("seconds").forGetter(BurnLimit::seconds)
+		).apply(instance, BurnLimit::new));
+
+		@Override
+		public String type() {
+			return "burn_limit";
 		}
 	}
 }

@@ -269,4 +269,17 @@ public class CowEffectsTest {
 		helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "the guard does not hit the player");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSunbleachedCowBurnsNoLongerThanTwoSeconds(GameTestHelper helper) {
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_burn");
+		Cow plain = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(4, 1, 2));
+		cow.igniteForSeconds(8.0F);
+		plain.igniteForSeconds(8.0F);
+		helper.runAfterDelay(2, () -> {
+			helper.assertTrue(cow.getRemainingFireTicks() <= 40, "the fire of the cow lasts 2 seconds at most: " + cow.getRemainingFireTicks());
+			helper.assertTrue(plain.getRemainingFireTicks() > 100, "a plain cow burns longer");
+			helper.succeed();
+		});
+	}
 }

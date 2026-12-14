@@ -1,0 +1,7 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "burn_limit", "seconds": 2 }],
+	"mutation_rate": 0
+}

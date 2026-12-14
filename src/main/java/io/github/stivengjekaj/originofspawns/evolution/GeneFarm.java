@@ -174,6 +174,15 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.getRemainingFireTicks() > 0) {
+			GeneEffects.of(mob).filter(GeneEffect.BurnLimit.class::isInstance)
+					.mapToInt(effect -> Math.round(((GeneEffect.BurnLimit) effect).seconds() * 20.0F)).min()
+					.ifPresent(limit -> {
+						if (mob.getRemainingFireTicks() > limit) {
+							mob.setRemainingFireTicks(limit);
+						}
+					});
+		}
 		if (mob.tickCount % 10 == 0 && !mob.isBaby()) {
 			GeneEffects.of(mob).filter(GeneEffect.GuardYoung.class::isInstance).map(GeneEffect.GuardYoung.class::cast)
 					.findFirst().ifPresent(guard -> guardYoung(mob, level, guard));
