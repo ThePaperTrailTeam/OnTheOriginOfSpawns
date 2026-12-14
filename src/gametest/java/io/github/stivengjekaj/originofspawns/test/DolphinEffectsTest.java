@@ -395,4 +395,39 @@ public class DolphinEffectsTest {
 				"no breach from out of the water");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPodkinMakesTheAngerOfThePodReachTwoTimesAsFar(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		Dolphin other = dolphin(helper, new BlockPos(6, 1, 4));
+		// The test makes the follow range 2 blocks, so the call stays in the test area. The other dolphin is 5 blocks
+		// away: out of the vanilla call, and in the call that reaches two times as far.
+		for (String gene : new String[] {null, "test_wolf_bayer"}) {
+			Dolphin caller = gene == null ? dolphin(helper, new BlockPos(1, 1, 4)) : dolphin(helper, new BlockPos(1, 1, 4), gene);
+			caller.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+			caller.setLastHurtByMob(pig);
+			new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(caller).setAlertOthers().start();
+			helper.assertValueEqual(other.getTarget() == pig, gene != null, "the call of the pod reaches the other dolphin");
+			other.setTarget(null);
+			caller.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anAttackIntervalGeneMakesTheMeleeGoalOfTheDolphinSlower(GameTestHelper helper) throws ReflectiveOperationException {
+		var method = net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class.getDeclaredMethod("getAttackInterval");
+		method.setAccessible(true);
+		int[] intervals = new int[2];
+		Dolphin[] dolphins = {dolphin(helper, new BlockPos(1, 1, 1)), dolphin(helper, new BlockPos(5, 1, 5), "test_bear_heavy_paw")};
+		for (int i = 0; i < 2; i++) {
+			var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) dolphins[i]).originofspawns$goalSelector()
+					.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+					.filter(net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class::isInstance).findFirst().orElseThrow();
+			intervals[i] = (int) method.invoke(goal);
+		}
+		helper.assertValueEqual(intervals[0], 20, "the vanilla dolphin attacks each second");
+		helper.assertValueEqual(intervals[1], 23, "15% slower attacks");
+		helper.succeed();
+	}
 }
