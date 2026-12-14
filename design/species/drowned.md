@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Chorus | Siren | `critical` | When it sees a player, the drowned in 24 blocks target that player. It can call again after 30 seconds | Players hear it from two times farther | Ear and body: a shell earring, and small shells latched onto the arms, shoulders, and back |
 | Wreckcaller | Siren, sub Barnacled | `explosion` | When it dies, the drowned in 16 blocks get Resistance for 10 seconds | 4 less maximum health | Chest: a small rusty ship's bell on a cord. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Glowspot, Pearlheart, and Siren Song. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Gills and Pressure Hide.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
