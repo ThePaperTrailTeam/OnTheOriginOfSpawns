@@ -29,6 +29,15 @@ fabricApi {
 	}
 }
 
+// Each game test run starts in a new world. The world keeps the gene pools, so a test that checks that a death raises a
+// gene fails after many runs, when the gene is near a frequency of 1.
+def clearGameTestWorld = tasks.register('clearGameTestWorld', Delete) {
+	delete layout.buildDirectory.dir('run/gameTest/world')
+}
+tasks.named('runGameTest') {
+	dependsOn clearGameTestWorld
+}
+
 // The test source set exists only after fabricApi.configureTests, so this run comes after it.
 loom {
 	runs {
