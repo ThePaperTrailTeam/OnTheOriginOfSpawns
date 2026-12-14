@@ -142,6 +142,13 @@ The visual column gives the region and the mark.
 | Fast Escape | Wayrunner | `zombie` | 30% more speed while it flees | When it flees, it drops the lead of one llama | Legs: dusty, worn hems on the legs |
 | Smoke Step | Wayrunner, sub Veilwalker | `raid` | When something hurts it, it drinks Invisibility at once, one time each 2 minutes | 10% less maximum health | Hood: a gray, sooty edge on the hood |
 
+## Display and parasite genes
+
+- Display genes: Rare Stock and Buyers Market. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Deep Veil.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
