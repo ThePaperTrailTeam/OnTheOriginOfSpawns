@@ -2,6 +2,9 @@ package io.github.stivengjekaj.originofspawns.mixin;
 
 import java.util.Optional;
 
+import com.llamalad7.mixinextras.sugar.Local;
+
+import io.github.stivengjekaj.originofspawns.evolution.GeneGoats;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.server.level.ServerLevel;
@@ -16,6 +19,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -62,5 +66,16 @@ public abstract class PrepareRamNearestTargetMixin<E extends PathfinderMob> {
 		if (body.hasAttached(ModAttachments.GENES) && !body.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)) {
 			body.setTarget(null);
 		}
+	}
+
+	/**
+	 * The charge rate genes also make the time after a ram that failed shorter.
+	 */
+	@ModifyArg(method = "stop(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/PathfinderMob;J)V",
+			at = @At(value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/ai/Brain;setMemory(Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;Ljava/lang/Object;)V"),
+			index = 1)
+	private Object originofspawns$failRate(Object ticks, @Local(argsOnly = true) PathfinderMob body) {
+		return ticks instanceof Integer time ? GeneGoats.cooldown(body, time) : ticks;
 	}
 }

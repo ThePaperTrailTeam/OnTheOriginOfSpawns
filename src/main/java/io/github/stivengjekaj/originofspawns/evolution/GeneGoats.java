@@ -22,6 +22,21 @@ public final class GeneGoats {
 	}
 
 	/**
+	 * Returns the product of the charge rate multipliers of the mob. A mob with no such gene gives 1.
+	 */
+	public static double rateMultiplier(Mob mob) {
+		return GeneEffects.of(mob).filter(GeneEffect.ChargeRate.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.ChargeRate) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
+	 * Returns the time until the next ram after the charge rate genes. The time is at least 1 tick.
+	 */
+	public static int cooldown(Mob mob, int ticks) {
+		return Math.max(1, (int) Math.round(ticks / rateMultiplier(mob)));
+	}
+
+	/**
 	 * Throws the target of a ram up, by the largest charge lift gene of the mob. A speed up of v takes an entity about
 	 * v * v / (2 * 0.08) blocks high.
 	 *

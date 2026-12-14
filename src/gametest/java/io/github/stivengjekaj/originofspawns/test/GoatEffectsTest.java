@@ -163,6 +163,18 @@ public class GoatEffectsTest {
 	}
 
 	@GameTest
+	public void aMadRamRamsTwoTimesAsOften(GameTestHelper helper) {
+		Goat mad = goat(helper, new BlockPos(1, 1, 1), "test_goat_mad");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));
+		ramNow(helper, mad, pig);
+		int cooldown = mad.getBrain().getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS)
+				.orElse(-1);
+		// The vanilla time between two rams is 600 to 6000 ticks.
+		helper.assertTrue(cooldown >= 300 && cooldown <= 3000, "half the time to the next ram, not " + cooldown);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
 		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
 		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));

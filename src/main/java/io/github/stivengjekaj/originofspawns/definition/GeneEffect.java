@@ -5512,7 +5512,8 @@ public sealed interface GeneEffect {
 
 	/**
 	 * The vanilla charge attack of a nautilus comes more often: the time between charges is divided by the multiplier.
-	 * The vanilla time is 80 ticks. More than one effect multiplies together. Quick Ram: 1.5.
+	 * The vanilla time is 80 ticks. It also acts on the ram of a goat, whose vanilla time is 30 to 300 seconds, or 5 to
+	 * 15 seconds for a screaming goat. More than one effect multiplies together. Quick Ram: 1.5.
 	 */
 	record ChargeRate(float multiplier) implements GeneEffect {
 		public static final MapCodec<ChargeRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

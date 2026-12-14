@@ -18,6 +18,7 @@ import net.minecraft.world.entity.animal.goat.Goat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
@@ -65,5 +66,15 @@ public abstract class RamTargetMixin {
 			float damage, Operation<Void> original, @Local(argsOnly = true) Goat body) {
 		original.call(target, power * GeneGoats.pushMultiplier(body), x, z, source, damage);
 		GeneGoats.lift(body, target);
+	}
+
+	/**
+	 * The charge rate genes make the time until the next ram shorter.
+	 */
+	@ModifyArg(method = "finishRam", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/ai/Brain;setMemory(Lnet/minecraft/world/entity/ai/memory/MemoryModuleType;Ljava/lang/Object;)V"),
+			index = 1)
+	private Object originofspawns$ramRate(Object ticks, @Local(argsOnly = true) Goat body) {
+		return ticks instanceof Integer time ? GeneGoats.cooldown(body, time) : ticks;
 	}
 }
