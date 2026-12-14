@@ -63,6 +63,7 @@
 			"io.github.stivengjekaj.originofspawns.test.RavagerEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.CreakingEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.WolfEffectsTest",
+			"io.github.stivengjekaj.originofspawns.test.PolarBearEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [

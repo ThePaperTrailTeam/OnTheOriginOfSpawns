@@ -1,0 +1,114 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
+import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.NeutralMobs;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.polarbear.PolarBear;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Checks the genes of a polar bear: the pool, the cubs, the anger, the states, and the reused effects.
+ */
+public class PolarBearEffectsTest {
+	static final Identifier POLAR_BEAR = Identifier.withDefaultNamespace("polar_bear");
+	static final Identifier PELT = Identifier.fromNamespaceAndPath("originofspawns_test", "test_bear_pelt");
+
+	static PolarBear bear(GameTestHelper helper, BlockPos pos, String... genes) {
+		return MountEffectsTest.mob(helper, EntityTypes.POLAR_BEAR, pos, genes);
+	}
+
+	static PolarBear cub(GameTestHelper helper, BlockPos pos, String... genes) {
+		PolarBear cub = EntityTypes.POLAR_BEAR.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+		cub.setBaby(true);
+		cub.setAttached(ModAttachments.GENES, new CarriedGenes(java.util.Arrays.stream(genes)
+				.map(gene -> Identifier.fromNamespaceAndPath("originofspawns_test", gene)).toList()));
+		cub.setNoAi(true);
+		cub.setPersistenceRequired();
+		cub.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(pos)), 0.0F, 0.0F);
+		helper.getLevel().addFreshEntity(cub);
+		return cub;
+	}
+
+	static void anger(PolarBear bear, net.minecraft.world.entity.player.Player player) {
+		bear.setPersistentAngerTarget(EntityReference.of(player));
+		bear.startPersistentAngerTimer();
+	}
+
+	static BiomeCategory category(GameTestHelper helper, BlockPos pos) {
+		return BiomeCategory.of(helper.getLevel().getBiome(helper.absolutePos(pos)));
+	}
+
+	@GameTest
+	public void anAdultAndACubGetGenesFromThePool(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		float before = pools.frequency(POLAR_BEAR, category, PELT);
+		pools.setFrequency(POLAR_BEAR, category, PELT, 1.0F);
+		PolarBear adult = helper.spawnWithNoFreeWill(EntityTypes.POLAR_BEAR, pos);
+		PolarBear cub = EntityTypes.POLAR_BEAR.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+		cub.setBaby(true);
+		cub.setNoAi(true);
+		cub.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(5, 1, 5))), 0.0F, 0.0F);
+		helper.getLevel().addFreshEntity(cub);
+		pools.setFrequency(POLAR_BEAR, category, PELT, before);
+		CarriedGenes adultGenes = adult.getAttached(ModAttachments.GENES);
+		CarriedGenes cubGenes = cub.getAttached(ModAttachments.GENES);
+		helper.assertTrue(adultGenes != null && adultGenes.genes().contains(PELT), "the adult takes the gene from the pool");
+		helper.assertTrue(cubGenes != null && cubGenes.genes().contains(PELT), "the cub takes the gene from the pool");
+		helper.assertTrue(NeutralMobs.isNeutralFighter(adult), "the polar bear is a neutral fighter");
+		helper.assertFalse(NeutralMobs.outsidePool(adult), "a polar bear is never out of the pool");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachDeathOfAPolarBearCountsAngryOrNot(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		PolarBear calm = bear(helper, pos);
+		float before = pools.frequency(POLAR_BEAR, category, PELT);
+		calm.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(calm.isDeadOrDying(), "the calm polar bear dies");
+		float afterCalm = pools.frequency(POLAR_BEAR, category, PELT);
+		helper.assertTrue(afterCalm > before, "the death of a calm polar bear raises the fire gene");
+		PolarBear angry = bear(helper, new BlockPos(5, 1, 5));
+		anger(angry, CreeperEffectsTest.survivalPlayer(helper).player());
+		helper.assertTrue(angry.isAngry(), "the second polar bear is angry");
+		angry.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(pools.frequency(POLAR_BEAR, category, PELT) > afterCalm, "the death of an angry polar bear raises it too");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGainsOfAPolarBearActOnAPlayerOnlyWhileItIsAngry(GameTestHelper helper) {
+		PolarBear growler = bear(helper, new BlockPos(1, 1, 1), "test_aura", "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(4, 1, 1))));
+		var hit = helper.getLevel().damageSources().mobAttack(growler);
+		growler.tickCount = 20;
+		GeneBehaviors.tick(growler, helper.getLevel());
+		helper.assertFalse(player.hasEffect(MobEffects.WEAKNESS), "a calm polar bear gives no Weakness");
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "a calm polar bear has no first strike");
+		anger(growler, player);
+		GeneBehaviors.tick(growler, helper.getLevel());
+		helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "an angry polar bear gives Weakness");
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, hit, 10.0F) - 15.0F) < 0.001F,
+				"an angry polar bear has its first strike");
+		helper.succeed();
+	}
+}
