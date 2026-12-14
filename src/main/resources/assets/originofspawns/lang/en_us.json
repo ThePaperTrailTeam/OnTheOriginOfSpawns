@@ -49,6 +49,8 @@
 	"biome_category.originofspawns.temperate.biomes": "the temperate biomes",
 	"biome_category.originofspawns.nether.biomes": "the Nether",
 	"biome_category.originofspawns.end.biomes": "the End",
+	"prediction.originofspawns.change": "In %2$s, the %1$s move toward: %3$s.",
+	"prediction.originofspawns.stable": "In %2$s, the %1$s are stable.",
 	"message.originofspawns.rare": "The %s of %s are rare.",
 	"message.originofspawns.extinct": "The %s of %s are extinct.",
 	"message.originofspawns.back": "The %s come back to %s.",

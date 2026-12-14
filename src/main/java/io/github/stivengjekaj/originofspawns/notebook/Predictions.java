@@ -1,0 +1,102 @@
+package io.github.stivengjekaj.originofspawns.notebook;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+
+import io.github.stivengjekaj.originofspawns.definition.Gene;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Convergence;
+import io.github.stivengjekaj.originofspawns.evolution.Extinction;
+import io.github.stivengjekaj.originofspawns.evolution.Extinctions;
+import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+
+/**
+ * The prediction of the notebook for one species in one category. It comes from the change of the pool over the last
+ * 3 days, and it names the pressure of the gene that rose the most.
+ */
+public final class Predictions {
+	/**
+	 * The days of change that a prediction looks at.
+	 */
+	public static final int DAYS = 3;
+	/**
+	 * The smallest rise of a gene that is not stable.
+	 */
+	public static final float MIN_RISE = 0.02F;
+	private static final long TICKS_PER_DAY = 24000L;
+
+	private Predictions() {
+	}
+
+	/**
+	 * Returns the prediction of the species in the category from the data of the world.
+	 */
+	public static Component of(MinecraftServer server, Identifier species, BiomeCategory category) {
+		Extinctions extinctions = Extinctions.get(server);
+		Extinctions.Key key = new Extinctions.Key(species, category);
+		long day = server.overworld().getGameTime() / TICKS_PER_DAY;
+		var genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
+		return of(species, category, PoolHistory.get(server).samples(species, category), extinctions.isExtinct(key),
+				extinctions.kills(key, day) >= Extinction.WARNING_KILLS,
+				gene -> Optional.ofNullable(genes.getValue(gene)).map(found -> found.counters().identifier()));
+	}
+
+	/**
+	 * Returns the prediction from the samples of the pool, the oldest first.
+	 *
+	 * @param pressure the pressure that each gene counters
+	 */
+	public static Component of(Identifier species, BiomeCategory category, List<PoolHistory.Sample> samples,
+			boolean extinct, boolean rare, Function<Identifier, Optional<Identifier>> pressure) {
+		Component name = Extinction.plural(species);
+		Component biomes = Extinction.biomes(category);
+		if (extinct) {
+			return Component.translatable("message.originofspawns.extinct", name, biomes);
+		}
+		if (rare) {
+			return Component.translatable("message.originofspawns.rare", name, biomes);
+		}
+		Optional<Identifier> rising = rising(samples);
+		Optional<Identifier> counters = rising.flatMap(pressure);
+		if (counters.isEmpty()) {
+			return Component.translatable("prediction.originofspawns.stable", name, biomes);
+		}
+		return Component.translatable("prediction.originofspawns.change", name, biomes,
+				Convergence.pressureText(counters.get()));
+	}
+
+	/**
+	 * Returns the gene that rose the most over the last 3 days, if it rose by 2% or more.
+	 */
+	public static Optional<Identifier> rising(List<PoolHistory.Sample> samples) {
+		if (samples.size() < 2) {
+			return Optional.empty();
+		}
+		PoolHistory.Sample last = samples.getLast();
+		PoolHistory.Sample base = samples.getFirst();
+		for (PoolHistory.Sample sample : samples) {
+			if (sample.day() <= last.day() - DAYS) {
+				base = sample;
+			}
+		}
+		Set<Identifier> genes = new HashSet<>(last.frequencies().keySet());
+		genes.addAll(base.frequencies().keySet());
+		Identifier best = null;
+		float bestRise = MIN_RISE;
+		for (Identifier gene : genes.stream().sorted().toList()) {
+			float rise = last.frequencies().getOrDefault(gene, 0.0F) - base.frequencies().getOrDefault(gene, 0.0F);
+			if (rise >= bestRise && (best == null || rise > bestRise)) {
+				best = gene;
+				bestRise = rise;
+			}
+		}
+		return Optional.ofNullable(best);
+	}
+}

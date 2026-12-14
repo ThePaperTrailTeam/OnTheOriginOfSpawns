@@ -66,4 +66,38 @@ public class NotebookHistoryTest {
 				"the days survive a save");
 		helper.succeed();
 	}
+
+	static PoolHistory.Sample sample(long day, float cinder, float bound) {
+		return new PoolHistory.Sample(day, Map.of(CINDER, cinder, PlayerPerksTest.id("bound"), bound), false);
+	}
+
+	static String text(net.minecraft.network.chat.Component component) {
+		var contents = (net.minecraft.network.chat.contents.TranslatableContents) component.getContents();
+		return contents.getKey();
+	}
+
+	@GameTest
+	public void aPredictionNamesThePressureOfTheGeneThatRoseTheMostInThreeDays(GameTestHelper helper) {
+		java.util.function.Function<Identifier, java.util.Optional<Identifier>> pressure =
+				gene -> java.util.Optional.of(gene.equals(CINDER) ? PlayerPerksTest.id("fire") : PlayerPerksTest.id("fall"));
+		var rising = java.util.List.of(sample(1, 0.10F, 0.40F), sample(5, 0.20F, 0.41F), sample(6, 0.25F, 0.42F),
+				sample(8, 0.30F, 0.43F));
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.notebook.Predictions.rising(rising),
+				java.util.Optional.of(CINDER), "cinder rose 10% from day 5 to day 8");
+		var change = io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT, rising,
+				false, false, pressure);
+		helper.assertValueEqual(text(change), "prediction.originofspawns.change", "a change");
+		helper.assertValueEqual(change.getString(), "In the hot biomes, the zombies move toward: resist fire.",
+				"the text names the pressure");
+		var stable = java.util.List.of(sample(5, 0.20F, 0.40F), sample(8, 0.21F, 0.41F));
+		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
+				stable, false, false, pressure)), "prediction.originofspawns.stable", "a rise under 2% is stable");
+		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
+				rising, false, true, pressure)), "message.originofspawns.rare", "a rare species");
+		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
+				rising, true, true, pressure)), "message.originofspawns.extinct", "an extinct species");
+		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
+				java.util.List.of(), false, false, pressure)), "prediction.originofspawns.stable", "no history is stable");
+		helper.succeed();
+	}
 }
