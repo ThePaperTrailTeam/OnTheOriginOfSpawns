@@ -2785,6 +2785,44 @@ for key in ("brown", "white", "black", "gold", "salt", "white_splotched", "toast
              RABBIT_FRAME, RABBIT_CLOSEUP, RABBIT_FAMILIES, RABBIT_EXTRA, HORSE_VIEWS)
 
 
+# The fox, from AdultFoxModel. The body turns by 90 degrees round x. The tail
+# hangs from the rump; the previews put it at the rump, turned back by 50
+# degrees.
+FOX_FAMILIES = {
+    "snowdivers": ["high_pounce", "snow_ear", "coop_raider"],
+    "fetchers": ["soft_mouth", "magpie_eye", "den_cache"],
+    "berrypickers": ["berry_gatherer", "seed_spreader", "bramble_hide"],
+    "duskers": ["night_sight", "light_sleeper", "moon_trot"],
+    "brushtails": ["thick_brush", "silver_coat", "tail_wrap"],
+}
+FOX_EXTRA = bred_extra(FOX_FAMILIES, {
+    "snowdivers": ["snow_ear", "coop_raider"], "fetchers": ["magpie_eye", "den_cache"],
+    "berrypickers": ["berry_gatherer", "bramble_hide"], "duskers": ["night_sight", "moon_trot"],
+    "brushtails": ["thick_brush", "tail_wrap"],
+}, "duskers")
+FOX_PIVOTS = {
+    "head": (-1, 16.5, -3), "body": (0, 16, -6, 90, 0, 0), "tail": (-4, 15, 8, 50, 0, 0),
+    "right_hind_leg": (-5, 17.5, 7), "left_hind_leg": (-1, 17.5, 7),
+    "right_front_leg": (-5, 17.5, 0), "left_front_leg": (-1, 17.5, 0),
+}
+FOX_CUBES = [
+    ("head", (1, 5), (-3, -2, -5), (8, 6, 6), False),
+    ("head", (8, 1), (-3, -4, -4), (2, 2, 1), False),
+    ("head", (15, 1), (3, -4, -4), (2, 2, 1), False),
+    ("head", (6, 18), (-1, 2.01, -8), (4, 2, 3), False),
+    ("body", (24, 15), (-3, 3.999, -3.5), (6, 11, 6), False),
+    ("tail", (30, 0), (2, 0, -1), (4, 9, 5), False),
+    ("right_hind_leg", (4, 24), (2, 0.5, -1), (2, 6, 2), False),
+    ("left_hind_leg", (13, 24), (2, 0.5, -1), (2, 6, 2), False),
+    ("right_front_leg", (4, 24), (2, 0.5, -1), (2, 6, 2), False),
+    ("left_front_leg", (13, 24), (2, 0.5, -1), (2, 6, 2), False),
+]
+FOX_FRAME, FOX_CLOSEUP = (16, -5, 32, 22), ((34, 24), (0, 16))
+for key, name in (("fox", "fox"), ("fox_snow", "fox_snow"), ("fox_sleep", "fox_sleep")):
+    add_bred(key, "assets/minecraft/textures/entity/fox/" + name + ".png", FOX_CUBES, FOX_PIVOTS, FOX_FRAME,
+             FOX_CLOSEUP, FOX_FAMILIES, FOX_EXTRA, HORSE_VIEWS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

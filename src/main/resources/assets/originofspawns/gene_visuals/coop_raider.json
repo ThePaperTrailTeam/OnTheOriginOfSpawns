@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/fox.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/coop_raider_0.png",
+				"tint": "#2E2228"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/coop_raider_1.png",
+				"tint": "#5A3A2E"
+			}
+		}
+	]
+}

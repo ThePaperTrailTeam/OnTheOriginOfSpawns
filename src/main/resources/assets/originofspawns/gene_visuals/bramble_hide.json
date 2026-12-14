@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/fox.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bramble_hide_0.png",
+				"tint": "#2E2228"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bramble_hide_1.png",
+				"tint": "#5A3A2E"
+			},
+			"order": -1
+		}
+	]
+}

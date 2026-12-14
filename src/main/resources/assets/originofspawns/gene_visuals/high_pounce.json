@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/fox.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/high_pounce_0.png",
+				"tint": "#F4EADA"
+			}
+		}
+	]
+}

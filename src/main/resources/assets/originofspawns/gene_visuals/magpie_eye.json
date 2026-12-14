@@ -1,0 +1,22 @@
+{
+	"region_map": "originofspawns:textures/region/fox.png",
+	"layers": [
+		{
+			"materials": [
+				"eyes"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/magpie_eye_0.png",
+				"tint": "#E8E4C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/magpie_eye_1.png",
+				"tint": "#2E2228"
+			}
+		}
+	]
+}
