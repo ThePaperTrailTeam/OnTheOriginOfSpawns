@@ -137,6 +137,13 @@ The visual column gives the region and the mark.
 | Boar Shield | Bristleback | `player` | 2 more armor | 10% less speed | Body: a gray shield of thick skin on the shoulders |
 | Wild Stripes | Bristleback, sub Rooter | `predator` | In a forest or a taiga, hostile mobs target it only in 8 blocks | 10% less maximum health | Body: pale, long stripes along the sides |
 
+## Display and parasite genes
+
+- Display genes: Curly Coat and Boar Bristle. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Boar Shield and Dried Mud.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
