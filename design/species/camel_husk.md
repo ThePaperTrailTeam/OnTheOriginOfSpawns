@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Sand Spit | Sandkicker | `unreached` | Each 6 seconds, it spits at its target for 2 damage and Slowness for 2 seconds | 10% less maximum health | Head: a wide, wet mouth |
 | Sand Shove | Sandkicker, sub Dunewalker | `crowd` | Its kick pushes the attacker back two times as far | 10% less maximum health | Legs: thick, dusty legs. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Spear Charge and Night Trek. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Thick Hide and Deep Reserve.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
