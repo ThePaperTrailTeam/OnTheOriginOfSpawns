@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Shatter Blow | Guardbreaker | `explosion` | Its hits break the armor of a target with less than 25% armor durability | 10% less maximum health | Body: shards of armor on the belt |
 | Brute Force | Guardbreaker, sub Axeman | `spotted` | Its first hit on a player does 30% more damage | 2 less armor | Arms: thick, short fingers |
 
+## Display and parasite genes
+
+- Display genes: Alarm Horn and Gold Guard. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Iron Hide and Battle Scars.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
