@@ -141,6 +141,13 @@ The visual column gives the region and the mark.
 | Ash Hide | Raincloak | `player` | 4 armor while it is out of lava | 10% less speed on lava | Body: gray, rough patches on the sides |
 | Fever Blood | Raincloak, sub Emberblood | `drown` | When water or rain hurts it, it gets Speed for 3 seconds and runs to lava in 16 blocks | 10% less speed | Body: dark red spots on the top |
 
+## Display and parasite genes
+
+- Display genes: Warm Core and Lava Glide. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Lava Bath and Ash Hide.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
