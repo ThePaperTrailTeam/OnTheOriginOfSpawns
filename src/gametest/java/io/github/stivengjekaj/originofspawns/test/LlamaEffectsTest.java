@@ -187,6 +187,25 @@ public class LlamaEffectsTest {
 	}
 
 	@GameTest
+	public void aBadMoodSpitsTwoTimesBeforeTheLlamaForgets(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 3));
+		Llama plain = llama(helper, new BlockPos(1, 1, 1));
+		Llama bad = llama(helper, new BlockPos(5, 1, 5), "test_wolf_hot_temper");
+		for (Llama each : java.util.List.of(plain, bad)) {
+			each.setLastHurtByMob(pig);
+			hurtByTargetGoal(each).start();
+			helper.assertTrue(each.getTarget() == pig, "the llama targets the pig that hurt it");
+		}
+		((io.github.stivengjekaj.originofspawns.mixin.LlamaAccessor) plain).originofspawns$setDidSpit(true);
+		helper.assertFalse(hurtByTargetGoal(plain).canContinueToUse(), "a plain llama forgets the pig after one spit");
+		((io.github.stivengjekaj.originofspawns.mixin.LlamaAccessor) bad).originofspawns$setDidSpit(true);
+		helper.assertTrue(hurtByTargetGoal(bad).canContinueToUse(), "Bad Mood keeps the pig after one spit");
+		((io.github.stivengjekaj.originofspawns.mixin.LlamaAccessor) bad).originofspawns$setDidSpit(true);
+		helper.assertFalse(hurtByTargetGoal(bad).canContinueToUse(), "Bad Mood forgets the pig after two spits");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aCaravanerCallsTheLlamasNearWhenSomethingHurtsIt(GameTestHelper helper) {
 		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
 		Llama near = llama(helper, new BlockPos(2, 1, 5));
@@ -205,6 +224,19 @@ public class LlamaEffectsTest {
 		hurtByTargetGoal(caller).start();
 		helper.assertTrue(near.getTarget() == pig, "a Caravaner calls the near llama");
 		helper.assertTrue(far.getTarget() == pig, "the call reaches two times the follow range");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anOldFeudAttacksAPlayerAgainAfterItsDeath(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		Llama feud = llama(helper, new BlockPos(5, 1, 5), "test_wolf_old_grudge");
+		feud.setTarget(player);
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.onPlayerDeath(helper.getLevel(), player);
+		helper.assertTrue(feud.hasAttached(ModAttachments.GRUDGE), "Old Feud remembers the player");
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.tickGrudge(feud, helper.getLevel());
+		helper.assertTrue(feud.getTarget() == player, "it attacks the player again when it sees the player");
 		helper.succeed();
 	}
 }
