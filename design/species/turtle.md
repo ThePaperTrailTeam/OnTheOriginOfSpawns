@@ -90,10 +90,10 @@ Homers find their home beach fast. They do not take a new home.
 ## Pressures
 
 The turtle uses the habitat pressures of
-[milestone-6.md](../milestone-6.md): `predator`, `drown`, `cold`, `heat`,
-`fall`, `hunger`, and `player`. The turtle breathes in water, so `drown`
-counts only the turtles that dry out far from water. An egg that a mob
-tramples counts as a `predator` death of a baby. It needs no new pressure.
+[milestone-6.md](../milestone-6.md): `predator`, `cold`, `heat`, `hunger`,
+and `player`. The turtle breathes in water and seldom dries out, so no
+turtle gene uses `drown`. An egg that a mob tramples counts as a
+`predator` death of a baby. It needs no new pressure.
 
 ## Genes
 
@@ -138,7 +138,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | True Home | Homer | `player` | 30% more speed while it goes to its home beach, and it finds the beach from any distance | 10% less maximum health | Head: a pale line behind each eye |
 | Hatchling Dash | Homer | `predator` | Its babies run to the water 50% faster and take 50% less damage on land | 10% less speed in water | Head: pale spots on the head |
-| Beach Choice | Homer, sub Voyager | `drown` | After a player breeds it, its home beach becomes the beach where it bred | 10% less maximum health | Legs: pale spots on the flippers |
+| Beach Choice | Homer, sub Voyager | `player` | After a player breeds it, its home beach becomes the beach where it bred | 10% less maximum health | Legs: pale spots on the flippers |
 
 ## Gene details
 
