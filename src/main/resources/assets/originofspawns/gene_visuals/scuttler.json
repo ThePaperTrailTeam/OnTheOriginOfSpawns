@@ -4,7 +4,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/scuttler_0.png",
-				"tint": "#E0C88E"
+				"tint": "#C4A66C"
 			}
 		},
 		{
@@ -12,6 +12,13 @@
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/scuttler_1.png",
 				"tint": "#A08552"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/scuttler_2.png",
+				"tint": "#C4A66C"
 			}
 		}
 	]

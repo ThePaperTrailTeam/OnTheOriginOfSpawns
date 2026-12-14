@@ -4,14 +4,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/undying_0.png",
-				"tint": "#2A0E0C"
+				"tint": "#3E1C1E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/undying_1.png",
-				"tint": "#D8CCA8"
+				"tint": "#C8B890"
 			}
 		},
 		{

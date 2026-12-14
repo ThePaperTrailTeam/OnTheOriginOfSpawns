@@ -80,8 +80,8 @@ Pixel plan for the Caravans. Five Caravan genes are gene models.
 Pixel plan for the Parchers.
 - Dehydrator has the lips: y 13, x 10 to 13, and y 15, x 11 to 13, at
   order 1, over the Sunstroke flush and the Sunbaked chin.
-- Thirstbite: two long yellow fangs, the gene model thirstbite_teeth, over the
-  mouth.
+- Thirstbite: two long yellow fangs on the texture, at the corners of the
+  mouth (x 9 and 14, y 14 and 15), at order 2.
 - Desiccate has an ashen coat on the skin (order -2), and flakes on rows 3
   to 7 of the sides of the head.
 - Salt Crust: salt crystals, the gene model salt_crust_crystals, on the
@@ -95,10 +95,11 @@ import json
 import os
 
 from make_gene_marks import (ASSETS, BACK, CHEST, FRONT, INNER, LEFT_SIDE, MARK_DIR, OUTER, RIGHT_SIDE,
-                             SHIRT_BACK, VISUAL_DIR, Mark, arm, body, head_side, leg, noise100,
-                             touched, write)
+                             SHIRT_BACK, VISUAL_DIR, Mark, arm, body, grain, head_side, leg, noise100,
+                             touched, vanilla, write)
 
 TEXTURE_DIR = os.path.join(ASSETS, "textures/entity")
+HUSK = "assets/minecraft/textures/entity/zombie/husk.png"
 MODEL_DIR = os.path.join(ASSETS, "gene_models")
 
 
@@ -151,15 +152,15 @@ def kilnskin():
 
 def sunstroke():
     # Heat sickness: a red flush across the cheeks and the nose, and heavy,
-    # half-closed lids over the eyes. The flush is smooth, with no spots.
-    # The lids are at order 1, so that they go over the Mirage eyes.
-    flush = Mark("#C83A28", alpha=140)
-    for p in ((8, 13), (9, 13), (14, 13), (15, 13), (11, 13), (12, 13)):
-        flush.put(p)
-    soft = Mark("#C83A28", alpha=75)
-    for p in ((8, 12), (15, 12), (11, 12), (12, 12), (10, 13), (13, 13), (8, 14), (9, 14),
-              (14, 14), (15, 14)):
-        soft.put(p)
+    # half-closed lids over the eyes. The flush is translucent and keeps the
+    # noise of the skin. Its soft edge fades into the skin. The lids are at
+    # order 1, so that they go over the Mirage eyes.
+    tex = vanilla(HUSK)
+    flush = Mark("#B8402E", alpha=130)
+    grain(flush, [(8, 13), (9, 13), (14, 13), (15, 13), (11, 13), (12, 13)], 245, tex=tex)
+    soft = Mark("#B8402E", alpha=65)
+    grain(soft, [(8, 12), (15, 12), (11, 12), (12, 12), (10, 13), (13, 13), (8, 14), (9, 14),
+                 (14, 14), (15, 14)], 245, tex=tex)
     lid = Mark("#3A2C20", order=1)
     for x in (9, 10, 13, 14):
         lid.put((x, 11))
@@ -180,25 +181,28 @@ def mirage():
 
 def heatshimmer():
     # Pale, bleached patches on the cloth of the body: the shirt back, the
-    # sides of the shirt, the sleeves, and the top of the legs.
-    pale = Mark("#F2EAD6", alpha=200)
+    # sides of the shirt, the sleeves, and the top of the legs. The sun took
+    # the color out of the cloth, so the patches are a light, dull tan, and
+    # they keep the noise of the cloth.
+    pale = Mark("#E8DCBE", alpha=190)
+    tex = vanilla(HUSK)
     for p in ((33, 21), (34, 21), (34, 22), (37, 24), (38, 24), (38, 25), (37, 25),
               (33, 28), (34, 28), (34, 29), (36, 27)):
-        pale.put(body(SHIRT_BACK, p[0] - 32, p[1] - 20), 255 if sum(p) % 2 else 225)
+        grain(pale, body(SHIRT_BACK, p[0] - 32, p[1] - 20), 240 if sum(p) % 2 else 220, tex=tex)
     for face, cells in ((RIGHT_SIDE, ((1, 2), (2, 2), (1, 3), (2, 7))),
                         (LEFT_SIDE, ((1, 4), (2, 4), (2, 5), (1, 8)))):
         for col, row in cells:
-            pale.put(body(face, col, row), 240)
+            grain(pale, body(face, col, row), 230, tex=tex)
     for face, cells in ((OUTER, ((1, 1), (2, 1), (2, 2))), (BACK, ((0, 2), (1, 2))),
                         (FRONT, ((3, 0), (3, 1)))):
         for col, row in cells:
-            pale.put(arm(face, col, row), 235)
+            grain(pale, arm(face, col, row), 225, tex=tex)
     for col, row in ((0, 9), (1, 10), (0, 10), (7, 10), (6, 11)):
-        pale.put(body(CHEST, col, row), 240)
+        grain(pale, body(CHEST, col, row), 230, tex=tex)
     for face, cells in ((OUTER, ((1, 0), (2, 0), (1, 1))), (FRONT, ((0, 1),)),
                         (BACK, ((1, 0),))):
         for col, row in cells:
-            pale.put(leg(face, col, row), 235)
+            grain(pale, leg(face, col, row), 220, tex=tex)
     return [pale]
 
 
@@ -268,10 +272,13 @@ def sandswimmer():
 
 
 def dune_runner():
-    # Feet wrapped in cloth: pale strips of cloth around the lower legs, rows
-    # 8 to 11, with dark lines between the turns, and wraps under the feet.
-    wrap = Mark("#D6CBB0")
-    line = Mark("#5E5038")
+    # Feet wrapped in cloth: strips of the tan cloth of the shirt around the
+    # lower legs, rows 8 to 11, with dark lines between the turns, and wraps
+    # under the feet. The strips are lit from the top: the lower rows are
+    # darker. The lines are a dark brown, translucent, so they are soft.
+    wrap = Mark("#CDBC92")
+    line = Mark("#5A4632", alpha=200)
+    tex = vanilla(HUSK)
     for face in (OUTER, FRONT, INNER, BACK):
         for col in range(4):
             for row in (8, 9, 10, 11):
@@ -279,10 +286,10 @@ def dune_runner():
                 if (row + col // 2 + face // 4) % 3 == 0:
                     line.put(leg(face, col, row), 230)
                 else:
-                    wrap.put(leg(face, col, row), 255 if (col + row) % 2 else 225)
+                    grain(wrap, leg(face, col, row), 250 - (row - 8) * 14, 0.6, tex)
     for x in range(8, 12):
         for y in range(16, 20):
-            wrap.put([(x, y), (x + 16, y + 32)], 235 if (x + y) % 2 else 210)
+            wrap.put([(x, y), (x + 16, y + 32)], 200 if (x + y) % 2 else 185)
     return [wrap, line]
 
 
@@ -330,17 +337,21 @@ def sinkhole_model():
 
 def scuttler():
     # Sand packed into the joints: uneven clumps on the elbows (arm rows 5
-    # and 6) and on the knees (leg rows 5 and 6).
-    light, dark = Mark(SAND[0]), Mark(SAND[2])
+    # and 6) and on the knees (leg rows 5 and 6). The clumps keep the noise
+    # of the texture, and a translucent edge makes them soft.
+    tex = vanilla(HUSK)
+    light, dark = Mark(SAND[1]), Mark(SAND[2])
+    edge = Mark(SAND[1], alpha=110)
     for at in (arm, leg):
-        light.put(at(FRONT, 1, 5)).put(at(FRONT, 2, 5), 225).put(at(FRONT, 2, 6), 240)
-        dark.put(at(FRONT, 1, 6), 230)
-        light.put(at(OUTER, 2, 5), 240).put(at(OUTER, 1, 6))
-        dark.put(at(OUTER, 2, 6), 230)
-        light.put(at(BACK, 1, 5), 235).put(at(BACK, 2, 6))
-        dark.put(at(BACK, 2, 5), 230)
-        light.put(at(INNER, 2, 6), 225)
-    return [light, dark]
+        grain(light, at(FRONT, 1, 5) + at(FRONT, 2, 5), 240, tex=tex)
+        grain(dark, at(FRONT, 1, 6) + at(FRONT, 2, 6), 235, tex=tex)
+        grain(light, at(OUTER, 2, 5), 235, tex=tex)
+        grain(dark, at(OUTER, 1, 6) + at(OUTER, 2, 6), 235, tex=tex)
+        grain(light, at(BACK, 1, 5) + at(BACK, 2, 5), 235, tex=tex)
+        grain(dark, at(BACK, 2, 6), 235, tex=tex)
+        grain(light, at(INNER, 2, 6), 225, tex=tex)
+        edge.put(at(FRONT, 0, 5)).put(at(FRONT, 3, 6)).put(at(OUTER, 1, 5)).put(at(BACK, 1, 6))
+    return [light, dark, edge]
 
 
 def sandblast():
@@ -446,8 +457,8 @@ def undying():
     # long gash across the back. Pale thread stitches them shut, and a
     # bruise rims them. A faint light glows in the gashes, from the gene
     # model undying_glow.
-    gash = Mark("#2A0E0C")
-    stitch = Mark("#D8CCA8")
+    gash = Mark("#3E1C1E")
+    stitch = Mark("#C8B890")
     bruise = Mark("#5A3A40")
     glow = Mark(GHOST)
     for col, row in ((6, 1), (5, 2), (5, 3), (3, 5), (3, 6), (2, 7), (1, 9)):
@@ -857,29 +868,16 @@ def dehydrator():
 
 
 def thirstbite():
-    # The long yellow teeth are the gene model thirstbite_teeth.
-    return []
-
-
-def thirstbite_model():
-    # Two long yellow fangs that hang from the upper jaw, with a gap of 2
-    # pixels between them, over the mouth (face row 14 is at y -2 on the head bone) and
-    # past the chin. They are flat squares just in front of the face (z
-    # -4). Texture x 10 to 13 is x -2 to 2 on the head.
-    from PIL import Image
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    tooth = ("#E8D27A", "#C8AA4A", "#8A7030")
-
-    def fang(face, x, y):
-        return tooth[2] if y == 2 else tooth[1] if face == "back" else tooth[y % 2 * 1]
-
-    # A fang: 1x3x0 at uv (0, 0).
-    paint_box(im, 0, 0, 1, 3, 0, fang)
-    parts = [
-        {"bone": "head", "uv": [0, 0], "from": [-2, -2, -4.05], "size": [1, 3, 0]},
-        {"bone": "head", "uv": [0, 0], "from": [1, -2, -4.05], "size": [1, 3, 0]},
-    ]
-    save_model("thirstbite_teeth", im, parts)
+    # Two long, yellow fangs at the corners of the mouth, on the texture.
+    # Each fang is light at the gum and darker to the tip. The face rows 14
+    # and 15 are the mouth and the chin.
+    tex = vanilla(HUSK)
+    tooth = Mark("#E0CA78", order=2)
+    tip = Mark("#A88A40", order=2)
+    for x in (9, 14):
+        grain(tooth, (x, 14), 245, 0.4, tex)
+        grain(tip, (x, 15), 235, 0.4, tex)
+    return [tooth, tip]
 
 
 def desiccate():
@@ -962,19 +960,26 @@ def mirage_water():
 
 
 def dust_lung():
-    # A sunken ribcage on the chest: dark hollows between the ribs, pale
-    # dusty ribs, and the breastbone in the middle. It goes under the marks
-    # of other genes (order -1), and the Solar Flare sun covers its middle.
-    hollow = Mark("#2E261C", alpha=210, order=-1)
-    rib = Mark("#D2C6A6", alpha=230, order=-1)
-    for row in (2, 4, 6, 8):
-        for col in range(8):
-            if col in (3, 4):
-                continue
-            rib.put(body(CHEST, col, row), 255 if 1 <= col <= 6 else 220)
-            hollow.put(body(CHEST, col, row + 1), 230 if 1 <= col <= 6 else 190)
+    # A sunken ribcage on the chest: dark hollows between the ribs, dusty
+    # ribs, and the breastbone in the middle. The ribs bend down at the
+    # sides and get shorter to the bottom, as ribs do. Both colors are
+    # translucent and keep the noise of the shirt, so the cloth sinks into
+    # the hollows and does not look like paint. It goes under the marks of
+    # other genes (order -1), and the Solar Flare sun covers its middle.
+    tex = vanilla(HUSK)
+    hollow = Mark("#3A2E22", alpha=170, order=-1)
+    rib = Mark("#D8CAA4", alpha=170, order=-1)
+    # For each rib: its row next to the breastbone, and its length.
+    for row, length in ((2, 3), (4, 3), (6, 2), (8, 1)):
+        for side in (-1, 1):
+            for n in range(length):
+                col = (2 - n) if side < 0 else (5 + n)
+                r = row + (1 if n == 2 else 0)
+                grain(rib, body(CHEST, col, r), 240 - n * 15, tex=tex)
+                grain(hollow, body(CHEST, col, r + 1), 225 - n * 15, tex=tex)
     for row in range(2, 10):
-        rib.put(body(CHEST, 3, row), 235).put(body(CHEST, 4, row), 215)
+        grain(rib, body(CHEST, 3, row), 230, tex=tex)
+        grain(rib, body(CHEST, 4, row), 205, tex=tex)
     return [hollow, rib]
 
 
@@ -1021,7 +1026,6 @@ MODELS = {
     "signal_fire": "originofspawns:signal_fire_pot",
     "nomad": "originofspawns:nomad_scarf",
     "waterskin": "originofspawns:waterskin_bag",
-    "thirstbite": "originofspawns:thirstbite_teeth",
     "salt_crust": "originofspawns:salt_crust_crystals",
 }
 
@@ -1037,7 +1041,6 @@ def main():
     signal_fire_model()
     nomad_model()
     waterskin_model()
-    thirstbite_model()
     salt_crust_model()
     for gene, make in GENES.items():
         marks = make()

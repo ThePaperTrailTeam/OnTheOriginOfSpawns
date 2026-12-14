@@ -4,14 +4,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sunstroke_0.png",
-				"tint": "#C83A28"
+				"tint": "#B8402E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sunstroke_1.png",
-				"tint": "#C83A28"
+				"tint": "#B8402E"
 			}
 		},
 		{

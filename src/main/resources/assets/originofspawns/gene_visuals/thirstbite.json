@@ -1,4 +1,20 @@
 {
-	"layers": [],
-	"model": "originofspawns:thirstbite_teeth"
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thirstbite_0.png",
+				"tint": "#E0CA78"
+			},
+			"order": 2
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/thirstbite_1.png",
+				"tint": "#A88A40"
+			},
+			"order": 2
+		}
+	]
 }
