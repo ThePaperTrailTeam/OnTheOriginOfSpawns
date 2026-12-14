@@ -40,15 +40,15 @@ own zone, so that the marks stack:
 - The back (the back face of the body, and columns 0 to 2 of the sides).
   Herd Pride has a wide stripe down the middle, columns 3 to 8. Big Frame
   has the outer columns, 0 and 11, and column 0 of the sides. Frost Wool
-  has columns 1, 2, 9, and 10, and column 1 of the sides at the front and
-  the back. Trail Rest has columns
-  1 and 2 of the sides in the middle rows (the saddle). Thick Wool is a gene
-  model: long, shaggy locks of wool that hang from the back over the sides.
-- The sides of the body, columns 3 to 9. Felted Wool has columns 3 to 5 of
-  the front rows, and Burr Wool the same at the back rows. Dodge Step has
-  columns 6 to 9 of the front rows, and Close Caravan the same at the back
-  rows (the flanks).
-- The chest (the top face): Spit Spray. The rump: Damp Wool.
+  has columns 1, 2, 9, and 10, and rows 7 to 9 of the rump (its high edge).
+  Felted Wool has columns 1 and 2 of the sides in the front rows, and Burr
+  Wool the same in the back rows. Thick Wool is a gene model: long, shaggy
+  locks of wool that hang from the top edges of the back over the sides.
+- The sides of the body, columns 3 to 9. Trail Rest has columns 3 to 5 of
+  rows 4 to 13 (the saddle). Felted Wool has columns 3 to 5 of rows 0 to 3,
+  and Burr Wool the same at rows 14 to 17. Dodge Step has columns 6 to 9 of
+  the front rows, and Close Caravan the same at the back rows (the flanks).
+- The chest (the top face): Spit Spray. The rump, rows 0 to 6: Damp Wool.
 - The legs, from the top: Steady Legs (rows 2 and 3), Snow Trek (4 and 5),
   Fleet Hooves (6 and 7), Cliff Spring (8 and 9), Kick Back (10 and 11), and
   Heavy Load (12, 13, and the bottom).
@@ -350,28 +350,27 @@ def big_frame():
 
 def frost_wool():
     # Frost in the wool of the back: white frost with ice blue edges covers
-    # the wool of the back, between the edges and the middle, and the high
-    # edge of the sides at the front and the back.
+    # the wool of the back, between the edges and the middle, and runs over
+    # the high edge of the rump.
     frost = Mark("#F4FCFF")
     ice = Mark("#8CC8F0")
     for r in range(18):
         for c in (1, 2, 9, 10):
             (ice if (c + r) % 3 == 0 else frost).put(back(c, r)[0])
-    for r in list(range(4)) + list(range(14, 18)):
-        put(ice if r % 2 else frost, body_side(1, r))
+    for c in range(12):
+        for r in (7, 8, 9):
+            (ice if r == 7 or (c + r) % 3 == 0 else frost).put(rump(c, r)[0])
     return [frost, ice]
 
 
 def trail_rest():
     # Pale saddle marks on the back: pale, worn patches with a brown edge
-    # mark the high part of each side in the middle, where a saddle sits.
+    # mark the middle of each side, where the saddle blanket hangs.
     pale = Mark("#FFF8EC")
     edge = Mark("#7A5A3A")
-    for r in range(4, 14):
-        for c in (1, 2):
-            put(edge if r in (4, 13) or c == 2 else pale, body_side(c, r))
-    for r in list(range(4)) + list(range(14, 18)):
-        put(edge if r in (3, 14) else pale, body_side(2, r))
+    for c in (3, 4, 5):
+        for r in range(4, 14):
+            put(edge if r in (4, 13) or c == 5 else pale, body_side(c, r))
     return [pale, edge]
 
 
@@ -382,27 +381,21 @@ def thick_wool():
 
 
 def thick_wool_model():
-    # Long, shaggy wool: long locks of wool hang down from the top edges of
-    # the back over the sides, and a row of wool lumps lies on the middle of
-    # the back. The locks use the mob texture, so they have the coat of each
-    # llama. Their uv is on the back of the neck, in the body, which does not
-    # show and has no marks. The bone body turns by 90 degrees round x, so
-    # its +z is up. Each lock is 2 by 2, and 4 or 5 long. It turns by 90
-    # degrees round x at its pivot on the top edge, so it hangs down, and
+    # Long, shaggy wool: long locks of wool hang down from the two top edges
+    # of the back over the sides, with gaps between them. The middle of the
+    # back stays clear. The locks use the mob texture, so they have the coat
+    # of each llama. Their uv is on the back of the neck, in the body, which
+    # does not show and has no marks. The bone body turns by 90 degrees round
+    # x, so its +z is up. Each lock is 2 by 2, and 3 or 4 long. It turns by
+    # -90 degrees round x at its pivot on the top edge, so it hangs down, and
     # leans out a little.
     parts = []
-    for n, y in enumerate((-9, -5.5, -2, 1.5, 5)):
+    for n, y in enumerate((-9.5, -5.5, -1.5, 2.5, 6.5)):
         for side in (-1, 1):
-            x = 5 if side > 0 else -7
-            long = 4 + (n + (side > 0)) % 2
+            x = 5.5 if side > 0 else -7.5
+            long = 3 + (n + (side > 0)) % 2
             parts.append({"bone": "body", "uv": [20, 31], "from": [x, y, 2], "size": [2, long, 2],
-                          "pivot": [x + 1, y, 3], "rotation": [-90, 0, 12 * side]})
-    for n, y in enumerate((-8, -4, 0, 4)):
-        x = -2 + (n % 2) * 1.0 - 1
-        parts.append({"bone": "body", "uv": [20, 31], "from": [x, y, 3], "size": [2, 3, 2],
-                      "pivot": [x + 1, y, 3], "rotation": [0, 0, 0]})
-        parts.append({"bone": "body", "uv": [20, 31], "from": [x + 3, y + 1.5, 3], "size": [2, 3, 2],
-                      "pivot": [x + 4, y, 3], "rotation": [0, 0, 0]})
+                          "pivot": [x + 1, y, 3], "rotation": [-90, 0, 15 * side]})
     save_mob_model("thick_wool_tufts", parts)
 
 
@@ -421,25 +414,25 @@ def save_mob_model(name, parts):
 
 def felted_wool():
     # Dense, matted wool on the sides: dense, gray brown mats of wool with
-    # dark gaps cover the front part of each side.
+    # dark gaps cover the high front part of each side.
     mat = Mark("#A08C74")
     dark = Mark("#5E4E3E")
-    for c in (3, 4, 5):
-        for r in range(9):
-            put(dark if (c + 2 * r) % 4 == 0 else mat, body_side(c, r))
+    cells = [(c, r) for c in (1, 2) for r in range(9)] + [(c, r) for c in (3, 4, 5) for r in range(4)]
+    for c, r in cells:
+        put(dark if (c + 2 * r) % 4 == 0 else mat, body_side(c, r))
     return [mat, dark]
 
 
 def burr_wool():
     # Burrs in the wool of the sides: dark green burrs with brown spines
-    # stick in tangled, gray brown wool on the back part of each side.
+    # stick in tangled, gray brown wool on the high back part of each side.
     burr = Mark("#3A5A18")
     spine = Mark("#6A4A20")
     tangle = Mark("#A8967C")
-    for c in (3, 4, 5):
-        for r in range(9, 18):
-            k = (c + 2 * r) % 4
-            put(burr if k == 0 else spine if k == 1 else tangle, body_side(c, r))
+    cells = [(c, r) for c in (1, 2) for r in range(9, 18)] + [(c, r) for c in (3, 4, 5) for r in range(14, 18)]
+    for c, r in cells:
+        k = (c + 2 * r) % 4
+        put(burr if k == 0 else spine if k == 1 else tangle, body_side(c, r))
     return [burr, spine, tangle]
 
 
@@ -492,7 +485,7 @@ def damp_wool():
     wet = Mark("#4C545C")
     dark = Mark("#2C3238")
     for c in range(12):
-        for r in range(10):
+        for r in range(7):
             (dark if c % 3 == 1 or noise100(c, r, 4201) < 15 else wet).put(rump(c, r)[0])
     return [wet, dark]
 
