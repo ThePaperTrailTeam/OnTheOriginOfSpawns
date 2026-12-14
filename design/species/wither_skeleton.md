@@ -123,6 +123,7 @@ The visual column gives the region and the mark.
 | Skull Shot | Witherlord, sub Ashborn | `unreached` | Each 10 seconds, it shoots a wither skull at a player 6 to 16 blocks away | 10% less maximum health | Head: a second small skull on the shoulder. This changes the model |
 | Black Rot | Witherlord | `shield` | Its hits damage the armor of a player two times as much | 2 less armor | Ribs: black rot in the bone |
 | Grave Chill | Witherlord | `fall` | Its hits give Slowness for 3 seconds | 10% less melee damage | Skull: frost in the eye sockets |
+| Charred Marrow | Witherlord | `wolf` | A wolf that bites it gets Wither for 2 seconds | 10% less maximum health | Bones: dark, charred cracks, with no glow |
 
 ### Rampart genes
 
