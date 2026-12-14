@@ -534,6 +534,18 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> GUARD_AT = AttachmentRegistry.create(OriginOfSpawns.id("guard_at"));
 
+	/**
+	 * The natural color of a sheep: its color when it first joined the world, before a player dyed it. The game saves it.
+	 */
+	public static final AttachmentType<net.minecraft.world.item.DyeColor> NATURAL_COLOR = AttachmentRegistry.createPersistent(
+			OriginOfSpawns.id("natural_color"), net.minecraft.world.item.DyeColor.CODEC);
+
+	/**
+	 * The meals of grass that a sheared sheep ate since its shear. The game saves it.
+	 */
+	public static final AttachmentType<Integer> MEALS =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("meals"), com.mojang.serialization.Codec.INT);
+
 	private ModAttachments() {
 	}
 

@@ -181,6 +181,7 @@ public final class Evolution {
 		if (mob.hasAttached(ModAttachments.SPAWN_REASON) && mob.getType().builtInRegistryHolder().is(NO_ITEM_PICKUP)) {
 			mob.setCanPickUpLoot(false);
 		}
+		GeneFarm.onLoad(mob);
 		// A boss with a lineage gets the genes of its lineage level, not genes of a pool.
 		var boss = Lineage.bossOf(level.getServer(), mob.getType());
 		if (boss.isPresent()) {

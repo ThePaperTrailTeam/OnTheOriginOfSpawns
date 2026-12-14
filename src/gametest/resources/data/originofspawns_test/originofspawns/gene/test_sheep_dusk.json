@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "feed_regrow" }],
+	"downsides": [{ "type": "wool_color", "color": "gray" }],
+	"mutation_rate": 0
+}

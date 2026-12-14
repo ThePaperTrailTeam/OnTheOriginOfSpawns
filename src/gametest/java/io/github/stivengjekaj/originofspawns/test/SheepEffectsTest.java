@@ -34,4 +34,36 @@ public class SheepEffectsTest {
 		helper.assertValueEqual(CowEffectsTest.dropped(helper, muttoner, Items.WOOL.black()), 1, "at least 1 wool");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLongStapleSheepNeedsTwoMealsAndItsWoolGrowsBackInItsNaturalColor(GameTestHelper helper) {
+		Sheep sheep = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_staple");
+		helper.assertValueEqual(sheep.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.NATURAL_COLOR),
+				DyeColor.WHITE, "the natural color is the color at the first load");
+		sheep.setColor(DyeColor.RED);
+		sheep.setSheared(true);
+		sheep.ate();
+		helper.assertTrue(sheep.isSheared(), "one meal is not enough");
+		sheep.ate();
+		helper.assertFalse(sheep.isSheared(), "the second meal grows the wool back");
+		helper.assertValueEqual(sheep.getColor(), DyeColor.WHITE, "the new wool has the natural color, not the dye");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aDuskSheepGrowsGrayWoolAndWheatGrowsItsWoolAtOnce(GameTestHelper helper) {
+		Sheep sheep = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_dusk");
+		sheep.setColor(DyeColor.RED);
+		sheep.setSheared(true);
+		var player = PlayerPerksTest.player(helper);
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.WHEAT, 4));
+		sheep.mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertFalse(sheep.isSheared(), "the wheat grows the wool back at once");
+		helper.assertValueEqual(sheep.getColor(), DyeColor.GRAY, "the new wool is gray");
+		Sheep plain = sheep(helper, new BlockPos(5, 1, 5));
+		plain.setSheared(true);
+		plain.mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertTrue(plain.isSheared(), "wheat does not grow the wool of a plain sheep");
+		helper.succeed();
+	}
 }

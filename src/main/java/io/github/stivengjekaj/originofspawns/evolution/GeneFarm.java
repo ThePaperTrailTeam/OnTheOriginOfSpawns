@@ -397,4 +397,59 @@ public final class GeneFarm {
 			converted.setAttached(ModAttachments.PEDIGREE, pedigree);
 		}
 	}
+
+	/**
+	 * Records the natural color of a sheep when it first joins the world.
+	 */
+	public static void onLoad(Mob mob) {
+		if (mob instanceof net.minecraft.world.entity.animal.sheep.Sheep sheep && !sheep.hasAttached(ModAttachments.NATURAL_COLOR)) {
+			sheep.setAttached(ModAttachments.NATURAL_COLOR, sheep.getColor());
+		}
+	}
+
+	/**
+	 * Runs before a sheep eats grass. A sheep that must eat more meals keeps its wool short. When the wool grows back, the
+	 * wool color effects act.
+	 *
+	 * @return true if the wool does not grow back from this meal
+	 */
+	public static boolean beforeRegrow(net.minecraft.world.entity.animal.sheep.Sheep sheep) {
+		if (!sheep.isSheared() || !sheep.hasAttached(ModAttachments.GENES)) {
+			return false;
+		}
+		int needed = GeneEffects.of(sheep).filter(GeneEffect.RegrowMeals.class::isInstance)
+				.mapToInt(effect -> ((GeneEffect.RegrowMeals) effect).count()).max().orElse(1);
+		int meals = sheep.getAttachedOrElse(ModAttachments.MEALS, 0) + 1;
+		if (meals < needed) {
+			sheep.setAttached(ModAttachments.MEALS, meals);
+			return true;
+		}
+		sheep.removeAttached(ModAttachments.MEALS);
+		regrowColor(sheep);
+		return false;
+	}
+
+	/**
+	 * Lets the wool of a sheared sheep grow back at once when a player feeds it, with the feed regrow effect.
+	 */
+	public static void onFed(net.minecraft.world.entity.animal.sheep.Sheep sheep) {
+		if (sheep.isSheared() && sheep.hasAttached(ModAttachments.GENES)
+				&& GeneEffects.of(sheep).anyMatch(GeneEffect.FeedRegrow.class::isInstance)) {
+			sheep.removeAttached(ModAttachments.MEALS);
+			regrowColor(sheep);
+			sheep.setSheared(false);
+		}
+	}
+
+	/**
+	 * Gives the wool that grows back the color of the wool color effects. The first effect that hits its chance counts.
+	 */
+	static void regrowColor(net.minecraft.world.entity.animal.sheep.Sheep sheep) {
+		for (GeneEffect effect : GeneEffects.of(sheep).toList()) {
+			if (effect instanceof GeneEffect.WoolColor wool && sheep.getRandom().nextFloat() < wool.chance()) {
+				sheep.setColor(wool.color().orElse(sheep.getAttachedOrElse(ModAttachments.NATURAL_COLOR, sheep.getColor())));
+				return;
+			}
+		}
+	}
 }

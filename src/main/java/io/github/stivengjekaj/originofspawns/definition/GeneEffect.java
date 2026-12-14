@@ -462,7 +462,10 @@ public sealed interface GeneEffect {
 			Map.entry("panic_time", PanicTime.CODEC),
 			Map.entry("panic_call", PanicCall.CODEC),
 			Map.entry("guard_young", GuardYoung.CODEC),
-			Map.entry("burn_limit", BurnLimit.CODEC)
+			Map.entry("burn_limit", BurnLimit.CODEC),
+			Map.entry("wool_color", WoolColor.CODEC),
+			Map.entry("regrow_meals", RegrowMeals.CODEC),
+			Map.entry("feed_regrow", FeedRegrow.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8013,6 +8016,50 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "burn_limit";
+		}
+	}
+
+	/**
+	 * When the wool of a sheared sheep grows back, it has this color with the chance, not its dye. With no color, the wool
+	 * takes the natural color: the color that the sheep had before a player dyed it. Tinters: natural with 0.5, 0.4,
+	 * 0.25. Dusk Fleece: gray. Sand Fleece: brown.
+	 */
+	record WoolColor(Optional<net.minecraft.world.item.DyeColor> color, float chance) implements GeneEffect {
+		public static final MapCodec<WoolColor> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				net.minecraft.world.item.DyeColor.CODEC.optionalFieldOf("color").forGetter(WoolColor::color),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(WoolColor::chance)
+		).apply(instance, WoolColor::new));
+
+		@Override
+		public String type() {
+			return "wool_color";
+		}
+	}
+
+	/**
+	 * A sheared sheep must eat grass this many times before its wool grows back. The largest count counts. Long Staple: 2.
+	 */
+	record RegrowMeals(int count) implements GeneEffect {
+		public static final MapCodec<RegrowMeals> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).fieldOf("count").forGetter(RegrowMeals::count)
+		).apply(instance, RegrowMeals::new));
+
+		@Override
+		public String type() {
+			return "regrow_meals";
+		}
+	}
+
+	/**
+	 * When a player feeds the sheared sheep its food, its wool grows back at once. The food still makes it ready to breed.
+	 * Hay Belly.
+	 */
+	record FeedRegrow() implements GeneEffect {
+		public static final MapCodec<FeedRegrow> CODEC = MapCodec.unit(new FeedRegrow());
+
+		@Override
+		public String type() {
+			return "feed_regrow";
 		}
 	}
 }
