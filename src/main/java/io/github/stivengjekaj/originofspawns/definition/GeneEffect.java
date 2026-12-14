@@ -404,7 +404,8 @@ public sealed interface GeneEffect {
 			Map.entry("charge_lift", ChargeLift.CODEC),
 			Map.entry("charge_range", ChargeRange.CODEC),
 			Map.entry("air_time", AirTime.CODEC),
-			Map.entry("fight_back", FightBack.CODEC)
+			Map.entry("fight_back", FightBack.CODEC),
+			Map.entry("hit_lift", HitLift.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6891,6 +6892,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "fight_back";
+		}
+	}
+
+	/**
+	 * Multiplies the up push of the hit of an iron golem. The vanilla hit throws the target up by 0.4, less its
+	 * knockback resistance. More than one effect multiplies together. Launch Swing: 2.
+	 */
+	record HitLift(float multiplier) implements GeneEffect {
+		public static final MapCodec<HitLift> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(HitLift::multiplier)
+		).apply(instance, HitLift::new));
+
+		@Override
+		public String type() {
+			return "hit_lift";
 		}
 	}
 }

@@ -155,4 +155,23 @@ public class IronGolemEffectsTest {
 		helper.assertTrue(sworn.getTarget() == null, "it does not chase the dead body");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLaunchSwingThrowsTheTargetTwoTimesAsHigh(GameTestHelper helper) {
+		double[] lifts = new double[2];
+		int i = 0;
+		for (String gene : new String[] {null, "test_golem_launch"}) {
+			IronGolem golem = gene == null ? golem(helper, new BlockPos(1, 1, 1 + 4 * i)) : golem(helper, new BlockPos(1, 1, 1 + 4 * i), gene);
+			var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 1 + 4 * i));
+			pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(1000.0);
+			pig.setHealth(1000.0F);
+			pig.setDeltaMovement(Vec3.ZERO);
+			pig.setOnGround(false);
+			helper.assertTrue(golem.doHurtTarget(helper.getLevel(), pig), "the golem hits the pig");
+			lifts[i++] = pig.getDeltaMovement().y;
+		}
+		helper.assertTrue(Math.abs(lifts[1] - lifts[0] - 0.4) < 0.001, "the gene adds one more up push of 0.4, not "
+				+ (lifts[1] - lifts[0]));
+		helper.succeed();
+	}
 }

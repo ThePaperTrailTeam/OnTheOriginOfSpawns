@@ -3,9 +3,11 @@ package io.github.stivengjekaj.originofspawns.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
+import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneAnger;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCubes;
+import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -87,5 +89,15 @@ public abstract class IronGolemMixin implements NeutralMob {
 		if (level.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS) && angry != null && angry.matches(player)) {
 			stopBeingAngry();
 		}
+	}
+
+	/**
+	 * The hit lift genes multiply the up push of the hit.
+	 */
+	@ModifyArg(method = "doHurtTarget", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/phys/Vec3;add(DDD)Lnet/minecraft/world/phys/Vec3;"), index = 1)
+	private double originofspawns$hitLift(double lift) {
+		return lift * GeneEffects.of((IronGolem) (Object) this).filter(GeneEffect.HitLift.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.HitLift) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
 	}
 }
