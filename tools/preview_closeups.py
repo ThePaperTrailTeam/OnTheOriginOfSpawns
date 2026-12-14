@@ -695,6 +695,7 @@ BEE_CLOSEUPS = {key: nether_closeup(key, title)
                 for key, title in (("bee", "Bee"), ("bee_angry", "Bee, angry"), ("bee_nectar", "Bee with nectar"),
                                    ("bee_angry_nectar", "Bee, angry, with nectar"))}
 GOAT_CLOSEUPS = nether_closeup("goat", "Goat")
+DOLPHIN_CLOSEUPS = nether_closeup("dolphin", "Dolphin", ZOMBIE_NAUTILUS_VIEWS)
 
 SPECIES = {
     "zombie": (pg.ZOMBIE_PATH, pg.BABY_PATH, CLOSEUPS),
@@ -746,6 +747,7 @@ SPECIES = {
     "polar_bear": (pg.POLAR_BEAR_PATH, None, POLAR_BEAR_CLOSEUPS),
     **{key: (pg.SPECIES[key][0], None, BEE_CLOSEUPS[key]) for key in BEE_CLOSEUPS},
     "goat": (pg.GOAT_PATH, None, GOAT_CLOSEUPS),
+    "dolphin": (pg.DOLPHIN_PATH, None, DOLPHIN_CLOSEUPS),
 }
 
 

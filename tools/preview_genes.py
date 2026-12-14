@@ -108,6 +108,7 @@ POLAR_BEAR_PATH = "assets/minecraft/textures/entity/bear/polarbear.png"
 # one layout. The families show the plain bee. The close-ups show all four.
 BEE_PATH = "assets/minecraft/textures/entity/bee/bee.png"
 GOAT_PATH = "assets/minecraft/textures/entity/goat/goat.png"
+DOLPHIN_PATH = "assets/minecraft/textures/entity/dolphin/dolphin.png"
 BEE_TEXTURES = {"bee": "bee", "bee_angry": "bee_angry", "bee_nectar": "bee_nectar",
                 "bee_angry_nectar": "bee_angry_nectar"}
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
@@ -713,6 +714,15 @@ GOAT_FAMILIES = {
     "snowfoots": ["ice_beard", "snow_blend", "frost_ram", "peak_born", "snow_slide", "echo_peak"],
 }
 
+# The families of the dolphin, from design/species/dolphin.md.
+DOLPHIN_FAMILIES = {
+    "podkin": ["pod_call", "sea_grudge", "sore_temper", "pod_strength", "sonar", "escort_swim"],
+    "divers": ["swift_fin", "deep_lung", "breach_strike", "weave_swim", "slip_away", "ram_dive"],
+    "snouts": ["hard_snout", "bruise", "ambush_snout", "deep_pull", "breath_steal", "shell_crack"],
+    "thickskins": ["fat_layer", "tough_skin", "barnacles", "trident_scar", "blast_fat", "heavy_tail"],
+    "wavemakers": ["tail_slap", "wake", "whirl", "backwash", "spray", "play_fight"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -822,6 +832,11 @@ GOAT_EXTRA = next_family_extra(GOAT_FAMILIES, {
     "screamers": ["mad_ram", "herd_bleat"], "hornplates": ["horn_shell", "thick_fleece"],
     "snowfoots": ["frost_ram", "snow_slide"],
 }, "screamers")
+DOLPHIN_EXTRA = next_family_extra(DOLPHIN_FAMILIES, {
+    "podkin": ["sore_temper", "pod_strength"], "divers": ["swift_fin", "weave_swim"],
+    "snouts": ["hard_snout", "bruise"], "thickskins": ["barnacles", "heavy_tail"],
+    "wavemakers": ["wake", "backwash"],
+}, "divers")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1593,6 +1608,32 @@ GOAT_CUBES = [
     ("right_front_leg", (35, 2), (0, 0, 0), (3, 10, 3), False),
 ]
 GOAT_FRAME, GOAT_CLOSEUP = (24, 4, 48, 30), ((50, 34), (0, 11))
+
+# The dolphin, from DolphinModel. The body holds the back fin, the two side
+# fins, the tail, and the head. The tail holds the tail fin, and the head
+# holds the nose (the snout). The back fin and the side fins turn, and the
+# tail turns down a little.
+DOLPHIN_BODY = (0, 22, -5)
+DOLPHIN_TAIL = child_pivot(DOLPHIN_BODY, (0, -2.5, 11), (-6, 0, 0))
+DOLPHIN_HEAD = child_pivot(DOLPHIN_BODY, (0, -4, -3))
+DOLPHIN_PIVOTS = {
+    "body": DOLPHIN_BODY, "back_fin": child_pivot(DOLPHIN_BODY, (0, 0, 0), (60, 0, 0)),
+    "left_fin": child_pivot(DOLPHIN_BODY, (2, -2, 4), (60, 0, 120)),
+    "right_fin": child_pivot(DOLPHIN_BODY, (-2, -2, 4), (60, 0, -120)),
+    "tail": DOLPHIN_TAIL, "tail_fin": child_pivot(DOLPHIN_TAIL, (0, 0, 9)),
+    "head": DOLPHIN_HEAD, "nose": DOLPHIN_HEAD,
+}
+DOLPHIN_CUBES = [
+    ("body", (22, 0), (-4, -7, 0), (8, 7, 13), False),
+    ("back_fin", (51, 0), (-0.5, 0, 8), (1, 4, 5), False),
+    ("left_fin", (48, 20), (-0.5, -4, 0), (1, 4, 7), True),
+    ("right_fin", (48, 20), (-0.5, -4, 0), (1, 4, 7), False),
+    ("tail", (0, 19), (-2, -2.5, 0), (4, 5, 11), False),
+    ("tail_fin", (19, 20), (-5, -0.5, 0), (10, 1, 6), False),
+    ("head", (0, 0), (-4, -3, -3), (8, 7, 6), False),
+    ("nose", (0, 13), (-1, 2, -7), (2, 2, 4), False),
+]
+DOLPHIN_FRAME, DOLPHIN_CLOSEUP = (26, -8, 52, 22), ((54, 30), (0, 19))
 CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP = (28, 27, 56, 56), ((56, 56), (0, 1))
 
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
@@ -1633,6 +1674,7 @@ NETHER_LOOKS["polar_bear"] = (POLAR_BEAR_CUBES, POLAR_BEAR_PIVOTS, None, [], POL
                               False)
 NETHER_LOOKS.update({key: (BEE_CUBES, BEE_PIVOTS, None, [], BEE_FRAME, BEE_CLOSEUP, False) for key in BEE_TEXTURES})
 NETHER_LOOKS["goat"] = (GOAT_CUBES, GOAT_PIVOTS, None, [], GOAT_FRAME, GOAT_CLOSEUP, False)
+NETHER_LOOKS["dolphin"] = (DOLPHIN_CUBES, DOLPHIN_PIVOTS, None, [], DOLPHIN_FRAME, DOLPHIN_CLOSEUP, False)
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2248,6 +2290,7 @@ SPECIES = {
     **{key: ("assets/minecraft/textures/entity/bee/" + name + ".png", None, BEE_FAMILIES, BEE_EXTRA, [])
        for key, name in BEE_TEXTURES.items()},
     "goat": (GOAT_PATH, None, GOAT_FAMILIES, GOAT_EXTRA, []),
+    "dolphin": (DOLPHIN_PATH, None, DOLPHIN_FAMILIES, DOLPHIN_EXTRA, []),
 }
 
 
@@ -2412,6 +2455,12 @@ def set_mob(species):
             # The goat is long. Its sheets look at it from the front at a turn,
             # from behind at a turn, and from the side, a little from above.
             MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
+        if species == "dolphin":
+            # The dolphin swims round the player, so the player sees its back,
+            # its sides, and its belly. Its sheets look at it from the front at
+            # a turn from above, from behind at a turn from below, and from the
+            # side.
+            MOB["sheet_views"] = [(-35, 20), (145, -25), (-90, 5)]
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
 
 
