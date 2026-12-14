@@ -88,6 +88,7 @@
 			"io.github.stivengjekaj.originofspawns.test.BalanceTest",
 			"io.github.stivengjekaj.originofspawns.test.WeakPressureEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.SaveCompatibilityTest",
+			"io.github.stivengjekaj.originofspawns.test.TickCostTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [
