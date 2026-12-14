@@ -95,10 +95,10 @@ family, is pure. "Major family alone" does not occur.
 ## Pressures
 
 The bat uses the habitat pressures of
-[milestone-6.md](../milestone-6.md): `predator`, `drown`, `cold`, `heat`,
-`fall`, `hunger`, and `player`. In vanilla, no mob hunts the bat, so
-`predator` is rare. Lava gives most `heat` deaths, and water gives the
-`drown` deaths. It needs no new pressure.
+[milestone-6.md](../milestone-6.md): `cold`, `heat`, `hunger`, and
+`player`. In vanilla, no mob hunts the bat and it seldom falls, so no bat
+gene uses `predator` or `fall`. Lava gives most `heat` deaths, and players
+give most `player` deaths. It needs no new pressure.
 
 ## Genes
 
@@ -116,7 +116,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Tight Grip | Hanger | `fall` | While it hangs, it takes 50% less damage | After it wakes, it flies 20% slower for 3 seconds | Feet: dark, strong feet |
+| Tight Grip | Hanger | `player` | While it hangs, it takes 50% less damage | After it wakes, it flies 20% slower for 3 seconds | Feet: dark, strong feet |
 | Deep Roost | Hanger, sub Colonial | `cold` | It takes no damage from freezing, and it roosts only at light level 0 | 10% less speed in light | Body: long, dark fur on the back |
 
 ### Flitter genes
