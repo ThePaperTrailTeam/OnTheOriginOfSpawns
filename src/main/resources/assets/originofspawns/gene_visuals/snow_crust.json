@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/creeper.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_crust_0.png",
+				"tint": "#F2F6F6"
+			},
+			"order": 1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_crust_1.png",
+				"tint": "#C4D2DA"
+			},
+			"order": 1
+		}
+	]
+}

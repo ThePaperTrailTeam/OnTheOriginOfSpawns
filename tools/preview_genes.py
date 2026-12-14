@@ -327,8 +327,8 @@ PARCHED_EXTRA = {
 # The families of the creeper, from design/species/creeper.md.
 CREEPER_FAMILIES = {
     "blasters": ["big_bang", "shrapnel", "golem_breaker", "chain_reaction", "aftershock", "concussion"],
-    "rushers": ["sprinter", "short_fuse", "leaper", "dodger", "tracker", "wallcrawler"],
-    "skulkers": ["silent_fuse", "leafskin", "gloom", "veiled", "patient", "surprise"],
+    "rushers": ["sprinter", "short_fuse", "leaper", "dodger", "tracker", "wallcrawler", "sun_basker"],
+    "skulkers": ["silent_fuse", "leafskin", "gloom", "veiled", "patient", "surprise", "snow_crust"],
     "fumers": ["toxic_blast", "smoke_bomb", "stink", "wither_gas", "gas_leak", "spore_blast"],
     "thunderheads": ["lightning_rod", "static", "overcharge", "conductor", "grounded", "thunderstruck"],
 }

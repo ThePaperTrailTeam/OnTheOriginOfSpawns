@@ -87,6 +87,13 @@ Pixel plan for the Thunderheads.
 - Grounded has copper bands round the legs: leg rows 2 and 3.
 - Thunderstruck has a blue glow on the feet: leg rows 4 and 5 and the
   bottom of the legs, brightest at the bottom.
+
+The new genes of the snow and the day pressures.
+- Snow Crust (Skulkers) has a crust of snow on the top of the head, the top
+  of the body, and the high rows of the back (y 20 to 23), with a ragged
+  low edge. It lies over the marks of other genes there (order 1).
+- Sun Basker (Rushers) has a warm, yellow green on the top of the head,
+  under the marks (order -1).
 This script needs Pillow.
 """
 import json
@@ -661,6 +668,38 @@ def thunderstruck():
 
 
 
+def snow_crust():
+    # A crust of snow on the top of the head and on the back: packed, white
+    # snow on the top of the head and of the body, and on the high rows of
+    # the back, with a ragged low edge, a few gaps where the skin shows, and
+    # pale blue gray shade in the hollows of the crust. The snow lies over
+    # the marks of other genes (order 1).
+    snow = Mark("#F2F6F6", order=1)
+    shade = Mark("#C4D2DA", order=1)
+    pixels = [(x, y) for x in range(8, 16) for y in range(0, 8)]
+    pixels += [(x, y) for x in range(20, 28) for y in range(16, 20)]
+    for x in range(32, 40):
+        depth = 1 + noise100(x, 0, 331) // 30
+        pixels += [(x, y) for y in range(20, 20 + depth)]
+    for x, y in pixels:
+        n = noise100(x, y, 332)
+        if n < 12:
+            continue
+        (shade if n < 32 else snow).put((x, y))
+    return [snow, shade]
+
+
+def sun_basker():
+    # A sun-warmed head: the top of the head is a warm, yellow green, as
+    # leaves in the sun, with the noise of the skin. It goes under the marks
+    # of other genes (order -1).
+    warm = Mark("#B8D850", alpha=150, order=-1)
+    for x in range(8, 16):
+        for y in range(0, 8):
+            warm.put((x, y), 225 + noise100(x, y, 333) * 30 // 100)
+    return [warm]
+
+
 GENES = {
     "big_bang": big_bang,
     "shrapnel": shrapnel,
@@ -692,6 +731,8 @@ GENES = {
     "conductor": conductor,
     "grounded": grounded,
     "thunderstruck": thunderstruck,
+    "snow_crust": snow_crust,
+    "sun_basker": sun_basker,
 }
 
 MODELS = {
@@ -711,7 +752,7 @@ MODEL_MAKERS = [big_bang_model, short_fuse_model, leaper_model, patient_model,
 # the noise. A flat mark on the noisy creeper skin looks pasted on.
 FOLLOW = {"chain_reaction": 0.5, "golem_breaker": 0.9, "gloom": 0.9, "toxic_blast": 0.6, "stink": 0.9,
           "static": 0.4, "grounded": 0.7, "thunderstruck": 0.6, "concussion": 0.5, "big_bang": 0.9,
-          "overcharge": 0.4, "conductor": 0.4, "leafskin": 0.7}
+          "overcharge": 0.4, "conductor": 0.4, "leafskin": 0.7, "snow_crust": 0.3, "sun_basker": 0.6}
 
 
 def main():
