@@ -145,6 +145,13 @@ The visual column gives the region and the mark.
 | Bracer | Guardsman, sub Berserker | `projectile` | 30% less damage from projectiles | 15% less speed | Arms: thick leather bracers |
 | Alarm Bell | Guardsman | `raid` | When something hurts it, it calls the vindicators in 16 blocks | 10% less damage | Body: a small bell on the belt |
 
+## Display and parasite genes
+
+- Display genes: Hunting Call and Bloodlust. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Thick Blood.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
