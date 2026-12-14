@@ -4,6 +4,7 @@ import java.util.List;
 
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Convergences;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -13,16 +14,17 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * The pages of the notebook: one page for each species. The server sends them when a player opens the notebook.
+ * The pages of the notebook: one page for each species, and the matches of convergent evolution of the species that
+ * the player discovered. The server sends them when a player opens the notebook.
  */
-public record NotebookPayload(List<Page> pages) implements CustomPacketPayload {
+public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences) implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
 	/**
 	 * The frequency of one gene in one biome category.
 	 */
 	public record Entry(BiomeCategory category, Identifier gene, float frequency) {
-		private static final StreamCodec<RegistryFriendlyByteBuf, BiomeCategory> CATEGORY_CODEC =
+		static final StreamCodec<RegistryFriendlyByteBuf, BiomeCategory> CATEGORY_CODEC =
 				ByteBufCodecs.VAR_INT.map(index -> BiomeCategory.values()[index], BiomeCategory::ordinal).cast();
 
 		public static final StreamCodec<RegistryFriendlyByteBuf, Entry> STREAM_CODEC = StreamCodec.composite(
@@ -57,18 +59,21 @@ public record NotebookPayload(List<Page> pages) implements CustomPacketPayload {
 	}
 
 	/**
-	 * The page of one species: its genes, with their frequencies, and its family names.
+	 * The page of one species: its genes, with their frequencies, its family names, and the categories where it is
+	 * extinct now.
 	 */
-	public record Page(Identifier species, List<Entry> entries, List<FamilyEntry> families) {
+	public record Page(Identifier species, List<Entry> entries, List<FamilyEntry> families, List<BiomeCategory> extinct) {
 		public static final StreamCodec<RegistryFriendlyByteBuf, Page> STREAM_CODEC = StreamCodec.composite(
 				Identifier.STREAM_CODEC.cast(), Page::species,
 				Entry.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::entries,
 				FamilyEntry.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::families,
+				Entry.CATEGORY_CODEC.apply(ByteBufCodecs.list()), Page::extinct,
 				Page::new);
 	}
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, NotebookPayload> STREAM_CODEC = StreamCodec.composite(
 			Page.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::pages,
+			Convergences.Match.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::convergences,
 			NotebookPayload::new);
 
 	@Override

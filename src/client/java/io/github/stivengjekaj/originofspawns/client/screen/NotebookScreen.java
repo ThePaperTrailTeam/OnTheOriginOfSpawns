@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Convergence;
+import io.github.stivengjekaj.originofspawns.evolution.Convergences;
+import io.github.stivengjekaj.originofspawns.evolution.Extinction;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.evolution.MobInfo;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
@@ -18,11 +21,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
- * The Beagle Notebook. It has a tab for each species. Each species has a page of genes and a page of families.
+ * The Beagle Notebook. It has a tab for each species, and a last tab for convergent evolution. Each species has a page
+ * of genes and a page of families. The tab of a species that is extinct in a biome category has a mark.
  */
 public class NotebookScreen extends Screen {
 	private static final int PAPER = 0xFFE9DFC4;
 	private static final int INK = 0xFF3B2F22;
+	private static final int RED_INK = 0xFF8C2A1E;
 	private static final int FADED_INK = 0xFF8A7A62;
 	private static final int ROW_HEIGHT = 11;
 	private static final int PADDING = 8;
@@ -48,6 +53,7 @@ public class NotebookScreen extends Screen {
 	}
 
 	private final List<NotebookPayload.Page> pages;
+	private final List<Convergences.Match> convergences;
 	private int left;
 	private int top;
 	private int scroll;
@@ -56,7 +62,8 @@ public class NotebookScreen extends Screen {
 	public NotebookScreen(NotebookPayload payload) {
 		super(Component.translatable("item.originofspawns.beagle_notebook"));
 		this.pages = payload.pages();
-		if (lastSpecies >= pages.size()) {
+		this.convergences = payload.convergences();
+		if (lastSpecies > pages.size()) {
 			lastSpecies = 0;
 		}
 	}
@@ -73,8 +80,22 @@ public class NotebookScreen extends Screen {
 		return 0;
 	}
 
+	/**
+	 * Returns the matches of convergent evolution on the Convergence page. A test uses it.
+	 */
+	public List<Convergences.Match> convergences() {
+		return convergences;
+	}
+
+	/**
+	 * Returns the index of the Convergence tab. It comes after the tabs of the species.
+	 */
+	public int convergenceIndex() {
+		return pages.size();
+	}
+
 	public void show(int species, Section section) {
-		lastSpecies = Math.clamp(species, 0, Math.max(pages.size() - 1, 0));
+		lastSpecies = Math.clamp(species, 0, pages.size());
 		lastSection = section;
 		scroll = 0;
 		rebuildWidgets();
@@ -86,7 +107,7 @@ public class NotebookScreen extends Screen {
 		top = (height - PAGE_HEIGHT) / 2;
 		int x = left;
 		for (int i = 0; i < pages.size(); i++) {
-			Component name = speciesName(pages.get(i).species());
+			Component name = tabName(pages.get(i));
 			int tabWidth = font.width(name) + 12;
 			int index = i;
 			Button tab = Button.builder(name, button -> show(index, lastSection))
@@ -95,7 +116,13 @@ public class NotebookScreen extends Screen {
 			addRenderableWidget(tab);
 			x += tabWidth + 2;
 		}
-		if (pages.isEmpty()) {
+		Component convergenceName = Component.translatable("screen.originofspawns.notebook.convergence");
+		int convergenceWidth = font.width(convergenceName) + 12;
+		Button convergenceTab = Button.builder(convergenceName, button -> show(convergenceIndex(), lastSection))
+				.bounds(x, top - TAB_HEIGHT, convergenceWidth, TAB_HEIGHT).build();
+		convergenceTab.active = lastSpecies != convergenceIndex();
+		addRenderableWidget(convergenceTab);
+		if (lastSpecies == convergenceIndex()) {
 			return;
 		}
 		int sectionX = left + PAGE_WIDTH - PADDING;
@@ -120,6 +147,10 @@ public class NotebookScreen extends Screen {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 		super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+		if (lastSpecies == convergenceIndex()) {
+			drawConvergence(graphics);
+			return;
+		}
 		if (pages.isEmpty()) {
 			graphics.text(font, Component.translatable("screen.originofspawns.notebook.no_species"),
 					left + PADDING, top + PADDING, FADED_INK, false);
@@ -127,6 +158,13 @@ public class NotebookScreen extends Screen {
 		}
 		NotebookPayload.Page page = pages.get(lastSpecies);
 		graphics.text(font, speciesName(page.species()), left + PADDING, top + PADDING, INK, false);
+		if (!page.extinct().isEmpty()) {
+			Component extinct = Component.translatable("screen.originofspawns.notebook.extinct",
+					Component.literal(String.join(", ", page.extinct().stream()
+							.map(category -> categoryName(category).getString()).toList())));
+			graphics.text(font, extinct, left + PADDING + font.width(speciesName(page.species())) + COLUMN_GAP,
+					top + PADDING, RED_INK, false);
+		}
 		int y = top + PADDING + TAB_HEIGHT + 4;
 		if (lastSection == Section.GENES) {
 			drawGenes(graphics, page, y);
@@ -151,7 +189,9 @@ public class NotebookScreen extends Screen {
 		int columnWidth = (PAGE_WIDTH - PADDING * 2 - nameWidth) / BiomeCategory.values().length;
 		for (BiomeCategory category : BiomeCategory.values()) {
 			int x = left + PADDING + nameWidth + category.ordinal() * columnWidth;
-			graphics.text(font, categoryName(category), x, y, FADED_INK, false);
+			boolean extinct = page.extinct().contains(category);
+			graphics.text(font, extinct ? markExtinct(categoryName(category)) : categoryName(category), x, y,
+					extinct ? RED_INK : FADED_INK, false);
 		}
 		y += ROW_HEIGHT + 2;
 		// The rows scroll with the mouse wheel when the species has more genes than the page holds.
@@ -227,6 +267,47 @@ public class NotebookScreen extends Screen {
 			}
 			y += 2;
 		}
+	}
+
+	/**
+	 * Draws the Convergence page: each match of the world now, with the two genes. The server sends only the species
+	 * that the player discovered.
+	 */
+	private void drawConvergence(GuiGraphicsExtractor graphics) {
+		graphics.text(font, Component.translatable("screen.originofspawns.notebook.convergence.title"), left + PADDING,
+				top + PADDING, INK, false);
+		int y = top + PADDING + TAB_HEIGHT + 4;
+		if (convergences.isEmpty()) {
+			graphics.text(font, Component.translatable("screen.originofspawns.notebook.convergence.none"), left + PADDING, y,
+					FADED_INK, false);
+			return;
+		}
+		int bottom = top + PAGE_HEIGHT - PADDING;
+		for (Convergences.Match match : convergences) {
+			if (y + ROW_HEIGHT * 2 > bottom) {
+				break;
+			}
+			graphics.text(font, Component.translatable("screen.originofspawns.notebook.convergence.match",
+					Extinction.plural(match.firstSpecies()), Extinction.plural(match.secondSpecies()),
+					Extinction.biomes(match.category()), Convergence.pressureText(match.pressure())), left + PADDING, y, INK, false);
+			y += ROW_HEIGHT;
+			graphics.text(font, Component.translatable("screen.originofspawns.notebook.convergence.genes",
+					MobInfo.geneName(match.firstGene()), MobInfo.geneName(match.secondGene())), left + PADDING + 8, y,
+					FADED_INK, false);
+			y += ROW_HEIGHT + 3;
+		}
+	}
+
+	/**
+	 * Returns the name of the tab of a species, with a mark when the species is extinct in a category.
+	 */
+	private static Component tabName(NotebookPayload.Page page) {
+		Component name = speciesName(page.species());
+		return page.extinct().isEmpty() ? name : markExtinct(name);
+	}
+
+	private static Component markExtinct(Component name) {
+		return Component.translatable("screen.originofspawns.notebook.extinct_mark", name);
 	}
 
 	private static Component speciesName(Identifier species) {

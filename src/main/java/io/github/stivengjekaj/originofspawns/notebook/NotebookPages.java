@@ -6,6 +6,9 @@ import java.util.Map;
 
 import io.github.stivengjekaj.originofspawns.definition.Gene;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Convergences;
+import io.github.stivengjekaj.originofspawns.evolution.Extinctions;
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
@@ -34,7 +37,28 @@ public final class NotebookPages {
 		for (EntityType<?> type : species(server)) {
 			pages.add(page(server, type, found));
 		}
-		return new NotebookPayload(pages);
+		return new NotebookPayload(pages, convergences(server, found));
+	}
+
+	/**
+	 * Returns the matches of convergent evolution of the world now, with only the species that the player
+	 * discovered.
+	 */
+	public static List<Convergences.Match> convergences(MinecraftServer server, DiscoveredFamilies found) {
+		return Convergences.get(server).matches().stream()
+				.filter(match -> discovered(server, match.firstSpecies(), found) && discovered(server, match.secondSpecies(), found))
+				.toList();
+	}
+
+	/**
+	 * Returns true if the player knows or saw a family of the species. The neutral family does not count, because
+	 * each species has it.
+	 */
+	public static boolean discovered(MinecraftServer server, Identifier species, DiscoveredFamilies found) {
+		EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(species);
+		return FamilyCatalog.of(server.registryAccess(), type).stream()
+				.filter(entry -> entry.kind() != FamilyResult.Kind.NEUTRAL)
+				.anyMatch(entry -> found.knowledge(entry.key()) != Knowledge.NONE);
 	}
 
 	/**
@@ -77,6 +101,9 @@ public final class NotebookPages {
 		List<NotebookPayload.FamilyEntry> families = FamilyCatalog.of(server.registryAccess(), type).stream()
 				.map(entry -> new NotebookPayload.FamilyEntry(entry.key(), entry.kind(), found.knowledge(entry.key())))
 				.toList();
-		return new NotebookPayload.Page(species, entries, families);
+		Extinctions extinctions = Extinctions.get(server);
+		List<BiomeCategory> extinct = java.util.Arrays.stream(BiomeCategory.values())
+				.filter(category -> extinctions.isExtinct(new Extinctions.Key(species, category))).toList();
+		return new NotebookPayload.Page(species, entries, families, extinct);
 	}
 }

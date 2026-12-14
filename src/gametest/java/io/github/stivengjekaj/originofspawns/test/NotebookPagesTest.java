@@ -71,4 +71,47 @@ public class NotebookPagesTest {
 		helper.assertFalse(species.contains(EntityTypes.PIG), "a species with nothing");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPageMarksTheCategoriesWhereTheSpeciesIsExtinct(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		var data = io.github.stivengjekaj.originofspawns.evolution.Extinctions.get(server);
+		var key = new io.github.stivengjekaj.originofspawns.evolution.Extinctions.Key(Identifier.withDefaultNamespace("giant"),
+				BiomeCategory.COLD);
+		try {
+			data.makeExtinct(key, Long.MAX_VALUE);
+			NotebookPayload.Page page = NotebookPages.page(server, EntityTypes.GIANT, DiscoveredFamilies.NONE);
+			helper.assertValueEqual(page.extinct(), List.of(BiomeCategory.COLD), "the page marks the cold category");
+		} finally {
+			data.lift(key);
+		}
+		helper.assertValueEqual(NotebookPages.page(server, EntityTypes.GIANT, DiscoveredFamilies.NONE).extinct(), List.of(),
+				"no mark when the species is back");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theConvergencePageShowsOnlyTheDiscoveredSpecies(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		Identifier giant = Identifier.withDefaultNamespace("giant");
+		Identifier zombie = Identifier.withDefaultNamespace("zombie");
+		var match = new io.github.stivengjekaj.originofspawns.evolution.Convergences.Match(BiomeCategory.END,
+				Identifier.fromNamespaceAndPath("originofspawns_test", "test_heat"), giant, HEAT_SKIN, zombie, HEAT_SKIN);
+		var data = io.github.stivengjekaj.originofspawns.evolution.Convergences.get(server);
+		var before = data.matches();
+		String giantFamily = "family.originofspawns_test.prey";
+		String zombieFamily = FamilyCatalog.of(server.registryAccess(), EntityTypes.ZOMBIE).getFirst().key();
+		try {
+			data.update(List.of(match));
+			helper.assertValueEqual(NotebookPages.convergences(server, new DiscoveredFamilies(Set.of(giantFamily))), List.of(),
+					"the player does not know the zombie");
+			helper.assertValueEqual(NotebookPages.convergences(server, new DiscoveredFamilies(Set.of("family.originofspawns.neutral"))),
+					List.of(), "the neutral family discovers no species");
+			helper.assertValueEqual(NotebookPages.convergences(server, new DiscoveredFamilies(Set.of(giantFamily), Set.of(zombieFamily))),
+					List.of(match), "a known and a seen family discover the two species");
+		} finally {
+			data.update(before);
+		}
+		helper.succeed();
+	}
 }
