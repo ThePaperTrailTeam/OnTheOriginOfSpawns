@@ -83,6 +83,12 @@ Pixel plan for the Bog Hags.
   the mouth and the chin.
 - Leech Jar: a glass jar of dark leeches with a cork lid at the right hip, the
   gene model leech_jar_jar.
+
+The new genes of the day and the raid pressures.
+- Daybrew (Alchemists) has a thin band of gold thread on row 1 of the middle
+  part of the hat.
+- Raid Brewer (Coven) has a purple pouch at the right hip, on the right side
+  of the robe (columns 2 to 4, rows 9 to 12).
 This script needs Pillow.
 """
 import json
@@ -668,6 +674,33 @@ def leech_jar_model():
 
 
 
+def daybrew():
+    # A band of gold thread on the hat: a thin band of gold thread on row 1 of
+    # the middle part of the hat, over the bands of Fire Draught and Wither
+    # Brew, with darker gold where the thread turns.
+    gold = Mark("#C8A848")
+    dark = Mark("#8A7030")
+    for x, y, face, col, row in pixels(HAT_MIDDLE, SIDES):
+        if row == 1:
+            (dark if noise100(x, y, 381) < 30 else gold).put((x, y))
+    return [gold, dark]
+
+
+def raid_brewer():
+    # A purple pouch on the belt: a small pouch of light purple cloth, paler
+    # than the robe, that hangs at the right hip, on the right side of the
+    # robe (columns 2 to 4, rows 9 to 12), with a pale drawstring at its top
+    # and a darker fold at its bottom.
+    cloth = Mark("#9A6AA8")
+    fold = Mark("#5A3468")
+    string = Mark("#C8B48A")
+    x0, y0 = COAT["right"][:2]
+    string.put([(x0 + 2, y0 + 9), (x0 + 4, y0 + 9)])
+    cloth.put([(x0 + 3, y0 + 9)] + [(x0 + c, y0 + r) for c in (2, 3, 4) for r in (10, 11)])
+    fold.put([(x0 + 2, y0 + 12), (x0 + 3, y0 + 12), (x0 + 4, y0 + 12), (x0 + 4, y0 + 11)])
+    return [cloth, fold, string]
+
+
 GENES = {
     "strong_brew": strong_brew,
     "long_brew": long_brew,
@@ -699,6 +732,8 @@ GENES = {
     "toad_leap": toad_leap,
     "bog_breath": bog_breath,
     "leech_jar": leech_jar,
+    "daybrew": daybrew,
+    "raid_brewer": raid_brewer,
 }
 
 MODELS = {

@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/witch.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_brewer_0.png",
+				"tint": "#9A6AA8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_brewer_1.png",
+				"tint": "#5A3468"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_brewer_2.png",
+				"tint": "#C8B48A"
+			}
+		}
+	]
+}

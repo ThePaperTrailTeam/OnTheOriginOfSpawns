@@ -431,8 +431,8 @@ WITCH_FAMILIES = {
     "brewers": ["strong_brew", "long_brew", "lingering_brew", "blinding_brew", "wither_brew", "rust_brew"],
     "slingers": ["long_arm", "quick_hand", "double_throw", "sure_aim", "wide_splash", "glass_shards"],
     "alchemists": ["healing_draught", "fire_draught", "swift_draught", "shade_draught", "shared_draught",
-                   "feather_draught"],
-    "covens": ["mending_hand", "coven_call", "coven_ward", "blood_pact", "bog_circle", "last_rites"],
+                   "feather_draught", "daybrew"],
+    "covens": ["mending_hand", "coven_call", "coven_ward", "blood_pact", "bog_circle", "last_rites", "raid_brewer"],
     "bog_hags": ["swamp_stride", "rain_dance", "mudskin", "toad_leap", "bog_breath", "leech_jar"],
 }
 
