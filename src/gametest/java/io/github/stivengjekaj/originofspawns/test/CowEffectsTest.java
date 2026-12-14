@@ -294,4 +294,15 @@ public class CowEffectsTest {
 		helper.succeedWhen(() -> helper.assertTrue(Math.abs(cow.getAttributeValue(speed) - base * 1.2) < 1.0E-4,
 				"the cow on a lead is 20% faster: " + cow.getAttributeValue(speed)));
 	}
+
+	@GameTest
+	public void aShearedMooshroomBecomesACowThatKeepsItsGenes(GameTestHelper helper) {
+		MushroomCow mooshroom = MountEffectsTest.mob(helper, EntityTypes.MOOSHROOM, new BlockPos(2, 1, 2), "test_cow_milk", "test_cow_beef");
+		var genes = mooshroom.getAttached(ModAttachments.GENES).genes();
+		mooshroom.shear(helper.getLevel(), net.minecraft.sounds.SoundSource.PLAYERS, new ItemStack(Items.SHEARS));
+		var cows = helper.getLevel().getEntitiesOfClass(Cow.class, mooshroom.getBoundingBox().inflate(2.0), cow -> true);
+		helper.assertValueEqual(cows.size(), 1, "the mooshroom becomes a cow");
+		helper.assertValueEqual(cows.getFirst().getAttached(ModAttachments.GENES).genes(), genes, "the cow keeps the genes");
+		helper.succeed();
+	}
 }

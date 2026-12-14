@@ -31,6 +31,8 @@ public final class GeneFarm {
 	 * Registers the events of the farm genes.
 	 */
 	public static void register() {
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.MOB_CONVERSION.register(
+				(previous, converted, params) -> keepGenes(previous, converted));
 		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.hasAttached(ModAttachments.GENES)) {
 				// A loot table can hold other loot tables, and the event fires for each of them. The genes act one time.
@@ -341,6 +343,35 @@ public final class GeneFarm {
 			mob.setAttached(ModAttachments.GUARD_AT, time);
 		} else if (mob instanceof net.minecraft.world.entity.PathfinderMob walker && !mob.isNoAi()) {
 			walker.getNavigation().moveTo(threat, 1.6);
+		}
+	}
+
+	/**
+	 * A mob that converts into a species that carries all its genes keeps them, for example a sheared mooshroom that
+	 * becomes a cow. It also keeps its pedigree. A mob with a gene that the new species cannot carry keeps nothing: the
+	 * new mob gets its genes as a new mob does.
+	 */
+	public static void keepGenes(Mob previous, Mob converted) {
+		CarriedGenes old = previous.getAttached(ModAttachments.GENES);
+		if (old == null || !(converted.level() instanceof ServerLevel level)) {
+			return;
+		}
+		var registry = level.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		boolean all = old.genes().stream().allMatch(id -> registry.getOptional(id)
+				.map(gene -> gene.carriedBy(converted.getType())).orElse(false));
+		if (!all) {
+			return;
+		}
+		CarriedGenes rolled = converted.getAttached(ModAttachments.GENES);
+		if (rolled != null) {
+			GeneEffects.removeAttributes(converted, GeneEffects.sources(level.registryAccess(), rolled));
+		}
+		CarriedGenes kept = Evolution.carry(level, converted, old.genes());
+		converted.setAttached(ModAttachments.GENES, kept);
+		GeneEffects.applyAttributes(converted, GeneEffects.sources(level.registryAccess(), kept));
+		Pedigree pedigree = previous.getAttached(ModAttachments.PEDIGREE);
+		if (pedigree != null) {
+			converted.setAttached(ModAttachments.PEDIGREE, pedigree);
 		}
 	}
 }
