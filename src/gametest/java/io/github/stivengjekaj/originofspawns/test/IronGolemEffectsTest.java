@@ -215,4 +215,145 @@ public class IronGolemEffectsTest {
 		helper.assertValueEqual(mend.getHealth(), 54.0F, "the kill of a raider heals 4 health");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theReusedCombatEffectsWorkOnAnIronGolem(GameTestHelper helper) {
+		ReusedEffects.armorBreak(helper, GOLEM_MAKER);
+		ReusedEffects.damageTaken(helper, GOLEM_MAKER);
+		ReusedEffects.callOnHurt(helper, GOLEM_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anIronSweepHurtsThePlayersNearTheTarget(GameTestHelper helper) {
+		ReusedEffects.cleave(helper, GOLEM_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aScrapFeedHealsWithEachHit(GameTestHelper helper) {
+		ReusedEffects.healOnHit(helper, GOLEM_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSecondForgeHealsOneTime(GameTestHelper helper) {
+		ReusedEffects.healOnce(helper, GOLEM_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void anIronMendHealsOutOfCombat(GameTestHelper helper) {
+		ReusedEffects.regenerate(helper, GOLEM_MAKER);
+	}
+
+	@GameTest(maxTicks = 100)
+	public void anAttributeWhenGeneGivesAWoundedGolemMoreArmor(GameTestHelper helper) {
+		ReusedEffects.armorWhenWounded(helper, GOLEM_MAKER);
+	}
+
+	@GameTest
+	public void aRageCoreHitsHarderWhileItIsWounded(GameTestHelper helper) {
+		IronGolem rage = golem(helper, new BlockPos(1, 1, 1), "test_bear_red_fury");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
+		var hit = helper.getLevel().damageSources().mobAttack(rage);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "normal damage at full health");
+		rage.setHealth(rage.getMaxHealth() / 2.0F - 1.0F);
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 13.0F, "30% more damage under half health");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anUppercutHitsAPlayerHarderTheFirstTime(GameTestHelper helper) {
+		IronGolem uppercut = golem(helper, new BlockPos(4, 1, 4), "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var hit = helper.getLevel().damageSources().mobAttack(uppercut);
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "no extra damage to a player that it does not fight");
+		uppercut.setTarget(player);
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, hit, 10.0F) - 15.0F) < 0.001F, "the first hit");
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "the next hit");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anIronReachHitsFromOneBlockFarther(GameTestHelper helper) {
+		IronGolem plain = golem(helper, new BlockPos(1, 1, 1));
+		IronGolem reach = golem(helper, new BlockPos(1, 1, 5), "test_long_limbs");
+		var nearPlain = CreeperEffectsTest.pigAt(helper, new BlockPos(1, 1, 1));
+		var nearReach = CreeperEffectsTest.pigAt(helper, new BlockPos(1, 1, 5));
+		// Each pig stands where the reach of a plain golem ends, and then half a block farther.
+		double plainReach = 0.0;
+		for (double x = 0.0; x < 6.0 && plain.isWithinMeleeAttackRange(nearPlain); x += 0.05) {
+			nearPlain.setPos(plain.position().add(x, 0.0, 0.0));
+			plainReach = x;
+		}
+		nearReach.setPos(reach.position().add(plainReach + 0.5, 0.0, 0.0));
+		helper.assertTrue(reach.isWithinMeleeAttackRange(nearReach), "Iron Reach hits half a block past the vanilla reach");
+		nearPlain.setPos(plain.position().add(plainReach + 0.5, 0.0, 0.0));
+		helper.assertFalse(plain.isWithinMeleeAttackRange(nearPlain), "a plain golem does not");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFlingPushesThePlayersAway(GameTestHelper helper) {
+		IronGolem fling = golem(helper, new BlockPos(3, 1, 3), "test_storm_gale");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(6, 1, 3));
+		fling.setHealth(fling.getMaxHealth() / 5.0F);
+		GeneCombat.onHurt(fling, helper.getLevel().damageSources().mobAttack(pig));
+		helper.assertTrue(pig.getDeltaMovement().x > 1.0, "the push on hurt pushes the pig away");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aQuakeStepSlowsThePlayersNearAnAngryGolem(GameTestHelper helper) {
+		IronGolem quake = golem(helper, new BlockPos(1, 1, 1), "test_aura");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		quake.tickCount = 20;
+		GeneBehaviors.tick(quake, helper.getLevel());
+		helper.assertFalse(player.hasEffect(MobEffects.WEAKNESS), "a calm golem gives nothing");
+		quake.setTarget(player);
+		quake.tickCount = 40;
+		GeneBehaviors.tick(quake, helper.getLevel());
+		helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "the aura of an angry golem reaches the player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aCrackSealTakesNoExtraDamageFromACriticalHit(GameTestHelper helper) {
+		IronGolem seal = golem(helper, new BlockPos(1, 1, 1), "test_crit_immune");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		io.github.stivengjekaj.originofspawns.evolution.Evolution.markCritical(seal);
+		helper.assertValueEqual(GeneCombat.modifyDamage(seal, helper.getLevel().damageSources().playerAttack(player), 6.0F),
+				4.0F, "no extra damage from a critical hit");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aRaidBreakerHitsRaidersHarder(GameTestHelper helper) {
+		IronGolem breaker = golem(helper, new BlockPos(1, 1, 1), "test_golem_raid_breaker");
+		var hit = helper.getLevel().damageSources().mobAttack(breaker);
+		var pillager = helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(4, 1, 4));
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(pillager, hit, 10.0F) - 13.0F) < 0.001F, "30% more damage to a raider");
+		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "normal damage to a pig");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anAttackIntervalGeneMakesTheMeleeGoalOfTheGolemSlower(GameTestHelper helper) throws ReflectiveOperationException {
+		var method = net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class.getDeclaredMethod("getAttackInterval");
+		method.setAccessible(true);
+		int[] intervals = new int[2];
+		IronGolem[] golems = {golem(helper, new BlockPos(1, 1, 1)), golem(helper, new BlockPos(5, 1, 5), "test_bear_heavy_paw")};
+		for (int i = 0; i < 2; i++) {
+			var goal = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) golems[i]).originofspawns$goalSelector()
+					.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+					.filter(net.minecraft.world.entity.ai.goal.MeleeAttackGoal.class::isInstance).findFirst().orElseThrow();
+			intervals[i] = (int) method.invoke(goal);
+		}
+		helper.assertValueEqual(intervals[0], 20, "the vanilla golem attacks each second");
+		helper.assertValueEqual(intervals[1], 23, "15% slower attacks");
+		helper.succeed();
+	}
 }
