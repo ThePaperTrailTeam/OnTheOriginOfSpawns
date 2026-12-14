@@ -323,6 +323,21 @@ Thus, the bones look worn, not undead.
 - Thus, a mob with 0 or 1 gene is neutral.
   A mob with genes of 3 different families, one gene each, is also neutral.
 
+### Species with 2 genes in each family
+
+- A species with 10 genes has 2 genes in each major family.
+  For it, the pure rule changes: one family with 4 or more points (2 genes),
+  and each other family with fewer than 2 points (no gene), is a pure family.
+- The result "Major family alone" does not occur for these species.
+- The other rules stay the same.
+
+### Profession points of villagers
+
+- The profession of a villager gives 2 points to its own family.
+- These points count for the minor family, the hybrid, and the major family
+  alone. They do not make a pure family: a pure villager needs 3 genes of the
+  family.
+
 - For example, a pure Predator gets the tier 3 Predator effects.
   A Predator with a Tank sub family gets the tier 2 Predator effects and the
   tier 1 Tank effects.
