@@ -145,7 +145,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Packcaller | Horde | `alone` | When it sees a player, it calls the zombies in 24 blocks | Players hear its groans from two times farther | Face: open jaw |
+| Packcaller | Horde | `alone` | When it sees a player, it calls the zombies in 24 blocks | Players hear its groans from two times farther | Face: a dark, open mouth with two fangs, drawn on the texture |
 | Brood | Horde | `crowd` | Its spawn groups have 1 more zombie | Each zombie of the group has 15% less maximum health | Shirt: ribs show through |
 | Rally | Horde | `alone` | 10% more damage for each zombie in 6 blocks, to a maximum of 30% | 20% less damage when alone | Arms: bands of cloth |
 | Runt | Horde | `projectile` | 20% chance to spawn as a baby zombie | Its baby zombies have 50% less maximum health | The baby model, and scalp: thin tufts of hair |
