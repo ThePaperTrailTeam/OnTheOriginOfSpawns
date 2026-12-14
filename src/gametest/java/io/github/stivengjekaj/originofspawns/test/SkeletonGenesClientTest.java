@@ -126,6 +126,11 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// The renderer of a wolf swaps to the baby model for a baby, so the baby wolves come in a second check.
 			checkWolfTextures(context, singleplayer, "wild", "tame", "angry", "armor");
 			checkWolfTextures(context, singleplayer, "baby");
+			// The polar bear gene model sits on the body. The renderer swaps to the cub model for a cub, so the cub
+			// comes in a check of its own after the adult.
+			checkMarkAndModel(context, singleplayer, EntityTypes.POLAR_BEAR, "test_bear_mark",
+					Identifier.withDefaultNamespace("textures/entity/bear/polarbear.png"), "polar_bear");
+			checkCubHasNoMarks(context, singleplayer);
 			// No shulker gene changes the model, so the shulker check has no gene model.
 			checkMark(context, singleplayer, EntityTypes.SHULKER, "test_shulker_mark",
 					Identifier.withDefaultNamespace("textures/entity/shulker/shulker.png"), "shulker", false);
@@ -317,6 +322,51 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 				.getEntitiesOfClass(net.minecraft.world.entity.animal.wolf.Wolf.class,
 						server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(16.0),
 						wolf -> wolf.getCustomName() != null)
+				.forEach(net.minecraft.world.entity.Entity::discard));
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that a polar bear cub with a mark gene keeps its vanilla texture and draws no gene model. The marks fit only
+	 * the adult texture.
+	 */
+	private static void checkCubHasNoMarks(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_bear_mark");
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			var cub = EntityTypes.POLAR_BEAR.create(player.level(), EntitySpawnReason.COMMAND);
+			cub.setNoAi(true);
+			cub.setPersistenceRequired();
+			cub.setBaby(true);
+			cub.setPos(player.position().add(0.0, 0.0, 3.0));
+			cub.setAttached(ModAttachments.GENES, new CarriedGenes(List.of(mark)));
+			cub.setCustomName(net.minecraft.network.chat.Component.literal("cub"));
+			player.level().addFreshEntity(cub);
+		});
+		context.waitTicks(20);
+		String failure = context.computeOnClient(client -> {
+			var cub = client.level.getEntitiesOfClass(net.minecraft.world.entity.animal.polarbear.PolarBear.class,
+					client.player.getBoundingBox().inflate(8.0), bear -> bear.isBaby() && bear.getCustomName() != null)
+					.stream().findFirst().orElse(null);
+			if (cub == null) {
+				return "The client has no polar bear cub";
+			}
+			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+			EntityRenderState render = dispatcher.extractEntity(cub, 1.0F);
+			LivingEntityRenderer<?, ?, ?> renderer = (LivingEntityRenderer<?, ?, ?>) dispatcher.getRenderer(cub);
+			Identifier texture = textureOf(renderer, render);
+			if (!texture.equals(Identifier.withDefaultNamespace("textures/entity/bear/polarbear_baby.png"))) {
+				return "A polar bear cub gets the texture " + texture;
+			}
+			int drawn = drawnModelParts(renderer, render);
+			return drawn == 0 ? null : "A polar bear cub draws " + drawn + " gene model parts";
+		});
+		singleplayer.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().level()
+				.getEntitiesOfClass(net.minecraft.world.entity.animal.polarbear.PolarBear.class,
+						server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(16.0),
+						bear -> bear.getCustomName() != null)
 				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);
