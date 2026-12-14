@@ -107,13 +107,13 @@ The visual column gives the region and the mark.
 | Shield Swat | Brawler | `shield` | Its hits disable a raised shield for 5 seconds, as an axe does | 10% less maximum health | Body: torn fur on the shoulders |
 | Pounce Charge | Brawler | `unreached` | It leaps at its target from 3 to 6 blocks away | 10% less maximum health | Legs: strong hind legs with gray bands |
 | Red Fury | Brawler | `alone` | 30% more damage while its health is under half | 10% less maximum health | Body: red scars on the flanks |
-| Frost Bite | Brawler, sub Icehide | `snow` | Its hits freeze the target for 2 seconds | 10% less damage | Head: frost on the muzzle |
+| Frost Bite | Brawler, sub Icehide | `snow` | Its hits freeze the target for 2 seconds | 10% less damage | Front legs: blue frost and ice crystals on the paws |
 
 ### Icehide genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Blubber | Icehide | `projectile` | 30% less damage from projectiles | 10% less speed | Body: a thick, pale belly |
+| Blubber | Icehide | `projectile` | 30% less damage from projectiles | 10% less speed | Body: a pale band on the low rump |
 | Ice Crust | Icehide | `melee` | 2 more armor | 10% less speed | Body: plates of ice on the back. This changes the model |
 | Wet Fur | Icehide | `fire` | Half the damage from fire | 10% less maximum health | Body: wet, dark fur on the flanks |
 | Shock Fat | Icehide | `explosion` | Half the damage from explosions | 10% less speed | Body: a dense, gray patch on the chest |
@@ -127,9 +127,9 @@ The visual column gives the region and the mark.
 | Cub Call | Cubkeeper | `spotted` | When something hurts it, it calls the polar bears in 24 blocks | Players hear it from two times farther | Head: wide, round ears |
 | Long Watch | Cubkeeper | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less speed | Head: a scar over the eye |
 | Hot Blood | Cubkeeper | `melee` | Its anger lasts two times as long | 10% less maximum health | Head: dark red eyes |
-| Warning Growl | Cubkeeper | `crowd` | Players in 4 blocks get Weakness | 10% less maximum health | Head: a dark stripe over the nose |
-| Keen Watch | Cubkeeper | `unreached` | Two times the follow range | 10% less speed | Head: a pale stripe over the eyes |
-| Shore Guard | Cubkeeper, sub Seafarer | `in_water` | 20% more damage while it is in water | 10% less maximum health | Legs: wet, dark fur on the legs |
+| Warning Growl | Cubkeeper | `crowd` | Players in 4 blocks get Weakness | 10% less maximum health | Body: a dark stripe along the throat and the low shoulders |
+| Keen Watch | Cubkeeper | `unreached` | Two times the follow range | 10% less speed | Body: a cream stripe down the nape |
+| Shore Guard | Cubkeeper, sub Seafarer | `in_water` | 20% more damage while it is in water | 10% less maximum health | Hind legs: wet, dark fur |
 
 ### Seafarer genes
 
