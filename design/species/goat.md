@@ -104,7 +104,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Thick Skull | Headbutter | `melee` | 20% more ram damage | 10% less speed | Head: a dark, thick brow |
-| Long Charge | Headbutter | `unreached` | It rams from two times as far | 10% less maximum health | Legs: long, pale stripes on the legs |
+| Long Charge | Headbutter | `unreached` | It rams from two times as far | 10% less maximum health | Hind legs: a long, pale stripe |
 | Shield Buster | Headbutter | `shield` | Its ram disables a raised shield for 5 seconds | 10% less maximum health | Head: chipped, dark horns |
 | Hard Shove | Headbutter | `spotted` | Its ram pushes the target 50% farther | 10% less damage | Body: a broad, dark chest |
 | Ram Fury | Headbutter | `alone` | 30% more damage while its health is under half | 10% less maximum health | Body: red scars on the flanks |
@@ -127,7 +127,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Alarm Bleat | Screamer | `spotted` | When something hurts it, the goats in 24 blocks ram the attacker | Players hear it from two times farther | Head: a long, pale beard |
 | Mad Ram | Screamer | `melee` | It rams two times as often | 10% less maximum health | Head: red eyes |
-| Peak Grudge | Screamer | `player_death` | After it kills a player, it rams the nearest other player in 24 blocks | 10% less speed | Head: a scar across the eye |
+| Peak Grudge | Screamer | `player_death` | After it kills a player, it rams the nearest other player in 24 blocks | 10% less speed | Head: a pink scar from the eye across the muzzle |
 | Herd Bleat | Screamer | `crowd` | 5% more damage for each goat in 8 blocks, up to 20% | 10% less maximum health | Body: a dark stripe down the back |
 | Dread Bleat | Screamer | `alone` | Players in 4 blocks get Weakness | 10% less maximum health | Head: dark rings round the eyes |
 | Mad Charge | Screamer, sub Headbutter | `critical` | Its first hit on a player does 30% more damage | 10% less maximum health | Head: a red mark on the brow |
@@ -141,13 +141,13 @@ The visual column gives the region and the mark.
 | Rock Coat | Hornplate | `explosion` | Half the damage from explosions | 10% less speed | Body: gray, stony patches on the rump |
 | Singed Fleece | Hornplate | `fire` | Half the damage from fire | 10% less maximum health | Body: singed, brown fur on the back |
 | Stone Brow | Hornplate | `critical` | A critical hit does no extra damage to it | 10% less speed | Head: a gray, stony brow |
-| Stiff Legs | Hornplate, sub Crag | `fall` | Half the damage from falls | 10% less speed | Legs: thick, gray legs |
+| Stiff Legs | Hornplate, sub Crag | `fall` | Half the damage from falls | 10% less speed | Hind legs: thick, gray bands |
 
 ### Snowfoot genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Ice Beard | Snowfoot | `cold` | It takes no damage from freezing | 10% less speed | Head: frost on the beard |
+| Ice Beard | Snowfoot | `cold` | It takes no damage from freezing | 10% less speed | Head: frost under the jaw and on the muzzle |
 | Snow Blend | Snowfoot | `snow` | Players more than 16 blocks away cannot see it while it snows | 10% less maximum health | Body: white patches on the sides |
 | Frost Ram | Snowfoot | `warm` | Its ram freezes the target for 2 seconds | 10% less damage | Head: frost on the horns |
 | Peak Born | Snowfoot | `unreached` | 20% more maximum health in a cold biome | 10% less speed | Body: thick, white fur on the neck |

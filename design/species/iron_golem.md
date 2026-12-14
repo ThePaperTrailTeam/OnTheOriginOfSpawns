@@ -117,7 +117,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Launch Swing | Tosser | `melee` | Its hits throw the target two times as high | 10% less damage | Arms: pale stripes down the arms |
 | Iron Reach | Tosser | `unreached` | Its hits reach 1 block farther | 10% less speed | Arms: long, rusty forearms |
-| Fling | Tosser | `projectile` | When something hurts it, it pushes the players in 4 blocks away | 10% less maximum health | Body: wide plates on the hips |
+| Fling | Tosser | `projectile` | When something hurts it, it pushes the players in 4 blocks away | 10% less maximum health | Legs: wide plates on the hips |
 | Hurl | Tosser | `crowd` | Its hits give Slowness for 3 seconds | 10% less damage | Legs: dark bands on the legs |
 | Quake Step | Tosser | `alone` | Players in 3 blocks get Slowness | 10% less maximum health | Legs: cracked feet |
 | Iron Grip | Tosser, sub Plateborn | `explosion` | Half the damage from explosions | 10% less speed | Arms: thick iron bands on the wrists |
@@ -131,17 +131,17 @@ The visual column gives the region and the mark.
 | Belly Plate | Plateborn | `explosion` | Half the damage from explosions | 10% less speed | Body: a thick plate on the belly |
 | Crack Seal | Plateborn | `critical` | A critical hit does no extra damage to it | 10% less speed | Body: sealed cracks on the chest |
 | Heat Shield | Plateborn | `fire` | Half the damage from fire | 10% less maximum health | Body: dark, scorched iron on the back |
-| Living Vines | Plateborn, sub Forgeborn | `day` | It heals 1 health each 5 seconds | 10% less speed | Body: thick vines on the chest |
+| Living Vines | Plateborn, sub Forgeborn | `day` | It heals 1 health each 5 seconds | 10% less speed | Body: thick vines on the shoulders |
 
 ### Forgeborn genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Iron Mend | Forgeborn | `melee` | It heals 1 health each 4 seconds | 10% less damage | Body: bright, new iron patches |
+| Iron Mend | Forgeborn | `melee` | It heals 1 health each 4 seconds | 10% less damage | Body: bright, new iron patches on the back of the waist |
 | Second Forge | Forgeborn | `spotted` | The first time its health goes under half, it heals 20 health | 10% less maximum health | Head: a bright brow |
 | Scrap Feed | Forgeborn | `unreached` | Each hit heals it 2 health | 10% less maximum health | Arms: iron filings on the hands |
-| Cold Iron | Forgeborn | `night` | 2 more armor at night | 10% less speed | Body: frost on the iron |
-| Raid Mend | Forgeborn | `raid` | It heals 4 health each time it kills a raider | 10% less maximum health | Body: a green flower on the chest |
+| Cold Iron | Forgeborn | `night` | 2 more armor at night | 10% less speed | Body: frost on the back |
+| Raid Mend | Forgeborn | `raid` | It heals 4 health each time it kills a raider | 10% less maximum health | Body: a green flower low on the chest |
 | Hearth Bond | Forgeborn, sub Villageward | `crowd` | It heals 1 health each 3 seconds with a villager in 16 blocks | 10% less damage | Head: orange marks round the eyes |
 
 ### Villageward genes

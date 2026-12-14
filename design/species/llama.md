@@ -106,9 +106,9 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Acid Spit | Spitter | `melee` | Its spit gives Poison for 3 seconds | 10% less maximum health | Head: green stains on the cheeks |
 | Rapid Spit | Spitter | `unreached` | It spits 1.5 times as often | 10% less damage | Head: a pale stripe down the nose |
-| Far Spit | Spitter | `spotted` | Its spit reaches two times as far | 10% less maximum health | Head: dark rings round the eyes |
+| Far Spit | Spitter | `spotted` | Its spit reaches two times as far | 10% less maximum health | Neck: a dark ring under the head |
 | Spit Spray | Spitter | `crowd` | It spits three gobs at one time, in a fan | 10% less damage | Body: a dark patch on the chest |
-| Blinding Spit | Spitter | `critical` | Its spit gives Blindness for 2 seconds | 10% less maximum health | Head: pale, wide eyes |
+| Blinding Spit | Spitter | `critical` | Its spit gives Blindness for 2 seconds | 10% less maximum health | Head: a wide, pale eye on each side |
 | Rally Spit | Spitter, sub Caravaner | `alone` | When its spit hits a player, the llamas in 16 blocks target that player | 10% less damage | Head: bright tufts on the ears |
 
 ### Caravaner genes
@@ -116,7 +116,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Caravan Call | Caravaner | `spotted` | When something hurts it, it calls the llamas in 24 blocks | Players hear it from two times farther | Head: wide ears with dark tips |
-| Old Feud | Caravaner | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less speed | Head: a scar across the eye |
+| Old Feud | Caravaner | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less speed | Neck: a scar down the neck from the eye |
 | Bad Mood | Caravaner | `melee` | Its anger lasts two times as long | 10% less maximum health | Head: red eyes |
 | Herd Pride | Caravaner | `crowd` | 5% more damage for each llama in 8 blocks, up to 20% | 10% less maximum health | Body: a dark stripe down the back |
 | Lead Llama | Caravaner | `unreached` | When it first targets a player, the llamas in 24 blocks target that player | Players hear it from two times farther | Head: a red mark on the brow |
@@ -140,8 +140,8 @@ The visual column gives the region and the mark.
 | Big Frame | Packbeast | `melee` | 20% more maximum health | 10% less speed | Body: a broad, dark back |
 | Steady Legs | Packbeast | `fall` | Half the damage from falls | 10% less speed | Legs: thick, gray legs |
 | Heavy Load | Packbeast | `shield` | 50% knockback resistance | 10% less speed | Legs: dark hooves |
-| Trail Rest | Packbeast | `alone` | It heals 1 health each 5 seconds | 10% less damage | Body: pale saddle marks on the back |
-| Stubborn | Packbeast | `critical` | A critical hit does no extra damage to it | 10% less speed | Head: a hard, gray brow |
+| Trail Rest | Packbeast | `alone` | It heals 1 health each 5 seconds | 10% less damage | Body: pale saddle marks on the sides |
+| Stubborn | Packbeast | `critical` | A critical hit does no extra damage to it | 10% less speed | Head: a hard, gray plate behind the ears |
 | Snow Trek | Packbeast, sub Highlander | `snow` | It walks on powder snow, and has 20% more speed on snow | 10% less damage | Legs: white, furry legs |
 
 ### Highlander genes
@@ -153,7 +153,7 @@ The visual column gives the region and the mark.
 | Dodge Step | Highlander | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: zigzag marks on the sides |
 | Kick Back | Highlander | `melee` | When a player hurts it in melee, it kicks that player for 3 damage | 10% less speed | Legs: dark, hard hooves |
 | Peak Runner | Highlander | `warm` | 20% more speed in a cold biome | 10% less damage | Body: a pale ruff on the neck |
-| Retreat Spit | Highlander, sub Spitter | `crowd` | It keeps 8 blocks away from its target while it spits | 10% less maximum health | Head: dark ears |
+| Retreat Spit | Highlander, sub Spitter | `crowd` | It keeps 8 blocks away from its target while it spits | 10% less maximum health | Head: dark fur behind the ears |
 
 ## Gene details
 

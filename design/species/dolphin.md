@@ -126,7 +126,7 @@ The visual column gives the region and the mark.
 | Ambush Snout | Snout | `spotted` | Its first hit on a player does 30% more damage | 10% less maximum health | Head: a pale snout tip |
 | Deep Pull | Snout | `unreached` | Its hits pull a player in water down | 10% less damage | Body: dark bands on the belly |
 | Breath Steal | Snout | `in_water` | Its hits take 2 bubbles of air from a player | 10% less maximum health | Head: blue marks on the cheeks |
-| Shell Crack | Snout, sub Thickskin | `shield` | Its hits damage armor two times as much | 10% less speed | Head: a chipped, gray snout tip |
+| Shell Crack | Snout, sub Thickskin | `shield` | Its hits damage armor two times as much | 10% less speed | Head: a chipped, gray band at the base of the snout |
 
 ### Thickskin genes
 
@@ -136,7 +136,7 @@ The visual column gives the region and the mark.
 | Tough Skin | Thickskin | `melee` | 2 more armor | 10% less swim speed | Body: gray plates on the back |
 | Barnacles | Thickskin | `cold` | A player that hits it in melee takes 1 damage | 10% less swim speed | Body: barnacles on the back. This changes the model |
 | Trident Scar | Thickskin | `trident` | Half the damage from tridents | 10% less maximum health | Body: old, pale scars on the sides |
-| Blast Fat | Thickskin | `explosion` | Half the damage from explosions | 10% less swim speed | Body: a dense, dark patch on the chest |
+| Blast Fat | Thickskin | `explosion` | Half the damage from explosions | 10% less swim speed | Body: a dense, dark patch under the head |
 | Heavy Tail | Thickskin, sub Wavemaker | `crowd` | Each hit also hurts the other players in 2 blocks with half the damage | 10% less speed | Body: a broad, dark tail |
 
 ### Wavemaker genes

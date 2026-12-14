@@ -113,7 +113,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Roly Poly | Roller | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: a round, pale belly |
+| Roly Poly | Roller | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: a round, pale chest |
 | Quick Paws | Roller | `unreached` | 20% more speed | 10% less maximum health | Legs: pale paws |
 | Somersault | Roller | `fall` | It takes no damage from falls | 10% less speed | Body: a dark spiral on the back |
 | Bounce | Roller | `crowd` | It leaps at its target from 3 to 6 blocks away | 10% less maximum health | Legs: strong hind legs with pale bands |

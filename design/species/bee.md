@@ -104,11 +104,11 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Barbed Sting | Lancer | `melee` | 20% more damage | It attacks 15% slower | Body: a long, dark stinger |
+| Barbed Sting | Lancer | `melee` | 20% more damage | It attacks 15% slower | Tail: black barbs from the root of the stinger |
 | Second Sting | Lancer | `player_death` | It keeps its stinger after it stings, and it does not die of the lost stinger | 10% less maximum health | Body: a gold ring at the base of the stinger |
 | Needle Point | Lancer | `shield` | Its sting goes through a raised shield | 10% less maximum health | Body: a white tip on the stinger |
 | Fury Sting | Lancer | `critical` | 30% more damage while its health is under half | 10% less maximum health | Body: red stripes on the back |
-| Ambush Sting | Lancer | `spotted` | Its first hit on a player does 30% more damage | 10% less maximum health | Head: dark, wide eyes |
+| Ambush Sting | Lancer | `spotted` | Its first hit on a player does 30% more damage | 10% less maximum health | Head: black rims round the eyes |
 | Bitter Sting | Lancer, sub Venomtail | `bane` | Its hits give Nausea for 4 seconds | 10% less damage | Body: a green band at the base of the stinger |
 
 ### Venomtail genes
@@ -119,7 +119,7 @@ The visual column gives the region and the mark.
 | Sap Venom | Venomtail | `crowd` | Its hits give Slowness for 3 seconds | 10% less damage | Body: amber stripes on the sides |
 | Fog Venom | Venomtail | `alone` | Its hits give Blindness for 2 seconds | 10% less maximum health | Head: pale, gray antennae |
 | Rot Venom | Venomtail | `critical` | Its hits give Wither for 2 seconds | 10% less maximum health | Body: black spots on the back |
-| Venom Cloud | Venomtail | `explosion` | When it dies, it leaves a cloud of Poison | 10% less maximum health | Body: a pale, swollen belly |
+| Venom Cloud | Venomtail | `explosion` | When it dies, it leaves a cloud of Poison | 10% less maximum health | Body: a pale cream belly at the back |
 | Alarm Scent | Venomtail, sub Hivemate | `unreached` | When it hits a player, the bees in 16 blocks target that player | 10% less damage | Body: orange fuzz on the front of the back |
 
 ### Hivemate genes
@@ -128,7 +128,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Hive Call | Hivemate | `spotted` | When something hurts it, it calls the bees in 24 blocks | Players hear it from two times farther | Head: dark antenna tips |
 | Long Buzz | Hivemate | `melee` | Its anger lasts two times as long | 10% less maximum health | Head: red eyes |
-| Hive Memory | Hivemate | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less flying speed | Head: a pale mark between the eyes |
+| Hive Memory | Hivemate | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less flying speed | Head: a cream stripe down the face |
 | Swarm Might | Hivemate | `crowd` | 5% more damage for each bee in 8 blocks, up to 20% | 10% less maximum health | Body: gold bands on the back |
 | Smother | Hivemate | `alone` | Players in 3 blocks get Mining Fatigue | 10% less maximum health | Body: dark fuzz on the sides |
 | Escort Flight | Hivemate, sub Skimmer | `unreached` | 20% more flying speed with 2 or more bees in 8 blocks | 10% less flying speed alone | Wings: dark veins in the wings |
@@ -141,7 +141,7 @@ The visual column gives the region and the mark.
 | Zigzag | Skimmer | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: zigzag stripes on the sides |
 | Dive Sting | Skimmer | `alone` | It dives at its target from 4 to 8 blocks away | 10% less maximum health | Wings: black wing tips |
 | Night Flight | Skimmer | `night` | 20% more flying speed at night | 10% less damage | Body: a dark blue sheen on the back |
-| Flit | Skimmer | `melee` | It dodges a melee hit with a 15% chance | 10% less maximum health | Legs: long, pale legs |
+| Flit | Skimmer | `melee` | It dodges a melee hit with a 15% chance | 10% less maximum health | Legs: pale legs and pale leg roots |
 | Wet Wings | Skimmer, sub Hardshell | `in_water` | It takes no damage from drowning | 10% less flying speed | Body: a shiny, wet back |
 
 ### Hardshell genes
