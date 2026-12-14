@@ -26,7 +26,7 @@ main predator.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 15, 3 for each major family |
+| Genes | 16: 4 for Gamecock, and 3 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
@@ -132,6 +132,7 @@ The visual column gives the region and the mark.
 | Game Peck | Gamecock | `predator` | When a fox, a cat, or an ocelot attacks it, it pecks back for 2 damage | It lays eggs half as often | Beak: a dark, worn beak |
 | Hard Feather | Gamecock | `predator` | 2 armor | 10% less speed | Body: tight, glossy feathers with a dark sheen |
 | Dawn Crow | Gamecock, sub Flutterer | `predator` | When a fox comes in 8 blocks, it crows, and the chickens in 16 blocks flee | Players hear the crow from 48 blocks at each dawn | Head: a tall, red comb on the top of the head |
+| Cat Spots | Gamecock | `predator` | Creepers keep 6 blocks away from it, and phantoms do not target it, as they do with a cat | 10% less speed | Body: dark spots and stripes, as on the coat of a cat |
 
 ### Plumer genes
 
@@ -158,6 +159,7 @@ The visual column gives the region and the mark.
 | Plumers | The timed feather works as the timed egg drop of vanilla |
 | Topknot | It changes the range at which it sees a predator and panics |
 | All genes | The chicken does not attack players. A gain that hurts acts only on the mobs that hunt it |
+| Cat Spots | A mimic gene. It works as the creeper fear and the phantom fear of the cat. It works only while cats or ocelots live in the same category, as [milestone-8.md](../milestone-8.md) says |
 
 ## Breeding
 
