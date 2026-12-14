@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/twin_litter_1.png",
 				"tint": "#F4B8B8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_litter_2.png",
+				"tint": "#A84858"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_litter_3.png",
+				"tint": "#F4C8C0"
+			}
 		}
 	]
 }

@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/heavy_trot_1.png",
 				"tint": "#4A2E30"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/heavy_trot_2.png",
+				"tint": "#F4DCC4"
+			}
 		}
 	]
 }

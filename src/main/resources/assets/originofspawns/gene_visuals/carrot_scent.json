@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/carrot_scent_1.png",
 				"tint": "#D86A7A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/carrot_scent_2.png",
+				"tint": "#A84858"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/carrot_scent_3.png",
+				"tint": "#E890A0"
+			}
 		}
 	]
 }

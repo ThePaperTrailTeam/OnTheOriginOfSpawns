@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dried_mud_0.png",
-				"tint": "#9C8C7A"
+				"tint": "#C8BCA8"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dried_mud_1.png",
-				"tint": "#5E5248"
+				"tint": "#4E443C"
 			}
 		}
 	]

@@ -100,12 +100,18 @@ def lard_back():
     fat = Mark(PALE, alpha=200)
     lit = Mark("#FBEEDC", alpha=200)
     fade = Mark(PALE, alpha=110)
+    # On the high column of the sides, each band is pale, with a shade in
+    # front of it and behind it, so that the band reads on a light pig too.
+    shade = Mark(DEEP, alpha=170)
     for r0 in (7, 11):
         for c in (0, 1, 2, 7, 8, 9):
             put(lit, back(c, r0))
             put(fat, back(c, r0 + 1))
-        put(fade, flank(0, r0) + flank(0, r0 + 1))
-    return [fat, lit, fade]
+        put(lit, flank(0, r0) + flank(0, r0 + 1))
+        put(shade, flank(0, r0 + 2))
+        if r0 > 7:
+            put(shade, flank(0, r0 - 1))
+    return [fat, lit, fade, shade]
 
 
 def twin_litter():
@@ -119,9 +125,14 @@ def twin_litter():
             put(teat, belly(c, r))
             put(lit, belly(c, r - 1))
     # The outer row of teats also shows on the low edge of the sides.
-    for r in (2, 4, 6):
-        put(teat, flank(7, r))
-    return [teat, lit]
+    # Each teat on the side is deep pink, with a pale tip, so that it reads
+    # on a light and on a dark pig.
+    deep = Mark("#A84858", alpha=230)
+    tip = Mark("#F4C8C0", alpha=225)
+    for r in (2, 5, 8, 11):
+        put(deep, flank(7, r))
+        put(tip, flank(7, r + 1))
+    return [teat, lit, deep, tip]
 
 
 def mast_fattening():
@@ -146,24 +157,31 @@ def truffle_snout():
     # and its high row, are dark brown earth, with a few lighter crumbs.
     earth = Mark("#5A4232", alpha=215)
     crumb = Mark("#8A6E52", alpha=200)
-    cells = (SNOUT.cells("top") + SNOUT.cells(("right", "left"), rows=(0, 2))
-             + [SNOUT.at("front", c, 0) for c in range(4)])
+    cells = SNOUT.cells("top") + [SNOUT.at("front", c, 0) for c in range(4)]
     scatter([crumb], cells, 25, 9401)
     put(earth, [p for p in cells if p not in crumb.pixels])
-    return [earth, crumb]
+    # From the side, the earth is on the low front of the head, under the
+    # snout, where the pig roots in the ground.
+    side_crumb = Mark("#B89878", alpha=220)
+    put(earth, HEAD.side(0, 7, "front") + HEAD.side(1, 6, "front") + HEAD.side(2, 7, "front")
+        + HEAD.side(0, 6, "front"))
+    put(side_crumb, HEAD.side(1, 7, "front") + HEAD.side(2, 6, "front"))
+    return [earth, crumb, side_crumb]
 
 
 def gleaner():
     # Brown mud on the front legs: splashes of brown mud cover the low rows
     # of the legs, more on the front of each leg. The legs share their
     # pixels, so all four legs have it.
-    mud = Mark(MUD, alpha=215)
-    wet = Mark("#5A4838", alpha=200)
+    # Light, dry splashes and dark, wet mud, so that the mud reads on light
+    # and on dark legs.
+    mud = Mark("#B8A088", alpha=225)
+    wet = Mark("#4A3A2C", alpha=215)
     hock_edge = set()
     for x, y in legs((3, 4), ("front",)) + legs((4,), ("right", "left")):
         n = noise100(x, y, 9501)
-        if n < 75 and (x, y) not in hock_edge:
-            (wet if n < 25 else mud).put((x, y))
+        if n < 80 and (x, y) not in hock_edge:
+            (wet if n < 40 else mud).put((x, y))
     for x, y in legs((2,), ("front",)):
         if noise100(x, y, 9502) < 50 and (x, y) not in LEG.cells("front", rows=(1, 2)):
             mud.put((x, y))
@@ -183,8 +201,15 @@ def carrot_scent():
         rim.put(SNOUT.at("front", c, 2))
     # The wide nostrils open onto the sides of the snout, so they show in
     # profile.
-    put(hole, SNOUT.cells(("right", "left"), rows=[1]))
-    return [hole, rim]
+    put(hole, SNOUT.cells(("right", "left")))
+    # Round the snout on the side of the head, the rim is deep pink on the
+    # front column and light pink behind it, so that it reads on a light and
+    # on a dark pig.
+    side_rim = Mark("#A84858", alpha=230)
+    side_lit = Mark("#E890A0", alpha=225)
+    put(side_rim, HEAD.side(0, 4, "front") + HEAD.side(0, 5, "front"))
+    put(side_lit, HEAD.side(1, 4, "front") + HEAD.side(1, 5, "front"))
+    return [hole, rim, side_rim, side_lit]
 
 
 # The Saddleback genes.
@@ -217,9 +242,15 @@ def heavy_trot():
     hock = Mark(DARK, alpha=225)
     edge = Mark(DARK, alpha=190)
     put(hock, LEG.cells("back", rows=(2, 3)))
-    for r in (2, 3):
-        put(edge, [LEG.at("right", 0, r), LEG.at("right", 1, r), LEG.at("left", 3, r), LEG.at("left", 2, r)])
-    return [hock, edge]
+    # On the back half of the sides, row 2 is a light ridge and row 3 is
+    # dark, so that the hock reads on light and on dark legs.
+    ridge = Mark(PALE, alpha=215)
+
+    def back_half(r):
+        return [LEG.at("right", 0, r), LEG.at("right", 1, r), LEG.at("left", 3, r), LEG.at("left", 2, r)]
+    put(ridge, back_half(2))
+    put(edge, back_half(3))
+    return [hock, edge, ridge]
 
 
 # The Wallower genes.
@@ -227,14 +258,14 @@ def heavy_trot():
 def dried_mud():
     # Patches of dried, gray-brown mud on the flanks: three patches of dried
     # mud lie on the low flanks. Each patch is gray-brown, with dark cracks.
-    mud = Mark(DRY, alpha=215)
-    crack = Mark("#5E5248", alpha=210)
+    mud = Mark("#C8BCA8", alpha=225)
+    crack = Mark("#4E443C", alpha=220)
     for cr, cc, rr, rc in ((8, 6, 1.6, 1.6), (11, 5.5, 1.4, 2.0), (12.5, 7, 1.2, 1.2)):
-        for c in range(5, 8):
+        for c in range(5, 7):
             for r in range(7, 14):
                 if ((r - cr) / rr) ** 2 + ((c - cc) / rc) ** 2 <= 1:
                     cells = flank(c, r)
-                    (crack if noise100(c, r, 9701) < 22 else mud).put(cells)
+                    (crack if noise100(c, r, 9701) < 40 else mud).put(cells)
     return [mud, crack]
 
 
@@ -290,8 +321,8 @@ def boar_shield():
     # A gray shield of thick skin on the shoulders: a gray, thick plate of
     # skin covers the shoulders. Its edge is ragged and soft, and two dark
     # creases cross it.
-    shield = Mark(GRAY, alpha=185)
-    crease = Mark("#4E4648", alpha=190)
+    shield = Mark("#6A6466", alpha=210)
+    crease = Mark("#C8C0C0", alpha=200)
     cells = []
     for r in range(2, 7):
         for c in range(1, 7):
@@ -313,10 +344,14 @@ def wild_stripes():
     # each flank, from behind the shoulder to the rump. Their ends thin out.
     stripe = Mark(PALE, alpha=210)
     thin = Mark(PALE, alpha=120)
+    # A shade under each stripe, so that it reads on a light pig too.
+    shade = Mark(DEEP, alpha=160)
     for c in (1, 3):
         for r in range(7, 14):
             put(stripe if 8 <= r <= 12 else thin, flank(c, r))
-    return [stripe, thin]
+            if 8 <= r <= 12:
+                put(shade, flank(c + 1, r))
+    return [stripe, thin, shade]
 
 
 GENES = {
