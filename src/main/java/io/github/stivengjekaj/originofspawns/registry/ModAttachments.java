@@ -557,6 +557,12 @@ public final class ModAttachments {
 	public static final AttachmentType<net.minecraft.world.item.DyeColor> SECOND_COLOR = AttachmentRegistry.createPersistent(
 			OriginOfSpawns.id("second_color"), net.minecraft.world.item.DyeColor.CODEC);
 
+	/**
+	 * The partner of the parent that made a baby, between the birth and the join of the baby. The game does not save it.
+	 */
+	public static final AttachmentType<net.minecraft.world.entity.animal.Animal> BRED_PARTNER =
+			AttachmentRegistry.create(OriginOfSpawns.id("bred_partner"));
+
 	private ModAttachments() {
 	}
 

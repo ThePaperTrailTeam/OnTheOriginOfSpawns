@@ -472,7 +472,8 @@ public sealed interface GeneEffect {
 			Map.entry("calm_near_tempter", CalmNearTempter.CODEC),
 			Map.entry("tempt_call", TemptCall.CODEC),
 			Map.entry("panic_jump", PanicJump.CODEC),
-			Map.entry("shear_second_color", ShearSecondColor.CODEC)
+			Map.entry("shear_second_color", ShearSecondColor.CODEC),
+			Map.entry("extra_litter", ExtraLitter.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8178,6 +8179,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "shear_second_color";
+		}
+	}
+
+	/**
+	 * When the mob breeds, a second baby comes with this chance. It takes its genes from the same parents, by the same
+	 * rules, with its own roll. The largest chance of the two parents counts. Twin Litter: 0.25.
+	 */
+	record ExtraLitter(float chance) implements GeneEffect {
+		public static final MapCodec<ExtraLitter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(ExtraLitter::chance)
+		).apply(instance, ExtraLitter::new));
+
+		@Override
+		public String type() {
+			return "extra_litter";
 		}
 	}
 }

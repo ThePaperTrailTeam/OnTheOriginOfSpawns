@@ -24,6 +24,17 @@ public abstract class AnimalMixin {
 	private void originofspawns$recordBreeding(ServerLevel level, Entity baby, Operation<Void> original) {
 		baby.setAttached(ModAttachments.SPAWN_REASON, EntitySpawnReason.BREEDING);
 		original.call(level, baby);
+		net.minecraft.world.entity.animal.Animal self = (net.minecraft.world.entity.animal.Animal) (Object) this;
+		if (baby instanceof net.minecraft.world.entity.AgeableMob first && first.getAttached(ModAttachments.BRED_PARTNER) != null) {
+			net.minecraft.world.entity.animal.Animal partner = first.getAttached(ModAttachments.BRED_PARTNER);
+			first.removeAttached(ModAttachments.BRED_PARTNER);
+			net.minecraft.world.entity.AgeableMob twin = io.github.stivengjekaj.originofspawns.evolution.GeneFarm.extraLitter(self, partner, level);
+			if (twin != null) {
+				twin.snapTo(first.getX(), first.getY(), first.getZ(), 0.0F, 0.0F);
+				twin.setAttached(ModAttachments.SPAWN_REASON, EntitySpawnReason.BREEDING);
+				original.call(level, twin);
+			}
+		}
 		// The player that fed the parent counts one animal bred.
 		net.minecraft.server.level.ServerPlayer cause = ((net.minecraft.world.entity.animal.Animal) (Object) this).getLoveCause();
 		if (cause != null) {
@@ -42,5 +53,6 @@ public abstract class AnimalMixin {
 				(net.minecraft.world.entity.animal.Animal) (Object) this, partner);
 		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onBred((net.minecraft.world.entity.animal.Animal) (Object) this,
 				partner, baby);
+		baby.setAttached(ModAttachments.BRED_PARTNER, partner);
 	}
 }

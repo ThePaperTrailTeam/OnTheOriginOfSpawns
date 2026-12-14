@@ -614,4 +614,26 @@ public final class GeneFarm {
 		}
 		return color;
 	}
+
+	/**
+	 * Makes a second baby of the two parents with the chance of their extra litter effect, or returns null. The baby has
+	 * its parents recorded, so it takes their genes when it joins the world.
+	 */
+	public static net.minecraft.world.entity.AgeableMob extraLitter(net.minecraft.world.entity.animal.Animal parent,
+			net.minecraft.world.entity.animal.Animal partner, ServerLevel level) {
+		double chance = java.util.stream.Stream.of(parent, partner).flatMap(GeneEffects::of)
+				.filter(GeneEffect.ExtraLitter.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.ExtraLitter) effect).chance()).max().orElse(0.0);
+		if (chance <= 0.0 || parent.getRandom().nextDouble() >= chance) {
+			return null;
+		}
+		net.minecraft.world.entity.AgeableMob twin = parent.getBreedOffspring(level, partner);
+		if (twin == null) {
+			return null;
+		}
+		twin.setBaby(true);
+		Breeding.recordParents(twin, parent, partner);
+		onBred(parent, partner, twin);
+		return twin;
+	}
 }

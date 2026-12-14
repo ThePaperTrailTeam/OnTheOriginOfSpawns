@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "extra_litter", "chance": 1 }],
+	"mutation_rate": 0
+}
