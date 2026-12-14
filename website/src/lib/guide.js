@@ -81,7 +81,7 @@ export const firstSentence = (s) => (s.match(/^.*?\.(\s|$)/) || [s])[0].trim();
 
 // The text of a species for a player. The zombie has no intro in its design
 // file, because it was the first species.
-export const introOf = (sp) => sp.intro || "The common zombie of the overworld. It is the first mob that evolves in the mod, and the one that you meet on your first night.";
+export const introOf = (sp) => sp.intro || (sp.id !== "zombie" ? "" : "The common zombie of the overworld. It is the first mob that evolves in the mod, and the one that you meet on your first night.");
 
 // The group of a species, and the species before and after it in the guide.
 export const groupOf = (id) => site.groups.find((g) => g.species.includes(id));

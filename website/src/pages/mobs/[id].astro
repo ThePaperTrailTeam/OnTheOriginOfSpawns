@@ -21,6 +21,11 @@ const answers = answersOf(sp.id);
 const { prev, next } = neighbours(sp.id);
 // The plates are numbered through the whole guide, as in a printed book.
 const plateNo = (guideOrder.indexOf(sp.id)) * 6 + 1;
+// The breeding note shows for the mobs of the breeding table, and for the
+// mobs that had genes before, once milestone 6 is done.
+const b = site.breeding;
+const m6Done = site.roadmap.find((r) => r.key === b.milestone)?.done;
+const canBreed = b.bred.some((x) => x.id === sp.id) || (m6Done && b.already.includes(sp.id));
 const notes = [...new Set([...sp.equipment, ...sp.geneRules, ...sp.conversion, ...sp.babies, ...sp.jockeys, ...sp.built])];
 const geneLink = (g) => `#gene-${g.id}`;
 // A text as a part of a sentence: a small first letter and no last stop.
@@ -35,7 +40,8 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
       <div class="title">
         <div class="eyebrow">{group.name}</div>
         <h1>The {sp.name}</h1>
-        <p class="intro">{introOf(sp)}</p>
+        {introOf(sp) && <p class="intro">{introOf(sp)}</p>}
+        {canBreed && <p>You can breed the {name}. Its babies take the genes of their parents. <a href={url("breeding/")}>Read the breeding guide.</a></p>}
         <p class="muted">At the start of a world, each {name} is plain, as in the picture. Each {name} that dies tells its pool how it died. The next {many} carry the genes that answer it.</p>
       </div>
       <figure class="plate">
@@ -44,7 +50,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
       </figure>
     </header>
 
-    <section class="section" id="adapts">
+    {answers.length > 0 && <section class="section" id="adapts">
       <div class="section-head">
         <h2>How it adapts to you</h2>
         <p>The way that you kill {many} decides what comes next. These are the answers of the {name}.</p>
@@ -62,9 +68,9 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
         ))}
       </dl>
       <p class="muted small">A gene also has a cost. The full list at the end of the page gives each cost.</p>
-    </section>
+    </section>}
 
-    <section class="section" id="families">
+    {fams.length > 0 && <section class="section" id="families">
       <div class="section-head">
         <h2>The {fams.length} families</h2>
         <p>When a {name} carries enough genes of one kind, it joins a family. A family gives one strong gain and one strong cost. The genes also mark the body, so you can read a {name} before it reaches you.</p>
@@ -92,7 +98,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
           );
         })}
       </ol>
-    </section>
+    </section>}
 
     {notes.length > 0 && (
       <section class="section" id="notes">
@@ -101,7 +107,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
       </section>
     )}
 
-    <section class="section" id="genes">
+    {genes.length > 0 && <section class="section" id="genes">
       <details class="all-genes">
         <summary><h2>Full gene list</h2><span class="muted">All {genes.length} genes of the {name}, with their gains and costs</span></summary>
         <div class="table-wrap">
@@ -125,7 +131,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
         </div>
         <p class="small muted">The <a href={url(`genes/?species=${sp.id}`)}>gene reference</a> shows each gene with its picture. The <a href={url(`families/?species=${sp.id}`)}>family reference</a> gives the tiers, the minor families, and the hybrids.</p>
       </details>
-    </section>
+    </section>}
 
     <nav class="turn" aria-label="Other mobs">
       {prev ? <a href={url(`mobs/${prev}/`)} rel="prev"><span class="muted small">Before</span><span class="n">{speciesById[prev].name}</span></a> : <span></span>}

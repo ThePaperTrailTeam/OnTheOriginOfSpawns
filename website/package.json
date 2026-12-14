@@ -10,7 +10,8 @@
     "data": "node build.mjs",
     "dev": "node build.mjs && astro dev",
     "build": "node build.mjs && astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "test": "node --test test/"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.2.8",

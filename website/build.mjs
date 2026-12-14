@@ -15,6 +15,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { NEXT } from "./src/lib/roadmap-text.js";
+import { makeGroups } from "./src/lib/groups.js";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(SITE);
@@ -837,18 +838,24 @@ for (const sp of species) sp.thumb = await thumb(sp.shot?.front, 240);
 for (const f of families) f.thumb = await thumb(f.shot?.front, 440);
 
 // The groups of the mobs, in the order of the Contents chapter of the
-// notebook. The client code keeps them in ContentsPages.GROUPS. A species
-// that no group names goes in the group "other", as in the notebook.
+// notebook. The client code keeps them in ContentsPages.GROUPS. The farm and
+// the wild animals of milestone 6 get their own groups. src/lib/groups.js
+// gives the rules.
 const contentsJava = read("src/client/java/io/github/stivengjekaj/originofspawns/client/screen/book/ContentsPages.java");
-const groups = [...contentsJava.matchAll(/groups\.put\("([a-z_]+)",\s*List\.of\(([^)]*)\)\)/g)]
+const notebookGroups = [...contentsJava.matchAll(/groups\.put\("([a-z_]+)",\s*List\.of\(([^)]*)\)\)/g)]
   .map(([, id, list]) => ({ id, name: t(`screen.originofspawns.notebook.group.${id}`), species: [...list.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]) }));
-if (!groups.length) throw new Error("ContentsPages.java has no groups. Check the regex of build.mjs.");
-for (const g of groups) for (const sp of g.species) {
-  if (!speciesIds.includes(sp)) throw new Error(`The notebook group ${g.id} names ${sp}, but the mod has no species ${sp}.`);
-}
-const grouped = new Set(groups.flatMap((g) => g.species));
-const ungrouped = speciesIds.filter((sp) => !grouped.has(sp));
-if (ungrouped.length) groups.push({ id: "other", name: t("screen.originofspawns.notebook.group.other", "Other"), species: ungrouped });
+if (!notebookGroups.length) throw new Error("ContentsPages.java has no groups. Check the regex of build.mjs.");
+const groups = makeGroups({
+  notebook: notebookGroups,
+  speciesIds,
+  farm: [...breeding.bred.map((x) => x.id), ...breeding.already],
+  wild: breeding.wild.map((x) => x.id),
+  names: {
+    farm: t("screen.originofspawns.notebook.group.farm", "Farm animals"),
+    wild: t("screen.originofspawns.notebook.group.wild", "Wild animals"),
+    other: t("screen.originofspawns.notebook.group.other", "Other"),
+  },
+});
 
 const out = {
   generated: new Date().toISOString().slice(0, 10),
