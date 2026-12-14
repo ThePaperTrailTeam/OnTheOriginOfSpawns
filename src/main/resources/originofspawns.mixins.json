@@ -131,6 +131,7 @@
 		"ServerExplosionMixin",
 		"SmallFireballMixin",
 		"SnowballMixin",
+		"SpawnPlacementsMixin",
 		"SpellcasterUseSpellGoalAccessor",
 		"SpiderAttackGoalMixin",
 		"SpiderMixin",

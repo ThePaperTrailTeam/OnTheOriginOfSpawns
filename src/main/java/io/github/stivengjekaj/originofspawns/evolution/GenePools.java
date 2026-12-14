@@ -55,6 +55,25 @@ public final class GenePools extends SavedData {
 		return pools.get(category).frequencies();
 	}
 
+	/**
+	 * Returns true if the species has a pool in the category.
+	 */
+	public boolean hasPool(Identifier speciesId, BiomeCategory category) {
+		Map<BiomeCategory, GenePool> pools = species.get(speciesId);
+		return pools != null && pools.containsKey(category);
+	}
+
+	/**
+	 * Makes the pool of the species in the category a copy of its pool in another category.
+	 */
+	public void copyPool(Identifier speciesId, BiomeCategory from, BiomeCategory to) {
+		Map<Identifier, Float> source = Map.copyOf(pool(speciesId, from));
+		GenePool copy = new GenePool();
+		source.forEach(copy::setFrequency);
+		species.computeIfAbsent(speciesId, id -> new EnumMap<>(BiomeCategory.class)).put(to, copy);
+		setDirty();
+	}
+
 	public float frequency(Identifier speciesId, BiomeCategory category, Identifier gene) {
 		return pool(speciesId, category).getOrDefault(gene, 0.0F);
 	}

@@ -17,6 +17,12 @@ public final class ModGameRules {
 	public static final GameRule<Integer> EVOLUTION_SPEED = GameRuleBuilder.forInteger(-1).minValue(-1)
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("evolution_speed"));
 
+	/**
+	 * True if a species can go extinct in a biome category. The default is true.
+	 */
+	public static final GameRule<Boolean> EXTINCTION = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("extinction"));
+
 	private ModGameRules() {
 	}
 

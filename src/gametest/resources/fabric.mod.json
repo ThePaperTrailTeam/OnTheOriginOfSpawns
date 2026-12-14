@@ -70,6 +70,7 @@
 			"io.github.stivengjekaj.originofspawns.test.PandaEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.LlamaEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.IronGolemEffectsTest",
+			"io.github.stivengjekaj.originofspawns.test.ExtinctionTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [
