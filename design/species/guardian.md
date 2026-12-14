@@ -97,22 +97,22 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Deep Beam | Beamer | `unreached` | Its laser does 40% more damage | 10% less maximum health | Eye: a white, hot pupil |
+| Deep Beam | Beamer | `unreached` | Its laser does 40% more damage | 10% less maximum health | Eye: an amber pupil in a warm eye |
 | Tiring Gaze | Beamer | `melee` | Its laser gives Mining Fatigue II for 6 seconds | 10% less maximum health | Eye: a gray ring round the pupil |
 | Hull Cutter | Beamer | `boat` | When its laser hits a player in a boat, the boat breaks | 10% less swim speed | Body: a dark red band round the body |
 | Split Beam | Beamer | `crowd` | Its laser also hits a second target in 8 blocks of the first, with half the damage | 10% less maximum health | Eye: two pupils |
-| Dying Glare | Beamer | `critical` | At under half health, its laser does 30% more damage | 10% less swim speed | Eye: red veins round the eye |
-| Prism Flash | Beamer, sub Focuser | `spotted` | Its laser gives Blindness for 2 seconds | 10% less maximum health | Eye: a ring of many colors |
+| Dying Glare | Beamer | `critical` | At under half health, its laser does 30% more damage | 10% less swim speed | Eye: a bloodshot eye with thin veins |
+| Prism Flash | Beamer, sub Focuser | `spotted` | Its laser gives Blindness for 2 seconds | 10% less maximum health | Eye: a pearly sheen in the white of the eye |
 
 ### Focuser genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Quick Focus | Focuser | `spotted` | Its laser charges 40% faster | 10% less maximum health | Eye: a narrow, slit pupil |
-| Steady Lock | Focuser | `projectile` | The beam does not break when the target goes out of sight for 1 second or less | Its laser does 10% less damage | Eye: a gold ring round the eye |
+| Steady Lock | Focuser | `projectile` | The beam does not break when the target goes out of sight for 1 second or less | Its laser does 10% less damage | Eye: a deep socket with a lit top edge |
 | Close Snap | Focuser | `melee` | It keeps its laser on a target in 3 blocks, and then the laser fires at once | 10% less maximum health | Tail: a bright tail tip |
 | Wide Eye | Focuser | `unreached` | Two times the follow range | 10% less swim speed | Eye: a large, wide eye. This changes the model |
-| Kill Focus | Focuser | `player_death` | After it kills a player, its next laser charges at once | 10% less maximum health | Eye: a half-closed lid |
+| Kill Focus | Focuser | `player_death` | After it kills a player, its next laser charges at once | 10% less maximum health | Eye: a half-closed lid of plate skin and two old scars |
 | Pulse Beam | Focuser, sub Beamer | `alone` | While its laser charges, the target takes 1 damage each second | 10% less maximum health | Body: glowing lines on the body |
 
 ### Spikeback genes
@@ -143,7 +143,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | School Call | Shoaler | `spotted` | When it sees a player, it calls the guardians in 24 blocks | Players hear it from two times farther | Body: rows of small spots |
 | Shoal Ward | Shoaler | `crowd` | 20% less damage taken with 2 or more guardians near it | 20% more damage taken alone | Body: blue bands |
-| Pack Gaze | Shoaler | `melee` | Its laser does 20% more damage with 2 or more guardians near it | Its laser does 20% less damage alone | Eye: a blue rim round the eye |
+| Pack Gaze | Shoaler | `melee` | Its laser does 20% more damage with 2 or more guardians near it | Its laser does 20% less damage alone | Eye: a pale sea blue white of the eye |
 | Alarm Pulse | Shoaler | `alone` | When something hurts it, it calls the guardians in 32 blocks | Players hear it from two times farther | Tail: ripple lines |
 | Kin Grieving | Shoaler | `player_death` | When a guardian dies in 16 blocks, it heals 4 health | 10% less maximum health | Eye: a sad, drooping lid |
 | Guide Beam | Shoaler, sub Focuser | `unreached` | When it locks on a target, the guardians in 16 blocks target the same mob | 10% less maximum health | Spikes: blue tips |
