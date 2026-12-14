@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/glitter_eye_0.png",
-				"tint": "#F6D03D"
+				"tint": "#F5D03D"
 			}
 		},
 		{
@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/glitter_eye_2.png",
-				"tint": "#FFFFFF"
+				"tint": "#F5F5F5"
 			}
 		}
 	]

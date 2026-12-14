@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/piglet_0.png",
-				"tint": "#FFA8B8"
+				"tint": "#F5A8B8"
 			}
 		},
 		{

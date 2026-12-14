@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spear_dash_0.png",
-				"tint": "#F8C090"
+				"tint": "#F5C090"
 			}
 		},
 		{

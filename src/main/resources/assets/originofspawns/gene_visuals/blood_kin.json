@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blood_kin_1.png",
-				"tint": "#4A0606"
+				"tint": "#4E0A0A"
 			}
 		}
 	]

@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/battle_cry_1.png",
-				"tint": "#F8F4E8"
+				"tint": "#F5F4E8"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/battle_cry_2.png",
-				"tint": "#1A0404"
+				"tint": "#2E1818"
 			}
 		}
 	]

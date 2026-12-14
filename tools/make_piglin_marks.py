@@ -507,4 +507,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, label="piglin genes")
+    write_all(GENES, MODEL_GENES, label="piglin genes",
+              texture="assets/minecraft/textures/entity/piglin/piglin.png")
