@@ -19,6 +19,7 @@
 		"DrownedOuterLayerMixin",
 		"EndermanRendererMixin",
 		"EndermiteRendererMixin",
+		"GoatRendererMixin",
 		"PolarBearRendererMixin",
 		"RavagerRendererMixin",
 		"ShulkerRendererMixin",
