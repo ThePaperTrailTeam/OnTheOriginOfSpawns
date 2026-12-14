@@ -148,6 +148,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// The llama marks go on the texture of each of the 4 colors. The baby llamas come after the adults.
 			checkLlamaTextures(context, singleplayer, false);
 			checkLlamaTextures(context, singleplayer, true);
+			// The iron golem gene model sits on the body. The golem has no baby.
+			checkMarkAndModel(context, singleplayer, EntityTypes.IRON_GOLEM, "test_iron_golem_mark",
+					Identifier.withDefaultNamespace("textures/entity/iron_golem/iron_golem.png"), "iron_golem");
 			// No bee gene changes the model. The bee marks go on its plain, angry, nectar, and angry nectar textures.
 			checkBeeTextures(context, singleplayer, false);
 			checkBeeTextures(context, singleplayer, true);

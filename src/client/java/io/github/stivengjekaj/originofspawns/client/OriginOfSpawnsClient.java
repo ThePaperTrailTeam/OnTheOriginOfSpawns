@@ -27,6 +27,7 @@ import net.minecraft.client.model.animal.goat.GoatModel;
 import net.minecraft.client.model.animal.dolphin.DolphinModel;
 import net.minecraft.client.model.animal.panda.PandaModel;
 import net.minecraft.client.model.animal.llama.LlamaModel;
+import net.minecraft.client.model.animal.golem.IronGolemModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.monster.blaze.BlazeModel;
 import net.minecraft.client.model.monster.breeze.BreezeModel;
@@ -62,6 +63,7 @@ import net.minecraft.client.renderer.entity.GoatRenderer;
 import net.minecraft.client.renderer.entity.DolphinRenderer;
 import net.minecraft.client.renderer.entity.PandaRenderer;
 import net.minecraft.client.renderer.entity.LlamaRenderer;
+import net.minecraft.client.renderer.entity.IronGolemRenderer;
 import net.minecraft.client.renderer.entity.SilverfishRenderer;
 import net.minecraft.client.renderer.entity.EvokerRenderer;
 import net.minecraft.client.renderer.entity.MagmaCubeRenderer;
@@ -95,6 +97,7 @@ import net.minecraft.client.renderer.entity.state.GoatRenderState;
 import net.minecraft.client.renderer.entity.state.DolphinRenderState;
 import net.minecraft.client.renderer.entity.state.PandaRenderState;
 import net.minecraft.client.renderer.entity.state.LlamaRenderState;
+import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.entity.state.GhastRenderState;
 import net.minecraft.client.renderer.entity.state.CamelRenderState;
 import net.minecraft.client.renderer.entity.state.EquineRenderState;
@@ -160,6 +163,8 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				helper.register(new GeneModelLayer<PandaRenderState, PandaModel>(panda));
 			} else if (renderer instanceof LlamaRenderer llama) {
 				helper.register(new GeneModelLayer<LlamaRenderState, LlamaModel>(llama));
+			} else if (renderer instanceof IronGolemRenderer golem) {
+				helper.register(new GeneModelLayer<IronGolemRenderState, IronGolemModel>(golem));
 			} else if (renderer instanceof SilverfishRenderer) {
 				// The silverfish model takes any entity render state, so the layer sees it as a model of the living one.
 				helper.register(new GeneModelLayer<>(
