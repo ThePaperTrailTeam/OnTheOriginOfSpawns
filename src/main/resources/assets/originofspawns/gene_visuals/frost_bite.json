@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_bite_1.png",
-				"tint": "#FFFFFF"
+				"tint": "#F5F5F5"
 			}
 		},
 		{

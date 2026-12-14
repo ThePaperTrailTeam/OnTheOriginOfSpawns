@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/long_buzz_1.png",
-				"tint": "#FF3A2A"
+				"tint": "#F53A2A"
 			}
 		}
 	]

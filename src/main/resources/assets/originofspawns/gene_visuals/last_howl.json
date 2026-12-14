@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/last_howl_0.png",
-				"tint": "#F8F4EC"
+				"tint": "#F5F4EC"
 			}
 		},
 		{

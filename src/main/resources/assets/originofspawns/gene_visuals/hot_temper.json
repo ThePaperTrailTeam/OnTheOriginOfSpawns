@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_temper_1.png",
-				"tint": "#FF4A2A"
+				"tint": "#F54A2A"
 			}
 		},
 		{

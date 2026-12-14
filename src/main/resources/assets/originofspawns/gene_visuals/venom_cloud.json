@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/venom_cloud_0.png",
-				"tint": "#FFF4D8"
+				"tint": "#F5F4D8"
 			}
 		},
 		{

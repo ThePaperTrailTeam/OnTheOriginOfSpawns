@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swarm_might_0.png",
-				"tint": "#FFD020"
+				"tint": "#F5D020"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heavy_load_0.png",
-				"tint": "#0E0C0C"
+				"tint": "#1E1C1C"
 			}
 		},
 		{

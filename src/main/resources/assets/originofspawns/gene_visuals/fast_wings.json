@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fast_wings_0.png",
-				"tint": "#B8F0FF"
+				"tint": "#B8F0F5"
 			}
 		}
 	]

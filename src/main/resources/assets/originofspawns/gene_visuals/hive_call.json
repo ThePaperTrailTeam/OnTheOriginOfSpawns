@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hive_call_0.png",
-				"tint": "#08080C"
+				"tint": "#111115"
 			}
 		},
 		{

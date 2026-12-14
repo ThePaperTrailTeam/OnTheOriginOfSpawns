@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/warning_growl_0.png",
-				"tint": "#18181C"
+				"tint": "#1C1C20"
 			}
 		},
 		{

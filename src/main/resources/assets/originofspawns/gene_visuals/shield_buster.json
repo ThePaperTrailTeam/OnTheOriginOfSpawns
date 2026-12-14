@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_buster_0.png",
-				"tint": "#141414"
+				"tint": "#333333"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pin_down_0.png",
-				"tint": "#000000"
+				"tint": "#080808"
 			}
 		},
 		{

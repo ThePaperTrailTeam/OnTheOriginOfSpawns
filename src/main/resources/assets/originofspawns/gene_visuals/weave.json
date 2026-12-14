@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/weave_0.png",
-				"tint": "#FCFAF2"
+				"tint": "#F5F5F2"
 			}
 		},
 		{

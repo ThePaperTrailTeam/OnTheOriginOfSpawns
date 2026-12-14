@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_pride_1.png",
-				"tint": "#1A1008"
+				"tint": "#241A12"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blinding_spit_0.png",
-				"tint": "#E4F0FF"
+				"tint": "#E2EEF5"
 			}
 		},
 		{

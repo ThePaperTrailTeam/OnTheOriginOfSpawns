@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snow_paws_0.png",
-				"tint": "#FFFFFF"
+				"tint": "#F5F5F5"
 			}
 		},
 		{

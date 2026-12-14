@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/raid_breaker_1.png",
-				"tint": "#F0F0F0"
+				"tint": "#E4E4E4"
 			}
 		}
 	]

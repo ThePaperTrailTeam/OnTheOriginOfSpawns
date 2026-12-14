@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/riveted_1.png",
-				"tint": "#F8F8FF"
+				"tint": "#E3E3E9"
 			}
 		}
 	]

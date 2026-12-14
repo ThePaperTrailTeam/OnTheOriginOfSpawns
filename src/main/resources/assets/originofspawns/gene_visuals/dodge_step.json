@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dodge_step_1.png",
-				"tint": "#FFF8E8"
+				"tint": "#F2ECDC"
 			}
 		}
 	]

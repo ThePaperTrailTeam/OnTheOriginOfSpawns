@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/cliff_spring_0.png",
-				"tint": "#141010"
+				"tint": "#1F1B1B"
 			}
 		}
 	]

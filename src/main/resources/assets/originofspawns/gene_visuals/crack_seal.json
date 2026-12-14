@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crack_seal_0.png",
-				"tint": "#F8F8FF"
+				"tint": "#E3E3E9"
 			}
 		},
 		{

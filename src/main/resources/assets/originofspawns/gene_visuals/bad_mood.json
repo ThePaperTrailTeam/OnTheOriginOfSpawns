@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bad_mood_0.png",
-				"tint": "#FF2020"
+				"tint": "#F52020"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_wool_0.png",
-				"tint": "#F4FCFF"
+				"tint": "#E6EEF1"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/peak_runner_0.png",
-				"tint": "#FFFFFF"
+				"tint": "#ECECEC"
 			}
 		},
 		{

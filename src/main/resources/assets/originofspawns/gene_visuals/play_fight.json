@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/play_fight_1.png",
-				"tint": "#E8EEF8"
+				"tint": "#E8EEF5"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/second_helping_0.png",
-				"tint": "#FFF0D0"
+				"tint": "#F5F0D0"
 			}
 		},
 		{

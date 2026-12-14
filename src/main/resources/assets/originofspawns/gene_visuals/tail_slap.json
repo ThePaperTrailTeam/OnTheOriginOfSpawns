@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tail_slap_0.png",
-				"tint": "#FFFFFF"
+				"tint": "#F5F5F5"
 			}
 		},
 		{

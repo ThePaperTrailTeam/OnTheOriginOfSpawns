@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/belly_plate_2.png",
-				"tint": "#F4F4FA"
+				"tint": "#E3E3E9"
 			}
 		}
 	]

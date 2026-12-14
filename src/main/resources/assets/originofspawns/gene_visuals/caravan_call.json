@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/caravan_call_1.png",
-				"tint": "#141010"
+				"tint": "#1F1B1B"
 			}
 		}
 	]

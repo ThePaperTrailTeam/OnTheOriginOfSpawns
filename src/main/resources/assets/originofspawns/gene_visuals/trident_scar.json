@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_scar_0.png",
-				"tint": "#FFF4F4"
+				"tint": "#F5F4F4"
 			}
 		},
 		{

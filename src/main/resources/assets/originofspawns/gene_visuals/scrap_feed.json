@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/scrap_feed_1.png",
-				"tint": "#E8E8F0"
+				"tint": "#E3E3EB"
 			}
 		}
 	]

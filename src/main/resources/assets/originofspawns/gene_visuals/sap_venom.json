@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sap_venom_1.png",
-				"tint": "#6A3006"
+				"tint": "#6A3008"
 			}
 		}
 	]

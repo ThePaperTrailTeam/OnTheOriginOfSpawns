@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/breath_steal_1.png",
-				"tint": "#7AB0FF"
+				"tint": "#7AB0F5"
 			}
 		}
 	]

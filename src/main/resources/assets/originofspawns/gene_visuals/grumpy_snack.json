@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/grumpy_snack_1.png",
-				"tint": "#FFF4E0"
+				"tint": "#F5F4E0"
 			}
 		}
 	]

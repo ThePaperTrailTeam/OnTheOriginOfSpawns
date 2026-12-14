@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/raid_mend_2.png",
-				"tint": "#F8D030"
+				"tint": "#F5D030"
 			}
 		},
 		{

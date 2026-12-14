@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rapid_spit_0.png",
-				"tint": "#FFFFFF"
+				"tint": "#ECECEC"
 			}
 		},
 		{
