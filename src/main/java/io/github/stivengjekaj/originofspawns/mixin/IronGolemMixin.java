@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneAnger;
+import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCubes;
 import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
@@ -99,5 +100,15 @@ public abstract class IronGolemMixin implements NeutralMob {
 	private double originofspawns$hitLift(double lift) {
 		return lift * GeneEffects.of((IronGolem) (Object) this).filter(GeneEffect.HitLift.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.HitLift) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
+	 * Lets a loud golem make louder steps. The golem has its own steps, so the rule of the other sounds does not reach
+	 * them.
+	 */
+	@ModifyArg(method = "playStepSound", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/animal/golem/IronGolem;playSound(Lnet/minecraft/sounds/SoundEvent;FF)V"), index = 1)
+	private float originofspawns$stepVolume(float volume) {
+		return volume * GeneBehaviors.volumeMultiplier((IronGolem) (Object) this);
 	}
 }

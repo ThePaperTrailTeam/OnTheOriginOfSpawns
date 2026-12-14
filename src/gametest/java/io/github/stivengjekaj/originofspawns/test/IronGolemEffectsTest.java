@@ -174,4 +174,19 @@ public class IronGolemEffectsTest {
 				+ (lifts[1] - lifts[0]));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLoudIronGolemMakesLouderSteps(GameTestHelper helper) {
+		var listener = CreeperEffectsTest.survivalPlayer(helper);
+		listener.player().setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 3))));
+		IronGolem plain = golem(helper, new BlockPos(1, 1, 1));
+		((io.github.stivengjekaj.originofspawns.mixin.IronGolemStepAccessor) plain).originofspawns$playStepSound(plain.blockPosition(),
+				net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.IRON_GOLEM_STEP), 1.0F, "a plain step");
+		IronGolem loud = golem(helper, new BlockPos(5, 1, 5), "test_bee_loud");
+		((io.github.stivengjekaj.originofspawns.mixin.IronGolemStepAccessor) loud).originofspawns$playStepSound(loud.blockPosition(),
+				net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.IRON_GOLEM_STEP), 2.0F, "a loud step");
+		helper.succeed();
+	}
 }
