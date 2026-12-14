@@ -155,6 +155,13 @@ The visual column gives the region and the mark.
 | Bane Ward | Hardshell | `bane` | Half the extra damage of Bane of Arthropods | 10% less maximum health | Body: silver flecks on the back |
 | Spiked Shell | Hardshell, sub Lancer | `critical` | A player that hits it in melee takes 1 damage | 10% less flying speed | Tail: short, stiff, pale hairs on the edge of the tail end |
 
+## Display and parasite genes
+
+- Display genes: Fury Sting, Swarm Might, and Hive Call. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Chitin.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
