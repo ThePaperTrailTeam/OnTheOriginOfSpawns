@@ -156,9 +156,18 @@ The more you know, the more you can adapt.
 ## The Royal Society
 
 Science is better together.
-Find the Naturalist in a village, or craft the Royal Society block.
-Put two or more notebooks in the block to share what each player knows.
-The share costs XP.
+Each Beagle Notebook belongs to its owner and carries a copy of their pages.
+Read the notebook of a friend, but you cannot write in it.
+
+- **The Royal Society desk:** put up to 4 notebooks in the desk and press
+  Share. Each owner gets the pages of the others.
+  The share costs one XP level for each 20 new pages, at most 30 levels.
+- **The Naturalist:** a villager that works at the desk.
+  It buys mob drops and sells notebooks, spyglasses, the desk, and field
+  notes.
+- **Field notes:** read them to learn a family, a gene, or a full species.
+- **The study:** about 1 village in 3 has a small study with a desk, a
+  bookshelf, and a chest of paper, a book, and a spyglass.
 
 ## Multiplayer
 
