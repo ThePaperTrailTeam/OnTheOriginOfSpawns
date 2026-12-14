@@ -93,11 +93,9 @@ Perchers climb, leap, and hunt from above. They are light.
 ## Pressures
 
 The cat uses the habitat pressures of
-[milestone-6.md](../milestone-6.md): `predator`, `drown`, `cold`, `heat`,
-`fall`, `hunger`, and `player`. A cat takes no fall damage in vanilla, so
-`fall` counts only the cats that fall into the void or into lava. Stray dogs
-of other mods, wolves, and hostile mobs give the `predator` deaths. It needs
-no new pressure.
+[milestone-6.md](../milestone-6.md): `predator`, `cold`, `hunger`, and
+`player`. A cat takes no fall damage, so no cat gene uses `fall`. Hostile
+mobs give the `predator` deaths. It needs no new pressure.
 
 ## Genes
 
