@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Decoy | Trickster, sub Conjurer | `crowd` | When something hurts it, it summons 1 vex, one time each 20 seconds | 10% less speed | Hands: a vex charm. This changes the model |
 | Mind Trick | Trickster | `golem` | Iron golems do not target it | 10% less fang damage | Head: a purple mask. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Raid Captain and Swift Cast. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Soul Mend and Totem Bearer.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
