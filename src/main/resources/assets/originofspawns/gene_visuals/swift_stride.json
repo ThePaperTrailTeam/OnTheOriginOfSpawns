@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swift_stride_0.png",
-				"tint": "#F0DEC0"
+				"tint": "#70685A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swift_stride_1.png",
-				"tint": "#B89E80"
+				"tint": "#776653"
 			}
 		}
 	]

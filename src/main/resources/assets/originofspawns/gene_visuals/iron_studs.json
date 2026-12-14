@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/iron_studs_1.png",
-				"tint": "#C8D0D8"
+				"tint": "#656A6E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/iron_studs_2.png",
-				"tint": "#6A727A"
+				"tint": "#636A72"
 			}
 		}
 	]

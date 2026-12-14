@@ -798,4 +798,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="camel husk genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="camel husk genes",
+              texture="assets/minecraft/textures/entity/camel/camel_husk.png")

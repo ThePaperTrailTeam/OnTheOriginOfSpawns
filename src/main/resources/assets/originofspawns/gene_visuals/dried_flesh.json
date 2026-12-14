@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dried_flesh_0.png",
-				"tint": "#140A06"
+				"tint": "#140A08"
 			}
 		},
 		{
@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dried_flesh_2.png",
-				"tint": "#C0A888"
+				"tint": "#756753"
 			}
 		}
 	]

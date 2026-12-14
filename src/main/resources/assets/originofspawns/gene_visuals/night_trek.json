@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/night_trek_0.png",
-				"tint": "#A8E0FF"
+				"tint": "#546F7F"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/night_trek_1.png",
-				"tint": "#D8F0FF"
+				"tint": "#616B72"
 			}
 		}
 	],

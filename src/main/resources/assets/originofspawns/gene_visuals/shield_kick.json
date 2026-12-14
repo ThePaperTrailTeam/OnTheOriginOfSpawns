@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_kick_1.png",
-				"tint": "#B49C78"
+				"tint": "#77674F"
 			}
 		}
 	]

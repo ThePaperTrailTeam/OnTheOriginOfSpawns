@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shy_step_0.png",
-				"tint": "#E8D0B0"
+				"tint": "#736757"
 			}
 		}
 	],

@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_kick_1.png",
-				"tint": "#9A9CA8"
+				"tint": "#676870"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_kick_2.png",
-				"tint": "#C8B8A0"
+				"tint": "#71685A"
 			}
 		}
 	]

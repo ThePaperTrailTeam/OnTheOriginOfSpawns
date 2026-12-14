@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_dash_0.png",
-				"tint": "#FFB020"
+				"tint": "#926512"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_dash_1.png",
-				"tint": "#FFF4B0"
+				"tint": "#706B4D"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_dash_2.png",
-				"tint": "#D8C49A"
+				"tint": "#736852"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_dash_3.png",
-				"tint": "#A88E68"
+				"tint": "#79664B"
 			}
 		}
 	]

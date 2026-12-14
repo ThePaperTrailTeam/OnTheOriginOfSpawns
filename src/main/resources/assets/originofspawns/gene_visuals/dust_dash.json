@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dust_dash_1.png",
-				"tint": "#C08A50"
+				"tint": "#886239"
 			}
 		}
 	]

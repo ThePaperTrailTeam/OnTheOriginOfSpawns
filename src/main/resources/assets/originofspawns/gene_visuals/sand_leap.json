@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sand_leap_0.png",
-				"tint": "#F0E8D4"
+				"tint": "#6C6960"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sand_leap_1.png",
-				"tint": "#B8AC90"
+				"tint": "#706958"
 			}
 		}
 	]

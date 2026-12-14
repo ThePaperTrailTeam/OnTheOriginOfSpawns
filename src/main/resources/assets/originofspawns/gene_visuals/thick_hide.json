@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_hide_2.png",
-				"tint": "#A89070"
+				"tint": "#776650"
 			}
 		}
 	]

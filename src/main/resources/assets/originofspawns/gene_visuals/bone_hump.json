@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bone_hump_0.png",
-				"tint": "#E8DCC4"
+				"tint": "#6E685D"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bone_hump_1.png",
-				"tint": "#FFF8E8"
+				"tint": "#6C6962"
 			}
 		},
 		{

@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sand_spit_1.png",
-				"tint": "#7A8C88"
+				"tint": "#5F6D6A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sand_spit_2.png",
-				"tint": "#C8D8D4"
+				"tint": "#636B69"
 			}
 		}
 	]

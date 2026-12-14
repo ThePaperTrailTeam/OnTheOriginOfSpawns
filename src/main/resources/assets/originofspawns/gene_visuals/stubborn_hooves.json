@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stubborn_hooves_1.png",
-				"tint": "#B89C78"
+				"tint": "#78664E"
 			}
 		}
 	]

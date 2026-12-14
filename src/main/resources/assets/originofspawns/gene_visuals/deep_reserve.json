@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_reserve_1.png",
-				"tint": "#66748A"
+				"tint": "#5D6A7E"
 			}
 		}
 	]
