@@ -162,4 +162,21 @@ public class DolphinEffectsTest {
 		helper.assertFalse(calm.hasAttached(ModAttachments.GRUDGE), "a dolphin that did not fight the player gets no grudge");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDeepLungDoublesTheAirAndTheTimeOnLandOfADolphin(GameTestHelper helper) {
+		SkeletonHorseEffectsTest.flood(helper);
+		Dolphin plain = dolphin(helper, new BlockPos(1, 1, 1));
+		Dolphin deep = dolphin(helper, new BlockPos(6, 1, 6), "test_dolphin_deep_lung");
+		helper.assertValueEqual(plain.getMaxAirSupply(), 4800, "a plain dolphin has 4 minutes of air");
+		helper.assertValueEqual(deep.getMaxAirSupply(), 9600, "Deep Lung has 8 minutes of air");
+		for (Dolphin each : java.util.List.of(plain, deep)) {
+			each.setNoAi(false);
+			each.setMoisntessLevel(1);
+			each.tick();
+		}
+		helper.assertValueEqual(plain.getMoistnessLevel(), 2400, "the water fills a plain dolphin for 2 minutes on land");
+		helper.assertValueEqual(deep.getMoistnessLevel(), 4800, "the water fills Deep Lung for 4 minutes on land");
+		helper.succeed();
+	}
 }

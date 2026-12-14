@@ -402,7 +402,8 @@ public sealed interface GeneEffect {
 			Map.entry("keep_stinger", KeepStinger.CODEC),
 			Map.entry("sting_poison", StingPoison.CODEC),
 			Map.entry("charge_lift", ChargeLift.CODEC),
-			Map.entry("charge_range", ChargeRange.CODEC)
+			Map.entry("charge_range", ChargeRange.CODEC),
+			Map.entry("air_time", AirTime.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6854,6 +6855,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "charge_range";
+		}
+	}
+
+	/**
+	 * Multiplies the time that a dolphin stays under water before it must come up for air, and the time that it
+	 * stays on land before it dries out. The vanilla times are 4 minutes under water and 2 minutes on land. More than
+	 * one effect multiplies together. Deep Lung: 2.
+	 */
+	record AirTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<AirTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.25F, 8.0F).fieldOf("multiplier").forGetter(AirTime::multiplier)
+		).apply(instance, AirTime::new));
+
+		@Override
+		public String type() {
+			return "air_time";
 		}
 	}
 }
