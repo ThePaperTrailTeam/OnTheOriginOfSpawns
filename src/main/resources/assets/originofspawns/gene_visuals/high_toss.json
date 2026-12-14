@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/high_toss_1.png",
-				"tint": "#FFFFF4"
+				"tint": "#F5F5F4"
 			}
 		}
 	]

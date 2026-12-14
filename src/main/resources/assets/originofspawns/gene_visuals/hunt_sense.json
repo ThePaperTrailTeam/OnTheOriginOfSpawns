@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hunt_sense_1.png",
-				"tint": "#140A06"
+				"tint": "#251B17"
 			}
 		}
 	]

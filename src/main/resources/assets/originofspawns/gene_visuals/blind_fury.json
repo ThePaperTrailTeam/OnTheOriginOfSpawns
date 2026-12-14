@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blind_fury_1.png",
-				"tint": "#FF6040"
+				"tint": "#F56040"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blind_fury_2.png",
-				"tint": "#3A0606"
+				"tint": "#420E0E"
 			}
 		}
 	]

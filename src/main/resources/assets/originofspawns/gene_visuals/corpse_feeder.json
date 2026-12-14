@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/corpse_feeder_2.png",
-				"tint": "#F8F4E8"
+				"tint": "#F5F4E8"
 			}
 		}
 	]

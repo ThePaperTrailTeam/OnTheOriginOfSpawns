@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/golem_gore_1.png",
-				"tint": "#141210"
+				"tint": "#201E1C"
 			}
 		}
 	]
