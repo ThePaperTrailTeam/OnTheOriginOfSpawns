@@ -103,4 +103,24 @@ public class DolphinEffectsTest {
 		helper.assertTrue(Math.abs(swimSpeed - plainSpeed * 1.3) < 0.0001, "30% more push in water, not " + swimSpeed / plainSpeed);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSoreTemperKeepsTheTargetOfADolphinOutOfSightTwoTimesAsLong(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		Dolphin plain = dolphin(helper, new BlockPos(1, 1, 1));
+		Dolphin sore = dolphin(helper, new BlockPos(5, 1, 5), "test_wolf_hot_temper");
+		int[] ticks = new int[2];
+		int i = 0;
+		for (Dolphin each : java.util.List.of(plain, sore)) {
+			each.setLastHurtByMob(player);
+			var goal = new net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal(each);
+			goal.start();
+			helper.assertTrue(each.getTarget() == player, "the dolphin targets the player that hurt it");
+			ticks[i++] = ((io.github.stivengjekaj.originofspawns.mixin.TargetGoalAccessor) goal)
+					.originofspawns$unseenMemoryTicks();
+		}
+		helper.assertValueEqual(ticks[0], 300, "a plain dolphin keeps the target out of sight for 15 seconds");
+		helper.assertValueEqual(ticks[1], 600, "Sore Temper keeps it for 30 seconds");
+		helper.succeed();
+	}
 }

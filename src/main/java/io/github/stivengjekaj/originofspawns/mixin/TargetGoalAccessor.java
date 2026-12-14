@@ -10,4 +10,7 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 public interface TargetGoalAccessor {
 	@Accessor("mob")
 	Mob originofspawns$mob();
+
+	@Accessor("unseenMemoryTicks")
+	int originofspawns$unseenMemoryTicks();
 }
