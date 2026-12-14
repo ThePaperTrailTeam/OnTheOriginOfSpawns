@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wail_0.png",
-				"tint": "#2A2E34"
+				"tint": "#3A3C4A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wail_1.png",
-				"tint": "#0E1014"
+				"tint": "#24222E"
 			}
 		},
 		{

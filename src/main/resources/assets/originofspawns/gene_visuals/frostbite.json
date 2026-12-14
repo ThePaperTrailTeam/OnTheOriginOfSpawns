@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frostbite_0.png",
-				"tint": "#1A1820"
+				"tint": "#2C2A3C"
 			}
 		},
 		{

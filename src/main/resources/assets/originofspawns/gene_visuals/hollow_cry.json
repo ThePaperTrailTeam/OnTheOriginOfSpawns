@@ -20,7 +20,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hollow_cry_0.png",
-				"tint": "#1E2A2C"
+				"tint": "#2C3C40"
 			},
 			"order": 1,
 			"target": "outer"

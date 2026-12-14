@@ -631,9 +631,9 @@ def driftline_model():
 
 
 def frostbite():
-    # Black, frostbitten fingertips: the fingers (arm row 11, and the
-    # bottom of the arm) are black, and a dark blue bruise is on row 10.
-    black = Mark("#1A1820")
+    # Dark, frostbitten fingertips: the fingers (arm row 11, and the
+    # bottom of the arm) are a very dark violet, and a dark blue bruise is on row 10.
+    black = Mark("#2C2A3C")
     bruise = Mark("#3E3A66")
     for face in SIDES:
         for col in (0, 1):
@@ -671,8 +671,8 @@ def numbing_shot():
     # Blue veins of frost on the front of the forearms: a deep blue vein
     # that runs down the front face from row 4 to the wrist (row 9), with
     # pale blue branches beside it.
-    vein = Mark("#2E64B4")
-    branch = Mark("#7AB8F0")
+    vein = Mark("#46699A")
+    branch = Mark("#98BEDC")
     for row, col in ((4, 0), (5, 0), (6, 1), (7, 1), (8, 0), (9, 0)):
         vein.put(arm(FRONT, col, row))
         branch.put(arm(FRONT, 1 - col, row + 1), 230) if row % 3 == 0 else None
@@ -744,7 +744,7 @@ def pale():
     # columns of each limb. The gene model pale_glow makes the bones glow in
     # the dark.
     tint = Mark("#EEF4FA", alpha=150, order=-1, materials=["bone"], size=16).fill()
-    edge = Mark("#FFFFFF", alpha=210, order=-1)
+    edge = Mark("#E6ECF0", alpha=210, order=-1)
     for i in range(8, 16):
         edge.put((i, 8)).put((i, 15)).put((8, i)).put((15, i))
     for at in (arm, leg):
@@ -775,10 +775,10 @@ def pale_model():
 
 def wail():
     # The jaw hangs open, as if it screams: a tall dark oval for the mouth
-    # (x 10 to 13, rows 13 to 15), black in its middle, with pale teeth at
+    # (x 10 to 13, rows 13 to 15), darkest in its middle, with pale teeth at
     # the corners of row 14.
-    dark = Mark("#2A2E34")
-    black = Mark("#0E1014")
+    dark = Mark("#3A3C4A")
+    black = Mark("#24222E")
     teeth = Mark("#E4ECEE")
     for x in (10, 11, 12, 13):
         dark.put((x, 13))
@@ -787,7 +787,7 @@ def wail():
     return [dark, black, teeth]
 
 
-GAZE = ("#FFFFFF", "#BEE6FF")
+GAZE = ("#EEF8FF", "#BEE6FF")
 # The pixels of the cold lights and their colors: a white light in each
 # socket, and a pale blue ring over and under it.
 GAZE_PIXELS = tuple(((x, 12), 0) for x in (9, 10, 13, 14)) + \
@@ -820,7 +820,7 @@ def hollow_cry():
     # cloth, so that the light shows through. A dark edge on the cloth
     # rims each hole. The erase goes after the other marks (order 2).
     hole = [(x, y) for y in range(22, 26) for x in (23, 24, 35, 36)]
-    rim = Mark("#1E2A2C", target="outer", order=1)
+    rim = Mark("#2C3C40", target="outer", order=1)
     for y in range(22, 26):
         rim.put((22, y)).put((25, y)).put((34, y)).put((37, y))
     for x in (23, 24, 35, 36):
