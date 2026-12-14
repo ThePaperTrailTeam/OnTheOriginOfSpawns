@@ -153,6 +153,13 @@ The visual column gives the region and the mark.
 | Looming | Towerer | `spotted` | A player that looks at it from 8 blocks or less gets Slowness for 2 seconds | 10% less maximum health | Head: dark rings round the eyes |
 | Bulk | Towerer, sub Brawler | `explosion` | 20% more maximum health | 10% less speed | Body: a warm shade of thick fur on the back and the flanks |
 
+## Display and parasite genes
+
+- Display genes: Cub Call and Keen Watch. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Blubber and Ice Crust.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
