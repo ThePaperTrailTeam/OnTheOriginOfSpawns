@@ -410,7 +410,8 @@ public sealed interface GeneEffect {
 			Map.entry("place_speed", PlaceSpeed.CODEC),
 			Map.entry("ore_glow", OreGlow.CODEC),
 			Map.entry("crop_growth", CropGrowth.CODEC),
-			Map.entry("extra_harvest", ExtraHarvest.CODEC)
+			Map.entry("extra_harvest", ExtraHarvest.CODEC),
+			Map.entry("hunger_rate", HungerRate.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7005,6 +7006,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "extra_harvest";
+		}
+	}
+
+	/**
+	 * Multiplies the exhaustion of a player, so that its hunger drops faster or more slowly. {@code 0.8} makes hunger
+	 * drop 20% more slowly. More than one effect multiplies together.
+	 */
+	record HungerRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<HungerRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(HungerRate::multiplier)
+		).apply(instance, HungerRate::new));
+
+		@Override
+		public String type() {
+			return "hunger_rate";
 		}
 	}
 }

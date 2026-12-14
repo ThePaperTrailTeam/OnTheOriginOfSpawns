@@ -158,7 +158,8 @@ public class PlayerEvolutionTest {
 		var reach = net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE;
 		double base = attribute(player, reach);
 		inherit(player, "masons_reach");
-		helper.assertValueEqual(attribute(player, reach), base + 1.0, "tier 1: 1 more block of reach");
+		// The main family, Fabers, also gives 1 more block of reach at tier 2.
+		helper.assertValueEqual(attribute(player, reach), base + 2.0, "tier 1: 1 more block of reach");
 		var place = io.github.stivengjekaj.originofspawns.definition.PlayerActivity.PLACE;
 		io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(player,
 				io.github.stivengjekaj.originofspawns.definition.PlayerActivity.MINE, 5000.0, false);
@@ -167,7 +168,7 @@ public class PlayerEvolutionTest {
 		helper.assertValueEqual(PlayerEvolution.of(player).inheritedTier, 1, "999 blocks placed: tier 1");
 		io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(player, place, 1.0, false);
 		helper.assertValueEqual(PlayerEvolution.of(player).inheritedTier, 2, "1,000 blocks placed: tier 2");
-		helper.assertValueEqual(attribute(player, reach), base + 1.5, "tier 2: 1.5 more blocks of reach");
+		helper.assertValueEqual(attribute(player, reach), base + 2.5, "tier 2: 1.5 more blocks of reach");
 		io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(player, place, 7000.0, false);
 		helper.assertValueEqual(PlayerEvolution.of(player).inheritedTier, 3, "8,000 blocks placed: tier 3");
 		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(player)
@@ -207,7 +208,8 @@ public class PlayerEvolutionTest {
 		var speed = net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED;
 		double base = attribute(player, speed);
 		PlayerEvolution data = inherit(player, "long_stride");
-		helper.assertTrue(Math.abs(attribute(player, speed) - base * 1.06) < 1e-6, "6% more speed");
+		// The main family, Wayfarers, also gives 6% more speed at tier 2.
+		helper.assertTrue(Math.abs(attribute(player, speed) - base * 1.06 * 1.06) < 1e-6, "6% more speed");
 		data.inheritedTier = 3;
 		data.save(player);
 		var step = net.minecraft.world.entity.ai.attributes.Attributes.STEP_HEIGHT;
@@ -222,7 +224,8 @@ public class PlayerEvolutionTest {
 		var mining = net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED;
 		player.setPos(player.getX(), 30.0, player.getZ());
 		io.github.stivengjekaj.originofspawns.player.PlayerEffects.refreshAttributes(player);
-		helper.assertTrue(Math.abs(attribute(player, mining) - 1.15) < 1e-6, "15% faster mining under y 40");
+		// The main family, Fossors, also gives 20% faster mining at tier 2.
+		helper.assertTrue(Math.abs(attribute(player, mining) - 1.15 * 1.2) < 1e-6, "15% faster mining under y 40");
 		helper.succeed();
 	}
 
@@ -255,6 +258,67 @@ public class PlayerEvolutionTest {
 		PlayerEvolution data = inherit(player, "green_thumb");
 		io.github.stivengjekaj.originofspawns.player.PlayerActivities.onBreak(player, level, pos, ripe);
 		helper.assertValueEqual(PlayerEvolution.of(player).inheritedUse, 1.0, "a harvested crop counts");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theWeightOfAnActivityPointHalvesAfterTwoHoursOfPlay(GameTestHelper helper) {
+		PlayerEvolution data = new PlayerEvolution();
+		data.activity.put(id("warriors"), 400.0);
+		data.playTicks = io.github.stivengjekaj.originofspawns.player.PlayerClasses.HALF_LIFE_TICKS;
+		io.github.stivengjekaj.originofspawns.player.PlayerClasses.decay(data);
+		helper.assertTrue(Math.abs(data.activity.get(id("warriors")) - 200.0) < 1e-6, "half after 2 hours");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theSecondFamilyComesFromThePlayStyle(GameTestHelper helper) {
+		var classes = (java.util.function.BiFunction<PlayerEvolution, Optional<Identifier>, Optional<Identifier>>)
+				io.github.stivengjekaj.originofspawns.player.PlayerClasses::secondFamily;
+		Optional<Identifier> main = Optional.of(id("warriors"));
+		PlayerEvolution data = new PlayerEvolution();
+		data.activity.put(id("fabers"), 50.0);
+		data.activity.put(id("warriors"), 40.0);
+		helper.assertValueEqual(classes.apply(data, main), Optional.empty(), "no second family under 100 points");
+		data.activity.put(id("warriors"), 400.0);
+		data.activity.put(id("fossors"), 30.0);
+		helper.assertValueEqual(classes.apply(data, main), Optional.of(id("fabers")),
+				"the main family is never the second family");
+		data.secondFamily = Optional.of(id("fabers"));
+		data.activity.put(id("fossors"), 70.0);
+		// The total is 520. A lead of 20 is under 10% of the total, so the class does not flip.
+		helper.assertValueEqual(classes.apply(data, main), Optional.of(id("fabers")), "a small lead does not change the class");
+		data.activity.put(id("fossors"), 110.0);
+		helper.assertValueEqual(classes.apply(data, main), Optional.of(id("fossors")), "a lead of 10% changes the class");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theMainFamilyActsAtTierTwoAndTheSecondAtTierOne(GameTestHelper helper) {
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var damage = net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE;
+		var mining = net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_BREAK_SPEED;
+		double base = attribute(player, damage);
+		PlayerEvolution data = inherit(player, "green_thumb");
+		data.activity.put(id("warriors"), 500.0);
+		data.save(player);
+		player.tickCount = 20;
+		io.github.stivengjekaj.originofspawns.player.PlayerActivities.tick(player);
+		helper.assertValueEqual(PlayerEvolution.of(player).secondFamily, Optional.of(id("warriors")), "the second family");
+		// Warriors at tier 1 give 0.5 more damage, and the main family, Cultors, at tier 2 gives 8% less damage.
+		helper.assertTrue(Math.abs(attribute(player, damage) - (base + 0.5) * 0.92) < 1e-6, "the two families on the damage");
+		helper.assertTrue(Math.abs(attribute(player, mining) - 0.95) < 1e-6, "Warriors tier 1: 5% slower mining");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void cultorsMakeHungerDropMoreSlowly(GameTestHelper helper) {
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		inherit(player, "green_thumb");
+		float before = ((io.github.stivengjekaj.originofspawns.mixin.FoodDataAccessor) player.getFoodData()).originofspawns$exhaustion();
+		player.causeFoodExhaustion(1.0F);
+		helper.assertTrue(Math.abs(((io.github.stivengjekaj.originofspawns.mixin.FoodDataAccessor) player.getFoodData()).originofspawns$exhaustion() - before - 0.8F) < 1e-5,
+				"Cultors at tier 2: hunger drops 20% more slowly");
 		helper.succeed();
 	}
 }

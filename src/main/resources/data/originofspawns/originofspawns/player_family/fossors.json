@@ -1,0 +1,42 @@
+{
+	"activity": "mine",
+	"pressure": "originofspawns:alone",
+	"tiers": [
+		{
+			"gains": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:block_break_speed",
+					"amount": 0.1,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"costs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:safe_fall_distance",
+					"amount": -0.5,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"gains": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:block_break_speed",
+					"amount": 0.2,
+					"operation": "add_multiplied_total"
+				}
+			],
+			"costs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:safe_fall_distance",
+					"amount": -1,
+					"operation": "add_value"
+				}
+			]
+		}
+	]
+}

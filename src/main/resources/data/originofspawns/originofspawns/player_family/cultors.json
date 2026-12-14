@@ -1,0 +1,38 @@
+{
+	"activity": "farm",
+	"pressure": "originofspawns:golem",
+	"tiers": [
+		{
+			"gains": [
+				{
+					"type": "hunger_rate",
+					"multiplier": 0.9
+				}
+			],
+			"costs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": -0.05,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"gains": [
+				{
+					"type": "hunger_rate",
+					"multiplier": 0.8
+				}
+			],
+			"costs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": -0.08,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

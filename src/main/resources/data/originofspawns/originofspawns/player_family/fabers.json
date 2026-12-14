@@ -1,0 +1,42 @@
+{
+	"activity": "place",
+	"pressure": "originofspawns:projectile",
+	"tiers": [
+		{
+			"gains": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:block_interaction_range",
+					"amount": 0.5,
+					"operation": "add_value"
+				}
+			],
+			"costs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_speed",
+					"amount": -0.05,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"gains": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:block_interaction_range",
+					"amount": 1,
+					"operation": "add_value"
+				}
+			],
+			"costs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_speed",
+					"amount": -0.08,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

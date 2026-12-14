@@ -55,6 +55,7 @@
 		"FireworkRocketEntityAccessor",
 		"FireworkRocketEntityMixin",
 		"FlowingFluidMixin",
+		"FoodDataAccessor",
 		"GhastMixin",
 		"GhastMoveControlMixin",
 		"GhastRandomFloatAroundGoalMixin",
