@@ -143,6 +143,13 @@ The visual column gives the region and the mark.
 | Skin Flash | Chromatic | `predator` | While it does not flee, predators target it only in 6 blocks | 10% more damage taken | Body: fine, shifting spots in the colors of the water |
 | Dazzle Bands | Chromatic, sub Pulser | `player` | When a predator comes in 4 blocks, it flashes its bands, and the predator stops for 1 second, one time each 8 seconds | 10% less maximum health | Body: bright, pale bands across the mantle |
 
+## Display and parasite genes
+
+- Display genes: Dazzle Bands and Skin Flash. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Pressure Skin.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
