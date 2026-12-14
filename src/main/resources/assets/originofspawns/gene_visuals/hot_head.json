@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_head_1.png",
-				"tint": "#FF8020"
+				"tint": "#F58020"
 			}
 		}
 	]

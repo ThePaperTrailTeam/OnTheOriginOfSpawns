@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/battle_scars_0.png",
-				"tint": "#F8D8C8"
+				"tint": "#F5D8C8"
 			}
 		},
 		{

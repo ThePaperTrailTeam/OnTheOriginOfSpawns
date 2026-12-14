@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/armor_splitter_0.png",
-				"tint": "#F6D03D"
+				"tint": "#F5D03D"
 			}
 		},
 		{

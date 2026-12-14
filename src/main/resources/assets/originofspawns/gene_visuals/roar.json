@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/roar_0.png",
-				"tint": "#1A0404"
+				"tint": "#1A0808"
 			}
 		},
 		{
@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/roar_2.png",
-				"tint": "#F8F4E8"
+				"tint": "#F5F4E8"
 			}
 		}
 	]
