@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/nest_mend_1.png",
-				"tint": "#E8E8E0"
+				"tint": "#D2D2CA"
 			}
 		}
 	]

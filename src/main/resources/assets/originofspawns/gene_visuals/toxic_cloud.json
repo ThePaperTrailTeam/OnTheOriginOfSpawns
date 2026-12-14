@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/toxic_cloud_1.png",
-				"tint": "#7AE050"
+				"tint": "#6EB850"
 			}
 		}
 	]

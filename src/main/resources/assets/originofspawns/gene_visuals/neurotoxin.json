@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/neurotoxin_0.png",
-				"tint": "#A8E0FF"
+				"tint": "#9CC8E4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/neurotoxin_1.png",
-				"tint": "#40A0FF"
+				"tint": "#4A88C8"
 			}
 		}
 	]

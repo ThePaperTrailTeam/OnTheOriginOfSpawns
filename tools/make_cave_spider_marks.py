@@ -44,8 +44,8 @@ Pixel plan for the Scurriers.
 - Nimble has pale joints: pale bands on the joints of the legs.
 - Frenzy Bite has chipped fangs: each fang lacks its tip or its root, and a
   bright chip edge shows where it broke.
-- Ceiling Crawler: hooked claws at the tip of each leg, the gene model
-  ceiling_crawler_claws.
+- Ceiling Crawler has sticky pads: dark tufts of hair with pale silk on the
+  last 2 pixels of each leg.
 
 Pixel plan for the Broodkeepers.
 - Brood Call has red hairs on the back: short red hairs with bright tips on
@@ -80,7 +80,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_spider_marks import ABDOMEN, ALL, BODY, EYES, FANGS, HEAD, leg_pixels, pixels
 from make_stray_marks import changed_pixels
@@ -104,8 +104,8 @@ def neurotoxin():
     # Blue tips on the fangs: the upper half of each fang is pale blue, the
     # tip is bright blue, and a blue drop hangs under each fang on the bottom
     # of the head.
-    pale = Mark("#A8E0FF")
-    tip = Mark("#40A0FF")
+    pale = Mark("#9CC8E4")
+    tip = Mark("#4A88C8")
     pale.put([(41, 18), (46, 18)])
     tip.put([(41, 19), (46, 19), (49, 4), (54, 4)])
     return [pale, tip]
@@ -125,7 +125,7 @@ def hemotoxin():
 def toxic_cloud():
     # Green spots on the abdomen: round spots of 2x2 pixels, bright green,
     # with a dark green rim, on the top and the sides of the abdomen.
-    spot = Mark("#7AE050")
+    spot = Mark("#6EB850")
     rim = Mark("#3A8A2A")
     spots = [(12 + c, 12 + r) for c, r in ((1, 1), (6, 2), (3, 5), (7, 7), (1, 9))]
     spots += [(x, 24 + r) for x, r in ((2, 2), (7, 4), (24, 3), (29, 1), (37, 3))]
@@ -140,7 +140,7 @@ def venom_spray():
     # Green pores on the body: on each face of the body, three dark pores,
     # each with a bright green rim.
     pore = Mark("#0A140A")
-    rim = Mark("#5CD040")
+    rim = Mark("#5AAE40")
     for face in ("top", "right", "front", "left", "back"):
         x0, y0, w, h = BODY[face]
         for col, row in ((1, 1), (4, 2), (2, 4)):
@@ -157,8 +157,8 @@ def lingering_venom():
     # bottom row of the face between and beside the fangs, and drops under
     # the front of the head. The drool keeps to the bottom row, so that it
     # does not look like tears.
-    drool = Mark("#5CD040")
-    pale = Mark("#B8F0A0")
+    drool = Mark("#5AAE40")
+    pale = Mark("#A6D88E")
     drool.put([(41, 19), (46, 19), (42, 19), (43, 19), (44, 19), (45, 19), (40, 19), (47, 19)])
     pale.put([(41, 18), (46, 18)])
     drool.put([(49, 4), (54, 4), (50, 4), (53, 4), (49, 5), (54, 5)])
@@ -169,7 +169,7 @@ def lingering_venom():
 def corrosive():
     # Yellow fangs: the fangs are yellow, darker at the tip, with pits of
     # dull yellow on the face beside them.
-    yellow = Mark("#E8D040")
+    yellow = Mark("#C8B040")
     tip = Mark("#B89A20")
     pit = Mark("#7A6A20")
     yellow.put([(41, 18), (46, 18)])
@@ -190,8 +190,8 @@ def shade_skin():
     # Dark blue patches on the body: patches of deep blue, with paler blue
     # edges, on all the faces of the body, and on the front of the abdomen
     # and the first rows of its top next to the body.
-    deep = Mark("#1A2A70")
-    edge = Mark("#30449A")
+    deep = Mark("#1E2A4E")
+    edge = Mark("#34466E")
     for x, y, face, col, row in pixels(BODY, ALL):
         n = noise100(x // 2, y // 2, 611)
         if n < 45:
@@ -220,8 +220,8 @@ def echo_sense():
 def night_eyes():
     # Green eyes: a bright green rim round the eyes, pale green under the
     # middle eyes.
-    green = Mark("#40E060")
-    pale = Mark("#B0F8B0")
+    green = Mark("#4EB860")
+    pale = Mark("#A4D8A4")
     for x, y in eye_rim():
         (pale if y == 17 else green).put((x, y))
     return [green, pale]
@@ -254,8 +254,8 @@ def cave_ghost():
 def dash():
     # Thin blue stripes on the legs: a line of short blue dashes along the
     # top row of the front and the back of each leg, pale blue at the tip.
-    blue = Mark("#40A0FF")
-    pale = Mark("#A8E0FF")
+    blue = Mark("#4A88C8")
+    pale = Mark("#9CC8E4")
     for x, y, face, t, row in leg_pixels(("front", "back")):
         if row == 0 and t % 4 != 3:
             (pale if t <= 2 else blue).put((x, y))
@@ -305,49 +305,33 @@ def frenzy_bite():
     # its root, so that both look broken. A bright chip edge shows where each
     # fang broke.
     gone = Mark("#0B1B18")
-    chip = Mark("#F0ECE0")
+    chip = Mark("#D8D4C8")
     gone.put([(41, 19), (46, 18)])
     chip.put([(41, 18), (46, 19)])
     return [gone, chip]
 
 
 def ceiling_crawler():
-    # The claws are the gene model ceiling_crawler_claws.
-    return []
-
-
-def ceiling_crawler_model():
-    # Hooked claws at the tip of each leg: a short claw that goes on from
-    # the tip of the leg, and a hook that bends down from it, pale with a
-    # dark point. On a leg bone, the tip of a right leg is at x -15, and the
-    # tip of a left leg is at x 15.
-    im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
-
-    def claw(face, x, y):
-        return "#D8D0C0" if face in ("top", "front", "left") else "#A89C88"
-
-    def hook(face, x, y):
-        return "#3A3028" if y == 1 or face == "bottom" else claw(face, x, y)
-
-    # The claw: 2x1x1 at uv (0, 0). The hook: 1x2x1 at uv (8, 0).
-    paint_box(im, 0, 0, 2, 1, 1, claw)
-    paint_box(im, 8, 0, 1, 2, 1, hook)
-    parts = []
-    for leg in ("hind_leg", "middle_hind_leg", "middle_front_leg", "front_leg"):
-        for side, x, hx, turn in (("right", -16.5, -17, 35), ("left", 14.5, 16, -35)):
-            bone = side + "_" + leg
-            parts.append({"bone": bone, "uv": [0, 0], "from": [x, -0.5, -0.5], "size": [2, 1, 1],
-                          "mirror": side == "left"})
-            parts.append({"bone": bone, "uv": [8, 0], "from": [hx, 0, -0.5], "size": [1, 2, 1],
-                          "mirror": side == "left", "pivot": [hx + 0.5, 0.2, 0], "rotation": [0, 0, turn]})
-    save_model("ceiling_crawler_claws", im, parts)
+    # Sticky pads at the tips of the legs, as a climbing spider has: thick,
+    # dark tufts of hair on the last 2 pixels of each leg, with pale strands
+    # of silk caught in them. They are on the texture, and they are not
+    # claws.
+    tuft = Mark("#22302C")
+    silk = Mark("#B4C4BE")
+    for x, y, face, t, row in leg_pixels():
+        if t <= 1:
+            if (t + row + x) % 3 == 0 and face != "bottom":
+                silk.put((x, y), 230)
+            else:
+                tuft.put((x, y), 255 if t == 0 else 225)
+    return [tuft, silk]
 
 
 def brood_call():
     # Red hairs on the back: short red hairs of 2 pixels, with bright red
     # tips, in rows across the top of the abdomen.
     hair = Mark("#A01818")
-    tip = Mark("#F04040")
+    tip = Mark("#C83A3A")
     for x, y, face, col, row in pixels(ABDOMEN, ("top",)):
         if row % 2 == 0 and row < 11 and (col + 3 * (row // 2)) % 4 == 0:
             tip.put((x, y))
@@ -404,7 +388,7 @@ def nest_mend():
     # A pale silk band round the middle of the body: rows 2 and 3 of the top
     # and the bottom of the body, and columns 2 and 3 of its sides, white
     # with a pale gray edge.
-    silk = Mark("#E8E8E0")
+    silk = Mark("#D2D2CA")
     edge = Mark("#A8B4B0")
     for x, y, face, col, row in pixels(BODY, ("top", "bottom", "right", "left")):
         k = row if face in ("top", "bottom") else col
@@ -612,13 +596,21 @@ GENES = {
 }
 
 MODELS = {
-    "ceiling_crawler": "originofspawns:ceiling_crawler_claws",
     "egg_layer": "originofspawns:egg_layer_eggs",
     "amethyst_shell": "originofspawns:amethyst_shell_crystals",
     "shatter": "originofspawns:shatter_shards",
 }
 
-MODEL_MAKERS = [ceiling_crawler_model, egg_layer_model, amethyst_shell_model, shatter_model]
+MODEL_MAKERS = [egg_layer_model, amethyst_shell_model, shatter_model]
+
+
+CAVE_SPIDER = vanilla("assets/minecraft/textures/entity/spider/cave_spider.png")
+
+# The genes whose marks keep the noise of the hide, with the depth of the
+# noise. A flat mark on the hairy hide looks pasted on.
+FOLLOW = {"dash": 0.6, "nimble": 0.7, "spawner_bond": 0.6, "shade_skin": 0.9, "toxic_cloud": 0.6,
+          "night_eyes": 0.4, "echo_sense": 0.7, "gap_runner": 0.7, "nest_mend": 0.6, "nest_weaver": 0.6,
+          "ceiling_crawler": 0.6, "swarm_mind": 0.6, "ore_skin": 0.5}
 
 
 def main():
@@ -626,7 +618,12 @@ def main():
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(mark, CAVE_SPIDER, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

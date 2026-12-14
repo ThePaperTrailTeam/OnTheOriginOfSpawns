@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frenzy_bite_1.png",
-				"tint": "#F0ECE0"
+				"tint": "#D8D4C8"
 			}
 		}
 	]
