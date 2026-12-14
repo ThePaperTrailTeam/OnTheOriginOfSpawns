@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Soul Brave | Firewalker | `shield` | It does not run from soul fire or from zombified piglins | 10% less maximum health | Head: blue, calm eyes |
 | Blaze Bolt | Firewalker, sub Sharpshot | `projectile` | Its bolts set the target on fire for 4 seconds | 10% less speed | Arms: a glowing crossbow arm |
 
+## Display and parasite genes
+
+- Display genes: Gold Lust and Battle Cry. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Gilded Hide.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
