@@ -154,7 +154,7 @@ public class ExtinctionTest {
 	public void aKillByAPlayerCountsForASpeciesWithGenes(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
 		helper.assertTrue(Extinction.hasGenes(server, EntityTypes.ZOMBIE), "the zombie has genes");
-		helper.assertFalse(Extinction.hasGenes(server, EntityTypes.COW), "the cow has no genes, so it never goes extinct");
+		helper.assertFalse(Extinction.hasGenes(server, EntityTypes.ARMOR_STAND), "an armor stand has no genes, so it never goes extinct");
 		var level = helper.getLevel();
 		// The zombie has no genes, so no gene saves it from the kill.
 		var zombie = MountEffectsTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
