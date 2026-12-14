@@ -403,7 +403,8 @@ public sealed interface GeneEffect {
 			Map.entry("sting_poison", StingPoison.CODEC),
 			Map.entry("charge_lift", ChargeLift.CODEC),
 			Map.entry("charge_range", ChargeRange.CODEC),
-			Map.entry("air_time", AirTime.CODEC)
+			Map.entry("air_time", AirTime.CODEC),
+			Map.entry("fight_back", FightBack.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6871,6 +6872,19 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "air_time";
+		}
+	}
+
+	/**
+	 * The panda fights back as an aggressive panda does, with any personality: it does not stop after its first bite.
+	 * When something hurts it, the pandas near it join the fight, with any personality. Grumps.
+	 */
+	record FightBack() implements GeneEffect {
+		public static final MapCodec<FightBack> CODEC = MapCodec.unit(new FightBack());
+
+		@Override
+		public String type() {
+			return "fight_back";
 		}
 	}
 }

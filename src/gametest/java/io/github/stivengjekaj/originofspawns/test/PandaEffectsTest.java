@@ -83,4 +83,61 @@ public class PandaEffectsTest {
 				"a panda that fights the player has its first strike");
 		helper.succeed();
 	}
+
+	/**
+	 * Gives the panda a personality. The main gene and the hidden gene are the same, so the panda shows it.
+	 */
+	static Panda withPersonality(Panda panda, Panda.Gene gene) {
+		panda.setMainGene(gene);
+		panda.setHiddenGene(gene);
+		return panda;
+	}
+
+	@GameTest
+	public void aGrumpKeepsTheFightAfterItsFirstBite(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 3));
+		Panda plain = withPersonality(panda(helper, new BlockPos(1, 1, 3)), Panda.Gene.NORMAL);
+		Panda grump = withPersonality(panda(helper, new BlockPos(5, 1, 3), "test_panda_grump"), Panda.Gene.NORMAL);
+		boolean[] fights = new boolean[2];
+		int i = 0;
+		for (Panda each : java.util.List.of(plain, grump)) {
+			each.setLastHurtByMob(pig);
+			var goal = hurtByTargetGoal(each);
+			goal.start();
+			helper.assertTrue(each.getTarget() == pig, "the panda targets the pig that hurt it");
+			each.doHurtTarget(helper.getLevel(), pig);
+			fights[i++] = goal.canContinueToUse();
+		}
+		helper.assertFalse(fights[0], "a normal panda stops after its first bite");
+		helper.assertTrue(fights[1], "a Grump with the normal personality keeps the fight");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGrumpCallsThePandasNearWithAnyPersonality(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(7, 1, 7));
+		Panda lazy = withPersonality(panda(helper, new BlockPos(5, 1, 1)), Panda.Gene.LAZY);
+		Panda grumpyFriend = withPersonality(panda(helper, new BlockPos(5, 1, 5), "test_panda_grump"), Panda.Gene.LAZY);
+		Panda plain = withPersonality(panda(helper, new BlockPos(1, 1, 1)), Panda.Gene.NORMAL);
+		plain.setLastHurtByMob(pig);
+		hurtByTargetGoal(plain).start();
+		helper.assertTrue(lazy.getTarget() == null, "a lazy panda does not answer the call of a normal panda");
+		helper.assertTrue(grumpyFriend.getTarget() == pig, "a Grump answers the call with any personality");
+		grumpyFriend.setTarget(null);
+		Panda grump = withPersonality(panda(helper, new BlockPos(1, 1, 5), "test_panda_grump"), Panda.Gene.NORMAL);
+		grump.setLastHurtByMob(pig);
+		hurtByTargetGoal(grump).start();
+		helper.assertTrue(lazy.getTarget() == pig, "a lazy panda answers the call of a Grump");
+		helper.succeed();
+	}
+
+	/**
+	 * Returns the vanilla goal of the panda that targets the mob that hurt it.
+	 */
+	static net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal hurtByTargetGoal(Panda panda) {
+		return ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) panda).originofspawns$targetSelector()
+				.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+				.filter(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::isInstance)
+				.map(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::cast).findFirst().orElseThrow();
+	}
 }

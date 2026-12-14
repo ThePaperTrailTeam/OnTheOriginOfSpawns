@@ -81,6 +81,8 @@
 		"MobFleeMixin",
 		"MobMixin",
 		"MoveControlAccessor",
+		"PandaHurtByTargetGoalMixin",
+		"PandaMixin",
 		"PhantomAccessor",
 		"PhantomAttackStrategyGoalMixin",
 		"PhantomMixin",

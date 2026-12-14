@@ -46,6 +46,13 @@ public final class GeneAnger {
 	}
 
 	/**
+	 * Returns true if the mob has a fight back gene: it fights as an aggressive panda, with any personality.
+	 */
+	public static boolean fightsBack(Mob mob) {
+		return GeneEffects.of(mob).anyMatch(GeneEffect.FightBack.class::isInstance);
+	}
+
+	/**
 	 * Returns the longest time in seconds of the anger after death genes of the mob, or nothing if it has none.
 	 */
 	private static OptionalDouble afterDeathSeconds(Mob mob) {
