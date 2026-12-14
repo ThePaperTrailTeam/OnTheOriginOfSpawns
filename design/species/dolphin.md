@@ -150,6 +150,13 @@ The visual column gives the region and the mark.
 | Spray | Wavemaker | `spotted` | Its hits give Blindness for 1 second | 10% less damage | Head: a pale ring round the blowhole |
 | Play Fight | Wavemaker, sub Podkin | `warm` | When it hits a player, the dolphins in 12 blocks get Strength for 5 seconds | 10% less maximum health | Body: thin, pale rake marks along the back |
 
+## Display and parasite genes
+
+- Display genes: Pod Call and Tail Slap. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Tough Skin and Fat Layer.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
