@@ -51,7 +51,8 @@ public final class NeutralMobs {
 	 * gets no new genes, and its death and its kills do not count in the pool.
 	 */
 	public static boolean outsidePool(Entity entity) {
-		return isTame(entity) || isNeutralFighter(entity) && entity instanceof IronGolem golem && golem.isPlayerCreated();
+		return isTame(entity) || entity.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PEDIGREE)
+				|| isNeutralFighter(entity) && entity instanceof IronGolem golem && golem.isPlayerCreated();
 	}
 
 	/**

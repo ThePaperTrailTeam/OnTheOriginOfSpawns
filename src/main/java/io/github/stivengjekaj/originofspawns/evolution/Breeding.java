@@ -47,8 +47,8 @@ public final class Breeding {
 	}
 
 	/**
-	 * Gives a bred baby the genes of its parents. It returns false if the baby has no recorded parents, or if a parent
-	 * is not in the world or has no genes. Then the baby takes its genes from the pool.
+	 * Gives a bred baby its pedigree and the genes of its parents. It returns false if the baby has no recorded parents,
+	 * or if a parent is not in the world or has no genes. Then the baby takes its genes from the pool.
 	 */
 	public static boolean inheritGenes(Mob baby, ServerLevel level) {
 		Parents parents = baby.getAttached(ModAttachments.PARENTS);
@@ -56,6 +56,7 @@ public final class Breeding {
 			return false;
 		}
 		baby.removeAttached(ModAttachments.PARENTS);
+		Pedigree.onBorn(baby, level, parents.first(), parents.second());
 		CarriedGenes first = genesOf(level.getEntity(parents.first()));
 		CarriedGenes second = genesOf(level.getEntity(parents.second()));
 		if (first == null || second == null) {

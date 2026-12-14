@@ -96,6 +96,13 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> SHIELD_BLOCK = AttachmentRegistry.create(OriginOfSpawns.id("shield_block"));
 	/**
+	 * The pedigree of a bred mob: its parents, its generation, and its line.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Pedigree> PEDIGREE =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("pedigree"),
+					io.github.stivengjekaj.originofspawns.evolution.Pedigree.CODEC);
+
+	/**
 	 * The two parents of a bred baby, from its birth until it gets their genes. The game does not save it.
 	 */
 	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents> PARENTS =

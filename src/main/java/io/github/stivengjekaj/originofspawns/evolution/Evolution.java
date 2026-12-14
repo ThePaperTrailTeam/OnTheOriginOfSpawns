@@ -185,6 +185,10 @@ public final class Evolution {
 			if (!(bred && Breeding.inheritGenes(mob, level))) {
 				rollGenes(mob, level);
 			}
+			// A baby of a named line joins the line, with its genes.
+			if (bred) {
+				BreedingLines.get(level.getServer()).add(mob, level);
+			}
 			if (mob.hasAttached(ModAttachments.GENES)) {
 				EntitySpawnReason reason = mob.getAttachedOrElse(ModAttachments.SPAWN_REASON, EntitySpawnReason.LOAD);
 				GeneBehaviors.onSpawn(mob, level, reason);
