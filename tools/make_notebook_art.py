@@ -278,20 +278,29 @@ HORSE_HEAD = ("head", "upper_mouth", "left_ear", "right_ear")
 # drawn at 2 times its size if it fits in 16x16, or at 1 time.
 FACE_LOOKS = {
     "bee": {"bones": {"body", "left_antenna", "right_antenna"}},
-    # The camel and the horses look forward along a long head, so their
-    # front shows little. They show the side of the head.
-    "camel_husk": {"bones": {"head", "left_ear", "right_ear"}, "turn": 90, "crop": (0, 0, 8, 8)},
+    # The horses: the middle of the front of the head, with the two
+    # columns of each side face that hold the eye, and the front of the
+    # mouth under it. The holes of the skeleton skull get a dark fill.
+    # The camel husk: the front of the head and the snout, made lighter,
+    # because the texture is dark.
+    "camel_husk": {"bones": {"head", "left_ear", "right_ear"}, "crop": (1, 0, 8, 8), "lift": 0.7},
     "creaking": {},
-    # The endermite shows its front half from above.
-    "endermite": {"bones": ALL_BONES, "tilt": 90, "crop": (0, 0, 6, 8)},
+    # The endermite shows its side, so that it reads as a bug.
+    "endermite": {"bones": ALL_BONES, "turn": -90, "crop": "center8"},
     "evoker": {"crop": (0, 2, 8, 8)},
     "ghast": {"bones": {"body"}},
-    "goat": {},
+    # The goat: the face and the start of the horns. The white face gets a
+    # darker edge, so that it does not melt into the paper.
+    "goat": {"crop": (2, 3, 8, 8), "edge": True},
     "hoglin": {"crop": "center"},
     "iron_golem": {"crop": (0, 2, 8, 8)},
     "llama": {"crop": (0, 0, 8, 8)},
     "magma_cube": {"bones": ALL_BONES},
     "panda": {"crop": "center"},
+    # The phantom: the top and the front of the head, which are next to
+    # each other in the texture, with the glowing eyes.
+    "phantom": {"compose": [(None, (5, 0, 7, 8), (0, 0)), ("PHANTOM_EYES_PATH", (5, 0, 7, 8), (0, 0))],
+                "size": (7, 8)},
     "piglin": {"crop": "center8"},
     "piglin_brute": {"crop": "center8"},
     "pillager": {"crop": (0, 2, 8, 8)},
@@ -299,14 +308,19 @@ FACE_LOOKS = {
     "ravager": {"crop": (2, 8, 16, 16)},
     "shulker": {"bones": {"lid", "head", "base"}, "pivots": {"lid": (0, 17, 0)}, "crop": "bottom"},
     "silverfish": {"bones": ALL_BONES, "crop": "center8"},
-    "skeleton_horse": {"bones": HORSE_HEAD, "turn": -90, "pivots": {b: (0, 4, -12) for b in HORSE_HEAD}},
+    "skeleton_horse": {"compose": [(None, (8, 20, 4, 5), (2, 0)), (None, (2, 20, 2, 5), (0, 0)), (None, (16, 20, 2, 5), (6, 0)),
+                        (None, (5, 30, 4, 3), (2, 5)), (None, (4, 30, 1, 3), (1, 5)), (None, (9, 30, 1, 3), (6, 5))],
+                        "size": (8, 8), "holes": True},
     "slime": {"bones": ALL_BONES},
     "vindicator": {"crop": (0, 2, 8, 8)},
     "witch": {"crop": (1, 10, 8, 8)},
     "zoglin": {"crop": "center"},
-    "zombie_horse": {"bones": HORSE_HEAD, "turn": -90, "pivots": {b: (0, 4, -12) for b in HORSE_HEAD}},
-    # The mouth and the eye of the nautilus show from the side.
-    "zombie_nautilus": {"bones": ALL_BONES, "turn": 90, "crop": (10, 2, 16, 16)},
+    "zombie_horse": {"compose": [(None, (8, 20, 4, 5), (2, 0)), (None, (3, 20, 2, 5), (0, 0)), (None, (15, 20, 2, 5), (6, 0)),
+                        (None, (5, 30, 4, 3), (2, 5)), (None, (4, 30, 1, 3), (1, 5)), (None, (9, 30, 1, 3), (6, 5))],
+                        "size": (8, 8)},
+    # The nautilus: the opening of the shell, with the eye and the
+    # tentacles, from the side.
+    "zombie_nautilus": {"bones": ALL_BONES, "turn": 90, "crop": (13, 9, 8, 8)},
     "zombified_piglin": {"crop": (1, 0, 8, 8)},
     "bogged": {"crop": "bottom8"},
     "breeze": {"crop": "center8"},
@@ -321,6 +335,8 @@ def face_view(preview, render3d, species):
     """Return the view of the face of a species, with one pixel for each texel."""
     look = FACE_LOOKS.get(species, {})
     preview.set_mob(species)
+    if "compose" in look:
+        return compose_face(preview, species, look), look.get("crop")
     with contextlib.redirect_stdout(io.StringIO()):
         texture = preview.zombie(preview.find_zombie_texture(preview.SPECIES[species][0]), [])
         cubes = preview.cubes_of(texture, [])
@@ -350,6 +366,70 @@ def face_view(preview, render3d, species):
             sy = min(view.height - 1, int((y + 0.5) * block))
             texels.putpixel((x, y), view.getpixel((sx, sy)))
     return texels, look.get("crop")
+
+
+def compose_face(preview, species, look):
+    """Return a face made from regions of the vanilla textures.
+
+    Each entry of "compose" is (path, (x, y, w, h), (dx, dy)). The path is
+    the name of a texture path in tools/preview_genes.py, or None for the
+    texture of the species. A later entry goes over an earlier one.
+    """
+    textures = {}
+    width, height = look["size"]
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    for path, (x, y, w, h), (dx, dy) in look["compose"]:
+        if path not in textures:
+            name = preview.SPECIES[species][0] if path is None else getattr(preview, path)
+            with contextlib.redirect_stdout(io.StringIO()):
+                textures[path] = preview.find_zombie_texture(name)
+        image.alpha_composite(textures[path].crop((x, y, x + w, y + h)), (dx, dy))
+    return image
+
+
+def lift(face, power):
+    """Make a dark face lighter. Each channel goes to 255 * (c / 255) ** power.
+
+    A power under 1 lifts the dark values most, and keeps the hue.
+    """
+    image = face.copy()
+    pixels = image.load()
+    for y in range(image.height):
+        for x in range(image.width):
+            r, g, b, a = pixels[x, y]
+            if a:
+                pixels[x, y] = tuple(clamp(255 * (c / 255) ** power) for c in (r, g, b)) + (a,)
+    return image
+
+
+def fill_holes(face):
+    """Fill the clear pixels in the box of a face with a dark color, as the
+    inside of a skull that shows through its holes."""
+    image = face.copy()
+    pixels = image.load()
+    left, top, right, bottom = image.getbbox()
+    for y in range(top, bottom):
+        for x in range(left, right):
+            if not pixels[x, y][3]:
+                pixels[x, y] = (58, 52, 64, 255)
+    return image
+
+
+def dark_edge(face):
+    """Shade the outer pixels of a pale face, so that it shows on the paper."""
+    image = face.copy()
+    pixels = image.load()
+    source = face.load()
+    for y in range(image.height):
+        for x in range(image.width):
+            if not source[x, y][3]:
+                continue
+            outer = any(not (0 <= x + dx < image.width and 0 <= y + dy < image.height)
+                        or not source[x + dx, y + dy][3]
+                        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if outer:
+                pixels[x, y] = shade(source[x, y][:3], -40) + (255,)
+    return image
 
 
 def crop_face(texels, crop):
@@ -416,6 +496,13 @@ def write_faces():
     for species in species_ids():
         texels, crop = face_view(preview_genes, render3d, species)
         face = fit_face(crop_face(texels, crop))
+        look = FACE_LOOKS.get(species, {})
+        if look.get("holes"):
+            face = fill_holes(face)
+        if "lift" in look:
+            face = lift(face, look["lift"])
+        if look.get("edge"):
+            face = dark_edge(face)
         face.save(os.path.join(OUT, "face", species + ".png"))
         silhouette(face).save(os.path.join(OUT, "face", "unknown", species + ".png"))
         faces[species] = face
