@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "originofspawns:block/royal_society_desk"
+		},
+		"facing=east": {
+			"model": "originofspawns:block/royal_society_desk",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "originofspawns:block/royal_society_desk",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "originofspawns:block/royal_society_desk",
+			"y": 270
+		}
+	}
+}
