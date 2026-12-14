@@ -53,8 +53,7 @@ public class SpeciesPages {
 	private static final int ROW_HEIGHT = 11;
 	private static final int TREE_ROW = 10;
 	private static final int SPLIT_ROW = 14;
-	private static final int CHART_HEIGHT = 112;
-	private static final int CHART_WIDTH = 80;
+	private static final int CHART_HEIGHT = 96;
 	private static final int SKETCH_GENES = 5;
 
 	private final NotebookScreen screen;
@@ -723,7 +722,7 @@ public class SpeciesPages {
 		}
 		int left = x + 16;
 		int top = y + 4;
-		int right = left + CHART_WIDTH;
+		int right = x + screen.pageWidth() - 3;
 		int bottom = top + CHART_HEIGHT;
 		int days = history.days();
 		// The gray bands of the extinct days.
@@ -758,8 +757,8 @@ public class SpeciesPages {
 		Component last = Component.translatable("screen.originofspawns.notebook.history.day", history.firstDay() + days - 1);
 		graphics.text(font, first, left, bottom + 3, BookArt.FADED_INK, false);
 		graphics.text(font, last, right - font.width(last), bottom + 3, BookArt.FADED_INK, false);
-		// The lines, and their labels at their ends, apart from each other.
-		List<int[]> ends = new ArrayList<>();
+		// The lines, with a dot at the end of each. The legend under the chart gives the full names.
+		int legend = bottom + 16;
 		for (int gene = 0; gene < history.genes().size(); gene++) {
 			int color = BookArt.LINE_INKS[gene % BookArt.LINE_INKS.length];
 			int px = -1;
@@ -775,23 +774,12 @@ public class SpeciesPages {
 				px = dx;
 				py = dy;
 			}
-			ends.add(new int[] {gene, py});
+			graphics.fill(px - 1, py - 1, px + 2, py + 2, color);
+			graphics.fill(x, legend + 3, x + 10, legend + 5, color);
+			Identifier id = history.genes().get(gene);
+			legend = BookArt.wrapped(graphics, font, geneName(id), x + 14, legend, screen.pageWidth() - 14,
+					knownGene(id) ? color : BookArt.PENCIL, 2) + 1;
 		}
-		ends.sort(Comparator.comparingInt(end -> end[1]));
-		int labelX = right + 4;
-		int next = top - 4;
-		for (int[] end : ends) {
-			int labelY = Math.max(end[1] - 4, next);
-			labelY = Math.min(labelY, bottom - 4);
-			next = labelY + 9;
-			int color = BookArt.LINE_INKS[end[0] % BookArt.LINE_INKS.length];
-			BookArt.line(graphics, right + 1, end[1], labelX - 1, labelY + 4, color);
-			Identifier gene = history.genes().get(end[0]);
-			graphics.text(font, BookArt.fit(font, geneName(gene).getString(), x + screen.pageWidth() - labelX), labelX,
-					labelY, color, false);
-		}
-		BookArt.wrapped(graphics, font, Component.translatable("screen.originofspawns.notebook.history.note"), x,
-				bottom + 16, screen.pageWidth(), BookArt.PENCIL, 3);
 	}
 
 	private static int dayX(int day, int days, int left, int right) {
