@@ -82,7 +82,7 @@ Stompers kick the attackers that hurt them. They run slowly.
 
 The zombie horse uses `melee`, `projectile`, `explosion`, `fire`, `fall`,
 `shield`, `smite`, `unreached`, `spotted`, `crowd`, `critical`,
-`golem`, `sunlight`, and `player_death`. The sun burns it, as it burns a
+`golem`, `sunlight`, `player_death`, and `night`. The sun burns it, as it burns a
 zombie. It needs no new pressure.
 
 ## Genes
@@ -98,7 +98,7 @@ The visual column gives the region and the mark.
 | Sun Hide | Galloper | `sunlight` | The sun burns it only one time each 4 seconds, not each second | 10% less maximum health | Body: a dark, leathery hide |
 | Shy Canter | Galloper | `projectile` | It moves aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Head: tall, laid back ears. This changes the model |
 | Lance Run | Galloper | `melee` | While it runs, the hits of its rider do 20% more damage | 10% less maximum health | Mane: dark streaks on the neck and a long mane. This changes the model |
-| Ghost Gallop | Galloper | `spotted` | It is near invisible in the dark | 10% less maximum health | Body: soft, pale patches on the flanks and the neck |
+| Ghost Gallop | Galloper | `night` | It is near invisible in the dark | 10% less maximum health | Body: soft, pale patches on the flanks and the neck |
 | Panic Bolt | Galloper, sub Revenant | `critical` | At under 30% health, it runs away from its target fast for 4 seconds | 10% less maximum health | Tail: a torn, thin tail |
 
 ### Destrier genes

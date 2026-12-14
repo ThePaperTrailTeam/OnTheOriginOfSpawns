@@ -81,8 +81,7 @@ Steamhides resist water. Their fire is weak.
 ## Pressures
 
 The blaze uses `projectile`, `melee`, `explosion`, `unreached`, `spotted`,
-`alone`, `crowd`, `critical`, `golem`, `player_death`, `shield`, and
-`in_water`. Fire does not hurt it, so it does not use `fire`. It lives in the
+`alone`, `crowd`, `critical`, `golem`, `player_death`, `shield`, `in_water`, and `dry`. Fire does not hurt it, so it does not use `fire`. It lives in the
 Nether, so it does not use `sunlight`, `night`, or `day`. It needs no new
 pressure.
 
@@ -122,7 +121,7 @@ The visual column gives the region and the mark.
 | Burn Pain | Smolderer | `player_death` | A target that burns takes 20% more damage | 10% less maximum health | Head: a deep, cruel frown |
 | Fire Feed | Smolderer | `alone` | It heals 1 health each second that a target near it burns | 10% less flying speed | Rods: rods that glow at the base |
 | Rod Wall | Smolderer | `projectile` | 30% less damage from projectiles | 10% less flying speed | Rods: thick, short rods. This changes the model |
-| Heat Haze | Smolderer, sub Hoverer | `spotted` | It is near invisible when it does not shoot | 10% less maximum health | Head: pale, faded eyes |
+| Heat Haze | Smolderer, sub Hoverer | `dry` | It is near invisible when it does not shoot | 10% less maximum health | Head: pale, faded eyes |
 
 ### Hoverer genes
 

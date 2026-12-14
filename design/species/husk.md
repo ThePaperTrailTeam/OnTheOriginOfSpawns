@@ -86,6 +86,8 @@ not burn a husk. It also uses these new pressures.
 | `cold` | The husk dies in a cold biome, or freezing kills it | New |
 | `night` | The husk dies between dusk and dawn | New |
 | `contact` | A cactus or a sweet berry bush kills it | New |
+| `dry` | The husk dies outside a wet biome | In the mod |
+| `day` | The husk dies in the day | In the mod |
 
 ## Genes
 
@@ -99,7 +101,7 @@ The visual column gives the region and the mark.
 | Sunbaked | Scorcher | `night` | Heals 1 health each 2 seconds in full sun | 50% more damage taken at light level 6 or less | Skin: cracked and sunburnt |
 | Heatshimmer | Scorcher, sub Dunecrawler | `projectile` | At light level 12 or more, each projectile has a 30% chance to miss it | 15% less maximum health | Body: pale, bleached patches |
 | Kilnskin | Scorcher | `fire` | Fire and lava do no damage to it | Water and rain do 2 times the damage of a Parcher | Skin: glazed, brick red |
-| Sunstroke | Scorcher | `melee` | At light level 12 or more, each hit gives Nausea and Slowness for 3 seconds | 2 less attack damage | Face: blisters |
+| Sunstroke | Scorcher | `day` | At light level 12 or more, each hit gives Nausea and Slowness for 3 seconds | 2 less attack damage | Face: blisters |
 | Mirage | Scorcher | `spotted` | When a player looks at it from more than 12 blocks, it moves 4 blocks to the side, each 10 seconds | 10% less speed | Eyes: a pale shimmer |
 | Solar Flare | Scorcher | `crowd` | When it dies in daylight, players in 4 blocks get Blindness for 3 seconds | 4 less maximum health | Chest: a sun mark that glows. This changes the model |
 
@@ -108,7 +110,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Sandswimmer | Dunecrawler | `unreached` | When it spawns near a player on sand, it moves under the sand and rises next to the player | It cannot move for 1 second after it rises | Body: sand in the folds of the cloth |
-| Dune Runner | Dunecrawler | `unreached` | 25% more speed on sand | 2 less armor | Feet: wrapped in cloth |
+| Dune Runner | Dunecrawler | `dry` | 25% more speed on sand | 2 less armor | Feet: wrapped in cloth |
 | Sinkhole | Dunecrawler | `golem` | Each hit on a target on sand gives Slowness IV for 1 second | 20% less attack damage | Hands: sand that pours from them |
 | Scuttler | Dunecrawler | `fall` | No fall damage, and it climbs walls like a spider | 15% less maximum health | Arms and legs: bent, with sand on the joints |
 | Sandblast | Dunecrawler | `projectile` | It throws sand at a player in 8 blocks, which gives Blindness for 2 seconds, each 8 seconds | 15% less attack speed | Mouth: full of sand |

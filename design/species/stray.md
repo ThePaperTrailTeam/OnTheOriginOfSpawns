@@ -99,7 +99,7 @@ The visual column gives the region and the mark.
 | Iceplate | Glacier | `projectile` | 4 more armor | 15% less speed | Shoulders: thick plates of blue ice. This changes the model |
 | Permafrost | Glacier | `critical` | It heals 1 health each 2 seconds while it stands on snow or ice | 50% more fire damage | Ribs: frost that fills the gaps |
 | Shatterhide | Glacier | `melee` | When it dies, ice shards do 4 damage to players in 3 blocks | 4 less maximum health | Bones: sharp ice spikes on the back. This changes the model |
-| Rimeshell | Glacier, sub Frostbiter | `melee` | A player that hits it in melee freezes for 2 seconds | 10% less speed | Arms: a crust of rime on the forearms |
+| Rimeshell | Glacier, sub Frostbiter | `cold` | A player that hits it in melee freezes for 2 seconds | 10% less speed | Arms: a crust of rime on the forearms |
 | Glacial Wall | Glacier | `projectile` | 40% less damage from projectiles | It shoots 15% less often | Chest: a slab of ice over the ribs. This changes the model |
 | Icebound | Glacier | `explosion` | Full knockback resistance | 20% less speed when it is not on snow or ice | Feet: frozen into blocks of ice. This changes the model |
 

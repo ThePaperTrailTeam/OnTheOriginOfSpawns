@@ -144,7 +144,7 @@ The visual column gives the region and the mark.
 | Lily Pad | Mosshide | `spotted` | It is almost invisible in water | 10% less speed on land | Head: a lily pad on the skull. This changes the model |
 | Ambush Shot | Mosshide | `unreached` | Its first arrow after 10 seconds out of combat does 50% more damage | It shoots 10% less often | Eyes: moss over one eye socket |
 | Silent Rot | Mosshide | `spotted` | No step sounds and no idle sounds | 10% less arrow damage | Feet: wrapped in moss |
-| Swamp Shroud | Mosshide, sub Vinebound | `alone` | At night, players more than 10 blocks away cannot see it | The sun burns it two times faster | Cloth: a hood of hanging moss. This changes the model |
+| Swamp Shroud | Mosshide, sub Vinebound | `night` | At night, players more than 10 blocks away cannot see it | The sun burns it two times faster | Cloth: a hood of hanging moss. This changes the model |
 | Bog Mist | Mosshide | `melee` | When it is hurt, the attacker gets Blindness for 1 second, each 15 seconds | 10% less maximum health | Body: a gray haze of mist on the cloth |
 | Barkskin | Mosshide | `explosion` | 4 more armor | 15% less speed | Arms and legs: plates of wet bark |
 

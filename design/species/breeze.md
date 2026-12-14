@@ -81,8 +81,7 @@ Tempests make wind that hurts. Their bodies are weak.
 ## Pressures
 
 The breeze uses `melee`, `explosion`, `unreached`, `spotted`, `alone`,
-`crowd`, `critical`, `golem`, `player_death`, `shield`, `fire`, and
-`in_water`. A projectile does not hurt it, so it does not use `projectile`.
+`crowd`, `critical`, `golem`, `player_death`, `shield`, `fire`, `in_water`, and `cold`. A projectile does not hurt it, so it does not use `projectile`.
 It does not take fall damage, so it does not use `fall`. It lives in the
 trial chambers, under the ground, so it does not use `sunlight`, `night`, or
 `day`. It needs no new pressure.
@@ -141,7 +140,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Cut Wind | Tempest | `melee` | Its wind charges do 4 more damage | 10% less maximum health | Wind: sharp, white edges |
-| Chill Wind | Tempest | `spotted` | Its wind charges give Slowness for 3 seconds | 10% less movement speed | Wind: pale blue wind |
+| Chill Wind | Tempest | `cold` | Its wind charges give Slowness for 3 seconds | 10% less movement speed | Wind: pale blue wind |
 | Dizzy Wind | Tempest | `unreached` | Its wind charges give Nausea for 4 seconds | 10% less maximum health | Head: spiral eyes |
 | Choke Wind | Tempest | `crowd` | Its wind charges give Weakness for 4 seconds | 10% less maximum health | Head: a gray, tight mouth |
 | Thunder Call | Tempest | `player_death` | Each 30 seconds, lightning hits a player in 16 blocks that it can see the sky above | 10% less maximum health | Rods: yellow, charged tips |

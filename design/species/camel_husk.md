@@ -82,8 +82,7 @@ Sandkickers kick the attackers that hurt them. They walk slowly.
 ## Pressures
 
 The camel husk uses `melee`, `projectile`, `explosion`, `fire`, `fall`,
-`shield`, `unreached`, `spotted`, `alone`, `crowd`, `critical`, `golem`, and
-`player_death`. A camel husk without a rider still counts. It lives in the
+`shield`, `unreached`, `spotted`, `alone`, `crowd`, `critical`, `golem`, `player_death`, and `dry`. A camel husk without a rider still counts. It lives in the
 desert and the sun does not hurt it, so it does not use `sunlight`, `night`,
 or `day`. It needs no new pressure.
 
@@ -141,7 +140,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Hard Kick | Sandkicker | `melee` | Its kick does 2 more damage | 10% less speed | Legs: dark, hard hooves |
-| Sand Spray | Sandkicker | `spotted` | Its kick gives Blindness for 2 seconds | 10% less maximum health | Legs: sand caked on the feet |
+| Sand Spray | Sandkicker | `dry` | Its kick gives Blindness for 2 seconds | 10% less maximum health | Legs: sand caked on the feet |
 | Golem Kick | Sandkicker | `golem` | Its kick does two times the damage to golems | 10% less speed | Legs: iron gray shins |
 | Shield Kick | Sandkicker | `shield` | Its kick stops a shield for 4 seconds | 10% less speed | Head: a grim, low brow |
 | Sand Spit | Sandkicker | `unreached` | Each 6 seconds, it spits at its target for 2 damage and Slowness for 2 seconds | 10% less maximum health | Head: a wide, wet mouth |

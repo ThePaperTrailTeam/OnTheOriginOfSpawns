@@ -121,7 +121,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Banner Bearer | Captain | `alone` | Pillagers in 8 blocks get Speed | 10% less maximum health | Back: a small ominous banner. This changes the model |
+| Banner Bearer | Captain | `raid` | Pillagers in 8 blocks get Speed | 10% less maximum health | Back: a small ominous banner. This changes the model |
 | War Horn | Captain | `spotted` | When it sees a player, it calls the pillagers in 32 blocks | Players hear it from two times farther | Body: a horn on a cord. This changes the model |
 | Rally Cry | Captain | `crowd` | 5% more damage for each pillager in 8 blocks, up to 20% | 2 less armor | Head: a red plume |
 | Patrol Leader | Captain | `alone` | Its patrols have 1 more pillager | Each pillager of the patrol has 15% less maximum health | Head: a dark hood |

@@ -84,7 +84,7 @@ Wraithrunners run fast. They cannot take a hit.
 
 The skeleton horse uses `melee`, `projectile`, `explosion`, `fire`, `fall`,
 `trident`, `smite`, `in_water`, `on_land`, `unreached`, `spotted`, `alone`,
-`crowd`, `critical`, `golem`, and `player_death`. The sun does not hurt it,
+`crowd`, `critical`, `golem`, `player_death`, `night`, and `cold`. The sun does not hurt it,
 so it does not use `sunlight`. It needs no new pressure.
 
 ## Genes
@@ -110,7 +110,7 @@ The visual column gives the region and the mark.
 | Deep Stride | Tidestrider | `in_water` | 20% more speed in water | 10% less speed on land | Legs: deep blue hooves |
 | Kelp Mane | Tidestrider | `spotted` | It is near invisible in water | 10% less maximum health | Mane: wavy kelp strands in the mane. This changes the model |
 | Coral Bones | Tidestrider | `projectile` | 30% less damage from projectiles | 10% less speed | Body: pink coral on the bones |
-| Cold Current | Tidestrider | `melee` | When a melee hit hurts it in water, the attacker gets Slowness for 3 seconds | 10% less maximum health | Tail: a long, wet tail. This changes the model |
+| Cold Current | Tidestrider | `cold` | When a melee hit hurts it in water, the attacker gets Slowness for 3 seconds | 10% less maximum health | Tail: a long, wet tail. This changes the model |
 | Shore Bound | Tidestrider | `on_land` | On land, it hops to the nearest water in 8 blocks | 10% less maximum health | Legs: wet, dark legs |
 | Trident Ribs | Tidestrider, sub Ossifier | `trident` | Half the damage from tridents | 10% less speed | Body: wide steel bands with rivets across the ribs. This changes the model |
 
@@ -142,7 +142,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Ghost Stride | Wraithrunner | `unreached` | 20% more speed | 10% less maximum health | Legs: thin struts up the flank. This changes the model |
 | Wraith Veil | Wraithrunner | `spotted` | It is near invisible in the dark | 10% less maximum health | Body: pale, faded bones |
-| Night Run | Wraithrunner | `alone` | 20% more speed at night | 10% less maximum health | Tail: a pale, wispy tail. This changes the model |
+| Night Run | Wraithrunner | `night` | 20% more speed at night | 10% less maximum health | Tail: a pale, wispy tail. This changes the model |
 | Bone Dodge | Wraithrunner | `projectile` | It moves aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Mane: a short, stiff mane. This changes the model |
 | Weightless | Wraithrunner | `fall` | No fall damage | 10% less maximum health | Legs: light, thin hooves |
 | Rattle Flight | Wraithrunner, sub Tidestrider | `critical` | At under 30% health, it runs away from its target fast for 4 seconds | 10% less maximum health | Body: loose, rattling ribs. This changes the model |

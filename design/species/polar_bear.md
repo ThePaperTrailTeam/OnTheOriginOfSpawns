@@ -89,7 +89,7 @@ Towerers stand tall and push their prey away. Their bodies are weak.
 
 The polar bear uses `projectile`, `melee`, `explosion`, `fall`, `fire`,
 `unreached`, `spotted`, `alone`, `crowd`, `critical`, `player_death`,
-`in_water`, `on_land`, `boat`, `trident`, `snow`, and `shield`. An iron
+`in_water`, `on_land`, `boat`, `trident`, `snow`, `shield`, and `cold`. An iron
 golem does not attack a polar bear, so it does not use `golem`. It needs no
 new pressure.
 
@@ -114,7 +114,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Blubber | Icehide | `projectile` | 30% less damage from projectiles | 10% less speed | Body: a pale band on the low rump |
-| Ice Crust | Icehide | `melee` | 2 more armor | 10% less speed | Body: plates of ice on the back. This changes the model |
+| Ice Crust | Icehide | `cold` | 2 more armor | 10% less speed | Body: plates of ice on the back. This changes the model |
 | Wet Fur | Icehide | `fire` | Half the damage from fire | 10% less maximum health | Body: wet, dark fur on the flanks |
 | Shock Fat | Icehide | `explosion` | Half the damage from explosions | 10% less speed | Body: a dense, gray patch on the chest |
 | Snow Pads | Icehide | `fall` | Half the damage from falls | 10% less maximum health | Legs: wide, pale pads on the paws |

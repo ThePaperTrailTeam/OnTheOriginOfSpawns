@@ -99,6 +99,7 @@ Each one is a condition of the death, like "unreached".
 | `critical` | A critical hit kills the zombie | New |
 | `golem` | An iron golem kills the zombie | New |
 | `player_death` | The zombie kills a player. Each gene of the killer rises by its selection rate, and this pressure counts one time | New |
+| `night` | The zombie dies at night | In the mod |
 
 ## Genes
 
@@ -122,7 +123,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Cinder | Stalker, sub Predator | `fire` | Fire immunity, and each hit has a 20% chance to set the player on fire | Rain and water damage it, and 4 less maximum health | Skin: more gray. Hands and feet: dark and red spots |
 | Hush | Stalker | `spotted` | No idle sounds and no hurt sounds | 2 less attack damage | Face: mouth sewn shut |
-| Shade | Stalker | `spotted` | At night, it is almost invisible: translucent, at about 10% opacity | The sun burns it two times faster | Arms and legs: dark, mottled patches |
+| Shade | Stalker | `night` | At night, it is almost invisible: translucent, at about 10% opacity | The sun burns it two times faster | Arms and legs: dark, mottled patches |
 | Burrower | Stalker | `unreached` | At night, it can come up from the ground near a player | It cannot move for 2 seconds after it comes up | Feet and pants: dirt |
 | Lurker | Stalker | `spotted` | It stays out of the view of players. It can come close from behind. In 6 blocks, it attacks as a normal zombie | 25% less follow range | Scalp: a dark shadow, like a hood |
 | Nightborn | Stalker | `sunlight` | 20% more speed and damage at light level 6 or less | 20% less damage at light level 12 or more | Face: pale, bright eyes |

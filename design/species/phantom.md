@@ -82,7 +82,7 @@ Swarmwings come in larger groups. Each phantom is small.
 
 The phantom uses `sunlight`, `fire`, `projectile`, `melee`, `explosion`,
 `unreached`, `spotted`, `alone`, `crowd`, `critical`, `golem`,
-`player_death`, `smite`, and `shield`. It flies, so it does not use `fall`,
+`player_death`, `smite`, `shield`, and `night`. It flies, so it does not use `fall`,
 `in_water`, or `on_land`. It needs no new pressure.
 
 ## Genes
@@ -119,7 +119,7 @@ The visual column gives the region and the mark.
 | Sun Shade | Nightwing | `sunlight` | The sun burns it only one time each 4 seconds, not each second | 10% less damage | Wings: dark, thick wings |
 | Ember Hide | Nightwing | `fire` | Half the fire damage | 10% less flying speed | Body: a scorched, black hide |
 | Pale Bone | Nightwing | `smite` | Smite does half the extra damage | 10% less maximum health | Body: white ribs on the body |
-| Dusk Mend | Nightwing | `alone` | It heals 1 health each 3 seconds at night | 10% less damage | Head: green, glowing eyes |
+| Dusk Mend | Nightwing | `night` | It heals 1 health each 3 seconds at night | 10% less damage | Head: green, glowing eyes |
 | Moon Eye | Nightwing | `player_death` | It sees invisible players in 16 blocks | 10% less flying speed | Head: a large, pale eye |
 | Night Terror | Nightwing, sub Shrieker | `unreached` | Each 15 seconds, the players in 8 blocks get Darkness for 3 seconds | 10% less maximum health | Head: black, empty eyes |
 

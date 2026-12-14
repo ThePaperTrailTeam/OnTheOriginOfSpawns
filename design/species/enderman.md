@@ -85,8 +85,7 @@ Rainwalkers resist water. Their body is thin.
 
 The enderman uses `fire`, `projectile`, `melee`, `explosion`, `fall`,
 `unreached`, `spotted`, `alone`, `crowd`, `critical`, `golem`,
-`player_death`, `in_water`, `on_land`, `night`, `day`, `dry`, `wolf`, and
-`shield`. The sun does not burn it, so it does not use `sunlight`. It needs
+`player_death`, `in_water`, `on_land`, `night`, `day`, `dry`, `wolf`, `shield`, and `cold`. The sun does not burn it, so it does not use `sunlight`. It needs
 no new pressure.
 
 ## Genes
@@ -110,7 +109,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Dread Gaze | Gazer | `spotted` | A player that looks at its face gets Darkness for 4 seconds | 10% less damage | Head: wide, white eyes |
-| Chill Gaze | Gazer | `unreached` | A player that looks at its face gets Slowness II for 2 seconds | 10% less maximum health | Head: pale blue eyes |
+| Chill Gaze | Gazer | `cold` | A player that looks at its face gets Slowness II for 2 seconds | 10% less maximum health | Head: pale blue eyes |
 | Mind Gaze | Gazer | `crowd` | A player that looks at its face gets Nausea for 4 seconds | 10% less maximum health | Head: spiral marks around the eyes |
 | Far Gaze | Gazer | `alone` | It sees a stare from two times as far | 10% less speed | Head: a third eye on the forehead |
 | Weak Gaze | Gazer, sub Bruiser | `melee` | A player that looks at its face gets Weakness for 4 seconds | 10% less speed | Head: gray, tired eyes |

@@ -142,7 +142,7 @@ The visual column gives the region and the mark.
 | Blink | Trickster | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Head: a purple glint in the eyes |
 | Smoke Veil | Trickster | `melee` | When something hurts it, the players in 4 blocks get Blindness for 2 seconds, one time each 20 seconds | 10% less fang damage | Body: a gray smoke on the robe |
 | Fleet | Trickster | `spotted` | 20% more speed | 10% less maximum health | Legs: light, soft boots |
-| Shimmer | Trickster | `unreached` | It is near invisible in the dark | 10% less maximum health | Body: a shimmer on the robe |
+| Shimmer | Trickster | `night` | It is near invisible in the dark | 10% less maximum health | Body: a shimmer on the robe |
 | Decoy | Trickster, sub Conjurer | `crowd` | When something hurts it, it summons 1 vex, one time each 20 seconds | 10% less speed | Hands: a vex charm. This changes the model |
 | Mind Trick | Trickster | `golem` | Iron golems do not target it | 10% less fang damage | Head: a purple mask. This changes the model |
 

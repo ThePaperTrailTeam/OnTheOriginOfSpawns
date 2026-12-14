@@ -89,6 +89,7 @@ The sun does not burn it, and wolves do not attack it, so it does not use
 | Pressure | A spider death counts when | State |
 |---|---|---|
 | `bane` | The killer hit the spider with a weapon with the Bane of Arthropods enchantment | New |
+| `dry` | The spider dies outside a wet biome | In the mod |
 
 ## Genes
 
@@ -143,7 +144,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Digger | Trapdoor | `spotted` | It waits under dirt or sand, then it comes up next to a player | It cannot move for 1 second after it comes up | Body: dirt in the hairs |
+| Digger | Trapdoor | `dry` | It waits under dirt or sand, then it comes up next to a player | It cannot move for 1 second after it comes up | Body: dirt in the hairs |
 | Lurking Fangs | Trapdoor | `alone` | It does not move while a player faces it, until the player is in 4 blocks | 25% less follow range | Head: a dark hood of hair |
 | Day Hunter | Trapdoor | `day` | It attacks players in bright light too | 10% less speed in bright light | Eyes: yellow eyes |
 | Shadow Skin | Trapdoor | `night` | It is almost invisible at a light level of 7 or less | 10% less maximum health | Body: black hairs |

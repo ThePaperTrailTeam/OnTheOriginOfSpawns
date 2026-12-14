@@ -82,7 +82,7 @@ Fearless do not run. They pay for it with their health.
 
 The hoglin uses `fire`, `projectile`, `melee`, `explosion`, `fall`,
 `unreached`, `spotted`, `alone`, `crowd`, `critical`, `golem`,
-`player_death`, `in_water`, `on_land`, `wolf`, and `shield`. It lives in
+`player_death`, `in_water`, `on_land`, `wolf`, `shield`, and `dry`. It lives in
 the Nether, so it does not use `sunlight`, `night`, or `day`. It needs no
 new pressure.
 
@@ -111,7 +111,7 @@ The visual column gives the region and the mark.
 | Hoof Leap | Charger | `fall` | It leaps at its target from 3 to 6 blocks away | 10% less maximum health | Legs: strong back legs |
 | Sidestep Hoof | Charger | `projectile` | It steps aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: a low, lean body |
 | Wild Run | Charger | `spotted` | 20% more speed | 10% more damage taken | Body: a stripe of wild bristles |
-| Dust Kick | Charger, sub Tusker | `melee` | Its hits give Blindness for 2 seconds | 10% less damage | Legs: dirty hooves |
+| Dust Kick | Charger, sub Tusker | `dry` | Its hits give Blindness for 2 seconds | 10% less damage | Legs: dirty hooves |
 
 ### Thickhide genes
 

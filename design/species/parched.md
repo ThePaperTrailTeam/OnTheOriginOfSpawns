@@ -133,7 +133,7 @@ The visual column gives the region and the mark.
 | Stinger | Scorpion | `projectile` | Its arrows give Poison for 4 seconds | 10% less arrow damage | Back: a curled scorpion tail. This changes the model |
 | Pincers | Scorpion | `melee` | Its arrows give Slowness for 2 seconds | 10% less speed | Hands: claws like pincers. This changes the model |
 | Carapace | Scorpion | `explosion` | 4 more armor | 10% less speed | Chest: a dark shell over the ribs. This changes the model |
-| Sand Hide | Scorpion | `spotted` | It is almost invisible while it stands on sand in the day | 10% less maximum health | Body: sand-colored patches |
+| Sand Hide | Scorpion | `day` | It is almost invisible while it stands on sand in the day | 10% less maximum health | Body: sand-colored patches |
 | Venom Sac | Scorpion, sub Fossil | `critical` | When it dies, it leaves a cloud of Poison for 4 seconds | 4 less maximum health | Pelvis: a swollen yellow sac |
 | Tail Whip | Scorpion | `melee` | A player that hits it in melee takes 2 damage | 10% less arrow damage | Spine: spikes down the back |
 
