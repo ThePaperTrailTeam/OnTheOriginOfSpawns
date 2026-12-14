@@ -6,6 +6,7 @@ import io.github.stivengjekaj.originofspawns.evolution.LivingEvolution;
 import io.github.stivengjekaj.originofspawns.notebook.Discovery;
 import io.github.stivengjekaj.originofspawns.notebook.NotebookPayload;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+import io.github.stivengjekaj.originofspawns.registry.ModGameRules;
 import io.github.stivengjekaj.originofspawns.registry.ModItems;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
@@ -27,6 +28,7 @@ public class OriginOfSpawns implements ModInitializer {
 	public void onInitialize() {
 		ModRegistries.register();
 		ModAttachments.register();
+		ModGameRules.register();
 		Evolution.register();
 		ModItems.register();
 		Discovery.register();

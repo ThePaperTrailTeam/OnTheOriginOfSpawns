@@ -1,0 +1,28 @@
+package io.github.stivengjekaj.originofspawns.registry;
+
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
+
+import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
+
+import net.minecraft.world.level.gamerules.GameRule;
+import net.minecraft.world.level.gamerules.GameRuleCategory;
+
+/**
+ * The gamerules of the mod.
+ */
+public final class ModGameRules {
+	/**
+	 * The speed of evolution in percent. 100 is the speed on Normal. The default, -1, follows the difficulty.
+	 */
+	public static final GameRule<Integer> EVOLUTION_SPEED = GameRuleBuilder.forInteger(-1).minValue(-1)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("evolution_speed"));
+
+	private ModGameRules() {
+	}
+
+	/**
+	 * Loads the class, so that the game registers the gamerules.
+	 */
+	public static void register() {
+	}
+}

@@ -15,6 +15,7 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.definition.Pressure;
 import io.github.stivengjekaj.originofspawns.notebook.Discovery;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+import io.github.stivengjekaj.originofspawns.registry.ModGameRules;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -301,7 +302,7 @@ public final class Evolution {
 			for (Identifier id : carried.genes()) {
 				Gene gene = genes.getValue(id);
 				if (gene != null) {
-					pools.select(species, category, id, gene.selectionRate());
+					pools.select(species, category, id, speed(level) * gene.selectionRate());
 				}
 			}
 		}
@@ -316,9 +317,36 @@ public final class Evolution {
 	}
 
 	/**
+	 * Returns the speed of evolution of the world. It multiplies the selection rate of each gene. The gamerule
+	 * {@code originofspawns:evolution_speed} sets it in percent. The default, -1, follows the difficulty.
+	 */
+	public static float speed(ServerLevel level) {
+		return speed(level.getDifficulty(), level.getGameRules().get(ModGameRules.EVOLUTION_SPEED));
+	}
+
+	/**
+	 * Returns the speed of evolution for the difficulty and the gamerule value: 0 on Peaceful, 0.5 on Easy, 1 on
+	 * Normal, and 1.5 on Hard. A gamerule value of 0 or more overrides the difficulty, in percent.
+	 */
+	public static float speed(net.minecraft.world.Difficulty difficulty, int rule) {
+		if (rule >= 0) {
+			return rule / 100.0F;
+		}
+		return switch (difficulty) {
+			case PEACEFUL -> 0.0F;
+			case EASY -> 0.5F;
+			case NORMAL -> 1.0F;
+			case HARD -> 1.5F;
+		};
+	}
+
+	/**
 	 * Raises each gene of the species that counters a pressure that the context matches.
 	 */
 	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context) {
+		if (speed(level) <= 0.0F) {
+			return;
+		}
 		Set<ResourceKey<Pressure>> matched = new HashSet<>();
 		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry
 				: level.registryAccess().lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
@@ -334,7 +362,7 @@ public final class Evolution {
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : level.registryAccess().lookupOrThrow(ModRegistries.GENE).entrySet()) {
 			Gene gene = entry.getValue();
 			if (gene.carriedBy(type) && matched.contains(gene.counters())) {
-				pools.select(species, category, entry.getKey().identifier(), gene.selectionRate());
+				pools.select(species, category, entry.getKey().identifier(), speed(level) * gene.selectionRate());
 			}
 		}
 	}

@@ -54,6 +54,45 @@ public class SelectionTest {
 	}
 
 	@GameTest
+	public void theDifficultySetsTheSpeedOfEvolution(GameTestHelper helper) {
+		var speed = (java.util.function.BiFunction<net.minecraft.world.Difficulty, Integer, Float>)
+				io.github.stivengjekaj.originofspawns.evolution.Evolution::speed;
+		helper.assertValueEqual(speed.apply(net.minecraft.world.Difficulty.PEACEFUL, -1), 0.0F, "no evolution on Peaceful");
+		helper.assertValueEqual(speed.apply(net.minecraft.world.Difficulty.EASY, -1), 0.5F, "half speed on Easy");
+		helper.assertValueEqual(speed.apply(net.minecraft.world.Difficulty.NORMAL, -1), 1.0F, "full speed on Normal");
+		helper.assertValueEqual(speed.apply(net.minecraft.world.Difficulty.HARD, -1), 1.5F, "1.5 times on Hard");
+		helper.assertValueEqual(speed.apply(net.minecraft.world.Difficulty.PEACEFUL, 200), 2.0F, "the gamerule overrides");
+		helper.assertValueEqual(speed.apply(net.minecraft.world.Difficulty.HARD, 0), 0.0F, "a gamerule of 0 stops it");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theEvolutionSpeedGameruleChangesEachSelection(GameTestHelper helper) {
+		var rules = helper.getLevel().getGameRules();
+		var server = helper.getLevel().getServer();
+		var rule = io.github.stivengjekaj.originofspawns.registry.ModGameRules.EVOLUTION_SPEED;
+		int before = rules.get(rule);
+		GenePools pools = GenePools.get(server);
+		BlockPos pos = new BlockPos(1, 1, 1);
+		BiomeCategory category = BiomeCategory.of(helper.getLevel().getBiome(helper.absolutePos(pos)));
+		try {
+			rules.set(rule, 0, server);
+			float heat = pools.frequency(ZOMBIE, category, HEAT_SKIN);
+			plainZombie(helper, pos).hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+			helper.assertValueEqual(pools.frequency(ZOMBIE, category, HEAT_SKIN), heat, "no selection at speed 0");
+			rules.set(rule, 200, server);
+			plainZombie(helper, new BlockPos(3, 1, 3)).hurtServer(helper.getLevel(),
+					helper.getLevel().damageSources().inFire(), 1000.0F);
+			float expected = heat + 0.04F * (1.0F - heat);
+			helper.assertTrue(Math.abs(pools.frequency(ZOMBIE, category, HEAT_SKIN) - expected) < 0.0001F,
+					"two times the rise at 200 percent");
+		} finally {
+			rules.set(rule, before, server);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void fireDeathRaisesTheFireGene(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 1, 1);
 		Zombie zombie = plainZombie(helper, pos);

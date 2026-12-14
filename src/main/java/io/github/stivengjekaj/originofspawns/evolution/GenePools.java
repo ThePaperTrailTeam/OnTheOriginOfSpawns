@@ -70,6 +70,10 @@ public final class GenePools extends SavedData {
 	 * Raises a gene after a death that counts for its pressure. The rise is a part of the distance to 100%.
 	 */
 	public void select(Identifier speciesId, BiomeCategory category, Identifier gene, float rate) {
+		if (rate <= 0.0F) {
+			return;
+		}
+		rate = Math.min(rate, 1.0F);
 		float frequency = frequency(speciesId, category, gene);
 		setFrequency(speciesId, category, gene, frequency + rate * (1.0F - frequency));
 	}
