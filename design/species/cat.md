@@ -142,6 +142,13 @@ The visual column gives the region and the mark.
 | Tree Leap | Percher | `predator` | It jumps 2 blocks high, and it follows its owner up walls of 2 blocks | 10% less maximum health | Legs: dark stripes on the legs |
 | Ambush Perch | Percher, sub Mouser | `predator` | From 2 or more blocks above its prey, its pounce does 2 more damage | 10% less speed on flat ground | Body: dark stripes across the back |
 
+## Display and parasite genes
+
+- Display genes: Spit Hiss and Arched Back. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Nine Lives.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
