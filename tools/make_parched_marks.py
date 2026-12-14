@@ -58,8 +58,8 @@ Pixel plan for the Vultures.
   beside them), with dark sockets.
 - Circler: a ruff of dark feathers round the neck, on the shoulders, the
   gene model circler_ruff.
-- Gorge: a long, hooked jaw of bone like a beak, the gene model
-  gorge_beak.
+- Gorge has a long jaw of bone like a beak, on the texture: pale bone on
+  x 9 to 14 of y 13 to 15, with a dark closing line and a darker hook.
 - Flock has black feathers with gray edges down the spine: on the spine (x
   35 and 36, y 20 to 29) and down the middle of the body wrap of the back
   (x 34 to 37).
@@ -438,33 +438,22 @@ def circler_model():
 
 
 def gorge():
-    # The beak is the gene model gorge_beak.
-    return []
-
-
-def gorge_model():
-    # A long, hooked jaw of bone like a beak: a jaw that juts forward from
-    # the mouth, and a dark hook at its tip that bends down, with a dark
-    # edge where the jaw closes. On the head bone, the face is at z -4, and the
-    # mouth is at y -2.
-    im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
-
-    def jaw(face, x, y):
-        if face == "bottom":
-            return BONE[2]
-        return BONE[0] if face == "top" else DARK if y == 1 else BONE[1]
-
-    def hook(face, x, y):
-        return DARK if y == 1 else BONE[2]
-
-    # The jaw: 4x2x2 at uv (0, 0). The hook: 2x2x1 at uv (12, 0).
-    paint_box(im, 0, 0, 4, 2, 2, jaw)
-    paint_box(im, 12, 0, 2, 2, 1, hook)
-    parts = [
-        {"bone": "head", "uv": [0, 0], "from": [-2, -3, -6], "size": [4, 2, 2]},
-        {"bone": "head", "uv": [12, 0], "from": [-1, -2.5, -7], "size": [2, 2, 1]},
-    ]
-    save_model("gorge_beak", im, parts)
+    # A long jaw of bone like a beak, on the texture: the low face (x 9 to
+    # 14, y 13 to 15) is pale bone, lit from the top, with a dark line where
+    # the jaw closes (y 14) and a darker hook at the tip (x 11 and 12 of
+    # y 15). No model is in the mouth.
+    upper = Mark(BONE[0])
+    line = Mark(DARK)
+    lower = Mark(BONE[1])
+    hook = Mark(BONE[2])
+    for x in range(9, 15):
+        upper.put((x, 13), 245 if x in (11, 12) else 225)
+        line.put((x, 14), 235)
+        (hook if x in (11, 12) else lower).put((x, 15))
+    tex = vanilla(PARCHED)
+    for mark in (upper, lower, hook):
+        follow(mark, tex, 0.4)
+    return [upper, line, lower, hook]
 
 
 def flock():
@@ -837,7 +826,6 @@ MODELS = {
     "long_wind": "originofspawns:long_wind_wrap",
     "whirlwind_volley": "originofspawns:whirlwind_volley_quiver",
     "circler": "originofspawns:circler_ruff",
-    "gorge": "originofspawns:gorge_beak",
     "glide": "originofspawns:glide_wings",
     "stinger": "originofspawns:stinger_tail",
     "carapace": "originofspawns:carapace_shell",
@@ -846,7 +834,7 @@ MODELS = {
 
 PARCHED = "assets/minecraft/textures/entity/skeleton/parched.png"
 
-MODEL_MAKERS = [long_wind_model, whirlwind_volley_model, circler_model, gorge_model, glide_model,
+MODEL_MAKERS = [long_wind_model, whirlwind_volley_model, circler_model, glide_model,
                 stinger_model, carapace_model, amber_heart_model]
 
 

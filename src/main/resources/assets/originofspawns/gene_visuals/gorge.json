@@ -1,5 +1,33 @@
 {
 	"region_map": "originofspawns:textures/region/parched.png",
-	"layers": [],
-	"model": "originofspawns:gorge_beak"
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/gorge_0.png",
+				"tint": "#E8E0C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/gorge_1.png",
+				"tint": "#2A2218"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/gorge_2.png",
+				"tint": "#B8AE98"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/gorge_3.png",
+				"tint": "#6E6656"
+			}
+		}
+	]
 }
