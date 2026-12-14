@@ -134,13 +134,13 @@ The visual column gives the region and the mark.
 | Piglet | Packmate | `alone` | It spawns as a baby with a 25% chance | 10% less maximum health | Head: small, pink ears |
 | Blood Kin | Packmate | `critical` | When it dies, the piglins in 16 blocks get Strength for 10 seconds | 4 less maximum health | Body: a kin mark on the chest |
 | Kin Rally | Packmate | `melee` | 5% more damage for each piglin in 8 blocks, up to 20% | 2 less armor | Arms: a band of kin colors |
-| Ember Kin | Packmate, sub Firewalker | `fire` | The piglins in 8 blocks get Fire Resistance | 10% less maximum health | Body: ember-colored stripes |
+| Ember Kin | Packmate, sub Firewalker | `fire` | The piglins in 8 blocks get Fire Resistance | 10% less maximum health | Body: thin, broken ember cracks in the skin |
 
 ### Firewalker genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Fire Skin | Firewalker | `fire` | Half the fire damage | 10% less speed | Body: a dark, scorched skin |
+| Fire Skin | Firewalker | `fire` | Half the fire damage | 10% less speed | Body: patches of scorched skin with a few glowing cracks |
 | Overworld Lungs | Firewalker | `on_land` | In the Overworld, it turns into a zombified piglin after 60 seconds, not 15 | 10% less maximum health | Head: wide, flared nostrils, and a pale chest |
 | Ash Lung | Firewalker | `explosion` | 30% less damage from explosions | 10% less speed | Body: gray ash on the chest |
 | Hot Blade | Firewalker | `melee` | Its melee hits set the target on fire for 3 seconds | 10% less maximum health | Arms: glowing hands |
