@@ -140,6 +140,13 @@ The visual column gives the region and the mark.
 | Desert Blood | Stayer | `heat` | Half the damage from fire, and it does not burn longer than 2 seconds | 10% less maximum health | Head: a fine face with a pale muzzle |
 | Homing Sense | Stayer, sub Racer | `predator` | When its rider leaves it more than 64 blocks from the last fence where it was on a lead, it walks back to that fence | 10% less maximum health | Head: dark tips on the ears |
 
+## Display and parasite genes
+
+- Display genes: Ram Charge and Clean Jump. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Trail Hardy.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
