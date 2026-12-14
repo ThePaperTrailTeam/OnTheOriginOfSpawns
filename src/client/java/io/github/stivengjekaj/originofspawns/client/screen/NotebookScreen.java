@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
 /**
- * The Beagle Notebook. It has a tab for each species, and a last tab for convergent evolution. Each species has a page
+ * The Beagle Notebook. It has a tab for each species, and a tab for convergent evolution in the head of the page. Each species has a page
  * of genes and a page of families. The tab of a species that is extinct in a biome category has a mark.
  */
 public class NotebookScreen extends Screen {
@@ -116,16 +116,19 @@ public class NotebookScreen extends Screen {
 			addRenderableWidget(tab);
 			x += tabWidth + 2;
 		}
+		// The Convergence tab sits in the head of the page, so that it stays in view when the species tabs are wider
+		// than the screen.
 		Component convergenceName = Component.translatable("screen.originofspawns.notebook.convergence");
 		int convergenceWidth = font.width(convergenceName) + 12;
+		int convergenceX = left + PAGE_WIDTH - PADDING - convergenceWidth;
 		Button convergenceTab = Button.builder(convergenceName, button -> show(convergenceIndex(), lastSection))
-				.bounds(x, top - TAB_HEIGHT, convergenceWidth, TAB_HEIGHT).build();
+				.bounds(convergenceX, top + PADDING - 4, convergenceWidth, TAB_HEIGHT).build();
 		convergenceTab.active = lastSpecies != convergenceIndex();
 		addRenderableWidget(convergenceTab);
-		if (lastSpecies == convergenceIndex()) {
+		if (lastSpecies == convergenceIndex() || pages.isEmpty()) {
 			return;
 		}
-		int sectionX = left + PAGE_WIDTH - PADDING;
+		int sectionX = convergenceX - 6;
 		for (Section section : List.of(Section.FAMILIES, Section.GENES)) {
 			Component name = sectionName(section);
 			int tabWidth = font.width(name) + 12;
