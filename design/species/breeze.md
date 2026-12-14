@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Thunder Call | Tempest | `player_death` | Each 30 seconds, lightning hits a player in 16 blocks that it can see the sky above | 10% less maximum health | Rods: yellow, charged tips |
 | Storm Gale | Tempest, sub Guster | `critical` | At under 30% health, it makes a wind blast that pushes the mobs and players in 6 blocks away | 4 less maximum health | Wind: a dark, storm gray wind |
 
+## Display and parasite genes
+
+- Display genes: Wind Mirror and Fast Spring. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Steel Core.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
