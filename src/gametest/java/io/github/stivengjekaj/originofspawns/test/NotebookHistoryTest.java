@@ -100,4 +100,26 @@ public class NotebookHistoryTest {
 				java.util.List.of(), false, false, pressure)), "prediction.originofspawns.stable", "no history is stable");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theChartHasTheFiveTopGenesOfNowAndFillsAMissingDay(GameTestHelper helper) {
+		GenePools pools = new GenePools();
+		for (int i = 0; i < 7; i++) {
+			pools.setFrequency(ZOMBIE, BiomeCategory.HOT, PlayerPerksTest.id("gene" + i), i / 10.0F);
+		}
+		var samples = java.util.List.of(new PoolHistory.Sample(3, Map.of(PlayerPerksTest.id("gene6"), 0.2F), false),
+				new PoolHistory.Sample(4, Map.of(PlayerPerksTest.id("gene6"), 0.4F), true),
+				new PoolHistory.Sample(6, Map.of(PlayerPerksTest.id("gene6"), 0.6F), false));
+		var history = io.github.stivengjekaj.originofspawns.notebook.NotebookPages.history(ZOMBIE, BiomeCategory.HOT, pools,
+				samples);
+		helper.assertValueEqual(history.genes(), java.util.List.of(PlayerPerksTest.id("gene6"), PlayerPerksTest.id("gene5"),
+				PlayerPerksTest.id("gene4"), PlayerPerksTest.id("gene3"), PlayerPerksTest.id("gene2")),
+				"the 5 genes with the highest frequency now");
+		helper.assertValueEqual(history.firstDay(), 3L, "the chart starts at the first sample");
+		helper.assertValueEqual(history.days(), 4, "days 3 to 6");
+		helper.assertValueEqual(history.value(0, 2), 0.4F, "day 5 takes the values of day 4");
+		helper.assertValueEqual(history.extinct(), java.util.List.of(false, true, true, false), "the extinct days");
+		helper.assertValueEqual(history.value(1, 3), 0.0F, "a gene with no sample is 0");
+		helper.succeed();
+	}
 }

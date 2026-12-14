@@ -11,6 +11,8 @@ import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -18,7 +20,7 @@ import net.minecraft.resources.Identifier;
  * player discovered, and the knowledge percentage of the player. The server sends them when a player opens the
  * notebook.
  */
-public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge)
+public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today)
 		implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
@@ -61,22 +63,68 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 	}
 
 	/**
-	 * The page of one species: its genes, with their frequencies, its family names, and the categories where it is
-	 * extinct now.
+	 * The history of one category for the chart: the 5 genes with the highest frequency now, and their frequency on
+	 * each day from the first day. The values are by gene, then by day. A day can be extinct.
 	 */
-	public record Page(Identifier species, List<Entry> entries, List<FamilyEntry> families, List<BiomeCategory> extinct) {
+	public record History(BiomeCategory category, long firstDay, List<Identifier> genes, List<Float> values,
+			List<Boolean> extinct) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, History> STREAM_CODEC = StreamCodec.composite(
+				Entry.CATEGORY_CODEC, History::category,
+				ByteBufCodecs.VAR_LONG.cast(), History::firstDay,
+				Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).cast(), History::genes,
+				ByteBufCodecs.FLOAT.apply(ByteBufCodecs.list()).cast(), History::values,
+				ByteBufCodecs.BOOL.apply(ByteBufCodecs.list()).cast(), History::extinct,
+				History::new);
+
+		public int days() {
+			return extinct.size();
+		}
+
+		public float value(int gene, int day) {
+			return values.get(gene * days() + day);
+		}
+	}
+
+	/**
+	 * The split day of one family in one category.
+	 */
+	public record Split(BiomeCategory category, String family, long day) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, Split> STREAM_CODEC = StreamCodec.composite(
+				Entry.CATEGORY_CODEC, Split::category,
+				ByteBufCodecs.STRING_UTF8.cast(), Split::family,
+				ByteBufCodecs.VAR_LONG.cast(), Split::day,
+				Split::new);
+	}
+
+	/**
+	 * The page of one species: its genes, with their frequencies, its family names, the categories where it is
+	 * extinct now, the prediction of each category, the history of each category, and the split days.
+	 */
+	public record Page(Identifier species, List<Entry> entries, List<FamilyEntry> families, List<BiomeCategory> extinct,
+			List<Component> predictions, List<History> history, List<Split> splits) {
 		public static final StreamCodec<RegistryFriendlyByteBuf, Page> STREAM_CODEC = StreamCodec.composite(
 				Identifier.STREAM_CODEC.cast(), Page::species,
 				Entry.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::entries,
 				FamilyEntry.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::families,
 				Entry.CATEGORY_CODEC.apply(ByteBufCodecs.list()), Page::extinct,
+				ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::predictions,
+				History.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::history,
+				Split.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::splits,
 				Page::new);
+
+		/**
+		 * Returns the prediction of the category.
+		 */
+		public Component prediction(BiomeCategory category) {
+			return predictions.size() > category.ordinal() ? predictions.get(category.ordinal()) : Component.empty();
+		}
 	}
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, NotebookPayload> STREAM_CODEC = StreamCodec.composite(
 			Page.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::pages,
 			Convergences.Match.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::convergences,
 			ByteBufCodecs.VAR_INT.cast(), NotebookPayload::knowledge,
+			ByteBufCodecs.VAR_LONG.cast(), NotebookPayload::today,
 			NotebookPayload::new);
 
 	@Override

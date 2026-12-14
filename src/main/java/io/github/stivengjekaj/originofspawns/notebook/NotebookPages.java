@@ -14,6 +14,7 @@ import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -38,7 +39,8 @@ public final class NotebookPages {
 			pages.add(page(server, type, found));
 		}
 		return new NotebookPayload(pages, convergences(server, found),
-				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player));
+				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player),
+				server.overworld().getGameTime() / TICKS_PER_DAY);
 	}
 
 	/**
@@ -105,6 +107,56 @@ public final class NotebookPages {
 		Extinctions extinctions = Extinctions.get(server);
 		List<BiomeCategory> extinct = java.util.Arrays.stream(BiomeCategory.values())
 				.filter(category -> extinctions.isExtinct(new Extinctions.Key(species, category))).toList();
-		return new NotebookPayload.Page(species, entries, families, extinct);
+		List<Component> predictions = java.util.Arrays.stream(BiomeCategory.values())
+				.map(category -> Predictions.of(server, species, category)).toList();
+		PoolHistory history = PoolHistory.get(server);
+		List<NotebookPayload.History> lines = java.util.Arrays.stream(BiomeCategory.values())
+				.map(category -> history(species, category, pools, history.samples(species, category))).toList();
+		SplitDays splitDays = SplitDays.get(server);
+		List<NotebookPayload.Split> splits = new ArrayList<>();
+		for (BiomeCategory category : BiomeCategory.values()) {
+			splitDays.days(species, category).forEach((family, day) -> splits.add(new NotebookPayload.Split(category, family, day)));
+		}
+		return new NotebookPayload.Page(species, entries, families, extinct, predictions, lines, splits);
+	}
+
+	/**
+	 * The number of genes in the history chart.
+	 */
+	public static final int HISTORY_GENES = 5;
+	private static final long TICKS_PER_DAY = 24000L;
+
+	/**
+	 * Returns the history of the 5 genes with the highest frequency now in the category. A day with no sample takes
+	 * the values of the day before it.
+	 */
+	public static NotebookPayload.History history(Identifier species, BiomeCategory category, GenePools pools,
+			List<PoolHistory.Sample> samples) {
+		List<Identifier> genes = pools.pool(species, category).entrySet().stream()
+				.filter(entry -> entry.getValue() >= PoolHistory.MIN_FREQUENCY)
+				.sorted(Map.Entry.<Identifier, Float>comparingByValue().reversed().thenComparing(Map.Entry.comparingByKey()))
+				.limit(HISTORY_GENES).map(Map.Entry::getKey).toList();
+		if (samples.isEmpty()) {
+			return new NotebookPayload.History(category, 0L, genes, List.of(), List.of());
+		}
+		long first = samples.getFirst().day();
+		int days = (int) (samples.getLast().day() - first + 1);
+		PoolHistory.Sample[] byDay = new PoolHistory.Sample[days];
+		for (PoolHistory.Sample sample : samples) {
+			byDay[(int) (sample.day() - first)] = sample;
+		}
+		for (int day = 1; day < days; day++) {
+			if (byDay[day] == null) {
+				byDay[day] = byDay[day - 1];
+			}
+		}
+		List<Float> values = new ArrayList<>();
+		for (Identifier gene : genes) {
+			for (PoolHistory.Sample sample : byDay) {
+				values.add(sample.frequencies().getOrDefault(gene, 0.0F));
+			}
+		}
+		List<Boolean> extinct = java.util.Arrays.stream(byDay).map(PoolHistory.Sample::extinct).toList();
+		return new NotebookPayload.History(category, first, genes, values, extinct);
 	}
 }
