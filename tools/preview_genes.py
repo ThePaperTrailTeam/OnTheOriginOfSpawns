@@ -104,6 +104,11 @@ WOLF_COLLAR_PATH = "assets/minecraft/textures/entity/wolf/wolf_collar.png"
 # The red dye: DyeColor.RED, texture diffuse color.
 WOLF_COLLAR_RED = (0xB0, 0x2E, 0x26)
 POLAR_BEAR_PATH = "assets/minecraft/textures/entity/bear/polarbear.png"
+# The bee has a plain, an angry, a nectar, and an angry nectar texture, with
+# one layout. The families show the plain bee. The close-ups show all four.
+BEE_PATH = "assets/minecraft/textures/entity/bee/bee.png"
+BEE_TEXTURES = {"bee": "bee", "bee_angry": "bee_angry", "bee_nectar": "bee_nectar",
+                "bee_angry_nectar": "bee_angry_nectar"}
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
 DEFAULT_REGION_MAP = "originofspawns:textures/region/humanoid.png"
 
@@ -689,6 +694,15 @@ POLAR_BEAR_FAMILIES = {
     "towerers": ["tall_stance", "hammer_blow", "wide_swipe", "front_guard", "looming", "bulk"],
 }
 
+# The families of the bee, from design/species/bee.md.
+BEE_FAMILIES = {
+    "lancers": ["barbed_sting", "second_sting", "needle_point", "fury_sting", "ambush_sting", "bitter_sting"],
+    "venomtails": ["deep_venom", "sap_venom", "fog_venom", "rot_venom", "venom_cloud", "alarm_scent"],
+    "hivemates": ["hive_call", "long_buzz", "hive_memory", "swarm_might", "smother", "escort_flight"],
+    "skimmers": ["fast_wings", "zigzag", "dive_sting", "night_flight", "flit", "wet_wings"],
+    "hardshells": ["chitin", "soot_shell", "burst_shell", "round_shell", "bane_ward", "spiked_shell"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -788,6 +802,11 @@ POLAR_BEAR_EXTRA = next_family_extra(POLAR_BEAR_FAMILIES, {
     "cubkeepers": ["hot_blood", "warning_growl"], "seafarers": ["seal_hunter", "breach"],
     "towerers": ["front_guard", "looming"],
 }, "seafarers")
+BEE_EXTRA = next_family_extra(BEE_FAMILIES, {
+    "lancers": ["barbed_sting", "fury_sting"], "venomtails": ["deep_venom", "rot_venom"],
+    "hivemates": ["long_buzz", "swarm_might"], "skimmers": ["fast_wings", "night_flight"],
+    "hardshells": ["chitin", "round_shell"],
+}, "skimmers")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1503,6 +1522,34 @@ POLAR_BEAR_CUBES = [
     ("left_front_leg", (50, 40), (-2, 0, -2), (4, 10, 6), False),
 ]
 POLAR_BEAR_FRAME, POLAR_BEAR_CLOSEUP = (24, -1, 48, 26), ((50, 28), (0, 14))
+
+# The bee, from AdultBeeModel, in its pose in flight: the legs turn by 45
+# degrees round x, and the wings are flat. The bone "bone" holds the body,
+# the wings, and the legs. The body holds the stinger and the two antennae.
+# The wings and the legs are flat planes. The left wing is mirrored. The
+# previews draw the bee 3 times larger, so the frames are 3 times larger.
+BEE_BONE = (0, 19, 0)
+BEE_PIVOTS = {
+    "bone": BEE_BONE, "body": BEE_BONE, "stinger": BEE_BONE,
+    "left_antenna": child_pivot(BEE_BONE, (0, -2, -5)), "right_antenna": child_pivot(BEE_BONE, (0, -2, -5)),
+    "right_wing": child_pivot(BEE_BONE, (-1.5, -4, -3), (0, -15, 0)),
+    "left_wing": child_pivot(BEE_BONE, (1.5, -4, -3), (0, 15, 0)),
+    "front_legs": child_pivot(BEE_BONE, (1.5, 3, -2), (45, 0, 0)),
+    "middle_legs": child_pivot(BEE_BONE, (1.5, 3, 0), (45, 0, 0)),
+    "back_legs": child_pivot(BEE_BONE, (1.5, 3, 2), (45, 0, 0)),
+}
+BEE_CUBES = [
+    ("body", (0, 0), (-3.5, -4, -5), (7, 7, 10), False),
+    ("stinger", (26, 7), (0, -1, 5), (0, 1, 2), False),
+    ("left_antenna", (2, 0), (1.5, -2, -3), (1, 2, 3), False),
+    ("right_antenna", (2, 3), (-2.5, -2, -3), (1, 2, 3), False),
+    ("right_wing", (0, 18), (-9, 0, 0), (9, 0, 6), False),
+    ("left_wing", (0, 18), (0, 0, 0), (9, 0, 6), True),
+    ("front_legs", (26, 1), (-5, 0, 0), (7, 2, 0), False),
+    ("middle_legs", (26, 3), (-5, 0, 0), (7, 2, 0), False),
+    ("back_legs", (26, 5), (-5, 0, 0), (7, 2, 0), False),
+]
+BEE_FRAME, BEE_CLOSEUP = (36, -30, 72, 50), ((80, 72), (0, 44))
 CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP = (28, 27, 56, 56), ((56, 56), (0, 1))
 
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
@@ -1541,6 +1588,7 @@ NETHER_LOOKS.update({key: (WOLF_CUBES, wolf_pivots(angle), None, [], WOLF_FRAME,
                      for key, angle in WOLF_LOOKS.items()})
 NETHER_LOOKS["polar_bear"] = (POLAR_BEAR_CUBES, POLAR_BEAR_PIVOTS, None, [], POLAR_BEAR_FRAME, POLAR_BEAR_CLOSEUP,
                               False)
+NETHER_LOOKS.update({key: (BEE_CUBES, BEE_PIVOTS, None, [], BEE_FRAME, BEE_CLOSEUP, False) for key in BEE_TEXTURES})
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2153,6 +2201,8 @@ SPECIES = {
     "wolf_angry": (WOLF_VARIANT_PATH.format("angry"), None, WOLF_FAMILIES, WOLF_EXTRA, []),
     **{"wolf_" + v: (WOLF_VARIANT_PATH.format(v), None, WOLF_FAMILIES, WOLF_EXTRA, []) for v in WOLF_VARIANTS},
     "polar_bear": (POLAR_BEAR_PATH, None, POLAR_BEAR_FAMILIES, POLAR_BEAR_EXTRA, []),
+    **{key: ("assets/minecraft/textures/entity/bee/" + name + ".png", None, BEE_FAMILIES, BEE_EXTRA, [])
+       for key, name in BEE_TEXTURES.items()},
 }
 
 
@@ -2305,6 +2355,13 @@ def set_mob(species):
             # look down on it a little from the front at a turn, from behind
             # at a turn, and from the side.
             MOB["sheet_views"] = [(-35, 20), (145, 20), (-90, 5)]
+        if species in BEE_TEXTURES:
+            # The bee is small, so the previews draw it 3 times larger. It
+            # flies at the height of the player, so its sheets look at it
+            # from the front at a turn, from behind at a turn, and from the
+            # side, a little from above.
+            MOB["sheet_views"] = [(-35, 20), (145, 20), (-90, 10)]
+            MOB["grow"] = 3
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
 
 
