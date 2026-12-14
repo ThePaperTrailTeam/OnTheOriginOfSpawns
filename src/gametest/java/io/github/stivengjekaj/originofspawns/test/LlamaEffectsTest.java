@@ -358,4 +358,32 @@ public class LlamaEffectsTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 100)
+	public void aRetreatSpitWalksAwayFromANearTarget(GameTestHelper helper) {
+		for (int x = 0; x <= 7; x++) {
+			for (int z = 0; z <= 7; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+		// The llama has no AI, so only the goal of the test moves its path. A mob with no AI does not fall, so the
+		// test puts it on the ground: a mob finds a path only from the ground.
+		Llama retreat = llama(helper, new BlockPos(3, 1, 3), "test_backpedal");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 3));
+		retreat.setTarget(pig);
+		var goal = new net.minecraft.world.entity.ai.goal.RangedAttackGoal(retreat, 1.25, 40, 20.0F);
+		helper.assertTrue(goal.canUse(), "the llama can spit at the pig");
+		goal.start();
+		double before = pig.distanceToSqr(retreat);
+		// The walk back picks a random place away from the target, so the goal may need more than one tick.
+		helper.onEachTick(() -> {
+			retreat.setOnGround(true);
+			goal.tick();
+		});
+		helper.succeedWhen(() -> {
+			helper.assertFalse(retreat.getNavigation().isDone(), "the llama has a path away from the pig");
+			var end = retreat.getNavigation().getPath().getEndNode();
+			helper.assertTrue(pig.distanceToSqr(Vec3.atBottomCenterOf(end.asBlockPos())) > before,
+					"the path leads away from the pig");
+		});
+	}
 }
