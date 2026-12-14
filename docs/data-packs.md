@@ -864,7 +864,17 @@ and `throw_range` change the time and the range of the spit.
 | `milk_effect` | `effect`, `seconds`, `amplifier` (`0`) | The milk bucket or the stew from the mob also gives the status effect. The milk first removes all effects, as in vanilla |
 | `milk_cooldown` | `seconds` | The mob gives milk or stew only one time in this many seconds. The largest time counts |
 | `drops` | `item`, `count`, `chance` (`1`) | Changes the death drops. A positive count adds this many of the item, with the chance. A negative count takes this many away, but the mob still drops at least one. A mob that dies on fire drops the smelted item |
-| `shear_drops` | `count` (`1`) | The shears give this many more of the item that they give, for example a mushroom of a mooshroom |
+| `shear_drops` | `count` (`1`), `chance` (`1`) | The shears give this many more of the item that they give, with the chance, for example a mushroom of a mooshroom or wool. A negative count gives fewer, but at least one |
+| `shear_second_color` | `count` (`1`) | The shears also give this much wool of the second color of the sheep: the natural color of its other parent, or a random natural color of its biome |
+| `wool_color` | `color` (none), `chance` (`1`) | When the wool of a sheared sheep grows back, it has this color with the chance. With no color, it has the natural color: the color before a player dyed it |
+| `regrow_meals` | `count` | A sheared sheep must eat grass this many times before its wool grows back |
+| `feed_regrow` | none | Food from a player makes the wool of a sheared sheep grow back at once |
+| `graze_rate` | `multiplier` | The mob starts to eat grass this many times as often |
+| `graze_strip` | `chance` (`1`), `radius` (`1`) | When the mob eats a grass block, each grass block in the radius also turns to dirt, with the chance |
+| `hidden_from_hunters` | `blocks`, `hunters` (wolves), `hostile` (`false`), `when` (`always`) | The hunters, and with `hostile` the hostile mobs, target the mob only in this many blocks while the state is true |
+| `calm_near_tempter` | `radius` (`8`) | The mob does not panic while a player that holds its food is in the radius |
+| `tempt_call` | `radius` (`16`) | While the mob follows a player with its food, the mobs of its species in the radius walk to that player too |
+| `panic_jump` | `chance`, `blocks` (`1.5`) | When the mob starts to panic, it gets one jump with the chance: when it runs into a block on the ground, it jumps this high |
 | `growth_aura` | `radius` (`8`), `multiplier` | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it |
 | `calf_growth` | `multiplier` (`1`), `food_multiplier` (`1`) | A bred baby of the mob starts with its age divided by the multiplier. Food that a player gives to a baby with this effect makes it grow the food multiplier times as much |
 | `panic_time` | `multiplier` | Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds old |
@@ -875,6 +885,9 @@ and `throw_range` change the time and the range of the spit.
 A mob that converts into a species that carries all of its genes keeps them,
 and its pedigree. A sheared mooshroom becomes a cow with the same genes.
 For `push_on_hurt`, a `strength` of 0.5 pushes a mob about 3 blocks.
+The tag `#originofspawns:hot_blocks` holds the damage of a magma block and a
+campfire. The vanilla attribute `minecraft:tempt_range` sets how far a mob
+follows a player with its food.
 
 #### Players
 
