@@ -1,0 +1,122 @@
+---
+// The Breeding guide: how parents pass genes, mutation, pedigree, and how to
+// breed a pure line. The numbers come from design/milestone-6.md through
+// site.json. The list of mobs shows only the mobs that have data in the mod.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import site from "../../data/site.json";
+import { url, speciesById } from "../../lib/site.js";
+
+const b = site.breeding;
+const ms = site.roadmap.find((r) => r.key === b.milestone);
+const released = ms?.done;
+// The mobs of the breeding table that the mod has now, and the mobs that had
+// genes before milestone 6.
+const bredNow = [...b.bred.map((x) => x.id), ...b.already].map((id) => speciesById[id]).filter(Boolean);
+const showList = b.bred.some((x) => speciesById[x.id]);
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+---
+<Layout title="Breeding" description="How breeding works in On the Origin of Spawns: how parents pass genes, mutation, pedigree, named lines, and how to breed a pure line.">
+  <PageHeader eyebrow="Your evolution" title="Breeding">
+    In the wild, your kills pick the next generation. On the farm, you pick it. Choose the parents, and their babies carry what you chose.
+  </PageHeader>
+
+  <div class="page container">
+    {!released && (
+      <p class="callout state">Breeding comes with {b.milestone.toLowerCase()}, which is {ms?.inProgress ? "in progress" : "planned"}. This guide gives the rules of the design. The numbers can change before the release. <a href={url("roadmap/#milestone-6")}>What comes next</a></p>
+    )}
+
+    <section class="part" id="genes">
+      <h2>How a baby gets its genes</h2>
+      <div class="two">
+        <div class="prose">
+          <p>A bred baby takes its genes from its two parents, not from the gene pool of its biome.</p>
+          <ul>
+            <li>A gene that <strong>both parents</strong> carry always goes to the baby.</li>
+            <li>A gene that <strong>one parent</strong> carries goes to the baby with a chance of {b.oneParent}%.</li>
+            <li>A baby carries at most {b.maxGenes} genes, as each mob does. If more pass, the baby keeps the genes of its strongest family first.</li>
+            <li><strong>Mutation:</strong> with a chance of {b.mutation}%, the baby swaps one gene for a random gene of its pool. Sometimes luck gives you a trait that neither parent had.</li>
+          </ul>
+          <p>The genes of the baby then give it its family, by the same rules as the wild mobs.</p>
+        </div>
+        <figure class="plate cross" aria-label="An example of a cross">
+          <div class="plate-frame">
+            <div class="parents">
+              <div class="mob"><span class="who">Parent A</span><span class="g both">Dense Fleece</span><span class="g one">Gene B</span></div>
+              <span class="x" aria-hidden="true">&times;</span>
+              <div class="mob"><span class="who">Parent B</span><span class="g both">Dense Fleece</span><span class="g one">Gene C</span></div>
+            </div>
+            <div class="down" aria-hidden="true">&darr;</div>
+            <div class="mob baby"><span class="who">The lamb</span><span class="g both">Dense Fleece <em>always</em></span><span class="g one">Gene B <em>{b.oneParent}%</em></span><span class="g one">Gene C <em>{b.oneParent}%</em></span></div>
+          </div>
+          <figcaption><span class="no">Fig. 1.</span> A cross of two sheep. The gene that both parents share always passes.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="pure-line">
+      <h2>Breed a pure line</h2>
+      <div class="prose">
+        <p>Each family of a farm animal is a trait that you can breed for: more wool, more milk, faster horses, or loyal cats. Each trait has a cost. For example, {b.example}.</p>
+        <ol class="steps">
+          <li><strong>Read the parents.</strong> Look at an animal, and the mob info panel gives its genes. The genes also show on the body, so you can pick from a field.</li>
+          <li><strong>Pair two that share the genes you want.</strong> A shared gene always passes. A gene of one parent passes only half of the time.</li>
+          <li><strong>Keep the best babies, and breed them with each other.</strong> Each generation, more of the babies carry all the genes of the family.</li>
+          <li><strong>Stop when the line is pure.</strong> You can make a pure family in {b.pureIn} generations. Watch for mutations: a lucky one can start a new line.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="part" id="pedigree">
+      <h2>Pedigree and named lines</h2>
+      <div class="prose">
+        <p>Each bred animal remembers its parents and its generation. An animal from the wild is generation 0. A baby is one generation more than its older parent.</p>
+        <p>Put a name tag on a bred animal of generation {b.lineFrom} or more, and the name becomes the name of a line. The Pedigree chapter of the notebook shows each of your lines as a tree of {b.treeGenerations} generations, with the face and the genes of each animal, and how common the trait is in each generation.</p>
+        <p>At the <a href={url("royal-society/")}>Royal Society desk</a>, a share also gives your friends your pedigree pages.</p>
+      </div>
+    </section>
+
+    <section class="part" id="rules">
+      <h2>Good to know</h2>
+      <ul class="prose">
+        <li>The death of a bred animal does not count in the pool. Your farm does not change the wild animals. A wild animal of the same kind still evolves from the world around it.</li>
+        <li>An animal that you tame or breed keeps its genes for life.</li>
+        <li>A baby with no parents, for example from a spawn egg, takes its genes from the pool.</li>
+      </ul>
+    </section>
+
+    {showList && (
+      <section class="part" id="mobs">
+        <h2>Animals that you can breed</h2>
+        <ul class="mobs">
+          {bredNow.map((sp) => (
+            <li><a href={url(`mobs/${sp.id}/`)}>{sp.thumb && <img src={url(sp.thumb)} alt="" height="80" loading="lazy" />}<span>{cap(sp.name)}</span></a></li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </div>
+</Layout>
+
+<style>
+  .state { margin-bottom: var(--s-6); max-width: var(--measure); font-style: italic; }
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: var(--s-7); align-items: start; }
+  .prose li + li { margin-top: var(--s-2); }
+  .steps { padding-left: 1.4em; }
+  .cross .plate-frame { display: grid; gap: var(--s-3); justify-items: center; padding: var(--s-5); }
+  .parents { display: flex; gap: var(--s-4); align-items: center; flex-wrap: wrap; justify-content: center; }
+  .mob { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border: 1px solid var(--border-strong); min-width: 130px; }
+  .who { font-family: var(--font-caps); font-size: var(--fs-md); }
+  .g { font-size: var(--fs-sm); }
+  .g.both { color: var(--ok); }
+  .g.one { color: var(--text-muted); }
+  .g em { color: var(--text-faint); }
+  .x, .down { font-size: var(--fs-xl); color: var(--text-faint); line-height: 1; }
+  .mobs { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s-4); }
+  .mobs li { margin: 0; }
+  .mobs a { display: grid; justify-items: center; gap: var(--s-1); text-decoration: none; color: var(--text); }
+  .mobs img { height: 80px; width: auto; max-width: 100%; object-fit: contain; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; gap: var(--s-5); } }
+</style>

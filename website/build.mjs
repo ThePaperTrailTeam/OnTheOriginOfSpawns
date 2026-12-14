@@ -792,6 +792,33 @@ const records = recordAll[1].split(",").map((x) => recordIds[x.trim()]).map((id)
   return { id, title: t(`advancements.${NS}.${id}.title`), text: t(`advancements.${NS}.${id}.description`) };
 });
 
+// The rules of breeding for the Breeding guide, from design/milestone-6.md.
+// Each number comes from the design. A missing rule fails the build.
+const m6 = sections(read("design/milestone-6.md"));
+const m6Text = (title) => flat(section(m6, title)?.lines.join(" ") || "");
+const m6Number = (title, re, what) => {
+  const m = re.exec(m6Text(title));
+  if (!m) throw new Error(`design/milestone-6.md: the section "${title}" does not give ${what}.`);
+  return m[1];
+};
+const speciesIdOf = (name) => name.toLowerCase().replace(/\s+/g, "_");
+const m6Table = (title) => (tables(section(m6, title)?.lines || [])[0] || []).map((r) => ({ id: speciesIdOf(r.Species), name: r.Species, note: r.Notes || "" }));
+const breeding = {
+  milestone: "Milestone 6",
+  oneParent: Number(m6Number("Artificial selection", /one parent carries goes to the baby with a chance of (\d+)%/, "the chance of a gene of one parent")),
+  maxGenes: Number(m6Number("Artificial selection", /A baby has at most (\d+) genes/, "the most genes of a baby")),
+  mutation: Number(m6Number("Artificial selection", /with a chance of (\d+)%, the baby swaps one gene/, "the chance of a mutation")),
+  pureIn: m6Number("Artificial selection", /make a pure family in ([a-z ]+?) generations/, "the generations to a pure family"),
+  example: m6Number("Selected traits", /For example, (a sheep with .*?slower)\./, "the sheep example"),
+  lineFrom: Number(m6Number("Pedigree", /bred mob of generation (\d+) or more/, "the generation of a line")),
+  treeGenerations: Number(m6Number("Pedigree", /a tree of (\d+) generations/, "the generations of the tree")),
+  bred: m6Table("Mobs that a player breeds"),
+  wild: m6Table("Wild mobs"),
+  already: (/^The (.+?) already\s+have genes/m.exec(section(m6, "Mobs that a player breeds")?.lines.join("\n") || "")?.[1] || "")
+    .replace(/, and /, ", ").split(/,\s*/).map((x) => speciesIdOf(x.replace(/^the /, ""))).filter(Boolean),
+};
+if (breeding.bred.length < 10 || breeding.wild.length < 5) throw new Error("design/milestone-6.md: the species tables of the breeding guide are missing.");
+
 // Small WebP copies of the mob pictures, for the lists of mobs. A list with
 // 45 full pictures is too heavy for a phone. The copies go in public/thumbs/,
 // and the build makes a copy again only when its picture changes.
@@ -853,6 +880,7 @@ const out = {
   groups,
   start,
   records,
+  breeding,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });

@@ -14,6 +14,7 @@ export const NEXT = [
         title: "Breeding",
         text: "Farm animals get genes, and you become the selection. A baby takes the genes of its two parents, not of the pool. Pick the parents well, and in three or four generations you have a pure line.",
         example: "Breed two sheep with Dense Fleece, and the lambs drop one more wool. But they are 10% slower.",
+        link: ["breeding/", "Read the breeding guide"],
       },
       {
         title: "Wild mobs",

@@ -6,6 +6,7 @@ import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import site from "../../data/site.json";
 import { NEXT } from "../../lib/roadmap-text.js";
+import { url } from "../../lib/site.js";
 
 const parts = site.roadmap.filter((r) => r.items.length);
 const byKey = Object.fromEntries(parts.map((r) => [r.key, r]));
@@ -44,6 +45,7 @@ const words = Object.fromEntries(NEXT.map((n) => [n.key, n]));
                   {w.parts.length > 1 && <h3>{p.title}</h3>}
                   <p>{p.text}</p>
                   <p class="example"><span class="label">For example</span> {p.example}</p>
+                  {p.link && <p><a href={url(p.link[0])}>{p.link[1]}</a></p>}
                 </div>
               )) : <ul>{r.items.map((x) => <li>{x}</li>)}</ul>}
             </div>
