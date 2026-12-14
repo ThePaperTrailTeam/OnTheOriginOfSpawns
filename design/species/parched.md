@@ -121,7 +121,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Carrion Eye | Vulture | `critical` | 30% more arrow damage to a player under half health | 10% less speed | Eyes: red rings in the sockets |
 | Circler | Vulture | `melee` | It walks back to keep 10 blocks from its target while it shoots | It shoots 10% less often | Shoulders: a ruff of dark feathers. This changes the model |
-| Gorge | Vulture | `alone` | Each arrow hit heals it 1 health | 2 less armor | Jaw: a long, hooked jaw like a beak. This changes the model |
+| Gorge | Vulture | `alone` | Each arrow hit heals it 1 health | 2 less armor | Face: a bone beak, drawn on the texture |
 | Flock | Vulture | `alone` | Its spawn groups have 1 more parched | Each parched of the group has 15% less maximum health | Back: black feathers down the spine |
 | Glide | Vulture, sub Windcarver | `fall` | No fall damage, and it jumps 50% higher | 50% more explosion damage | Arms: bone wings with feathers under the arms. This changes the model |
 | Watcher | Vulture | `spotted` | It sees invisible players | 10% less maximum health | Head: a bald, wrinkled crown |
