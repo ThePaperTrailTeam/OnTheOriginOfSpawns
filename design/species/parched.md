@@ -147,6 +147,7 @@ The visual column gives the region and the mark.
 | Stoneskin | Fossil | `projectile` | 4 more armor | 15% less speed | Skull: cracks filled with stone |
 | Sediment | Fossil, sub Scorpion | `fire` | It heals 1 health each 3 seconds while it stands on sand | 25% more fire damage | Feet: layers of packed sand |
 | Last Stand | Fossil | `critical` | 30% more damage while its health is under half | 20% less damage while its health is over half | Ribs: one rib that is broken |
+| Dry Bones | Fossil | `wolf` | Wolves do not target it | 15% less damage | Bones: cracked and dusty |
 
 ## Gene details
 
