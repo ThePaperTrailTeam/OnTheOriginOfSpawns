@@ -138,6 +138,13 @@ The visual column gives the region and the mark.
 | Thorn Skin | Scrubrunner | `heat` | It takes no damage from cactus and berry bushes, and they do not slow it | 10% less maximum health | Tail: dark rings round the tail |
 | Den Run | Scrubrunner, sub Denner | `player` | When a threat comes near, it runs to sand or dirt in 8 blocks and digs in there | It rolls up only when it cannot reach sand or dirt | Shell: a dusty brown edge on the back bands |
 
+## Display and parasite genes
+
+- Display genes: Thorn Skin and Bristle Bands. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Night Forage and Fat Reserve.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
