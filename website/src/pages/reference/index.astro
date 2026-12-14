@@ -1,0 +1,30 @@
+---
+// The Reference part of the wiki: the full rules and data, for pack makers,
+// server owners, and players who like the numbers.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+import { REFERENCE } from "../../lib/nav.js";
+---
+<Layout title="Reference" description="The full rules and data of On the Origin of Spawns: evolution, world rules, families, genes, perks, data packs, and the roadmap.">
+  <PageHeader eyebrow="Reference" title="The full rules">
+    The guides tell you what to do. These pages give each rule and each number, for pack makers, server owners, and players who like the details. The build of this wiki reads them from the files of the mod, version {site.version}.
+  </PageHeader>
+  <div class="page container">
+    <ul class="contents">
+      {REFERENCE.map((r) => (
+        <li><a href={url(r.path)}><span class="t">{r.title}</span><span class="d">{r.text}</span></a></li>
+      ))}
+    </ul>
+  </div>
+</Layout>
+
+<style>
+  .contents { max-width: 900px; gap: var(--s-4); }
+  @media (max-width: 640px) {
+    .contents a { display: grid; gap: 2px; }
+    .contents a::after { display: none; }
+    .contents .d { text-align: left; }
+  }
+</style>

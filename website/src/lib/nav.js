@@ -1,14 +1,24 @@
-// The pages of the wiki, in the order of the navigation.
+// The navigation of the wiki. The main links answer the questions of a
+// player. The pages with the full rules and data are under Reference.
+// A link is the current link on its own page and on each page in "also".
+
+// The reference pages, in the order of the Reference page.
+export const REFERENCE = [
+  { path: "evolution/", title: "How evolution works", text: "Gene pools, pressures, selection, and a simulator of a pool" },
+  { path: "world-rules/", title: "World rules", text: "Gene flow, the speed of evolution, and extinction" },
+  { path: "families/", title: "Families", text: "The tiers, minor families, and hybrids of each mob" },
+  { path: "genes/", title: "Genes", text: "Each gene with its picture, its gain, and its cost" },
+  { path: "player/#perks", title: "Perks", text: "The full list of perks, with XP costs and pairs" },
+  { path: "data-packs/", title: "Data packs", text: "Add your own genes, families, and pressures" },
+  { path: "roadmap/", title: "Roadmap", text: "The milestones to version 1.0.0" },
+];
+
 export const PAGES = [
-  { path: "", title: "Home" },
-  { path: "evolution/", title: "Evolution" },
-  { path: "world-rules/", title: "World rules" },
-  { path: "families/", title: "Families" },
-  { path: "genes/", title: "Genes" },
-  { path: "player/", title: "Player" },
-  { path: "notebook/", title: "Notebook" },
-  { path: "royal-society/", title: "Royal Society" },
-  { path: "data-packs/", title: "Data packs" },
-  { path: "roadmap/", title: "Roadmap" },
+  { path: "start/", title: "Start" },
+  { path: "mobs/", title: "Mobs" },
+  { path: "player/", title: "Your evolution" },
+  { path: "notebook/", title: "The notebook" },
+  { path: "royal-society/", title: "Multiplayer" },
+  { path: "reference/", title: "Reference", also: REFERENCE.map((r) => r.path).filter((p) => !p.includes("#")) },
   { path: "download/", title: "Download" },
 ];
