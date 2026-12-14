@@ -32,15 +32,27 @@ public final class NotebookPages {
 	 * Returns a page for each species that has genes or families, in the order of their ids.
 	 */
 	public static NotebookPayload pages(ServerPlayer player) {
-		MinecraftServer server = player.level().getServer();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
+		return pages(player.level().getServer(), found,
+				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player), java.util.Optional.empty());
+	}
+
+	/**
+	 * Returns the pages of the notebook of another player, to read only.
+	 */
+	public static NotebookPayload readOnly(MinecraftServer server, NotebookCopy copy, String owner) {
+		return pages(server, copy.families(), io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server,
+				copy.families(), copy.genes()), java.util.Optional.of(new NotebookPayload.ReadOnly(owner, copy)));
+	}
+
+	private static NotebookPayload pages(MinecraftServer server, DiscoveredFamilies found, int knowledge,
+			java.util.Optional<NotebookPayload.ReadOnly> readOnly) {
 		List<NotebookPayload.Page> pages = new ArrayList<>();
 		for (EntityType<?> type : species(server)) {
 			pages.add(page(server, type, found));
 		}
-		return new NotebookPayload(pages, convergences(server, found),
-				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player),
-				server.overworld().getGameTime() / TICKS_PER_DAY);
+		return new NotebookPayload(pages, convergences(server, found), knowledge,
+				server.overworld().getGameTime() / TICKS_PER_DAY, readOnly);
 	}
 
 	/**

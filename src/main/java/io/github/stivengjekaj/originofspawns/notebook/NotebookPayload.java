@@ -20,7 +20,8 @@ import net.minecraft.resources.Identifier;
  * player discovered, and the knowledge percentage of the player. The server sends them when a player opens the
  * notebook.
  */
-public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today)
+public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today,
+		java.util.Optional<ReadOnly> readOnly)
 		implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
@@ -125,7 +126,18 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 			Convergences.Match.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::convergences,
 			ByteBufCodecs.VAR_INT.cast(), NotebookPayload::knowledge,
 			ByteBufCodecs.VAR_LONG.cast(), NotebookPayload::today,
+			ByteBufCodecs.optional(ReadOnly.STREAM_CODEC), NotebookPayload::readOnly,
 			NotebookPayload::new);
+
+	/**
+	 * The notebook of another player: the name of its owner, and its pages. The reader learns nothing from them.
+	 */
+	public record ReadOnly(String owner, NotebookCopy pages) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, ReadOnly> STREAM_CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8.cast(), ReadOnly::owner,
+				NotebookCopy.STREAM_CODEC, ReadOnly::pages,
+				ReadOnly::new);
+	}
 
 	@Override
 	public Type<NotebookPayload> type() {
