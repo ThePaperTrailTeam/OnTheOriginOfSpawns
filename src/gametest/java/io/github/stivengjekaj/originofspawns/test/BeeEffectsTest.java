@@ -99,4 +99,19 @@ public class BeeEffectsTest {
 				"an angry bee has its first strike");
 		helper.succeed();
 	}
+
+	static final ReusedEffects.Maker BEE_MAKER = (helper, pos, genes) -> bee(helper, pos, genes);
+
+	@GameTest
+	public void theHitGenesActOnTheStingOfABee(GameTestHelper helper) {
+		ReusedEffects.meleeHitGenes(helper, BEE_MAKER);
+		Bee stinger = bee(helper, new BlockPos(5, 1, 5));
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(6, 1, 5))));
+		helper.assertTrue(stinger.doHurtTarget(helper.getLevel(), player), "the bee stings the player");
+		helper.assertTrue(stinger.getAttachedOrElse(ModAttachments.COMBAT,
+				io.github.stivengjekaj.originofspawns.evolution.CombatRecord.NONE).damagedPlayer(),
+				"the sting counts as a hit on a player for the death facts");
+		helper.succeed();
+	}
 }

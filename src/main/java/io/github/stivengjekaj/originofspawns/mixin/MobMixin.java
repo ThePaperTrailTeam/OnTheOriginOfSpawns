@@ -133,14 +133,7 @@ public abstract class MobMixin {
 		if (!info.getReturnValueZ()) {
 			return;
 		}
-		Mob self = (Mob) (Object) this;
-		GeneCombat.onHit(self, target);
-		if (target instanceof Player) {
-			CombatRecord record = self.getAttachedOrElse(ModAttachments.COMBAT, CombatRecord.NONE);
-			if (!record.damagedPlayer()) {
-				self.setAttached(ModAttachments.COMBAT, record.withDamagedPlayer());
-			}
-		}
+		GeneCombat.onMeleeHit((Mob) (Object) this, target);
 	}
 
 	/**

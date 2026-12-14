@@ -795,6 +795,20 @@ public final class GeneCombat {
 	}
 
 	/**
+	 * Runs the effects of a melee hit that hurt the target, and records a hit on a player for the death facts. The
+	 * vanilla melee attack of a mob calls it. A mob with its own melee attack, such as the bee, calls it too.
+	 */
+	public static void onMeleeHit(Mob mob, Entity target) {
+		onHit(mob, target);
+		if (target instanceof Player) {
+			CombatRecord record = mob.getAttachedOrElse(ModAttachments.COMBAT, CombatRecord.NONE);
+			if (!record.damagedPlayer()) {
+				mob.setAttached(ModAttachments.COMBAT, record.withDamagedPlayer());
+			}
+		}
+	}
+
+	/**
 	 * Runs the effects that act when the mob hits a target.
 	 */
 	public static void onHit(Mob mob, Entity target) {
