@@ -139,6 +139,13 @@ The visual column gives the region and the mark.
 | Mirror Scales | Silverskin | `predator` | In an ocean, predators target it only in 6 blocks | 10% less maximum health | Body: bright, silver flanks |
 | Run Red | Silverskin, sub Upstreamer | `predator` | In a river, it takes 20% less damage with 3 or more salmon in 6 blocks | In a river, predators target it from 25% farther | Body: a red back in a river, and a silver back in an ocean |
 
+## Display and parasite genes
+
+- Display genes: Run Red and Rapids Leap. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Thick Flesh.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
