@@ -165,6 +165,9 @@ def write_species(genes, model_genes, region_map, textures, label, depth=0.5, fu
         for mark in marks:
             if isinstance(mark, Mark):
                 tex = texs.get(mark.target, texs[None])
+                if mark.size == 64 and mark.height == 64 and tex.size != (64, 64):
+                    # A mark covers the whole texture of the species.
+                    mark.size, mark.height = tex.size
                 if mark.tint not in keep and mark.target is None:
                     settle(mark, tex)
                 follow(mark, tex, depth)
