@@ -140,6 +140,13 @@ The visual column gives the region and the mark.
 | Gulp Air | Shorehugger | `drown` | It lives two times as long out of water | 10% less speed in water | Head: pale, wide gill covers |
 | Flop Back | Shorehugger, sub Swiftfin | `hunger` | Out of water, it flops toward the nearest water in 6 blocks | 10% less maximum health | Fins: thick, dark side fins |
 
+## Display and parasite genes
+
+- Display genes: Flash Turn and Quick Fin. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Tight School.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
