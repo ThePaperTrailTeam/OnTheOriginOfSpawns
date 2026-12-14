@@ -66,6 +66,11 @@ final class BalanceSimulation {
 	/** The deaths in the sun in each day of a species that burns in daylight. */
 	static final int SUN_DEATHS_PER_DAY = 2;
 	static final float SPEED = 1.0F;
+	/** The deaths in each day that do not come from the player, in the category of the player. */
+	static final int WORLD_DEATHS_PER_DAY = 2;
+	/** The causes of the deaths that do not come from the player, and the part of each. */
+	static final Map<String, Float> WORLD_CAUSES = new LinkedHashMap<>(Map.of("golem", 0.3F, "fall", 0.25F,
+			"explosion", 0.2F, "wolf", 0.1F, "lava", 0.15F));
 
 	static final Set<String> BURNS_IN_DAYLIGHT = Set.of("zombie", "zombie_villager", "skeleton", "stray", "bogged",
 			"drowned", "phantom");
@@ -129,6 +134,11 @@ final class BalanceSimulation {
 			Map<Identifier, int[]> tierDays, Map<String, Float> counters, List<Integer> extinctions) {
 	}
 
+	/** Multiplies each selection, for a sweep of the rates. The value 1 uses the rates of the data. */
+	float selectionScale = 1.0F;
+	/** Multiplies each decay rate, for a sweep of the rates. */
+	float decayScale = 1.0F;
+
 	private final ServerLevel level;
 	private final ServerPlayer player;
 	private final Registry<Gene> genes;
@@ -157,11 +167,22 @@ final class BalanceSimulation {
 	 */
 	Set<Identifier> families(EntityType<?> type) {
 		Set<Identifier> families = new TreeSet<>();
-		for (var entry : Evolution.genesOf(genes, type)) {
+		for (var entry : genesOf(type)) {
 			families.add(entry.getValue().family());
 			entry.getValue().subFamily().ifPresent(families::add);
 		}
 		return families;
+	}
+
+	/**
+	 * Returns the genes that the species can carry, except the genes that only the tests add.
+	 */
+	List<Map.Entry<ResourceKey<Gene>, Gene>> genesOf(EntityType<?> type) {
+		return Evolution.genesOf(genes, type).stream().filter(entry -> !isTestGene(entry.getKey().identifier())).toList();
+	}
+
+	static boolean isTestGene(Identifier id) {
+		return id.getPath().startsWith("test_");
 	}
 
 	static ResourceKey<Pressure> pressure(String name) {
@@ -169,10 +190,11 @@ final class BalanceSimulation {
 	}
 
 	Run run(EntityType<?> type, BiomeCategory category, Profile profile, int killsPerDay, long seed) {
+		float speed = SPEED * selectionScale;
 		RandomSource random = RandomSource.create(seed);
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		String name = species.getPath();
-		var speciesGenes = Evolution.genesOf(genes, type);
+		var speciesGenes = genesOf(type);
 		GenePools pools = new GenePools();
 		// A species that lives in the world has a pool in each category, so that its genes flow between them.
 		for (BiomeCategory each : BiomeCategory.values()) {
@@ -205,10 +227,10 @@ final class BalanceSimulation {
 				Set<DeathCondition> facts = facts(category, profile, aquatic, random);
 				DamageSource source = random.nextFloat() < profile.fire ? level.damageSources().onFire()
 						: profile == Profile.BOW ? arrow() : level.damageSources().playerAttack(player);
-				Evolution.select(pools, level.registryAccess(), type, category, new DeathContext(source, facts), SPEED);
+				Evolution.select(pools, level.registryAccess(), type, category, new DeathContext(source, facts), speed);
 				if (random.nextFloat() < CROWD_SHARE) {
 					Evolution.select(pools, level.registryAccess(), type, category,
-							new DeathContext(source, Set.of(DeathCondition.CROWD)), SPEED);
+							new DeathContext(source, Set.of(DeathCondition.CROWD)), speed);
 				}
 			}
 			if (BURNS_IN_DAYLIGHT.contains(name) && !extinctions.isExtinct(key)) {
@@ -218,16 +240,32 @@ final class BalanceSimulation {
 					facts.add(DeathCondition.DAY);
 					facts.add(DeathCondition.ALONE);
 					Evolution.select(pools, level.registryAccess(), type, category,
-							new DeathContext(level.damageSources().onFire(), facts), SPEED);
+							new DeathContext(level.damageSources().onFire(), facts), speed);
 				}
+			}
+			for (int i = 0; i < WORLD_DEATHS_PER_DAY && !extinctions.isExtinct(key); i++) {
+				Set<DeathCondition> facts = categoryFacts(category, aquatic, random);
+				facts.add(random.nextFloat() < NIGHT_SHARE ? DeathCondition.NIGHT : DeathCondition.DAY);
+				if (random.nextFloat() < ALONE_SHARE) {
+					facts.add(DeathCondition.ALONE);
+				}
+				String cause = cause(random);
+				if (cause.equals("golem")) {
+					facts.add(DeathCondition.GOLEM);
+				}
+				if (cause.equals("wolf")) {
+					facts.add(DeathCondition.WOLF);
+				}
+				Evolution.select(pools, level.registryAccess(), type, category, new DeathContext(source(cause), facts),
+						speed);
 			}
 			if (random.nextFloat() < PLAYER_DEATHS_PER_DAY && !extinctions.isExtinct(key)) {
 				List<Identifier> killer = roll(pools, species, category, speciesGenes, random);
-				Evolution.raiseKiller(pools, genes, species, category, killer, SPEED);
+				Evolution.raiseKiller(pools, genes, species, category, killer, speed);
 				Evolution.select(pools, level.registryAccess(), type, category,
-						new DeathContext(level.damageSources().generic(), Set.of(DeathCondition.PLAYER_DEATH)), SPEED);
+						new DeathContext(level.damageSources().generic(), Set.of(DeathCondition.PLAYER_DEATH)), speed);
 			}
-			PlayerPressure.apply(pools, level.registryAccess(), category, daily, SPEED);
+			PlayerPressure.apply(pools, level.registryAccess(), category, daily, speed);
 			pools.decayTo(day, id -> decayRate(id));
 
 			for (BiomeCategory each : BiomeCategory.values()) {
@@ -283,7 +321,55 @@ final class BalanceSimulation {
 
 	private double decayRate(Identifier id) {
 		Gene gene = genes.getValue(id);
-		return gene != null ? gene.decayRate() : 0.01;
+		return Math.min(1.0, (gene != null ? gene.decayRate() : 0.01) * decayScale);
+	}
+
+	private static String cause(RandomSource random) {
+		float roll = random.nextFloat();
+		for (var entry : WORLD_CAUSES.entrySet()) {
+			roll -= entry.getValue();
+			if (roll < 0.0F) {
+				return entry.getKey();
+			}
+		}
+		return "fall";
+	}
+
+	private DamageSource source(String cause) {
+		return switch (cause) {
+			case "golem" -> level.damageSources().mobAttack(EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND));
+			case "wolf" -> level.damageSources().mobAttack(EntityTypes.WOLF.create(level, EntitySpawnReason.COMMAND));
+			case "explosion" -> level.damageSources().explosion(null, null);
+			case "lava" -> level.damageSources().lava();
+			default -> level.damageSources().fall();
+		};
+	}
+
+	/**
+	 * Applies only the daily pressure of a class or of a perk, for some days, in one category, to all species at
+	 * once. It returns, for each species, the part of the mobs that carries a gene against the pressures.
+	 */
+	Map<EntityType<?>, Float> pressureOnly(Map<String, Float> daily, BiomeCategory category, int days, long seed) {
+		RandomSource random = RandomSource.create(seed);
+		GenePools pools = new GenePools();
+		Map<ResourceKey<Pressure>, Float> keys = new HashMap<>();
+		daily.forEach((name, weight) -> keys.put(pressure(name), weight));
+		pools.decayTo(0L, id -> decayRate(id));
+		for (int day = 1; day <= days; day++) {
+			PlayerPressure.apply(pools, level.registryAccess(), category, keys, SPEED * selectionScale);
+			pools.decayTo(day, id -> decayRate(id));
+		}
+		Map<EntityType<?>, Float> result = new LinkedHashMap<>();
+		for (EntityType<?> type : species()) {
+			Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+			var speciesGenes = genesOf(type);
+			List<List<Identifier>> mobs = new ArrayList<>();
+			for (int i = 0; i < SAMPLES * 2; i++) {
+				mobs.add(roll(pools, id, category, speciesGenes, random));
+			}
+			result.put(type, share(mobs, keys.keySet()));
+		}
+		return result;
 	}
 
 	private DamageSource arrow() {

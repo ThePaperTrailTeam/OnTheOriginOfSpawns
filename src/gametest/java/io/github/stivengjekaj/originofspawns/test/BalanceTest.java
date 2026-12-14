@@ -55,6 +55,11 @@ public class BalanceTest {
 			return;
 		}
 		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		String sweep = System.getenv("ORIGINOFSPAWNS_BALANCE_SWEEP");
+		if (sweep != null) {
+			sweep(helper, simulation, sweep);
+			return;
+		}
 		List<EntityType<?>> species = simulation.species();
 		List<BalanceSimulation.Run> runs = new ArrayList<>();
 		Map<EntityType<?>, List<Integer>> farms = new HashMap<>();
@@ -75,6 +80,60 @@ public class BalanceTest {
 				helper.assertTrue(false, "the simulation runs");
 			}
 			write(helper, simulation, species, runs, farms);
+		});
+	}
+
+	/**
+	 * Runs the simulation for each pair of a selection scale and a decay scale, for example "0.1:1,0.05:2", and
+	 * writes one line for each pair to the log. A sweep finds the rates before a change to the data.
+	 */
+	private static void sweep(GameTestHelper helper, BalanceSimulation simulation, String pairs) {
+		List<EntityType<?>> species = simulation.species();
+		String[] list = pairs.split(",");
+		int[] next = {0};
+		helper.succeedWhen(() -> {
+			if (next[0] < list.length) {
+				String[] pair = list[next[0]++].split(":");
+				simulation.selectionScale = Float.parseFloat(pair[0]);
+				simulation.decayScale = Float.parseFloat(pair[1]);
+				List<BalanceSimulation.Run> runs = new ArrayList<>();
+				long seed = 1L;
+				for (EntityType<?> type : species) {
+					for (BiomeCategory category : BiomeCategory.values()) {
+						for (BalanceSimulation.Profile profile : BalanceSimulation.Profile.values()) {
+							runs.add(simulation.run(type, category, profile, BalanceSimulation.KILLS_PER_DAY, seed++));
+						}
+					}
+				}
+				StringBuilder line = new StringBuilder("Sweep selection " + pair[0] + " decay " + pair[1] + ":");
+				for (BalanceSimulation.Profile profile : BalanceSimulation.Profile.values()) {
+					List<Integer> days = runs.stream().filter(run -> run.profile() == profile)
+							.map(run -> run.adaptedDay() < 0 ? 999 : run.adaptedDay()).toList();
+					long inRange = days.stream().filter(value -> value >= 5 && value <= 15).count();
+					line.append(" ").append(lower(profile)).append(" median ").append(median(days)).append(" in 5-15 ")
+							.append(inRange).append("/").append(days.size()).append(";");
+				}
+				long over = runs.stream().mapToLong(run -> run.finalPool().values().stream().filter(v -> v > TAKE_OVER).count()).sum();
+				line.append(" genes over 0.8: ").append(over).append(" in ").append(runs.size()).append(" runs;");
+				int families = 0;
+				int three = 0;
+				for (EntityType<?> type : species) {
+					for (Identifier family : simulation.families(type)) {
+						families++;
+						if (runs.stream().anyMatch(run -> run.species() == type
+								&& run.tierDays().getOrDefault(family, new int[] {-1, -1, -1})[2] > 0)) {
+							three++;
+						}
+					}
+				}
+				line.append(" families at tier 3: ").append(three).append("/").append(families).append(";");
+				for (String column : runs.getFirst().counters().keySet()) {
+					double mean = runs.stream().mapToDouble(run -> run.counters().get(column)).average().orElse(0.0);
+					line.append(" ").append(column).append(String.format(Locale.ROOT, " %.2f", mean));
+				}
+				OriginOfSpawns.LOGGER.info(line.toString());
+				helper.assertTrue(false, "the sweep runs");
+			}
 		});
 	}
 
@@ -163,8 +222,25 @@ public class BalanceTest {
 				}
 			});
 		}
-		out.append("| Gene | Runs, of 18 for its species |\n|---|---|\n");
-		takeOver.entrySet().stream().sorted(Map.Entry.<Identifier, Integer>comparingByValue().reversed())
+		var geneRegistry = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.GENE);
+		Map<String, int[]> byPressure = new TreeMap<>();
+		for (var entry : geneRegistry.entrySet()) {
+			if (BalanceSimulation.isTestGene(entry.getKey().identifier())) {
+				continue;
+			}
+			int[] counts = byPressure.computeIfAbsent(entry.getValue().counters().identifier().getPath(), p -> new int[2]);
+			counts[0]++;
+			if (takeOver.containsKey(entry.getKey().identifier())) {
+				counts[1]++;
+			}
+		}
+		out.append("| Pressure | Genes | Genes that take over in one run or more |\n|---|---|---|\n");
+		byPressure.forEach((pressure, counts) -> out.append("| ").append(pressure).append(" | ").append(counts[0])
+				.append(" | ").append(counts[1]).append(" |\n"));
+		out.append("\nThe genes that take over in the most runs:\n\n");
+		out.append("| Gene | Runs |\n|---|---|\n");
+		takeOver.entrySet().stream().filter(entry -> !BalanceSimulation.isTestGene(entry.getKey()))
+				.sorted(Map.Entry.<Identifier, Integer>comparingByValue().reversed()).limit(20)
 				.forEach(entry -> out.append("| ").append(entry.getKey().getPath()).append(" | ")
 						.append(entry.getValue()).append(" |\n"));
 		out.append("\nGenes that take over in all 6 categories with one profile:\n\n");
@@ -193,13 +269,16 @@ public class BalanceTest {
 		int total = 0;
 		for (var entry : genes.entrySet()) {
 			Identifier id = entry.getKey().identifier();
+			if (BalanceSimulation.isTestGene(id)) {
+				continue;
+			}
 			if (highest.getOrDefault(id, 0.0F) < NEVER_RISES) {
 				String pressure = entry.getValue().counters().identifier().getPath();
 				never.computeIfAbsent(pressure, p -> new ArrayList<>()).add(id.getPath());
 				total++;
 			}
 		}
-		out.append(total).append(" of ").append(genes.size()).append(" genes never rise. By the pressure that they counter:\n\n");
+		out.append(total).append(" of ").append(genes.stream().count() - genes.keySet().stream().filter(BalanceSimulation::isTestGene).count()).append(" genes never rise. By the pressure that they counter:\n\n");
 		out.append("| Pressure | Genes | Examples |\n|---|---|---|\n");
 		never.forEach((pressure, list) -> out.append("| ").append(pressure).append(" | ").append(list.size()).append(" | ")
 				.append(String.join(", ", list.stream().sorted().limit(6).toList())).append(" |\n"));
@@ -211,6 +290,9 @@ public class BalanceTest {
 		int families = 0;
 		for (EntityType<?> type : species) {
 			for (Identifier family : simulation.families(type)) {
+				if (family.getPath().equals("test")) {
+					continue;
+				}
 				families++;
 				out.append("| ").append(name(type)).append(" | ").append(family.getPath());
 				int reachThree = 0;
@@ -265,6 +347,37 @@ public class BalanceTest {
 			long count = genes.stream().filter(gene -> gene.counters().equals(BalanceSimulation.pressure(entry.getValue())))
 					.count();
 			out.append("| ").append(entry.getKey()).append(" (").append(entry.getValue()).append(") | ").append(count).append(" |\n");
+		}
+
+		out.append("\n## The strength of each class and perk\n\n");
+		out.append("Only the daily pressure of one class (weight 3) or one perk (weight 1) acts, in each category, on all ")
+				.append("species. The value is the part of the mobs that carries a gene against it, the mean of all species ")
+				.append("and categories. A low value means that the mobs cannot adapt to it, so it is strong.\n\n");
+		out.append("| Class or perk | XP cost | Day 15 | Day 30 |\n|---|---|---|---|\n");
+		var perkRegistry = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PERK);
+		Map<String, Map<String, Float>> sets = new java.util.LinkedHashMap<>();
+		BalanceSimulation.CLASSES.forEach((name, pressure) -> sets.put(name, Map.of(pressure, 3.0F)));
+		for (var entry : new TreeMap<>(perkRegistry.entrySet().stream().collect(
+				java.util.stream.Collectors.toMap(e -> e.getKey().identifier().getPath(), Map.Entry::getValue))).entrySet()) {
+			entry.getValue().pressure().ifPresent(pressure -> sets.put(entry.getKey(), Map.of(pressure.identifier().getPath(), 1.0F)));
+		}
+		for (var entry : sets.entrySet()) {
+			double[] means = new double[2];
+			int[] dayList = {15, 30};
+			for (int i = 0; i < 2; i++) {
+				double sum = 0.0;
+				int count = 0;
+				for (BiomeCategory category : BiomeCategory.values()) {
+					for (float value : simulation.pressureOnly(entry.getValue(), category, dayList[i], 7L).values()) {
+						sum += value;
+						count++;
+					}
+				}
+				means[i] = sum / count;
+			}
+			var perk = perkRegistry.getValue(PlayerPerksTest.id(entry.getKey()));
+			out.append("| ").append(entry.getKey()).append(" | ").append(perk == null ? "class" : perk.xpCost())
+					.append(String.format(Locale.ROOT, " | %.2f | %.2f |%n", means[0], means[1]));
 		}
 
 		out.append("\n## Perk costs and XP\n\n");
