@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/axolotl.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_heal_0.png",
+				"tint": "#CBC1C5"
+			}
+		}
+	]
+}

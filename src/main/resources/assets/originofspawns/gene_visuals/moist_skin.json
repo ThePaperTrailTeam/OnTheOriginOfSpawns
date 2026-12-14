@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/axolotl.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/moist_skin_0.png",
+				"tint": "#CBC2C5"
+			},
+			"order": -1
+		}
+	]
+}

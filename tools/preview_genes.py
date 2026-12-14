@@ -2856,6 +2856,53 @@ add_bred("turtle", "assets/minecraft/textures/entity/turtle/turtle.png", TURTLE_
          TURTLE_FRAME, TURTLE_CLOSEUP, TURTLE_FAMILIES, TURTLE_EXTRA, [(-35, 25), (145, 25), (-90, 5)])
 
 
+# The axolotl, from AdultAxolotlModel. The head, the legs, and the tail hang
+# from the body. The gills hang from the head. The legs and the tail are
+# planes.
+AXOLOTL_FAMILIES = {
+    "regrowers": ["limb_regrowth", "neoteny", "deep_heal"],
+    "gillhunters": ["hard_bite", "drowned_hunter", "pack_hunt"],
+    "swimmates": ["warm_bond", "swim_partner", "guard_swim"],
+    "mudwalkers": ["moist_skin", "rain_wanderer", "cold_pool"],
+    "feigners": ["long_feint", "mottled_skin", "sudden_wake"],
+}
+AXOLOTL_EXTRA = bred_extra(AXOLOTL_FAMILIES, {
+    "regrowers": ["neoteny", "deep_heal"], "gillhunters": ["hard_bite", "drowned_hunter"],
+    "swimmates": ["warm_bond", "swim_partner"], "mudwalkers": ["rain_wanderer", "cold_pool"],
+    "feigners": ["mottled_skin", "sudden_wake"],
+}, "mudwalkers")
+AXOLOTL_BODY = (0, 19.5, 5)
+AXOLOTL_HEAD = child_pivot(AXOLOTL_BODY, (0, 0, -9))
+AXOLOTL_PIVOTS = {
+    "body": AXOLOTL_BODY, "head": AXOLOTL_HEAD,
+    "top_gills": child_pivot(AXOLOTL_HEAD, (0, -3, -1)), "left_gills": child_pivot(AXOLOTL_HEAD, (-4, 0, -1)),
+    "right_gills": child_pivot(AXOLOTL_HEAD, (4, 0, -1)),
+    "right_hind_leg": child_pivot(AXOLOTL_BODY, (-3.5, 1, -1)),
+    "left_hind_leg": child_pivot(AXOLOTL_BODY, (3.5, 1, -1)),
+    "right_front_leg": child_pivot(AXOLOTL_BODY, (-3.5, 1, -8)),
+    "left_front_leg": child_pivot(AXOLOTL_BODY, (3.5, 1, -8)),
+    "tail": child_pivot(AXOLOTL_BODY, (0, 0, 1)),
+}
+AXOLOTL_CUBES = [
+    ("body", (0, 11), (-4, -2, -9), (8, 4, 10), False),
+    ("body", (2, 17), (0, -3, -8), (0, 5, 9), False),
+    ("head", (0, 1), (-4, -3, -5), (8, 5, 5), False),
+    ("top_gills", (3, 37), (-4, -3, 0), (8, 3, 0), False),
+    ("left_gills", (0, 40), (-3, -5, 0), (3, 7, 0), False),
+    ("right_gills", (11, 40), (0, -5, 0), (3, 7, 0), False),
+    ("right_hind_leg", (2, 13), (-1, 0, 0), (3, 5, 0), False),
+    ("left_hind_leg", (2, 13), (-2, 0, 0), (3, 5, 0), False),
+    ("right_front_leg", (2, 13), (-1, 0, 0), (3, 5, 0), False),
+    ("left_front_leg", (2, 13), (-2, 0, 0), (3, 5, 0), False),
+    ("tail", (2, 19), (0, -3, 0), (0, 5, 12), False),
+]
+AXOLOTL_FRAME, AXOLOTL_CLOSEUP = (18, -8, 36, 20), ((38, 22), (0, 19))
+for key in ("lucy", "wild", "gold", "cyan", "blue"):
+    add_bred("axolotl" if key == "lucy" else "axolotl_" + key,
+             "assets/minecraft/textures/entity/axolotl/axolotl_" + key + ".png", AXOLOTL_CUBES, AXOLOTL_PIVOTS,
+             AXOLOTL_FRAME, AXOLOTL_CLOSEUP, AXOLOTL_FAMILIES, AXOLOTL_EXTRA, [(-35, 25), (145, 25), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

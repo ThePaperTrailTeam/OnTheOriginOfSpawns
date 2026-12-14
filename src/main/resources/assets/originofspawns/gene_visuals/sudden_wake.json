@@ -1,0 +1,15 @@
+{
+	"region_map": "originofspawns:textures/region/axolotl.png",
+	"layers": [
+		{
+			"materials": [
+				"eyes"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sudden_wake_0.png",
+				"tint": "#F8E070"
+			}
+		}
+	]
+}
