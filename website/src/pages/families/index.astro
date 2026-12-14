@@ -20,6 +20,8 @@ const hybridsOf = (sp) => site.hybrids.filter((h) => h.species === sp);
 const minorsOf = (sp) => site.minors.filter((m) => m.species === sp);
 // The mobs whose babies show no gene marks. The design files do not say this yet.
 const unmarkedBabies = ["zombified_piglin", "piglin", "hoglin", "zoglin", "zombie_horse", "skeleton_horse", "wolf", "polar_bear", "bee", "goat", "dolphin", "panda", "llama"];
+// The mobs with no babies, where the design file says this only in a paragraph that the build drops.
+const noBabies = { iron_golem: "A golem has no babies." };
 ---
 <Layout title="Families" description="The families, minor families, and hybrids of each species of On the Origin of Spawns.">
   <PageHeader eyebrow="Families" title="The genes of a mob select its family">
@@ -41,7 +43,7 @@ const unmarkedBabies = ["zombified_piglin", "piglin", "hoglin", "zoglin", "zombi
         )}
         {sp.geneRules.length > 0 && <ul class="equip-rules small">{sp.geneRules.map((x) => <li>{x}</li>)}</ul>}
         {sp.conversion.length > 0 && <ul class="equip-rules small">{sp.conversion.map((x) => <li>{x}</li>)}</ul>}
-        <ul class="equip-rules small">{[...new Set([...sp.babies, ...sp.jockeys, ...sp.built])].map((x) => <li>{x}</li>)}{unmarkedBabies.includes(sp.id) && <li>A baby shows no gene marks.</li>}</ul>
+        <ul class="equip-rules small">{[...new Set([...sp.babies, ...sp.jockeys, ...sp.built])].map((x) => <li>{x}</li>)}{unmarkedBabies.includes(sp.id) && <li>A baby shows no gene marks.</li>}{noBabies[sp.id] && <li>{noBabies[sp.id]}</li>}</ul>
         <p class="muted small">The picture shows {an(sp.name)} {sp.name.toLowerCase()} with no genes. Each family picture shows {an(sp.name)} {sp.name.toLowerCase()} with all {genesPerFamily(sp.id)} genes of the family.</p>
       </div>
     </div>
