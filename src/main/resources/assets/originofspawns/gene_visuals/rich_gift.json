@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/cat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rich_gift_0.png",
+				"tint": "#DED5C4"
+			}
+		}
+	]
+}

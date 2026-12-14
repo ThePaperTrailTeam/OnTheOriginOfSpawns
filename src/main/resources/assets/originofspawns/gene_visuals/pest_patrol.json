@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/cat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pest_patrol_0.png",
+				"tint": "#4F4751"
+			}
+		}
+	]
+}

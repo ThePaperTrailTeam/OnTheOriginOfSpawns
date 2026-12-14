@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/cat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/nine_lives_0.png",
+				"tint": "#DED5C4"
+			},
+			"order": 1
+		}
+	]
+}

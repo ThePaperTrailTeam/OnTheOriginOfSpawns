@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/cat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/arched_back_0.png",
+				"tint": "#DED5C4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/arched_back_1.png",
+				"tint": "#564640"
+			}
+		}
+	]
+}

@@ -2699,6 +2699,46 @@ add_bred("camel", "assets/minecraft/textures/entity/camel/camel.png", CAMEL_HUSK
          CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP, CAMEL_FAMILIES, CAMEL_EXTRA, HORSE_VIEWS)
 
 
+# The cat and the ocelot, from AdultFelineModel. The body turns by 90
+# degrees round x. The tail has two parts.
+CAT_FAMILIES = {
+    "mousers": ["mouse_pounce", "slit_eyes", "pest_patrol"],
+    "gifters": ["rich_gift", "daily_gift", "moonlit_gift"],
+    "hissers": ["arched_back", "phantom_ward", "spit_hiss"],
+    "hearthcats": ["purr", "faithful", "bed_warmer"],
+    "perchers": ["nine_lives", "tree_leap", "ambush_perch"],
+}
+CAT_EXTRA = bred_extra(CAT_FAMILIES, {
+    "mousers": ["slit_eyes", "pest_patrol"], "gifters": ["rich_gift", "moonlit_gift"],
+    "hissers": ["arched_back", "phantom_ward"], "hearthcats": ["faithful", "bed_warmer"],
+    "perchers": ["tree_leap", "ambush_perch"],
+}, "mousers")
+CAT_PIVOTS = {
+    "head": (0, 15, -9), "body": (0, 12, -10, 90, 0, 0),
+    "tail1": (0, 15, 8, 51.6, 0, 0), "tail2": (0, 20, 14, 51.6, 0, 0),
+    "left_hind_leg": (1.1, 18, 5), "right_hind_leg": (-1.1, 18, 5),
+    "left_front_leg": (1.2, 14.1, -5), "right_front_leg": (-1.2, 14.1, -5),
+}
+CAT_CUBES = [
+    ("head", (0, 0), (-2.5, -2, -3), (5, 4, 5), False),
+    ("head", (0, 24), (-1.5, -0.001, -4), (3, 2, 2), False),
+    ("head", (0, 10), (-2, -3, 0), (1, 1, 2), False),
+    ("head", (6, 10), (1, -3, 0), (1, 1, 2), False),
+    ("body", (20, 0), (-2, 3, -8), (4, 16, 6), False),
+    ("tail1", (0, 15), (-0.5, 0, 0), (1, 8, 1), False),
+    ("tail2", (4, 15), (-0.5, 0, 0), (1, 8, 1), False),
+    ("left_hind_leg", (8, 13), (-1, 0, 1), (2, 6, 2), False),
+    ("right_hind_leg", (8, 13), (-1, 0, 1), (2, 6, 2), False),
+    ("left_front_leg", (40, 0), (-1, 0, 0), (2, 10, 2), False),
+    ("right_front_leg", (40, 0), (-1, 0, 0), (2, 10, 2), False),
+]
+CAT_FRAME, CAT_CLOSEUP = (16, -7, 32, 20), ((34, 22), (0, 17))
+for key, name in (("cat", "cat_tabby"), ("cat_black", "cat_black"), ("cat_white", "cat_white"),
+                  ("cat_siamese", "cat_siamese"), ("cat_calico", "cat_calico"), ("ocelot", "ocelot")):
+    add_bred(key, "assets/minecraft/textures/entity/cat/" + name + ".png", CAT_CUBES, CAT_PIVOTS, CAT_FRAME,
+             CAT_CLOSEUP, CAT_FAMILIES, CAT_EXTRA, HORSE_VIEWS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

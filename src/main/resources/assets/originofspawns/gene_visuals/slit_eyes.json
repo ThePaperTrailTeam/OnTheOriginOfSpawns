@@ -1,0 +1,25 @@
+{
+	"region_map": "originofspawns:textures/region/cat.png",
+	"layers": [
+		{
+			"materials": [
+				"eyes"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/slit_eyes_0.png",
+				"tint": "#E8D85A"
+			}
+		},
+		{
+			"materials": [
+				"eyes"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/slit_eyes_1.png",
+				"tint": "#1E1A16"
+			}
+		}
+	]
+}
