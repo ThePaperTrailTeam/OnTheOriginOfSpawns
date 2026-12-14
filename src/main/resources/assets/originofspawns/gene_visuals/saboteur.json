@@ -26,7 +26,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/saboteur_3.png",
-				"tint": "#B82020"
+				"tint": "#982A28"
 			}
 		}
 	]

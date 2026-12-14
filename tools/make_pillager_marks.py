@@ -89,7 +89,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_stray_marks import changed_pixels
 
@@ -267,8 +267,8 @@ def flak():
     # A red sash with stars: a red sash, 2 pixels wide, from the left
     # shoulder to the right hip on the front of the body, and from the right
     # shoulder to the left hip on the back, with yellow stars on it.
-    sash = Mark("#B82020")
-    star = Mark("#F0D040")
+    sash = Mark("#982A28")
+    star = Mark("#D2B040")
     for face, flip in (("front", False), ("back", True)):
         x0, y0, w, h = BODY[face]
         for row in range(h):
@@ -284,7 +284,7 @@ def flak():
 def incendiary():
     # Scorched sleeves: rows 4 to 9 of each arm are black with burns, with
     # orange embers and gray ash, and a ragged upper edge.
-    black = Mark("#1A1210")
+    black = Mark("#2C201C")
     ember = Mark("#E86020")
     ash = Mark("#6A6460")
     for x, y, face, col, row in pixels(ARM, SIDES):
@@ -432,8 +432,8 @@ def rally_cry():
     # A red plume: a red crest, two pixels wide, along the middle of the top
     # of the head from the brow to the back, that runs down the top two rows
     # of the back of the head, with bright red on alternate pixels.
-    red = Mark("#C81818")
-    bright = Mark("#F05050")
+    red = Mark("#A0282A")
+    bright = Mark("#C84844")
     for row in range(8):
         for x in (11, 12):
             (bright if (row + x) % 2 else red).put((x, row))
@@ -463,7 +463,7 @@ def grudge():
     # A black band over the brow: a black band on rows 2 and 3 of all the
     # sides of the head, over the brows, and a knot with two short tails in
     # the middle of the back.
-    band = Mark("#121212")
+    band = Mark("#2A2428")
     for x, y, face, col, row in pixels(HEAD, SIDES):
         if row in (2, 3):
             band.put((x, y))
@@ -532,7 +532,7 @@ def spyglass_model():
 def pathseeker():
     # Pale, sharp eyes: the pupils are pale and icy, and a pale point at the
     # outer corner of each eye makes the eyes look long and sharp.
-    ice = Mark("#D8FAFF")
+    ice = Mark("#C8E8EE")
     corner = Mark("#B8E0E8")
     ice.put([(10, 14), (13, 14)])
     corner.put([(8, 14), (15, 14)])
@@ -661,7 +661,7 @@ def saboteur():
     steel = Mark(STEEL[1])
     bright = Mark(STEEL[0])
     wood = Mark("#7A5030")
-    red = Mark("#B82020")
+    red = Mark("#982A28")
     rx, ry = BODY["right"][:2]
     wood.put([(rx + 2, ry + 4), (rx + 2, ry + 5)])
     steel.put([(rx + 2, ry + 6), (rx + 2, ry + 7), (rx + 2, ry + 8)])
@@ -682,7 +682,7 @@ def greed():
     # A gold tooth: a tooth at the left corner of the mouth is bright gold,
     # with a darker gold root under it. The nose hides the middle of the
     # mouth (x 11 and 12), so the tooth is at x 13.
-    gold = Mark("#F0C830")
+    gold = Mark("#D2AA3A")
     root = Mark("#B08A20")
     gold.put((13, 16))
     root.put((13, 17))
@@ -694,7 +694,7 @@ def escape_artist():
     # 5 of the legs), holes that show the gray skin, and dark frayed threads
     # that hang down onto the top row of the boots.
     hole = Mark("#959B9B")
-    fray = Mark("#0E1414")
+    fray = Mark("#24282A")
     for x, y, face, col, row in pixels(LEG, SIDES):
         k = (col + len(face)) % 4
         if row == 5 and k in (0, 1) or row == 4 and k == 1:
@@ -755,12 +755,26 @@ MODEL_MAKERS = [piercer_model, long_bolt_model, rocketeer_model, powder_keg_mode
                 war_horn_model, spyglass_model, plunder_model]
 
 
+PILLAGER = vanilla("assets/minecraft/textures/entity/illager/pillager.png")
+
+# The genes whose marks keep the noise of the cloth, with the depth of the
+# noise. A flat mark on the cloth looks pasted on.
+FOLLOW = {"camouflage": 0.6, "fleet_foot": 0.8, "formation": 0.8, "grudge": 0.6, "flak": 0.5,
+          "rally_cry": 0.5, "pickpocket": 0.6, "blast_proof": 0.8, "hunger_raid": 0.7, "quick_charge": 0.8,
+          "overdraw": 0.6, "smoke_shell": 0.7}
+
+
 def main():
     os.makedirs(MARK_DIR, exist_ok=True)
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(mark, PILLAGER, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

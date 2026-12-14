@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pathseeker_0.png",
-				"tint": "#D8FAFF"
+				"tint": "#C8E8EE"
 			}
 		},
 		{

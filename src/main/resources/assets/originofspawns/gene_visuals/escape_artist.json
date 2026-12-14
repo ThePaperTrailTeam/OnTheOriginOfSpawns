@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/escape_artist_1.png",
-				"tint": "#0E1414"
+				"tint": "#24282A"
 			}
 		}
 	]
