@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bamboo_feast_0.png",
-				"tint": "#4AA028"
+				"tint": "#7A8A4A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bamboo_feast_1.png",
-				"tint": "#2A6014"
+				"tint": "#586634"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bamboo_feast_2.png",
-				"tint": "#4AA028"
+				"tint": "#7A8A4A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bamboo_feast_3.png",
-				"tint": "#2A6014"
+				"tint": "#586634"
 			}
 		}
 	]

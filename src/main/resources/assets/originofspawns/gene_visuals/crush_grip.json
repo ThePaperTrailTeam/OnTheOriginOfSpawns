@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crush_grip_0.png",
-				"tint": "#F5F0F0"
+				"tint": "#EEE2E0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crush_grip_1.png",
-				"tint": "#B05060"
+				"tint": "#B08080"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crush_grip_2.png",
-				"tint": "#F5F0F0"
+				"tint": "#EEE2E0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crush_grip_3.png",
-				"tint": "#B05060"
+				"tint": "#B08080"
 			}
 		}
 	]

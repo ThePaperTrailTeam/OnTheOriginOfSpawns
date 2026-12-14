@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/grumpy_snack_0.png",
-				"tint": "#3A2010"
+				"tint": "#4A3A30"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/grumpy_snack_1.png",
-				"tint": "#F5F4E0"
+				"tint": "#EEE8DC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/grumpy_snack_2.png",
-				"tint": "#3A2010"
+				"tint": "#4A3A30"
 			}
 		}
 	]

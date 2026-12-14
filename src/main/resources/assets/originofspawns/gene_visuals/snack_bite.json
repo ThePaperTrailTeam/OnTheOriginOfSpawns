@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snack_bite_0.png",
-				"tint": "#4A2A14"
+				"tint": "#6A5040"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snack_bite_1.png",
-				"tint": "#7A4A24"
+				"tint": "#8A6A50"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snack_bite_2.png",
-				"tint": "#4A2A14"
+				"tint": "#6A5040"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snack_bite_3.png",
-				"tint": "#7A4A24"
+				"tint": "#8A6A50"
 			}
 		}
 	]

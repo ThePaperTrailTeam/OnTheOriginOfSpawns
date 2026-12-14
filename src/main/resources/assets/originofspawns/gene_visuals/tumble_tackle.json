@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tumble_tackle_0.png",
-				"tint": "#5A9A30"
+				"tint": "#7E8C56"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tumble_tackle_1.png",
-				"tint": "#3A6A1C"
+				"tint": "#5E6A3E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tumble_tackle_2.png",
-				"tint": "#5A9A30"
+				"tint": "#7E8C56"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tumble_tackle_3.png",
-				"tint": "#3A6A1C"
+				"tint": "#5E6A3E"
 			}
 		}
 	]

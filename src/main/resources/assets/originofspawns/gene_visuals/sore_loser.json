@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sore_loser_0.png",
-				"tint": "#C01818"
+				"tint": "#B07068"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sore_loser_1.png",
-				"tint": "#6A0808"
+				"tint": "#7A4440"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sore_loser_2.png",
-				"tint": "#C01818"
+				"tint": "#B07068"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sore_loser_3.png",
-				"tint": "#6A0808"
+				"tint": "#7A4440"
 			}
 		}
 	]

@@ -133,8 +133,8 @@ def put(mark, cells):
 def grumpy_snack():
     # Dark frown marks over the eyes: two thick, dark brown brows slant down
     # toward the middle, over the eye patches, with a pale edge above them.
-    dark = Mark("#3A2010")
-    pale = Mark("#FFF4E0")
+    dark = Mark("#4A3A30")
+    pale = Mark("#EEE8DC")
     for c in range(13):
         low = c in (3, 4, 5, 7, 8, 9)
         (pale if not low and c not in (0, 12) else dark).put(face(c, 0))
@@ -145,8 +145,8 @@ def grumpy_snack():
 def sour_mood():
     # Red eyes: the eyes glow red, and a dark red glow fills the inside of
     # each eye patch round the eye and the gap between the patches.
-    red = Mark("#E02020")
-    glow = Mark("#7A0A0A")
+    red = Mark("#A8443C")
+    glow = Mark("#4A2422")
     for c, r in EYES:
         red.put((c, r))
     cells = ([(c, r) for c in (1, 2, 3, 4, 8, 9, 10, 11) for r in (3, 4, 5)]
@@ -160,10 +160,10 @@ def sour_mood():
 
 
 def glare():
-    # Red rims round the eye patches: a bright red rim runs round the top and
+    # Red rims round the eye patches: a dark red rim runs round the top and
     # the outer side of each eye patch, and on along the front edge of each
     # side of the head.
-    red = Mark("#D01818")
+    red = Mark("#8A3A36")
     for c in list(range(5)) + list(range(8, 13)):
         red.put(face(c, 2))
     for r in range(3, 8):
@@ -177,8 +177,8 @@ def glare():
 def snack_bite():
     # Dark bite marks: dark brown bite marks cover the sides of the snout and
     # the low, back part of each side of the head.
-    dark = Mark("#4A2A14")
-    brown = Mark("#7A4A24")
+    dark = Mark("#6A5040")
+    brown = Mark("#8A6A50")
     put(dark, NOSE_SIDES)
     for c in (1, 2, 3):
         for r in range(3, 10):
@@ -204,8 +204,8 @@ def grumble_call():
 def hold_grudge():
     # A scar across the eye: a long, pink scar runs from the eye patch back
     # across the high front part of each side of the head.
-    scar = Mark("#F0C0C8")
-    pink = Mark("#B04050")
+    scar = Mark("#E4C4C4")
+    pink = Mark("#B07078")
     for c in range(4, 8):
         for r in range(6):
             (scar if r in (2, 3) or (c + r) % 4 == 0 else pink).put(head_side(c, r))
@@ -215,8 +215,8 @@ def hold_grudge():
 def bamboo_feast():
     # Green stains on the cheeks: bamboo green stains cover the low front part
     # of each side of the head and the low outer corners of the face.
-    green = Mark("#4AA028")
-    dark = Mark("#2A6014")
+    green = Mark("#7A8A4A")
+    dark = Mark("#586634")
     cells = ([(c, r) for c in range(4, 8) for r in range(6, 10)]
              + [(8, r) for r in (0, 7, 8, 9)])
     for c, r in cells:
@@ -230,8 +230,8 @@ def bamboo_feast():
 def sneeze_fit():
     # A pink, sore nose: the nose and the face beside it are pink and sore,
     # with a red middle.
-    pink = Mark("#F08AA0")
-    red = Mark("#C02840")
+    pink = Mark("#E0A0A6")
+    red = Mark("#B05058")
     for c in range(7):
         for r in (0, 1, 2):
             (red if c in (2, 3, 4) and r == 1 else pink).put(nose_front(c, r))
@@ -244,8 +244,8 @@ def sneeze_fit():
 def crush_grip():
     # A scarred snout: pale scars with pink edges cross the low rows of the
     # snout, the top of the snout, and the middle of the top of the head.
-    scar = Mark("#FFF0F0")
-    pink = Mark("#B05060")
+    scar = Mark("#EEE2E0")
+    pink = Mark("#B08080")
     for c in range(7):
         for r in (3, 4):
             if r == 4 or c in (0, 1, 5, 6):
@@ -309,8 +309,8 @@ def lazy_bones():
 def tumble_tackle():
     # Grass stains on the back: green grass stains on the outer columns of the
     # front half of the back and column 2 of each side there.
-    green = Mark("#5A9A30")
-    dark = Mark("#3A6A1C")
+    green = Mark("#7E8C56")
+    dark = Mark("#5E6A3E")
     for r in range(13):
         for c in (0, 1, 2, 3, 4, 14, 15, 16, 17, 18):
             n = noise100(c, r, 3501)
@@ -380,7 +380,7 @@ def shield_pry():
     # columns 3 and 4 of rows 0 to 13, and gray and pink skin shows in the
     # gaps.
     skin = Mark("#9A8A88")
-    raw = Mark("#C87878")
+    raw = Mark("#B89090")
     for c in (3, 4):
         for r in range(14):
             n = noise100(c, r, 3601)
@@ -415,8 +415,8 @@ def damp_fur():
 def bamboo_armor():
     # Bamboo leaves in the fur: green bamboo leaves stick in the fur of the
     # middle of the back rows of each side.
-    leaf = Mark("#5AB030")
-    dark = Mark("#2A6A14")
+    leaf = Mark("#6E8A3E")
+    dark = Mark("#4A6428")
     for c in range(5, 9):
         for r in range(12, 26):
             k = (c + 2 * r) % 5
@@ -467,8 +467,8 @@ def roly_poly():
 def sore_loser():
     # Red scars on the belly: long, red scars cross the belly and the low
     # column of each side.
-    red = Mark("#C01818")
-    dark = Mark("#6A0808")
+    red = Mark("#B07068")
+    dark = Mark("#7A4440")
     for c in range(19):
         for r in range(26):
             if (c + r) % 6 == 0:
@@ -525,8 +525,8 @@ def bounce():
 
 def sucker_punch():
     # Scarred front paws: pink scars cross row 5 of the legs.
-    scar = Mark("#E8A0A8")
-    dark = Mark("#8A3040")
+    scar = Mark("#D8A8A6")
+    dark = Mark("#946068")
     for x, y in leg_row(5):
         (scar if x % 2 else dark).put((x, y))
     return [scar, dark]
@@ -570,4 +570,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="panda genes",
-              texture="assets/minecraft/textures/entity/panda/panda.png")
+              texture="assets/minecraft/textures/entity/panda/panda.png", fur=tuple(GENES))

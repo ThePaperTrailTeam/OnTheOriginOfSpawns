@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hold_grudge_0.png",
-				"tint": "#F0C0C8"
+				"tint": "#E4C4C4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hold_grudge_1.png",
-				"tint": "#B04050"
+				"tint": "#B07078"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hold_grudge_2.png",
-				"tint": "#F0C0C8"
+				"tint": "#E4C4C4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hold_grudge_3.png",
-				"tint": "#B04050"
+				"tint": "#B07078"
 			}
 		}
 	]

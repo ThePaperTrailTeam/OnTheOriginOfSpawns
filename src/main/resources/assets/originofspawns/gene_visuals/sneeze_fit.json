@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sneeze_fit_0.png",
-				"tint": "#F08AA0"
+				"tint": "#E0A0A6"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sneeze_fit_1.png",
-				"tint": "#C02840"
+				"tint": "#B05058"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sneeze_fit_2.png",
-				"tint": "#F08AA0"
+				"tint": "#E0A0A6"
 			}
 		}
 	]
