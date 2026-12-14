@@ -133,7 +133,7 @@ The visual column gives the region and the mark.
 | Alarm Horn | Gatekeeper | `spotted` | When it sees a player, it calls the piglins and piglin brutes in 24 blocks | Players hear it from two times farther | Body: a gold horn on a cord. This changes the model |
 | Gold Guard | Gatekeeper | `player_death` | It attacks a player that breaks a gold block or opens a chest in 16 blocks | 10% less maximum health | Head: gold rings on the snout |
 | Watch Post | Gatekeeper | `projectile` | Two times the follow range | 10% less speed | Head: a narrow, watching eye |
-| Lava Moat | Gatekeeper | `in_water` | Lava and fire do half the damage | 10% less maximum health | Legs: burnt, black boots |
+| Lava Moat | Gatekeeper | `in_water` | Lava and fire do half the damage | 10% less maximum health | Legs: charred, sooty feet with a few glowing cracks |
 | Golem Wrecker | Gatekeeper, sub Guardbreaker | `golem` | Two times the damage to golems | 10% less speed | Arms: iron studs on the knuckles |
 
 ### Guardbreaker genes
