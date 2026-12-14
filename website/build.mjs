@@ -375,6 +375,8 @@ for (const sp of speciesIds) {
     .filter((x) => !/^This document|DESIGN\.md|first drafts/.test(x));
   const babies = md.find((x) => /^Bab(y|ies)\b/.test(x.title));
   const jockeys = md.find((x) => /jockeys$/i.test(x.title));
+  // The iron golem has the section "Built golems": a golem that a player builds gets no genes.
+  const built = md.find((x) => /^Built\b/.test(x.title));
   const equipment = md.find((x) => x.title === "Equipment");
   const conversion = md.find((x) => x.title === "Conversion");
   species.push({
@@ -390,6 +392,7 @@ for (const sp of speciesIds) {
     babies: babies ? bullets(babies.lines).map((x) => x.text) : [],
     hasBabies: babies ? bullets(babies.lines).some((x) => /^Only the .* gene makes/.test(x.text)) : false,
     jockeys: jockeys ? bullets(jockeys.lines).map((x) => x.text) : [],
+    built: built ? bullets(built.lines).map((x) => x.text) : [],
     equipment: equipment ? bullets(equipment.lines).map((x) => x.text) : [],
     conversion: conversion ? bullets(conversion.lines).map((x) => x.text) : [],
     // The rows for "All" in the gene details are rules for each gene of the species.
