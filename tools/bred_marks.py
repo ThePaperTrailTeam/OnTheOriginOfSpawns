@@ -77,6 +77,9 @@ class Box:
 
 
 def put(mark, cells, gray=255):
+    """Put the cells on the mark. cells is one pixel (x, y) or a list of pixels."""
+    if isinstance(cells, tuple) and len(cells) == 2 and isinstance(cells[0], int):
+        cells = [cells]
     mark.put(list(cells), gray)
     return mark
 
