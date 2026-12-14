@@ -140,4 +140,19 @@ public class PandaEffectsTest {
 				.filter(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::isInstance)
 				.map(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::cast).findFirst().orElseThrow();
 	}
+
+	@GameTest
+	public void aLoudPandaMakesLouderSteps(GameTestHelper helper) {
+		var listener = CreeperEffectsTest.survivalPlayer(helper);
+		listener.player().setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 3))));
+		Panda plain = panda(helper, new BlockPos(1, 1, 1));
+		((io.github.stivengjekaj.originofspawns.mixin.PandaAccessor) plain).originofspawns$playStepSound(plain.blockPosition(),
+				net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.PANDA_STEP), 0.15F, "a plain step");
+		Panda loud = panda(helper, new BlockPos(5, 1, 5), "test_bee_loud");
+		((io.github.stivengjekaj.originofspawns.mixin.PandaAccessor) loud).originofspawns$playStepSound(loud.blockPosition(),
+				net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.PANDA_STEP), 0.3F, "a loud step");
+		helper.succeed();
+	}
 }
