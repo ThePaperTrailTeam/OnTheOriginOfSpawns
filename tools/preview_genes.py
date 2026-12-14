@@ -410,7 +410,7 @@ VINDICATOR_EXTRA = {
 # The families of the evoker, from design/species/evoker.md.
 EVOKER_FAMILIES = {
     "fangcallers": ["fang_line", "fang_ring", "barbed_fangs", "swift_cast", "golem_jaws", "upheaval"],
-    "conjurers": ["vex_swarm", "iron_vexes", "long_bond", "sharp_vexes", "vengeful_vexes", "venom_vexes"],
+    "conjurers": ["vex_swarm", "iron_vexes", "long_bond", "sharp_vexes", "vengeful_vexes", "venom_vexes", "raid_captain"],
     "cursers": ["wither_hex", "blind_hex", "weak_hex", "hunger_hex", "drain_hex", "float_hex"],
     "lifebinders": ["totem_bearer", "soul_mend", "life_siphon", "arrow_ward", "fire_ward", "blast_ward"],
     "tricksters": ["blink", "smoke_veil", "fleet", "shimmer", "decoy", "mind_trick"],

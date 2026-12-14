@@ -79,6 +79,11 @@ Pixel plan for the Tricksters.
   shows while the arms are raised.
 - Mind Trick: a purple mask over the eyes, tied round the head, the gene
   model mind_trick_mask.
+
+The new gene of the raid pressure.
+- Raid Captain (Conjurers) has a gold trim on the collar of the robe: along
+  the edges of the V neck on the front, and round row 0 of the sides and the
+  back.
 This script needs Pillow.
 """
 import json
@@ -637,6 +642,22 @@ def mind_trick_model():
 
 
 
+def raid_captain():
+    # Gold trim on the collar of the robe: a gold trim runs along the edges
+    # of the V neck on the front, with a bright inner edge, and round the
+    # top row of the sides and the back of the robe, darker at the back.
+    gold = Mark(GOLD[0])
+    bright = Mark(GOLD[1])
+    shade = Mark(GOLD[2])
+    edge = {(0, 0), (7, 0), (1, 1), (6, 1), (2, 2), (5, 2)}
+    for x, y, face, col, row in robe_pixels():
+        if face == "front" and (col, row) in edge:
+            (bright if row == 0 else gold).put((x, y))
+        elif face != "front" and row == 0:
+            (shade if face == "back" else gold).put((x, y))
+    return [gold, bright, shade]
+
+
 GENES = {
     "fang_line": fang_line,
     "fang_ring": fang_ring,
@@ -668,6 +689,7 @@ GENES = {
     "shimmer": shimmer,
     "decoy": decoy,
     "mind_trick": mind_trick,
+    "raid_captain": raid_captain,
 }
 
 MODELS = {
