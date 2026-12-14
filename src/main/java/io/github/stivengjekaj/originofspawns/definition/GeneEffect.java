@@ -7902,12 +7902,14 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * When a player shears the mob, it drops this many more of the item that the shears give. A Hider mooshroom: 1 more
-	 * mushroom.
+	 * When a player shears the mob, it drops this many more of the item that the shears give, with the chance. A negative
+	 * count takes this many away, but the shears still give at least one. A Hider mooshroom: 1 more mushroom. Fleecers:
+	 * 1 with a chance of 0.5, 1, and 2 more wool. Muttoners: 1 less wool.
 	 */
-	record ShearDrops(int count) implements GeneEffect {
+	record ShearDrops(int count, float chance) implements GeneEffect {
 		public static final MapCodec<ShearDrops> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.intRange(1, 16).optionalFieldOf("count", 1).forGetter(ShearDrops::count)
+				Codec.intRange(-16, 16).optionalFieldOf("count", 1).forGetter(ShearDrops::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(ShearDrops::chance)
 		).apply(instance, ShearDrops::new));
 
 		@Override

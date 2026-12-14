@@ -89,13 +89,36 @@ public final class GeneFarm {
 	}
 
 	/**
-	 * Adds the shear drop effects of the mob to the items that the shears give: more of the first item.
+	 * Changes the items that the shears give with the shear drop effects of the mob: more or fewer of the first item. The
+	 * shears still give at least one.
 	 */
 	public static void shearDrops(Mob mob, List<ItemStack> drops) {
-		int extra = GeneEffects.of(mob).filter(GeneEffect.ShearDrops.class::isInstance)
-				.mapToInt(effect -> ((GeneEffect.ShearDrops) effect).count()).sum();
-		if (extra > 0 && !drops.isEmpty()) {
-			drops.add(drops.getFirst().copyWithCount(extra));
+		if (drops.isEmpty()) {
+			return;
+		}
+		ItemStack first = drops.getFirst().copy();
+		int change = 0;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.ShearDrops shear && (shear.chance() >= 1.0F || mob.getRandom().nextFloat() < shear.chance())) {
+				change += shear.count();
+			}
+		}
+		if (change > 0) {
+			drops.add(first.copyWithCount(change));
+		} else if (change < 0) {
+			int total = drops.stream().filter(stack -> ItemStack.isSameItemSameComponents(stack, first)).mapToInt(ItemStack::getCount).sum();
+			int remove = Math.min(-change, total - 1);
+			for (ItemStack stack : drops) {
+				if (remove <= 0) {
+					break;
+				}
+				if (ItemStack.isSameItemSameComponents(stack, first)) {
+					int taken = Math.min(remove, stack.getCount());
+					stack.shrink(taken);
+					remove -= taken;
+				}
+			}
+			drops.removeIf(ItemStack::isEmpty);
 		}
 	}
 
