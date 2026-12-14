@@ -1,7 +1,9 @@
-"""Make the art of the open-book notebook: the book parts, the ribbons, and
-the page tabs.
+"""Make the art of the open-book notebook: the book parts, the ribbons, the
+page tabs, and the faces of the mobs.
 
-Usage: uv run --with pillow tools/make_notebook_art.py
+Usage: uv run --with pillow tools/make_notebook_art.py [book] [faces]
+
+With no part named, the script makes the book parts and the faces.
 
 The script writes to textures/gui/notebook/:
 - book.png: a 9-slice of 84x84 pixels. The border is 10 pixels: the
@@ -15,23 +17,31 @@ The script writes to textures/gui/notebook/:
   ribbons, 9 pixels wide. The last column is a soft shadow.
 - tab.png and tab_open.png: the page tabs, a 9-slice of 24x14 with a
   border of 4.
+- face/<species>.png: the face of each species, 16x16.
+- face/unknown/<species>.png: the gray silhouette of the face.
 
 The art follows design/art-guidelines.md: no pure black or pure white,
 shadows move toward purple, lights move toward yellow, and each surface
 keeps a soft noise.
 
-This script needs Pillow.
+This script needs Pillow. The faces also need the vanilla textures from a
+Loom cache. tools/preview_genes.py finds them, and it gives the cubes of
+each mob.
 """
 
+import contextlib
+import io
 import math
 import os
 import random
+import sys
 
 from PIL import Image
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 OUT = os.path.join(ROOT, "src/main/resources/assets/originofspawns/textures/gui/notebook")
+SPECIES_DIR = os.path.join(ROOT, "src/main/resources/data/originofspawns/originofspawns/family")
 
 PAPER = (233, 223, 196)
 
@@ -249,9 +259,171 @@ def write_book():
     return parts
 
 
+# The faces.
+FACE = 16
+HEAD_BONES = ("head", "ear", "horn", "nose", "snout", "mouth", "eye", "jaw", "beard", "hat")
+ALL_BONES = "all"
+# The head of a horse, with the head turned level.
+HORSE_HEAD = ("head", "upper_mouth", "left_ear", "right_ear")
+
+# How to draw the face of a species. "bones" picks the cubes, "turn" and
+# "tilt" turn the view, "pivots" moves or levels bones, and "crop" is
+# (x, y, w, h) in texels of the view, or a named crop. The face is then
+# drawn at 2 times its size if it fits in 16x16, or at 1 time.
+FACE_LOOKS = {
+    "bee": {"bones": {"body", "left_antenna", "right_antenna"}},
+    # The camel and the horses look forward along a long head, so their
+    # front shows little. They show the side of the head.
+    "camel_husk": {"bones": {"head", "left_ear", "right_ear"}, "turn": 90, "crop": (0, 0, 8, 8)},
+    "creaking": {},
+    # The endermite shows its front half from above.
+    "endermite": {"bones": ALL_BONES, "tilt": 90, "crop": (0, 0, 6, 8)},
+    "evoker": {"crop": (0, 2, 8, 8)},
+    "ghast": {"bones": {"body"}},
+    "goat": {},
+    "hoglin": {"crop": "center"},
+    "iron_golem": {"crop": (0, 2, 8, 8)},
+    "llama": {"crop": (0, 0, 8, 8)},
+    "magma_cube": {"bones": ALL_BONES},
+    "panda": {"crop": "center"},
+    "piglin": {"crop": "center8"},
+    "piglin_brute": {"crop": "center8"},
+    "pillager": {"crop": (0, 2, 8, 8)},
+    "polar_bear": {"crop": "center8"},
+    "ravager": {"crop": (2, 8, 16, 16)},
+    "shulker": {"bones": {"lid", "head", "base"}, "pivots": {"lid": (0, 17, 0)}, "crop": "bottom"},
+    "silverfish": {"bones": ALL_BONES, "crop": "center8"},
+    "skeleton_horse": {"bones": HORSE_HEAD, "turn": -90, "pivots": {b: (0, 4, -12) for b in HORSE_HEAD}},
+    "slime": {"bones": ALL_BONES},
+    "vindicator": {"crop": (0, 2, 8, 8)},
+    "witch": {"crop": (1, 10, 8, 8)},
+    "zoglin": {"crop": "center"},
+    "zombie_horse": {"bones": HORSE_HEAD, "turn": -90, "pivots": {b: (0, 4, -12) for b in HORSE_HEAD}},
+    # The mouth and the eye of the nautilus show from the side.
+    "zombie_nautilus": {"bones": ALL_BONES, "turn": 90, "crop": (10, 2, 16, 16)},
+    "zombified_piglin": {"crop": (1, 0, 8, 8)},
+    "bogged": {"crop": "bottom8"},
+    "breeze": {"crop": "center8"},
+}
+
+
+def species_ids():
+    return sorted(os.listdir(SPECIES_DIR))
+
+
+def face_view(preview, render3d, species):
+    """Return the view of the face of a species, with one pixel for each texel."""
+    look = FACE_LOOKS.get(species, {})
+    preview.set_mob(species)
+    with contextlib.redirect_stdout(io.StringIO()):
+        texture = preview.zombie(preview.find_zombie_texture(preview.SPECIES[species][0]), [])
+        cubes = preview.cubes_of(texture, [])
+    bones = look.get("bones")
+    if bones == ALL_BONES:
+        chosen = cubes
+    elif bones:
+        chosen = [c for c in cubes if c["bone"] in bones]
+    else:
+        chosen = [c for c in cubes if any(k in c["bone"] for k in HEAD_BONES)]
+    # An outer layer is a little larger than its cube. Keep it on the texel
+    # grid of the cube.
+    chosen = [dict(c, inflate=min(c["inflate"], 0.01)) for c in chosen]
+    pivots = dict(preview.pivots())
+    grow = preview.MOB["grow"]
+    for bone, pivot in look.get("pivots", {}).items():
+        pivots[bone] = tuple(v * grow for v in pivot)
+    sub = 4
+    view = render3d.render(chosen, pivots, look.get("turn", 0), look.get("tilt", 0), sub, (240, 240), center=(0, 0))
+    view = view.crop(view.getbbox())
+    block = sub * grow
+    width, height = round(view.width / block), round(view.height / block)
+    texels = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    for y in range(height):
+        for x in range(width):
+            sx = min(view.width - 1, int((x + 0.5) * block))
+            sy = min(view.height - 1, int((y + 0.5) * block))
+            texels.putpixel((x, y), view.getpixel((sx, sy)))
+    return texels, look.get("crop")
+
+
+def crop_face(texels, crop):
+    width, height = texels.size
+    if crop == "center":
+        w, h = min(width, FACE), min(height, FACE)
+        box = ((width - w) // 2, (height - h) // 2, w, h)
+    elif crop == "center8":
+        w, h = min(width, 8), min(height, 8)
+        box = ((width - w + 1) // 2, (height - h) // 2, w, h)
+    elif crop == "top":
+        w, h = min(width, 8), min(height, 8)
+        box = ((width - w) // 2, 0, w, h)
+    elif crop == "bottom8":
+        w, h = min(width, 8), min(height, 8)
+        box = ((width - w) // 2, height - h, w, h)
+    elif crop == "bottom":
+        w, h = min(width, FACE), min(height, FACE)
+        box = ((width - w) // 2, height - h, w, h)
+    elif crop:
+        box = crop
+    else:
+        box = (0, 0, width, height)
+    x, y, w, h = box
+    return texels.crop((x, y, x + w, y + h))
+
+
+def fit_face(face):
+    """Put a face in the middle of a 16x16 image, at 2 times if it fits."""
+    scale = 2 if face.width <= 8 and face.height <= 8 else 1
+    if face.width * scale > FACE or face.height * scale > FACE:
+        raise ValueError(f"a face of {face.size} does not fit in {FACE}x{FACE}")
+    big = face.resize((face.width * scale, face.height * scale), Image.NEAREST)
+    image = Image.new("RGBA", (FACE, FACE), (0, 0, 0, 0))
+    image.alpha_composite(big, ((FACE - big.width) // 2, (FACE - big.height) // 2))
+    return image
+
+
+def silhouette(face):
+    """Return the gray pencil silhouette of a face, for an unknown species."""
+    image = Image.new("RGBA", face.size, (0, 0, 0, 0))
+    alpha = face.getchannel("A")
+    fill, edge, light = (138, 132, 124), (108, 102, 100), (154, 149, 136)
+    for y in range(face.height):
+        for x in range(face.width):
+            if alpha.getpixel((x, y)) < 128:
+                continue
+            inside = all(0 <= x + dx < face.width and 0 <= y + dy < face.height
+                         and alpha.getpixel((x + dx, y + dy)) >= 128
+                         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            color = fill if inside else edge
+            if inside and y > 0 and alpha.getpixel((x, y - 1)) >= 128 and y < 3:
+                color = light
+            image.putpixel((x, y), color + (255,))
+    return image
+
+
+def write_faces():
+    sys.path.insert(0, TOOLS)
+    import preview_genes
+    import render3d
+    os.makedirs(os.path.join(OUT, "face", "unknown"), exist_ok=True)
+    faces = {}
+    for species in species_ids():
+        texels, crop = face_view(preview_genes, render3d, species)
+        face = fit_face(crop_face(texels, crop))
+        face.save(os.path.join(OUT, "face", species + ".png"))
+        silhouette(face).save(os.path.join(OUT, "face", "unknown", species + ".png"))
+        faces[species] = face
+    return faces
+
+
 def main():
-    parts = write_book()
-    print(f"wrote {len(parts)} book parts")
+    args = sys.argv[1:]
+    if not args or "book" in args:
+        parts = write_book()
+        print(f"wrote {len(parts)} book parts")
+    if not args or "faces" in args:
+        faces = write_faces()
+        print(f"wrote {len(faces)} faces and {len(faces)} silhouettes")
 
 
 if __name__ == "__main__":
