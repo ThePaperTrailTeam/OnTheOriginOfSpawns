@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:vindicator",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:vindicator/berserker",
 	"gains": [
 		{

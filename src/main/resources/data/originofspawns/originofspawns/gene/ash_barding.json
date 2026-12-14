@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombie_horse",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:zombie_horse/destrier",
 	"gains": [
 		{

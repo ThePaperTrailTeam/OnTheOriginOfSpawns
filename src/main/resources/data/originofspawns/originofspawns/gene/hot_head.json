@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:piglin_brute",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:piglin_brute/mauler",
 	"sub_family": "originofspawns:piglin_brute/gatekeeper",
 	"gains": [

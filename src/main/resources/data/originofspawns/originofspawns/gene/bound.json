@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:spider",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:spider/jumper",
 	"gains": [
 		{

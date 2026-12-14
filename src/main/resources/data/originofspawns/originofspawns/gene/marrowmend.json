@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:skeleton",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:skeleton/ossified",
 	"gains": [
 		{

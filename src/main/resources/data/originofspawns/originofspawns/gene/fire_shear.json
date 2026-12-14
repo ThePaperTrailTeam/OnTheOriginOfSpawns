@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:breeze",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:breeze/deflector",
 	"gains": [
 		{

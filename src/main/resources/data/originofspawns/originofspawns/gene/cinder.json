@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombie",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:zombie/stalker",
 	"sub_family": "originofspawns:zombie/predator",
 	"gains": [

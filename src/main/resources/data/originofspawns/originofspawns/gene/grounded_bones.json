@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:skeleton_horse",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:skeleton_horse/thunderhoof",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:bogged",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:bogged/vinebound",
 	"gains": [
 		{

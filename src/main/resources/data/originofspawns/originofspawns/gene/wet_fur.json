@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:polar_bear",
 	"counters": "originofspawns:fire",
+	"selection_rate": 0.003,
 	"family": "originofspawns:polar_bear/icehide",
 	"gains": [
 		{
