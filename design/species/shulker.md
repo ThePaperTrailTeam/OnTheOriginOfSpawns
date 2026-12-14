@@ -133,6 +133,13 @@ The visual column gives the region and the mark.
 | Heir Shell | Budder | `alone` | A shulker that splits off it gets its genes, not the genes of the pool | 10% less maximum health | Lid: worn, pale patches with pits in the middle of the lid |
 | Scatter Bud | Budder, sub Shifter | `player_death` | A shulker that splits off it teleports at once to a free place in 8 blocks | 10% less maximum health | Head: a pink stripe over the head |
 
+## Display and parasite genes
+
+- Display genes: Seeker Shot and Quick Blink. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Thick Lid.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
