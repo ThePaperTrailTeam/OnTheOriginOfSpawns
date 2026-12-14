@@ -26,8 +26,8 @@ can read the evolution of your world on the bodies of its mobs.
 > Each species has 30 genes, 5 families, 20 minor families, and 10 hybrids of
 > its own. The shulker has 15 genes. A tame mob keeps its genes, and a golem
 > that you build gets none. Gene flow, extinction, convergent evolution,
-> the inherited genes, the 30 perks, and the classes are in. The later
-> notebook pages and the Royal Society are the plan for version 1.0.0.
+> the inherited genes, the 30 perks, the classes, and the full notebook are
+> in. The Royal Society is the plan for version 1.0.0.
 > Use a test world.
 > The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each
 > gene and family.
@@ -134,16 +134,22 @@ A world of Warriors breeds mobs that resist melee hits.
 
 ## The Beagle Notebook
 
-Your notebook has a tab for each species.
+Your notebook is an open book with five ribbons: Contents, Species, Player,
+Convergence, and Records.
 
+- A contents page with a face for each species that you observed.
+- A live field sketch of the typical mob of each biome, with its real genes.
+  The sketch changes when the genes change.
 - Gene frequencies for each biome.
-- The families that you found. Stay near a mob for 8 seconds to see the
-  name of its family. Kill it, or die to it, to learn its genes too.
-- Charts of change over time (planned).
-- Family trees and a phylogenetic tree (planned).
-- Field sketches that change when the genes change (planned).
-- Predictions, for example: "Zombies in hot biomes move toward fire immunity"
-  (planned).
+- The families that you found, in a family tree. Stay near a mob for 8
+  seconds to see the name of its family. Kill it, or die to it, to learn its
+  genes too.
+- Charts of change over the last 60 days, and a phylogenetic tree that shows
+  when each family split.
+- Predictions, for example: "In the hot biomes, the zombies move toward:
+  resist fire."
+- 12 advancements with names from the chapters of "On the Origin of
+  Species".
 
 The more you know, the more you can adapt.
 
