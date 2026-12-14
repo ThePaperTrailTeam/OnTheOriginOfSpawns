@@ -401,7 +401,8 @@ public sealed interface GeneEffect {
 			Map.entry("target_after_kill", TargetAfterKill.CODEC),
 			Map.entry("keep_stinger", KeepStinger.CODEC),
 			Map.entry("sting_poison", StingPoison.CODEC),
-			Map.entry("charge_lift", ChargeLift.CODEC)
+			Map.entry("charge_lift", ChargeLift.CODEC),
+			Map.entry("charge_range", ChargeRange.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6838,6 +6839,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "charge_lift";
+		}
+	}
+
+	/**
+	 * Multiplies the largest distance from which a goat starts its ram. The vanilla distance is 7 blocks, and the
+	 * least distance stays 4 blocks. More than one effect multiplies together. Long Charge: 2.
+	 */
+	record ChargeRange(float multiplier) implements GeneEffect {
+		public static final MapCodec<ChargeRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 4.0F).fieldOf("multiplier").forGetter(ChargeRange::multiplier)
+		).apply(instance, ChargeRange::new));
+
+		@Override
+		public String type() {
+			return "charge_range";
 		}
 	}
 }

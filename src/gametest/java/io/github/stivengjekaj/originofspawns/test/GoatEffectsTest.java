@@ -174,6 +174,36 @@ public class GoatEffectsTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 40)
+	public void aChargeRangeChangesTheDistanceOfTheStartOfTheRam(GameTestHelper helper) {
+		stoneFloor(helper);
+		// The goats have AI, so that they stand on the floor. A mob in the air finds no path.
+		Goat plain = rammer(helper, new BlockPos(6, 1, 0));
+		Goat near = rammer(helper, new BlockPos(6, 1, 2), "test_goat_short");
+		var pig = standingPig(helper, new BlockPos(7, 1, 1));
+		var prepare = new net.minecraft.world.entity.ai.behavior.PrepareRamNearestTarget<Goat>(goat -> 600, 4, 7, 1.25F,
+				net.minecraft.world.entity.ai.targeting.TargetingConditions.forCombat(), 20,
+				goat -> net.minecraft.sounds.SoundEvents.GOAT_PREPARE_RAM);
+		helper.runAfterDelay(5, () -> {
+			try {
+				var method = net.minecraft.world.entity.ai.behavior.PrepareRamNearestTarget.class.getDeclaredMethod(
+						"calculateRammingStartPosition", net.minecraft.world.entity.PathfinderMob.class,
+						net.minecraft.world.entity.LivingEntity.class);
+				method.setAccessible(true);
+				var plainStart = (java.util.Optional<BlockPos>) method.invoke(prepare, plain, pig);
+				var shortStart = (java.util.Optional<BlockPos>) method.invoke(prepare, near, pig);
+				helper.assertTrue(plainStart.isPresent() && shortStart.isPresent(), "both goats find a start");
+				helper.assertValueEqual(plainStart.get().distManhattan(pig.blockPosition()), 7,
+						"a vanilla ram starts 7 blocks away at most");
+				helper.assertValueEqual(shortStart.get().distManhattan(pig.blockPosition()), 4,
+						"a charge range of 0.6 starts 4 blocks away at most");
+			} catch (ReflectiveOperationException exception) {
+				throw new AssertionError(exception);
+			}
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
 		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");

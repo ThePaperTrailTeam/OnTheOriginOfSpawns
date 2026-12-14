@@ -30,6 +30,14 @@ public final class GeneGoats {
 	}
 
 	/**
+	 * Returns the product of the charge range multipliers of the mob. A mob with no such gene gives 1.
+	 */
+	public static double rangeMultiplier(Mob mob) {
+		return GeneEffects.of(mob).filter(GeneEffect.ChargeRange.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.ChargeRange) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
 	 * Returns the time until the next ram after the charge rate genes. The time is at least 1 tick.
 	 */
 	public static int cooldown(Mob mob, int ticks) {

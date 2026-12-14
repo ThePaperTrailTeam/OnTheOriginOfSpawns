@@ -2,6 +2,7 @@ package io.github.stivengjekaj.originofspawns.mixin;
 
 import java.util.Optional;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
 import io.github.stivengjekaj.originofspawns.evolution.GeneGoats;
@@ -66,6 +67,15 @@ public abstract class PrepareRamNearestTargetMixin<E extends PathfinderMob> {
 		if (body.hasAttached(ModAttachments.GENES) && !body.getBrain().hasMemoryValue(MemoryModuleType.RAM_TARGET)) {
 			body.setTarget(null);
 		}
+	}
+
+	/**
+	 * The charge range genes let a goat start its ram from farther.
+	 */
+	@ModifyExpressionValue(method = "calculateRammingStartPosition", at = @At(value = "FIELD",
+			target = "Lnet/minecraft/world/entity/ai/behavior/PrepareRamNearestTarget;maxRamDistance:I"))
+	private int originofspawns$ramRange(int distance, @Local(argsOnly = true) PathfinderMob body) {
+		return (int) Math.round(distance * GeneGoats.rangeMultiplier(body));
 	}
 
 	/**
