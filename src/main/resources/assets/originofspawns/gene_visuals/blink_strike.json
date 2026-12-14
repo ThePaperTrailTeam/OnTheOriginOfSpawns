@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blink_strike_0.png",
-				"tint": "#E8DCC0"
+				"tint": "#C8B89C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blink_strike_1.png",
-				"tint": "#3A3430"
+				"tint": "#3E322A"
 			}
 		}
 	]

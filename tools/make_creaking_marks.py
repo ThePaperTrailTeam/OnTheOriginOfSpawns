@@ -36,20 +36,20 @@ Each gene keeps to its own zone, so that the marks stack:
   its crack in rows 0, 1, 5, and 6 of the sides.
   Hunt Lust has a red stripe down the back of the head and over the crown.
 - The body. Shadow Creep has dark bark on rows 0 to 3 of the front of the
-  low chest. Dark Heart has a dark core in rows 4 to 8. Hard Heart has a
-  thick bark plate in rows 9 to 12. Thorn Heart has a red knot in the
+  low chest. Dark Heart has a dark hollow in rows 4 to 8. Hard Heart has
+  layers of thick bark in rows 9 to 12. Thorn Heart has a red knot in the
   middle of the high chest, front and back. Splinter Burst has pale
   splinters round the knot. Blast Sense has gray ash on the high rows of the
   back of the low chest, and Lone Watch has pale knots like eyes on its low
   rows.
 - The arms. Shield Splinter has the hands. Root Grip has bands of roots, and
-  Flank Walk has bands of bark, at other rows. Shield Stare has eye knots,
+  Flank Walk has bands of bark, at other rows. Shield Stare has knots,
   and Sap Bite has amber sap, on the arms between the bands. Blink Strike
   has pale splinters that lie flat on the other free rows of the arms. Long
   Limbs (a thick, blunt limb under each hand) and Thorn Fist (thorns) are
   gene models.
-- The legs, from the top: Quick Bark has pale stripes, Trail Twitch has a
-  twist, Heart Twitch has bright cracks, Slip Step has pale moss, and Silent
+- The legs, from the top: Quick Bark has peeled bark, Trail Twitch has a
+  twist, Heart Twitch has glowing cracks, Slip Step has pale moss, and Silent
   Roots has moss on the low rows and the feet. Close Guard (root feet) is a
   gene model.
 The gene models use the bones head, right_arm, left_arm, right_leg, and
@@ -139,7 +139,7 @@ def heart_sense():
 def dusk_bark():
     # Dark shades over the eyes: the row over each eye is near black. The
     # bark ledges are the gene model dusk_bark_ledges.
-    shade = Mark("#100C0A")
+    shade = Mark("#2A221E")
     shade.put(face([(0, 1), (1, 1), (2, 1), (3, 3), (4, 3), (5, 3), (1, 6), (2, 6), (3, 6)]))
     return [shade]
 
@@ -148,7 +148,7 @@ def dusk_bark_model():
     # Bark ledges: a short, dark ledge of bark stands out 2 pixels over each
     # eye, as the brim of a hood. The front of the face is at z -3.
     im = model_image(16, 16)
-    paint_box(im, 0, 0, 3, 1, 2, lambda f, x, y: "#2A201A" if f in ("top", "front") else "#141010")
+    paint_box(im, 0, 0, 3, 1, 2, lambda f, x, y: "#3E322A" if f in ("top", "front") else "#2E2622")
     parts = [{"bone": "head", "uv": [0, 0], "from": [x, y, -5], "size": [3, 1, 2], "inflate": -0.05}
              for x, y in ((-3, -9.5), (0, -7.5), (-2, -4.5))]
     save_model("dusk_bark_ledges", im, parts)
@@ -158,7 +158,7 @@ def jitter_step():
     # A crooked crack on the face: a dark crack with pale edges runs from the
     # top right of the face down to the left, and goes on in a zigzag on the
     # right side of the head.
-    crack = Mark("#0C0A08")
+    crack = Mark("#2A221E")
     edge = Mark("#B8A890")
     crack.put(face([(4, 0), (4, 1), (5, 2), (0, 4), (1, 5), (0, 6)]))
     edge.put(face([(3, 0), (5, 0), (3, 1), (5, 1), (4, 2), (1, 4), (0, 5), (2, 5)]))
@@ -173,7 +173,7 @@ def fear_twitch():
     # White lines round the eyes: white lines at the top left of the face,
     # beside the low eye, and back along the sides of the head in the rows
     # of the eyes.
-    white = Mark("#F4F4F0")
+    white = Mark("#C8C0B0")
     gray = Mark("#8A8680")
     white.put(face([(0, 0), (1, 0), (2, 0), (5, 7), (4, 6), (5, 6)]))
     for c in range(6):
@@ -237,30 +237,30 @@ def stare_back_model():
 
 
 def kill_watch():
-    # Red eye glints: a red glint in the middle of each eye, and red glints,
-    # as small red eyes, on the twigs of the branches.
-    red = Mark("#FF2020")
-    dark = Mark("#8A0808")
+    # Red eye glints: a dull red glint in the middle of each eye, and dark red
+    # resin on a few tips of the twigs of the branches.
+    red = Mark("#C8402A")
+    dark = Mark("#6A2A22")
     red.put(face([(1, 2), (4, 4), (2, 7)]))
     for x, y in opaque_branches():
-        n = noise100(x, y, 2301)
-        if n < 45:
-            red.put((x, y))
-        elif n < 75:
+        if noise100(x, y, 2301) < 25:
             dark.put((x, y))
     return [red, dark]
 
 
 def hunt_lust():
-    # A red stripe on the head: a red stripe runs down the middle of the back
-    # of the head, from the crown to the bark of the mouth, and over the back
-    # and the top of the crown.
-    red = Mark("#C81818")
-    dark = Mark("#6A0808")
-    red.put(cells(HEAD, "back", (2, 3), range(8)))
-    dark.put(cells(HEAD, "back", (1, 4), range(8)))
-    red.put(cells(CROWN, "back", (2, 3), range(3)))
-    red.put(cells(CROWN, "top", (2, 3), range(6)))
+    # A streak of red resin on the head: dark red resin runs down the middle
+    # of the back of the head, from the crown to the bark of the mouth, in
+    # an uneven streak, and over the back and the top of the crown.
+    red = Mark("#7A3A2E")
+    dark = Mark("#4E2620")
+    for x, y in (cells(HEAD, "back", (2, 3), range(8)) + cells(CROWN, "back", (2, 3), range(3))
+                 + cells(CROWN, "top", (2, 3), range(6))):
+        if noise100(x, y, 2313) >= 20:
+            red.put((x, y))
+    for x, y in cells(HEAD, "back", (1, 4), range(8)):
+        if noise100(x, y, 2314) < 40:
+            dark.put((x, y))
     return [red, dark]
 
 
@@ -268,60 +268,84 @@ def hunt_lust():
 
 def shadow_creep():
     # Dark bark on the chest: rows 0 to 3 of the front of the low chest are
-    # near black bark.
-    dark = Mark("#141010")
-    ridge = Mark("#2E2620")
+    # deep, dark bark, with lighter ridges in the grain, and the low edge is
+    # uneven.
+    dark = Mark("#2E2622")
+    ridge = Mark("#4A3E36")
     for c in range(6):
         for r in range(4):
-            (ridge if (c + r) % 3 == 0 else dark).put(at(LOW_CHEST, "front", c, r))
+            x, y = at(LOW_CHEST, "front", c, r)
+            if r == 3 and noise100(x, y, 2315) < 50:
+                continue
+            (ridge if noise100(x, y, 2316) < 30 else dark).put((x, y))
     return [dark, ridge]
 
 
 def dark_heart():
-    # A dark core on the chest: a black core in rows 4 to 8 of the front of
-    # the low chest, with a dark rim.
-    core = Mark("#050404")
-    rim = Mark("#2A1E18")
-    core.put(cells(LOW_CHEST, "front", range(1, 5), range(5, 8)))
-    rim.put(cells(LOW_CHEST, "front", range(1, 5), (4, 8)))
-    rim.put(cells(LOW_CHEST, "front", (0, 5), range(4, 9)))
+    # A deep hollow in the chest: an uneven, dark hollow in rows 4 to 8 of the
+    # front of the low chest, deepest in the middle, with a shaded edge.
+    core = Mark("#1E1816")
+    rim = Mark("#3A302A")
+    for c in range(6):
+        for r in range(4, 9):
+            x, y = at(LOW_CHEST, "front", c, r)
+            n = noise100(x, y, 2317)
+            if c in (2, 3) and r in (5, 6, 7) or 1 <= c <= 4 and 5 <= r <= 7 and n < 50:
+                core.put((x, y))
+            elif n < 45:
+                rim.put((x, y))
     return [core, rim]
 
 
 def hard_heart():
-    # A thick bark plate on the chest: rows 9 to 12 of the front of the low
-    # chest are a thick, pale bark plate with a dark rim.
-    plate = Mark("#8A7058")
-    rim = Mark("#2A1E14")
+    # Thick, layered bark on the chest: rows 9 to 12 of the front of the low
+    # chest are layers of thick, pale bark, with dark grooves between them.
+    plate = Mark("#7A6450")
+    groove = Mark("#3A2E24")
     for c in range(6):
         for r in range(9, 13):
-            (rim if c in (0, 5) or r in (9, 12) else plate).put(at(LOW_CHEST, "front", c, r))
-    return [plate, rim]
+            x, y = at(LOW_CHEST, "front", c, r)
+            n = noise100(x, y, 2318)
+            if r in (9, 11) and n >= 20:
+                plate.put((x, y))
+            elif r in (10, 12) and n >= 45:
+                groove.put((x, y))
+    return [plate, groove]
 
 
 def thorn_heart():
-    # A red knot on the chest: a red knot of wood in the middle of the high
-    # chest, on the front and the back.
-    red = Mark("#B81818")
-    dark = Mark("#5A0808")
+    # A red knot on the chest: a knot of red brown resin wood in the middle of
+    # the high chest, on the front and the back, darker in the middle, with
+    # the grain bent round it.
+    red = Mark("#8A3A2A")
+    dark = Mark("#5A3428")
     for f in ("front", "back"):
         for c in range(1, 5):
             for r in range(2, 6):
-                (dark if c in (1, 4) or r in (2, 5) else red).put(at(HIGH_CHEST, f, c, r))
+                x, y = at(HIGH_CHEST, f, c, r)
+                if c in (2, 3) and r in (3, 4):
+                    red.put((x, y))
+                elif noise100(x, y, 2319) < 60:
+                    dark.put((x, y))
     return [red, dark]
 
 
 def splinter_burst():
-    # Splinters on the chest: pale, sharp splinters stand round the red knot
-    # on the front of the high chest.
-    pale = Mark("#E8DCC0")
-    dark = Mark("#4A3A2C")
+    # Splinters on the chest: pale, split wood shows round the knot on the
+    # front of the high chest, in short, broken lines, with dark gaps.
+    pale = Mark("#C8B89C")
+    dark = Mark("#3E3028")
     knot = {(c, r) for c in range(1, 5) for r in range(2, 6)}
     for c in range(6):
         for r in range(7):
             if (c, r) in knot:
                 continue
-            (pale if (c + 2 * r) % 3 else dark).put(at(HIGH_CHEST, "front", c, r))
+            x, y = at(HIGH_CHEST, "front", c, r)
+            n = noise100(x, y, 2320)
+            if n < 35:
+                pale.put((x, y))
+            elif n < 50:
+                dark.put((x, y))
     return [pale, dark]
 
 
@@ -337,13 +361,15 @@ def blast_sense():
 
 
 def lone_watch():
-    # Pale knots like eyes: three pale knots, each with a dark middle, in rows
-    # 7 to 12 of the back of the low chest.
-    pale = Mark("#E0D4B8")
-    dark = Mark("#1A1410")
+    # Knots like eyes: three round knots of pale wood, each with a dark middle,
+    # in rows 7 to 12 of the back of the low chest.
+    pale = Mark("#A89880")
+    dark = Mark("#3A2E26")
     for c0, r0 in ((0, 7), (3, 7), (1, 10)):
         for dc in range(3):
             for dr in range(3):
+                if dc != 1 and dr != 1:
+                    continue
                 if c0 + dc < 6 and r0 + dr < 13:
                     (dark if (dc, dr) == (1, 1) else pale).put(at(LOW_CHEST, "back", c0 + dc, r0 + dr))
     return [pale, dark]
@@ -353,7 +379,7 @@ def lone_watch():
 
 def shield_splinter():
     # Dark, heavy hands: the two hands are near black, with dark gray knuckles.
-    dark = Mark("#141210")
+    dark = Mark("#2E2622")
     knuckle = Mark("#4A4440")
     for hand in (RIGHT_HAND, LEFT_HAND):
         for f in ("top", "bottom") + SIDES:
@@ -382,7 +408,7 @@ def flank_walk():
     # Bark bands on the arms: bands of thick, dark bark with pale ridges round
     # each arm, in rows 7 and 8 of the right arm and rows 6 and 7 of the left
     # arm, and round the left shoulder.
-    bark = Mark("#201814")
+    bark = Mark("#3A2E26")
     ridge = Mark("#7A6450")
     for arm, rows in ((RIGHT_ARM, (7, 8)), (LEFT_ARM, (6, 7))):
         for f in SIDES:
@@ -397,15 +423,17 @@ def flank_walk():
 
 
 def shield_stare():
-    # Eye knots on the arms: pale knots with a dark middle, as eyes, on the
+    # Knots on the arms: round knots of pale wood with a dark middle, on the
     # front and the back of each arm, in rows 4 to 6 of the right arm and in
     # rows 13 to 15 of the left arm.
-    pale = Mark("#E8DCC0")
-    dark = Mark("#0C0808")
+    pale = Mark("#B0A08A")
+    dark = Mark("#2E2420")
     for arm, r0 in ((RIGHT_ARM, 4), (LEFT_ARM, 13)):
-        for f in SIDES:
+        for f in ("front", "back"):
             for c in range(3):
                 for r in range(r0, r0 + 3):
+                    if c != 1 and r - r0 != 1:
+                        continue
                     (dark if (c, r - r0) == (1, 1) else pale).put(at(arm, f, c, r))
     return [pale, dark]
 
@@ -414,8 +442,8 @@ def sap_bite():
     # Amber sap on the arms: drips of amber sap run down the arms, in rows 15
     # to 20 of the right arm and rows 0 and 1 and 8, 9, and 12 of the left
     # arm.
-    amber = Mark("#F0A020")
-    deep = Mark("#A05808")
+    amber = Mark("#D08A30")
+    deep = Mark("#8A5A28")
     for arm, rows in ((RIGHT_ARM, range(15, 21)), (LEFT_ARM, (0, 1, 8, 9, 12))):
         for f in SIDES:
             for c in range(3):
@@ -455,8 +483,8 @@ def blink_strike():
     # Splinters on the forearms: pale, sharp splinters with dark cracks lie
     # flat along the free rows of the arms: rows 9 to 11 and 14 of the right
     # arm, and rows 4 and 5 of the left arm. Nothing sticks out.
-    pale = Mark("#E8DCC0")
-    crack = Mark("#1A1410")
+    pale = Mark("#C8B89C")
+    crack = Mark("#3A2E26")
     order = {"right": 0, "front": 1, "left": 2, "back": 3}
     for arm, rows in ((RIGHT_ARM, (9, 10, 11, 14)), (LEFT_ARM, (4, 5))):
         for f in SIDES:
@@ -479,7 +507,7 @@ def thorn_fist_model():
     # Thorns on the arms: short, dark thorns with pale points stand out of the
     # outer sides of the arms.
     im = model_image(16, 16)
-    paint_box(im, 0, 0, 2, 1, 1, lambda f, x, y: "#E0D4B8" if f in ("left", "right") else "#1E1814")
+    paint_box(im, 0, 0, 2, 1, 1, lambda f, x, y: "#E0D4B8" if f in ("left", "right") else "#3A2E26")
     parts = []
     for y in (1, 6, 10, 15):
         parts.append({"bone": "right_arm", "uv": [0, 0], "from": [-3.6, y, -0.5], "size": [2, 1, 1]})
@@ -496,46 +524,61 @@ def leg_rows(rows_right, rows_left):
 
 
 def quick_bark():
-    # Pale stripes on the legs: pale vertical stripes on the high rows of each
-    # leg and on the hip.
-    pale = Mark("#E0D4BC")
+    # Peeled bark on the legs: the bark of the high rows of each leg and of
+    # the hip peels off in strips, and pale wood shows under it.
+    pale = Mark("#B8AC98")
     dark = Mark("#3A2E26")
+
+    def peel(x, y):
+        n = noise100(x, y // 2, 2321)
+        if n < 30:
+            pale.put((x, y))
+        elif n < 42:
+            dark.put((x, y))
     for part, f, c, r in leg_rows(range(0, 4), range(0, 3)):
-        (pale if c == 1 else dark).put(at(part, f, c, r))
+        peel(*at(part, f, c, r))
     for f in SIDES:
         for c in range(3):
             for r in range(3):
-                (pale if c == 1 else dark).put(at(RIGHT_HIP, f, c, r))
+                peel(*at(RIGHT_HIP, f, c, r))
     return [pale, dark]
 
 
 def trail_twitch():
-    # Twisted legs: dark and pale bands wind round each leg, as if the wood
-    # is twisted, in the rows under the stripes.
-    pale = Mark("#9A8670")
-    dark = Mark("#1C1612")
+    # Twisted legs: the grain of the wood winds round each leg, as if the wood
+    # is twisted, in soft, broken bands in the rows under the peeled bark.
+    pale = Mark("#8A7A68")
+    dark = Mark("#3A302A")
     order = {"right": 0, "front": 3, "left": 6, "back": 9}
     for part, f, c, r in leg_rows(range(4, 8), range(3, 6)):
+        x, y = at(part, f, c, r)
+        if noise100(x, y, 2322) < 30:
+            continue
         k = (order[f] + c + r) % 4
-        (dark if k < 2 else pale).put(at(part, f, c, r))
+        (dark if k < 2 else pale).put((x, y))
     return [pale, dark]
 
 
 def heart_twitch():
-    # Bright cracks on the legs: cracks that glow orange, as the heart of a
-    # creaking, in the middle rows of each leg.
-    glow = Mark("#FFA030")
-    dark = Mark("#3A1A08")
+    # Glowing cracks on the legs: thin cracks run down the middle rows of each
+    # leg, and an orange glow, as the heart of a creaking, shows in them.
+    glow = Mark("#E08A3A")
+    dark = Mark("#3A2418")
     for part, f, c, r in leg_rows(range(8, 11), range(6, 9)):
-        (glow if (c + r) % 2 == 0 else dark).put(at(part, f, c, r))
+        x, y = at(part, f, c, r)
+        line = (c + r // 2 + SIDES.index(f)) % 3 == 1
+        if line and noise100(x, y, 2323) >= 25:
+            glow.put((x, y))
+        elif line:
+            dark.put((x, y))
     return [glow, dark]
 
 
 def slip_step():
     # Pale moss on the legs: patches of pale, gray green moss in the rows
     # under the cracks.
-    moss = Mark("#A8C0A0")
-    shade = Mark("#6A8A66")
+    moss = Mark("#98A890")
+    shade = Mark("#6A7A62")
     for part, f, c, r in leg_rows(range(11, 14), range(9, 12)):
         x, y = at(part, f, c, r)
         (shade if noise100(x, y, 2307) < 35 else moss).put((x, y))
@@ -545,8 +588,8 @@ def slip_step():
 def silent_roots():
     # Moss on the feet: green moss on the low rows of each leg and on the
     # flat feet.
-    moss = Mark("#4A8A30")
-    dark = Mark("#2A5A1A")
+    moss = Mark("#5A7A3A")
+    dark = Mark("#3E5A2A")
     for part, f, c, r in leg_rows(range(14, 19), range(12, 16)):
         x, y = at(part, f, c, r)
         (dark if noise100(x, y, 2309) < 35 else moss).put((x, y))

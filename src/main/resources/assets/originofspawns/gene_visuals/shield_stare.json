@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_stare_0.png",
-				"tint": "#E8DCC0"
+				"tint": "#B0A08A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_stare_1.png",
-				"tint": "#383434"
+				"tint": "#3C322E"
 			}
 		}
 	]

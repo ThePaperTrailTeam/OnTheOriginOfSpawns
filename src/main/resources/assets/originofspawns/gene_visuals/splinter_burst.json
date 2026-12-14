@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/splinter_burst_0.png",
-				"tint": "#E8DCC0"
+				"tint": "#C8B89C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/splinter_burst_1.png",
-				"tint": "#4A3A2C"
+				"tint": "#40322A"
 			}
 		}
 	]

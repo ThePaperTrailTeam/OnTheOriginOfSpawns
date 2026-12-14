@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thorn_heart_0.png",
-				"tint": "#B81818"
+				"tint": "#8A3A2A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thorn_heart_1.png",
-				"tint": "#6E1C1C"
+				"tint": "#5A3428"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kill_watch_0.png",
-				"tint": "#F52020"
+				"tint": "#C8402A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kill_watch_1.png",
-				"tint": "#900E0E"
+				"tint": "#6A2A22"
 			}
 		}
 	]
