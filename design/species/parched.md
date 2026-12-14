@@ -149,6 +149,13 @@ The visual column gives the region and the mark.
 | Last Stand | Fossil | `critical` | 30% more damage while its health is under half | 20% less damage while its health is over half | Ribs: one rib that is broken |
 | Dry Bones | Fossil | `wolf` | Wolves do not target it | 15% less damage | Bones: cracked and dusty |
 
+## Display and parasite genes
+
+- Display genes: Carrion Eye and Whirlwind Volley. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Sediment and Carapace.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
