@@ -17,7 +17,7 @@ no families with the cave spider or the other species.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 31: 7 for Jumper, and 6 for each other major family |
+| Genes | 32: 7 for Jumper and Trapdoor, and 6 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
@@ -151,6 +151,7 @@ The visual column gives the region and the mark.
 | Shadow Skin | Trapdoor | `night` | It is almost invisible at a light level of 7 or less | 10% less maximum health | Body: black hairs |
 | Ceiling Drop | Trapdoor, sub Jumper | `fall` | No fall damage, and 30% more damage while it is above its target | 2 less armor | Back: dark chevrons |
 | Silent Steps | Trapdoor | `melee` | It makes no sound | 10% less maximum health | Legs: soft, furred feet |
+| Eye Shine | Trapdoor | `unreached` | Its eyes shine purple, and a player that looks at it hears the stare of an enderman | 10% less maximum health | Head: purple eyes on the glow layer of the eyes |
 
 ## Gene details
 
@@ -172,6 +173,7 @@ The visual column gives the region and the mark.
 | Shadow Skin | It is drawn translucent, like the zombie Shade |
 | Silent Steps | It works as the zombie Hush |
 | Spit | It works as the husk Sandblast, with Poison in place of Blindness |
+| Eye Shine | A mimic gene. It plays the stare sound only, and it does not teleport. It works only while endermen live in the same category, as [milestone-8.md](../milestone-8.md) says |
 
 ## Equipment
 
