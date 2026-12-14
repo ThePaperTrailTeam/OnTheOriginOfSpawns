@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/llama.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/old_feud_0.png",
+				"tint": "#F4C0C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/old_feud_1.png",
+				"tint": "#B04050"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/old_feud_2.png",
+				"tint": "#8A8078"
+			}
+		}
+	]
+}

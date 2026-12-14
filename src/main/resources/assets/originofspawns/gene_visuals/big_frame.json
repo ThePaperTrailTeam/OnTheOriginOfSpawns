@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/llama.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/big_frame_0.png",
+				"tint": "#3A3028"
+			}
+		}
+	]
+}

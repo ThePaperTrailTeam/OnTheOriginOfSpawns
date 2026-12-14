@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/llama.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blinding_spit_0.png",
+				"tint": "#E4F0FF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blinding_spit_1.png",
+				"tint": "#8A8A84"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blinding_spit_2.png",
+				"tint": "#2A2A30"
+			}
+		}
+	]
+}
