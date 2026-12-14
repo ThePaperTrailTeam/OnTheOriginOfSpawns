@@ -480,6 +480,11 @@ public sealed interface GeneEffect {
 		).apply(instance, AttributeChange::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new AttributeChange(attribute, amount * factor, operation);
+		}
+
+		@Override
 		public String type() {
 			return "attribute";
 		}
@@ -493,6 +498,11 @@ public sealed interface GeneEffect {
 				TagKey.hashedCodec(Registries.DAMAGE_TYPE).fieldOf("damage_types").forGetter(DamageTaken::damageTypes),
 				Codec.floatRange(0.0F, Float.MAX_VALUE).fieldOf("multiplier").forGetter(DamageTaken::multiplier)
 		).apply(instance, DamageTaken::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new DamageTaken(damageTypes, (float) (1.0 + (multiplier - 1.0) * factor));
+		}
 
 		@Override
 		public String type() {
@@ -907,6 +917,11 @@ public sealed interface GeneEffect {
 		).apply(instance, DamageDealtWhen::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new DamageDealtWhen(when, (float) (1.0 + (multiplier - 1.0) * factor), playersOnly, hits);
+		}
+
+		@Override
 		public String type() {
 			return "damage_dealt_when";
 		}
@@ -927,6 +942,11 @@ public sealed interface GeneEffect {
 
 		public DamageTakenWhen(When when, float multiplier, float radius) {
 			this(when, multiplier, radius, Optional.empty());
+		}
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new DamageTakenWhen(when, (float) (1.0 + (multiplier - 1.0) * factor), radius, damageTypes);
 		}
 
 		@Override
@@ -1005,6 +1025,11 @@ public sealed interface GeneEffect {
 		 */
 		public boolean reaches(net.minecraft.world.entity.Entity target) {
 			return targets.map(set -> set.contains(target.getType().builtInRegistryHolder())).orElse(true);
+		}
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new EffectOnHit(effect, (float) (seconds * factor), amplifier, chance, when, hits, targets);
 		}
 
 		@Override
@@ -1345,6 +1370,11 @@ public sealed interface GeneEffect {
 				Codec.DOUBLE.fieldOf("amount").forGetter(AttributeWhen::amount),
 				AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(AttributeWhen::operation)
 		).apply(instance, AttributeWhen::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new AttributeWhen(when, attribute, amount * factor, operation);
+		}
 
 		@Override
 		public String type() {
@@ -5771,6 +5801,11 @@ public sealed interface GeneEffect {
 		).apply(instance, SwimSpeed::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new SwimSpeed((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
 		public String type() {
 			return "swim_speed";
 		}
@@ -7073,6 +7108,11 @@ public sealed interface GeneEffect {
 		).apply(instance, HungerRate::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new HungerRate((float) (1.0 + (multiplier - 1.0) * factor));
+		}
+
+		@Override
 		public String type() {
 			return "hunger_rate";
 		}
@@ -7099,6 +7139,11 @@ public sealed interface GeneEffect {
 		public static final MapCodec<SunBlind> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.FLOAT.optionalFieldOf("seconds", 3.0F).forGetter(SunBlind::seconds)
 		).apply(instance, SunBlind::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new SunBlind((float) (seconds * factor));
+		}
 
 		@Override
 		public String type() {
@@ -7196,6 +7241,11 @@ public sealed interface GeneEffect {
 		public static final MapCodec<Sink> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.FLOAT.optionalFieldOf("speed", 0.03F).forGetter(Sink::speed)
 		).apply(instance, Sink::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new Sink((float) (speed * factor));
+		}
 
 		@Override
 		public String type() {
@@ -7298,6 +7348,11 @@ public sealed interface GeneEffect {
 		).apply(instance, Adrenaline::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new Adrenaline(health, (float) (seconds * factor), cooldownSeconds);
+		}
+
+		@Override
 		public String type() {
 			return "adrenaline";
 		}
@@ -7310,6 +7365,11 @@ public sealed interface GeneEffect {
 		public static final MapCodec<AdrenalineCrash> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.FLOAT.optionalFieldOf("seconds", 8.0F).forGetter(AdrenalineCrash::seconds)
 		).apply(instance, AdrenalineCrash::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new AdrenalineCrash((float) (seconds * factor));
+		}
 
 		@Override
 		public String type() {
@@ -7325,6 +7385,11 @@ public sealed interface GeneEffect {
 				Codec.FLOAT.optionalFieldOf("speed", 1.0F).forGetter(NaturalHealing::speed),
 				Codec.FLOAT.optionalFieldOf("hunger", 1.0F).forGetter(NaturalHealing::hunger)
 		).apply(instance, NaturalHealing::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new NaturalHealing((float) (1.0 + (speed - 1.0) * factor), (float) (1.0 + (hunger - 1.0) * factor));
+		}
 
 		@Override
 		public String type() {
@@ -7400,6 +7465,11 @@ public sealed interface GeneEffect {
 		public static final MapCodec<Claws> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.FLOAT.optionalFieldOf("speed", 4.0F).forGetter(Claws::speed)
 		).apply(instance, Claws::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new Claws((float) (1.0 + (speed - 1.0) * factor));
+		}
 
 		@Override
 		public String type() {
@@ -7494,6 +7564,11 @@ public sealed interface GeneEffect {
 		).apply(instance, AfterSleep::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new AfterSleep(effect, (float) (seconds * factor), amplifier);
+		}
+
+		@Override
 		public String type() {
 			return "after_sleep";
 		}
@@ -7508,6 +7583,11 @@ public sealed interface GeneEffect {
 				Codec.FLOAT.optionalFieldOf("heal", 1.0F).forGetter(Symbiosis::heal),
 				Codec.FLOAT.optionalFieldOf("interval_seconds", 10.0F).forGetter(Symbiosis::intervalSeconds)
 		).apply(instance, Symbiosis::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new Symbiosis(radius, (float) (heal * factor), intervalSeconds);
+		}
 
 		@Override
 		public String type() {
@@ -7525,6 +7605,11 @@ public sealed interface GeneEffect {
 		).apply(instance, SharedDamage::new));
 
 		@Override
+		public GeneEffect scaled(double factor) {
+			return new SharedDamage((float) (part * factor), radius);
+		}
+
+		@Override
 		public String type() {
 			return "shared_damage";
 		}
@@ -7538,6 +7623,11 @@ public sealed interface GeneEffect {
 				Codec.FLOAT.optionalFieldOf("step", 0.2F).forGetter(ImmuneMemory::step),
 				Codec.FLOAT.optionalFieldOf("max", 0.6F).forGetter(ImmuneMemory::max)
 		).apply(instance, ImmuneMemory::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new ImmuneMemory((float) (step * factor), (float) (max * factor));
+		}
 
 		@Override
 		public String type() {
