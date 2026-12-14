@@ -243,6 +243,8 @@ The states for `when` are:
 | `in_raid` | The mob is a raider in an active raid |
 | `not_in_raid` | The mob is not a raider in an active raid |
 | `on_lead` | The mob is on a lead, or it follows a player that holds its food |
+| `ridden_by_player` | A player rides the mob |
+| `forest` | The mob is in a forest or a taiga biome |
 
 #### Hits
 
@@ -875,6 +877,14 @@ and `throw_range` change the time and the range of the spit.
 | `calm_near_tempter` | `radius` (`8`) | The mob does not panic while a player that holds its food is in the radius |
 | `tempt_call` | `radius` (`16`) | While the mob follows a player with its food, the mobs of its species in the radius walk to that player too |
 | `panic_jump` | `chance`, `blocks` (`1.5`) | When the mob starts to panic, it gets one jump with the chance: when it runs into a block on the ground, it jumps this high |
+| `extra_litter` | `chance` | When the mob breeds, a second baby comes with this chance. It takes its genes from the same parents, with its own roll |
+| `dig_up` | `interval_seconds`, `items` (potato, carrot, brown mushroom), `blocks` (`#originofspawns:rootable`) | On a block of the tag, the mob digs up one of the items, one time in this many seconds. It does not dig while a player rides it |
+| `dig_scar` | `strip` (`0`) | When the mob digs, the block turns to coarse dirt, and this many grass blocks next to it turn to dirt |
+| `fattening` | `item`, `max` (`3`) | Each item that the mob digs up or eats from the ground gives it one more of the item in its death drops, up to the max |
+| `glean` | `radius` (`8`), `heal` (`2`), `items` (`#originofspawns:gleanable`) | The mob walks to the items of the tag on the ground and eats them. Each one heals it |
+| `trample_farmland` | none | Farmland under the mob turns to dirt when it walks on it |
+| `boost_time` | `multiplier` | Multiplies the time of the boost from a carrot on a stick |
+| `breath` | `multiplier` | The mob holds its breath under water this many times as long |
 | `growth_aura` | `radius` (`8`), `multiplier` | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it |
 | `calf_growth` | `multiplier` (`1`), `food_multiplier` (`1`) | A bred baby of the mob starts with its age divided by the multiplier. Food that a player gives to a baby with this effect makes it grow the food multiplier times as much |
 | `panic_time` | `multiplier` | Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds old |
@@ -886,7 +896,10 @@ A mob that converts into a species that carries all of its genes keeps them,
 and its pedigree. A sheared mooshroom becomes a cow with the same genes.
 For `push_on_hurt`, a `strength` of 0.5 pushes a mob about 3 blocks.
 The tag `#originofspawns:hot_blocks` holds the damage of a magma block and a
-campfire. The vanilla attribute `minecraft:tempt_range` sets how far a mob
+campfire. The tag `#originofspawns:wallow` holds fire, freezing, and
+hot blocks. The block tag `#originofspawns:rootable` holds grass, podzol, and
+rooted dirt. The item tag `#originofspawns:gleanable` holds carrots,
+potatoes, beetroots, and apples. The vanilla attribute `minecraft:tempt_range` sets how far a mob
 follows a player with its food.
 
 #### Players
