@@ -42,8 +42,10 @@ Hard Feather and Silkie Down change the color of the whole body. They go
 under the marks of the other genes (order -1).
 Topknot is a gene model on the bone head: a round crest of feathers. It uses
 the texture of the chicken, so the crest has the colors of each variant.
-Frizzle also has a gene model on the bone body: curls that stand up out of
-the back, so that the gene shows in the outline of the chicken.
+Some genes also have a gene model, so that they show in the outline of the
+chicken from the side: Frizzle (curls on the back), Broody Hen (a pale puff
+on the breast), High Roost (an upright tail), Double Yolk (a long wattle),
+and Dawn Crow (a comb with three points).
 From the side, the wings hide columns 0 to 3 of rows 1 to 6 of the sides.
 Daily Clutch, Broody Hen, and Plump Breast also put a darker mark on the
 parts of the sides that show, so that they read on a white chicken.
@@ -110,12 +112,13 @@ def daily_clutch():
     # From the side, the bare skin shows on the low columns of the back end
     # of the sides, behind the wings. It is a deeper pink there, so that it
     # is darker than white feathers.
-    skin = Mark("#D89484", alpha=225)
-    for r in (5, 6, 7):
-        put(skin, flank(5, r))
-    put(skin, flank(4, 7))
-    put(edge, flank(4, 5) + flank(4, 6))
-    return [bare, edge, skin]
+    # It is pale on the low column, with a deep pink edge over it, so that
+    # it reads on a white and on a brown chicken.
+    skin = Mark("#FAD8CC", alpha=240)
+    rim = Mark("#9A4E44", alpha=230)
+    put(skin, flank(5, 5) + flank(5, 6) + flank(5, 7))
+    put(rim, flank(4, 4) + flank(4, 5) + flank(4, 6) + flank(4, 7) + flank(5, 4))
+    return [bare, edge, skin, rim]
 
 
 def double_yolk():
@@ -148,19 +151,19 @@ def broody_hen():
 def plump_breast():
     # A broad, pale breast: the front rows of the belly are pale, and the
     # pale goes round the low columns of the sides, so the breast looks wide.
-    pale = Mark(PALE, alpha=200)
+    pale = Mark(PALE, alpha=230)
     put(pale, [belly(c, r) for c in range(6) for r in range(4)])
-    for r in range(1, 4):
+    for r in range(2, 4):
         put(pale, flank(5, r))
     edge = Mark(PALE, alpha=110)
     for c in range(6):
         edge.put(belly(c, 4))
     # A shade line over the pale on the side, where the round breast turns
     # away, so the bulge reads on a white chicken.
-    shade = Mark(DEEP, alpha=140)
+    shade = Mark(DEEP, alpha=200)
     for r in range(1, 4):
         put(shade, flank(4, r))
-    put(shade, flank(5, 4))
+    put(shade, flank(5, 1))
     return [pale, edge, shade]
 
 
@@ -240,8 +243,10 @@ def flap_escape():
         put(ring, HEAD.cells(("right", "left", "back"), rows=[r]))
         for c in (0, 3):
             put(ring if r == 5 else deep, [face(c, r)])
-    put(deep, HEAD.cells(("right", "left", "back"), rows=[3]))
-    return [ring, deep]
+    # A light edge over the ring, so that it also reads on a dark chicken.
+    lit = Mark(PALE, alpha=210)
+    put(lit, HEAD.cells(("right", "left", "back"), rows=[3]))
+    return [ring, deep, lit]
 
 
 # The Gamecock genes.
@@ -252,6 +257,9 @@ def game_peck():
     chip = Mark("#C8B898", alpha=210)
     for x, y in BEAK.cells():
         (chip if noise100(x, y, 1201) < 18 else dark).put((x, y))
+    # The dark horn goes on into the corner of the mouth, on the front
+    # column of the sides of the head.
+    put(dark, HEAD.side(0, 2, "front"))
     return [dark, chip]
 
 
@@ -323,6 +331,62 @@ def topknot_model():
         fh.write("\n")
 
 
+def double_yolk_model():
+    # The long wattle hangs on under the chin: a deep red box, 2x3x2, under
+    # the front of the vanilla wattle. On the bone head, -y is up, the
+    # wattle is from y -2 to 0 and z -3 to -1, and the head ends at y 0.
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paint_box(im, 0, 0, 2, 3, 2, lambda f, x, y: DEEP_RED if f == "bottom" or y == 2 else RED)
+    save_model("double_yolk_wattle", im,
+               [{"bone": "head", "uv": [0, 0], "from": [-1, -0.1, -3], "size": [2, 3, 2]}])
+
+
+def broody_hen_model():
+    # The fluffed breast stands out in front of the body: a pale puff,
+    # 5x1x4, on the breast. On the bone body, +z is up and -y is to the
+    # front, and the breast is at y -4, from z -3 to 3. The low row and the
+    # sides of the puff are darker, so the puff reads on a white chicken.
+    im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
+
+    def color(f, x, y):
+        if f in ("right", "left"):
+            return "#C8B8A0"
+        if f == "front":
+            return "#D8CCB4" if y in (0, 3) else PALE
+        return PALE
+    paint_box(im, 0, 0, 5, 1, 4, color)
+    save_model("broody_hen_puff", im,
+               [{"bone": "body", "uv": [0, 0], "from": [-2.5, -4.9, -2.5], "size": [5, 1, 4]}])
+
+
+def high_roost_model():
+    # The upright tail stands up at the back end of the body: a dark fan,
+    # 4x1x3, with lighter lines of feathers. On the bone body, +z is up and
+    # +y is to the tail. The back is at z 3, and the tail end at y 4.
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paint_box(im, 0, 0, 4, 3, 1, lambda f, x, y: DEEP if x % 2 == 1 else DARK)
+    save_model("high_roost_tail", im,
+               [{"bone": "body", "uv": [0, 0], "from": [-2, 2.6, 2.9], "size": [4, 1, 3],
+                 "pivot": [0, 3, 3], "rotation": [-20, 0, 0]}])
+
+
+def dawn_crow_model():
+    # The tall comb stands up on the top of the head: a red blade, 1x2x4,
+    # with three points on it, the middle point the tallest. The blade has a
+    # dark red base. On the bone head, -y is up, the top of the head is at y
+    # -6, and the hood of the cold chicken goes up to y -7, so the points
+    # show over the hood too.
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paint_box(im, 0, 0, 1, 2, 4, lambda f, x, y: DEEP_RED if f == "bottom" or y == 1 else RED)
+    paint_box(im, 0, 8, 1, 1, 1, lambda f, x, y: RED)
+    paint_box(im, 4, 8, 1, 2, 1, lambda f, x, y: RED)
+    parts = [{"bone": "head", "uv": [0, 0], "from": [-0.5, -7.9, -2.5], "size": [1, 2, 4]},
+             {"bone": "head", "uv": [0, 8], "from": [-0.5, -8.8, -2.5], "size": [1, 1, 1]},
+             {"bone": "head", "uv": [4, 8], "from": [-0.5, -9.8, -1.0], "size": [1, 2, 1]},
+             {"bone": "head", "uv": [0, 8], "from": [-0.5, -8.8, 0.5], "size": [1, 1, 1]}]
+    save_model("dawn_crow_comb", im, parts)
+
+
 # The Plumer genes.
 
 def silkie_down():
@@ -388,6 +452,10 @@ GENES = {
 MODEL_GENES = {
     "topknot": (topknot_model, "topknot_crest"),
     "heavy_shank": (heavy_shank_model, "heavy_shank_shanks"),
+    "double_yolk": (double_yolk_model, "double_yolk_wattle"),
+    "broody_hen": (broody_hen_model, "broody_hen_puff"),
+    "high_roost": (high_roost_model, "high_roost_tail"),
+    "dawn_crow": (dawn_crow_model, "dawn_crow_comb"),
     "frizzle": (frizzle_model, "frizzle_curls"),
 }
 

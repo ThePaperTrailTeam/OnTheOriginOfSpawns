@@ -1,0 +1,24 @@
+{
+	"texture": "originofspawns:textures/entity/broody_hen_puff.png",
+	"texture_width": 32,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-2.5,
+				-4.9,
+				-2.5
+			],
+			"size": [
+				5,
+				1,
+				4
+			]
+		}
+	]
+}

@@ -1,0 +1,24 @@
+{
+	"texture": "originofspawns:textures/entity/double_yolk_wattle.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				-0.1,
+				-3
+			],
+			"size": [
+				2,
+				3,
+				2
+			]
+		}
+	]
+}
