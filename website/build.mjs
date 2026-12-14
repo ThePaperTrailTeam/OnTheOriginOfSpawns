@@ -14,6 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import { NEXT } from "./src/lib/roadmap-text.js";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(SITE);
@@ -209,20 +210,38 @@ const modVersion = (/^mod_version\s*=\s*(.*)$/m.exec(read("gradle.properties")) 
 // Roadmap: each milestone, its state, and its items.
 const roadmap = [];
 for (const s of roadmapMd) {
-  const m = /^(Milestone [\w]+|Beta stage):\s*(.*)$/.exec(s.title);
+  // A part is a milestone, the beta stage, or a pass, as "Balance and art pass".
+  const m = /^(Milestone [\w]+|Beta stage):\s*(.*)$/.exec(s.title) || /^(.+ pass)(.*)$/.exec(s.title);
   if (!m) continue;
   const done = /\(done\)/.test(m[2]);
-  const after = roadmapMd.indexOf(s) > roadmapMd.findIndex((x) => x.title === "After version 1.0.0");
+  // ROADMAP.md can mark a part "(in progress)". Else the first part that is
+  // not done is in progress.
+  const inProgress = /\(in progress\)/.test(m[2]);
+  const afterAt = roadmapMd.findIndex((x) => x.title === "After version 1.0.0");
+  const after = afterAt >= 0 && roadmapMd.indexOf(s) > afterAt;
   roadmap.push({
     key: m[1],
-    title: m[2].replace(/\s*\(done\)\s*/, ""),
+    title: m[2].replace(/\s*\((done|in progress)\)\s*/, ""),
     done,
+    inProgress,
     after1: after,
     items: bullets(s.lines).filter((b) => b.depth === 0).map((b) => b.text),
     text: s.lines.join(" "),
   });
 }
 const milestoneOf = (key) => roadmap.find((r) => r.key === key);
+if (!roadmap.some((r) => r.inProgress)) {
+  const first = roadmap.find((r) => r.items.length && !r.done);
+  if (first) first.inProgress = true;
+}
+// The "What comes next" page: each part must be in ROADMAP.md, and each fact
+// of its text must be in its design file.
+const flat = (x) => x.replace(/\s+/g, " ");
+for (const n of NEXT) {
+  if (!milestoneOf(n.key)) throw new Error(`roadmap-text.js names ${n.key}, but ROADMAP.md has no such part.`);
+  const design = flat(read(n.source));
+  for (const f of n.facts) if (!design.includes(flat(f))) throw new Error(`roadmap-text.js: ${n.source} does not say "${f}".`);
+}
 
 // Species: each folder in family/ is a species. Its design file in
 // design/species/ gives the text, and the language file gives the names.

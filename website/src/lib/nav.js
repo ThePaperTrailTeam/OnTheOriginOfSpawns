@@ -10,7 +10,7 @@ export const REFERENCE = [
   { path: "genes/", title: "Genes", text: "Each gene with its picture, its gain, and its cost" },
   { path: "player/#perks", title: "Perks", text: "The full list of perks, with XP costs and pairs" },
   { path: "data-packs/", title: "Data packs", text: "Add your own genes, families, and pressures" },
-  { path: "roadmap/", title: "Roadmap", text: "The milestones to version 1.0.0" },
+  { path: "roadmap/", title: "What comes next", text: "Breeding, bosses, fossils, and the rest of the road to version 1.0.0" },
 ];
 
 export const PAGES = [
