@@ -1234,6 +1234,7 @@ A perk is a player adaptation. It takes one of the perk slots 2 to 8.
 | `xp_cost` | integer, 0 or more | | The XP levels that the player pays to put the perk in a slot. The Lamarck school pays nothing |
 | `incompatible_with` | list of perk ids | `[]` | The perks that the player cannot have at the same time. Name the pair in both perks |
 | `pressure` | pressure id | none | The daily pressure of a player with the perk |
+| `pressure_weight` | number, 0 to 10 | `1` | Multiplies the daily pressure of the perk. A pressure with few counter genes needs a higher weight |
 | `gains` | list of effects | `[]` | The effects that help the player |
 | `costs` | list of effects | `[]` | The effects that hurt the player |
 
@@ -1260,6 +1261,7 @@ of the player sets the second family, which acts at tier 1.
 |---|---|---|
 | `activity` | `place`, `fight`, `travel`, `mine`, or `farm` | The activity that gives points to the family |
 | `pressure` | pressure id | The daily pressure of a player in the family. The main family counts 3 times, and the second family 1 time |
+| `pressure_weight` | number, 0 to 10, optional, default `1` | Multiplies the daily pressure of the family, as a main and as a second family |
 | `tiers` | list of 2 tiers | The effects of tier 1 and tier 2. Each tier has `gains` and `costs` |
 
 One point is one block placed, 2 damage dealt, 20 blocks traveled, one block
