@@ -1,0 +1,178 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
+import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.NeutralMobs;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.equine.Llama;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Checks the genes of a llama: the pool, the tame rules, the anger, the spit, and the reused effects.
+ */
+public class LlamaEffectsTest {
+	static final Identifier LLAMA = Identifier.withDefaultNamespace("llama");
+	static final Identifier SKIN = Identifier.fromNamespaceAndPath("originofspawns_test", "test_llama_skin");
+
+	static Llama llama(GameTestHelper helper, BlockPos pos, String... genes) {
+		return MountEffectsTest.mob(helper, EntityTypes.LLAMA, pos, genes);
+	}
+
+	static BiomeCategory category(GameTestHelper helper, BlockPos pos) {
+		return BiomeCategory.of(helper.getLevel().getBiome(helper.absolutePos(pos)));
+	}
+
+	@GameTest
+	public void aLlamaGetsGenesFromThePool(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		float before = pools.frequency(LLAMA, category, SKIN);
+		pools.setFrequency(LLAMA, category, SKIN, 1.0F);
+		Llama llama = helper.spawnWithNoFreeWill(EntityTypes.LLAMA, pos);
+		pools.setFrequency(LLAMA, category, SKIN, before);
+		CarriedGenes genes = llama.getAttached(ModAttachments.GENES);
+		helper.assertTrue(genes != null && genes.genes().contains(SKIN), "the llama takes the gene from the pool");
+		helper.assertTrue(NeutralMobs.isNeutralFighter(llama), "the llama is a neutral fighter");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void eachDeathOfALlamaCountsAngryOrNot(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		Llama calm = llama(helper, pos);
+		float before = pools.frequency(LLAMA, category, SKIN);
+		calm.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(calm.isDeadOrDying(), "the calm llama dies");
+		float afterCalm = pools.frequency(LLAMA, category, SKIN);
+		helper.assertTrue(afterCalm > before, "the death of a calm llama raises the fire gene");
+		Llama angry = llama(helper, new BlockPos(5, 1, 5));
+		angry.setTarget(CreeperEffectsTest.survivalPlayer(helper).player());
+		angry.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(pools.frequency(LLAMA, category, SKIN) > afterCalm, "the death of an angry llama raises it too");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGainsOfALlamaActOnAPlayerOnlyWhileItFightsThatPlayer(GameTestHelper helper) {
+		Llama fighter = llama(helper, new BlockPos(1, 1, 1), "test_aura", "test_ambush_bite");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		var hit = helper.getLevel().damageSources().mobAttack(fighter);
+		fighter.tickCount = 20;
+		GeneBehaviors.tick(fighter, helper.getLevel());
+		helper.assertFalse(player.hasEffect(MobEffects.WEAKNESS), "a calm llama gives no Weakness");
+		helper.assertValueEqual(GeneCombat.modifyDamage(player, hit, 10.0F), 10.0F, "a calm llama has no first strike");
+		fighter.setTarget(player);
+		GeneBehaviors.tick(fighter, helper.getLevel());
+		helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "a llama that fights the player gives Weakness");
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, hit, 10.0F) - 15.0F) < 0.001F,
+				"a llama that fights the player has its first strike");
+		helper.succeed();
+	}
+
+	static void tame(Llama llama, net.minecraft.world.entity.player.Player owner) {
+		llama.setTamed(true);
+		llama.setOwner(owner);
+	}
+
+	@GameTest
+	public void aTraderLlamaIsNotANeutralFighterAndGetsNoGenes(GameTestHelper helper) {
+		var trader = helper.spawnWithNoFreeWill(EntityTypes.TRADER_LLAMA, new BlockPos(3, 1, 3));
+		helper.assertFalse(NeutralMobs.isNeutralFighter(trader), "the trader llama stays out of the tag");
+		helper.assertFalse(trader.hasAttached(ModAttachments.GENES), "the trader llama gets no genes");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aTameLlamaKeepsItsGenesAndGetsNoNewGenes(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		Llama llama = llama(helper, new BlockPos(1, 1, 1), "test_llama_skin");
+		tame(llama, player);
+		helper.assertValueEqual(llama.getAttached(ModAttachments.GENES).genes(), java.util.List.of(SKIN),
+				"the tame llama keeps its genes");
+		helper.assertTrue(NeutralMobs.isTame(llama), "the llama is tame");
+		helper.assertTrue(NeutralMobs.outsidePool(llama), "the tame llama is out of the pool");
+		llama.setAttached(ModAttachments.BORN, helper.getLevel().getGameTime()
+				- 2L * io.github.stivengjekaj.originofspawns.evolution.LivingEvolution.MIN_AGE);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.LivingEvolution.canChange(llama, helper.getLevel()),
+				"a tame llama never changes its genes");
+
+		BlockPos pos = new BlockPos(5, 1, 5);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		float before = pools.frequency(LLAMA, category, SKIN);
+		pools.setFrequency(LLAMA, category, SKIN, 1.0F);
+		Llama old = EntityTypes.LLAMA.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		old.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(pos)), 0.0F, 0.0F);
+		old.setNoAi(true);
+		tame(old, player);
+		helper.getLevel().addFreshEntity(old);
+		pools.setFrequency(LLAMA, category, SKIN, before);
+		helper.assertFalse(old.hasAttached(ModAttachments.GENES), "a tame llama with no genes gets none when it loads");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theDeathOfATameLlamaDoesNotCount(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 1, 2);
+		GenePools pools = GenePools.get(helper.getLevel().getServer());
+		BiomeCategory category = category(helper, pos);
+		var owner = CreeperEffectsTest.survivalPlayer(helper).player();
+		Llama pet = llama(helper, pos, "test_llama_skin");
+		tame(pet, owner);
+		float before = pools.frequency(LLAMA, category, SKIN);
+		pet.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
+		helper.assertTrue(pet.isDeadOrDying(), "the tame llama dies");
+		helper.assertValueEqual(pools.frequency(LLAMA, category, SKIN), before, "the death of a tame llama does not count");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aCallOfATameLlamaReachesOnlyTheLlamasOfItsOwner(GameTestHelper helper) {
+		var owner = CreeperEffectsTest.survivalPlayer(helper).player();
+		var stranger = CreeperEffectsTest.survivalPlayer(helper).player();
+		Llama caller = llama(helper, new BlockPos(1, 1, 1), "test_wolf_yelp");
+		Llama caravan = llama(helper, new BlockPos(3, 1, 1));
+		Llama otherPet = llama(helper, new BlockPos(5, 1, 1));
+		Llama wild = llama(helper, new BlockPos(7, 1, 1));
+		tame(caller, owner);
+		tame(caravan, owner);
+		tame(otherPet, stranger);
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(7, 1, 7));
+		GeneCombat.onHurt(caller, helper.getLevel().damageSources().mobAttack(pig));
+		helper.assertTrue(caravan.getTarget() == pig, "a llama of the same owner answers the call");
+		helper.assertTrue(otherPet.getTarget() == null, "a llama of another owner does not answer");
+		helper.assertTrue(wild.getTarget() == null, "a wild llama does not answer");
+		GeneCombat.onHurt(caller, helper.getLevel().damageSources().playerAttack(owner));
+		helper.assertTrue(caravan.getTarget() == pig, "the caravan does not attack the owner");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGainsOfATameLlamaActOnTheTargetOfItsOwnerAndNeverOnTheOwner(GameTestHelper helper) {
+		var owner = CreeperEffectsTest.survivalPlayer(helper).player();
+		var foe = CreeperEffectsTest.survivalPlayer(helper).player();
+		Llama pet = llama(helper, new BlockPos(1, 1, 1), "test_ambush_bite");
+		tame(pet, owner);
+		var hit = helper.getLevel().damageSources().mobAttack(pet);
+		pet.setTarget(owner);
+		helper.assertValueEqual(GeneCombat.modifyDamage(owner, hit, 10.0F), 10.0F, "no first strike on the owner");
+		pet.setTarget(foe);
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(foe, hit, 10.0F) - 15.0F) < 0.001F, "the first strike on its target");
+		helper.succeed();
+	}
+}
