@@ -51,7 +51,7 @@ Pixel plan for the Ashborn.
   ember_eyes_flames makes them glow.
 
 Pixel plan for the Witherlords.
-- Deep Wither has black veins with pale violet edges that spread from the
+- Deep Wither has black veins with dark violet edges that spread from the
   joints: down from the shoulders and the hips (rows 0 to 3), and out from
   the elbows and the knees (rows 4 to 7), on the outer, the front, and the
   back faces.
@@ -349,8 +349,8 @@ def cauterize():
     # a seam down the front of each leg (column 1, rows 1 to 10), down the
     # inner side of each arm (column 0, rows 1 to 10), across the ribs, and
     # over the top of the skull, with a yellow core in a few places.
-    seam = Mark("#E0701E")
-    core = Mark("#F8B048")
+    seam = Mark("#C8641E")
+    core = Mark("#E89C42")
     for row in range(1, 11):
         (core if row % 4 == 0 else seam).put(leg(FRONT, 1, row))
         (core if row % 4 == 2 else seam).put(arm(INNER, 0, row))
@@ -420,10 +420,10 @@ def deep_wither():
     # Black veins that spread from the joints: lines of deep black that
     # run down from the shoulders and the hips (rows 0 to 3) and out from
     # the elbows and the knees (rows 4 to 7), on the outer, the front, and
-    # the back faces. Each vein has a pale violet edge beside it, the color
+    # the back faces. Each vein has a dark violet edge beside it, the color
     # of the wither, so that it reads on the black bone.
     vein = Mark(ROT[0])
-    edge = Mark("#8A7A96")
+    edge = Mark("#5E5068")
     for at in (arm, leg):
         for face in (OUTER, FRONT, BACK):
             for row, col in ((0, 0), (1, 0), (2, 1), (3, 1), (5, 0), (6, 1), (7, 1)):
@@ -638,8 +638,8 @@ def garrison():
     # wide, with a gold edge, from the right shoulder down to the left hip,
     # on the front and on the back. It shows on the bones of the ribs and
     # the pelvis.
-    sash = Mark("#A01818")
-    gold = Mark("#D8A030")
+    sash = Mark("#8C2226")
+    gold = Mark("#C49432")
     for y in range(20, 32):
         step = (y - 20) * 7 // 11
         for x0, sign in ((20, 1), (39, -1)):
@@ -654,7 +654,7 @@ def smite_ward():
     # cross on the right side and a sun on the left side), with a darker
     # gold edge, so that they read as holy gold on the black skull. They
     # keep off the Cauterize seam (x 12).
-    gold = Mark("#F0C040")
+    gold = Mark("#D4A63A")
     dark = Mark("#9A7418")
     for p in ((9, 8), (9, 9), (9, 10), (8, 9), (10, 9)):
         gold.put(p)
@@ -796,14 +796,15 @@ def soul_hunger():
 
 def ghost_step():
     # Faded legs, as if the legs were half a ghost: a pale blue-gray over
-    # leg rows 3 to 11, and an erase in a dither on them, so that they are
-    # half see-through. The erase goes after the other marks (order 1).
+    # leg rows 3 to 11, and an erase in an uneven dither on them, so that
+    # they are half see-through. More of the leg is gone near the foot. The
+    # erase goes after the other marks (order 1).
     fade = Mark("#7A96A4", alpha=220)
     gone = []
     for face in SIDES:
         for col in (0, 1):
             for row in range(3, 12):
-                if (col + row + face // 2) % 2 == 0 and row > 4:
+                if row > 4 and noise100(col + face, row, 801) < 25 + (row - 5) * 6:
                     gone.append(leg(face, col, row))
                 else:
                     fade.put(leg(face, col, row))

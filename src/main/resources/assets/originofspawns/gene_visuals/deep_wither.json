@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_wither_1.png",
-				"tint": "#8A7A96"
+				"tint": "#5E5068"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/smite_ward_0.png",
-				"tint": "#F0C040"
+				"tint": "#D4A63A"
 			}
 		},
 		{
