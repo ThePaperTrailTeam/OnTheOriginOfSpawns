@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/sniffer.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/living_fossil_0.png",
+				"tint": "#7A8A6A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/living_fossil_1.png",
+				"tint": "#5A6A4E"
+			}
+		}
+	]
+}

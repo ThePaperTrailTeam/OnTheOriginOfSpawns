@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/sniffer.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/keen_snout_0.png",
+				"tint": "#6A4A1A"
+			}
+		}
+	]
+}

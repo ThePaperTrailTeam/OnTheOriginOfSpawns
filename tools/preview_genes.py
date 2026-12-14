@@ -2944,6 +2944,47 @@ for key in ("temperate", "warm", "cold"):
              FROG_CLOSEUP, FROG_FAMILIES, FROG_EXTRA, [(-35, 25), (145, 25), (-90, 5)])
 
 
+# The sniffer, from SnifferModel, at rest. All parts hang from the bone
+# "bone" at y 5. The body has the moss coat and the red fur at the same
+# place; the red fur hangs 5 pixels lower.
+SNIFFER_FAMILIES = {
+    "seedfinders": ["keen_snout", "deep_dig", "double_find"],
+    "relicseekers": ["sherd_sniff", "old_bloom", "ancient_scent"],
+    "mossbacks": ["moss_coat", "moss_spread", "living_fossil"],
+    "broodsitters": ["warm_clutch", "twin_egg", "snifflet_guide"],
+    "lumberers": ["great_frame", "heavy_step", "shove"],
+}
+SNIFFER_EXTRA = bred_extra(SNIFFER_FAMILIES, {
+    "seedfinders": ["keen_snout", "double_find"], "relicseekers": ["sherd_sniff", "ancient_scent"],
+    "mossbacks": ["moss_coat", "living_fossil"], "broodsitters": ["twin_egg", "snifflet_guide"],
+    "lumberers": ["great_frame", "shove"],
+}, "mossbacks")
+SNIFFER_HEAD = (0, 11.5, -19.48)
+SNIFFER_PIVOTS = {
+    "body": (0, 5, 0), "head": SNIFFER_HEAD,
+    "left_ear": child_pivot(SNIFFER_HEAD, (6.51, -7.5, -4.51)),
+    "right_ear": child_pivot(SNIFFER_HEAD, (-6.51, -7.5, -4.51)),
+    "nose": child_pivot(SNIFFER_HEAD, (0, -4.5, -11.5)), "lower_beak": child_pivot(SNIFFER_HEAD, (0, 2.5, -12.5)),
+    "right_front_leg": (-7.5, 15, -15), "right_mid_leg": (-7.5, 15, 0), "right_hind_leg": (-7.5, 15, 15),
+    "left_front_leg": (7.5, 15, -15), "left_mid_leg": (7.5, 15, 0), "left_hind_leg": (7.5, 15, 15),
+}
+SNIFFER_CUBES = [
+    ("body", (62, 68), (-12.5, -14, -20), (25, 29, 40), False),
+    ("body", (87, 68), (-12.5, 12, -20), (25, 0, 40), False),
+    ("head", (8, 15), (-6.5, -7.5, -11.5), (13, 18, 11), False),
+    ("left_ear", (2, 0), (0, 0, -3), (1, 19, 7), False),
+    ("right_ear", (48, 0), (-1, 0, -3), (1, 19, 7), False),
+    ("nose", (10, 45), (-6.5, -2, -9), (13, 2, 9), False),
+    ("lower_beak", (10, 57), (-6.5, -7, -8), (13, 12, 9), False),
+] + [(leg, uv, (-3.5, -1, -4), (7, 10, 8), False) for leg, uv in (
+    ("right_front_leg", (32, 87)), ("right_mid_leg", (32, 105)), ("right_hind_leg", (32, 123)),
+    ("left_front_leg", (0, 87)), ("left_mid_leg", (0, 105)), ("left_hind_leg", (0, 123)))]
+SNIFFER_MOSS = [("body", (62, 0), (-12.5, -14, -20), (25, 24, 40), False, 0.5)]
+SNIFFER_FRAME, SNIFFER_CLOSEUP = (40, 26, 80, 56), ((84, 60), (0, 0))
+add_bred("sniffer", "assets/minecraft/textures/entity/sniffer/sniffer.png", SNIFFER_CUBES, SNIFFER_PIVOTS,
+         SNIFFER_FRAME, SNIFFER_CLOSEUP, SNIFFER_FAMILIES, SNIFFER_EXTRA, HORSE_VIEWS, SNIFFER_MOSS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

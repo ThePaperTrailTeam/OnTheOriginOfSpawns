@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/sniffer.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/heavy_step_0.png",
+				"tint": "#6A6468"
+			},
+			"order": -1
+		}
+	]
+}
