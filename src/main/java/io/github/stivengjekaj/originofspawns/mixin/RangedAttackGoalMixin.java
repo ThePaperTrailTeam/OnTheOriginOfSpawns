@@ -87,11 +87,20 @@ public abstract class RangedAttackGoalMixin {
 		if (target == null || !(mob instanceof PathfinderMob pathfinder) || !GeneBehaviors.keepsDistance(mob)) {
 			return false;
 		}
-		if (mob.getNavigation().isDone()) {
-			Vec3 away = DefaultRandomPos.getPosAway(pathfinder, 8, 4, target.position());
-			if (away != null) {
-				mob.getNavigation().moveTo(away.x, away.y, away.z, speedModifier);
+		if (!mob.getNavigation().isDone()) {
+			return true;
+		}
+		// The mob first tries to walk straight away from the target, and then to a random place away from it.
+		Vec3 back = new Vec3(mob.getX() - target.getX(), 0.0, mob.getZ() - target.getZ()).normalize();
+		for (int blocks = 6; blocks >= 2; blocks -= 2) {
+			Vec3 point = mob.position().add(back.scale(blocks));
+			if (mob.getNavigation().moveTo(point.x, point.y, point.z, speedModifier)) {
+				return true;
 			}
+		}
+		Vec3 away = DefaultRandomPos.getPosAway(pathfinder, 8, 4, target.position());
+		if (away != null) {
+			mob.getNavigation().moveTo(away.x, away.y, away.z, speedModifier);
 		}
 		return true;
 	}
