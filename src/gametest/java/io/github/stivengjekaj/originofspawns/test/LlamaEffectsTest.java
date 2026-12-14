@@ -310,6 +310,29 @@ public class LlamaEffectsTest {
 	}
 
 	@GameTest
+	public void aSpitSpraySpitsThreeGobsInAFan(GameTestHelper helper) {
+		Llama spray = llama(helper, new BlockPos(1, 1, 4), "test_fan_shot");
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(6, 1, 4));
+		spray.performRangedAttack(pig, 1.0F);
+		var gobs = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.LlamaSpit.class,
+				spray.getBoundingBox().inflate(4.0));
+		helper.assertValueEqual(gobs.size(), 3, "three gobs");
+		java.util.Set<Long> directions = new java.util.HashSet<>();
+		for (var gob : gobs) {
+			helper.assertTrue(gob.getOwner() == spray, "the llama owns each gob");
+			directions.add(Math.round(Math.toDegrees(Math.atan2(gob.getDeltaMovement().z, gob.getDeltaMovement().x))));
+		}
+		helper.assertValueEqual(directions.size(), 3, "the gobs go in three directions");
+		gobs.forEach(net.minecraft.world.entity.Entity::discard);
+		spray.performRangedAttack(pig, 1.0F);
+		var next = helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.projectile.LlamaSpit.class,
+				spray.getBoundingBox().inflate(4.0));
+		helper.assertValueEqual(next.size(), 1, "one gob in the cooldown");
+		next.forEach(net.minecraft.world.entity.Entity::discard);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aKickBackKicksAPlayerThatHurtsIt(GameTestHelper helper) {
 		Llama kicker = llama(helper, new BlockPos(1, 1, 1), "test_kick");
 		var player = CreeperEffectsTest.survivalPlayer(helper).player();

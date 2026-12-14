@@ -75,6 +75,7 @@
 		"LivingEntityMixin",
 		"LlamaAccessor",
 		"LlamaHurtByTargetGoalMixin",
+		"LlamaMixin",
 		"LongJumpAccessor",
 		"LongJumpMixin",
 		"LongJumpToRandomPosMixin",
