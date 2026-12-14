@@ -136,7 +136,7 @@ Times are in seconds, and distances are in blocks.
 | `damage_from_enchantment` | `enchantment`, `multiplier` | Multiplies the damage from a weapon with the enchantment, for example `minecraft:smite` |
 | `reassemble` | `seconds` (`3`), `health` (`0.5`) | One time in its life, the mob falls apart in place of its death, and stands up again after `seconds` with this part of its health. While it is down, only a weapon with Smite hurts it, and a Smite hit stops the return |
 | `thorns` | `damage` | An attacker that hits the mob in melee takes this damage |
-| `heal_once` | `threshold` (`0.5`) | One time in its life, the mob heals to full health when its health drops under this part of its maximum |
+| `heal_once` | `threshold` (`0.5`), `amount` (none) | One time in its life, the mob heals when its health drops under this part of its maximum. With `amount`, it heals that much health. With no `amount`, it heals to full health |
 | `swim_vertical` | `down` (`1`), `up` (`1`) | In water, the mob sinks faster with a `down` above 1, and swims up slower with an `up` under 1 |
 
 The states for `when` are:
@@ -209,13 +209,16 @@ The states for `when` are:
 | `ridden` | A mob rides the mob, for example a pillager on a ravager |
 | `raider_group` | 2 or more other raiders are in 8 blocks. A raider is a pillager, a vindicator, an evoker, a witch, an illusioner, or a ravager. The rider counts |
 | `no_raider` | No other raider is in 8 blocks |
+| `baby_near` | A baby of the same species is in 8 blocks, for example a polar bear cub near a polar bear. An effect with a radius, such as `damage_taken_when`, uses its radius in place of 8 blocks |
+| `near_villager` | A villager is in 16 blocks. The wandering trader does not count |
+| `no_villager_near` | No villager is in 16 blocks |
 
 #### Hits
 
 | Type | Fields | Result |
 |---|---|---|
 | `ignite_target` | `chance`, `seconds`, `hits` (`melee`) | Each hit has this chance to set the target on fire |
-| `pierce_shields` | `blasts` (`false`) | The projectiles of the mob go through shields, with their full damage. With `blasts`, the blast of a creeper also goes through shields, and the shield takes no damage |
+| `pierce_shields` | `blasts` (`false`), `melee` (`false`) | The projectiles of the mob go through shields, with their full damage. With `blasts`, the blast of a creeper also goes through shields, and the shield takes no damage. With `melee`, the melee hits of the mob also go through shields, for example the sting of a bee. The shield takes no damage from them |
 | `effect_on_hit` | `effect`, `seconds`, `amplifier` (`0`), `chance` (`1`), `when` (`always`), `hits` (`melee`) | Each hit gives the target a status effect, while the state is true. `hits` is `melee`, `projectile`, or `any`. A thrown trident is a projectile. A projectile that a shield blocks gives no effect |
 | `pull_down_on_hit` | `blocks` | Each hit on a player in water pulls the player down by up to this many blocks. A block stops the pull |
 | `drag_under` | `seconds`, `sink_speed` (`0.12`) | When the mob hits a player in water, it holds on, and both sink. The player breaks free with a hit on the mob, or when the player leaves the water |
@@ -253,7 +256,7 @@ The states for `when` are:
 | `throw_rate` | `multiplier`, `when` (`always`) | While the state is true, multiplies how often the mob throws or shoots with a ranged attack, also with a bow. `2` throws two times as often. With a bow, it changes the draw and the wait together |
 | `draw_time` | `multiplier` | Multiplies the time that the mob draws its bow, or loads its crossbow. `1.25` draws 25% slower |
 | `throw_range` | `multiplier`, `target`, `when` (`always`) | While the state is true, multiplies the throw range at a target. A range past the follow range of the mob needs more follow range too. `target` is `wet`, for a target in water or in a boat, `dry`, or `any` |
-| `keep_distance` | `blocks` | While the mob shoots with a bow, it walks back from a target nearer than this |
+| `keep_distance` | `blocks` | While the mob shoots with a bow, it walks back from a target nearer than this. A mob with the vanilla ranged attack, such as the llama, walks away from the target: first in a straight line, then to a random place away from it. It still attacks |
 | `arrow_spread` | `multiplier` | Multiplies the spread of the arrows of the mob. `0` makes each arrow fly straight |
 | `scavenge_tridents` | `radius` (`2`) | The mob takes a trident that a player threw near it into its empty hand, and keeps it |
 | `no_weapon_drop` | | The item in the hand of the mob does not drop when the mob dies |
@@ -275,7 +278,7 @@ The states for `when` are:
 | Type | Fields | Result |
 |---|---|---|
 | `silence` | `idle` (`false`), `hurt` (`false`), `steps` (`false`), `death` (`false`) | Stops these sounds of the mob |
-| `loud` | `multiplier` | Multiplies the volume of the sounds of the mob, also its steps, the fuse of a creeper, and the sounds of a wolf |
+| `loud` | `multiplier` | Multiplies the volume of the sounds of the mob, also its steps, the fuse of a creeper, and the sounds of a wolf and a bee. The steps of the polar bear, the goat, the panda, the llama, and the iron golem also get louder. The buzz of a bee does not change |
 | `translucent` | `max_light` (`7`), `opacity` (`0.1`), `blocks` (none), `night_only` (`false`), `when` (`always`), `also` (`always`) | The client draws the mob translucent at this light level or lower. With `blocks`, only while its feet or its eyes are in a block of this tag. With `night_only` (`false`), only while it is dark outside. With `when` (`always`) and `also` (`always`), only while both states are true. Other mobs still see it |
 | `glowing` | `when` (`always`) | The mob glows while the state is true, so that players see it through walls |
 | `aura` | `effect`, `amplifier` (`0`), `radius`, `interval_seconds` (`2`), `particles` (`false`), `in_water_only` (`false`), `seconds` (none), `allies` (`false`), `when` (`always`) | While the state is true, gives a status effect to the players near the mob. The effect lasts `seconds`, or until the next renewal when there is no `seconds`. With `in_water_only`, only the players in water get it. With `allies`, the mobs of its species get it instead of the players |
@@ -293,7 +296,7 @@ The states for `when` are:
 | `freeze_on_hit` | `seconds`, `chance` (`1`), `hits` (`melee`) | Each hit freezes the target as powder snow does. The freeze stays full for `seconds`. Leather armor stops it |
 | `freeze_attacker` | `seconds` | An entity that hits the mob in melee freezes for `seconds` |
 | `freeze_aura` | `radius`, `rate` (`60`), `when` (`always`) | While the state is true, the players in the radius start to freeze. The freeze grows each second by `rate` ticks. The game takes away 40 ticks each second, so a `rate` above 40 makes it grow. It stops 1 second past full |
-| `fan_shot` | `arrows` (`3`), `angle` (`15`), `cooldown_seconds` (`10`), `when` (`always`) | When the mob shoots its bow while the state is true, it also shoots more arrows in a fan, one time in each cooldown. `arrows` includes the normal shot |
+| `fan_shot` | `arrows` (`3`), `angle` (`15`), `cooldown_seconds` (`10`), `when` (`always`) | When the mob shoots its bow while the state is true, it also shoots more arrows in a fan, one time in each cooldown. `arrows` includes the normal shot. A llama spits gobs in a fan in the same way |
 | `arrow_knockback` | `multiplier` | The projectiles of the mob push the target back more. `2` pushes two times as far |
 | `walk_on_powder_snow` | | The mob walks on powder snow and does not sink, as with leather boots. It also finds paths on top of powder snow |
 | `arrow_effect` | `effect`, `seconds`, `amplifier` (`0`) | The arrows of the mob carry a status effect, as a tipped arrow does. A stronger effect of the same kind replaces a weaker one |
@@ -398,7 +401,7 @@ teleport, and its cooldown does not start. The teleports work on each mob.
 | `projectile_teleport` | `cooldown_seconds` (`8`), `range` (`16`) | When a projectile hurts the mob, it teleports to a random place in the range, one time in each cooldown |
 | `teleport_strike` | `multiplier`, `seconds` (`5`) | The first melee hit in `seconds` after a teleport does more damage. The vanilla teleports of an enderman also count |
 | `teleport_target_on_hit` | `chance`, `range` (`8`) | Each melee hit has this chance to teleport the target to a random place in the range, as a chorus fruit does |
-| `stare_effect` | `effect`, `seconds`, `amplifier` (`0`) | A player that stares at the face of the mob gets the effect. The stare is the vanilla stare test of the enderman. A carved pumpkin stops it |
+| `stare_effect` | `effect`, `seconds`, `amplifier` (`0`), `range` (none) | A player that stares at the face of the mob gets the effect. The stare is the vanilla stare test of the enderman, in the follow range of the mob. With `range`, the stare counts only in that many blocks, and the follow range and `stare_range` do not change it. A carved pumpkin stops it |
 | `stare_range` | `multiplier` | Multiplies the stare range, which is the follow range of the mob, 64 blocks for an enderman. It changes the anger and `stare_effect` |
 | `stare_through_pumpkin` | | A carved pumpkin does not stop the stare |
 | `block_throw` | `damage` (`4`), `min_range` (`4`), `range` (`12`), `cooldown_seconds` (`8`) | One time in each cooldown, an enderman throws its carried block at its target in the range, if it sees it. The block hurts the first entity that it hits. Where it lands, it puts the block down if `mobGriefing` is on, else it drops nothing. `throw_rate` changes the cooldown |
@@ -466,9 +469,9 @@ it. `runt` works on each species that has babies.
 
 | Type | Fields | Result |
 |---|---|---|
-| `anger_range` | `multiplier` | When something hurts the mob, its call for help reaches this many times as far |
-| `anger_time` | `multiplier` | Multiplies the time that a zombified piglin stays angry. Vanilla is 20 to 39 seconds |
-| `anger_after_death` | `seconds` (`300`) | When a player dies, a zombified piglin that is angry at the player stays angry at the player for this many seconds |
+| `anger_range` | `multiplier` | When something hurts the mob, its call for help reaches this many times as far. A llama with this gene calls the llamas in its follow range times the multiplier. A vanilla llama calls no one. On a polar bear, an adult with the gene hears a hurt cub from this many times as far |
+| `anger_time` | `multiplier` | Multiplies the time that the mob stays angry. On a mob with an anger timer, such as the zombified piglin, the wolf, the bee, the polar bear, and the iron golem, it multiplies the timer. On a mob with no anger timer, such as the dolphin and the panda, it multiplies the time that the mob keeps its target out of sight (15 seconds in vanilla). On a llama, it multiplies the number of spits before the llama forgets the attacker (1 in vanilla) |
+| `anger_after_death` | `seconds` (`300`) | When a player dies, a mob that is angry at the player stays angry at the player for this many seconds. A mob with no anger timer, such as the dolphin, the panda, and the llama, gets a grudge: when the mob fought the player in 32 blocks of the death, it targets the player again when it sees the player in its follow range, until the time ends. The grudge stays when the world saves |
 | `self_effect_on_hurt` | `effect`, `seconds`, `amplifier` (`0`), `damage_types` (none) | When something hurts the mob, the mob itself gets the effect. With `damage_types`, only that damage counts |
 | `self_effect_on_hit` | `effect`, `seconds`, `amplifier` (`0`) | After each melee hit, the mob itself gets the effect |
 | `effect_on_ally_death` | `effect`, `seconds`, `amplifier` (`0`), `radius` (`16`) | When another mob of its species dies in the radius, the mob gets the effect |
@@ -611,15 +614,17 @@ the mount. A player that rides it does not count.
 | `dash_strike` | `multiplier` (`1.5`), `seconds` (`5`) | After a dash, the next melee hit of each mob rider does more damage, if it comes in the seconds |
 | `rider_target_spit` | `interval_seconds` (`6`), `damage` (`2`), `range` (`16`), `effect` (none), `seconds` (`2`), `amplifier` (`0`) | One time in each interval, the mob spits at the target of its rider |
 | `rider_target_charge` | `range` (`11`) | A mob with the vanilla nautilus charge charges at the target of its rider, in water and on land. A vanilla zombie nautilus charges only a pufferfish, or something that hurt it in water |
-| `charge_rate` | `multiplier` (`1.5`) | Divides the time between the charges by the multiplier. Vanilla is 80 ticks |
-| `charge_push` | `multiplier` (`2`) | Multiplies the push of the charge |
+| `charge_rate` | `multiplier` (`1.5`) | Divides the time between the charges by the multiplier. Vanilla is 80 ticks. On a goat, it divides the time between rams and the wait after a ram that failed |
+| `charge_push` | `multiplier` (`2`) | Multiplies the push of the charge, also of the ram of a goat |
+| `charge_lift` | `blocks` (`2`) | The ram of a goat also throws its target up, about this many blocks high. The largest number counts |
+| `charge_range` | `multiplier` | Multiplies the largest distance from which a goat starts its ram. The vanilla distance is 7 blocks, and the least distance stays 4 blocks. More than one effect multiplies together |
 | `drain_air` | `seconds` (`3`) | Each melee hit on a target in water takes the seconds of air from it |
 | `self_effect_after` | `action`, `effect`, `seconds`, `amplifier` (`0`) | After the action, the mob itself gets the status effect. The actions are `charge`, `ink`, `jump`, `kill` (the mob kills a player), `player_hit` (a melee hit of the mob hurts a player), and `look_away` (a player stops holding a creaking still with a look) |
 | `ink_effect` | `effect`, `seconds`, `amplifier` (`0`) | The ink also gives this status effect |
 | `ink_reach` | `multiplier` (`2`) | Multiplies the reach of the ink |
 | `ink_rate` | `multiplier` (`2`) | Divides the cooldown of the ink by the multiplier |
 | `translucent_on_hurt` | `seconds` (`4`), `opacity` (`0.1`), `damage_types` (none) | After something hurts the mob, it is translucent for the seconds |
-| `swim_speed` | `multiplier` | Multiplies the push of the mob in water. A vanilla horse swims with no regard to its movement speed |
+| `swim_speed` | `multiplier` | Multiplies the push of the mob in water. A vanilla horse swims with no regard to its movement speed. It also acts on the dolphin, which has its own swim |
 | `trap_range` | `range` (`20`) | A skeleton horse trap opens when a player comes in the range. Vanilla is 10 blocks |
 | `trap_life` | `multiplier` (`2`) | Multiplies the time before a trap that no player finds goes away. Vanilla is 15 minutes |
 | `trap_horsemen` | `extra` (`1`) | When the trap opens, this many more horsemen appear. They get genes as new mobs |
@@ -795,6 +800,29 @@ of a creaking uses `shield_break`.
 | `flank_shield` | `range` (`8`), `distance` (`1.5`) | When the target of the creaking is a player in the range that holds a shield up toward it, the creaking walks to a place at the side of the player, the distance away. There it attacks as usual |
 | `attack_reach` | `blocks` | The melee hit of the mob reaches this many blocks farther to each side. More than one effect adds up. The vanilla reach of a mob with no reach item is about 0.83 blocks past its body. Any mob with a melee attack can use it |
 | `target_after_kill` | `range` (`24`) | After the mob kills a player, it targets the nearest other player in the range, also out of sight. Creative and spectator players do not count. A creaking wakes at that player. The largest range counts. Any mob can use it |
+
+#### Neutral mobs
+
+These types are for the neutral mobs that fight the player. The section
+[Neutral mobs that fight the player](#neutral-mobs-that-fight-the-player)
+gives their rules.
+
+| Type | Fields | Result |
+|---|---|---|
+| `keep_stinger` | none | A bee keeps its stinger after a sting. It does not die of the lost stinger, it stays angry, and it stings again after its attack time. A vanilla bee stings one time, calms down, and dies some time later |
+| `sting_poison` | `multiplier` | Multiplies the time of the Poison of the vanilla sting of a bee. The vanilla Poison lasts 10 seconds on Normal and 18 seconds on Hard. A sting gives no Poison on Easy. More than one effect multiplies together |
+| `air_time` | `multiplier` | Multiplies the time that a dolphin stays under water before it must come up for air (4 minutes in vanilla), and the time that it stays on land before it dries out (2 minutes in vanilla). More than one effect multiplies together |
+| `fight_back` | none | The panda fights back as an aggressive panda does, with any personality: it does not stop after its first bite. When something hurts it, the pandas near it join the fight, with any personality. It also answers the call of a hurt panda |
+| `hit_lift` | `multiplier` | Multiplies the up push of the hit of an iron golem. The vanilla hit throws the target up by 0.4, less its knockback resistance. More than one effect multiplies together |
+| `heal_on_kill` | `amount`, `mobs` (none) | The mob heals by the amount each time it kills a mob. With `mobs`, an entity type tag, only a kill of a mob of the tag counts |
+
+The bee and the iron golem have their own melee hit. The hit effects
+(`effect_on_hit`, `call_on_hit`, `ally_effect_on_hit`, `freeze_on_hit`,
+`heal_on_hit`, `armor_break`, `cleave`, and the others) and `shield_break`
+act on a sting that hurts its target and on each hit of a golem. The spit of
+a llama is a projectile hit, so the effects with `hits` `projectile` act on
+it: `damage_dealt_when` changes the spit damage (1 in vanilla). `throw_rate`
+and `throw_range` change the time and the range of the spit.
 
 ### Gene visuals
 
@@ -972,6 +1000,8 @@ These rules are for the species in the tag
   `call_on_death`, and `ally_effect_on_hit`) reaches only the mobs of the
   same owner. A call of a wild mob reaches only wild mobs. A tame mob never
   calls its pack at its owner or at a mob of its owner.
+- The vanilla call of a hurt mob of the tag, for example of a dolphin or a
+  panda, follows the same rule.
 - A wild mob uses a gain that acts on players only on a player that it
   targets, that it is angry at, or that hurt it. A tame mob uses such a gain
   on each living entity that it targets or that hurt it, but never on its
