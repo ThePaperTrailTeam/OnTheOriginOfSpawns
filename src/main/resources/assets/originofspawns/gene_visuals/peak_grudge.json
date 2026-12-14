@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/peak_grudge_1.png",
-				"tint": "#B8606A"
+				"tint": "#B88078"
 			}
 		},
 		{
@@ -26,7 +26,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/peak_grudge_3.png",
-				"tint": "#B8606A"
+				"tint": "#B88078"
 			}
 		}
 	]

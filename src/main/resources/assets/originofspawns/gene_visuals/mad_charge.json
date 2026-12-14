@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mad_charge_0.png",
-				"tint": "#C01818"
+				"tint": "#B87A64"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mad_charge_1.png",
-				"tint": "#781616"
+				"tint": "#946050"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mad_charge_2.png",
-				"tint": "#C01818"
+				"tint": "#B87A64"
 			}
 		}
 	]

@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rock_coat_0.png",
-				"tint": "#8A8682"
+				"tint": "#C4BEB4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rock_coat_1.png",
-				"tint": "#4A4644"
+				"tint": "#9A948C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rock_coat_2.png",
-				"tint": "#8A8682"
+				"tint": "#C4BEB4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rock_coat_3.png",
-				"tint": "#4A4644"
+				"tint": "#9A948C"
 			}
 		}
 	]

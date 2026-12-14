@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ram_fury_0.png",
-				"tint": "#C01818"
+				"tint": "#C08A80"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ram_fury_1.png",
-				"tint": "#781616"
+				"tint": "#8A5048"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ram_fury_2.png",
-				"tint": "#C01818"
+				"tint": "#C08A80"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ram_fury_3.png",
-				"tint": "#781616"
+				"tint": "#8A5048"
 			}
 		}
 	]

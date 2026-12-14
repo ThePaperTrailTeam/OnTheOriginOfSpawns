@@ -175,10 +175,10 @@ def stone_brow():
 
 
 def mad_charge():
-    # A red mark on the brow: a red blaze runs from the brow down the middle
+    # A red mark on the brow: a rust red blaze runs from the brow down the middle
     # of the face.
-    red = Mark("#C01818")
-    dark = Mark("#6A0808")
+    red = Mark("#B87A64")
+    dark = Mark("#946050")
     for c in (1, 2, 3):
         for r in range(3, 9):
             (dark if c != 2 and r in (3, 8) else red).put(face(c, r))
@@ -186,10 +186,10 @@ def mad_charge():
 
 
 def dread_bleat():
-    # Dark rings round the eyes: black rings run round each eye, over the
+    # Dark rings round the eyes: dark gray brown rings run round each eye, over the
     # edges of the face and the sides of the head, over and under the line
     # of the eye.
-    dark = Mark("#141210")
+    dark = Mark("#6A625A")
     for c in (0, 4):
         for r in range(4, 8):
             dark.put(face(c, r))
@@ -204,8 +204,8 @@ def dread_bleat():
 def mad_ram():
     # Red eyes: each eye glows red, and a red band runs from the eye toward
     # the nose.
-    red = Mark("#B01010")
-    hot = Mark("#FF4030")
+    red = Mark("#A04A3E")
+    hot = Mark("#C8705A")
     for c in range(3, 8):
         for r in (1, 2, 3):
             (hot if (c, r) == (3, 2) else red).put(head_side(c, r))
@@ -216,7 +216,7 @@ def peak_grudge():
     # A scar across the eye: a long, pale pink scar runs across the head,
     # from under the eye, over the front of the side and across the muzzle.
     scar = Mark("#F4D8D4")
-    pink = Mark("#B8606A")
+    pink = Mark("#B88078")
     for c in range(5):
         (scar if c in (1, 2, 3) else pink).put(face(c, 9))
     for c in (0, 4):
@@ -237,8 +237,8 @@ def peak_grudge():
 def frost_ram():
     # Frost on the horns: white frost with pale blue ice cover the back of
     # the horns.
-    frost = Mark("#FFFFFF")
-    ice = Mark("#9CD0F0")
+    frost = Mark("#F2F6F6")
+    ice = Mark("#C4DCEA")
     for x, y in horn(["back"], range(5)):
         (ice if noise100(x, y, 6701) < 40 else frost).put((x, y))
     return [frost, ice]
@@ -298,8 +298,8 @@ def alarm_bleat():
 def ice_beard():
     # Frost on the beard: white frost with pale blue ice covers the face under
     # the jaw, where the beard grows, and the high end of the muzzle.
-    frost = Mark("#FFFFFF")
-    ice = Mark("#8CC8F0")
+    frost = Mark("#F2F6F6")
+    ice = Mark("#BCD8EA")
     for c in range(5):
         for r in range(7):
             (ice if noise100(c, r, 6801) < 40 else frost).put(jaw(c, r))
@@ -311,10 +311,10 @@ def ice_beard():
 # The back.
 
 def herd_bleat():
-    # A dark stripe down the back: a black stripe runs down the middle of
+    # A dark stripe down the back: a gray brown stripe runs down the middle of
     # the back.
-    dark = Mark("#141210")
-    edge = Mark("#5A5450")
+    dark = Mark("#7A7064")
+    edge = Mark("#958A7E")
     for r in range(11):
         for c in range(3, 8):
             (edge if c in (3, 7) else dark).put(front_top(c, r))
@@ -337,10 +337,10 @@ def snow_slide():
 
 def singed_fleece():
     # Singed, brown fur on the back: the back half is singed brown, with
-    # black tips, on the outer parts of its top and the high rows of its
+    # dark tips, on the outer parts of its top and the high rows of its
     # sides.
-    brown = Mark("#7A4A22")
-    burnt = Mark("#2A1808")
+    brown = Mark("#9A7048")
+    burnt = Mark("#5A4030")
     for r in range(16):
         for c in (0, 1, 7, 8):
             (burnt if noise100(c, r, 4401) < 35 else brown).put(back_top(c, r))
@@ -457,8 +457,8 @@ def peak_born():
 def hard_shove():
     # A broad, dark chest: the low rows of the chest are dark brown, broad
     # and strong.
-    dark = Mark("#3A2C20")
-    edge = Mark("#6A5440")
+    dark = Mark("#B4A48C")
+    edge = Mark("#C8BCA6")
     for c in range(11):
         for r in range(5, 14):
             (edge if r == 5 or c in (0, 10) else dark).put(chest(c, r))
@@ -468,8 +468,8 @@ def hard_shove():
 def ram_fury():
     # Red scars on the flanks: long, red scars run at a slant over the
     # flanks of the back half.
-    red = Mark("#C01818")
-    dark = Mark("#6A0808")
+    red = Mark("#C08A80")
+    dark = Mark("#8A5048")
     for off in (3, 6):
         for c in range(6):
             r = off + c // 2
@@ -483,8 +483,8 @@ def ram_fury():
 def rock_coat():
     # Gray, stony patches on the rump: gray stone patches with dark cracks
     # cover the rump.
-    rock = Mark("#8A8682")
-    crack = Mark("#4A4644")
+    rock = Mark("#C4BEB4")
+    crack = Mark("#9A948C")
     for c in range(9):
         for r in range(11):
             n = noise100(c, r, 5601)
@@ -498,7 +498,7 @@ def rock_coat():
 
 def cliff_toss():
     # Dark knees: the knees of the front legs, rows 4 to 6, are dark brown.
-    dark = Mark("#3A2C20")
+    dark = Mark("#7A6A56")
     for r in (4, 5, 6):
         put(dark, leg(FRONT_LEGS, r))
     return [dark]
@@ -527,7 +527,7 @@ def stiff_legs():
 def peak_jump():
     # Strong hind legs with dark bands: two dark bands cross the hind legs,
     # on rows 2 and 3, at the outer columns of each face.
-    dark = Mark("#1A1410")
+    dark = Mark("#6E6458")
     for r in (2, 3):
         put(dark, leg(HIND_LEGS, r, (0, 2)))
     return [dark]
@@ -573,4 +573,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="goat genes",
-              texture="assets/minecraft/textures/entity/goat/goat.png")
+              texture="assets/minecraft/textures/entity/goat/goat.png", fur=tuple(GENES))

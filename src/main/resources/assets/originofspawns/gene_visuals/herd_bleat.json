@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_bleat_0.png",
-				"tint": "#353331"
+				"tint": "#7A7064"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_bleat_1.png",
-				"tint": "#5A5450"
+				"tint": "#958A7E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_bleat_2.png",
-				"tint": "#353331"
+				"tint": "#7A7064"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_bleat_3.png",
-				"tint": "#5A5450"
+				"tint": "#958A7E"
 			}
 		}
 	]

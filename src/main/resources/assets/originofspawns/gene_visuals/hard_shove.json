@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_shove_0.png",
-				"tint": "#3E3024"
+				"tint": "#B4A48C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_shove_1.png",
-				"tint": "#6A5440"
+				"tint": "#C8BCA6"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_shove_2.png",
-				"tint": "#3E3024"
+				"tint": "#B4A48C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_shove_3.png",
-				"tint": "#6A5440"
+				"tint": "#C8BCA6"
 			}
 		}
 	]
