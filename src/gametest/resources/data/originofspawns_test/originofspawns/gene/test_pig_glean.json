@@ -1,0 +1,11 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "glean", "radius": 6, "heal": 2 },
+		{ "type": "fattening", "item": "minecraft:porkchop", "max": 3 }
+	],
+	"downsides": [{ "type": "trample_farmland" }],
+	"mutation_rate": 0
+}

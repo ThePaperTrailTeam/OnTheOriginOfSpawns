@@ -67,4 +67,27 @@ public class PigEffectsTest {
 				.mapToInt(net.minecraft.world.item.ItemStack::getCount).sum(), 3, "fattening gives 3 porkchops at most");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aGleanerEatsACarrotFromTheGroundAndTramplesFarmland(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Pig pig = pig(helper, new BlockPos(2, 1, 2), "test_pig_glean");
+		pig.setHealth(4.0F);
+		var carrot = new net.minecraft.world.entity.item.ItemEntity(level, pig.getX(), pig.getY(), pig.getZ(),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT, 2));
+		level.addFreshEntity(carrot);
+		var glean = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.Glean(6.0F, 2.0F, net.minecraft.tags.TagKey.create(
+				net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns", "gleanable")));
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.glean(pig, level, glean);
+		helper.assertValueEqual(pig.getHealth(), 6.0F, "the carrot heals 2");
+		helper.assertValueEqual(carrot.getItem().getCount(), 1, "the pig eats one carrot");
+		helper.assertValueEqual(pig.getAttached(ModAttachments.FATTENING), 1, "the carrot counts for fattening");
+		helper.setBlock(new BlockPos(5, 0, 5), net.minecraft.world.level.block.Blocks.FARMLAND);
+		Pig walker = pig(helper, new BlockPos(5, 1, 5), "test_pig_glean");
+		walker.setOnGround(true);
+		walker.setDeltaMovement(0.1, 0.0, 0.0);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.trample(walker, level);
+		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.DIRT, new BlockPos(5, 0, 5));
+		helper.succeed();
+	}
 }

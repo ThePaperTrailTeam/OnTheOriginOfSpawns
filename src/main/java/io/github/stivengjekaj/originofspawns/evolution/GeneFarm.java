@@ -214,6 +214,15 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 10 == 0) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.Glean glean) {
+					glean(mob, level, glean);
+				} else if (effect instanceof GeneEffect.TrampleFarmland) {
+					trample(mob, level);
+				}
+			}
+		}
 		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
 			GeneEffects.of(mob).filter(GeneEffect.DigUp.class::isInstance).map(GeneEffect.DigUp.class::cast)
 					.min(java.util.Comparator.comparingDouble(GeneEffect.DigUp::intervalSeconds))
@@ -701,6 +710,56 @@ public final class GeneFarm {
 	public static void fatten(Mob mob) {
 		if (GeneEffects.of(mob).anyMatch(GeneEffect.Fattening.class::isInstance)) {
 			mob.setAttached(ModAttachments.FATTENING, mob.getAttachedOrElse(ModAttachments.FATTENING, 0) + 1);
+		}
+	}
+
+	/**
+	 * The distance in which a gleaning mob eats an item.
+	 */
+	public static final double GLEAN_REACH = 1.5;
+
+	/**
+	 * Lets the mob eat the nearest item of its glean tag in reach, or walk to it. A mob that a player rides does not glean.
+	 */
+	public static void glean(Mob mob, ServerLevel level, GeneEffect.Glean glean) {
+		if (mob.getControllingPassenger() instanceof Player) {
+			return;
+		}
+		net.minecraft.world.entity.item.ItemEntity nearest = null;
+		double best = Double.MAX_VALUE;
+		for (net.minecraft.world.entity.item.ItemEntity item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				mob.getBoundingBox().inflate(glean.radius()), item -> item.isAlive() && item.getItem().is(glean.items()))) {
+			double distance = item.distanceToSqr(mob);
+			if (distance < best) {
+				best = distance;
+				nearest = item;
+			}
+		}
+		if (nearest == null) {
+			return;
+		}
+		if (mob.distanceTo(nearest) <= GLEAN_REACH) {
+			nearest.getItem().shrink(1);
+			if (nearest.getItem().isEmpty()) {
+				nearest.discard();
+			}
+			mob.heal(glean.heal());
+			mob.playSound(net.minecraft.sounds.SoundEvents.GENERIC_EAT.value(), 1.0F, 1.0F);
+			fatten(mob);
+		} else if (mob instanceof net.minecraft.world.entity.PathfinderMob walker && !mob.isNoAi()) {
+			walker.getNavigation().moveTo(nearest, 1.0);
+		}
+	}
+
+	/**
+	 * Turns the farmland under a mob that walks on it to dirt.
+	 */
+	public static void trample(Mob mob, ServerLevel level) {
+		net.minecraft.core.BlockPos below = net.minecraft.core.BlockPos.containing(mob.getX(), mob.getY() - 0.2, mob.getZ());
+		var state = level.getBlockState(below);
+		if (mob.onGround() && state.getBlock() instanceof net.minecraft.world.level.block.FarmlandBlock farmland
+				&& mob.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4) {
+			farmland.turnToBaseBlock(mob, state, level, below);
 		}
 	}
 }

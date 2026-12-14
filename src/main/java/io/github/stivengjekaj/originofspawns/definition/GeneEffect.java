@@ -476,7 +476,9 @@ public sealed interface GeneEffect {
 			Map.entry("extra_litter", ExtraLitter.CODEC),
 			Map.entry("dig_up", DigUp.CODEC),
 			Map.entry("dig_scar", DigScar.CODEC),
-			Map.entry("fattening", Fattening.CODEC)
+			Map.entry("fattening", Fattening.CODEC),
+			Map.entry("glean", Glean.CODEC),
+			Map.entry("trample_farmland", TrampleFarmland.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8251,6 +8253,37 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "fattening";
+		}
+	}
+
+	/**
+	 * The mob walks to the items of the tag on the ground in the radius, and eats them. Each item heals it. Gleaner:
+	 * carrots, potatoes, beetroots, and apples in 8 blocks, 2 health each.
+	 */
+	record Glean(float radius, float heal, TagKey<Item> items) implements GeneEffect {
+		public static final MapCodec<Glean> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(Glean::radius),
+				Codec.floatRange(0.0F, 40.0F).optionalFieldOf("heal", 2.0F).forGetter(Glean::heal),
+				TagKey.hashedCodec(Registries.ITEM).optionalFieldOf("items", TagKey.create(Registries.ITEM,
+						net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns", "gleanable")))
+						.forGetter(Glean::items)
+		).apply(instance, Glean::new));
+
+		@Override
+		public String type() {
+			return "glean";
+		}
+	}
+
+	/**
+	 * The mob tramples farmland when it walks on it, and the farmland turns to dirt. Gleaner.
+	 */
+	record TrampleFarmland() implements GeneEffect {
+		public static final MapCodec<TrampleFarmland> CODEC = MapCodec.unit(new TrampleFarmland());
+
+		@Override
+		public String type() {
+			return "trample_farmland";
 		}
 	}
 }
