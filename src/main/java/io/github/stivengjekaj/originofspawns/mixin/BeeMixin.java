@@ -91,4 +91,16 @@ public abstract class BeeMixin implements NeutralMob {
 			original.call(bee);
 		}
 	}
+
+	/**
+	 * The sting poison genes make the Poison of the sting last longer.
+	 */
+	@ModifyArg(method = "doHurtTarget", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/effect/MobEffectInstance;<init>(Lnet/minecraft/core/Holder;II)V"), index = 1)
+	private int originofspawns$stingPoison(int ticks) {
+		double multiplier = io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of((Bee) (Object) this)
+				.filter(GeneEffect.StingPoison.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.StingPoison) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return (int) Math.round(ticks * multiplier);
+	}
 }

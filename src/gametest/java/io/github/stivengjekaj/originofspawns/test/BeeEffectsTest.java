@@ -200,4 +200,21 @@ public class BeeEffectsTest {
 		helper.assertTrue(keeper.isAngry(), "Second Sting stays angry");
 		helper.succeed();
 	}
+
+	// The test environment sets the difficulty, because the sting gives Poison only on Normal and Hard.
+	@GameTest(environment = CreeperEffectsTest.BLASTS)
+	public void aDeepVenomMakesThePoisonOfTheStingLastTwoTimesAsLong(GameTestHelper helper) {
+		Bee plain = bee(helper, new BlockPos(2, 1, 1));
+		Bee venom = bee(helper, new BlockPos(2, 1, 5), "test_bee_deep_venom");
+		int[] ticks = new int[2];
+		for (int i = 0; i < 2; i++) {
+			Bee each = i == 0 ? plain : venom;
+			var pig = CreeperEffectsTest.pigAt(helper, i == 0 ? new BlockPos(4, 1, 1) : new BlockPos(4, 1, 5));
+			helper.assertTrue(each.doHurtTarget(helper.getLevel(), pig), "the bee stings");
+			ticks[i] = pig.getEffect(MobEffects.POISON).getDuration();
+		}
+		helper.assertValueEqual(ticks[0], 200, "the vanilla Poison lasts 10 seconds on Normal");
+		helper.assertValueEqual(ticks[1], 400, "Deep Venom makes it last 20 seconds");
+		helper.succeed();
+	}
 }

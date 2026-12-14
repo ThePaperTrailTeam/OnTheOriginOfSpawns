@@ -399,7 +399,8 @@ public sealed interface GeneEffect {
 			Map.entry("quiet_steps", QuietSteps.CODEC),
 			Map.entry("flank_shield", FlankShield.CODEC),
 			Map.entry("target_after_kill", TargetAfterKill.CODEC),
-			Map.entry("keep_stinger", KeepStinger.CODEC)
+			Map.entry("keep_stinger", KeepStinger.CODEC),
+			Map.entry("sting_poison", StingPoison.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6799,6 +6800,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "keep_stinger";
+		}
+	}
+
+	/**
+	 * Multiplies the time of the Poison of the vanilla sting of a bee. The vanilla Poison lasts 10 seconds on Normal and
+	 * 18 seconds on Hard, and a sting gives no Poison on Easy. More than one effect multiplies together. Deep Venom: 2.
+	 */
+	record StingPoison(float multiplier) implements GeneEffect {
+		public static final MapCodec<StingPoison> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 100.0F).fieldOf("multiplier").forGetter(StingPoison::multiplier)
+		).apply(instance, StingPoison::new));
+
+		@Override
+		public String type() {
+			return "sting_poison";
 		}
 	}
 }
