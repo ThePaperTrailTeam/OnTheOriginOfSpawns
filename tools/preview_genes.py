@@ -3028,6 +3028,47 @@ add_bred("armadillo", "assets/minecraft/textures/entity/armadillo/armadillo.png"
          ARMADILLO_SHELL)
 
 
+# The strider, from AdultStriderModel, at rest. The six bristle planes hang
+# from the body and turn out to the sides.
+STRIDER_FAMILIES = {
+    "lavaskaters": ["lava_glide", "bank_step", "trail_blazer"],
+    "emberbloods": ["warm_core", "soul_warmth", "lava_bath"],
+    "stringers": ["long_bristles", "shed_hair", "thick_mane"],
+    "ferriers": ["steady_saddle", "fungus_rush", "rider_shelter"],
+    "raincloaks": ["oily_skin", "ash_hide", "fever_blood"],
+}
+STRIDER_EXTRA = bred_extra(STRIDER_FAMILIES, {
+    "lavaskaters": ["lava_glide", "trail_blazer"], "emberbloods": ["soul_warmth", "lava_bath"],
+    "stringers": ["long_bristles", "thick_mane"], "ferriers": ["steady_saddle", "rider_shelter"],
+    "raincloaks": ["ash_hide", "fever_blood"],
+}, "emberbloods")
+STRIDER_BODY = (0, 1, 0)
+STRIDER_PIVOTS = {
+    "body": STRIDER_BODY, "right_leg": (-4, 8, 0), "left_leg": (4, 8, 0),
+    "right_bottom_bristle": child_pivot(STRIDER_BODY, (-8, 4, -8), (0, 0, -70)),
+    "right_middle_bristle": child_pivot(STRIDER_BODY, (-8, -1, -8), (0, 0, -65)),
+    "right_top_bristle": child_pivot(STRIDER_BODY, (-8, -5, -8), (0, 0, -50)),
+    "left_top_bristle": child_pivot(STRIDER_BODY, (8, -6, -8), (0, 0, 50)),
+    "left_middle_bristle": child_pivot(STRIDER_BODY, (8, -2, -8), (0, 0, 65)),
+    "left_bottom_bristle": child_pivot(STRIDER_BODY, (8, 3, -8), (0, 0, 70)),
+}
+STRIDER_CUBES = [
+    ("body", (0, 0), (-8, -6, -8), (16, 14, 16), False),
+    ("right_leg", (0, 32), (-2, 0, -2), (4, 16, 4), False),
+    ("left_leg", (0, 55), (-2, 0, -2), (4, 16, 4), False),
+    ("right_bottom_bristle", (16, 65), (-12, 0, 0), (12, 0, 16), True),
+    ("right_middle_bristle", (16, 49), (-12, 0, 0), (12, 0, 16), True),
+    ("right_top_bristle", (16, 33), (-12, 0, 0), (12, 0, 16), True),
+    ("left_top_bristle", (16, 33), (0, 0, 0), (12, 0, 16), False),
+    ("left_middle_bristle", (16, 49), (0, 0, 0), (12, 0, 16), False),
+    ("left_bottom_bristle", (16, 65), (0, 0, 0), (12, 0, 16), False),
+]
+STRIDER_FRAME, STRIDER_CLOSEUP = (24, 20, 48, 46), ((50, 48), (0, 2))
+for key, name in (("strider", "strider"), ("strider_cold", "strider_cold")):
+    add_bred(key, "assets/minecraft/textures/entity/strider/" + name + ".png", STRIDER_CUBES, STRIDER_PIVOTS,
+             STRIDER_FRAME, STRIDER_CLOSEUP, STRIDER_FAMILIES, STRIDER_EXTRA, [(-30, 15), (150, 15), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

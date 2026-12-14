@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/strider.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/soul_warmth_0.png",
+				"tint": "#7ACCD8"
+			}
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/strider.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/oily_skin_0.png",
+				"tint": "#3A1A2A"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/oily_skin_1.png",
+				"tint": "#E8C8D8"
+			},
+			"order": -1
+		}
+	]
+}

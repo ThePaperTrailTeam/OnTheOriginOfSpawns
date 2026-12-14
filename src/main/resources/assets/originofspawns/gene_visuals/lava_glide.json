@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/strider.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lava_glide_0.png",
+				"tint": "#F08A2A"
+			}
+		}
+	]
+}

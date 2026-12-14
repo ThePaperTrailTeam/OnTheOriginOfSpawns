@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/strider.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bank_step_0.png",
+				"tint": "#2A1420"
+			},
+			"order": -1
+		}
+	]
+}
