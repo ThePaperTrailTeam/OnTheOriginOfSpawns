@@ -1,0 +1,219 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Icon from "../../components/Icon.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const s = site.society;
+const status = s.milestone.done ? "released" : "development";
+const statusLabel = s.milestone.done ? undefined : `${s.milestone.key}, in development`;
+const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+// Find a text in the rules. The build fails if the text changes its form.
+const find = (list, re, what) => {
+  const x = list.find((t) => re.test(t));
+  if (!x) throw new Error(`society page: no text for ${what}`);
+  return x;
+};
+const notebookRules = s.notebook.filter((x) => !/^Reason:/.test(x));
+const notebookReason = find(s.notebook, /^Reason:/, "the reason of the notebook").replace(/^Reason: (.)/, (_, c) => c.toUpperCase());
+const deskRules = s.desk.rules.filter((x) => !/^Recipe:/.test(x));
+// The desk in the picture shows +0, +22, and +30 new pages.
+const shotPages = [0, 22, 30];
+const shotTotal = shotPages.reduce((a, b) => a + b, 0);
+const shotCost = Math.min(s.desk.maxCost, Math.ceil(shotTotal / s.desk.pagesForLevel));
+const itemImg = { "originofspawns:beagle_notebook": "beagle_notebook", "originofspawns:field_notes": "field_notes", "originofspawns:rare_field_notes": "rare_field_notes", "originofspawns:royal_society_desk": "royal_society_desk" };
+const plural = (n, item) => (n === 1 || /s$/.test(item) || /flesh|string|gunpowder/.test(item) ? `${n} ${item}` : `${n} ${item}s`);
+const fieldNotes = find(s.naturalist.rules, /^Field notes is a new item/, "the field notes");
+const rareNotes = find(s.naturalist.rules, /^Rare field notes/, "the rare field notes");
+const studyNames = { plains: "Plains", desert: "Desert", savanna: "Savanna", snowy: "Snowy", taiga: "Taiga" };
+const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")}, and ${xs[xs.length - 1]}` : xs[0]);
+const exampleFamily = site.families.find((f) => f.species === "zombie")?.name ?? "Stalkers";
+---
+<Layout title="The Royal Society" description="Notebooks with owners, the Royal Society desk, the Naturalist villager, field notes, and the study in On the Origin of Spawns.">
+  <PageHeader eyebrow="Multiplayer" title="The Royal Society">
+    Science is better together. Each Beagle Notebook belongs to one player and carries their pages. Put the notebooks of your friends in a Royal Society desk, and each owner gets the pages of the others. The Naturalist villager trades notebooks, field notes, and desks.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{s.milestone.title}</span></div>
+
+    <nav class="toc card tight" aria-label="On this page">
+      <a href="#notebooks">Notebooks with owners</a>
+      <a href="#desk">The desk</a>
+      <a href="#naturalist">The Naturalist</a>
+      <a href="#field-notes">Field notes</a>
+      <a href="#study">The study</a>
+      <a href="#multiplayer">Multiplayer</a>
+    </nav>
+
+    <section class="section" id="notebooks">
+      <div class="section-head">
+        <h2>Notebooks with owners</h2>
+        <p>The first player that opens a Beagle Notebook becomes its owner. The notebook keeps a copy of the pages of its owner.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card owner">
+          <span class="mc-slot"><img src={url("img/beagle_notebook.png")} alt="" width="30" height="30" /></span>
+          <div class="mc-tooltip">
+            <div class="t-name">{site.notebook.itemName}</div>
+            <div class="t-gray">{s.ownerTooltip.replace("%s", "Steve")}</div>
+          </div>
+          <p class="muted small">The tooltip of the item shows the name of its owner.</p>
+        </div>
+        <div class="card">
+          <h3>Read the notebook of a friend</h3>
+          <ul class="muted small">{notebookRules.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      </div>
+      <p class="muted small note">{notebookReason}</p>
+    </section>
+
+    <section class="section" id="desk">
+      <div class="section-head">
+        <h2>The Royal Society desk</h2>
+        <p>The desk is the place of the share. Put up to {s.desk.slots} notebooks in it and press Share. Each notebook gets each page that one or more of the other notebooks have. A shared page counts for the <a href={url("player/#knowledge")}>knowledge percentage</a>, so a share can open perk slots.</p>
+      </div>
+      <div class="grid grid-2">
+        <figure class="shot">
+          <img src={url("shots/society/desk_screen.jpg")} alt="The screen of the Royal Society desk with three notebooks. They get 0, 22, and 30 new pages. The share costs 3 levels." width="854" height="480" loading="lazy" />
+          <figcaption class="muted small">The notebooks get {shotPages.join(", ").replace(/, (?=[^,]*$)/, ", and ")} new pages: {shotTotal} pages in all. At one level for each {s.desk.pagesForLevel} pages, rounded up, the share costs {shotCost} levels.</figcaption>
+        </figure>
+        <div class="stack">
+          <div class="card">
+            <h3>Recipe</h3>
+            <div class="craft">
+              <div class="craft-grid">
+                {s.desk.recipe.flat().map((c) => <span class="mc-slot cell" title={c ? cap(c) : "Empty"}>{c && <span>{cap(c)}</span>}</span>)}
+              </div>
+              <span class="arrow" aria-hidden="true">&rarr;</span>
+              <span class="mc-slot lg" title={s.desk.name}><img src={url("img/royal_society_desk.png")} alt={s.desk.name} width="48" height="48" /></span>
+            </div>
+            <p class="muted small">{find(s.desk.rules, /^Recipe:/, "the recipe").replace(/^Recipe: /, "")}</p>
+          </div>
+          <div class="card cost">
+            <h3>The cost of a share</h3>
+            <p class="muted">The player that presses Share pays one XP level for each {s.desk.pagesForLevel} new pages in all, rounded up, to {s.desk.maxCost} levels at most. A share with no new pages costs nothing.</p>
+          </div>
+        </div>
+      </div>
+      <ul class="muted small note">{deskRules.map((x) => <li>{x}</li>)}</ul>
+    </section>
+
+    <section class="section" id="naturalist">
+      <div class="section-head">
+        <h2>The Naturalist</h2>
+        <p>The Naturalist is a new villager profession. Its job site is the Royal Society desk. It wears a green field coat with a satchel and a hat.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Level</th><th>Buys, for 1 emerald</th><th>Sells</th></tr></thead>
+            <tbody>
+              {s.naturalist.trades.map((tr) => (
+                <tr>
+                  <td><b>{tr.level}</b></td>
+                  <td>{tr.buys.map((b) => plural(b.count, b.item)).join(", or ")}</td>
+                  <td class="sell">
+                    {tr.sells.map((x) => (
+                      <span>
+                        {itemImg[x.id] && <img class="pix" src={url(`img/${itemImg[x.id]}.png`)} alt="" width="16" height="16" />}
+                        {cap(x.item)} for {x.emeralds} emeralds
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <figure class="shot">
+          <img src={url("shots/society/naturalist_trades.jpg")} alt="The trade screen of a Naturalist at the Master level." width="854" height="480" loading="lazy" />
+          <figcaption class="muted small">The trades of a Naturalist at the Master level.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="field-notes">
+      <div class="section-head">
+        <h2>Field notes</h2>
+        <p>Field notes teach you what you saw but do not know yet. Use the item to read it.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card notes">
+          <span class="mc-slot"><img src={url("img/field_notes.png")} alt="" width="30" height="30" /></span>
+          <div>
+            <h3>{s.fieldNotes.name}</h3>
+            <p class="muted small">{fieldNotes}</p>
+            <p class="chat">{s.fieldNotes.messages.family.replace("%s", exampleFamily)}</p>
+          </div>
+        </div>
+        <div class="card notes">
+          <span class="mc-slot"><img src={url("img/rare_field_notes.png")} alt="" width="30" height="30" /></span>
+          <div>
+            <h3>{s.fieldNotes.rare}</h3>
+            <p class="muted small">{rareNotes}</p>
+            <p class="chat">{s.fieldNotes.messages.species.replace("%s", "zombies")}</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="study">
+      <div class="section-head">
+        <h2>The study</h2>
+        <p>The study is a new village building. About one village in three has one. It holds the desk, two bookshelves, a lectern, a bed, and a chest with {list(s.study.loot)}. Each of the {s.study.types.length} village types has its own study, made from the blocks of its village.</p>
+      </div>
+      <figure class="shot wide">
+        <img src={url("shots/society/study_plains_inside.jpg")} alt="The inside of the plains study: the desk, a lectern, a bookshelf, and a bed." width="854" height="480" loading="lazy" />
+        <figcaption class="muted small">The inside of the plains study.</figcaption>
+      </figure>
+      <div class="gallery">
+        {s.study.types.map((type) => (
+          <figure class="shot">
+            <img src={url(`shots/society/study_${type}_outside.jpg`)} alt={`The study of a ${type} village.`} width="854" height="480" loading="lazy" />
+            <figcaption class="muted small">{studyNames[type] || cap(type)}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+
+    <section class="section" id="multiplayer">
+      <div class="section-head">
+        <h2>Multiplayer</h2>
+        <p>All players of a world change the same gene pools. Each player has their own inherited gene, perks, school, classes, and notebook. The daily pressure counts each player that was online that day. See <a href={url("player/#classes")}>the classes</a>.</p>
+      </div>
+      <div class="callout">
+        <h4><Icon name="check" /> Tests with two players check these rules</h4>
+        <ul class="muted small">{s.checks.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
+  .toc a { font-size: var(--fs-sm); font-weight: 600; }
+  .note { margin-top: var(--s-4); max-width: 80ch; }
+  .pix { image-rendering: pixelated; vertical-align: -3px; margin-right: 4px; }
+  .shot { margin: 0; display: grid; gap: var(--s-2); align-content: start; }
+  .shot img { width: 100%; height: auto; border-radius: var(--radius-lg, 10px); border: 1px solid var(--border); }
+  .shot.wide { max-width: 860px; margin-bottom: var(--s-4); }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--s-3); }
+  .owner { display: grid; gap: var(--s-3); justify-items: start; align-content: start; }
+  .owner .mc-tooltip { position: static; opacity: 1; transform: none; }
+  .craft { display: flex; align-items: center; gap: var(--s-4); margin: var(--s-3) 0; flex-wrap: wrap; }
+  .craft-grid { display: grid; grid-template-columns: repeat(3, 64px); gap: 2px; }
+  .cell { width: 64px; height: 48px; }
+  .cell span { font-size: 0.62rem; line-height: 1.1; text-align: center; color: var(--text); padding: 2px; }
+  .arrow { font-size: 1.6rem; color: var(--text-muted); }
+  .sell { display: grid; gap: 2px; }
+  .notes { display: flex; gap: var(--s-3); align-items: flex-start; }
+  .chat {
+    font-family: var(--font-display); font-size: var(--fs-sm); color: #ffff55;
+    background: rgba(0, 0, 0, 0.55); padding: var(--s-2) var(--s-3); border-radius: 4px; margin-top: var(--s-2);
+  }
+  .callout h4 { display: flex; gap: var(--s-2); align-items: center; }
+  .callout h4 :global(svg) { width: 16px; height: 16px; }
+</style>

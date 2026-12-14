@@ -504,7 +504,7 @@ const playerLines = (title) => {
   return found.lines;
 };
 const mustSay = (where, text, part) => {
-  if (!text.includes(part)) throw new Error(`${where} does not say "${part}", but the code does`);
+  if (!text.replace(/\s+/g, " ").includes(part)) throw new Error(`${where} does not say "${part}", but the code does`);
 };
 const TICKS_PER_HOUR = 72_000;
 const hours = (ticks) => (ticks === TICKS_PER_HOUR ? "1 hour" : `${ticks / TICKS_PER_HOUR} hours`);
@@ -651,6 +651,88 @@ const player = {
   notebook: bullets(playerLines("Notebook")).map((b) => b.text),
 };
 
+// Multiplayer and the Royal Society, milestone 5: design/royal-society.md
+// gives the text. The recipe, the trades, the chest of the study, and the
+// numbers of the desk come from the data files and the code.
+const societyMd = sections(read("design/royal-society.md"));
+const societyLines = (title) => {
+  const found = section(societyMd, title);
+  if (!found) throw new Error(`design/royal-society.md has no section "${title}"`);
+  return found.lines;
+};
+const MOD_DATA = path.join(RES, "data", NS);
+// The name of an item: the language file for an item of the mod, else the id.
+const itemName = (id) => {
+  const [ns, name] = id.replace(/^#/, "").split(":");
+  if (ns === NS) return t(`item.${NS}.${name}`, t(`block.${NS}.${name}`));
+  return name.replace(/_/g, " ");
+};
+const deskText = societyLines("The Royal Society desk").join(" ");
+const deskSlots = javaNumber("society/RoyalSocietyDeskBlockEntity.java", "SLOTS");
+const pagesForLevel = javaNumber("society/RoyalSocietyDeskBlockEntity.java", "PAGES_FOR_LEVEL");
+const maxCost = javaNumber("society/RoyalSocietyDeskBlockEntity.java", "MAX_COST");
+mustSay("design/royal-society.md, desk", deskText, `${deskSlots} notebook slots`);
+mustSay("design/royal-society.md, desk", deskText, `each ${pagesForLevel} new pages`);
+mustSay("design/royal-society.md, desk", deskText, `to ${maxCost} levels at most`);
+const recipeJson = readJson(path.join(MOD_DATA, "recipe/royal_society_desk.json"));
+const LEVELS = ["Novice", "Apprentice", "Journeyman", "Expert", "Master"];
+const tradeRows = tables(societyLines("The Naturalist"))[0];
+const trades = LEVELS.map((level, i) => {
+  const dir = path.join(MOD_DATA, "villager_trade/naturalist", String(i + 1));
+  const list = jsonDir(dir).map(({ json }) => ({
+    wants: { item: itemName(json.wants.id), count: json.wants.count ?? 1 },
+    gives: { item: itemName(json.gives.id), id: json.gives.id, count: json.gives.count ?? 1 },
+  }));
+  if (!list.length) throw new Error(`the Naturalist has no trades at level ${i + 1}`);
+  const row = tradeRows.find((r) => r.Level === level);
+  if (!row) throw new Error(`design/royal-society.md has no trade row for ${level}`);
+  // Each count of the data files must be in the row of the design file.
+  for (const x of list) {
+    const word = x.wants.item === "emerald" ? "emeralds?" : x.wants.item.split(" ")[0];
+    if (!new RegExp(`\\b${x.wants.count} ${word}`).test(`${row["The Naturalist buys"]} ${row["The Naturalist sells"]}`)) {
+      throw new Error(`the Naturalist trade ${x.wants.count} ${x.wants.item} for ${x.gives.item} is not in design/royal-society.md`);
+    }
+  }
+  return {
+    level,
+    buys: list.filter((x) => x.gives.id === "minecraft:emerald").map((x) => x.wants),
+    sells: list.filter((x) => x.gives.id !== "minecraft:emerald").map((x) => ({ item: x.gives.item, id: x.gives.id, emeralds: x.wants.count })),
+  };
+});
+const studyLoot = readJson(path.join(MOD_DATA, "loot_table/chests/village/study.json"))
+  .pools.flatMap((p) => p.entries.map((e) => itemName(e.name)));
+const studyTypes = (/TYPES\s*=\s*List\.of\(([^)]*)\)/.exec(read(`${JAVA}/society/Studies.java`)) || [])[1]
+  ?.match(/"([a-z]+)"/g).map((x) => x.replace(/"/g, ""));
+if (!studyTypes?.length) throw new Error("Studies.java has no list of village types");
+for (const type of studyTypes) {
+  if (!fs.existsSync(path.join(MOD_DATA, `structure/village/${type}/houses/${type}_study.nbt`))) throw new Error(`the study of ${type} has no structure file`);
+}
+const society = {
+  milestone: milestoneOf("Milestone 5"),
+  notebook: bullets(societyLines("The pages of a notebook")).map((b) => b.text),
+  desk: {
+    rules: bullets(societyLines("The Royal Society desk")).map((b) => b.text),
+    name: t(`block.${NS}.royal_society_desk`),
+    slots: deskSlots,
+    pagesForLevel,
+    maxCost,
+    recipe: recipeJson.pattern.map((row) => [...row.padEnd(3)].map((c) => (c === " " ? null : itemName(recipeJson.key[c])))),
+  },
+  naturalist: {
+    name: t(`entity.${NS}.villager.naturalist`),
+    rules: bullets(societyLines("The Naturalist")).map((b) => b.text),
+    trades,
+  },
+  fieldNotes: {
+    name: t(`item.${NS}.field_notes`),
+    rare: t(`item.${NS}.rare_field_notes`),
+    messages: Object.fromEntries(["family", "gene", "species", "nothing"].map((k) => [k, t(`message.${NS}.field_notes.${k}`)])),
+  },
+  study: { rules: bullets(societyLines("The study")).map((b) => b.text), types: studyTypes, loot: studyLoot },
+  checks: bullets(societyLines("Multiplayer checks")).map((b) => b.text),
+  ownerTooltip: t(`item.${NS}.beagle_notebook.owner`),
+};
+
 const notebook = {
   design: designBullets("Beagle Notebook"),
   mobInfo: designBullets("Mob info on hover"),
@@ -693,6 +775,7 @@ const out = {
   dataPacks,
   worldRules: plainDeep(worldRules),
   player: plainDeep(player),
+  society: plainDeep(society),
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
@@ -702,6 +785,10 @@ const PUBLIC = path.join(SITE, "public");
 const img = path.join(PUBLIC, "img");
 fs.mkdirSync(img, { recursive: true });
 fs.copyFileSync(path.join(ASSETS, "textures/item/beagle_notebook.png"), path.join(img, "beagle_notebook.png"));
+// The pictures of the items and the desk of the Royal Society.
+for (const [from, to] of [["item/field_notes.png", "field_notes.png"], ["item/rare_field_notes.png", "rare_field_notes.png"], ["block/royal_society_desk_front.png", "royal_society_desk.png"]]) {
+  fs.copyFileSync(path.join(ASSETS, "textures", from), path.join(img, to));
+}
 // The icons of the perks, the player families, and the inherited genes.
 for (const kind of ["perk", "family", "inherited"]) {
   const from = path.join(ASSETS, "textures/gui/player", kind);
