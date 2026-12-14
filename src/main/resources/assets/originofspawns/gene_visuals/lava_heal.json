@@ -19,14 +19,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lava_heal_2.png",
-				"tint": "#D01828"
+				"tint": "#A8302A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lava_heal_3.png",
-				"tint": "#FF4050"
+				"tint": "#C8443A"
 			}
 		}
 	]

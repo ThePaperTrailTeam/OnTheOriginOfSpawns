@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spit_fire_0.png",
-				"tint": "#FF7A18"
+				"tint": "#EE7216"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spit_fire_1.png",
-				"tint": "#FFE050"
+				"tint": "#EED14B"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ground_pound_0.png",
-				"tint": "#080404"
+				"tint": "#140404"
 			}
 		},
 		{

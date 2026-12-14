@@ -148,8 +148,8 @@ def zigzag_cracks(bright, hot, starts, seed):
 # The Infernos.
 
 def flame_touch():
-    bright = Mark("#FF8A1E")
-    hot = Mark("#FFD040")
+    bright = Mark("#EE811C")
+    hot = Mark("#EEC23C")
     zigzag_cracks(bright, hot, (("front", 0), ("front", 7), ("right", 3), ("left", 4), ("back", 2), ("back", 6)),
                   3101)
     for col, row in ((2, 1), (3, 2), (3, 3), (4, 4), (5, 5), (5, 6)):
@@ -160,8 +160,8 @@ def flame_touch():
 def ember_trail():
     # Glowing embers in the bottom layer, and the gene model
     # ember_trail_embers at its edges.
-    ember = Mark("#FF8A1E")
-    hot = Mark("#FFE070")
+    ember = Mark("#EE811C")
+    hot = Mark("#EED169")
     for x, y, face, col, i in sides(layers=(6, 7)):
         n = noise100(x, y, 3121)
         if i == 7 and n < 45 or i == 6 and n < 15:
@@ -184,14 +184,14 @@ def ember_trail_model():
 def heat_wave():
     # A white-hot core: white at the middle of each face, pale yellow at the
     # edges.
-    white = Mark("#FFFBEA")
-    edge = Mark("#FFE680")
+    white = Mark("#F4E896")
+    edge = Mark("#EED777")
     for x, y, face, col, row in core():
         (white if 0 < col < 3 and 0 < row < 3 else edge).put((x, y))
     # White-hot lines between the layers: short white lines on layers 1, 3,
     # 5, and 7, two pixels on and two off, round the sides. The face stays
     # clear.
-    line = Mark("#FFF4C8")
+    line = Mark("#EEE4BB")
     for x, y, face, col, i in sides(layers=(1, 3, 5, 7)):
         if not is_face(face, i) and (col + RING[face] + i) % 4 < 2:
             line.put((x, y))
@@ -201,16 +201,16 @@ def heat_wave():
 def spit_fire():
     # A glowing mouth: an orange mouth on layer 4, columns 2 to 5, with a
     # yellow middle on layer 5, columns 3 and 4.
-    orange = Mark("#FF7A18")
-    yellow = Mark("#FFE050")
+    orange = Mark("#EE7216")
+    yellow = Mark("#EED14B")
     orange.put([side(4, "front", c) for c in (2, 3, 4, 5)] + [side(5, "front", c) for c in (2, 5)])
     yellow.put([side(5, "front", c) for c in (3, 4)] + [side(4, "front", c) for c in (3, 4)])
     return [orange, yellow]
 
 
 def soul_burn():
-    blue = Mark("#30C8E0")
-    pale = Mark("#A8F4FF")
+    blue = Mark("#3AA8BC")
+    pale = Mark("#9DE4EE")
     zigzag_cracks(blue, pale, (("front", 4), ("right", 1), ("right", 6), ("left", 2), ("back", 5)), 3203)
     for col, row in ((5, 1), (4, 2), (4, 3), (3, 4), (2, 5)):
         blue.put(top(col, row))
@@ -221,8 +221,8 @@ def magma_blood():
     # A core that drips lava: lava lines down columns 0 and 2 of each side of
     # the core, bright at the low end, on a dark red core.
     dark = Mark("#5A0C04")
-    lava = Mark("#FF5A10")
-    drop = Mark("#FFB030")
+    lava = Mark("#EE540F")
+    drop = Mark("#EEA42D")
     for x, y, face, col, row in core():
         if face in CORE_SIDES and col in ((0, 2) if face in ("front", "back") else (1, 3)) and row > 0:
             (drop if row == 3 else lava).put((x, y))
@@ -353,13 +353,13 @@ def shield_slam_model():
 
 def blast_core():
     # A bright, pulsing core: a yellow middle with an orange ring round it.
-    yellow = Mark("#FFE840")
-    ring = Mark("#FF8A20")
+    yellow = Mark("#EED93C")
+    ring = Mark("#EE811E")
     for x, y, face, col, row in core():
         (yellow if 0 < col < 3 and 0 < row < 3 else ring).put((x, y))
     # Bright yellow rings around the layers: solid rings round layers 2 and
     # 5, and a ring round the edge of the top. The face stays clear.
-    band = Mark("#FFE840")
+    band = Mark("#EED93C")
     for x, y, face, col, i in sides(layers=(2, 5)):
         if not is_face(face, i):
             band.put((x, y))
@@ -370,8 +370,8 @@ def blast_core():
 def lava_pool():
     # Lava at the bottom: the bottom layer and the bottom are bright lava,
     # and lava drips up into layer 6.
-    lava = Mark("#FF6A10")
-    hot = Mark("#FFB828")
+    lava = Mark("#EE630F")
+    hot = Mark("#EEAC25")
     for x, y, face, col, i in sides(layers=(6, 7)):
         if i == 7:
             (hot if noise100(x, y, 3601) < 35 else lava).put((x, y))
@@ -404,7 +404,7 @@ def ash_cloud():
 def split_burst():
     # Many small cracks: short cracks of one or two pixels, all over the
     # sides and the top.
-    crack = Mark("#FF9A2A")
+    crack = Mark("#EE9027")
     for x, y, face, col, i in sides():
         if not is_face(face, i) and noise100(col + RING[face], i // 2, 3801) < 18:
             crack.put((x, y))
@@ -418,7 +418,7 @@ def split_burst():
 def scatter_shot():
     # Wide eyes: tall, pale eyes on layers 1 to 3, with dark centers on
     # layer 2.
-    pale = Mark("#FFF4B8")
+    pale = Mark("#EEE4AC")
     dark = Mark("#2A0800")
     for i in (1, 2, 3):
         for col in EYE_COLUMNS:
@@ -431,8 +431,8 @@ def molten_core():
     # Orange molten seams: seams that go up the sides in short steps, as
     # between bricks, and across the top. The face stays clear. The core is
     # the gene model molten_core_core.
-    seam = Mark("#FF8A20")
-    hot = Mark("#FFC040")
+    seam = Mark("#EE811E")
+    hot = Mark("#EEB33C")
     for x, y, face, col, i in sides():
         if is_face(face, i):
             continue
@@ -476,8 +476,8 @@ def lava_heal():
         (dark if col in (0, 3) or row in (0, 3) else deep).put((x, y))
     # Deep red veins on the layers: bright red veins that zigzag down the
     # sides, and across the top.
-    vein = Mark("#D01828")
-    pale = Mark("#FF4050")
+    vein = Mark("#A8302A")
+    pale = Mark("#C8443A")
     zigzag_cracks(vein, pale, (("front", 0), ("front", 7), ("right", 2), ("right", 6), ("left", 3), ("back", 1),
                                ("back", 5)), 3901)
     vein.put([top(c, r) for c, r in ((1, 1), (2, 2), (3, 2), (4, 3), (4, 4), (5, 5), (6, 6), (2, 5), (3, 4))])
@@ -487,7 +487,7 @@ def lava_heal():
 def steam_body():
     # White steam marks: pale streaks on the sides, which rise to the top.
     # The puffs are the gene model steam_body_puffs.
-    steam = Mark("#E4E4E4")
+    steam = Mark("#D8D6D0")
     for x, y, face, col, i in sides():
         if not is_face(face, i) and (col + RING[face]) % 5 == 1 and i < 5:
             steam.put((x, y))
@@ -510,8 +510,8 @@ def steam_body_model():
 def lava_leap():
     # A long, open mouth: a black mouth across layer 5, columns 1 to 6, with
     # a rim of lava on layer 4 and at its ends.
-    dark = Mark("#000000")
-    lava = Mark("#FF7A20")
+    dark = Mark("#140404")
+    lava = Mark("#EE721E")
     lava.put([side(4, "front", c) for c in range(8)] + [side(5, "front", c) for c in (0, 7)])
     dark.put([side(5, "front", c) for c in range(1, 7)])
     return [dark, lava]
@@ -522,9 +522,9 @@ def fire_drink():
     # the bottom, orange at its base and pale yellow at its tip, on a dark
     # core.
     dark = Mark("#300800")
-    orange = Mark("#FF6A10")
-    yellow = Mark("#FFB028")
-    tip = Mark("#FFF0A0")
+    orange = Mark("#EE630F")
+    yellow = Mark("#EEA425")
+    tip = Mark("#EEE095")
     flame = {(0, 3): orange, (1, 3): orange, (2, 3): orange, (3, 3): orange, (1, 2): yellow, (2, 2): yellow,
              (1, 1): tip, (2, 1): yellow, (2, 0): tip}
     for x, y, face, col, row in core():
@@ -540,16 +540,16 @@ def fire_drink():
 def blaze_heart():
     # A gold, burning heart: a gold core with a pale middle and deep orange
     # corners.
-    gold = Mark("#FFC020")
-    pale = Mark("#FFF080")
+    gold = Mark("#EEB31E")
+    pale = Mark("#EEE077")
     deep = Mark("#D06010")
     for x, y, face, col, row in core():
         corner = col in (0, 3) and row in (0, 3)
         (deep if corner else pale if 0 < col < 3 and 0 < row < 3 else gold).put((x, y))
     # Gold flecks on the layers: gold and pale gold flecks on the sides and
     # the top. The eyes stay clear.
-    fleck = Mark("#FFC020")
-    shine = Mark("#FFF080")
+    fleck = Mark("#EEB31E")
+    shine = Mark("#EEE077")
     for x, y, face, col, i in sides():
         if is_eye(face, col, i):
             continue
@@ -573,7 +573,7 @@ def blaze_heart():
 def sky_jump():
     # Bright yellow streaks: streaks up columns 1 and 5 of the right, left,
     # and back sides, and two on the top. The face stays clear.
-    streak = Mark("#FFE040")
+    streak = Mark("#EED13C")
     for x, y, face, col, i in sides(("right", "left", "back")):
         if col in (1, 5):
             streak.put((x, y))
@@ -584,7 +584,7 @@ def sky_jump():
 def far_jump():
     # Long, thin cracks: on the right, left, and back sides, a crack goes
     # down one column on each layer. A long crack goes across the top.
-    crack = Mark("#FF7020")
+    crack = Mark("#EE691E")
     for face, start in (("right", 0), ("left", 0), ("back", 7)):
         for i in range(8):
             col = start + i if start == 0 else start - i
@@ -597,7 +597,7 @@ def ground_pound():
     # A heavy, black bottom: a black band round layers 5 to 7, and the
     # bottom is black. Cracks rise from it into layer 4. The face stays
     # clear.
-    black = Mark("#080404")
+    black = Mark("#140404")
     crack = Mark("#C83A10")
     for x, y, face, col, i in sides(layers=(4, 5, 6, 7)):
         if is_face(face, i):
@@ -613,7 +613,7 @@ def ground_pound():
 def quick_jump():
     # Narrow, bright eyes: the low row of the eyes is white-yellow, and the
     # high row is dark, so the eyes look narrow.
-    bright = Mark("#FFFFC8")
+    bright = Mark("#EEEEBB")
     dark = Mark("#200400")
     bright.put([side(3, "front", c) for c in EYE_COLUMNS])
     dark.put([side(2, "front", c) for c in EYE_COLUMNS])

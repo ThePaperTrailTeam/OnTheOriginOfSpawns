@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lava_pool_0.png",
-				"tint": "#FF6A10"
+				"tint": "#EE630F"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lava_pool_1.png",
-				"tint": "#FFB828"
+				"tint": "#EEAC25"
 			}
 		}
 	]

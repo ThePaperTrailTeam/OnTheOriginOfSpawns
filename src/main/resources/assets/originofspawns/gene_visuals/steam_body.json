@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/steam_body_0.png",
-				"tint": "#E4E4E4"
+				"tint": "#D8D6D0"
 			}
 		}
 	],

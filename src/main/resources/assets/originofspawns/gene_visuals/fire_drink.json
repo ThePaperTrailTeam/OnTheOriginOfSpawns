@@ -12,21 +12,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_drink_1.png",
-				"tint": "#FF6A10"
+				"tint": "#EE630F"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_drink_2.png",
-				"tint": "#FFB028"
+				"tint": "#EEA425"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_drink_3.png",
-				"tint": "#FFF0A0"
+				"tint": "#EEE095"
 			}
 		}
 	]

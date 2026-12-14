@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/scatter_shot_0.png",
-				"tint": "#FFF4B8"
+				"tint": "#EEE4AC"
 			}
 		},
 		{

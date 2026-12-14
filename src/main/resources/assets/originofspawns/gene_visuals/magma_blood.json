@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/magma_blood_1.png",
-				"tint": "#FF5A10"
+				"tint": "#EE540F"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/magma_blood_2.png",
-				"tint": "#FFB030"
+				"tint": "#EEA42D"
 			}
 		}
 	]

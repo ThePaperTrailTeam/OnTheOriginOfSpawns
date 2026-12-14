@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blaze_heart_0.png",
-				"tint": "#FFC020"
+				"tint": "#EEB31E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blaze_heart_1.png",
-				"tint": "#FFF080"
+				"tint": "#EEE077"
 			}
 		},
 		{
@@ -26,14 +26,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blaze_heart_3.png",
-				"tint": "#FFC020"
+				"tint": "#EEB31E"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blaze_heart_4.png",
-				"tint": "#FFF080"
+				"tint": "#EEE077"
 			}
 		}
 	]

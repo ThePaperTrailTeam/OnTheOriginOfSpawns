@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_jump_0.png",
-				"tint": "#FF7020"
+				"tint": "#EE691E"
 			}
 		}
 	]
