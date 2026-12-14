@@ -47,6 +47,13 @@ loom {
 			name "Demo Client"
 			source sourceSets.gametest
 		}
+		// A dedicated server with the mod only, with no client class and no test mod. tools/check_server_start.sh
+		// starts it, waits until it is ready, and stops it.
+		serverStart {
+			inherit server
+			name "Server Start Check"
+			runDir "build/run/serverStart"
+		}
 	}
 }
 
