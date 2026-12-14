@@ -97,7 +97,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Storm Herald | Thunderhoof | `spotted` | When its trap opens, lightning also strikes 3 blocks from the player | 10% less maximum health | Mane: a blue, sparking mane. This changes the model |
-| Grounded Bones | Thunderhoof | `fire` | No damage and no fire from lightning, and half the damage from other fire | 10% less speed | Legs: copper bands on the legs |
+| Grounded Bones | Thunderhoof | `fire` | No damage and no fire from lightning, and half the damage from other fire | 10% less speed | Legs: rust brown mineral stains |
 | Long Wait | Thunderhoof | `alone` | Its trap waits two times as long before it goes away | 10% less maximum health | Head: a dark, empty skull |
 | Wide Trap | Thunderhoof | `unreached` | Its trap opens when a player comes in 20 blocks | 10% less maximum health | Head: wide, glowing eye sockets. This changes the model |
 | Charged Riders | Thunderhoof | `crowd` | When its trap opens, the horses of the trap get Speed for 10 seconds | 10% less maximum health | Body: blue lines on the ribs |
@@ -112,7 +112,7 @@ The visual column gives the region and the mark.
 | Coral Bones | Tidestrider | `projectile` | 30% less damage from projectiles | 10% less speed | Body: pink coral on the bones |
 | Cold Current | Tidestrider | `cold` | When a melee hit hurts it in water, the attacker gets Slowness for 3 seconds | 10% less maximum health | Tail: a long, wet tail. This changes the model |
 | Shore Bound | Tidestrider | `on_land` | On land, it hops to the nearest water in 8 blocks | 10% less maximum health | Legs: wet, dark legs |
-| Trident Ribs | Tidestrider, sub Ossifier | `trident` | Half the damage from tridents | 10% less speed | Body: wide steel bands with rivets across the ribs. This changes the model |
+| Trident Ribs | Tidestrider, sub Ossifier | `trident` | Half the damage from tridents | 10% less speed | Body: wide bands of fused bone across the ribs. This changes the model |
 
 ### Ossifier genes
 
@@ -131,7 +131,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Bone Barding | Squire | `projectile` | Its riders take 30% less damage from projectiles | 10% less maximum health | Body: bone plates on the flanks |
 | Squire Saddle | Squire | `melee` | Its riders take 20% less melee damage | 10% less speed | Body: an old, dark saddle. This changes the model |
-| Faithful Bones | Squire | `critical` | When a rider is under half health, the rider heals 4 health at once, one time each 30 seconds | 10% less maximum health | Head: a blue mark on the skull |
+| Faithful Bones | Squire | `critical` | When a rider is under half health, the rider heals 4 health at once, one time each 30 seconds | 10% less maximum health | Head: a pale, polished place on the top of the skull |
 | Storm Cloak | Squire | `fire` | Its riders take half the damage from fire | 10% less speed | Body: a thin, torn, singed cloth over the back. This changes the model |
 | Last Ride | Squire | `alone` | When it dies, its riders get Resistance for 10 seconds | 10% less maximum health | Mane: torn ribbons in the mane. This changes the model |
 | Helm Bond | Squire, sub Wraithrunner | `smite` | Smite does half the extra damage to its riders | 10% less speed | Head: a dark iron band round the skull |
