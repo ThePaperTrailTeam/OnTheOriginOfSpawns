@@ -146,6 +146,12 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_red.png"), "cow");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.MOOSHROOM, "test_cow_mark",
 					Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_red_baby.png"));
+			// The sheep has marks on its skin and on its wool, before the dye. A lamb gets none.
+			checkMark(context, singleplayer, EntityTypes.SHEEP, "test_sheep_mark",
+					Identifier.withDefaultNamespace("textures/entity/sheep/sheep.png"), "sheep", false);
+			checkSheepWoolUsesTheGeneTexture(context);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.SHEEP, "test_sheep_mark",
+					Identifier.withDefaultNamespace("textures/entity/sheep/sheep_baby.png"));
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
@@ -731,6 +737,56 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			}
 			return types.getFirst() == RenderTypes.entityTranslucent(baked) ? null
 					: "The slime gel draws with " + types.getFirst() + ", not with the baked texture " + baked;
+		});
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that the wool layer of the sheep with the mark gene draws with the baked wool texture, not with the plain
+	 * wool texture.
+	 */
+	private static void checkSheepWoolUsesTheGeneTexture(ClientGameTestContext context) {
+		Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_sheep_mark");
+		Identifier wool = Identifier.withDefaultNamespace("textures/entity/sheep/sheep_wool.png");
+		String failure = context.computeOnClient(client -> {
+			var sheep = client.level.getEntitiesOfClass(net.minecraft.world.entity.animal.sheep.Sheep.class,
+					client.player.getBoundingBox().inflate(8.0), other -> other.getAttached(ModAttachments.GENES) != null
+							&& other.getAttached(ModAttachments.GENES).genes().contains(mark) && !other.isBaby())
+					.stream().findFirst().orElse(null);
+			if (sheep == null) {
+				return "The client has no sheep with the test gene";
+			}
+			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+			EntityRenderState state = dispatcher.extractEntity(sheep, 1.0F);
+			var renderer = (LivingEntityRenderer<?, ?, ?>) dispatcher.getRenderer(sheep);
+			Identifier baked = GeneTextures.textureFor(wool, List.of(mark), GeneTextures.Layout.ADULT,
+					io.github.stivengjekaj.originofspawns.visual.VisualLayer.Target.OUTER);
+			if (baked.equals(wool)) {
+				return "The wool of the test gene has no outer marks";
+			}
+			List<Object> types = new java.util.ArrayList<>();
+			Object[] collector = new Object[1];
+			collector[0] = Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
+					new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, args) -> {
+						if (method.getName().equals("submitModel")) {
+							for (Object arg : args) {
+								if (arg instanceof RenderType) {
+									types.add(arg);
+								}
+							}
+						}
+						return method.getReturnType().isInstance(proxy) ? proxy : null;
+					});
+			for (RenderLayer<?, ?> layer : layersOf(renderer)) {
+				if (layer instanceof net.minecraft.client.renderer.entity.layers.SheepWoolLayer fleece) {
+					fleece.submit(new PoseStack(), (SubmitNodeCollector) collector[0], LightCoordsUtil.FULL_BRIGHT,
+							(net.minecraft.client.renderer.entity.state.SheepRenderState) state, 0.0F, 0.0F);
+				}
+			}
+			return types.contains(RenderTypes.entityCutout(baked)) ? null
+					: "The sheep wool draws with " + types + ", not with the baked texture " + baked;
 		});
 		if (failure != null) {
 			throw new AssertionError(failure);

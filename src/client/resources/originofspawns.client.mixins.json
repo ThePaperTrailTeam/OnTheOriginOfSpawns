@@ -30,6 +30,8 @@
 		"PandaRendererMixin",
 		"PolarBearRendererMixin",
 		"RavagerRendererMixin",
+		"SheepRendererMixin",
+		"SheepWoolLayerMixin",
 		"ShulkerRendererMixin",
 		"SilverfishRendererMixin",
 		"EntityRenderDispatcherMixin",
