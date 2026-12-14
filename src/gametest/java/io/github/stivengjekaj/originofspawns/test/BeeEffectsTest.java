@@ -217,4 +217,24 @@ public class BeeEffectsTest {
 		helper.assertValueEqual(ticks[1], 400, "Deep Venom makes it last 20 seconds");
 		helper.succeed();
 	}
+
+	@GameTest(environment = CreeperEffectsTest.BLASTS, padding = 8)
+	public void aNeedlePointStingGoesThroughARaisedShield(GameTestHelper helper) {
+		for (String gene : new String[] {null, "test_bee_needle_point"}) {
+			var player = CreeperEffectsTest.shieldedPlayer(helper);
+			// The player faces west, so the bee stings from the front.
+			Bee bee = gene == null ? bee(helper, new BlockPos(3, 1, 1)) : bee(helper, new BlockPos(3, 1, 1), gene);
+			anger(bee, player);
+			float before = player.getHealth();
+			bee.doHurtTarget(helper.getLevel(), player);
+			if (gene == null) {
+				helper.assertValueEqual(player.getHealth(), before, "the shield stops a plain sting");
+			} else {
+				helper.assertTrue(player.getHealth() < before, "Needle Point goes through the shield");
+				helper.assertValueEqual(player.getOffhandItem().getDamageValue(), 0, "the shield takes no damage");
+			}
+			bee.discard();
+		}
+		helper.succeed();
+	}
 }

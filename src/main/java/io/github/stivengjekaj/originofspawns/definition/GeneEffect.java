@@ -2072,15 +2072,21 @@ public sealed interface GeneEffect {
 
 	/**
 	 * The projectiles of the mob go through shields, and do their full damage. A shield takes no damage from them.
-	 * With {@code blasts}, the blast of the mob also goes through shields in the same way.
+	 * With {@code blasts}, the blast of the mob also goes through shields in the same way. With {@code melee}, the melee
+	 * hits of the mob also go through shields, for example the sting of a bee. Needle Point: {@code melee}.
 	 */
-	record PierceShields(boolean blasts) implements GeneEffect {
+	record PierceShields(boolean blasts, boolean melee) implements GeneEffect {
 		public static final MapCodec<PierceShields> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.BOOL.optionalFieldOf("blasts", false).forGetter(PierceShields::blasts)
+				Codec.BOOL.optionalFieldOf("blasts", false).forGetter(PierceShields::blasts),
+				Codec.BOOL.optionalFieldOf("melee", false).forGetter(PierceShields::melee)
 		).apply(instance, PierceShields::new));
 
 		public PierceShields() {
-			this(false);
+			this(false, false);
+		}
+
+		public PierceShields(boolean blasts) {
+			this(blasts, false);
 		}
 
 		@Override

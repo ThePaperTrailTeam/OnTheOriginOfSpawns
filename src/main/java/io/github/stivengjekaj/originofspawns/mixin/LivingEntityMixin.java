@@ -121,7 +121,10 @@ public abstract class LivingEntityMixin {
 			CallbackInfoReturnable<Float> info) {
 		// No block also means no damage to the shield.
 		if (source.getDirectEntity() instanceof Projectile && source.getEntity() instanceof LivingEntity shooter
-				&& GeneCombat.has(shooter, GeneEffect.PierceShields.class) || GeneBlasts.piercesShields(source)) {
+				&& GeneCombat.has(shooter, GeneEffect.PierceShields.class) || GeneBlasts.piercesShields(source)
+				|| source.getDirectEntity() instanceof LivingEntity attacker && source.getEntity() == attacker
+						&& GeneEffects.of(attacker).anyMatch(effect -> effect instanceof GeneEffect.PierceShields pierce
+								&& pierce.melee())) {
 			info.setReturnValue(0.0F);
 		}
 	}
