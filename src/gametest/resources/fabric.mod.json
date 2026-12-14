@@ -81,6 +81,7 @@
 			"io.github.stivengjekaj.originofspawns.test.RecordsTest",
 			"io.github.stivengjekaj.originofspawns.test.NotebookItemTest",
 			"io.github.stivengjekaj.originofspawns.test.RoyalSocietyDeskTest",
+			"io.github.stivengjekaj.originofspawns.test.FieldNotesTest",
 			"io.github.stivengjekaj.originofspawns.test.DelayedTasksTest"
 		],
 		"fabric-client-gametest": [

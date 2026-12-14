@@ -25,6 +25,17 @@ public final class ModItems {
 			new net.minecraft.world.item.BlockItem(ModBlocks.DESK, new Item.Properties().setId(DESK_KEY)
 					.useBlockDescriptionPrefix()));
 
+	public static final ResourceKey<Item> FIELD_NOTES_KEY =
+			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("field_notes"));
+	public static final Item FIELD_NOTES = Registry.register(BuiltInRegistries.ITEM, FIELD_NOTES_KEY,
+			new io.github.stivengjekaj.originofspawns.society.FieldNotesItem(new Item.Properties().setId(FIELD_NOTES_KEY)
+					.stacksTo(16), false));
+	public static final ResourceKey<Item> RARE_FIELD_NOTES_KEY =
+			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("rare_field_notes"));
+	public static final Item RARE_FIELD_NOTES = Registry.register(BuiltInRegistries.ITEM, RARE_FIELD_NOTES_KEY,
+			new io.github.stivengjekaj.originofspawns.society.FieldNotesItem(new Item.Properties().setId(RARE_FIELD_NOTES_KEY)
+					.stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE), true));
+
 	private static final ResourceKey<CreativeModeTab> FUNCTIONAL =
 			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("functional_blocks"));
 
@@ -35,7 +46,11 @@ public final class ModItems {
 	}
 
 	public static void register() {
-		CreativeModeTabEvents.modifyOutputEvent(TOOLS).register(output -> output.accept(BEAGLE_NOTEBOOK));
+		CreativeModeTabEvents.modifyOutputEvent(TOOLS).register(output -> {
+			output.accept(BEAGLE_NOTEBOOK);
+			output.accept(FIELD_NOTES);
+			output.accept(RARE_FIELD_NOTES);
+		});
 		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL).register(output -> output.accept(DESK));
 	}
 }
