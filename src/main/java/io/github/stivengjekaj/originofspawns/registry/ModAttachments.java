@@ -195,6 +195,13 @@ public final class ModAttachments {
 	public static final AttachmentType<Boolean> RAID_DEATH = AttachmentRegistry.create(OriginOfSpawns.id("raid_death"));
 
 	/**
+	 * The anger of a mob that is not a neutral mob at a player that died.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.GeneAnger.Grudge> GRUDGE =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("grudge"),
+					io.github.stivengjekaj.originofspawns.evolution.GeneAnger.Grudge.CODEC);
+
+	/**
 	 * True on a creaking that dies now because its heart broke.
 	 */
 	public static final AttachmentType<Boolean> HEART_BREAK = AttachmentRegistry.create(OriginOfSpawns.id("heart_break"));

@@ -1,12 +1,23 @@
 package io.github.stivengjekaj.originofspawns.evolution;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+
+import java.util.OptionalDouble;
+import java.util.UUID;
+
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.level.ServerLevel;
 
 import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 
@@ -32,6 +43,90 @@ public final class GeneAnger {
 	public static double timeMultiplier(Mob mob) {
 		return GeneEffects.of(mob).filter(GeneEffect.AngerTime.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.AngerTime) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
+	 * Returns the longest time in seconds of the anger after death genes of the mob, or nothing if it has none.
+	 */
+	private static OptionalDouble afterDeathSeconds(Mob mob) {
+		return GeneEffects.of(mob).filter(GeneEffect.AngerAfterDeath.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.AngerAfterDeath) effect).seconds()).max();
+	}
+
+	/**
+	 * The anger of a mob that is not a neutral mob at a player that died.
+	 *
+	 * @param player the UUID of the player
+	 * @param until the game time when the mob forgets the player
+	 */
+	public record Grudge(UUID player, long until) {
+		public static final Codec<Grudge> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				UUIDUtil.CODEC.fieldOf("player").forGetter(Grudge::player),
+				Codec.LONG.fieldOf("until").forGetter(Grudge::until)
+		).apply(instance, Grudge::new));
+	}
+
+	/**
+	 * The distance from a dead player in which the mobs remember the player, as the vanilla neutral mobs.
+	 */
+	private static final double GRUDGE_REACH = 32.0;
+
+	/**
+	 * Gives a grudge to each mob near a dead player that is not a neutral mob, fights the player, and has an anger
+	 * after death gene. Such a mob, for example a dolphin, has no anger timer, so the neutral mob rule does not reach
+	 * it.
+	 *
+	 * @return the number of mobs that got a grudge
+	 */
+	public static int onPlayerDeath(ServerLevel level, Player player) {
+		AABB area = AABB.unitCubeFromLowerCorner(player.position()).inflate(GRUDGE_REACH, 10.0, GRUDGE_REACH);
+		int count = 0;
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, area, EntitySelector.NO_SPECTATORS)) {
+			if (mob instanceof NeutralMob || (mob.getTarget() != player && mob.getLastHurtByMob() != player)) {
+				continue;
+			}
+			OptionalDouble seconds = afterDeathSeconds(mob);
+			if (seconds.isEmpty()) {
+				continue;
+			}
+			// The mob forgets the dead body as a target, and it finds the player again by the grudge.
+			mob.setTarget(null);
+			mob.setAttached(ModAttachments.GRUDGE, new Grudge(player.getUUID(),
+					level.getGameTime() + Math.round(seconds.getAsDouble() * 20.0)));
+			count++;
+		}
+		return count;
+	}
+
+	/**
+	 * Makes a mob with a grudge attack the player again when it sees the player in its follow range. The mob forgets
+	 * the player when the grudge ends, or when the player goes out of the follow range.
+	 */
+	public static void tickGrudge(Mob mob, ServerLevel level) {
+		Grudge grudge = mob.getAttached(ModAttachments.GRUDGE);
+		if (grudge == null) {
+			return;
+		}
+		Player player = level.getPlayerByUUID(grudge.player());
+		boolean chases = player != null && mob.getTarget() == player;
+		if (level.getGameTime() >= grudge.until()) {
+			mob.removeAttached(ModAttachments.GRUDGE);
+			if (chases && mob.getLastHurtByMob() != player) {
+				mob.setTarget(null);
+			}
+			return;
+		}
+		if (player == null || !player.isAlive() || !EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player)
+				|| !mob.canAttack(player)) {
+			return;
+		}
+		double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+		boolean near = mob.distanceToSqr(player) <= range * range;
+		if (chases && !near && mob.getLastHurtByMob() != player) {
+			mob.setTarget(null);
+		} else if (mob.getTarget() == null && near && mob.hasLineOfSight(player)) {
+			mob.setTarget(player);
+		}
 	}
 
 	/**

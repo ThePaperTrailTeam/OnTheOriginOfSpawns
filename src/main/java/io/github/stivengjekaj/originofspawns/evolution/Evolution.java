@@ -246,6 +246,9 @@ public final class Evolution {
 		if (!(entity.level() instanceof ServerLevel level)) {
 			return;
 		}
+		if (entity instanceof Player player) {
+			GeneAnger.onPlayerDeath(level, player);
+		}
 		if (entity instanceof Player && source.getEntity() instanceof Mob killer) {
 			if (entity instanceof ServerPlayer victim) {
 				Discovery.learn(victim, killer);

@@ -123,4 +123,43 @@ public class DolphinEffectsTest {
 		helper.assertValueEqual(ticks[1], 600, "Sore Temper keeps it for 30 seconds");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSeaGrudgeAttacksAPlayerAgainAfterItsDeath(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		Dolphin plain = dolphin(helper, new BlockPos(1, 1, 1));
+		Dolphin grudge = dolphin(helper, new BlockPos(5, 1, 5), "test_wolf_old_grudge");
+		for (Dolphin each : java.util.List.of(plain, grudge)) {
+			each.setTarget(player);
+		}
+		long now = helper.getLevel().getGameTime();
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneAnger.onPlayerDeath(helper.getLevel(), player) >= 1,
+				"the death gives a grudge");
+		helper.assertFalse(plain.hasAttached(ModAttachments.GRUDGE), "a plain dolphin forgets a dead player");
+		var held = grudge.getAttached(ModAttachments.GRUDGE);
+		helper.assertTrue(held != null && held.player().equals(player.getUUID()), "Sea Grudge remembers the player");
+		helper.assertValueEqual(held.until() - now, 6000L, "it remembers the player for 5 minutes");
+		helper.assertTrue(grudge.getTarget() == null, "it does not chase the dead body");
+		// The player comes back.
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.tickGrudge(grudge, helper.getLevel());
+		helper.assertTrue(grudge.getTarget() == player, "it attacks the player again when it sees the player");
+		// The grudge ends.
+		grudge.setAttached(ModAttachments.GRUDGE, new io.github.stivengjekaj.originofspawns.evolution.GeneAnger.Grudge(
+				player.getUUID(), now));
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.tickGrudge(grudge, helper.getLevel());
+		helper.assertFalse(grudge.hasAttached(ModAttachments.GRUDGE), "the grudge ends after 5 minutes");
+		helper.assertTrue(grudge.getTarget() == null, "then it forgets the player");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGrudgeOnlyCountsForAPlayerThatTheMobFights(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		Dolphin calm = dolphin(helper, new BlockPos(5, 1, 5), "test_wolf_old_grudge");
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.onPlayerDeath(helper.getLevel(), player);
+		helper.assertFalse(calm.hasAttached(ModAttachments.GRUDGE), "a dolphin that did not fight the player gets no grudge");
+		helper.succeed();
+	}
 }

@@ -414,6 +414,7 @@ public final class GeneBehaviors {
 		if (mob instanceof net.minecraft.world.entity.monster.creaking.Creaking creaking) {
 			GeneCreakings.tickLook(creaking);
 		}
+		GeneAnger.tickGrudge(mob, level);
 		List<GeneEffect> effects = GeneEffects.of(mob).toList();
 		updateSpeed(mob, effects);
 		scaleBrainCooldown(mob, level);
