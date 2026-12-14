@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Rebound | Springer | `crowd` | After it hits, it hops 3 blocks back | 10% less damage | Body: a spring-like coil inside, and gray coil bands on the outer layers. This changes the model |
 | Iron Pounce | Springer, sub Ironclad | `projectile` | Half the damage from projectiles while it is in the air | 10% less speed | Body: iron bands |
 
+## Display and parasite genes
+
+- Display genes: Blast Core and Blaze Heart. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Lava Heal and Basalt Skin.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
