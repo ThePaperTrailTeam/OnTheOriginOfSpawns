@@ -2,6 +2,7 @@
 export const PAGES = [
   { path: "", title: "Home" },
   { path: "evolution/", title: "Evolution" },
+  { path: "world-rules/", title: "World rules" },
   { path: "families/", title: "Families" },
   { path: "genes/", title: "Genes" },
   { path: "notebook/", title: "Notebook" },
