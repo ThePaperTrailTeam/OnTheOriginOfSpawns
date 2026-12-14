@@ -5,13 +5,17 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import io.github.stivengjekaj.originofspawns.definition.Gene;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
+import io.github.stivengjekaj.originofspawns.registry.ModItems;
 
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * The text of the info panel of one mob: its family, the kind of its family, and its genes.
@@ -22,6 +26,8 @@ import net.minecraft.world.entity.Entity;
  */
 public record MobInfo(Component family, Optional<Component> kind, List<Line> genes) {
 	private static final Component UNKNOWN = Component.literal("???");
+	private static final Component UNKNOWN_GENE =
+			Component.translatableWithFallback("mob_info.originofspawns.unknown_gene", "Unknown gene");
 
 	/**
 	 * One gene of the mob. A dominant gene has a family tag of the family of the mob.
@@ -51,13 +57,37 @@ public record MobInfo(Component family, Optional<Component> kind, List<Line> gen
 	}
 
 	/**
-	 * Makes the info of a mob, with only what the player knows. An unknown family shows "???". A family that the
-	 * player only saw shows its name, but its genes show "???".
+	 * Tells if the player holds the notebook in one hand.
+	 */
+	public static boolean holdsNotebook(Player player) {
+		for (InteractionHand hand : InteractionHand.values()) {
+			if (player.getItemInHand(hand).is(ModItems.BEAGLE_NOTEBOOK)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Makes the info of a mob, with only the family that the player knows. Each gene of a known family shows its
+	 * name.
 	 */
 	public static MobInfo of(CarriedGenes carried, Function<Identifier, Optional<Gene>> lookup, Knowledge knowledge) {
+		return of(carried, lookup, knowledge, gene -> true);
+	}
+
+	/**
+	 * Makes the info of a mob, with only what the player knows. An unknown family shows "???". A family that the
+	 * player only saw shows its name, but its genes show "Unknown gene". In a known family, a gene that the notebook
+	 * has not recorded also shows "Unknown gene".
+	 *
+	 * @param knownGene tells if the notebook of the player records a gene
+	 */
+	public static MobInfo of(CarriedGenes carried, Function<Identifier, Optional<Gene>> lookup, Knowledge knowledge,
+			Predicate<Identifier> knownGene) {
 		if (knowledge != Knowledge.KNOWN) {
-			MobInfo full = of(carried, lookup, Knowledge.KNOWN);
-			List<Line> hidden = full.genes().stream().map(line -> new Line(line.gene(), UNKNOWN, false)).toList();
+			MobInfo full = of(carried, lookup, Knowledge.KNOWN, knownGene);
+			List<Line> hidden = full.genes().stream().map(line -> new Line(line.gene(), UNKNOWN_GENE, false)).toList();
 			return knowledge == Knowledge.SEEN
 					? new MobInfo(full.family(), full.kind(), hidden)
 					: new MobInfo(UNKNOWN, Optional.empty(), hidden);
@@ -70,8 +100,9 @@ public record MobInfo(Component family, Optional<Component> kind, List<Line> gen
 				: Optional.of(Component.translatable("mob_info.originofspawns.kind." + result.kind().getSerializedName()));
 		List<Line> lines = new ArrayList<>();
 		for (Identifier id : carried.genes()) {
-			boolean dominant = lookup.apply(id).map(gene -> isDominant(gene, result)).orElse(false);
-			lines.add(new Line(id, geneName(id), dominant));
+			boolean known = knownGene.test(id);
+			boolean dominant = known && lookup.apply(id).map(gene -> isDominant(gene, result)).orElse(false);
+			lines.add(new Line(id, known ? geneName(id) : UNKNOWN_GENE, dominant));
 		}
 		lines.sort(Comparator.comparing((Line line) -> !line.dominant()));
 		return new MobInfo(family, kind, List.copyOf(lines));

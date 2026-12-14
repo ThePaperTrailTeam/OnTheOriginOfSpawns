@@ -2,6 +2,8 @@ package io.github.stivengjekaj.originofspawns.client.render;
 
 import java.util.Optional;
 
+import io.github.stivengjekaj.originofspawns.client.MobInfoOptions;
+import io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.evolution.MobInfo;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
@@ -19,7 +21,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Shows a small panel at the top of the screen for the mob under the crosshair: its family and its genes.
+ * Shows a small panel at the top of the screen for the mob under the crosshair: its family and its genes. The
+ * option in {@link MobInfoOptions} turns the panel off, or shows it only with the notebook in the hand.
  */
 public class MobInfoHud implements HudElement {
 	private static final int BACKGROUND = 0xC0100810;
@@ -35,7 +38,7 @@ public class MobInfoHud implements HudElement {
 	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
 		Minecraft minecraft = Minecraft.getInstance();
 		if (minecraft.level == null || minecraft.player == null || !(minecraft.crosshairPickEntity instanceof Mob mob)
-				|| !MobInfo.shows(mob, minecraft.player)) {
+				|| !MobInfo.shows(mob, minecraft.player) || !MobInfoOptions.visible(minecraft)) {
 			return;
 		}
 		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
@@ -45,7 +48,9 @@ public class MobInfoHud implements HudElement {
 		var genes = minecraft.level.registryAccess().lookup(ModRegistries.GENE);
 		Knowledge knowledge = minecraft.player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE)
 				.knowledge(carried.family().translationKey());
-		MobInfo info = MobInfo.of(carried, id -> genes.flatMap(registry -> registry.getOptional(id)), knowledge);
+		var knownGenes = FirstStartScreen.data().knownGenes;
+		MobInfo info = MobInfo.of(carried, id -> genes.flatMap(registry -> registry.getOptional(id)), knowledge,
+				knownGenes::contains);
 		draw(graphics, minecraft.font, info);
 	}
 

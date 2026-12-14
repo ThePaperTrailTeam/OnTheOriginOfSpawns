@@ -128,6 +128,7 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 						io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen.data().firstStartDone()
 								? new NotebookScreen(payload)
 								: new io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen(payload)));
+		io.github.stivengjekaj.originofspawns.client.MobInfoOptions.register();
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, OriginOfSpawns.id("mob_info"), new MobInfoHud());
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof AbstractZombieRenderer<?, ?, ?>) {

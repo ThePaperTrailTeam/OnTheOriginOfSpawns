@@ -1,12 +1,19 @@
 package io.github.stivengjekaj.originofspawns.test;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import io.github.stivengjekaj.originofspawns.client.MobInfoOptions;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.MobInfoMode;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
+import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -49,6 +56,11 @@ public class MobInfoClientTest implements FabricClientGameTest {
 				// The panel shows the genes only for a family that the player knows.
 				player.setAttached(ModAttachments.DISCOVERED,
 						new DiscoveredFamilies(Set.of(zombie.getAttached(ModAttachments.GENES).family().translationKey())));
+				// The notebook records two of the four genes. The other two show as unknown genes.
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.knownGenes.add(mod("lunger"));
+				data.knownGenes.add(mod("cinder"));
+				data.save(player);
 			});
 			context.waitTicks(40);
 			boolean aimed = context.computeOnClient(client -> client.crosshairPickEntity instanceof Zombie);
@@ -56,6 +68,36 @@ public class MobInfoClientTest implements FabricClientGameTest {
 				throw new AssertionError("The zombie is not under the crosshair");
 			}
 			context.takeScreenshot("mob_info");
+		}
+		optionsFile();
+	}
+
+	/**
+	 * Writes each mode to a file and reads it back. A missing or bad file gives ALWAYS.
+	 */
+	private static void optionsFile() {
+		try {
+			Path dir = Files.createTempDirectory("originofspawns-options");
+			Path file = dir.resolve("sub").resolve("options.properties");
+			check(MobInfoOptions.read(file) == MobInfoMode.ALWAYS, "a missing file gives always");
+			for (MobInfoMode mode : MobInfoMode.values()) {
+				MobInfoOptions.write(file, mode);
+				check(MobInfoOptions.read(file) == mode, "the file keeps " + mode);
+			}
+			Files.writeString(file, "mob_info=nonsense\n");
+			check(MobInfoOptions.read(file) == MobInfoMode.ALWAYS, "a bad value gives always");
+			MobInfoOptions.useFile(file);
+			MobInfoOptions.set(MobInfoMode.NOTEBOOK);
+			MobInfoOptions.useFile(file);
+			check(MobInfoOptions.mode() == MobInfoMode.NOTEBOOK, "set writes the file");
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static void check(boolean value, String message) {
+		if (!value) {
+			throw new AssertionError(message);
 		}
 	}
 }
