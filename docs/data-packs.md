@@ -943,6 +943,9 @@ times larger, on the root of the model, so the gene models grow with it.
 Write the parts in the unscaled coordinates of the vanilla model. Ice Crust
 uses `body`. A cub has its own model and texture, so it draws no gene marks
 and no gene models until it grows up. It keeps its genes.
+A bee has no gene model. Its marks go on the four adult textures: plain,
+angry, nectar, and angry nectar. A baby bee has its own model and textures,
+so it draws no gene marks until it grows up. It keeps its genes.
 
     {
         "texture": "originofspawns:textures/entity/bone_leg.png",
@@ -993,7 +996,7 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
 ### Neutral mobs that fight the player
 
 These rules are for the species in the tag
-`#originofspawns:neutral_fighters`. Now it holds the wolf, and the polar bear.
+`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, and the bee.
 
 - Each death of a wild mob counts in the pool, angry or not.
 - A tame mob is a mob of the tag with an owner, for example a tame wolf.
@@ -1023,6 +1026,9 @@ The species of the tag add these rules:
   vanilla adult calls no other bear when something hurts it. A hurt cub
   calls the adults near it, and `anger_range` on an adult makes it hear the
   cub from farther.
+- The bee: each death counts. A player cannot tame a bee. A bred baby gets
+  genes from the pool. A bee that answers a call needs to see the attacker,
+  as in vanilla.
 
 ### Entity tags
 
@@ -1034,7 +1040,7 @@ species to them.
 | `#originofspawns:no_random_equipment` | The species spawns with no random weapon, no random armor, and no random enchantments. A natural weapon, such as the bow of a skeleton, stays |
 | `#originofspawns:no_item_pickup` | The species does not pick up items, unless a gene gives it pickup |
 | `#originofspawns:no_vanilla_babies` | The species spawns no babies in vanilla ways. Its babies come only from a gene |
-| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, and the polar bear |
+| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, and the bee |
 | `#originofspawns:no_vanilla_jockeys` | The species spawns with no rider in vanilla ways, for example the spider that carries a skeleton. A rider comes only from a gene |
 
 These tags are for the fields of effects, such as the `targets` of
