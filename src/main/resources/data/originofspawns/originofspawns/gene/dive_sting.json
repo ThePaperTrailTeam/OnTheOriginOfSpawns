@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:bee/skimmer",
+	"gains": [
+		{
+			"type": "dive",
+			"range": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

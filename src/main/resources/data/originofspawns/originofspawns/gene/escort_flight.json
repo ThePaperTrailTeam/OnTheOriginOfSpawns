@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:bee/hivemate",
+	"sub_family": "originofspawns:bee/skimmer",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "grouped",
+			"attribute": "minecraft:flying_speed",
+			"amount": 0.2,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute_when",
+			"when": "alone",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

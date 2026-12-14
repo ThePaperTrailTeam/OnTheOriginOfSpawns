@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:bane",
+	"family": "originofspawns:bee/hardshell",
+	"gains": [
+		{
+			"type": "bane_resist",
+			"multiplier": 0.5,
+			"no_slowness": false
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:bee/hardshell",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_explosion",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

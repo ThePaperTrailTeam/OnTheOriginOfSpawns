@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:bee/lancer",
+	"gains": [
+		{
+			"type": "pierce_shields",
+			"melee": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

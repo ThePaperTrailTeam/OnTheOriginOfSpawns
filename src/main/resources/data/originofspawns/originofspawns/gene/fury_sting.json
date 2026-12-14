@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:bee/lancer",
+	"gains": [
+		{
+			"type": "damage_dealt_when",
+			"when": "wounded",
+			"multiplier": 1.3,
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

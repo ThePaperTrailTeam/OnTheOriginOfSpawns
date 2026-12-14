@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:night",
+	"family": "originofspawns:bee/skimmer",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "night",
+			"attribute": "minecraft:flying_speed",
+			"amount": 0.2,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

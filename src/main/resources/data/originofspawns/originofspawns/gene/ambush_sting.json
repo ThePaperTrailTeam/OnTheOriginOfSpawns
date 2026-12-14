@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:bee/lancer",
+	"gains": [
+		{
+			"type": "first_strike",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

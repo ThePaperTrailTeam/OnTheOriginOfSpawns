@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:bee/hardshell",
+	"sub_family": "originofspawns:bee/lancer",
+	"gains": [
+		{
+			"type": "thorns",
+			"damage": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

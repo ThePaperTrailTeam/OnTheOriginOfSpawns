@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:bee/hivemate",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

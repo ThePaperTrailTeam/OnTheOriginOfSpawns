@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:bee/skimmer",
+	"gains": [
+		{
+			"type": "sidestep",
+			"range": 24,
+			"distance": 3,
+			"cooldown_seconds": 8,
+			"aimed": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

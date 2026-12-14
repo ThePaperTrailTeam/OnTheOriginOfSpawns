@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:in_water",
+	"family": "originofspawns:bee/skimmer",
+	"sub_family": "originofspawns:bee/hardshell",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_drowning",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

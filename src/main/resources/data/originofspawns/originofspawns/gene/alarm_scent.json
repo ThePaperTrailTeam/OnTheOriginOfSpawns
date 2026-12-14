@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:bee/venomtail",
+	"sub_family": "originofspawns:bee/hivemate",
+	"gains": [
+		{
+			"type": "call_on_hit",
+			"radius": 16
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

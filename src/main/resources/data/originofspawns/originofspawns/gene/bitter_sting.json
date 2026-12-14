@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:bane",
+	"family": "originofspawns:bee/lancer",
+	"sub_family": "originofspawns:bee/venomtail",
+	"gains": [
+		{
+			"type": "effect_on_hit",
+			"effect": "minecraft:nausea",
+			"seconds": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

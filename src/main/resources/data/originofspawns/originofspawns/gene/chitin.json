@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:bee",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:bee/hardshell",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
