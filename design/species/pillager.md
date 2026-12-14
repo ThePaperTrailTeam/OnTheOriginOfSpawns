@@ -151,6 +151,13 @@ The visual column gives the region and the mark.
 | Greed | Looter | `critical` | Each hit takes 3 XP points from a player, and it drops them when it dies | 10% less maximum health | Head: a gold tooth |
 | Escape Artist | Looter | `golem` | 30% more speed while its health is under half | 10% less speed while its health is over half | Legs: torn trousers |
 
+## Display and parasite genes
+
+- Display genes: Rally Cry and War Horn. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Blast Proof and Formation.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
