@@ -386,4 +386,90 @@ public class LlamaEffectsTest {
 					"the path leads away from the pig");
 		});
 	}
+
+	static final ReusedEffects.Maker LLAMA_MAKER = (helper, pos, genes) -> llama(helper, pos, genes);
+
+	@GameTest
+	public void theReusedEffectsWorkOnALlama(GameTestHelper helper) {
+		ReusedEffects.damageTaken(helper, LLAMA_MAKER);
+		ReusedEffects.callOnHurt(helper, LLAMA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLeadLlamaCallsTheHerdToThePlayerThatItTargets(GameTestHelper helper) {
+		ReusedEffects.callOnSight(helper, LLAMA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBurrWoolHurtsAMeleeAttacker(GameTestHelper helper) {
+		ReusedEffects.thorns(helper, LLAMA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aTrailRestHealsOutOfCombat(GameTestHelper helper) {
+		ReusedEffects.regenerate(helper, LLAMA_MAKER);
+	}
+
+	@GameTest
+	public void aDodgeStepStepsAsideFromAnAimedBow(GameTestHelper helper) {
+		ReusedEffects.sidestep(helper, LLAMA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHeavyLoadStopsThePushOfAHit(GameTestHelper helper) {
+		ReusedEffects.rootFeet(helper, LLAMA_MAKER);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aStubbornLlamaTakesNoExtraDamageFromACriticalHit(GameTestHelper helper) {
+		Llama stubborn = llama(helper, new BlockPos(1, 1, 1), "test_crit_immune");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		io.github.stivengjekaj.originofspawns.evolution.Evolution.markCritical(stubborn);
+		helper.assertValueEqual(GeneCombat.modifyDamage(stubborn, helper.getLevel().damageSources().playerAttack(player), 6.0F),
+				4.0F, "no extra damage from a critical hit");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSnowTrekLlamaWalksOnPowderSnow(GameTestHelper helper) {
+		Llama plain = llama(helper, new BlockPos(1, 1, 1));
+		Llama walker = llama(helper, new BlockPos(5, 1, 5), "test_snowshoe");
+		helper.assertTrue(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(walker),
+				"the gene llama walks on powder snow");
+		helper.assertFalse(net.minecraft.world.level.block.PowderSnowBlock.canEntityWalkOnPowderSnow(plain),
+				"a vanilla llama sinks in powder snow");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aCliffSpringMakesTheJumpOfALlamaStronger(GameTestHelper helper) {
+		Llama plain = llama(helper, new BlockPos(1, 1, 1));
+		Llama spring = llama(helper, new BlockPos(5, 1, 5), "test_goat_peak_jump");
+		io.github.stivengjekaj.originofspawns.evolution.GeneEffects.applyAttributes(spring,
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.sources(helper.getLevel().registryAccess(),
+						spring.getAttached(ModAttachments.GENES)));
+		var plainJump = plain.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		var springJump = spring.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		springJump.setBaseValue(plainJump.getBaseValue());
+		helper.assertTrue(Math.abs(springJump.getValue() - plainJump.getValue() * 1.3) < 0.0001, "a 30% stronger jump");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHighlanderIsFasterWhileItsTargetIsAPlayer(GameTestHelper helper) {
+		Llama runner = llama(helper, new BlockPos(4, 1, 4), "test_bear_seal_hunter");
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var speed = runner.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		GeneBehaviors.tick(runner, helper.getLevel());
+		helper.assertValueEqual(speed.getValue(), speed.getBaseValue(), "no extra speed with no target");
+		runner.setTarget(player);
+		GeneBehaviors.tick(runner, helper.getLevel());
+		helper.assertTrue(Math.abs(speed.getValue() - speed.getBaseValue() * 1.2) < 0.0001, "20% more speed at a player");
+		helper.succeed();
+	}
 }
