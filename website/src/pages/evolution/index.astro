@@ -10,6 +10,9 @@ import { url, label, pct, speciesById } from "../../lib/site.js";
 
 const ev = site.evolution;
 const pick = (list, re) => list.filter((x) => re.test(x));
+// The state of the world rules of milestone 2d.
+const m2d = site.worldRules.milestone;
+const w2d = m2d.done ? { status: "released", text: undefined } : { status: "development", text: `${m2d.key}, in development` };
 const genesFor = (p) => site.genes.filter((g) => g.counters === p);
 ---
 <Layout title="Evolution" description="How the gene pools of On the Origin of Spawns change from the causes of death.">
@@ -152,11 +155,21 @@ const genesFor = (p) => site.genes.filter((g) => g.counters === p);
     </section>
 
     <section class="section">
+      <div class="section-head">
+        <h2>World rules</h2>
+        <p>Some rules act on all pools of a world. The <a href={url("world-rules/")}>World rules</a> page explains them.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="callout"><h4><Status status={w2d.status} text={w2d.text} /><a href={url("world-rules/#gene-flow")}>Gene flow</a></h4><p class="muted small">{ev.pools.find((x) => /flows/.test(x))}</p></div>
+        <div class="callout"><h4><Status status={w2d.status} text={w2d.text} /><a href={url("world-rules/#extinction")}>Extinction</a></h4><p class="muted small">{ev.extinction[0]}</p></div>
+        <div class="callout"><h4><Status status={w2d.status} text={w2d.text} /><a href={url("world-rules/#speed")}>Speed of evolution</a></h4><p class="muted small">{pick(ev.balance, /difficulty|gamerule/).join(" ")}</p></div>
+        <div class="callout"><h4><Status status={w2d.status} text={w2d.text} /><a href={url("world-rules/#convergence")}>Convergent evolution</a></h4><p class="muted small">{site.worldRules.design.species.find((x) => /^Convergent evolution:/.test(x))}</p></div>
+      </div>
+    </section>
+
+    <section class="section">
       <div class="section-head"><h2>Coming later</h2></div>
       <div class="grid grid-2">
-        <div class="callout"><h4><Status status="planned" text="Milestone 2d" />Gene flow</h4><p class="muted small">{ev.pools.find((x) => /flows/.test(x))}</p></div>
-        <div class="callout"><h4><Status status="planned" text="Milestone 2d" />Extinction</h4><p class="muted small">{ev.extinction[0]}</p></div>
-        <div class="callout"><h4><Status status="planned" text="Milestone 2d" />Speed of evolution</h4><p class="muted small">{pick(ev.balance, /difficulty|gamerule/).join(" ")}</p></div>
         <div class="callout"><h4><Status status="planned" text="Milestone 5" />Shared pools</h4><p class="muted small">{ev.multiplayer.join(" ")}</p></div>
       </div>
     </section>
