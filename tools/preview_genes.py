@@ -2646,6 +2646,42 @@ for key, name, cubes in (("chicken", "chicken_temperate", CHICKEN_CUBES),
              CHICKEN_FRAME, CHICKEN_CLOSEUP, CHICKEN_FAMILIES, CHICKEN_EXTRA, CHICKEN_VIEWS)
 
 
+# The horse, the donkey, and the mule, from AbstractEquineModel and
+# DonkeyModel, with the bones of the undead horses. The donkey and the mule
+# have long ears. "horse_creamy_white" has the white markings over the
+# marks, as HorseMarkingLayer draws them.
+HORSE_FAMILIES = {
+    "racers": ["swift_blood", "path_gait", "bolt"],
+    "steeplers": ["spring_hock", "light_landing", "clean_jump"],
+    "drafters": ["broad_chest", "feathered_fetlocks", "steady_load"],
+    "warhorses": ["cool_head", "ram_charge", "barding_frame"],
+    "stayers": ["trail_hardy", "desert_blood", "homing_sense"],
+}
+HORSE_EXTRA = bred_extra(HORSE_FAMILIES, {
+    "racers": ["path_gait", "bolt"], "steeplers": ["spring_hock", "clean_jump"],
+    "drafters": ["broad_chest", "steady_load"], "warhorses": ["cool_head", "ram_charge"],
+    "stayers": ["trail_hardy", "homing_sense"],
+}, "stayers")
+DONKEY_PIVOTS = dict(EQUINE_PIVOTS, left_ear=child_pivot(EQUINE_HEAD, (1.25, -10, 4), (15, 0, 15)),
+                     right_ear=child_pivot(EQUINE_HEAD, (-1.25, -10, 4), (15, 0, -15)))
+DONKEY_CUBES = [c for c in EQUINE_CUBES if not c[0].endswith("_ear")] + [
+    ("left_ear", (0, 12), (-1, -7, 0), (2, 7, 1), False),
+    ("right_ear", (0, 12), (-1, -7, 0), (2, 7, 1), False),
+]
+HORSE_VIEWS = [(-35, 15), (145, 15), (-90, 5)]
+# The overlay of a look: a texture over the marks, on the same cubes.
+BRED_OVER = {}
+for key, name, cubes, piv in (("horse", "horse_chestnut", EQUINE_CUBES, EQUINE_PIVOTS),
+                              ("horse_white", "horse_white", EQUINE_CUBES, EQUINE_PIVOTS),
+                              ("horse_black", "horse_black", EQUINE_CUBES, EQUINE_PIVOTS),
+                              ("horse_creamy_white", "horse_creamy", EQUINE_CUBES, EQUINE_PIVOTS),
+                              ("donkey", "donkey", DONKEY_CUBES, DONKEY_PIVOTS),
+                              ("mule", "mule", DONKEY_CUBES, DONKEY_PIVOTS)):
+    add_bred(key, "assets/minecraft/textures/entity/horse/" + name + ".png", cubes, piv, EQUINE_FRAME,
+             EQUINE_CLOSEUP, HORSE_FAMILIES, HORSE_EXTRA, HORSE_VIEWS)
+BRED_OVER["horse_creamy_white"] = "assets/minecraft/textures/entity/horse/horse_markings_white.png"
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
@@ -2840,6 +2876,9 @@ def set_mob(species):
         MOB["outer_target"] = True
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
     MOB["collar_inflate"] = 0.01
+    if species in BRED_OVER:
+        MOB["collar"] = find_zombie_texture(BRED_OVER[species])
+        MOB["collar_inflate"] = 0.01
     if species == "llama_carpet":
         # The carpet of a tame llama: LlamaDecorLayer draws the cubes of the
         # llama 0.5 pixel larger with the carpet texture, over the marks.

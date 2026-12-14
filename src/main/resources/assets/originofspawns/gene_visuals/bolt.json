@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/horse.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bolt_0.png",
+				"tint": "#1E1618"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bolt_1.png",
+				"tint": "#4E3A36"
+			}
+		}
+	]
+}

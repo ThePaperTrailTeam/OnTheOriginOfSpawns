@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/horse.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/swift_blood_0.png",
+				"tint": "#F5EAD0"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/swift_blood_1.png",
+				"tint": "#F5EAD0"
+			},
+			"order": -1
+		}
+	]
+}
