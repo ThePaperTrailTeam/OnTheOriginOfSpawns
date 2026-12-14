@@ -147,9 +147,9 @@ def parse_effect(cell, types):
 
 
 def effects(cell, types):
-    """A cell can hold more than one effect, joined with 'and' before a type."""
+    """A cell can hold more than one effect, joined with 'and' before a type or an attribute id."""
     cell = cell.replace(", and `", " and `")
-    return [parse_effect(p, types) for p in re.split(r" and (?=`[a-z_]+`)", cell)]
+    return [parse_effect(p, types) for p in re.split(r" and (?=`[a-z_]+`|`minecraft:[a-z_]+` [+-])", cell)]
 
 
 def build(sp, design, docs, types):
