@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/day_hunter_0.png",
-				"tint": "#F0D020"
+				"tint": "#CCAE34"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/day_hunter_1.png",
-				"tint": "#F8F0A0"
+				"tint": "#DCD08C"
 			}
 		}
 	]

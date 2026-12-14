@@ -39,7 +39,8 @@ Pixel plan for the Jumpers.
   face, with a gap between them, each with a white glint.
 - Dart has pale stripes on the body: two pale stripes along the top and the
   sides of the body.
-- Quickbite: long, curved fangs, the gene model quickbite_fangs.
+- Quickbite has long, thick fangs on the texture: the vanilla fangs turn
+  pale, with a pixel more above and inside, and dark tips.
 - Bound has thin, long legs: a pale line along the top of each leg from the
   tip to the body, and a dark line along the bottom, so that the legs look
   thinner and longer.
@@ -95,7 +96,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import MODEL_DIR, paint_box, save_model
 from make_stray_marks import changed_pixels
 
@@ -117,7 +118,7 @@ EYES = {(39, 14), (39, 15), (40, 14), (40, 15), (41, 12), (42, 13), (42, 15), (4
         (44, 15), (44, 16), (45, 13), (45, 15), (45, 16), (46, 12), (47, 14), (47, 15), (48, 14), (48, 15)}
 FANGS = {(41, 18), (41, 19), (46, 18), (46, 19)}
 
-SILK = ("#F0F0E8", "#C8C8C0", "#9A9A90")
+SILK = ("#DCDCD2", "#B8B8AE", "#8E8E84")
 
 
 def pixels(part, faces):
@@ -302,7 +303,7 @@ def pounce_model():
 def springlegs():
     # Striped joints: on each joint, 5 and 10 pixels from the tip, a yellow
     # stripe between two black stripes.
-    yellow = Mark("#E8C838")
+    yellow = Mark("#C8A83A")
     black = Mark("#141010")
     for x, y, face, t, row in leg_pixels():
         if t in (5, 10):
@@ -317,7 +318,7 @@ def big_eyes():
     # 12 to 14, with a gap between them, and a white glint in the middle of
     # each. The red eye pixels of the vanilla eyes still glow on them.
     eye = Mark("#0C0808")
-    glint = Mark("#F8F8F8")
+    glint = Mark("#E2DED6")
     for x0 in (40, 45):
         for dx in range(3):
             for dy in range(3):
@@ -340,35 +341,17 @@ def dart():
 
 
 def quickbite():
-    # The fangs are the gene model quickbite_fangs. The vanilla fangs turn
-    # pale, as the root of the long fangs.
-    root = Mark("#D8D0C0")
-    root.put(sorted(FANGS))
-    return [root]
-
-
-def quickbite_model():
-    # Long, curved fangs: two fangs under the front of the head, each a pale
-    # upper part that hangs down and a lower part that curves in, with a dark
-    # tip. On the head bone, the face is at z -8, and the bottom of the head
-    # is at y 4. The fangs are under the vanilla fangs, at x -3 and x 2.
-    im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
-
-    def upper(face, x, y):
-        return "#E8E0D0" if face in ("front", "left", "top") else "#B8B0A0"
-
-    def lower(face, x, y):
-        return "#3A2A20" if y == 2 or face == "bottom" else upper(face, x, y)
-
-    # The upper parts: 1x3x1 at uv (0, 0). The lower parts: 1x3x1 at uv (4, 0).
-    paint_box(im, 0, 0, 1, 3, 1, upper)
-    paint_box(im, 4, 0, 1, 3, 1, lower)
-    parts = []
-    for x, turn, mirror in ((-3, -35, False), (2, 35, True)):
-        parts.append({"bone": "head", "uv": [0, 0], "from": [x, 3, -8.5], "size": [1, 3, 1], "mirror": mirror})
-        parts.append({"bone": "head", "uv": [4, 0], "from": [x, 5.5, -8.5], "size": [1, 3, 1], "mirror": mirror,
-                      "pivot": [x + 0.5, 5.8, -8], "rotation": [-15, 0, turn]})
-    save_model("quickbite_fangs", im, parts)
+    # Long, thick fangs on the face: the vanilla fangs turn pale bone, they
+    # grow a pixel up and a pixel to the inside, and the tips are dark. The
+    # fangs are on the texture, so no model is in the mouth.
+    bone = Mark("#CFC6B4")
+    shade = Mark("#A49A88")
+    tip = Mark("#3E3028")
+    for x, inner in ((41, 42), (46, 45)):
+        bone.put((x, 17), 230).put((x, 18))
+        shade.put((inner, 18)).put((inner, 19), 225)
+        tip.put((x, 19))
+    return [bone, shade, tip]
 
 
 def bound():
@@ -384,7 +367,7 @@ def bound():
             dark.put((x, y))
     return [pale, dark]
 
-VENOM = ("#5CD040", "#2E8A1E", "#B8F0A0")
+VENOM = ("#5AAE40", "#2E7A22", "#A6D88E")
 
 
 def venom_bite():
@@ -415,8 +398,8 @@ def paralyze():
     # Yellow venom glands: a yellow sac at each side of the fangs, on the
     # face and on the side of the head next to the face, with a pale shine
     # and a dark rim.
-    gland = Mark("#E8C830")
-    shine = Mark("#F8F0A0")
+    gland = Mark("#C8AA36")
+    shine = Mark("#E2D690")
     rim = Mark("#8A6A18")
     gland.put([(40, 18), (47, 18), (38, 18), (39, 18), (48, 18), (49, 18), (39, 17), (48, 17)])
     shine.put([(40, 17), (47, 17), (38, 17), (49, 17)])
@@ -428,7 +411,7 @@ def hunger_venom():
     # A red hourglass mark: two red triangles that meet at their points, in
     # the front half of the top of the abdomen (rows 6 to 11), with a dark
     # red edge. A smaller one is on the bottom of the abdomen.
-    red = Mark("#D81818")
+    red = Mark("#B42226")
     edge = Mark("#8A0E0E")
     shape = {6: (3, 6), 7: (3, 6), 8: (4, 5), 9: (4, 5), 10: (3, 6), 11: (3, 6)}
     for row, (a, b) in shape.items():
@@ -513,7 +496,7 @@ def nest_call():
     # eyes gets the ring: the top and the bottom rows, the edges of the face,
     # and the sides of the head. The pixels between the eyes stay dark, so
     # that the eyes stand out.
-    ring = Mark("#E83030")
+    ring = Mark("#C02E2E")
     for x, y, face, col, row in pixels(HEAD, ("right", "front", "left")):
         if (x, y) in EYES or (x, y) in FANGS:
             continue
@@ -586,7 +569,7 @@ def silk_signal():
     # abdomen, pale with a white tip, in rows across the back, and hair tips
     # on the top row of the sides of the abdomen.
     hair = Mark("#A89880")
-    tip = Mark("#E8E0D0")
+    tip = Mark("#D4CCBC")
     for x, y, face, col, row in pixels(ABDOMEN, ("top",)):
         if row % 2 == 0 and row < 11 and (col + 3 * (row // 2)) % 4 == 0:
             tip.put((x, y))
@@ -637,8 +620,8 @@ def day_hunter():
     # yellow rim goes round the eyes. Each pixel of the head next to an eye,
     # which is not an eye or a fang, is yellow, and pale yellow under the
     # middle eyes. The red eyes glow in the yellow rim.
-    yellow = Mark("#F0D020")
-    pale = Mark("#F8F0A0")
+    yellow = Mark("#CCAE34")
+    pale = Mark("#DCD08C")
     for x, y, face, col, row in pixels(HEAD, ("right", "front", "left")):
         if (x, y) in EYES or (x, y) in FANGS:
             continue
@@ -740,12 +723,19 @@ MODELS = {
     "web_shot": "originofspawns:web_shot_spinneret",
     "web_walker": "originofspawns:web_walker_dragline",
     "pounce": "originofspawns:pounce_legs",
-    "quickbite": "originofspawns:quickbite_fangs",
     "clutch": "originofspawns:clutch_spiderlings",
     "mother": "originofspawns:mother_egg_sac",
 }
 
-MODEL_MAKERS = [web_shot_model, web_walker_model, pounce_model, quickbite_model, clutch_model, mother_model]
+MODEL_MAKERS = [web_shot_model, web_walker_model, pounce_model, clutch_model, mother_model]
+
+
+SPIDER = vanilla("assets/minecraft/textures/entity/spider/spider.png")
+
+# The genes whose marks keep the noise of the spider hide, with the depth of
+# the noise. A flat mark on the hairy hide looks pasted on.
+FOLLOW = {"springlegs": 0.6, "day_hunter": 0.6, "pack_hunter": 0.8, "shadow_skin": 0.9, "hunger_venom": 0.6,
+          "nest_call": 0.5, "tripwire": 0.6, "silk_signal": 0.6, "dart": 0.8, "necrotic": 0.8}
 
 
 def main():
@@ -753,7 +743,12 @@ def main():
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(mark, SPIDER, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

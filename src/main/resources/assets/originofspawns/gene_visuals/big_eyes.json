@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/big_eyes_1.png",
-				"tint": "#F8F8F8"
+				"tint": "#E2DED6"
 			}
 		}
 	]

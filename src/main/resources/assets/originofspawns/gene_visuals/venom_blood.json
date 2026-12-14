@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/venom_blood_0.png",
-				"tint": "#5CD040"
+				"tint": "#5AAE40"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/venom_blood_1.png",
-				"tint": "#B8F0A0"
+				"tint": "#A6D88E"
 			}
 		}
 	]

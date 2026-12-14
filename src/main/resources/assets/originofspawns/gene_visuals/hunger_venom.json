@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hunger_venom_0.png",
-				"tint": "#D81818"
+				"tint": "#B42226"
 			}
 		},
 		{

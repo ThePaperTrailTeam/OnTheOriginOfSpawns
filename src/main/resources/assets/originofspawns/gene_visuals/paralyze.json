@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/paralyze_0.png",
-				"tint": "#E8C830"
+				"tint": "#C8AA36"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/paralyze_1.png",
-				"tint": "#F8F0A0"
+				"tint": "#E2D690"
 			}
 		},
 		{

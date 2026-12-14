@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/cocoon_0.png",
-				"tint": "#F0F0E8"
+				"tint": "#DCDCD2"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/cocoon_1.png",
-				"tint": "#C8C8C0"
+				"tint": "#B8B8AE"
 			}
 		}
 	]

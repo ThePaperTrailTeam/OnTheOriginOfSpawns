@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/silk_signal_1.png",
-				"tint": "#E8E0D0"
+				"tint": "#D4CCBC"
 			}
 		}
 	]

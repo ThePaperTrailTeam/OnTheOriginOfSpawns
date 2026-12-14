@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/nest_call_0.png",
-				"tint": "#E83030"
+				"tint": "#C02E2E"
 			}
 		}
 	]

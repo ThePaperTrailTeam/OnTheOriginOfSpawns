@@ -5,9 +5,22 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quickbite_0.png",
-				"tint": "#D8D0C0"
+				"tint": "#CFC6B4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quickbite_1.png",
+				"tint": "#A49A88"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quickbite_2.png",
+				"tint": "#3E3028"
 			}
 		}
-	],
-	"model": "originofspawns:quickbite_fangs"
+	]
 }
