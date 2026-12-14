@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/xp_leech_0.png",
-				"tint": "#90E030"
+				"tint": "#84BC40"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/xp_leech_1.png",
-				"tint": "#E8FFA0"
+				"tint": "#D0E096"
 			}
 		}
 	]

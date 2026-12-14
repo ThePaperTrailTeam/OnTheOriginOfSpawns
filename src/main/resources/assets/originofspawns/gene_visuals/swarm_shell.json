@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swarm_shell_1.png",
-				"tint": "#C8A8F0"
+				"tint": "#B8A0D8"
 			}
 		}
 	]

@@ -27,7 +27,7 @@ Pixel plan for the Tunnelers.
 - Stone Hide has gray plates on the body, with dark seams.
 - Pebble Skin has small pebbles on the back: gray and brown pebbles on the top
   of the body and of the tail.
-- Ambush Bite: two wide jaws, the gene model ambush_bite_jaws.
+- Ambush Bite has pale jaws with dark points, on the texture.
 - Tunnel Sense has pale feelers: two pale feelers that lie back over the top
   of the head.
 - Rubble Burst has dust on the shell: tan and gray dust on the top and the
@@ -42,7 +42,7 @@ Pixel plan for the Leeches.
 - Weak Bite has gray jaws.
 - Life Drain has a long, thin tail: a pale line down the middle of the tail,
   with dark sides, so that it looks thin and long.
-- Toxic Bite: two green fangs, the gene model toxic_bite_fangs.
+- Toxic Bite has green jaws with dark points, on the texture.
 
 Pixel plan for the Elders.
 - Long Life has faded, pale segments: all the segments are pale gray violet.
@@ -88,7 +88,7 @@ SIDES = ("right", "front", "left", "back")
 SHELL = ("top", "right", "left", "back")
 ALL = ("top", "bottom") + SIDES
 
-VIOLET = ("#B040F0", "#E8A0FF", "#5A2A7A")
+VIOLET = ("#9442C4", "#D0A0E8", "#522A6E")
 PEARL = ("#40C8A0", "#1E6A5A", "#8AF0D0")
 
 
@@ -171,7 +171,7 @@ def swarm_shell():
     # bright edges between them, and a bright edge with a band under it on the
     # top rows of the sides.
     plate = Mark("#5A3A7A")
-    shine = Mark("#C8A8F0")
+    shine = Mark("#B8A0D8")
     for x, y, face, col, row in pixels(BODY, SHELL):
         if face == "top":
             (shine if row % 2 == 0 else plate).put((x, y))
@@ -196,7 +196,7 @@ def pearl_brood_model():
 
 def hive_bite():
     # Red jaws.
-    return jaws("#D82020", "#7A0A0A")
+    return jaws("#A82A2A", "#5E1416")
 
 
 def stone_hide():
@@ -224,20 +224,9 @@ def pebble_skin():
 
 
 def ambush_bite():
-    # The jaws are the gene model ambush_bite_jaws.
-    return []
-
-
-def ambush_bite_model():
-    # Wide jaws: two long, curved jaws that stick out wide from the front of
-    # the head and turn in at their tips, pale with dark points. On the head
-    # bone (segment0), the front is at z -1, and the head is from x -2 to 2
-    # and from y 0 to 3.
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 1, 1, 3, lambda face, x, y: "#2A1A2A" if face == "front" else "#C8B8D8")
-    parts = [{"bone": "segment0", "uv": [0, 0], "from": [x, 2, -3.5], "size": [1, 1, 3], "pivot": [x + 0.5, 2.5, -1],
-              "rotation": [0, turn, 0]} for x, turn in ((-2.5, -25), (1.5, 25))]
-    save_model("ambush_bite_jaws", im, parts)
+    # Wide, pale jaws on the texture: the jaw row turns a pale violet bone
+    # color, with dark points at the outer ends. No model is in the mouth.
+    return jaws("#C4B4D4", "#2E1E30")
 
 
 def tunnel_sense():
@@ -295,8 +284,8 @@ def hunger_bite():
 def xp_leech():
     # Green glow spots: bright yellow green spots, as orbs of experience, on
     # the top and the sides of the body, each with a pale middle.
-    spot = Mark("#90E030")
-    pale = Mark("#E8FFA0")
+    spot = Mark("#84BC40")
+    pale = Mark("#D0E096")
     for x, y in ((7, 6), (9, 8), (6, 8), (2, 11), (13, 12), (18, 11), (20, 12)):
         spot.put([(x, y), (x + 1, y), (x, y + 1)])
         pale.put((x, y))
@@ -324,19 +313,9 @@ def life_drain():
 
 
 def toxic_bite():
-    # The fangs are the gene model toxic_bite_fangs.
-    return []
-
-
-def toxic_bite_model():
-    # Green fangs: two green fangs that hang from the front of the head, each
-    # with a pale green tip. On the head bone (segment0), the front is at z -1,
-    # and the bottom of the head is at y 3.
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 1, 2, 1, lambda face, x, y: "#B8F0A0" if y == 1 else "#40B030")
-    parts = [{"bone": "segment0", "uv": [0, 0], "from": [x, 2.5, -1.6], "size": [1, 2, 1], "inflate": -0.15}
-             for x in (-1.5, 0.5)]
-    save_model("toxic_bite_fangs", im, parts)
+    # Green, venomous jaws on the texture: the jaw row turns a venom green,
+    # with dark green points at the outer ends. No model is in the mouth.
+    return jaws("#5AA046", "#2A5A22")
 
 
 def long_life():
@@ -421,8 +400,8 @@ def thick_shell():
 def mite_blink():
     # Purple sparks on the back: magenta sparks, each a pale point with bright
     # pixels beside it, on the top of the body.
-    spark = Mark("#F040FF")
-    pale = Mark("#FFD0FF")
+    spark = Mark("#C24AD6")
+    pale = Mark("#E4C4EA")
     for x, y in ((6, 6), (9, 7), (7, 9)):
         pale.put((x, y))
         spark.put([(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)])
@@ -431,13 +410,13 @@ def mite_blink():
 
 def warp_bite():
     # Purple jaws.
-    return jaws("#B040F0", "#5A1A7A")
+    return jaws("#9442C4", "#4E1E6A")
 
 
 def kin_mask():
     # A black shell, as the skin of an enderman: the body, the tail, and the tip
     # are black, with a dark gray pattern.
-    black = Mark("#0A0A0A")
+    black = Mark("#18161C")
     gray = Mark("#1E1E1E")
     for part in (BODY, TAIL, TIP):
         for x, y, face, col, row in pixels(part, ALL):
@@ -519,8 +498,6 @@ GENES = {
 MODEL_GENES = {
     "mite_call": (mite_call_model, "mite_call_feelers"),
     "pearl_brood": (pearl_brood_model, "pearl_brood_pearl"),
-    "ambush_bite": (ambush_bite_model, "ambush_bite_jaws"),
-    "toxic_bite": (toxic_bite_model, "toxic_bite_fangs"),
     "hard_shell": (hard_shell_model, "hard_shell_shell"),
     "pearl_leap": (pearl_leap_model, "pearl_leap_pearl"),
 }

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hive_bite_0.png",
-				"tint": "#D82020"
+				"tint": "#A82A2A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hive_bite_1.png",
-				"tint": "#7A0A0A"
+				"tint": "#5E1416"
 			}
 		}
 	]
