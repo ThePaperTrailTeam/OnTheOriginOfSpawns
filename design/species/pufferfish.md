@@ -142,6 +142,13 @@ The visual column gives the region and the mark.
 | Air Gulp | Tidedrifter | `drown` | It lives two times as long out of water, and out of water it puffs up to roll back into water | 10% less speed in water | Head: a wide, pale mouth line |
 | Warm Drift | Tidedrifter, sub Rockhider | `cold` | It takes no damage from freezing, and flowing water moves it 50% faster | 10% less speed against flowing water | Tail: a pale tail fin with dark bars |
 
+## Display and parasite genes
+
+- Display genes: Warning Yellow and Bright Spines. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Coral Nook.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
