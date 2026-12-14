@@ -406,7 +406,11 @@ public sealed interface GeneEffect {
 			Map.entry("air_time", AirTime.CODEC),
 			Map.entry("fight_back", FightBack.CODEC),
 			Map.entry("hit_lift", HitLift.CODEC),
-			Map.entry("heal_on_kill", HealOnKill.CODEC)
+			Map.entry("heal_on_kill", HealOnKill.CODEC),
+			Map.entry("place_speed", PlaceSpeed.CODEC),
+			Map.entry("ore_glow", OreGlow.CODEC),
+			Map.entry("crop_growth", CropGrowth.CODEC),
+			Map.entry("extra_harvest", ExtraHarvest.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -786,7 +790,15 @@ public sealed interface GeneEffect {
 		/**
 		 * No villager is in 16 blocks of the mob. This is the opposite of {@code near_villager}.
 		 */
-		NO_VILLAGER_NEAR;
+		NO_VILLAGER_NEAR,
+		/**
+		 * The entity sprints.
+		 */
+		SPRINTING,
+		/**
+		 * The entity is under the surface: no sky is above it, or it is under y 40.
+		 */
+		UNDERGROUND;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -6932,6 +6944,67 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "heal_on_kill";
+		}
+	}
+
+	/**
+	 * A player places blocks faster while it holds the use key. The vanilla wait between two places is 4 ticks, and the
+	 * multiplier divides it. Mason's Reach tier 3: 2.
+	 */
+	record PlaceSpeed(float multiplier) implements GeneEffect {
+		public static final MapCodec<PlaceSpeed> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 4.0F).fieldOf("multiplier").forGetter(PlaceSpeed::multiplier)
+		).apply(instance, PlaceSpeed::new));
+
+		@Override
+		public String type() {
+			return "place_speed";
+		}
+	}
+
+	/**
+	 * After a player mines a block under the surface, the ores in the radius glow for the seconds. Only that player
+	 * sees the glow. Stone Sense tier 3: 4 blocks, 2 seconds.
+	 */
+	record OreGlow(int radius, float seconds) implements GeneEffect {
+		public static final MapCodec<OreGlow> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 8).optionalFieldOf("radius", 4).forGetter(OreGlow::radius),
+				Codec.floatRange(0.5F, 10.0F).optionalFieldOf("seconds", 2.0F).forGetter(OreGlow::seconds)
+		).apply(instance, OreGlow::new));
+
+		@Override
+		public String type() {
+			return "ore_glow";
+		}
+	}
+
+	/**
+	 * The crops in the radius of the player grow faster. {@code 0.15} is 15% more growth. Green Thumb tier 1: 6
+	 * blocks, 0.15.
+	 */
+	record CropGrowth(int radius, float multiplier) implements GeneEffect {
+		public static final MapCodec<CropGrowth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).optionalFieldOf("radius", 6).forGetter(CropGrowth::radius),
+				Codec.floatRange(0.0F, 100.0F).fieldOf("multiplier").forGetter(CropGrowth::multiplier)
+		).apply(instance, CropGrowth::new));
+
+		@Override
+		public String type() {
+			return "crop_growth";
+		}
+	}
+
+	/**
+	 * A mature crop that the player harvests has this chance to drop one more item. Green Thumb tier 3: 0.25.
+	 */
+	record ExtraHarvest(float chance) implements GeneEffect {
+		public static final MapCodec<ExtraHarvest> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(ExtraHarvest::chance)
+		).apply(instance, ExtraHarvest::new));
+
+		@Override
+		public String type() {
+			return "extra_harvest";
 		}
 	}
 }

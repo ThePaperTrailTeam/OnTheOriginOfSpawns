@@ -88,6 +88,9 @@ public final class GeneEffects {
 	 * Returns the effects of the genes and of the family of the entity, with no effects from its mount.
 	 */
 	private static Stream<GeneEffect> own(Entity entity) {
+		if (entity instanceof net.minecraft.world.entity.player.Player player) {
+			return io.github.stivengjekaj.originofspawns.player.PlayerEffects.of(player);
+		}
 		CarriedGenes carried = entity.getAttached(ModAttachments.GENES);
 		if (carried == null) {
 			return Stream.empty();

@@ -19,6 +19,7 @@
 		"BehaviorUtilsMixin",
 		"BlazeAccessor",
 		"BlockBehaviourMixin",
+		"BlockItemMixin",
 		"CamelAccessor",
 		"CamelMixin",
 		"ChargeAttackMixin",

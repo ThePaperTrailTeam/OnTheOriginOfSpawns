@@ -23,6 +23,7 @@
 		"GoatRendererMixin",
 		"IronGolemRendererMixin",
 		"LlamaRendererMixin",
+		"MinecraftPlaceSpeedMixin",
 		"PandaRendererMixin",
 		"PolarBearRendererMixin",
 		"RavagerRendererMixin",

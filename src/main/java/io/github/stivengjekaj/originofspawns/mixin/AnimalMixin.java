@@ -24,5 +24,11 @@ public abstract class AnimalMixin {
 	private void originofspawns$recordBreeding(ServerLevel level, Entity baby, Operation<Void> original) {
 		baby.setAttached(ModAttachments.SPAWN_REASON, EntitySpawnReason.BREEDING);
 		original.call(level, baby);
+		// The player that fed the parent counts one animal bred.
+		net.minecraft.server.level.ServerPlayer cause = ((net.minecraft.world.entity.animal.Animal) (Object) this).getLoveCause();
+		if (cause != null) {
+			io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(cause,
+					io.github.stivengjekaj.originofspawns.definition.PlayerActivity.FARM, 1.0, false);
+		}
 	}
 }

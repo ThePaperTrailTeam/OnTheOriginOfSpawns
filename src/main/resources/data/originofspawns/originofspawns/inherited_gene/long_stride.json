@@ -1,0 +1,41 @@
+{
+	"family": "originofspawns:wayfarers",
+	"use": "travel",
+	"uses": [
+		20000,
+		150000
+	],
+	"tiers": [
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:movement_speed",
+				"amount": 0.06,
+				"operation": "add_multiplied_total"
+			}
+		],
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:movement_speed",
+				"amount": 0.1,
+				"operation": "add_multiplied_total"
+			}
+		],
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:movement_speed",
+				"amount": 0.14,
+				"operation": "add_multiplied_total"
+			},
+			{
+				"type": "attribute_when",
+				"when": "sprinting",
+				"attribute": "minecraft:step_height",
+				"amount": 0.4,
+				"operation": "add_value"
+			}
+		]
+	]
+}

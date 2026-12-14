@@ -1,0 +1,39 @@
+{
+	"family": "originofspawns:warriors",
+	"use": "fight",
+	"melee_only": true,
+	"uses": [
+		1000,
+		8000
+	],
+	"tiers": [
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:attack_damage",
+				"amount": 0.06,
+				"operation": "add_multiplied_total"
+			}
+		],
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:attack_damage",
+				"amount": 0.12,
+				"operation": "add_multiplied_total"
+			}
+		],
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:attack_damage",
+				"amount": 0.18,
+				"operation": "add_multiplied_total"
+			},
+			{
+				"type": "heal_on_kill",
+				"amount": 2
+			}
+		]
+	]
+}

@@ -1,0 +1,38 @@
+{
+	"family": "originofspawns:fabers",
+	"use": "place",
+	"uses": [
+		1000,
+		8000
+	],
+	"tiers": [
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:block_interaction_range",
+				"amount": 1,
+				"operation": "add_value"
+			}
+		],
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:block_interaction_range",
+				"amount": 1.5,
+				"operation": "add_value"
+			}
+		],
+		[
+			{
+				"type": "attribute",
+				"attribute": "minecraft:block_interaction_range",
+				"amount": 2,
+				"operation": "add_value"
+			},
+			{
+				"type": "place_speed",
+				"multiplier": 2
+			}
+		]
+	]
+}

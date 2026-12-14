@@ -214,6 +214,8 @@ public final class GeneCombat {
 			case BABY_NEAR -> babiesNear(entity, groupRadius) > 0;
 			case NEAR_VILLAGER -> villagersNear(entity) > 0;
 			case NO_VILLAGER_NEAR -> villagersNear(entity) == 0;
+			case SPRINTING -> entity.isSprinting();
+			case UNDERGROUND -> !entity.level().canSeeSky(entity.blockPosition()) || entity.getY() < UNDERGROUND_Y;
 		};
 	}
 
@@ -566,6 +568,11 @@ public final class GeneCombat {
 		}
 		return killer.getHealth() - before;
 	}
+
+	/**
+	 * Under this height, a place is under the surface also with sky above it.
+	 */
+	public static final int UNDERGROUND_Y = 40;
 
 	/**
 	 * The distance in which a villager counts for the {@code near_villager} state.

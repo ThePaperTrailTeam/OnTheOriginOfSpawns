@@ -1,0 +1,35 @@
+{
+	"family": "originofspawns:cultors",
+	"use": "farm",
+	"uses": [
+		300,
+		2500
+	],
+	"tiers": [
+		[
+			{
+				"type": "crop_growth",
+				"radius": 6,
+				"multiplier": 0.15
+			}
+		],
+		[
+			{
+				"type": "crop_growth",
+				"radius": 6,
+				"multiplier": 0.3
+			}
+		],
+		[
+			{
+				"type": "crop_growth",
+				"radius": 6,
+				"multiplier": 0.45
+			},
+			{
+				"type": "extra_harvest",
+				"chance": 0.25
+			}
+		]
+	]
+}

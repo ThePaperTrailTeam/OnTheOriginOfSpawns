@@ -1,0 +1,42 @@
+{
+	"family": "originofspawns:fossors",
+	"use": "mine",
+	"uses": [
+		1000,
+		8000
+	],
+	"tiers": [
+		[
+			{
+				"type": "attribute_when",
+				"when": "underground",
+				"attribute": "minecraft:block_break_speed",
+				"amount": 0.15,
+				"operation": "add_multiplied_total"
+			}
+		],
+		[
+			{
+				"type": "attribute_when",
+				"when": "underground",
+				"attribute": "minecraft:block_break_speed",
+				"amount": 0.3,
+				"operation": "add_multiplied_total"
+			}
+		],
+		[
+			{
+				"type": "attribute_when",
+				"when": "underground",
+				"attribute": "minecraft:block_break_speed",
+				"amount": 0.45,
+				"operation": "add_multiplied_total"
+			},
+			{
+				"type": "ore_glow",
+				"radius": 4,
+				"seconds": 2
+			}
+		]
+	]
+}

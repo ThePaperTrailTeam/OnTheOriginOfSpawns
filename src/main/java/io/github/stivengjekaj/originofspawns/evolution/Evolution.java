@@ -107,6 +107,11 @@ public final class Evolution {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Evolution::onDeath);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			GeneCombat.onHurt(entity, source);
+			if (!blocked && damageTaken > 0.0F && source.getEntity() instanceof ServerPlayer fighter && fighter != entity) {
+				io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(fighter,
+						io.github.stivengjekaj.originofspawns.definition.PlayerActivity.FIGHT, damageTaken,
+						source.getDirectEntity() == fighter);
+			}
 			if (!blocked && damageTaken > 0.0F && source.getDirectEntity() != null
 					&& source.getDirectEntity().hasAttached(ModAttachments.SPIT)) {
 				GeneCombat.onSpitHit(source.getDirectEntity().getAttached(ModAttachments.SPIT), entity, source.getEntity());
@@ -259,6 +264,9 @@ public final class Evolution {
 		}
 		if (!(entity instanceof Mob mob)) {
 			return;
+		}
+		if (source.getEntity() instanceof ServerPlayer slayer) {
+			io.github.stivengjekaj.originofspawns.player.PlayerActivities.onKill(slayer, mob);
 		}
 		if (source.getEntity() instanceof Player) {
 			Extinction.onPlayerKill(level, mob, level.getServer().overworld().getGameTime() / TICKS_PER_DAY);

@@ -129,6 +129,11 @@ public final class PlayerEvolution {
 	public long playTicks;
 	public final Map<Identifier, Integer> survivedEffects = new HashMap<>();
 
+	/**
+	 * True when a change waits to go to the client. The game does not save it.
+	 */
+	public transient boolean dirty;
+
 	public PlayerEvolution() {
 		this(Optional.empty(), 0.0, 1, Optional.empty(), 1, List.of(), List.of(), Map.of(), 0L, Optional.empty(),
 				Epigenetics.NONE, Map.of(), List.of(), 0L, Map.of());
@@ -174,6 +179,7 @@ public final class PlayerEvolution {
 	 * Saves a change, so that the game saves it and sends it to the client of the player.
 	 */
 	public void save(Player player) {
+		dirty = false;
 		player.setAttached(ModAttachments.PLAYER, copy());
 	}
 
