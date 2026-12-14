@@ -8,6 +8,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
+import com.mojang.blaze3d.platform.InputConstants;
+
 import io.github.stivengjekaj.originofspawns.client.MobInfoOptions;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.evolution.MobInfoMode;
@@ -36,6 +38,16 @@ public class MobInfoClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		Path options;
+		try {
+			options = Files.createTempDirectory("originofspawns-key").resolve("options.properties");
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+		context.runOnClient(client -> {
+			MobInfoOptions.useFile(options);
+			MobInfoOptions.set(MobInfoMode.ALWAYS);
+		});
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			singleplayer.getServer().runCommand("time set noon");
 			singleplayer.getServer().runOnServer(server -> {
@@ -68,8 +80,23 @@ public class MobInfoClientTest implements FabricClientGameTest {
 				throw new AssertionError("The zombie is not under the crosshair");
 			}
 			context.takeScreenshot("mob_info");
+			keyChangesTheMode(context);
 		}
 		optionsFile();
+	}
+
+	/**
+	 * Presses the key I, as a player does, and reads the mode after each press.
+	 */
+	private static void keyChangesTheMode(ClientGameTestContext context) {
+		for (MobInfoMode expected : List.of(MobInfoMode.NOTEBOOK, MobInfoMode.OFF, MobInfoMode.ALWAYS)) {
+			context.getInput().pressKey(InputConstants.KEY_I);
+			context.waitTick();
+			MobInfoMode mode = context.computeOnClient(client -> MobInfoOptions.mode());
+			check(mode == expected, "the key I changes the mode to " + expected + ", not " + mode);
+			boolean visible = context.computeOnClient(MobInfoOptions::visible);
+			check(visible == (expected == MobInfoMode.ALWAYS), "the panel shows only in the mode always, with no notebook");
+		}
 	}
 
 	/**
