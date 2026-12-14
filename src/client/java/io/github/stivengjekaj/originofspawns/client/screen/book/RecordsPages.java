@@ -35,7 +35,8 @@ public class RecordsPages {
 			Map.entry(Records.MUTUAL_AFFINITIES, Items.COMPASS),
 			Map.entry(Records.EXTINCTION, Items.WITHER_SKELETON_SKULL),
 			Map.entry(Records.RECAPITULATION, Items.WRITTEN_BOOK));
-	private static final int ROW_HEIGHT = 13;
+	private static final int ROW_HEIGHT = 12;
+	private static final int LINE_HEIGHT = 10;
 
 	private static String selected = Records.ALL.getFirst();
 
@@ -52,10 +53,25 @@ public class RecordsPages {
 		selected = record;
 	}
 
+	/**
+	 * Returns the lines of the name of each record, in the column of the list. A long name takes two lines.
+	 */
+	private List<List<net.minecraft.util.FormattedCharSequence>> names() {
+		return Records.ALL.stream().map(record -> screen.font().split(
+				Component.translatable("advancements.originofspawns." + record + ".title"), screen.pageWidth() - 10)).toList();
+	}
+
+	private int rowHeight(List<net.minecraft.util.FormattedCharSequence> name) {
+		return ROW_HEIGHT + (name.size() - 1) * LINE_HEIGHT;
+	}
+
 	public void init() {
+		List<List<net.minecraft.util.FormattedCharSequence>> names = names();
+		int y = screen.leftBodyTop();
 		for (int i = 0; i < Records.ALL.size(); i++) {
 			String record = Records.ALL.get(i);
-			screen.hit(screen.leftX(), screen.leftBodyTop() + i * ROW_HEIGHT, screen.pageWidth(), ROW_HEIGHT - 1, null,
+			int height = rowHeight(names.get(i));
+			screen.hit(screen.leftX(), y, screen.pageWidth(), height - 1, null,
 					button -> {
 						if (!record.equals(selected)) {
 							screen.turnPage();
@@ -63,6 +79,7 @@ public class RecordsPages {
 						selected = record;
 						screen.rebuild();
 					});
+			y += height;
 		}
 	}
 
@@ -75,18 +92,23 @@ public class RecordsPages {
 		Map<String, Long> got = FirstStartScreen.data().notes.records();
 		List<String> all = Records.ALL;
 		int x = screen.leftX();
+		List<List<net.minecraft.util.FormattedCharSequence>> names = names();
+		int y = screen.leftBodyTop();
 		for (int i = 0; i < all.size(); i++) {
 			String record = all.get(i);
-			int y = screen.leftBodyTop() + i * ROW_HEIGHT;
+			int height = rowHeight(names.get(i));
 			boolean has = got.containsKey(record);
 			if (record.equals(selected) || mouseX >= x && mouseX < x + screen.pageWidth() && mouseY >= y
-					&& mouseY < y + ROW_HEIGHT - 1) {
-				graphics.fill(x - 2, y - 1, x + screen.pageWidth(), y + ROW_HEIGHT - 1, BookArt.HIGHLIGHT);
+					&& mouseY < y + height - 1) {
+				graphics.fill(x - 2, y - 1, x + screen.pageWidth(), y + height - 1, BookArt.HIGHLIGHT);
 			}
 			graphics.text(font, has ? "\u2713" : "-", x, y + 1, has ? BookArt.INK : BookArt.PENCIL, false);
-			Component title = Component.translatable("advancements.originofspawns." + record + ".title");
-			graphics.text(font, BookArt.fit(font, title.getString(), screen.pageWidth() - 10), x + 10, y + 1,
-					has ? BookArt.INK : BookArt.PENCIL, false);
+			int lineY = y + 1;
+			for (var line : names.get(i)) {
+				graphics.text(font, line, x + 10, lineY, has ? BookArt.INK : BookArt.PENCIL, false);
+				lineY += LINE_HEIGHT;
+			}
+			y += height;
 		}
 		drawRecord(graphics, font, selected, got.get(selected));
 	}
