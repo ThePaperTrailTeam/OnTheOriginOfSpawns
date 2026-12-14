@@ -10,6 +10,9 @@ import { t, url } from "../../lib/site.js";
 const nb = site.notebook;
 const m3 = site.roadmap.find((r) => r.key === "Milestone 3");
 const m4 = nb.m4;
+// The state of a milestone for its badge.
+const badge = (m, key) => (m?.done ? { status: "released", text: undefined } : { status: "planned", text: key });
+const perkByName = Object.fromEntries(site.player.perks.map((p) => [p.name, p]));
 const cats = site.evolution.categories;
 const ribbons = ["#3f7f1c", "#a46a0c", "#1f6f8a", "#6b3a8f", "#4f7f9a", "#8a3a3a", "#3a3a44", "#a8823a", "#2f7f5a", "#3a4a6a", "#2a5a5a", "#7a5a3a", "#6a4a5a", "#7a2a5a", "#6a7a2a", "#3a1a5a", "#7a6a9a", "#5a9a2a", "#b04a1a", "#b06a7a", "#d08a5a", "#4a2a1a", "#9a6a5a", "#7a8a6a", "#3a5a8a", "#7a8aa0", "#c8a020", "#6ab0c8", "#3a8a8a", "#8a4a2a", "#5a5a5a", "#4a6a3a", "#1a4a3a", "#7a7a7a", "#7a3a8a", "#4a3e32", "#3a2c1e", "#8a8078", "#b8c4cc", "#d89a18", "#a89c88", "#4a7a9a", "#2a2a2a", "#c0a070", "#6a7078"];
 // Some ribbons have a text color that is not white.
@@ -98,7 +101,7 @@ const initials = (name) => name.split(" ").map((w) => w[0]).join("").toUpperCase
 
     <section class="section" id="perks">
       <div class="section-head">
-        <div class="eyebrow"><Status status="planned" text="Milestone 3" /></div>
+        <div class="eyebrow"><Status {...badge(m3, "Milestone 3")} /></div>
         <h2>Knowledge and perks</h2>
         <p>The notebook shows a knowledge percentage. It is the part of all notebook entries that you filled. The knowledge percentage sets the number of perk slots.</p>
       </div>
@@ -121,25 +124,25 @@ const initials = (name) => name.split(" ").map((w) => w[0]).join("").toUpperCase
           <div class="perks">
             {site.perks.map((p, i) => (
               <>
-                <span class="mc-slot perk" tabindex="0" data-tip-ref={`tip-perk-${i}`}>{initials(p.name)}</span>
+                <span class="mc-slot perk" tabindex="0" data-tip-ref={`tip-perk-${i}`}>{perkByName[p.name] ? <img src={url(`img/player/perk/${perkByName[p.name].id}.png`)} alt={p.name} width="30" height="30" /> : initials(p.name)}</span>
                 <template id={`tip-perk-${i}`}>
                   <div class="t-name t-gold">{p.name}</div>
                   <div class="t-gain">+ {p.gain}</div>
                   <div class="t-loss">- {p.cost}</div>
-                  <div class="t-gray">Milestone 3</div>
+                  <div class="t-gray">{perkByName[p.name] ? `${perkByName[p.name].xp} XP levels` : "Milestone 3"}</div>
                 </template>
               </>
             ))}
           </div>
         </div>
       </div>
-      {m3 && <p class="muted small" style="margin-top: var(--s-3)">Milestone 3 adds the perks and the knowledge percentage.</p>}
+      {m3 && <p class="muted small" style="margin-top: var(--s-3)">{m3.done ? <>The <a href={url("player/")}>player page</a> explains each perk, the classes, the schools, and epigenetics.</> : "Milestone 3 adds the perks and the knowledge percentage."}</p>}
     </section>
 
     {m4 && (
       <section class="section">
         <div class="section-head">
-          <div class="eyebrow"><Status status="planned" text="Milestone 4" /></div>
+          <div class="eyebrow"><Status {...badge(m4, "Milestone 4")} /></div>
           <h2>The full notebook</h2>
         </div>
         <div class="callout"><ul class="muted">{m4.items.map((x) => <li>{x}</li>)}</ul></div>
