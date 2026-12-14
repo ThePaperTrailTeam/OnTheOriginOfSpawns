@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:goat/snowfoot",
+	"gains": [
+		{
+			"type": "death_block",
+			"block": "minecraft:powder_snow"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

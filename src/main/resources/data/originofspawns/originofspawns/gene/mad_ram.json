@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:goat/screamer",
+	"gains": [
+		{
+			"type": "charge_rate",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

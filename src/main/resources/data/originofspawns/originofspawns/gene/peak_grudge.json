@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:player_death",
+	"family": "originofspawns:goat/screamer",
+	"gains": [
+		{
+			"type": "target_after_kill",
+			"range": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

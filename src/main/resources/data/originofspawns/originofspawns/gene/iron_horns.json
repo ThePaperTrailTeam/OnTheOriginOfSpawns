@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:goat/headbutter",
+	"sub_family": "originofspawns:goat/hornplate",
+	"gains": [
+		{
+			"type": "armor_break",
+			"multiplier": 2,
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:warm",
+	"family": "originofspawns:goat/snowfoot",
+	"gains": [
+		{
+			"type": "freeze_on_hit",
+			"seconds": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

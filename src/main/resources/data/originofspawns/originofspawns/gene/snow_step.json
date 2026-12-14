@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:snow",
+	"family": "originofspawns:goat/crag",
+	"sub_family": "originofspawns:goat/snowfoot",
+	"gains": [
+		{
+			"type": "walk_on_powder_snow"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:goat/screamer",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

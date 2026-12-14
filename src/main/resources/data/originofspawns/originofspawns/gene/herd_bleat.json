@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:goat/screamer",
+	"gains": [
+		{
+			"type": "rally",
+			"per_ally": 0.05,
+			"max": 0.2,
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

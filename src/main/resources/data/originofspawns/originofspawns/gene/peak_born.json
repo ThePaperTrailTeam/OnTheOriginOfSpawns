@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:goat",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:goat/snowfoot",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "cold_biome",
+			"attribute": "minecraft:max_health",
+			"amount": 0.2,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
