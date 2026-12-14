@@ -155,6 +155,13 @@ The visual column gives the region and the mark.
 | Iron Grudge | Villageward | `melee` | Its anger lasts two times as long | 10% less maximum health | Head: red eyes |
 | Raid Breaker | Villageward, sub Smasher | `raid` | 30% more damage to raiders | 10% less maximum health | Arms: dents and scratches on the upper arms |
 
+## Display and parasite genes
+
+- Display genes: Bell Call and Rage Core. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Iron Mend and Thick Plating.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
