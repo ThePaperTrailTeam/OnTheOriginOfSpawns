@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crack_seal_0.png",
+				"tint": "#F8F8FF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crack_seal_1.png",
+				"tint": "#5A5A60"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crack_seal_2.png",
+				"tint": "#9A9294"
+			}
+		}
+	]
+}

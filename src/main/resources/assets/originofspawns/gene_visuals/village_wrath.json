@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/village_wrath_0.png",
+				"tint": "#2850B8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/village_wrath_1.png",
+				"tint": "#F0F0F0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/village_wrath_2.png",
+				"tint": "#F0C030"
+			}
+		}
+	]
+}

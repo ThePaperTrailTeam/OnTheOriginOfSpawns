@@ -1,0 +1,33 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_mend_0.png",
+				"tint": "#3A9A28"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_mend_1.png",
+				"tint": "#7AD848"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_mend_2.png",
+				"tint": "#F8D030"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/raid_mend_3.png",
+				"tint": "#1E5A14"
+			}
+		}
+	]
+}

@@ -1,0 +1,61 @@
+{
+	"texture": "originofspawns:textures/entity/thick_plating_plates.png",
+	"texture_width": 32,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-9.5,
+				-2.5,
+				-7
+			],
+			"size": [
+				5,
+				4,
+				1
+			],
+			"pivot": [
+				-7.0,
+				0,
+				-6
+			],
+			"rotation": [
+				0,
+				-10,
+				0
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				4.5,
+				-2.5,
+				-7
+			],
+			"size": [
+				5,
+				4,
+				1
+			],
+			"pivot": [
+				7.0,
+				0,
+				-6
+			],
+			"rotation": [
+				0,
+				10,
+				0
+			]
+		}
+	]
+}

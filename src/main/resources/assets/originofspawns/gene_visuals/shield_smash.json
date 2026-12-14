@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_smash_0.png",
+				"tint": "#FFFFFF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_smash_1.png",
+				"tint": "#4A4A52"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_smash_2.png",
+				"tint": "#A8A0A0"
+			}
+		}
+	]
+}

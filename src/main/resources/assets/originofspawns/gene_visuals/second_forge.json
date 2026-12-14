@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/second_forge_0.png",
+				"tint": "#FFFFFF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/second_forge_1.png",
+				"tint": "#FFB040"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/second_forge_2.png",
+				"tint": "#E8F0F8"
+			}
+		}
+	]
+}

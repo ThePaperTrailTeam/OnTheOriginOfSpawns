@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sworn_foe_0.png",
+				"tint": "#F4E8E0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sworn_foe_1.png",
+				"tint": "#4A2A20"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sworn_foe_2.png",
+				"tint": "#8A7A70"
+			}
+		}
+	]
+}

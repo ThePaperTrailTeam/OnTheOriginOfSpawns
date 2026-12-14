@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sledge_fist_0.png",
+				"tint": "#141214"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sledge_fist_1.png",
+				"tint": "#4A4A52"
+			}
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/iron_golem.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/iron_grip_0.png",
+				"tint": "#3A3A40"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/iron_grip_1.png",
+				"tint": "#E8E8F0"
+			}
+		}
+	]
+}
