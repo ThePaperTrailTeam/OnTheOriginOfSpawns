@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Raid Scent | Warbeast | `unreached` | In a raid, it targets the nearest player in 48 blocks | 10% less maximum health | Head: wide, dark nostrils with flared rims. This changes the model |
 | Twin Strike | Warbeast, sub Impaler | `melee` | When it hits a target, its rider also attacks that target | 10% less maximum health | Horns: banded horns and a pale ring round the root of each horn |
 
+## Display and parasite genes
+
+- Display genes: Victory Roar and Sweep Horns. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Plate Hide.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
