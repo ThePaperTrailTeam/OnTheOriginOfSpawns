@@ -1,5 +1,29 @@
 {
 	"region_map": "originofspawns:textures/region/parched.png",
-	"layers": [],
-	"model": "originofspawns:pincers_claws"
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pincers_0.png",
+				"tint": "#8A5A20"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pincers_1.png",
+				"tint": "#6A4218"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pincers_2.png",
+				"tint": "#C08A40"
+			},
+			"order": -1
+		}
+	]
 }

@@ -72,7 +72,8 @@ Pixel plan for the Vultures.
 Pixel plan for the Scorpions.
 - Stinger: a curled scorpion tail on the back, the gene model
   stinger_tail.
-- Pincers: claws like pincers on the hands, the gene model pincers_claws.
+- Pincers has a scorpion shell on arm rows 8 to 11 of both arms, under the
+  Fumble fingers and the Quickwind tips (order -1).
 - Carapace: a dark shell of plates over the ribs, the gene model
   carapace_shell.
 - Sand Hide has sand-colored patches on the bones (order -1).
@@ -103,7 +104,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_skeleton_marks import BACK, FRONT, INNER, OUTER, SIDES, leg
 from make_stray_marks import changed_pixels, erase
@@ -575,30 +576,29 @@ def stinger_model():
 
 
 def pincers():
-    # The claws are the gene model pincers_claws.
-    return []
-
-
-def pincers_model():
-    # Claws like pincers on the hands: on each hand, a shell base round the
-    # wrist and two thick prongs under it that open a little, as the claw
-    # of a scorpion. On an arm bone, the hand ends at y 10.
-    im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
-
-    def prong(face, x, y):
-        return CHITIN[3] if y == 2 else chitin(face, x, y)
-
-    # The base: 2x1x2 at uv (0, 0). A prong: 1x3x1 at uv (8, 0).
-    paint_box(im, 0, 0, 2, 1, 2, chitin)
-    paint_box(im, 8, 0, 1, 3, 1, prong)
-    parts = []
-    for bone in ("right_arm", "left_arm"):
-        parts.append({"bone": bone, "uv": [0, 0], "from": [-1, 8, -1], "size": [2, 1, 2], "inflate": 0.3})
-        parts.append({"bone": bone, "uv": [8, 0], "from": [-0.5, 9, -1.3], "size": [1, 3, 1],
-                      "pivot": [0, 9, -0.8], "rotation": [-15, 0, 0]})
-        parts.append({"bone": bone, "uv": [8, 0], "from": [-0.5, 9, 0.3], "size": [1, 3, 1],
-                      "pivot": [0, 9, 0.8], "rotation": [15, 0, 0]})
-    save_model("pincers_claws", im, parts)
+    # A scorpion shell on the forearms and the hands: plates of brown chitin
+    # on arm rows 8 to 11 of both arms, lit from the top, with a dark seam
+    # between the plates on row 9 and a light edge on the top of each
+    # plate. The shell goes under the Fumble fingers and the Quickwind tips
+    # (order -1), so the fingers show on the shell.
+    plate = Mark(CHITIN[0], order=-1)
+    seam = Mark(CHITIN[1], order=-1)
+    edge = Mark(CHITIN[2], order=-1)
+    for face in SIDES:
+        for col in (0, 1):
+            for p in both_arms(face, col, 8) + both_arms(face, col, 10):
+                edge.put(p, 235)
+            for p in both_arms(face, col, 9):
+                seam.put(p, 225)
+            for p in both_arms(face, col, 11):
+                plate.put(p, 215)
+    for u in (40, 56):
+        for p in ((u + 4, 16), (u + 5, 16), (u + 4, 17), (u + 5, 17)):
+            plate.put(p, 200)
+    tex = vanilla(PARCHED)
+    for mark in (plate, seam, edge):
+        follow(mark, tex, 0.6)
+    return [plate, seam, edge]
 
 
 def carapace():
@@ -840,13 +840,14 @@ MODELS = {
     "gorge": "originofspawns:gorge_beak",
     "glide": "originofspawns:glide_wings",
     "stinger": "originofspawns:stinger_tail",
-    "pincers": "originofspawns:pincers_claws",
     "carapace": "originofspawns:carapace_shell",
     "amber_heart": "originofspawns:amber_heart_stone",
 }
 
+PARCHED = "assets/minecraft/textures/entity/skeleton/parched.png"
+
 MODEL_MAKERS = [long_wind_model, whirlwind_volley_model, circler_model, gorge_model, glide_model,
-                stinger_model, pincers_model, carapace_model, amber_heart_model]
+                stinger_model, carapace_model, amber_heart_model]
 
 
 def main():
