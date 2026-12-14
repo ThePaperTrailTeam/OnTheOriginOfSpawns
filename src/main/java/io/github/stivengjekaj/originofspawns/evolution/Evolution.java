@@ -346,14 +346,8 @@ public final class Evolution {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(killer.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(killer.blockPosition()));
 		if (carried != null) {
-			Registry<Gene> genes = level.registryAccess().lookupOrThrow(ModRegistries.GENE);
-			GenePools pools = GenePools.get(level.getServer());
-			for (Identifier id : carried.genes()) {
-				Gene gene = genes.getValue(id);
-				if (gene != null) {
-					pools.select(species, category, id, speed(level) * gene.selectionRate());
-				}
-			}
+			raiseKiller(GenePools.get(level.getServer()), level.registryAccess().lookupOrThrow(ModRegistries.GENE),
+					species, category, carried.genes(), speed(level));
 		}
 		select(level, killer.getType(), category, new DeathContext(source, Set.of(DeathCondition.PLAYER_DEATH)));
 	}
@@ -393,12 +387,20 @@ public final class Evolution {
 	 * Raises each gene of the species that counters a pressure that the context matches.
 	 */
 	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context) {
-		if (speed(level) <= 0.0F) {
+		select(GenePools.get(level.getServer()), level.registryAccess(), type, category, context, speed(level));
+	}
+
+	/**
+	 * Raises each gene of the species that counters a pressure that the context matches, in the pools. The balance
+	 * simulation uses this method with pools of its own.
+	 */
+	public static void select(GenePools pools, net.minecraft.core.RegistryAccess access, EntityType<?> type,
+			BiomeCategory category, DeathContext context, float speed) {
+		if (speed <= 0.0F) {
 			return;
 		}
 		Set<ResourceKey<Pressure>> matched = new HashSet<>();
-		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry
-				: level.registryAccess().lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
+		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry : access.lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
 			if (entry.getValue().matches(context)) {
 				matched.add(entry.getKey());
 			}
@@ -407,13 +409,38 @@ public final class Evolution {
 			return;
 		}
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-		GenePools pools = GenePools.get(level.getServer());
-		for (Map.Entry<ResourceKey<Gene>, Gene> entry : level.registryAccess().lookupOrThrow(ModRegistries.GENE).entrySet()) {
+		for (Map.Entry<ResourceKey<Gene>, Gene> entry : genesOf(access.lookupOrThrow(ModRegistries.GENE), type)) {
 			Gene gene = entry.getValue();
-			if (gene.carriedBy(type) && matched.contains(gene.counters())) {
-				pools.select(species, category, entry.getKey().identifier(), speed(level) * gene.selectionRate());
+			if (matched.contains(gene.counters())) {
+				pools.select(species, category, entry.getKey().identifier(), speed * gene.selectionRate());
 			}
 		}
+	}
+
+	/**
+	 * Raises each gene that a mob that killed a player carries, in the pools.
+	 */
+	public static void raiseKiller(GenePools pools, Registry<Gene> genes, Identifier species, BiomeCategory category,
+			List<Identifier> carried, float speed) {
+		for (Identifier id : carried) {
+			Gene gene = genes.getValue(id);
+			if (gene != null) {
+				pools.select(species, category, id, speed * gene.selectionRate());
+			}
+		}
+	}
+
+	private static final Map<Registry<Gene>, Map<EntityType<?>, List<Map.Entry<ResourceKey<Gene>, Gene>>>> GENES_OF =
+			java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+	/**
+	 * Returns the genes that a species can carry. The list is kept for each gene registry, so that a death does not
+	 * look at all genes.
+	 */
+	public static List<Map.Entry<ResourceKey<Gene>, Gene>> genesOf(Registry<Gene> registry, EntityType<?> type) {
+		return GENES_OF.computeIfAbsent(registry, r -> new java.util.concurrent.ConcurrentHashMap<>())
+				.computeIfAbsent(type, t -> registry.entrySet().stream().filter(e -> e.getValue().carriedBy(t))
+						.<Map.Entry<ResourceKey<Gene>, Gene>>map(e -> Map.entry(e.getKey(), e.getValue())).toList());
 	}
 
 	/**

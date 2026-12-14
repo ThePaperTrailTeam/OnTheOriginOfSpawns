@@ -1,0 +1,382 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import io.github.stivengjekaj.originofspawns.definition.DeathCondition;
+import io.github.stivengjekaj.originofspawns.definition.DeathContext;
+import io.github.stivengjekaj.originofspawns.definition.Gene;
+import io.github.stivengjekaj.originofspawns.definition.Pressure;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
+import io.github.stivengjekaj.originofspawns.evolution.Extinction;
+import io.github.stivengjekaj.originofspawns.evolution.Extinctions;
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.GeneRoller;
+import io.github.stivengjekaj.originofspawns.player.PlayerPressure;
+import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+
+/**
+ * Plays 100 game days of evolution for one species in one biome category, with one player profile. It calls the
+ * real code of the mod: the selection of each death, the rise of the genes of a mob that kills the player, the daily
+ * pressure of the class and the perks, the decay and the gene flow, the extinction, the gene roll of each mob, and
+ * the family of each mob. It keeps its own gene pools, so that the pools of the world do not change.
+ *
+ * <p>The play of the player is a model. Its numbers are the constants of this class, and the report names them.
+ */
+final class BalanceSimulation {
+	static final int DAYS = 100;
+	/** The kills of the species by the player in each day, in the category where the player plays. */
+	static final int KILLS_PER_DAY = 8;
+	/** The kills in each day of a mob farm, for the extinction check. */
+	static final int FARM_KILLS_PER_DAY = 120;
+	/** The mobs that the simulation rolls each day to find the families and the counter genes. */
+	static final int SAMPLES = 100;
+	/** A family reaches a tier on the first day that this part of the mobs has the family at that tier. */
+	static final float TIER_SHARE = 0.05F;
+	/** Adaptation is visible on the first day that this part of the mobs carries a gene against the main pressure. */
+	static final float ADAPTED_SHARE = 0.25F;
+	static final float NIGHT_SHARE = 0.75F;
+	static final float ALONE_SHARE = 0.5F;
+	static final float CROWD_SHARE = 0.2F;
+	static final float SNOW_SHARE = 0.3F;
+	static final float PLAYER_DEATHS_PER_DAY = 0.25F;
+	/** The deaths in the sun in each day of a species that burns in daylight. */
+	static final int SUN_DEATHS_PER_DAY = 2;
+	static final float SPEED = 1.0F;
+
+	static final Set<String> BURNS_IN_DAYLIGHT = Set.of("zombie", "zombie_villager", "skeleton", "stray", "bogged",
+			"drowned", "phantom");
+	static final Set<String> IN_WATER = Set.of("drowned", "guardian", "elder_guardian", "squid", "glow_squid",
+			"dolphin", "cod", "salmon", "pufferfish", "tropical_fish", "axolotl", "turtle", "nautilus",
+			"zombie_nautilus");
+
+	/** The pressure of each of the 5 evolution classes. */
+	static final Map<String, String> CLASSES = new LinkedHashMap<>(Map.of(
+			"warriors", "melee", "fabers", "projectile", "fossors", "alone", "cultors", "golem",
+			"wayfarers", "unreached"));
+
+	/**
+	 * A player profile: how the player kills, and the daily pressure of its class and its two perks.
+	 */
+	enum Profile {
+		MELEE("melee", "warriors", List.of("thick_hide", "hollow_bones"), Map.of("melee", 4.0F, "critical", 1.0F),
+				0.0F, 0.35F, 0.05F, 0.1F, 0.4F),
+		BOW("projectile", "fabers", List.of("keen_nose", "night_eyes"),
+				Map.of("projectile", 3.0F, "spotted", 1.0F, "night", 1.0F), 0.0F, 0.4F, 0.6F, 0.5F, 0.1F),
+		FIRE("fire", "wayfarers", List.of("heat_sink", "cold_blood"),
+				Map.of("unreached", 3.0F, "fire", 1.0F, "cold", 1.0F), 0.6F, 0.1F, 0.05F, 0.25F, 0.2F);
+
+		final String main;
+		final String playerClass;
+		final List<String> perks;
+		final Map<String, Float> daily;
+		final float fire;
+		final float critical;
+		final float spotted;
+		final float unreached;
+		final float shield;
+
+		Profile(String main, String playerClass, List<String> perks, Map<String, Float> daily, float fire,
+				float critical, float spotted, float unreached, float shield) {
+			this.main = main;
+			this.playerClass = playerClass;
+			this.perks = perks;
+			this.daily = daily;
+			this.fire = fire;
+			this.critical = critical;
+			this.spotted = spotted;
+			this.unreached = unreached;
+			this.shield = shield;
+		}
+	}
+
+	/**
+	 * What one run found.
+	 *
+	 * @param finalPool the frequencies of the genes in the category of the player on the last day
+	 * @param finalPools the frequencies of the genes in each category on the last day
+	 * @param highest the highest frequency of each gene in any category on any day
+	 * @param adaptedDay the first day that adaptation is visible, or -1
+	 * @param tierDays the first day that each family reaches tier 1, 2, and 3, or -1
+	 * @param counters the part of the mobs on the last day that carries a gene against each pressure
+	 * @param extinctions the days on which the species went extinct
+	 */
+	record Run(EntityType<?> species, BiomeCategory category, Profile profile, Map<Identifier, Float> finalPool,
+			Map<BiomeCategory, Map<Identifier, Float>> finalPools, Map<Identifier, Float> highest, int adaptedDay,
+			Map<Identifier, int[]> tierDays, Map<String, Float> counters, List<Integer> extinctions) {
+	}
+
+	private final ServerLevel level;
+	private final ServerPlayer player;
+	private final Registry<Gene> genes;
+
+	BalanceSimulation(ServerLevel level, ServerPlayer player) {
+		this.level = level;
+		this.player = player;
+		this.genes = level.registryAccess().lookupOrThrow(ModRegistries.GENE);
+	}
+
+	/**
+	 * Returns each species that can carry a gene, in the order of their names.
+	 */
+	List<EntityType<?>> species() {
+		Set<EntityType<?>> found = new java.util.HashSet<>();
+		for (Gene gene : genes) {
+			gene.species().forEach(holder -> found.add(holder.value()));
+		}
+		List<EntityType<?>> list = new ArrayList<>(found);
+		list.sort(java.util.Comparator.comparing(type -> BuiltInRegistries.ENTITY_TYPE.getKey(type).toString()));
+		return list;
+	}
+
+	/**
+	 * Returns the families of the genes of the species: the family and the sub family of each gene.
+	 */
+	Set<Identifier> families(EntityType<?> type) {
+		Set<Identifier> families = new TreeSet<>();
+		for (var entry : Evolution.genesOf(genes, type)) {
+			families.add(entry.getValue().family());
+			entry.getValue().subFamily().ifPresent(families::add);
+		}
+		return families;
+	}
+
+	static ResourceKey<Pressure> pressure(String name) {
+		return ResourceKey.create(ModRegistries.PRESSURE, PlayerPerksTest.id(name));
+	}
+
+	Run run(EntityType<?> type, BiomeCategory category, Profile profile, int killsPerDay, long seed) {
+		RandomSource random = RandomSource.create(seed);
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		String name = species.getPath();
+		var speciesGenes = Evolution.genesOf(genes, type);
+		GenePools pools = new GenePools();
+		// A species that lives in the world has a pool in each category, so that its genes flow between them.
+		for (BiomeCategory each : BiomeCategory.values()) {
+			for (var entry : speciesGenes) {
+				pools.setFrequency(species, each, entry.getKey().identifier(), 0.0F);
+			}
+		}
+		Extinctions extinctions = new Extinctions();
+		Map<ResourceKey<Pressure>, Float> daily = new HashMap<>();
+		profile.daily.forEach((key, weight) -> daily.put(pressure(key), weight));
+		Map<Identifier, Float> highest = new HashMap<>();
+		Map<Identifier, int[]> tierDays = new TreeMap<>();
+		families(type).forEach(family -> tierDays.put(family, new int[] {-1, -1, -1}));
+		List<Integer> extinct = new ArrayList<>();
+		int adaptedDay = -1;
+		boolean aquatic = IN_WATER.contains(name);
+		Extinctions.Key key = new Extinctions.Key(species, category);
+		pools.decayTo(0L, id -> decayRate(id));
+
+		for (int day = 1; day <= DAYS; day++) {
+			Extinction.comeBack(level.getServer(), extinctions, pools, day);
+			for (int kill = 0; kill < killsPerDay; kill++) {
+				Extinction.Result result = Extinction.count(level.getServer(), extinctions, key, day);
+				if (result == Extinction.Result.IGNORED) {
+					break;
+				}
+				if (result == Extinction.Result.EXTINCT) {
+					extinct.add(day);
+				}
+				Set<DeathCondition> facts = facts(category, profile, aquatic, random);
+				DamageSource source = random.nextFloat() < profile.fire ? level.damageSources().onFire()
+						: profile == Profile.BOW ? arrow() : level.damageSources().playerAttack(player);
+				Evolution.select(pools, level.registryAccess(), type, category, new DeathContext(source, facts), SPEED);
+				if (random.nextFloat() < CROWD_SHARE) {
+					Evolution.select(pools, level.registryAccess(), type, category,
+							new DeathContext(source, Set.of(DeathCondition.CROWD)), SPEED);
+				}
+			}
+			if (BURNS_IN_DAYLIGHT.contains(name) && !extinctions.isExtinct(key)) {
+				for (int i = 0; i < SUN_DEATHS_PER_DAY; i++) {
+					Set<DeathCondition> facts = categoryFacts(category, aquatic, random);
+					facts.add(DeathCondition.SUNLIGHT);
+					facts.add(DeathCondition.DAY);
+					facts.add(DeathCondition.ALONE);
+					Evolution.select(pools, level.registryAccess(), type, category,
+							new DeathContext(level.damageSources().onFire(), facts), SPEED);
+				}
+			}
+			if (random.nextFloat() < PLAYER_DEATHS_PER_DAY && !extinctions.isExtinct(key)) {
+				List<Identifier> killer = roll(pools, species, category, speciesGenes, random);
+				Evolution.raiseKiller(pools, genes, species, category, killer, SPEED);
+				Evolution.select(pools, level.registryAccess(), type, category,
+						new DeathContext(level.damageSources().generic(), Set.of(DeathCondition.PLAYER_DEATH)), SPEED);
+			}
+			PlayerPressure.apply(pools, level.registryAccess(), category, daily, SPEED);
+			pools.decayTo(day, id -> decayRate(id));
+
+			for (BiomeCategory each : BiomeCategory.values()) {
+				pools.pool(species, each).forEach((gene, value) -> highest.merge(gene, value, Math::max));
+			}
+			int countered = 0;
+			Map<Identifier, int[]> reached = new HashMap<>();
+			for (int i = 0; i < SAMPLES; i++) {
+				List<Identifier> rolled = roll(pools, species, category, speciesGenes, random);
+				if (counters(rolled, pressure(profile.main))) {
+					countered++;
+				}
+				FamilyResult family = family(pools, species, category, rolled);
+				family.first().ifPresent(id -> count(reached, id, family.kind().firstTier()));
+				family.second().ifPresent(id -> count(reached, id, family.kind().secondTier()));
+			}
+			if (adaptedDay < 0 && countered >= ADAPTED_SHARE * SAMPLES) {
+				adaptedDay = day;
+			}
+			for (var entry : reached.entrySet()) {
+				int[] days = tierDays.computeIfAbsent(entry.getKey(), id -> new int[] {-1, -1, -1});
+				for (int tier = 0; tier < 3; tier++) {
+					if (days[tier] < 0 && entry.getValue()[tier] >= TIER_SHARE * SAMPLES) {
+						days[tier] = day;
+					}
+				}
+			}
+		}
+
+		Map<String, Float> counterShare = new LinkedHashMap<>();
+		List<List<Identifier>> lastMobs = new ArrayList<>();
+		for (int i = 0; i < SAMPLES * 5; i++) {
+			lastMobs.add(roll(pools, species, category, speciesGenes, random));
+		}
+		for (var entry : CLASSES.entrySet()) {
+			counterShare.put(entry.getKey(), share(lastMobs, Set.of(pressure(entry.getValue()))));
+		}
+		for (Profile each : Profile.values()) {
+			Set<ResourceKey<Pressure>> perkPressures = new java.util.HashSet<>();
+			var perks = level.registryAccess().lookupOrThrow(ModRegistries.PERK);
+			for (String perk : each.perks) {
+				perks.getValue(PlayerPerksTest.id(perk)).pressure().ifPresent(perkPressures::add);
+			}
+			counterShare.put("perks of " + each.name().toLowerCase(java.util.Locale.ROOT), share(lastMobs, perkPressures));
+		}
+		Map<BiomeCategory, Map<Identifier, Float>> finalPools = new EnumMap<>(BiomeCategory.class);
+		for (BiomeCategory each : BiomeCategory.values()) {
+			finalPools.put(each, Map.copyOf(pools.pool(species, each)));
+		}
+		return new Run(type, category, profile, Map.copyOf(pools.pool(species, category)), finalPools, highest,
+				adaptedDay, tierDays, counterShare, extinct);
+	}
+
+	private double decayRate(Identifier id) {
+		Gene gene = genes.getValue(id);
+		return gene != null ? gene.decayRate() : 0.01;
+	}
+
+	private DamageSource arrow() {
+		AbstractArrow arrow = (AbstractArrow) EntityTypes.ARROW.create(level, EntitySpawnReason.COMMAND);
+		return level.damageSources().arrow(arrow, player);
+	}
+
+	private static Set<DeathCondition> categoryFacts(BiomeCategory category, boolean aquatic, RandomSource random) {
+		Set<DeathCondition> facts = EnumSet.noneOf(DeathCondition.class);
+		facts.add(aquatic && random.nextFloat() < 0.7F || !aquatic && random.nextFloat() < 0.05F
+				? DeathCondition.IN_WATER : DeathCondition.ON_LAND);
+		if (category == BiomeCategory.COLD) {
+			facts.add(DeathCondition.COLD);
+			if (random.nextFloat() < SNOW_SHARE) {
+				facts.add(DeathCondition.SNOW);
+			}
+		} else {
+			facts.add(DeathCondition.WARM);
+		}
+		if (category != BiomeCategory.WET) {
+			facts.add(DeathCondition.DRY);
+		}
+		return facts;
+	}
+
+	private static Set<DeathCondition> facts(BiomeCategory category, Profile profile, boolean aquatic,
+			RandomSource random) {
+		Set<DeathCondition> facts = categoryFacts(category, aquatic, random);
+		facts.add(random.nextFloat() < NIGHT_SHARE ? DeathCondition.NIGHT : DeathCondition.DAY);
+		if (random.nextFloat() < ALONE_SHARE) {
+			facts.add(DeathCondition.ALONE);
+		}
+		if (random.nextFloat() < profile.critical) {
+			facts.add(DeathCondition.CRITICAL);
+		}
+		if (random.nextFloat() < profile.spotted) {
+			facts.add(DeathCondition.SPOTTED);
+		}
+		if (random.nextFloat() < profile.unreached) {
+			facts.add(DeathCondition.UNREACHED);
+		}
+		if (random.nextFloat() < profile.shield) {
+			facts.add(DeathCondition.SHIELD);
+		}
+		return facts;
+	}
+
+	private static List<Identifier> roll(GenePools pools, Identifier species, BiomeCategory category,
+			List<Map.Entry<ResourceKey<Gene>, Gene>> speciesGenes, RandomSource random) {
+		List<GeneRoller.Candidate> candidates = new ArrayList<>(speciesGenes.size());
+		for (var entry : speciesGenes) {
+			Identifier id = entry.getKey().identifier();
+			candidates.add(new GeneRoller.Candidate(id, pools.frequency(species, category, id),
+					entry.getValue().mutationRate()));
+		}
+		return GeneRoller.roll(candidates, random);
+	}
+
+	private FamilyResult family(GenePools pools, Identifier species, BiomeCategory category, List<Identifier> rolled) {
+		List<FamilyResult.TaggedGene> tagged = new ArrayList<>();
+		for (Identifier id : rolled) {
+			Gene gene = genes.getValue(id);
+			tagged.add(new FamilyResult.TaggedGene(gene.family(), gene.subFamily(), pools.frequency(species, category, id)));
+		}
+		return FamilyResult.of(tagged);
+	}
+
+	private static void count(Map<Identifier, int[]> reached, Identifier family, int tier) {
+		int[] counts = reached.computeIfAbsent(family, id -> new int[3]);
+		for (int i = 0; i < tier && i < 3; i++) {
+			counts[i]++;
+		}
+	}
+
+	private boolean counters(List<Identifier> rolled, ResourceKey<Pressure> pressure) {
+		for (Identifier id : rolled) {
+			if (genes.getValue(id).counters().equals(pressure)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private float share(List<List<Identifier>> mobs, Set<ResourceKey<Pressure>> against) {
+		if (against.isEmpty()) {
+			return 0.0F;
+		}
+		int found = 0;
+		for (List<Identifier> rolled : mobs) {
+			if (rolled.stream().anyMatch(id -> against.contains(genes.getValue(id).counters()))) {
+				found++;
+			}
+		}
+		return (float) found / mobs.size();
+	}
+}

@@ -114,12 +114,19 @@ public final class PlayerPressure {
 	 * the gene times the weight of the pressure, times the speed of evolution.
 	 */
 	public static void apply(ServerLevel level, BiomeCategory category, Map<ResourceKey<Pressure>, Float> pressures) {
-		float speed = Evolution.speed(level);
+		apply(GenePools.get(level.getServer()), level.registryAccess(), category, pressures, Evolution.speed(level));
+	}
+
+	/**
+	 * Raises the genes that counter each pressure in the pools. The balance simulation uses this method with pools of
+	 * its own.
+	 */
+	public static void apply(GenePools pools, net.minecraft.core.RegistryAccess access, BiomeCategory category,
+			Map<ResourceKey<Pressure>, Float> pressures, float speed) {
 		if (speed <= 0.0F || pressures.isEmpty()) {
 			return;
 		}
-		GenePools pools = GenePools.get(level.getServer());
-		for (Map.Entry<ResourceKey<Gene>, Gene> entry : level.registryAccess().lookupOrThrow(ModRegistries.GENE).entrySet()) {
+		for (Map.Entry<ResourceKey<Gene>, Gene> entry : access.lookupOrThrow(ModRegistries.GENE).entrySet()) {
 			Gene gene = entry.getValue();
 			Float weight = pressures.get(gene.counters());
 			if (weight == null) {
