@@ -57,7 +57,7 @@ from make_gene_marks import Mark, noise100
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import (ALL, ARMS, BODY, EYES, GOLD, HEAD, LEFT_ARM, LEFT_LEG, RIGHT_ARM,
                                          RIGHT_LEG, SIDES, SNOUT, TUSKS, at, box_faces, face, model_image, pixels,
-                                         put, speckle, write_all)
+                                         put, write_all)
 
 JACKET = box_faces(16, 32, 8, 12, 4)
 RIGHT_PANTS = box_faces(0, 32, 4, 12, 4)
@@ -264,9 +264,9 @@ def rage_plate():
 # The Maulers.
 
 def blood_rage():
-    # Red war paint: a red band across the eyes, and red stripes down the
-    # cheeks and the chin.
-    red = Mark("#C81010")
+    # Red war paint: a dull red band across the eyes, and red stripes down
+    # the cheeks and the chin.
+    red = Mark("#A0282A")
     for c in range(10):
         if (c, 3) not in EYES:
             red.put(face(c, 3))
@@ -276,10 +276,11 @@ def blood_rage():
 
 
 def charge():
-    # Wide, red stripes: two stripes of two rows round each leg.
-    red = Mark("#C81818")
+    # War paint for a charge: one wide, dull red band round each leg, painted
+    # by hand, with a ragged edge.
+    red = Mark("#9A2A28")
     for leg in LEGS:
-        put2(red, leg, SIDES, rows=(2, 3, 7, 8))
+        put2(red, leg, SIDES, rows=(2, 3))
     return [red]
 
 
@@ -310,15 +311,17 @@ def roar():
 
 
 def frenzy_axe():
-    vein = Mark("#C01818")
-    dark = Mark("#6A0808")
+    # Swollen veins: dark red veins wind down the arms, as the arms of a
+    # brute in a frenzy.
+    vein = Mark("#8A2A2A")
+    dark = Mark("#5A1C1C")
     for arm in ARMS:
-        for f in SIDES:
-            for row in range(12):
-                col = (0, 1, 2, 1)[row % 4] + (1 if f in ("front", "back") else 0)
+        for f in ("front", "right", "left"):
+            for row in range(2, 12):
+                col = (0, 1, 2, 1)[row % 4] + (1 if f == "front" else 0)
                 vein.put(at(arm, f, col, row))
                 if row % 4 == 2:
-                    dark.put(at(arm, f, (col + 2) % 4, row))
+                    dark.put(at(arm, f, col, row + 1))
     return [vein, dark]
 
 
@@ -411,12 +414,21 @@ def watch_post():
 
 
 def lava_moat():
-    black = Mark("#120A06")
-    glow = Mark("#FF6A18")
+    # Feet burnt by lava: the low legs are charred a dark brown black, with a
+    # few cracks that still glow a dull ember orange.
+    char = Mark("#2E1E18")
+    soot = Mark("#4A3226")
+    glow = Mark("#D2702C")
     for leg in LEGS:
         for x, y, f, col, row in both(leg, SIDES + ("bottom",), rows=range(7, 12)):
-            (glow if f != "bottom" and (col + 2 * row) % 7 == 0 else black).put((x, y))
-    return [black, glow]
+            n = noise100(x, y, 3101)
+            if f != "bottom" and n < 9 and row > 7:
+                glow.put((x, y))
+            elif row == 7 and n < 50:
+                soot.put((x, y))
+            elif row > 7 or f == "bottom":
+                char.put((x, y))
+    return [char, soot, glow]
 
 
 def golem_wrecker():
@@ -446,14 +458,20 @@ def guard_crusher():
 
 
 def armor_splitter():
-    # Cracked, gold bracers: rows 4 to 8 of the arms are gold, with dark
-    # cracks.
+    # Cracked, gold bracers: rows 4 to 8 of the arms are gold, lit on the
+    # top row and dark on the low row, with one long crack that runs across
+    # each face.
     gold = Mark(GOLD[0])
-    crack = Mark("#3A2A10")
+    shine = Mark(GOLD[2])
+    dark = Mark(GOLD[1])
+    crack = Mark("#4A3418")
     for arm in ARMS:
         for x, y, f, col, row in both(arm, SIDES, rows=range(4, 9)):
-            (crack if (col + row) % 5 == 0 or row == 6 and col == 2 else gold).put((x, y))
-    return [gold, crack]
+            if row == 4 + (col + SIDES.index(f)) % 4 and row < 8:
+                crack.put((x, y))
+            else:
+                (shine if row == 4 else dark if row == 8 else gold).put((x, y))
+    return [gold, shine, dark, crack]
 
 
 def sunder_strike():
@@ -534,4 +552,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, label="piglin brute genes",
-              texture="assets/minecraft/textures/entity/piglin/piglin_brute.png")
+              texture="assets/minecraft/textures/entity/piglin/piglin_brute.png", fur=("charge",))

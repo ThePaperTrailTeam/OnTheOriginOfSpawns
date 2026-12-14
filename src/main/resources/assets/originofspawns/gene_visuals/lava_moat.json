@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lava_moat_0.png",
-				"tint": "#120A08"
+				"tint": "#2E1E18"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lava_moat_1.png",
-				"tint": "#F56A18"
+				"tint": "#4A3226"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lava_moat_2.png",
+				"tint": "#D2702C"
 			}
 		}
 	]

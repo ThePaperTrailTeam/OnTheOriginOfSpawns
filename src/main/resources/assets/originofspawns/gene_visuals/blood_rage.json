@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blood_rage_0.png",
-				"tint": "#C81010"
+				"tint": "#A0282A"
 			}
 		}
 	]

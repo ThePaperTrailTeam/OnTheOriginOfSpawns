@@ -12,7 +12,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/armor_splitter_1.png",
-				"tint": "#3A2A10"
+				"tint": "#F5F4A0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/armor_splitter_2.png",
+				"tint": "#C8961E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/armor_splitter_3.png",
+				"tint": "#4A3418"
 			}
 		}
 	]
