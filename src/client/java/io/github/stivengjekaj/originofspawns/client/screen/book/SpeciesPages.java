@@ -362,10 +362,11 @@ public class SpeciesPages {
 			for (BiomeCategory category : BiomeCategory.values()) {
 				int cx = x + nameWidth + 2 + category.ordinal() * cell + 1;
 				float frequency = all.get(gene).getOrDefault(category, 0.0F);
-				BookArt.line(graphics, cx, rowY + 6, cx + cell - 3, rowY + 6, BookArt.PENCIL);
+				// A bar of 3 pixels on a light track of the same size.
+				graphics.fill(cx, rowY + 3, cx + cell - 2, rowY + 6, BookArt.TRACK);
 				int length = Math.round(frequency * (cell - 2));
 				if (length > 0) {
-					graphics.fill(cx, rowY + 3, cx + length, rowY + 7,
+					graphics.fill(cx, rowY + 3, cx + length, rowY + 6,
 							category == screen.category() ? BookArt.INK : BookArt.FADED_INK);
 				}
 			}

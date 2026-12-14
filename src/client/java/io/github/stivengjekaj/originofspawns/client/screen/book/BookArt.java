@@ -24,6 +24,10 @@ public final class BookArt {
 	public static final int RED_INK = 0xFF8C2A1E;
 	public static final int HIGHLIGHT = 0x30704A20;
 	/**
+	 * The light track behind a bar.
+	 */
+	public static final int TRACK = 0xFFD9CCB0;
+	/**
 	 * The ink colors of the lines of a chart, one for each line.
 	 */
 	public static final int[] LINE_INKS = {0xFF3B2F22, 0xFF8C2A1E, 0xFF2E4A7A, 0xFF3E6B35, 0xFF6A3E78};
