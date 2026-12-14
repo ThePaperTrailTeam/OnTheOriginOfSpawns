@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/split_beam_1.png",
-				"tint": "#F4F0E8"
+				"tint": "#D8D5CE"
 			}
 		}
 	]

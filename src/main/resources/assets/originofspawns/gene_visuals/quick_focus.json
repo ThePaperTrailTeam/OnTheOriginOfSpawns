@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_focus_1.png",
-				"tint": "#000000"
+				"tint": "#2D2D2D"
 			}
 		}
 	]

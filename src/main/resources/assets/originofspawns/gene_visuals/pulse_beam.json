@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pulse_beam_0.png",
-				"tint": "#40F0FF"
+				"tint": "#40F0F5"
 			}
 		}
 	]

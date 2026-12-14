@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blast_plate_0.png",
-				"tint": "#2A2624"
+				"tint": "#302C2A"
 			}
 		},
 		{

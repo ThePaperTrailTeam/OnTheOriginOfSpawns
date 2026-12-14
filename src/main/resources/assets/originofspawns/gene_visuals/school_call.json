@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/school_call_0.png",
-				"tint": "#E8F4E0"
+				"tint": "#CFDAC8"
 			}
 		}
 	]

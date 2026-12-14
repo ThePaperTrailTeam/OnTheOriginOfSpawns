@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hull_cutter_1.png",
-				"tint": "#3A0606"
+				"tint": "#511D1D"
 			}
 		}
 	]

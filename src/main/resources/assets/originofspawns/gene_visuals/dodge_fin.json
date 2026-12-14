@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dodge_fin_0.png",
-				"tint": "#1A1410"
+				"tint": "#312B27"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dodge_fin_1.png",
-				"tint": "#F0D8B0"
+				"tint": "#EAD2AB"
 			}
 		}
 	]

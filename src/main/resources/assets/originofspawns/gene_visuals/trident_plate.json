@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_plate_1.png",
-				"tint": "#DCE6EA"
+				"tint": "#CED7DB"
 			}
 		},
 		{
@@ -33,7 +33,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_plate_4.png",
-				"tint": "#E8F0F2"
+				"tint": "#D0D7D9"
 			}
 		}
 	]

@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spike_burst_1.png",
-				"tint": "#FFA040"
+				"tint": "#F5A040"
 			}
 		}
 	]

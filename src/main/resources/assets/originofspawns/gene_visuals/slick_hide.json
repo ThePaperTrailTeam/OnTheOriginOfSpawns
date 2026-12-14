@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/slick_hide_2.png",
-				"tint": "#F0FFFF"
+				"tint": "#CCD9D9"
 			}
 		}
 	]
