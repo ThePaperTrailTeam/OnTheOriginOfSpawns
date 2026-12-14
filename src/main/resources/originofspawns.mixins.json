@@ -71,6 +71,7 @@
 		"LivingEntityMixin",
 		"LongJumpAccessor",
 		"LongJumpMixin",
+		"LongJumpToRandomPosMixin",
 		"MagmaCubeMixin",
 		"MeleeAttackGoalMixin",
 		"MobAccessor",

@@ -227,4 +227,20 @@ public class GoatEffectsTest {
 				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD)), "the ram stops the shield");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPeakJumpJumpsHigherAndLooksFartherForItsLongJump(GameTestHelper helper) {
+		Goat plain = goat(helper, new BlockPos(1, 1, 1));
+		Goat jumper = goat(helper, new BlockPos(5, 1, 5), "test_goat_peak_jump");
+		io.github.stivengjekaj.originofspawns.evolution.GeneEffects.applyAttributes(jumper,
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.sources(helper.getLevel().registryAccess(),
+						jumper.getAttached(ModAttachments.GENES)));
+		var jump = jumper.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.JUMP_STRENGTH);
+		helper.assertTrue(Math.abs(jump.getValue() - jump.getBaseValue() * 1.3) < 0.0001, "a 30% stronger jump");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneGoats.jumpReach(plain, 5), 5,
+				"a vanilla goat looks 5 blocks away for its long jump");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneGoats.jumpReach(jumper, 5), 7,
+				"a 30% stronger jump looks about 30% farther");
+		helper.succeed();
+	}
 }

@@ -4,10 +4,11 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The genes of the ram of a goat: its push, its lift, its cooldown, and its range.
+ * The genes of the ram of a goat, its push, its lift, its cooldown, and its range, and of its long jump.
  */
 public final class GeneGoats {
 	private GeneGoats() {
@@ -60,5 +61,17 @@ public final class GeneGoats {
 		target.setDeltaMovement(motion.x, Math.max(motion.y, Math.sqrt(2.0 * 0.08 * blocks.getAsDouble())), motion.z);
 		target.needsSync = true;
 		return true;
+	}
+
+	/**
+	 * Returns the blocks that a long jump reaches, after the jump strength of the mob. A mob that jumps 30% higher than
+	 * its vanilla jump also looks 30% farther for the place of its long jump.
+	 */
+	public static int jumpReach(Mob mob, int blocks) {
+		var jump = mob.getAttribute(Attributes.JUMP_STRENGTH);
+		if (jump == null || jump.getBaseValue() <= 0.0) {
+			return blocks;
+		}
+		return (int) Math.round(blocks * jump.getValue() / jump.getBaseValue());
 	}
 }
