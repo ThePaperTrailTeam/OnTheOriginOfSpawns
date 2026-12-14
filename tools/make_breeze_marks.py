@@ -23,7 +23,7 @@ Pixel plan for the Gusters.
 - Hard Gust has a wide, open mouth: dark, with a pale inside.
 - Lift Gust: pale, curled rods, the gene model lift_gust_curls: a pale curl
   winds round each rod near the head. The rods keep their color.
-- Shield Gust has a sharp, blue brow.
+- Shield Gust has a heavy brow: a band of deep shade over the eyes.
 - Golem Gust has gray, heavy wind: a warm iron gray with rust spots.
 - Disarm Gust has narrow, white eyes: white slits beside the eyes.
 - Wide Gust: wide, spread wind, the gene model wide_gust_wind.
@@ -42,14 +42,14 @@ Pixel plan for the Bounders.
 - Crash Down has a ring of dust at the base of the wind.
 - Side Hop has rods that lean out: a bright outer side and a dark inner side.
 - Swim Hop has blue, wet wind.
-- Wind Ride has a mark of three lines on the brow.
+- Wind Ride has broken, pale streaks of wind on the brow and the top of the head.
 
 Pixel plan for the Whirlers.
 - Rapid Wind has fast, thin streaks: thin, mint lines in the wind.
 - Twin Charge has two small mouths on the texture: dark holes with a cyan
   rim, on the low rows of the face.
 - Spin Up has rods with a dark blue spiral.
-- True Aim has a thin, blue line down to the place between the eyes.
+- True Aim has the shadows of a squint by the eyes, and a thin, light line of wind on the face.
 - Fast Charge has a pointed tip of wind: the bottom of the wind is gold.
 - Eye of Storm has a dark ring round the eyes.
 
@@ -181,12 +181,14 @@ def lift_gust_model():
 
 
 def shield_gust():
-    # A sharp, blue brow: a bright blue brow that slants down to a point
-    # between the eyes, on rows 1 to 4.
-    blue = Mark("#2A6AFF")
-    put_face(blue, [(0, 1), (1, 1), (1, 2), (2, 2), (2, 3), (3, 3), (3, 4), (4, 4), (4, 3), (5, 3), (5, 2),
-                    (6, 2), (6, 1), (7, 1)])
-    return [blue]
+    # A heavy, guarding brow: a band of deep shade lies over the eyes, on
+    # row 5 and over the outer columns of row 4, so the face looks lowered
+    # behind a guard.
+    shade = Mark("#2E4466")
+    soft = Mark("#4A6088", alpha=180)
+    put_face(shade, [(c, 5) for c in range(8)])
+    put_face(soft, [(0, 4), (1, 4), (6, 4), (7, 4)])
+    return [shade, soft]
 
 
 def golem_gust():
@@ -355,12 +357,17 @@ def swim_hop():
 
 
 def wind_ride():
-    # A mark of three lines: three cyan lines across the brow, each a little
-    # shorter, and the first goes onto the top of the head.
-    cyan = Mark("#30E0F0")
-    put_face(cyan, [(c, 0) for c in range(8)] + [(c, 2) for c in range(1, 7)] + [(c, 4) for c in range(2, 6)])
-    put(cyan, HEAD, ("top",), rows=(6,))
-    return [cyan]
+    # A wind-worn head: broken, pale streaks of wind run across the top of
+    # the head and the brow, as a breeze that rides the wind.
+    streak = Mark("#DCD8F0", alpha=170)
+    for c in range(8):
+        for r in range(0, 3):
+            if noise100(c, r, 4401) < 45:
+                put_face(streak, [(c, r)])
+    for x, y, f, col, row in pixels(HEAD, ("top",)):
+        if noise100(col // 2, row, 4402) < 30:
+            streak.put((x, y))
+    return [streak]
 
 
 # The Whirlers.
@@ -392,24 +399,21 @@ def spin_up():
 
 
 def true_aim():
-    # A blue mark between the eyes: a thin, bright blue line, one pixel wide,
-    # runs from the back of the top of the head, over the front edge, and
-    # down the middle of the face to the low row between the eyes, with a
-    # small, pale blue point on each side at its low end.
-    blue = Mark("#2A8AFF")
-    pale = Mark("#B8E0FF")
-    put_face(blue, [(4, r) for r in range(0, 8)])
-    put_face(pale, [(3, 6), (5, 6)])
-    put(blue, HEAD, ("top",), cols=(4,))
-    put(blue, HEAD, ("back",), cols=(3,), rows=(0, 1, 2))
-    return [blue, pale]
+    # A narrow, aiming squint: deep shadows of a squint lie beside and over
+    # the eyes, and a thin, light line of wind runs down the middle of the
+    # face, as the breeze looks down its aim.
+    squint = Mark("#263652")
+    line = Mark("#C8D4F0", alpha=170)
+    put_face(squint, [(1, 5), (2, 5), (5, 5), (6, 5)])
+    put_face(line, [(3, r) for r in range(0, 4)] + [(4, r) for r in range(1, 3)])
+    return [squint, line]
 
 
 def fast_charge():
     # A pointed tip of wind: the bottom of the wind, its tip, is a bright
     # gold, and the core of the middle over it is a paler gold.
-    gold = wind_mark("#FFC820")
-    pale = wind_mark("#FFE890")
+    gold = wind_mark("#E0B040")
+    pale = wind_mark("#ECD490")
     gold.put([(x, y) for x, y, row in wind_pixels(("bottom",))])
     pale.put([(x, y) for x, y, row in wind_pixels(("mid_core",))])
     return [gold, pale]
@@ -478,8 +482,8 @@ def choke_wind():
 
 
 def thunder_call():
-    yellow = Mark("#FFE820")
-    white = Mark("#FFFFF0")
+    yellow = Mark("#E4D070")
+    white = Mark("#F0ECD0")
     rod_tips(yellow, (5, 6, 7))
     for x, y, f, col, row in pixels(ROD, SIDES, rows=(1, 2, 3, 4)):
         if (row + col) % 3 == 0:

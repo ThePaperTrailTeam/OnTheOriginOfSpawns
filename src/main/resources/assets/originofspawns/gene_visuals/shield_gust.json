@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_gust_0.png",
-				"tint": "#2A6AF5"
+				"tint": "#2E4466"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_gust_1.png",
+				"tint": "#4A6088"
 			}
 		}
 	]
