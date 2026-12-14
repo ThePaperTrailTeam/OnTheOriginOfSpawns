@@ -16,6 +16,7 @@
 		"CaveSpiderRendererMixin",
 		"CreakingRendererMixin",
 		"CreeperRendererMixin",
+		"DolphinRendererMixin",
 		"DrownedOuterLayerMixin",
 		"EndermanRendererMixin",
 		"EndermiteRendererMixin",
