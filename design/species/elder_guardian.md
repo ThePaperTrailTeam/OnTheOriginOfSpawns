@@ -180,6 +180,16 @@ gene likely. The visual column gives the region and the mark.
 - The notebook keeps a Lineage page for the elder guardian: each fight, its
   date, and its genes.
 
+## Display and parasite genes
+
+- Display genes: Quick Lock and Monument Call. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+  A boss has no pool of its own, so the daily rise does not act on it.
+  The marks still show from far, and it still takes 15% more damage
+  from projectiles.
+- Parasite counters: none. A boss never stands in a group of its own
+  species, so the `parasite` pressure never counts for it.
+
 ## Gene details
 
 | Gene | Rules |
