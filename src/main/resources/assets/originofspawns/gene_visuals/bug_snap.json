@@ -1,0 +1,25 @@
+{
+	"region_map": "originofspawns:textures/region/frog.png",
+	"layers": [
+		{
+			"materials": [
+				"eyes"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bug_snap_0.png",
+				"tint": "#F4E890"
+			}
+		},
+		{
+			"materials": [
+				"eyes"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bug_snap_1.png",
+				"tint": "#2A2A22"
+			}
+		}
+	]
+}

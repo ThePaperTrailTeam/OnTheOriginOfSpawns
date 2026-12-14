@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/frog.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lily_hop_0.png",
+				"tint": "#2A3A2A"
+			},
+			"order": -1
+		}
+	]
+}

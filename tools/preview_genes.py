@@ -2903,6 +2903,47 @@ for key in ("lucy", "wild", "gold", "cyan", "blue"):
              AXOLOTL_FRAME, AXOLOTL_CLOSEUP, AXOLOTL_FAMILIES, AXOLOTL_EXTRA, [(-35, 25), (145, 25), (-90, 5)])
 
 
+# The frog, from FrogModel, at rest. The vocal sac shows only while the frog
+# croaks, and the tongue only while it eats, so the previews leave them out.
+FROG_FAMILIES = {
+    "tonguers": ["long_tongue", "bug_snap", "slime_gulp"],
+    "hoppers": ["spring_legs", "soft_fall", "lily_hop"],
+    "spawnkeepers": ["big_spawn", "quick_tadpoles", "guarding_croak"],
+    "croakers": ["lure_croak", "frog_chorus", "warning_colors"],
+    "lightcatchers": ["bright_catch", "heat_skin", "ember_gulp"],
+}
+FROG_EXTRA = bred_extra(FROG_FAMILIES, {
+    "tonguers": ["bug_snap", "slime_gulp"], "hoppers": ["spring_legs", "lily_hop"],
+    "spawnkeepers": ["big_spawn", "quick_tadpoles"], "croakers": ["frog_chorus", "warning_colors"],
+    "lightcatchers": ["bright_catch", "heat_skin"],
+}, "croakers")
+FROG_PIVOTS = {
+    "body": (0, 22, 4), "head": (0, 20, 3), "right_eye": (-2, 17, -1.5), "left_eye": (2, 17, -1.5),
+    "left_arm": (4, 21, -2.5), "left_hand": (4, 24, -3.5), "right_arm": (-4, 21, -2.5),
+    "right_hand": (-4, 24, -2.5), "left_leg": (3.5, 21, 4), "left_foot": (5.5, 24, 4),
+    "right_leg": (-3.5, 21, 4), "right_foot": (-5.5, 24, 4),
+}
+FROG_CUBES = [
+    ("body", (3, 1), (-3.5, -2, -8), (7, 3, 9), False),
+    ("head", (0, 13), (-3.5, -2, -7), (7, 3, 9), False),
+    ("right_eye", (0, 0), (-1.5, -1, -1.5), (3, 2, 3), False),
+    ("left_eye", (0, 5), (-1.5, -1, -1.5), (3, 2, 3), False),
+    ("left_arm", (0, 32), (-1, 0, -1), (2, 3, 3), False),
+    ("left_hand", (18, 40), (-4, 0.01, -4), (8, 0, 8), False),
+    ("right_arm", (0, 38), (-1, 0, -1), (2, 3, 3), False),
+    ("right_hand", (2, 40), (-4, 0.01, -5), (8, 0, 8), False),
+    ("left_leg", (14, 25), (-1, 0, -2), (3, 3, 4), False),
+    ("left_foot", (2, 32), (-4, 0.01, -4), (8, 0, 8), False),
+    ("right_leg", (0, 25), (-2, 0, -2), (3, 3, 4), False),
+    ("right_foot", (18, 32), (-4, 0.01, -4), (8, 0, 8), False),
+]
+FROG_FRAME, FROG_CLOSEUP = (14, -10, 28, 18), ((30, 20), (0, 20))
+for key in ("temperate", "warm", "cold"):
+    add_bred("frog" if key == "temperate" else "frog_" + key,
+             "assets/minecraft/textures/entity/frog/frog_" + key + ".png", FROG_CUBES, FROG_PIVOTS, FROG_FRAME,
+             FROG_CLOSEUP, FROG_FAMILIES, FROG_EXTRA, [(-35, 25), (145, 25), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

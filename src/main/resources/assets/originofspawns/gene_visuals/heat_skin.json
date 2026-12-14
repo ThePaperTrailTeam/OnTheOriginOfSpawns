@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/frog.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/heat_skin_0.png",
+				"tint": "#C8502A"
+			},
+			"order": -1
+		}
+	]
+}
