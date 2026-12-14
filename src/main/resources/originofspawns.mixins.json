@@ -14,6 +14,7 @@
 		"AbstractThrownPotionMixin",
 		"AbstractWindChargeMixin",
 		"AnimalMixin",
+		"BeeAccessor",
 		"BeeMixin",
 		"BehaviorUtilsMixin",
 		"BlazeAccessor",

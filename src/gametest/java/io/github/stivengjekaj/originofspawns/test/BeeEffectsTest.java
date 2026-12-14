@@ -114,4 +114,51 @@ public class BeeEffectsTest {
 				"the sting counts as a hit on a player for the death facts");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLongBuzzMakesTheAngerOfABeeLastTwoTimesAsLong(GameTestHelper helper) {
+		Bee plain = bee(helper, new BlockPos(1, 1, 1));
+		Bee buzz = bee(helper, new BlockPos(5, 1, 5), "test_bee_long_buzz");
+		long now = helper.getLevel().getGameTime();
+		// The vanilla anger of a bee lasts 20 to 39 seconds.
+		for (int i = 0; i < 20; i++) {
+			plain.startPersistentAngerTimer();
+			buzz.startPersistentAngerTimer();
+			long plainTicks = plain.getPersistentAngerEndTime() - now;
+			long buzzTicks = buzz.getPersistentAngerEndTime() - now;
+			helper.assertTrue(plainTicks >= 400 && plainTicks <= 780, "the vanilla anger time, not " + plainTicks);
+			helper.assertTrue(buzzTicks >= 800 && buzzTicks <= 1560, "two times the anger time, not " + buzzTicks);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHiveMemoryStaysAngryAtAPlayerThatDied(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		Bee plain = bee(helper, new BlockPos(1, 1, 1));
+		Bee memory = bee(helper, new BlockPos(5, 1, 5), "test_bee_hive_memory");
+		for (Bee each : java.util.List.of(plain, memory)) {
+			each.setPersistentAngerTarget(EntityReference.of(player));
+			each.setTimeToRemainAngry(100L);
+			each.setTarget(player);
+			each.playerDied(helper.getLevel(), player);
+		}
+		helper.assertFalse(plain.isAngry(), "a plain bee forgives a dead player");
+		helper.assertTrue(memory.isAngry(), "Hive Memory stays angry");
+		helper.assertValueEqual(memory.getPersistentAngerEndTime() - helper.getLevel().getGameTime(), 6000L,
+				"it stays angry for 5 minutes");
+		helper.assertTrue(memory.getTarget() == null, "it does not chase the dead body");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLoudBeeIsHeardFromTwoTimesFarther(GameTestHelper helper) {
+		Bee plain = bee(helper, new BlockPos(1, 1, 1));
+		Bee loud = bee(helper, new BlockPos(5, 1, 5), "test_bee_loud");
+		helper.assertValueEqual(((io.github.stivengjekaj.originofspawns.mixin.BeeAccessor) plain).originofspawns$soundVolume(), 0.4F,
+				"the vanilla volume of a bee");
+		helper.assertValueEqual(((io.github.stivengjekaj.originofspawns.mixin.BeeAccessor) loud).originofspawns$soundVolume(), 0.8F,
+				"two times the volume");
+		helper.succeed();
+	}
 }
