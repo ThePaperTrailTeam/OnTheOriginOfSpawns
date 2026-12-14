@@ -144,7 +144,7 @@ The husk and the drowned come out together in one alpha release.
   others that the mob families use. One element alone is not fair to the
   families that it counters.
 
-### Milestone 4: Full notebook
+### Milestone 4: Full notebook (done)
 
 - Add the charts of change over time.
 - Add the family tree and the phylogenetic tree.
