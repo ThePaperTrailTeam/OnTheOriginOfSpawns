@@ -149,11 +149,11 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Village Watch | Villageward | `spotted` | Two times the follow range | 10% less speed | Head: a dark, wide brow |
-| Village Wrath | Villageward | `crowd` | 30% more damage with a villager in 16 blocks | 10% less maximum health | Body: a banner pattern on the chest |
+| Village Wrath | Villageward | `crowd` | 30% more damage with a villager in 16 blocks | 10% less maximum health | Body: a forged ridge of thick iron down the chest |
 | Bell Call | Villageward | `alone` | When something hurts it, it calls the iron golems in 32 blocks | Players hear it from two times farther | Head: a bright mark on the nose |
 | Sworn Foe | Villageward | `player_death` | After a player dies, it stays angry at that player for 5 minutes | 10% less speed | Head: a scar across the eye |
 | Iron Grudge | Villageward | `melee` | Its anger lasts two times as long | 10% less maximum health | Head: red eyes |
-| Raid Breaker | Villageward, sub Smasher | `raid` | 30% more damage to raiders | 10% less maximum health | Arms: banner cloth on the arm |
+| Raid Breaker | Villageward, sub Smasher | `raid` | 30% more damage to raiders | 10% less maximum health | Arms: dents and scratches on the upper arms |
 
 ## Gene details
 
