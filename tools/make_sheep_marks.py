@@ -118,8 +118,8 @@ def long_staple():
     # locks hang free. The ends of some locks hang onto the edge of the
     # belly.
     lock = wool("#FCFAF2", 230)
-    shade = wool(WOOL_DEEP, 165)
-    deep = wool(WOOL_DARK, 200)
+    shade = wool(WOOL_DARK, 190)
+    deep = wool("#4E4E56", 225)
     r = 6
     while r < 16:
         width = 2 + noise100(r, 0, 8201) % 2
@@ -140,18 +140,20 @@ def long_staple():
 
 def winter_fleece():
     # A thick ruff round the neck: the first two rows of the body are light
-    # and thick, and a ragged, gray row behind them is the shadow of the
-    # ruff. The ruff goes on over the chest and over the back, the bottom,
+    # and thick, with gray curls, and a dark gray row behind them is the
+    # shadow of the ruff, so the ruff reads from the side. The ruff goes on over the chest and over the back, the bottom,
     # and the low back of the sides of the wool head.
     ruff = wool("#FCFAF2", 235)
-    shade = wool(WOOL_DEEP, 160)
-    put(ruff, wool_body([0, 1]))
+    curl = wool("#C8C8CC", 210)
+    shade = wool(WOOL_DARK, 200)
+    for p in wool_body([0, 1]):
+        (curl if (p[0] + p[1]) % 3 == 0 else ruff).put(p)
     put(ruff, BODY.cells("top"))
     put(ruff, WOOL_HEAD.cells(("back", "bottom")))
     for c in range(2, 6):
         put(ruff, WOOL_HEAD.side(c, 5, "front"))
-    put(shade, [p for p in wool_body([2]) if noise100(*p, 8301) < 75])
-    return [ruff, shade]
+    put(shade, wool_body([2]))
+    return [ruff, curl, shade]
 
 
 def dusk_fleece():
@@ -219,11 +221,17 @@ def quick_graze():
 
 def hay_belly():
     # A round, pale belly under the wool: a pale oval fills the middle of
-    # the belly of the skin. It shows on a sheared sheep.
+    # the belly of the skin, and it rounds out over the low columns of the
+    # sides. It shows on a sheared sheep.
     pale = Mark(SKIN_PALE, alpha=200)
     cells = [belly(c, r) for c in range(8) for r in range(3, 14)
              if ((c - 3.5) / 3.6) ** 2 + ((r - 8) / 5) ** 2 <= 1]
     put(pale, cells)
+    # The round belly also shows on the low columns of the sides.
+    for r in range(4, 13):
+        put(pale, flank(5, r))
+        if 5 <= r <= 11:
+            put(pale, flank(4, r))
     edge = soft(pale, [belly(c, r) for c in range(8) for r in range(2, 15)], 110)
     return [pale, edge]
 
@@ -260,6 +268,9 @@ def roman_nose():
         put(ridge, [face(2, r), face(3, r)])
     for c in (2, 3):
         lit.put(face(c, 0))
+    # In profile, the ridge shows on the front column of the sides.
+    for r in (0, 1, 2):
+        put(ridge, HEAD.side(0, r, "front"))
     return [ridge, lit]
 
 
@@ -289,11 +300,13 @@ def close_flock():
 
 def crag_foot():
     # Pale bands on the knees: a pale band round each leg at the knee, rows
-    # 6 and 7, with a ragged low edge.
-    band = Mark(SKIN_PALE, alpha=205)
+    # 6 and 7, with a ragged low edge and a darker row over it.
+    band = Mark("#F6F0E4", alpha=235)
+    shade = Mark(SKIN_DEEP, alpha=170)
     cells = LEG.cells(("right", "front", "left", "back"), rows=(6, 7))
     put(band, ragged(cells, LEG.cells(("right", "front", "left", "back"), rows=[7]), 60, 8901))
-    return [band]
+    put(shade, LEG.cells(("right", "front", "left", "back"), rows=[5]))
+    return [band, shade]
 
 
 def bellwether():

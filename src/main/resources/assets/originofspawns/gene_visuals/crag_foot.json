@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crag_foot_0.png",
-				"tint": "#E8DCC8"
+				"tint": "#F5F0E4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crag_foot_1.png",
+				"tint": "#6E5648"
 			}
 		}
 	]
