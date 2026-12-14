@@ -149,6 +149,13 @@ The visual column gives the region and the mark.
 | Mourner | Wailer | `crowd` | It heals 4 health when another stray dies in 12 blocks | 10% less speed | Cloth: a long, torn veil over the skull. This changes the model |
 | Ghostshot | Wailer | `shield` | Players more than 4 blocks away cannot see its arrows in flight | 10% less arrow damage | Hands: faded and see-through |
 
+## Display and parasite genes
+
+- Display genes: Frozen Gaze and Hollow Cry. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Iceplate and Permafrost.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
