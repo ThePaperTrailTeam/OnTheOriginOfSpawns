@@ -98,7 +98,7 @@ Each gene counts its own use.
 | Warriors | `melee` | Fighters hit up close |
 | Wayfarers | `unreached` | Explorers run past the mobs |
 | Fossors | `alone` | Miners dig alone in the caves |
-| Cultors | `golem` | Farms have iron golems |
+| Cultors | `crowd` | Farms and villages are full of animals and people, so the mobs come in groups to break through |
 
 - The same rule applies to the inherited family, through the main family.
 
@@ -121,16 +121,16 @@ Each gene counts its own use.
 |---|---|---|---|
 | Thick hide | 10 | 10% less damage taken | 10% less speed |
 | Night eyes | 10 | Night vision in the dark | Blindness for 3 seconds when the player first stands in full sun |
-| Cold blood | 5 | Hunger drops 20% more slowly | Weakness in snowy biomes |
+| Cold blood | 10 | Hunger drops 20% more slowly | Weakness in snowy biomes |
 | Gills | 10 | Two times the air under water | After 10 minutes in the sun on land, the air bar does not fill. It drops 10 air each second, and at 0 the player takes 2 drown damage each second. Water or rain sets the time back to 0 |
 | Lean frame | 10 | 15% more sprint speed | 2 fewer hearts |
 | Scent mask | 10 | Mobs notice the player from 25% nearer | Animals run from the player |
 | Hollow bones | 5 | 40% less fall damage | 30% more knockback taken |
 | Hard shell | 10 | 2 more armor points | The player sinks in water and swims 30% more slowly |
 | Heat sink | 10 | 40% less fire and lava damage | Powder snow freezes the player two times as fast |
-| Ruminant | 5 | Eat grass and leaves by use on the block: 1 food each | Meat gives half food |
+| Ruminant | 10 | Eat grass and leaves by use on the block: 1 food each | Meat gives half food |
 | Carnivore | 5 | Raw meat gives the food of cooked meat, with no hunger effect | Plant food gives half food |
-| Fat stores | 5 | Saturation drops 30% more slowly | 20% slower swim speed |
+| Fat stores | 10 | Saturation drops 30% more slowly | 20% slower swim speed |
 | Adrenaline | 15 | Under 4 hearts: Speed I and Strength I for 8 seconds, once each 60 seconds | Slowness I and Hunger I for 8 seconds after the burst |
 | Axolotl blood | 10 | Natural healing is 50% faster | Natural healing uses 50% more hunger |
 | Venom glands | 15 | Melee hits give Poison I for 3 seconds | Healing potions heal 50% less |
@@ -146,8 +146,8 @@ Each gene counts its own use.
 | Pack instinct | 10 | 15% more damage with a tame wolf or another player in 12 blocks | 15% less damage alone |
 | Symbiosis | 10 | Tame animals in 8 blocks heal the player half a heart each 10 seconds | The player takes 25% of the damage of those tame animals |
 | Immune memory | 10 | Each bad effect that the player survives is 20% shorter the next time, to 60% at most | Good effects are 20% shorter |
-| Tough stomach | 5 | No bad effect from rotten flesh, spider eyes, raw chicken, or pufferfish | Golden apples give half their effects |
-| Bioluminescence | 5 | The player gives light level 10. The light block removes itself 2 seconds after its player leaves it | Mobs notice the player from 50% farther at night |
+| Tough stomach | 10 | No bad effect from rotten flesh, spider eyes, raw chicken, or pufferfish | Golden apples give half their effects |
+| Bioluminescence | 10 | The player gives light level 10. The light block removes itself 2 seconds after its player leaves it | Mobs notice the player from 50% farther at night |
 | Mimic scent | 15 | Zombies, husks, and drowned do not target the player. After the player hits one of them, they target it again for 2 minutes | Villagers trade 20% worse, and iron golems are angry at the player |
 
 - "Notice" and "hear" use the vanilla visibility of the player. A range
