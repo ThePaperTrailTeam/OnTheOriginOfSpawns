@@ -145,6 +145,13 @@ The visual column gives the region and the mark.
 | Fire Crust | Cruster | `heat` | It takes no damage from fire, lava, and hot blocks | 10% less speed | Shell: a dark brown, burnt crust on the bottom |
 | Heavy Core | Cruster, sub Rebounder | `fall` | 50% knockback resistance, and it does not slide on ice | It bounces 30% less high | Shell: a dense, dark inner cube |
 
+## Display and parasite genes
+
+- Display genes: Ember Core and Strong Digest. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Hard Rind.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
