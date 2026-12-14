@@ -690,6 +690,7 @@ WOLF_CLOSEUPS = {key: nether_closeup(key, title)
                  for key, title in (("wolf", "Wolf, pale, wild"), ("wolf_tame", "Wolf, pale, tame, red collar"),
                                     ("wolf_angry", "Wolf, pale, angry"),
                                     *(("wolf_" + v, f"Wolf, {v}, wild") for v in pg.WOLF_VARIANTS))}
+POLAR_BEAR_CLOSEUPS = nether_closeup("polar_bear", "Polar bear")
 
 SPECIES = {
     "zombie": (pg.ZOMBIE_PATH, pg.BABY_PATH, CLOSEUPS),
@@ -738,6 +739,7 @@ SPECIES = {
     "ravager": (pg.RAVAGER_PATH, None, RAVAGER_CLOSEUPS),
     "creaking": (pg.CREAKING_PATH, None, CREAKING_CLOSEUPS),
     **{key: (pg.SPECIES[key][0], None, WOLF_CLOSEUPS[key]) for key in WOLF_CLOSEUPS},
+    "polar_bear": (pg.POLAR_BEAR_PATH, None, POLAR_BEAR_CLOSEUPS),
 }
 
 

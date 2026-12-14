@@ -103,6 +103,7 @@ WOLF_VARIANTS = ("ashen", "black", "chestnut", "rusty", "snowy", "spotted", "str
 WOLF_COLLAR_PATH = "assets/minecraft/textures/entity/wolf/wolf_collar.png"
 # The red dye: DyeColor.RED, texture diffuse color.
 WOLF_COLLAR_RED = (0xB0, 0x2E, 0x26)
+POLAR_BEAR_PATH = "assets/minecraft/textures/entity/bear/polarbear.png"
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
 DEFAULT_REGION_MAP = "originofspawns:textures/region/humanoid.png"
 
@@ -679,6 +680,15 @@ WOLF_FAMILIES = {
     "biters": ["strong_jaw", "hamstring", "rend", "throat_bite", "bone_crush", "snarl"],
 }
 
+# The families of the polar bear, from design/species/polar_bear.md.
+POLAR_BEAR_FAMILIES = {
+    "brawlers": ["heavy_paw", "armor_gnaw", "shield_swat", "pounce_charge", "red_fury", "frost_bite"],
+    "icehides": ["blubber", "ice_crust", "wet_fur", "shock_fat", "snow_pads", "den_wall"],
+    "cubkeepers": ["cub_call", "long_watch", "hot_blood", "warning_growl", "keen_watch", "shore_guard"],
+    "seafarers": ["strong_stroke", "boat_breaker", "slick_coat", "pull_down", "seal_hunter", "breach"],
+    "towerers": ["tall_stance", "hammer_blow", "wide_swipe", "front_guard", "looming", "bulk"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -773,6 +783,11 @@ WOLF_EXTRA = next_family_extra(WOLF_FAMILIES, {
     "bayers": ["fear_howl", "hot_temper"], "thickcoats": ["shaggy_fur", "frost_coat"],
     "biters": ["strong_jaw", "throat_bite"],
 }, "coursers")
+POLAR_BEAR_EXTRA = next_family_extra(POLAR_BEAR_FAMILIES, {
+    "brawlers": ["heavy_paw", "red_fury"], "icehides": ["ice_crust", "blubber"],
+    "cubkeepers": ["hot_blood", "warning_growl"], "seafarers": ["seal_hunter", "breach"],
+    "towerers": ["front_guard", "looming"],
+}, "seafarers")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1463,6 +1478,31 @@ WOLF_CUBES = [
 ]
 WOLF_FRAME, WOLF_CLOSEUP = (34, -15, 68, 34), ((68, 40), (0, 32))
 WOLF_LOOKS = {"wolf": 36, "wolf_tame": 99, "wolf_angry": 88, **{"wolf_" + v: 36 for v in WOLF_VARIANTS}}
+
+# The polar bear, from PolarBearModel. The head holds the head, the mouth
+# (the snout), and the two ears. The body has two cubes and turns by 90
+# degrees round x, so the back face of each cube is the back of the bear,
+# and its front face is the belly. The game scales the whole mesh by 1.2.
+# The previews draw it at 1 times its size: the scale does not change the
+# texture or the shares of the render.
+POLAR_BEAR_PIVOTS = {
+    "head": (0, 10, -16), "body": (-2, 9, 12, 90, 0, 0),
+    "right_hind_leg": (-4.5, 14, 6), "left_hind_leg": (4.5, 14, 6),
+    "right_front_leg": (-3.5, 14, -8), "left_front_leg": (3.5, 14, -8),
+}
+POLAR_BEAR_CUBES = [
+    ("head", (0, 0), (-3.5, -3, -3), (7, 7, 7), False),
+    ("head", (0, 44), (-2.5, 1, -6), (5, 3, 3), False),
+    ("head", (26, 0), (-4.5, -4, -1), (2, 2, 1), False),
+    ("head", (26, 0), (2.5, -4, -1), (2, 2, 1), True),
+    ("body", (0, 19), (-5, -13, -7), (14, 14, 11), False),
+    ("body", (39, 0), (-4, -25, -7), (12, 12, 10), False),
+    ("right_hind_leg", (50, 22), (-2, 0, -2), (4, 10, 8), False),
+    ("left_hind_leg", (50, 22), (-2, 0, -2), (4, 10, 8), False),
+    ("right_front_leg", (50, 40), (-2, 0, -2), (4, 10, 6), False),
+    ("left_front_leg", (50, 40), (-2, 0, -2), (4, 10, 6), False),
+]
+POLAR_BEAR_FRAME, POLAR_BEAR_CLOSEUP = (24, -1, 48, 26), ((50, 28), (0, 14))
 CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP = (28, 27, 56, 56), ((56, 56), (0, 1))
 
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
@@ -1499,6 +1539,8 @@ NETHER_LOOKS = {
 }
 NETHER_LOOKS.update({key: (WOLF_CUBES, wolf_pivots(angle), None, [], WOLF_FRAME, WOLF_CLOSEUP, False)
                      for key, angle in WOLF_LOOKS.items()})
+NETHER_LOOKS["polar_bear"] = (POLAR_BEAR_CUBES, POLAR_BEAR_PIVOTS, None, [], POLAR_BEAR_FRAME, POLAR_BEAR_CLOSEUP,
+                              False)
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2110,6 +2152,7 @@ SPECIES = {
     "wolf_tame": (WOLF_VARIANT_PATH.format("tame"), None, WOLF_FAMILIES, WOLF_EXTRA, []),
     "wolf_angry": (WOLF_VARIANT_PATH.format("angry"), None, WOLF_FAMILIES, WOLF_EXTRA, []),
     **{"wolf_" + v: (WOLF_VARIANT_PATH.format(v), None, WOLF_FAMILIES, WOLF_EXTRA, []) for v in WOLF_VARIANTS},
+    "polar_bear": (POLAR_BEAR_PATH, None, POLAR_BEAR_FAMILIES, POLAR_BEAR_EXTRA, []),
 }
 
 
@@ -2204,9 +2247,9 @@ def set_mob(species):
     MOB["wind"] = None
     MOB["held"] = (stone_sword() if species == "wither_skeleton"
                    else carried_block() if species == "enderman_carrying" else [])
-    # The bones of the skeleton horse are near white, so its previews have a
-    # mid gray background. The other species have a white background.
-    MOB["background"] = GRAY if species == "skeleton_horse" else WHITE
+    # The bones of the skeleton horse and the fur of the polar bear are near
+    # white, so their previews have a mid gray background. The other species have a white background.
+    MOB["background"] = GRAY if species in ("skeleton_horse", "polar_bear") else WHITE
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.
@@ -2257,6 +2300,11 @@ def set_mob(species):
             # previews draw it 2 times larger.
             MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
             MOB["grow"] = 2
+        if species == "polar_bear":
+            # The polar bear is long, and the player sees its back. Its sheets
+            # look down on it a little from the front at a turn, from behind
+            # at a turn, and from the side.
+            MOB["sheet_views"] = [(-35, 20), (145, 20), (-90, 5)]
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
 
 
