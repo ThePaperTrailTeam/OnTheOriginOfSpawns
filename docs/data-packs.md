@@ -1394,6 +1394,74 @@ The records are `variation_under_nature`, `struggle_for_existence`,
   `face/unknown/<path>.png`. Both are 16 by 16 pixels. A resource pack can
   add them.
 
+## Royal Society
+
+The Royal Society uses the vanilla data formats.
+A data pack can replace each of these files.
+
+### Naturalist trades
+
+The Naturalist has one trade set for each level, from 1 (Novice) to 5
+(Master):
+
+    data/originofspawns/trade_set/naturalist/level_<N>.json
+
+Each trade set offers all the trades of its tag, so `amount` is the count of
+trades in the tag.
+The tag is at:
+
+    data/originofspawns/tags/villager_trade/naturalist/level_<N>.json
+
+Each trade is a vanilla villager trade, with `wants`, `gives`, `max_uses`,
+`xp`, and `reputation_discount`:
+
+    data/originofspawns/villager_trade/naturalist/<N>/<name>.json
+
+| Level | Buys, for 1 emerald | Sells |
+|---|---|---|
+| 1 | 32 rotten flesh, or 16 bones | Beagle Notebook for 3 emeralds |
+| 2 | 12 spider eyes, or 12 string | spyglass for 5 |
+| 3 | 8 gunpowder, or 8 ender pearls | field notes for 8 |
+| 4 | 4 blaze rods, or 4 phantom membranes | Royal Society desk for 12 |
+| 5 | 2 shulker shells | rare field notes for 20 |
+
+The job site of the Naturalist is the point of interest
+`originofspawns:royal_society_desk`.
+It is in the vanilla tag `point_of_interest_type/acquirable_job_site`.
+
+### The desk
+
+- The recipe is `data/originofspawns/recipe/royal_society_desk.json`.
+- The block drops itself with
+  `data/originofspawns/loot_table/blocks/royal_society_desk.json`.
+- The cost of a share is in the code: 1 level for each 20 new pages, rounded
+  up, and 30 levels at most.
+
+### The study
+
+- The five studies are the structure files
+  `data/originofspawns/structure/village/<type>/houses/<type>_study.nbt`.
+  The types are `plains`, `desert`, `savanna`, `snowy`, and `taiga`.
+- When the server starts, the mod adds each study to the pool
+  `minecraft:village/<type>/houses`.
+  The pool files do not change, so a data pack that replaces a pool still
+  gets the study.
+  The log shows the weight of the study in each pool.
+- The weight comes from a chance for each type, so that about one village in
+  three has a study.
+- The chest of the study uses the loot table
+  `data/originofspawns/loot_table/chests/village/study.json`: paper, a book,
+  and a spyglass.
+
+### Notebook items
+
+A Beagle Notebook item keeps two data components:
+
+| Component | Value |
+|---|---|
+| `originofspawns:notebook_owner` | `id` (the UUID of the owner) and `name` |
+| `originofspawns:notebook_pages` | `families`, `genes`, and `observed`: the copy of the pages of the owner |
+
 ## Debug commands
 
 The commands need permission level 2.
