@@ -498,6 +498,10 @@ Version 1.0.0 has these 30 perks:
   the perks and the classes.
   For example, a server where most players picked one family selects for
   mobs that resist that family.
+- Each class and each perk has a pressure weight, in its data. The weight
+  multiplies its daily pressure. A pressure with few counter genes gets a
+  higher weight, so that the mobs adapt to each class and each perk. See
+  design/player.md for the weights.
 
 ## Evolution classes
 
@@ -588,6 +592,8 @@ Version 1.0.0 has these 30 perks:
   The sketch changes when the genes change.
 - The notebook gives predictions.
   For example: "Zombies in hot biomes move toward fire immunity."
+  A prediction needs a rise of 0.5% or more of one gene in the last 3 days.
+  That is about 5 deaths at the default selection rate.
 
 ## Darwin content
 
