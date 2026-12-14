@@ -22,8 +22,8 @@ column c + 4 of the sides of the low cube. On the top, row r is at the same z
 as column r of the high sides.
 
 Each gene keeps to its own zone, so that the marks stack:
-- The shell. Trident Shell has two steel bands round the shell, Trident
-  Guard has one silver ring in the middle. The other shell marks leave the
+- The shell. Trident Shell has two raised growth ridges round the shell,
+  Trident Guard has one band of pale nacre in the middle. The other shell marks leave the
   bands clear. Sun Shell has the top, and Sealed Shell has a scar across the
   top. Coral Crust has the high rows of the high sides, and Layered Shell the
   low rows. Barnacle Hide has the high rows of the low sides, and Tide Shield
@@ -177,22 +177,23 @@ def band(mark, edge, cols, light=None):
 
 
 def trident_shell():
-    # Steel bands round the shell: two dark steel bands go round the shell,
-    # with a pale edge and bright rivets on the top.
-    steel = Mark("#5A646C")
-    edge = Mark("#B8C4CC")
-    rivet = Mark("#E8F0F4")
+    # Growth ridges round the shell: two raised, darker ridges go round the
+    # shell, with a pale lip and worn knobs on the top.
+    steel = Mark("#8A7E66")
+    edge = Mark("#C8BC9E")
+    rivet = Mark("#E0D6BC")
     band(steel, edge, (3, 4), rivet)
     band(steel, edge, (11, 12), rivet)
     return [steel, edge, rivet]
 
 
 def trident_guard():
-    # A silver ring: one bright silver ring goes round the middle of the
-    # shell, with a blue gem on the top and on each side.
-    silver = Mark("#E0E8EE")
-    shade = Mark("#98A4AC")
-    gem = Mark("#2A70E0")
+    # A band of nacre: one band of pale, pearly nacre shows round the middle
+    # of the shell, where the outer shell wore away, with a sea-green sheen
+    # on the top and on each side.
+    silver = Mark("#D8D4CC")
+    shade = Mark("#A8A498")
+    gem = Mark("#7AA8B0")
     band(silver, shade, (7, 8))
     gem.put([at(HIGH, "top", c, r) for c in (6, 7) for r in (7, 8)])
     put_side(gem, HIGH, [(7, 4), (8, 4), (7, 5), (8, 5)])
@@ -202,7 +203,7 @@ def trident_guard():
 def sun_shell():
     # A dark, sun-baked shell: the top of the shell is dark brown, baked by
     # the sun, with pale cracks.
-    baked = Mark("#4A3220")
+    baked = Mark("#7A6448")
     crack = Mark("#C8A880")
     scar = scar_cells()
     for x, y, col, row in top_cells():
@@ -242,8 +243,8 @@ def sealed_shell():
 def coral_crust():
     # Pink coral patches: round patches of pink coral, with pale tips, on the
     # high rows of the high sides.
-    pink = Mark("#F070A0")
-    pale = Mark("#FFC8DC")
+    pink = Mark("#C87890")
+    pale = Mark("#E8B8C4")
     for c, r in high_side_cells(range(0, 5)):
         n = noise100(c // 2, r // 2, 9301)
         if n < 55:
@@ -290,11 +291,11 @@ def tide_shield():
 
 
 def hull_ram():
-    # A dark red rim: the lip of the opening, at the mouth end of the low
-    # sides, is dark red, with a dark edge, and a dark red line goes along
+    # A rust brown rim: the lip of the opening, at the mouth end of the low
+    # sides, is rust brown, with a dark edge, and a rust brown line goes along
     # the low edge of the +z end of the high cube.
-    red = Mark("#7A1010")
-    dark = Mark("#3A0606")
+    red = Mark("#6A4434")
+    dark = Mark("#4A3026")
     for c, r in LIP:
         (dark if c == 6 or r == 7 else red).put(side(LOW, c, r))
     put(red, HIGH, ("back",), rows=(8,))
@@ -354,9 +355,9 @@ def ink_veil():
     # coil end of the low cube, and follow the spiral of the shell. Each
     # streak has a dark core, a soft, see-through edge with a little purple,
     # and a ragged end. Long, curved smears run on along the bottom.
-    core = Mark("#0C0C1A")
-    edge = Mark("#2A1E3E", alpha=150)
-    tint = Mark("#3A2456", alpha=110)
+    core = Mark("#4E4A5C")
+    edge = Mark("#625C70", alpha=150)
+    tint = Mark("#706A80", alpha=110)
     # The spiral turns round a point over the middle of the coil end. A
     # streak follows a curve where the distance from that point, plus a
     # slow turn with the angle, is near a whole step.
@@ -449,7 +450,7 @@ def quick_ram():
 def thick_ink():
     # Black ink round the eyes: thick bands of black ink over and under each
     # eye, and along the top edge of the body near the shell.
-    ink = Mark("#06060A")
+    ink = Mark("#26242C")
     put_side(ink, BODY, [(c, r) for c in range(5, 12) for r in (1, 3)])
     put_side(ink, BODY, [(c, 0) for c in range(8, 13)])
     return [ink]
@@ -468,8 +469,8 @@ def dodge_jet_model():
 
     def eye(f, x, y):
         if f in ("right", "left") and (x, y) == (1, 1):
-            return "#000000"
-        return "#F4FFFF" if f in ("right", "left") else "#B8D0D0"
+            return "#1A1C1E"
+        return "#E4ECEA" if f in ("right", "left") else "#B8D0D0"
     paint_box(im, 0, 0, 1, 3, 3, eye)
     parts = [{"bone": "body", "uv": [0, 0], "from": [5, -3.5, 1], "size": [1, 3, 3]},
              {"bone": "body", "uv": [0, 0], "from": [-6, -3.5, 1], "size": [1, 3, 3], "mirror": True}]
@@ -510,8 +511,8 @@ def sour_ink():
     # of the body at the sides of the green mark, on the bottom of the body,
     # and round the edge of the opening on the roof and the bottom of the
     # shell.
-    purple = Mark("#8A2AC8")
-    pale = Mark("#E0A8FF")
+    purple = Mark("#7A5A86")
+    pale = Mark("#B8A0C0")
     cells = [(x, y, col, row) for x, y, f, col, row in pixels(BODY, ("bottom",))
              if not (3 <= col <= 6 and 4 <= row <= 9)]
     cells += [(x, y, col, row) for x, y, f, col, row in pixels(BODY, ("top",), rows=range(3, 12))
@@ -532,8 +533,8 @@ def kin_current():
     # the top of the body, between the eyes, where the shell does not cover
     # it, on the bottom of the body, and as a long wave on the +z end of the
     # high cube, over the mouth, where the riders and the player see it.
-    green = Mark("#30D060")
-    pale = Mark("#C8FFD8")
+    green = Mark("#5A9A5A")
+    pale = Mark("#A8CCA8")
     top_wave = {(3, 4), (4, 3), (5, 4), (6, 3), (3, 5), (6, 5), (4, 6), (5, 6), (4, 7), (5, 7)}
     for x, y, f, col, row in pixels(BODY, ("top",), cols=range(3, 7), rows=range(3, 9)):
         (green if (col, row) in top_wave else pale).put((x, y))
@@ -641,7 +642,7 @@ def breath_ram():
 def breath_ram_model():
     # Blue tips: two short, soft tentacles at the low corners of the mouth,
     # with bright blue tips.
-    tentacle_pair("breath_ram_tentacles", "lower_mouth", 3.5, 1, ((2, 70), (2, 50), (2, 35)), ("#30A0FF", 1),
+    tentacle_pair("breath_ram_tentacles", "lower_mouth", 3.5, 1, ((2, 70), (2, 50), (2, 35)), ("#7AA8A0", 1),
                   width=2)
 
 
@@ -652,7 +653,7 @@ def last_current():
 def last_current_model():
     # Pale tips: two short, soft tentacles in the middle of the top of the
     # mouth, with pale, white tips.
-    tentacle_pair("last_current_tentacles", "upper_mouth", 1, -1.5, ((2, 90), (2, 75), (2, 60)), ("#F0F4F0", 1),
+    tentacle_pair("last_current_tentacles", "upper_mouth", 1, -1.5, ((2, 90), (2, 75), (2, 60)), ("#E0E6DE", 1),
                   width=2)
 
 
@@ -663,7 +664,7 @@ def wide_ink():
 def wide_ink_model():
     # Black tips: two short, soft tentacles in the middle of the bottom of
     # the mouth, that hang down, with black tips.
-    tentacle_pair("wide_ink_tentacles", "lower_mouth", 1, 1.5, ((2, 60), (2, 40), (2, 25)), ("#050508", 1),
+    tentacle_pair("wide_ink_tentacles", "lower_mouth", 1, 1.5, ((2, 60), (2, 40), (2, 25)), ("#2A2A30", 1),
                   width=2)
 
 
@@ -674,8 +675,8 @@ def quick_ink():
 def quick_ink_model():
     # Purple rings: two soft tentacles at the sides of the low part of the
     # mouth, with a purple ring at the end of each cube.
-    tentacle_pair("quick_ink_tentacles", "lower_mouth", 4.5, -1, ((2, 75), (2, 60), (2, 45)), ("#8A2AC8", 1),
-                  ring="#A040E0", width=2)
+    tentacle_pair("quick_ink_tentacles", "lower_mouth", 4.5, -1, ((2, 75), (2, 60), (2, 45)), ("#6A4A6E", 1),
+                  ring="#7E5A80", width=2)
 
 
 def wake_jet():
@@ -685,8 +686,8 @@ def wake_jet():
 def wake_jet_model():
     # White wake marks: two soft tentacles at the sides of the high part of
     # the mouth, with a white ring at the end of each cube, as a wake.
-    tentacle_pair("wake_jet_tentacles", "upper_mouth", 4.5, 0.5, ((2, 85), (2, 70), (2, 55)), ("#FFFFFF", 1),
-                  ring="#F0F8FF", width=2)
+    tentacle_pair("wake_jet_tentacles", "upper_mouth", 4.5, 0.5, ((2, 85), (2, 70), (2, 55)), ("#E4ECE6", 1),
+                  ring="#D8E2DC", width=2)
 
 
 def ink_rush():
@@ -697,7 +698,7 @@ def ink_rush_model():
     # Streaked tentacles: two soft tentacles in the middle of the mouth,
     # dark, with a dark streak ring on each cube.
     tentacle_pair("ink_rush_tentacles", "inner_mouth", 1, 0, ((2, 80), (2, 65), (2, 50)), ("#1A1A22", 1),
-                  ring="#101018", width=2)
+                  ring="#3A3A40", width=2)
 
 
 GENES = {

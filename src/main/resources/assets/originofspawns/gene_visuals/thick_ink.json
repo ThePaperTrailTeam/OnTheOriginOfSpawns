@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_ink_0.png",
-				"tint": "#0F0F13"
+				"tint": "#26242C"
 			}
 		}
 	]
