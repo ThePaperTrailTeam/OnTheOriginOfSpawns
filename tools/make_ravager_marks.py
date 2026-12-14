@@ -634,4 +634,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="ravager genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="ravager genes",
+              texture="assets/minecraft/textures/entity/illager/ravager.png")
