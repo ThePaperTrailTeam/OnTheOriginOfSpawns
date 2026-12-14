@@ -4,14 +4,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/brood_0.png",
-				"tint": "#D8D0B8"
+				"tint": "#D4CBB0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/brood_1.png",
-				"tint": "#2A2420"
+				"tint": "#3A2C2A"
 			}
 		}
 	]

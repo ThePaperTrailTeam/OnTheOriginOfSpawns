@@ -4,7 +4,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frenzy_0.png",
-				"tint": "#121818"
+				"tint": "#1E4A52"
 			}
 		},
 		{
@@ -18,7 +18,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frenzy_2.png",
-				"tint": "#8E1A1A"
+				"tint": "#6A2630"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/frenzy_3.png",
+				"tint": "#A85A52"
 			}
 		}
 	]

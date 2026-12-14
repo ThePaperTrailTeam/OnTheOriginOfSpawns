@@ -11,7 +11,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotgut_0.png",
-				"tint": "#4E6A22"
+				"tint": "#5E7A2A"
 			},
 			"order": -6
 		},
@@ -26,7 +26,22 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotgut_1.png",
-				"tint": "#16180E"
+				"tint": "#2E3A1A"
+			},
+			"order": -6
+		},
+		{
+			"regions": [
+				"torso",
+				"arms"
+			],
+			"materials": [
+				"cloth"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rotgut_2.png",
+				"tint": "#5E7A2A"
 			},
 			"order": -6
 		}

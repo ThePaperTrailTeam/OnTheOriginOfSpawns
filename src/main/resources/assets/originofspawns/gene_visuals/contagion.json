@@ -4,7 +4,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/contagion_0.png",
-				"tint": "#2E3A12"
+				"tint": "#34401A"
 			},
 			"order": -1
 		},
@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/contagion_1.png",
-				"tint": "#7FA83A"
+				"tint": "#7E9E36"
 			},
 			"order": -1
 		},
@@ -20,7 +20,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/contagion_2.png",
-				"tint": "#D2EE78"
+				"tint": "#B6CC66"
 			},
 			"order": -1
 		}

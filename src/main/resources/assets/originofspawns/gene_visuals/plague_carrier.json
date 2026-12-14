@@ -7,7 +7,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/plague_carrier_0.png",
-				"tint": "#A3AC93"
+				"tint": "#A6AE92"
 			},
 			"order": -2
 		},
@@ -18,7 +18,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/plague_carrier_1.png",
-				"tint": "#4C5644"
+				"tint": "#4E5A44"
 			},
 			"order": -2
 		}

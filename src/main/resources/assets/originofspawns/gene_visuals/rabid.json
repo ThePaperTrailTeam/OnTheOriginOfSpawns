@@ -4,28 +4,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rabid_0.png",
-				"tint": "#B42828"
+				"tint": "#A0283A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rabid_1.png",
-				"tint": "#C2554A"
+				"tint": "#B85448"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rabid_2.png",
-				"tint": "#ECEFE2"
+				"tint": "#DCE0CC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rabid_3.png",
-				"tint": "#ECEFE2"
+				"tint": "#DCE0CC"
 			}
 		}
 	]

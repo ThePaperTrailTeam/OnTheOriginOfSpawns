@@ -107,6 +107,51 @@ class Mark:
         return self
 
 
+# The vanilla textures, read once from the Minecraft jar.
+_VANILLA = {}
+
+
+def vanilla(path="assets/minecraft/textures/entity/zombie/zombie.png"):
+    """Return a vanilla texture. The zombie texture is the default."""
+    if path not in _VANILLA:
+        import preview_genes
+        _VANILLA[path] = preview_genes.find_zombie_texture(path).convert("RGBA")
+    return _VANILLA[path]
+
+
+def luma(color):
+    return (color[0] * 299 + color[1] * 587 + color[2] * 114) / 1000
+
+
+def local_mean(tex, p):
+    """Return the mean value of the opaque vanilla pixels in a 5x5 box around p."""
+    x0, y0 = p
+    total, count = 0, 0
+    for y in range(max(0, y0 - 2), min(tex.height, y0 + 3)):
+        for x in range(max(0, x0 - 2), min(tex.width, x0 + 3)):
+            c = tex.getpixel((x, y))
+            if c[3]:
+                total += luma(c)
+                count += 1
+    return total / count if count else 1
+
+
+def grain(mark, pixels, gray=255, depth=0.9, tex=None):
+    """Put pixels with the light and dark noise of the vanilla texture.
+
+    The gray of each pixel follows the value of the vanilla pixel under it,
+    relative to the mean value of the pixels around it. So the mark keeps
+    the noise of the texture and changes only its color. depth 0 gives a
+    flat gray.
+    """
+    tex = tex or vanilla()
+    for p in pixels if isinstance(pixels, list) else [pixels]:
+        mean = local_mean(tex, p)
+        k = 1 + depth * (luma(tex.getpixel(p)) - mean) / max(mean, 1)
+        mark.put(p, max(60, min(255, round(gray * k))))
+    return mark
+
+
 def head_side(side, col, row):
     """Return a pixel of a side of the head. Column 0 is next to the face."""
     return (7 - col, 8 + row) if side == 0 else (16 + col, 8 + row)
@@ -126,21 +171,23 @@ SKIN = "#71955B"
 
 def lunger():
     # Strained, torn knees: the cloth is torn all around the knee, with holes,
-    # red scrapes, and frayed threads from row 2 to row 5.
-    hole = Mark("#16121E")
-    scrape = Mark("#9A2A22")
-    thread = Mark("#B8B2C8")
-    hole.put(leg(FRONT, 1, 4)).put(leg(FRONT, 2, 5))
-    scrape.put(leg(FRONT, 2, 4)).put(leg(FRONT, 1, 5), 200)
-    thread.put(leg(FRONT, 0, 4)).put(leg(FRONT, 3, 5), 210).put(leg(FRONT, 1, 3), 190)
-    thread.put(leg(FRONT, 2, 2), 170)
-    hole.put(leg(OUTER, 1, 3)).put(leg(OUTER, 1, 4)).put(leg(OUTER, 2, 5))
-    thread.put(leg(OUTER, 2, 4), 200).put(leg(OUTER, 0, 5), 190).put(leg(OUTER, 1, 2), 170)
-    hole.put(leg(BACK, 1, 4)).put(leg(BACK, 2, 4))
-    scrape.put(leg(BACK, 2, 5), 200)
-    thread.put(leg(BACK, 0, 3), 190).put(leg(BACK, 3, 5), 170)
+    # red scrapes, and frayed threads from row 2 to row 5. The holes are the
+    # dark color of the folds of the pants, and the threads are a light blue
+    # of the pants cloth, so the tear looks like the same cloth.
+    hole = Mark("#1E1A44")
+    scrape = Mark("#7E2A2C")
+    thread = Mark("#8A86D2")
+    hole.put(leg(FRONT, 1, 4)).put(leg(FRONT, 2, 5), 230)
+    grain(scrape, leg(FRONT, 2, 4)).put(leg(FRONT, 1, 5), 210)
+    thread.put(leg(FRONT, 0, 4), 230).put(leg(FRONT, 3, 5), 210).put(leg(FRONT, 1, 3), 190)
+    thread.put(leg(FRONT, 2, 2), 175)
+    hole.put(leg(OUTER, 1, 3)).put(leg(OUTER, 1, 4), 230).put(leg(OUTER, 2, 5))
+    thread.put(leg(OUTER, 2, 4), 200).put(leg(OUTER, 0, 5), 190).put(leg(OUTER, 1, 2), 175)
+    hole.put(leg(BACK, 1, 4)).put(leg(BACK, 2, 4), 230)
+    scrape.put(leg(BACK, 2, 5), 210)
+    thread.put(leg(BACK, 0, 3), 190).put(leg(BACK, 3, 5), 175)
     hole.put(leg(INNER, 2, 3))
-    thread.put(leg(INNER, 1, 4), 190).put(leg(INNER, 2, 2), 170)
+    thread.put(leg(INNER, 1, 4), 190).put(leg(INNER, 2, 2), 175)
     return [hole, scrape, thread]
 
 
@@ -167,20 +214,25 @@ NO_EDGE.update({(SHIRT_BACK, c): (2,) for c in range(1, 7)})
 def frenzy():
     # A ruined shirt, like the shirt of the drowned: the cloth is torn away
     # at the bottom of the shirt and at the sleeves, so the skin shows, with
-    # a deep rip in the middle of the chest. Claw scratches on the forearms.
-    tear = Mark("#121818")
+    # a deep rip in the middle of the chest. The torn edge is the dark color
+    # of the folds of the shirt, not black. Two scratches cross each forearm.
+    tear = Mark("#1E4A52")
     skin = Mark(SKIN)
     for face in SIDES:
-        tear.put(arm(face, 0, 2)).put(arm(face, 3, 2)).put(arm(face, 2, 3), 200)
-        skin.put(arm(face, 0, 3)).put(arm(face, 1, 2), 225).put(arm(face, 1, 3)).put(arm(face, 3, 3), 225)
+        tear.put(arm(face, 0, 2), 230).put(arm(face, 3, 2), 230).put(arm(face, 2, 3), 200)
+        grain(skin, arm(face, 0, 3) + arm(face, 1, 2) + arm(face, 1, 3) + arm(face, 3, 3), 235)
     ruin(tear, skin, CHEST, (1, 2, 1, 5, 4, 2, 1, 2))
     ruin(tear, skin, SHIRT_BACK, (3, 1, 2, 1, 2, 1, 2, 3))
     ruin(tear, skin, RIGHT_SIDE, (2, 3, 1, 2))
     ruin(tear, skin, LEFT_SIDE, (1, 2, 3, 2))
-    scratch = Mark("#8E1A1A")
+    # The scratches: a dark red line with a soft, pink edge on the skin.
+    scratch = Mark("#6A2630")
+    edge = Mark("#A85A52", alpha=120)
     for col, row in ((0, 4), (1, 5), (2, 6), (2, 4), (3, 5)):
-        scratch.put(arm(FRONT, col, row), 255 if row < 6 else 190)
-    return [tear, skin, scratch]
+        grain(scratch, arm(FRONT, col, row), 245 if row < 6 else 215)
+    for col, row in ((1, 4), (3, 4), (0, 5)):
+        edge.put(arm(FRONT, col, row))
+    return [tear, skin, scratch, edge]
 
 
 def bloodscent():
@@ -201,18 +253,19 @@ def bloodscent():
 
 def rabid():
     # A feverish look: red rims around the eyes and flushed cheeks, and foam
-    # at the corners of the mouth that runs along the jaw.
-    rim = Mark("#B42828")
+    # at the corners of the mouth that runs along the jaw. The red moves to
+    # purple in the dark pixels. The foam is a pale green gray, not white.
+    rim = Mark("#A0283A")
     for x in (9, 10, 13, 14):
         rim.put((x, 11), 210)
-    rim.put((9, 13), 255).put((14, 13), 255)
-    fever = Mark("#C2554A")
+    rim.put((9, 13), 245).put((14, 13), 245)
+    fever = Mark("#B85448", alpha=200)
     for x in (8, 15):
-        fever.put((x, 12), 230).put((x, 13), 255)
-    foam = Mark("#ECEFE2", alpha=235)
-    foam.put((9, 15), 255).put((14, 15), 255).put((8, 15), 225).put((15, 15), 225)
+        grain(fever, (x, 12), 230).put((x, 13), 250)
+    foam = Mark("#DCE0CC", alpha=225)
+    foam.put((9, 15), 255).put((14, 15), 255).put((8, 15), 220).put((15, 15), 220)
     # Thin foam over the mouth corners, so that the foam is not a hard block.
-    bubbles = Mark("#ECEFE2", alpha=140)
+    bubbles = Mark("#DCE0CC", alpha=130)
     bubbles.put((9, 14)).put((14, 14))
     return [rim, fever, foam, bubbles]
 
@@ -249,15 +302,33 @@ def patches(faces, rows, count, seed):
 
 
 def shade():
-    # Dark, mottled patches on the arms and the legs. They are near black and
-    # opaque, so that they keep the most contrast when the zombie is
+    # Dark, mottled patches on the arms and the legs, like deep shadow on the
+    # skin and the cloth. The patches are a dark blue violet, not black, and
+    # they keep the noise of the texture. A thin blend ring makes their edges
+    # soft. They are dark, so that they keep contrast when the zombie is
     # translucent at night. They go under the marks of other genes (order -2).
-    dark = Mark("#0E1014", order=-2)
-    for face, col, row, gray in patches(SIDES, range(4, 8), 2, 3):
-        dark.put(arm(face, col, row), gray)
-    for face, col, row, gray in patches(SIDES, range(0, 10), 4, 11):
-        dark.put(leg(face, col, row), gray)
-    return [dark]
+    dark = Mark("#2A2840", order=-2)
+    blend = Mark("#2A2840", alpha=110, order=-2)
+    core = []
+    for face, col, row, _ in patches(SIDES, range(4, 8), 2, 3):
+        core += arm(face, col, row)
+    for face, col, row, _ in patches(SIDES, range(0, 10), 3, 11):
+        core += leg(face, col, row)
+    grain(dark, core, 225)
+    # The blend goes on the pixels that touch two or more pixels of a patch,
+    # so it rounds the corners and does not make a ring of its own.
+    touch = {}
+    for x, y in core:
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            touch[(x + dx, y + dy)] = touch.get((x + dx, y + dy), 0) + 1
+    near = {p for p, n in touch.items() if n >= 2}
+    limbs = set()
+    for face in SIDES:
+        for col in range(4):
+            limbs.update(p for row in range(8) for p in arm(face, col, row))
+            limbs.update(p for row in range(12) for p in leg(face, col, row))
+    grain(blend, sorted(near & limbs - set(core)), 225)
+    return [dark, blend]
 
 
 def burrower():
@@ -325,17 +396,20 @@ def blob(core, rim, center, ring):
 
 
 def bloat():
-    # Swollen green blotches on the shirt, on pixels that no other gene marks.
-    # The swollen body is the gene model bloat_body. It uses the mob texture,
-    # so these blotches and the marks of other genes show on it.
-    core = Mark("#9DB64C")
-    rim = Mark("#6A852A")
-    blob(core, rim, (21, 24), [(21, 23), (22, 23), (22, 24), (21, 25)])
-    blob(core, rim, (26, 25), [(25, 25), (26, 26), (25, 26)])
-    blob(core, rim, (35, 24), [(34, 24), (35, 25), (36, 24)])
-    blob(core, rim, (37, 26), [(37, 25), (38, 26)])
-    blob(core, rim, (17, 23), [(18, 23), (17, 24)])
-    blob(core, rim, (29, 24), [(30, 24), (29, 25)])
+    # Swollen, wet stains on the shirt, on pixels that no other gene marks: a
+    # light core and a darker, translucent ring. They keep the noise of the
+    # cloth. The swollen body is the gene model bloat_body. It uses the mob
+    # texture, so these stains and the marks of other genes show on it.
+    core = Mark("#A4B850")
+    rim = Mark("#5E7A2A", alpha=190)
+    for center, ring in (((21, 24), [(21, 23), (22, 23), (22, 24), (21, 25)]),
+                         ((26, 25), [(25, 25), (26, 26), (25, 26)]),
+                         ((35, 24), [(34, 24), (35, 25), (36, 24)]),
+                         ((37, 26), [(37, 25), (38, 26)]),
+                         ((17, 23), [(18, 23), (17, 24)]),
+                         ((29, 24), [(30, 24), (29, 25)])):
+        grain(core, center, 245, 0.5)
+        grain(rim, ring, 225)
     return [core, rim]
 
 
@@ -443,30 +517,33 @@ def packcaller():
 
 def brood():
     # The ribs show through: a spine and two ribs on the upper back, and one
-    # rib on each side of the shirt, with dark gaps between the bones.
-    bone = Mark("#D8D0B8")
-    gap = Mark("#2A2420")
+    # rib on each side of the shirt, with dark gaps between the bones. The
+    # bone is lit from the top. The gaps are a dark, warm brown, not black.
+    bone = Mark("#D4CBB0")
+    gap = Mark("#3A2C2A")
     for x in (35, 36):
-        bone.put((x, 20)).put((x, 22))
+        bone.put((x, 20), 255).put((x, 22), 225)
     for x in (34, 37):
         gap.put((x, 22))
     for x in range(34, 38):
-        bone.put((x, 21), 235).put((x, 23), 215)
+        bone.put((x, 21), 240 if x % 2 else 225).put((x, 23), 200 if x % 2 else 185)
     for face in (RIGHT_SIDE, LEFT_SIDE):
         for col in range(4):
-            gap.put(body(face, col, 1))
-            bone.put(body(face, col, 2), 235 if col % 2 else 215)
+            gap.put(body(face, col, 1), 230)
+            bone.put(body(face, col, 2), 230 if col % 2 else 205)
     return [bone, gap]
 
 
 def rally():
     # A red band of cloth around each forearm, in the last row of the arm,
-    # with two loose ends on the back. It stops where the Mender seam is.
-    band = Mark("#9B2D23")
+    # with two loose ends on the back. It keeps the noise of the skin under
+    # it, so it looks like cloth and not like paint. It stops where the
+    # Mender seam is.
+    band = Mark("#9E3026")
     for face in SIDES:
         for col in range(4):
             if (face, col) != (OUTER, 1):
-                band.put(arm(face, col, 7), 255 if col % 2 else 200)
+                grain(band, arm(face, col, 7), 245 if col % 2 else 215)
     band.put(arm(BACK, 1, 6), 220).put(arm(BACK, 2, 6), 180)
     return [band]
 
@@ -546,36 +623,45 @@ def noise100(x, y, seed):
 
 
 def rotgut():
-    # Green and black rot on the shirt and the sleeves. It goes with the
-    # Blastproof scorch (order -6), under the Ironhide plates (order -5), so
-    # the plates stay readable and the marks of other genes go on top.
+    # Rot stains on the shirt and the sleeves: olive green stains with a
+    # darker, wet middle. They are translucent, so the folds and the noise
+    # of the cloth show through. They go with the Blastproof scorch
+    # (order -6), under the Ironhide plates (order -5), so the plates stay
+    # readable and the marks of other genes go on top.
     cloth = {"regions": ["torso", "arms"], "materials": ["cloth"]}
-    green = Mark("#4E6A22", alpha=220, order=-6, **cloth)
-    black = Mark("#16180E", alpha=225, order=-6, **cloth)
+    stain = Mark("#5E7A2A", alpha=200, order=-6, **cloth)
+    wet = Mark("#2E3A1A", alpha=190, order=-6, **cloth)
+    edge = Mark("#5E7A2A", alpha=90, order=-6, **cloth)
+    tex = vanilla()
     for y in range(16, 48):
         for x in range(16, 56):
+            if not tex.getpixel((x, y))[3]:
+                continue
             n = noise100(x // 2, y // 2, 9)
-            if n < 18:
-                green.put((x, y), 255 if noise100(x, y, 10) % 2 else 215)
+            if n < 8:
+                grain(wet, [(x, y)], 225)
             elif n < 26:
-                black.put((x, y))
-    return [green, black]
+                grain(stain, [(x, y)], 235)
+            elif n < 32 and noise100(x, y, 10) % 2:
+                edge.put((x, y))
+    return [stain, wet, edge]
 
 
 def contagion():
     # Green, wet sores on the skin of the arms: a dark rim, a green middle,
-    # and a bright wet spot. They go under the Frenzy scratches, the Mender
-    # scars, and the Rally band (order -1), and over the Shade patches.
-    rim = Mark("#2E3A12", order=-1)
-    sore = Mark("#7FA83A", order=-1)
-    wet = Mark("#D2EE78", order=-1)
+    # and a wet spot that is only a little lighter than the middle. They
+    # keep the noise of the skin. They go under the Frenzy scratches, the
+    # Mender scars, and the Rally band (order -1), and over the Shade patches.
+    rim = Mark("#34401A", order=-1)
+    sore = Mark("#7E9E36", order=-1)
+    wet = Mark("#B6CC66", order=-1)
     sores = ((OUTER, 2, 5), (FRONT, 1, 4), (INNER, 2, 5), (BACK, 1, 4), (FRONT, 3, 6))
     for face, col, row in sores:
-        wet.put(arm(face, col, row))
+        grain(wet, arm(face, col, row), 240, 0.5)
         for dc, dr in ((-1, 0), (0, 1), (1, 0), (0, -1)):
             c, r = col + dc, row + dr
             if 0 <= c < 4 and 4 <= r <= 7:
-                (sore if (dc + dr) % 2 else rim).put(arm(face, c, r), 230)
+                grain(sore if (dc + dr) % 2 else rim, arm(face, c, r), 230)
     return [rim, sore, wet]
 
 
@@ -586,22 +672,28 @@ def sporebearer():
 
 
 def leech():
-    # Dark tendrils, like veins, that start at the hand and climb up the arm
-    # in curves: on the front, the outer side, and the back of each arm. They
-    # go under the Rally band, the Mender scars, and the Frenzy scratches
-    # (order -1), as veins under the skin, and they keep away from the
-    # Contagion sores, which have the same order.
-    vein = Mark("#4A1630", order=-1)
-    light = Mark("#7A2850", order=-1)
+    # Dark veins that start at the hand and climb up the arm in curves: on
+    # the front, the outer side, and the back of each arm. They are a dull
+    # violet under the skin, and they keep the noise of the skin. A faint
+    # blend on one side of each vein makes it soft. They go under the Rally
+    # band, the Mender scars, and the Frenzy scratches (order -1), and they
+    # keep away from the Contagion sores, which have the same order.
+    vein = Mark("#4A3450", order=-1)
+    blend = Mark("#4A3450", alpha=90, order=-1)
     paths = {
         FRONT: ((0, 11), (0, 10), (1, 9), (1, 8), (0, 7), (0, 6), (0, 5)),
         OUTER: ((3, 11), (3, 10), (2, 9), (2, 8), (1, 7), (1, 6), (0, 5), (0, 4)),
         BACK: ((1, 11), (1, 10), (2, 9), (2, 8), (3, 7), (3, 6), (3, 5), (3, 4)),
     }
     for face, path in paths.items():
+        cells = set(path)
         for n, (col, row) in enumerate(path):
-            (light if n % 3 == 2 else vein).put(arm(face, col, row))
-    return [vein, light]
+            # The vein is thinner and lighter near its top end.
+            grain(vein, arm(face, col, row), 225 if n < len(path) - 2 else 255, 0.6)
+            side = col + 1 if col < 3 else col - 1
+            if (side, row) not in cells and row >= 6:
+                blend.put(arm(face, side, row))
+    return [vein, blend]
 
 
 def miasma():
@@ -630,17 +722,21 @@ def miasma():
 
 def plague_carrier():
     # Gray-green blotches on the skin: a light gray-green middle with a dark
-    # rim, so that they show on green skin. They go under all other marks
-    # (order -2), so they never hide one.
+    # rim, so that they show on green skin. They keep the noise of the skin,
+    # and the rim is translucent, so the blotch blends into the skin. They go
+    # under all other marks (order -2), so they never hide one.
     skin = {"materials": ["skin"]}
-    core = Mark("#A3AC93", alpha=230, order=-2, **skin)
-    rim = Mark("#4C5644", alpha=220, order=-2, **skin)
+    core = Mark("#A6AE92", alpha=215, order=-2, **skin)
+    rim = Mark("#4E5A44", alpha=170, order=-2, **skin)
+    tex = vanilla()
     for y in range(64):
         for x in range(64):
+            if not tex.getpixel((x, y))[3]:
+                continue
             n = noise100(x // 2, y // 2, 21)
             if n < 20:
                 inner = noise100(x // 2, y // 2, 24) < 60 and noise100(x, y, 22) < 75
-                (core if inner else rim).put((x, y), 255 if noise100(x, y, 23) % 3 else 215)
+                grain(core if inner else rim, (x, y), 235)
     return [core, rim]
 
 

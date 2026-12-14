@@ -4,7 +4,15 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shade_0.png",
-				"tint": "#0E1014"
+				"tint": "#2A2840"
+			},
+			"order": -2
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shade_1.png",
+				"tint": "#2A2840"
 			},
 			"order": -2
 		}

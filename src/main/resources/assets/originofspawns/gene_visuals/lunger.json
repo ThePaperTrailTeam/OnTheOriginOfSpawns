@@ -4,21 +4,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lunger_0.png",
-				"tint": "#16121E"
+				"tint": "#1E1A44"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lunger_1.png",
-				"tint": "#9A2A22"
+				"tint": "#7E2A2C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lunger_2.png",
-				"tint": "#B8B2C8"
+				"tint": "#8A86D2"
 			}
 		}
 	]
