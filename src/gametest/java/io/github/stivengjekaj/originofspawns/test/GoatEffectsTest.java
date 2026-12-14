@@ -108,4 +108,27 @@ public class GoatEffectsTest {
 			helper.assertTrue(goat.getTarget() == null, "the goat forgets its target after the ram");
 		});
 	}
+
+	@GameTest(maxTicks = 400)
+	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
+		stoneFloor(helper);
+		Goat goat = rammer(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
+		var target = standingPig(helper, new BlockPos(7, 1, 1));
+		goat.setTarget(target);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(target.getHealth() < target.getMaxHealth(), "the goat rams the pig");
+			helper.assertTrue(target.getTicksFrozen() > 0, "the ram freezes the pig");
+		});
+	}
+
+	@GameTest(maxTicks = 400, environment = CreeperEffectsTest.BLASTS, padding = 8)
+	public void aShieldBusterRamStopsARaisedShield(GameTestHelper helper) {
+		stoneFloor(helper);
+		var player = CreeperEffectsTest.shieldedPlayer(helper);
+		player.setPos(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(new BlockPos(6, 1, 1))));
+		Goat goat = rammer(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
+		goat.setTarget(player);
+		helper.succeedWhen(() -> helper.assertTrue(player.getCooldowns().isOnCooldown(
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SHIELD)), "the ram stops the shield"));
+	}
 }

@@ -1,8 +1,16 @@
 package io.github.stivengjekaj.originofspawns.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+
+import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GeneCubes;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.behavior.RamTarget;
 import net.minecraft.world.entity.animal.goat.Goat;
 
@@ -24,5 +32,25 @@ public abstract class RamTargetMixin {
 		if (body.hasAttached(ModAttachments.GENES)) {
 			body.setTarget(null);
 		}
+	}
+
+	/**
+	 * The hit genes of a goat act on its ram, as on the melee hit of another mob. A shield break gene stops the shield
+	 * that the target holds up, also when the shield stops the ram.
+	 */
+	@WrapOperation(method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/animal/goat/Goat;J)V",
+			at = @At(value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/LivingEntity;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"))
+	private boolean originofspawns$ramHit(LivingEntity target, ServerLevel level, DamageSource source, float damage,
+			Operation<Boolean> original, @Local(argsOnly = true) Goat body) {
+		net.minecraft.world.item.ItemStack shield = target.getItemBlockingWith();
+		boolean hurt = original.call(target, level, source, damage);
+		if (body.hasAttached(ModAttachments.GENES)) {
+			GeneCubes.shieldBreak(body, level, target, shield);
+			if (hurt) {
+				GeneCombat.onMeleeHit(body, target);
+			}
+		}
+		return hurt;
 	}
 }
