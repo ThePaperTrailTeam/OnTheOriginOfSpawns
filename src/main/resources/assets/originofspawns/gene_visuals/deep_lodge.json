@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_lodge_0.png",
-				"tint": "#141414"
+				"tint": "#3E3E42"
 			}
 		},
 		{

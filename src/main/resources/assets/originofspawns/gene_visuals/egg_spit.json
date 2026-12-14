@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/egg_spit_0.png",
-				"tint": "#3CC83C"
+				"tint": "#6E8E6A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/egg_spit_1.png",
-				"tint": "#1E7A1E"
+				"tint": "#4E6A4E"
 			}
 		}
 	]

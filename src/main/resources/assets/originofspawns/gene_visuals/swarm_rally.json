@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swarm_rally_0.png",
-				"tint": "#C4AC31"
+				"tint": "#B2A779"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swarm_rally_1.png",
-				"tint": "#A6A69C"
+				"tint": "#A7A59E"
 			}
 		}
 	]

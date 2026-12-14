@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dodge_scuttle_0.png",
-				"tint": "#141418"
+				"tint": "#4A4A50"
 			}
 		}
 	]

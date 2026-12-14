@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blood_call_0.png",
-				"tint": "#C81818"
+				"tint": "#8A5050"
 			}
 		}
 	]

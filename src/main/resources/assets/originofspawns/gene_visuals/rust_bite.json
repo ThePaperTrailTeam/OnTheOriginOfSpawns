@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rust_bite_0.png",
-				"tint": "#E87020"
+				"tint": "#A87050"
 			}
 		}
 	]

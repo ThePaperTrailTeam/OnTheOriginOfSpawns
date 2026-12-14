@@ -140,8 +140,8 @@ def flint_jaw():
 def egg_bite():
     # Pale yellow jaws: the jaws join the head in the high row of the sides
     # and at the front corners of the top. These pixels are pale yellow.
-    pale = Mark("#F2E27A")
-    hinge = Mark("#C8B048")
+    pale = Mark("#D8D0A8")
+    hinge = Mark("#B4A878")
     pale.put(side(HEAD, 1, 0))
     hinge.put(side(HEAD, 0, 0))
     pale.put([at(HEAD, "top", 0, 1), at(HEAD, "top", 2, 1)])
@@ -151,8 +151,8 @@ def egg_bite():
 def egg_spit():
     # A green mouth: the middle column of the front, from the snout down to
     # the mouth, and the bottom of the head are green.
-    green = Mark("#3CC83C")
-    dark = Mark("#1E7A1E")
+    green = Mark("#6E8E6A")
+    dark = Mark("#4E6A4E")
     green.put([at(HEAD, "front", 1, 1), at(HEAD, "top", 1, 1)])
     dark.put(at(HEAD, "front", 1, 0))
     green.put(face_px(HEAD, "bottom", range(3), range(2)))
@@ -171,7 +171,7 @@ def stone_alarm_model():
     im = model_image(16, 16)
     paint_box(im, 0, 0, 1, 1, 6, lambda f, x, y: "#D8D8C8" if f == "front" or (f in ("top", "right", "left") and
                                                                               (x == 0 if f != "left" else x == 5))
-              else "#2A2A2E")
+              else "#4A4A50")
     parts = [{"bone": "segment0", "uv": [0, 0], "from": [x, -0.5, -6.6], "size": [1, 1, 6], "inflate": -0.3,
               "pivot": [x + 0.5, 0, -0.6], "rotation": [-30, turn, 0]} for x, turn in ((-1.6, 20), (0.6, -20))]
     save_model("stone_alarm_feelers", im, parts)
@@ -242,8 +242,8 @@ def bane_plate():
     # Thick, dark plates: the outer columns of the top of segment3 are near
     # black, with a gray rim, and the bristles of the back of layer0 are dark
     # spikes of the plates.
-    dark = Mark("#18181C")
-    rim = Mark("#4C4C56")
+    dark = Mark("#4A4A50")
+    rim = Mark("#6A6A72")
     dark.put(face_px(S3, "top", (0, 2), (1, 2)))
     rim.put(face_px(S3, "top", (0, 2), (0,)))
     dark.put(bristles("layer0", "back"))
@@ -253,8 +253,8 @@ def bane_plate():
 def ember_shell():
     # Dark red back plates: the outer columns of the top of segment1 are dark
     # red, and the bristles of layer2 glow red as embers.
-    plate = Mark("#5A0C0C")
-    ember = Mark("#E03810")
+    plate = Mark("#5E3A34")
+    ember = Mark("#9A6048")
     plate.put(face_px(S1, "top", (0, 3), range(2)))
     ember.put(bristles("layer2", "front"))
     return [plate, ember]
@@ -263,7 +263,7 @@ def ember_shell():
 def deep_lodge():
     # Cracks on the back: dark cracks run along the high row of the sides of
     # segment2 and segment3, where the back meets the sides.
-    crack = Mark("#141414")
+    crack = Mark("#3E3E42")
     edge = Mark("#5A5A5A")
     for part, cols in ((S2, range(3)), (S3, range(3))):
         for c in cols:
@@ -295,7 +295,7 @@ def stone_seed():
 def blood_call():
     # Red bands on the front segments: the high row of the sides and of the
     # front of segment1 is red.
-    red = Mark("#C81818")
+    red = Mark("#8A5050")
     red.put(sides(S1, range(2), (0,)))
     red.put(face_px(S1, "front", range(4), (0,)))
     return [red]
@@ -304,7 +304,7 @@ def blood_call():
 def gnaw_frenzy():
     # Dark red spots: the middle row of the sides of segment1, and the outer
     # columns of the low rows of its front, have dark red spots.
-    spot = Mark("#6A0808")
+    spot = Mark("#6E4A48")
     spot.put(sides(S1, range(2), (1,)))
     spot.put(face_px(S1, "front", (0, 3), (1, 2)))
     return [spot]
@@ -313,8 +313,8 @@ def gnaw_frenzy():
 def gut_bite():
     # A green belly: the low row of the sides of segment1, segment2, and
     # segment3, and the bottoms of segment1 to segment4, are green.
-    green = Mark("#5AAA36")
-    dark = Mark("#2E6E1C")
+    green = Mark("#7A9068")
+    dark = Mark("#5A6E50")
     green.put(sides(S1, range(2), (2,)))
     green.put(sides(S2, range(3), (3,)))
     green.put(sides(S3, range(3), (2,)))
@@ -365,7 +365,7 @@ BETWEEN = [(1, 1), (0, 2), (1, 3), (4, 1), (5, 2), (4, 3)]
 def dodge_scuttle():
     # Zigzag lines: a dark zigzag runs down each side of the back face of
     # segment2.
-    dark = Mark("#141418")
+    dark = Mark("#4A4A50")
     dark.put([at(S2, "back", c, r) for c, r in ZIGZAG])
     return [dark]
 
@@ -392,7 +392,7 @@ def shell_slip():
 
 def rust_bite():
     # Orange flecks: the low bristles of the front of layer0 are orange.
-    fleck = Mark("#E87020")
+    fleck = Mark("#A87050")
     fleck.put(bristles("layer0", "front", lambda c, r: r >= 4))
     return [fleck]
 
@@ -414,8 +414,8 @@ def brood_burst_model():
 
 def feeding_bite():
     # A dark red tail: the top and the sides of segment5 are dark red.
-    red = Mark("#7A1010")
-    dark = Mark("#4A0606")
+    red = Mark("#7A5050")
+    dark = Mark("#5A3A3A")
     red.put(face_px(S5, "top", range(2), range(2)))
     dark.put(sides(S5, range(2), (0,)))
     return [red, dark]
@@ -424,8 +424,8 @@ def feeding_bite():
 def swarm_rally():
     # A bright tail tip: the back half of segment6 is bright yellow, white at
     # the very end.
-    bright = Mark("#FFE040")
-    white = Mark("#FFFFF0")
+    bright = Mark("#C8BC88")
+    white = Mark("#E8E6DC")
     bright.put(at(S6, "top", 0, 0))
     bright.put(side(S6, 0, 0))
     white.put(at(S6, "back", 0, 0))
@@ -443,7 +443,7 @@ def fast_scuttle_model():
     # the tip is from x -0.5 to 0.5, y 0 to 1, and z -1 to 1.
     im = model_image(16, 16)
     paint_box(im, 0, 0, 1, 1, 3, lambda f, x, y: "#C8C8C0" if f == "back" or (f == "top" and y == 2)
-              else "#303034")
+              else "#4A4A50")
     parts = [{"bone": "segment6", "uv": [0, 0], "from": [x, 0.1, 0.2], "size": [1, 1, 3], "inflate": -0.25,
               "pivot": [x + 0.5, 0.5, 0.4], "rotation": [0, turn, 0]} for x, turn in ((-1.2, -50), (0.2, 50))]
     save_model("fast_scuttle_fork", im, parts)
@@ -459,7 +459,7 @@ def wall_climb_model():
     # top of the tail tip and bends forward, with a dark point.
     im = model_image(16, 16)
     paint_box(im, 0, 0, 1, 2, 1, lambda f, x, y: "#D8D0BC")
-    paint_box(im, 0, 4, 1, 1, 2, lambda f, x, y: "#2A2620" if f == "front" else "#D8D0BC")
+    paint_box(im, 0, 4, 1, 1, 2, lambda f, x, y: "#4A4640" if f == "front" else "#D8D0BC")
     parts = [{"bone": "segment6", "uv": [0, 0], "from": [-0.5, -2, -0.9], "size": [1, 2, 1], "inflate": -0.2},
              {"bone": "segment6", "uv": [0, 4], "from": [-0.5, -2.2, -2.5], "size": [1, 1, 2], "inflate": -0.2}]
     save_model("wall_climb_hook", im, parts)
