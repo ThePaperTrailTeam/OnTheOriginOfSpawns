@@ -37,7 +37,8 @@ public final class NotebookPages {
 		for (EntityType<?> type : species(server)) {
 			pages.add(page(server, type, found));
 		}
-		return new NotebookPayload(pages, convergences(server, found));
+		return new NotebookPayload(pages, convergences(server, found),
+				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player));
 	}
 
 	/**

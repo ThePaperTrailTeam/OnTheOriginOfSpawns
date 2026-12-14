@@ -14,10 +14,12 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
 
 /**
- * The pages of the notebook: one page for each species, and the matches of convergent evolution of the species that
- * the player discovered. The server sends them when a player opens the notebook.
+ * The pages of the notebook: one page for each species, the matches of convergent evolution of the species that the
+ * player discovered, and the knowledge percentage of the player. The server sends them when a player opens the
+ * notebook.
  */
-public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences) implements CustomPacketPayload {
+public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge)
+		implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
 	/**
@@ -74,6 +76,7 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 	public static final StreamCodec<RegistryFriendlyByteBuf, NotebookPayload> STREAM_CODEC = StreamCodec.composite(
 			Page.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::pages,
 			Convergences.Match.STREAM_CODEC.apply(ByteBufCodecs.list()), NotebookPayload::convergences,
+			ByteBufCodecs.VAR_INT.cast(), NotebookPayload::knowledge,
 			NotebookPayload::new);
 
 	@Override
