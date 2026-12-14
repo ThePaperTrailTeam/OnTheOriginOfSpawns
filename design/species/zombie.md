@@ -164,6 +164,13 @@ The visual column gives the region and the mark.
 | Miasma | Blight | `projectile` | Players in 3 blocks get Weakness | It glows, so players see it through walls | Hands: thin gloves, like slime. Eyes: lime green |
 | Plague Carrier | Blight, sub Horde | `player_death` | A player that it kills rises as a zombie with its genes | 10% less maximum health | Skin: gray-green blotches |
 
+## Display and parasite genes
+
+- Display genes: Packcaller and Nightborn. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Mender and Ironhide.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 These rules make the gene table exact.
