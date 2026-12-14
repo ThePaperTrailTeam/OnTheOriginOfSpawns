@@ -48,4 +48,13 @@ public abstract class WitchMixin {
 		original.call(contents, consumer, durationScale);
 		GeneBehaviors.shareDrink((Witch) (Object) this, contents, durationScale);
 	}
+
+	/**
+	 * Multiplies the chance that a hurt witch drinks a potion of Healing by the heal_drink_rate effects.
+	 */
+	@org.spongepowered.asm.mixin.injection.ModifyConstant(method = "aiStep",
+			constant = @org.spongepowered.asm.mixin.injection.Constant(floatValue = 0.05F))
+	private float originofspawns$healDrinkRate(float chance) {
+		return GeneBehaviors.healDrinkChance((Witch) (Object) this, chance);
+	}
 }

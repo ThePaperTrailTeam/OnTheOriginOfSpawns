@@ -1,0 +1,14 @@
+{
+	"species": [
+		"minecraft:zombie",
+		"minecraft:skeleton"
+	],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "freeze_immune"
+		}
+	],
+	"mutation_rate": 0
+}

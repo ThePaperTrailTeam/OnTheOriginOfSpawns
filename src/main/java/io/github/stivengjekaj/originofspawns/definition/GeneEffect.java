@@ -446,6 +446,9 @@ public sealed interface GeneEffect {
 			Map.entry("tough_stomach", ToughStomach.CODEC),
 			Map.entry("golden_apple", GoldenApple.CODEC),
 			Map.entry("glow_light", GlowLight.CODEC),
+			Map.entry("sun_proof", SunProof.CODEC),
+			Map.entry("freeze_immune", FreezeImmune.CODEC),
+			Map.entry("heal_drink_rate", HealDrinkRate.CODEC),
 			Map.entry("mimic_scent", MimicScent.CODEC),
 			Map.entry("trade_penalty", TradePenalty.CODEC),
 			Map.entry("golem_anger", GolemAnger.CODEC)
@@ -863,7 +866,23 @@ public sealed interface GeneEffect {
 		/**
 		 * No tame wolf and no other player is in 12 blocks of the player. This is the opposite of {@code pack_near}.
 		 */
-		NO_PACK;
+		NO_PACK,
+		/**
+		 * The mob is in a hot biome, or in the Nether.
+		 */
+		HOT_BIOME,
+		/**
+		 * The mob is in a biome that is not cold enough for snow. This is the opposite of {@code cold_biome}.
+		 */
+		NOT_COLD_BIOME,
+		/**
+		 * The mob is a raider in an active raid.
+		 */
+		IN_RAID,
+		/**
+		 * The mob is not a raider in an active raid. This is the opposite of {@code in_raid}.
+		 */
+		NOT_IN_RAID;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -2061,10 +2080,12 @@ public sealed interface GeneEffect {
 	/**
 	 * When an attacker hurts the mob, the attacker gets a status effect. The effect waits for its cooldown.
 	 * With {@code ink}, the mob sprays a cloud of ink. With an {@code ally_radius} above 0, the mobs of its species
-	 * in the radius get the effect, and the attacker does not. It acts only while the state is true.
+	 * in the radius get the effect, and the attacker does not. It acts only while the state is true. With
+	 * {@code attackers}, only the attackers of these types count.
 	 */
 	record EffectOnHurt(Holder<MobEffect> effect, float seconds, int amplifier, float cooldownSeconds, boolean ink,
-			float allyRadius, float playerRadius, Hits hits, When when) implements GeneEffect {
+			float allyRadius, float playerRadius, Hits hits, When when, Optional<HolderSet<EntityType<?>>> attackers)
+			implements GeneEffect {
 		public static final MapCodec<EffectOnHurt> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				MobEffect.CODEC.fieldOf("effect").forGetter(EffectOnHurt::effect),
 				Codec.floatRange(0.0F, 3600.0F).fieldOf("seconds").forGetter(EffectOnHurt::seconds),
@@ -2074,7 +2095,8 @@ public sealed interface GeneEffect {
 				Codec.floatRange(0.0F, 64.0F).optionalFieldOf("ally_radius", 0.0F).forGetter(EffectOnHurt::allyRadius),
 				Codec.floatRange(0.0F, 64.0F).optionalFieldOf("player_radius", 0.0F).forGetter(EffectOnHurt::playerRadius),
 				Hits.CODEC.optionalFieldOf("hits", Hits.ANY).forGetter(EffectOnHurt::hits),
-				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(EffectOnHurt::when)
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(EffectOnHurt::when),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("attackers").forGetter(EffectOnHurt::attackers)
 		).apply(instance, EffectOnHurt::new));
 
 		@Override
@@ -2737,12 +2759,13 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Multiplies the time that the fuse of the mob burns before its blast. The fuse of a creeper burns 1.5 seconds in
-	 * vanilla.
+	 * Multiplies the time that the fuse of the mob burns before its blast, while the state is true. The fuse of a
+	 * creeper burns 1.5 seconds in vanilla.
 	 */
-	record FuseTime(float multiplier) implements GeneEffect {
+	record FuseTime(float multiplier, When when) implements GeneEffect {
 		public static final MapCodec<FuseTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.05F, 10.0F).fieldOf("multiplier").forGetter(FuseTime::multiplier)
+				Codec.floatRange(0.05F, 10.0F).fieldOf("multiplier").forGetter(FuseTime::multiplier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(FuseTime::when)
 		).apply(instance, FuseTime::new));
 
 		@Override
@@ -3207,12 +3230,13 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Sets the number of vexes that the vex spell of an evoker summons. The spell summons 3 vexes in vanilla. With more
-	 * than one effect, the largest number counts.
+	 * Sets the number of vexes that the vex spell of an evoker summons, while the state is true. The spell summons 3
+	 * vexes in vanilla. With more than one effect, the largest number counts.
 	 */
-	record VexCount(int count) implements GeneEffect {
+	record VexCount(int count, When when) implements GeneEffect {
 		public static final MapCodec<VexCount> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.intRange(0, 16).fieldOf("count").forGetter(VexCount::count)
+				Codec.intRange(0, 16).fieldOf("count").forGetter(VexCount::count),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(VexCount::when)
 		).apply(instance, VexCount::new));
 
 		@Override
@@ -3250,11 +3274,13 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Multiplies the life of the vexes that the mob summons. A vex lives 30 to 119 seconds in vanilla.
+	 * Multiplies the life of the vexes that the mob summons while the state is true. A vex lives 30 to 119 seconds in
+	 * vanilla.
 	 */
-	record VexLife(float multiplier) implements GeneEffect {
+	record VexLife(float multiplier, When when) implements GeneEffect {
 		public static final MapCodec<VexLife> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.05F, 20.0F).fieldOf("multiplier").forGetter(VexLife::multiplier)
+				Codec.floatRange(0.05F, 20.0F).fieldOf("multiplier").forGetter(VexLife::multiplier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(VexLife::when)
 		).apply(instance, VexLife::new));
 
 		@Override
@@ -3442,12 +3468,14 @@ public sealed interface GeneEffect {
 
 	/**
 	 * Multiplies the damage of the potions that the mob throws, for example the damage of Harming. With
-	 * {@code targets}, it multiplies only the damage to the mobs of the tag.
+	 * {@code targets}, it multiplies only the damage to the mobs of the tag. It acts while the state of the thrower is
+	 * true.
 	 */
-	record PotionDamage(float multiplier, Optional<TagKey<EntityType<?>>> targets) implements GeneEffect {
+	record PotionDamage(float multiplier, Optional<TagKey<EntityType<?>>> targets, When when) implements GeneEffect {
 		public static final MapCodec<PotionDamage> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 100.0F).fieldOf("multiplier").forGetter(PotionDamage::multiplier),
-				TagKey.hashedCodec(Registries.ENTITY_TYPE).optionalFieldOf("targets").forGetter(PotionDamage::targets)
+				TagKey.hashedCodec(Registries.ENTITY_TYPE).optionalFieldOf("targets").forGetter(PotionDamage::targets),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(PotionDamage::when)
 		).apply(instance, PotionDamage::new));
 
 		@Override
@@ -3521,12 +3549,14 @@ public sealed interface GeneEffect {
 
 	/**
 	 * One time in each cooldown, the mob throws a splash potion of Healing at the nearest hurt monster in the radius
-	 * that it sees. It does not throw at its own target. An undead monster gets a potion of Harming, which heals it.
+	 * that it sees, while the state is true. It does not throw at its own target. An undead monster gets a potion of
+	 * Harming, which heals it.
 	 */
-	record HealThrow(float radius, float cooldownSeconds) implements GeneEffect {
+	record HealThrow(float radius, float cooldownSeconds, When when) implements GeneEffect {
 		public static final MapCodec<HealThrow> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(HealThrow::radius),
-				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("cooldown_seconds", 15.0F).forGetter(HealThrow::cooldownSeconds)
+				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("cooldown_seconds", 15.0F).forGetter(HealThrow::cooldownSeconds),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HealThrow::when)
 		).apply(instance, HealThrow::new));
 
 		@Override
@@ -7743,6 +7773,51 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "golem_anger";
+		}
+	}
+
+	/**
+	 * The sun does not set the mob on fire while the state is true. With {@code after_water_seconds} above 0, this
+	 * acts only in the seconds after the mob was last in water.
+	 */
+	record SunProof(When when, float afterWaterSeconds) implements GeneEffect {
+		public static final MapCodec<SunProof> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(SunProof::when),
+				Codec.floatRange(0.0F, 3600.0F).optionalFieldOf("after_water_seconds", 0.0F)
+						.forGetter(SunProof::afterWaterSeconds)
+		).apply(instance, SunProof::new));
+
+		@Override
+		public String type() {
+			return "sun_proof";
+		}
+	}
+
+	/**
+	 * The mob does not freeze in powder snow, and freezing does not change it, for example a skeleton into a stray.
+	 */
+	record FreezeImmune() implements GeneEffect {
+		public static final MapCodec<FreezeImmune> CODEC = MapCodec.unit(new FreezeImmune());
+
+		@Override
+		public String type() {
+			return "freeze_immune";
+		}
+	}
+
+	/**
+	 * Multiplies the chance that a hurt witch drinks a potion of Healing, while the state is true. In vanilla, the
+	 * chance is 5% in each tick.
+	 */
+	record HealDrinkRate(float multiplier, When when) implements GeneEffect {
+		public static final MapCodec<HealDrinkRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 20.0F).fieldOf("multiplier").forGetter(HealDrinkRate::multiplier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HealDrinkRate::when)
+		).apply(instance, HealDrinkRate::new));
+
+		@Override
+		public String type() {
+			return "heal_drink_rate";
 		}
 	}
 }

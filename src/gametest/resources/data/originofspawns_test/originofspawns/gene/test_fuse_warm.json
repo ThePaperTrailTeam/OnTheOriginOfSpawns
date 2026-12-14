@@ -1,0 +1,13 @@
+{
+	"species": "minecraft:creeper",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "fuse_time",
+			"multiplier": 2,
+			"when": "not_cold_biome"
+		}
+	],
+	"mutation_rate": 0
+}

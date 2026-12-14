@@ -1,0 +1,13 @@
+{
+	"species": "minecraft:evoker",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "vex_count",
+			"count": 2,
+			"when": "not_in_raid"
+		}
+	],
+	"mutation_rate": 0
+}

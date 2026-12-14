@@ -95,6 +95,10 @@ public final class ModAttachments {
 	 * The game time when a player last blocked a hit with a shield. The game does not save it.
 	 */
 	public static final AttachmentType<Long> SHIELD_BLOCK = AttachmentRegistry.create(OriginOfSpawns.id("shield_block"));
+	/**
+	 * The game time when a mob that burns in daylight was last in water. The gene effect sun_proof needs it.
+	 */
+	public static final AttachmentType<Long> LAST_IN_WATER = AttachmentRegistry.create(OriginOfSpawns.id("last_in_water"));
 
 	/**
 	 * True when a mob used its one fall apart and return.

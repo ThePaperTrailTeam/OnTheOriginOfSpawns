@@ -1,0 +1,14 @@
+{
+	"species": "minecraft:stray",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "effect_on_hurt",
+			"effect": "minecraft:slowness",
+			"seconds": 3,
+			"attackers": "minecraft:wolf"
+		}
+	],
+	"mutation_rate": 0
+}

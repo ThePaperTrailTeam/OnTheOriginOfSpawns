@@ -218,6 +218,12 @@ public final class GeneCombat {
 			case UNDERGROUND -> !entity.level().canSeeSky(entity.blockPosition()) || entity.getY() < UNDERGROUND_Y;
 			case PACK_NEAR -> packNear(entity);
 			case NO_PACK -> !packNear(entity);
+			case HOT_BIOME -> BiomeCategory.of(entity.level().getBiome(entity.blockPosition())) == BiomeCategory.HOT
+					|| BiomeCategory.of(entity.level().getBiome(entity.blockPosition())) == BiomeCategory.NETHER;
+			case NOT_COLD_BIOME -> !entity.level().getBiome(entity.blockPosition()).value()
+					.coldEnoughToSnow(entity.blockPosition(), entity.level().getSeaLevel());
+			case IN_RAID -> inRaid(entity);
+			case NOT_IN_RAID -> !inRaid(entity);
 		};
 	}
 
@@ -600,6 +606,32 @@ public final class GeneCombat {
 				entity.getBoundingBox().inflate(VILLAGER_RADIUS), net.minecraft.world.entity.LivingEntity::isAlive).size();
 	}
 
+	/**
+	 * Returns true if a sun_proof effect stops the sun from setting the mob on fire now. It records the time when the
+	 * mob was last in water, for the effects that act after water.
+	 */
+	public static boolean sunProof(Mob mob) {
+		long now = mob.level().getGameTime();
+		if (mob.isInWater()) {
+			mob.setAttached(ModAttachments.LAST_IN_WATER, now);
+		}
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.SunProof proof && test(mob, proof.when())
+					&& (proof.afterWaterSeconds() <= 0.0F || now - mob.getAttachedOrElse(ModAttachments.LAST_IN_WATER,
+							Long.MIN_VALUE / 2) <= proof.afterWaterSeconds() * 20.0F)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns true if the entity is a raider in an active raid.
+	 */
+	public static boolean inRaid(LivingEntity entity) {
+		return entity instanceof net.minecraft.world.entity.raid.Raider raider && raider.hasActiveRaid();
+	}
+
 	public static int raidersNear(LivingEntity entity) {
 		return entity.level().getEntitiesOfClass(net.minecraft.world.entity.raid.Raider.class,
 				entity.getBoundingBox().inflate(RAIDER_RADIUS), other -> other != entity && other.isAlive()).size();
@@ -763,6 +795,7 @@ public final class GeneCombat {
 					case GeneEffect.SoulHunger hunger when source.getDirectEntity() == attacker ->
 							result *= 1.0F + Math.min(hunger.max(), hunger.perPlayer() * recentPlayers(attacker, hunger.seconds()));
 					case GeneEffect.PotionDamage potion when source.getDirectEntity() instanceof AbstractThrownPotion
+							&& test(attacker, potion.when())
 							&& potion.targets().map(tag -> victim.getType().builtInRegistryHolder().is(tag)).orElse(true) ->
 							result *= potion.multiplier();
 					case GeneEffect.FangDamage fang when source.getDirectEntity() instanceof EvokerFangs
@@ -1367,7 +1400,8 @@ public final class GeneCombat {
 						&& !NeutralMobs.friendly(mob, attacker) ->
 						attacker.hurtServer(level, level.damageSources().thorns(mob), thorns.damage());
 				case GeneEffect.EffectOnHurt onHurt when onHurt.hits().includes(source.getDirectEntity() != attacker)
-						&& test(mob, onHurt.when()) ->
+						&& test(mob, onHurt.when())
+						&& onHurt.attackers().map(types -> types.contains(attacker.getType().builtInRegistryHolder())).orElse(true) ->
 						effectOnHurt(mob, level, onHurt, attacker);
 				case GeneEffect.FireOnHurt fire when source.getDirectEntity() == attacker -> attacker.igniteForSeconds(fire.seconds());
 				case GeneEffect.FreezeAttacker freeze when source.getDirectEntity() == attacker ->

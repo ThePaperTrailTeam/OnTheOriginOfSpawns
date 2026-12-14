@@ -63,7 +63,7 @@ public final class GeneBlasts {
 	public static int fuseTicks(Creeper creeper, int ticks) {
 		float multiplier = 1.0F;
 		for (GeneEffect effect : GeneEffects.of(creeper).toList()) {
-			if (effect instanceof GeneEffect.FuseTime fuse) {
+			if (effect instanceof GeneEffect.FuseTime fuse && GeneCombat.test(creeper, fuse.when())) {
 				multiplier *= fuse.multiplier();
 			}
 		}

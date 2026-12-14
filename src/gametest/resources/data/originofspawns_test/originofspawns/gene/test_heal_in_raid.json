@@ -1,0 +1,14 @@
+{
+	"species": "minecraft:witch",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "heal_throw",
+			"radius": 8,
+			"cooldown_seconds": 10,
+			"when": "in_raid"
+		}
+	],
+	"mutation_rate": 0
+}

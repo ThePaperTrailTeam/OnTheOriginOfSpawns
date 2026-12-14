@@ -2711,6 +2711,9 @@ public final class GeneBehaviors {
 	 * @return the monster that the mob threw at, or null
 	 */
 	public static Mob healThrow(Mob mob, ServerLevel level, GeneEffect.HealThrow heal) {
+		if (!GeneCombat.test(mob, heal.when())) {
+			return null;
+		}
 		long now = level.getGameTime();
 		long last = mob.getAttachedOrElse(ModAttachments.HEAL_THROW_TIME, Long.MIN_VALUE);
 		if (mob instanceof Witch witch && witch.isDrinkingPotion()
@@ -2934,11 +2937,25 @@ public final class GeneBehaviors {
 	}
 
 	/**
+	 * Returns the chance that a hurt witch drinks a potion of Healing in a tick, after its heal_drink_rate effects.
+	 */
+	public static float healDrinkChance(Witch witch, float chance) {
+		float result = chance;
+		for (GeneEffect effect : GeneEffects.of(witch).toList()) {
+			if (effect instanceof GeneEffect.HealDrinkRate rate && GeneCombat.test(witch, rate.when())) {
+				result *= rate.multiplier();
+			}
+		}
+		return result;
+	}
+
+	/**
 	 * Returns the number of vexes that the vex spell of the mob summons. The genes can change the vanilla number.
 	 */
 	public static int vexCount(Mob mob, int count) {
-		return GeneEffects.of(mob).filter(GeneEffect.VexCount.class::isInstance).mapToInt(effect ->
-				((GeneEffect.VexCount) effect).count()).max().orElse(count);
+		return GeneEffects.of(mob).filter(effect -> effect instanceof GeneEffect.VexCount vex
+				&& GeneCombat.test(mob, vex.when())).mapToInt(effect -> ((GeneEffect.VexCount) effect).count()).max()
+				.orElse(count);
 	}
 
 	/**
@@ -2953,7 +2970,7 @@ public final class GeneBehaviors {
 			switch (effect) {
 				case GeneEffect.VexHealth more -> health *= more.multiplier();
 				case GeneEffect.VexDamage more -> damage *= more.multiplier();
-				case GeneEffect.VexLife more -> life *= more.multiplier();
+				case GeneEffect.VexLife more when GeneCombat.test(mob, more.when()) -> life *= more.multiplier();
 				default -> {
 				}
 			}

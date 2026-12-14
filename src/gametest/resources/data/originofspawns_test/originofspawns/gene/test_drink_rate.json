@@ -1,0 +1,13 @@
+{
+	"species": "minecraft:witch",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "heal_drink_rate",
+			"multiplier": 0.75,
+			"when": "not_in_raid"
+		}
+	],
+	"mutation_rate": 0
+}

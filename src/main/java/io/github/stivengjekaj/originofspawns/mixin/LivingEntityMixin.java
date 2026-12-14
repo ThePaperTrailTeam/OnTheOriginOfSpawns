@@ -88,6 +88,14 @@ public abstract class LivingEntityMixin {
 		}
 	}
 
+	@Inject(method = "canFreeze", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$freezeImmune(CallbackInfoReturnable<Boolean> info) {
+		if (io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of((LivingEntity) (Object) this)
+				.anyMatch(io.github.stivengjekaj.originofspawns.definition.GeneEffect.FreezeImmune.class::isInstance)) {
+			info.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$effectImmunity(MobEffectInstance instance, CallbackInfoReturnable<Boolean> info) {
 		LivingEntity self = (LivingEntity) (Object) this;

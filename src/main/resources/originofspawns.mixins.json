@@ -136,6 +136,7 @@
 		"SilverfishMergeWithStoneGoalMixin",
 		"SilverfishWakeUpFriendsGoalMixin",
 		"SkeletonHorseAccessor",
+		"ConversionTrackerMixin",
 		"SkeletonHorseMixin",
 		"SkeletonTrapGoalAccessor",
 		"SkeletonTrapGoalMixin",

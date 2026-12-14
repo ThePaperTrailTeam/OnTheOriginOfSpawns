@@ -108,6 +108,17 @@ public abstract class MobMixin {
 	}
 
 	/**
+	 * Stops the sun from setting the mob on fire while a sun_proof effect acts. It also records the last time that
+	 * the mob was in water, because the effect can act only for some seconds after water.
+	 */
+	@Inject(method = "burnUndead", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$sunProof(CallbackInfo info) {
+		if (io.github.stivengjekaj.originofspawns.evolution.GeneCombat.sunProof((Mob) (Object) this)) {
+			info.cancel();
+		}
+	}
+
+	/**
 	 * Records the time when the sun sets the mob on fire. The game asks about the sun each tick, so the record comes
 	 * only when the sun really burns the mob.
 	 */

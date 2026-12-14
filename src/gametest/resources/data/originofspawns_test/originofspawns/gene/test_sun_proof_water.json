@@ -1,0 +1,12 @@
+{
+	"species": "minecraft:drowned",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{
+			"type": "sun_proof",
+			"after_water_seconds": 60
+		}
+	],
+	"mutation_rate": 0
+}

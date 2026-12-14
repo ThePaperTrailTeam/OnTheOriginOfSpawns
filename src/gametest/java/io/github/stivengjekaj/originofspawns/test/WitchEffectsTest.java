@@ -329,7 +329,7 @@ public class WitchEffectsTest {
 	@GameTest
 	public void mendingHandThrowsHealingAtAHurtMonsterButNotAtItsTarget(GameTestHelper helper) {
 		Witch witch = witchWith(helper, new BlockPos(3, 1, 3));
-		GeneEffect.HealThrow mending = new GeneEffect.HealThrow(5.0F, 15.0F);
+		GeneEffect.HealThrow mending = new GeneEffect.HealThrow(5.0F, 15.0F, GeneEffect.When.ALWAYS);
 		Creeper full = helper.spawnWithNoFreeWill(EntityTypes.CREEPER, new BlockPos(5, 1, 3));
 		Pig pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 5));
 		pig.setHealth(5.0F);
