@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/polar_bear.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cub_call_0.png",
+				"tint": "#4A4442"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cub_call_1.png",
+				"tint": "#EAB0AC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cub_call_2.png",
+				"tint": "#C4BCB6"
+			}
+		}
+	]
+}

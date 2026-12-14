@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/polar_bear.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_swat_0.png",
+				"tint": "#A0908C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_swat_1.png",
+				"tint": "#B85A5A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shield_swat_2.png",
+				"tint": "#E0D8D0"
+			}
+		}
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/polar_bear.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_watch_0.png",
+				"tint": "#FFF4F4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_watch_1.png",
+				"tint": "#C8707C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_watch_2.png",
+				"tint": "#C8C0BC"
+			}
+		}
+	]
+}

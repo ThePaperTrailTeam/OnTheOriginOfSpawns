@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/polar_bear.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tall_stance_0.png",
+				"tint": "#F4E2B4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tall_stance_1.png",
+				"tint": "#B8AC94"
+			}
+		}
+	]
+}

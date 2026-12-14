@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/polar_bear.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_fur_0.png",
+				"tint": "#56606A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_fur_1.png",
+				"tint": "#323840"
+			}
+		}
+	]
+}
