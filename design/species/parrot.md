@@ -143,6 +143,13 @@ The visual column gives the region and the mark.
 | Canopy Speed | Canopyflier | `predator` | 30% more speed in flight | 10% less maximum health | Wings: long, dark flight feathers |
 | Cookie Wise | Canopyflier, sub Brightplume | `player` | It does not eat a cookie, and a cookie does not hurt it | 10% less speed | Legs: dark, scaly legs |
 
+## Display and parasite genes
+
+- Display genes: Dance Call and Party Wing. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Cookie Wise.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
