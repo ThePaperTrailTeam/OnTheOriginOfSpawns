@@ -398,7 +398,8 @@ public sealed interface GeneEffect {
 			Map.entry("attack_reach", AttackReach.CODEC),
 			Map.entry("quiet_steps", QuietSteps.CODEC),
 			Map.entry("flank_shield", FlankShield.CODEC),
-			Map.entry("target_after_kill", TargetAfterKill.CODEC)
+			Map.entry("target_after_kill", TargetAfterKill.CODEC),
+			Map.entry("keep_stinger", KeepStinger.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6785,6 +6786,19 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "target_after_kill";
+		}
+	}
+
+	/**
+	 * A bee keeps its stinger after a sting. It does not die of the lost stinger, it stays angry, and it stings again
+	 * after its attack time. A vanilla bee stings one time, calms down, and dies some time later.
+	 */
+	record KeepStinger() implements GeneEffect {
+		public static final MapCodec<KeepStinger> CODEC = MapCodec.unit(new KeepStinger());
+
+		@Override
+		public String type() {
+			return "keep_stinger";
 		}
 	}
 }

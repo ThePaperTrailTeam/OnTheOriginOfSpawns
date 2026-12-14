@@ -1,5 +1,9 @@
 package io.github.stivengjekaj.originofspawns.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneAnger;
 import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
@@ -63,6 +67,28 @@ public abstract class BeeMixin implements NeutralMob {
 		EntityReference<LivingEntity> angry = getPersistentAngerTarget();
 		if (level.getGameRules().get(GameRules.FORGIVE_DEAD_PLAYERS) && angry != null && angry.matches(player)) {
 			stopBeingAngry();
+		}
+	}
+
+	/**
+	 * A bee with the keep stinger gene keeps its stinger after a sting, so it does not die of the lost stinger.
+	 */
+	@WrapOperation(method = "doHurtTarget", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/animal/bee/Bee;setHasStung(Z)V"))
+	private void originofspawns$keepStinger(Bee bee, boolean stung, Operation<Void> original) {
+		if (!GeneCombat.has(bee, GeneEffect.KeepStinger.class)) {
+			original.call(bee, stung);
+		}
+	}
+
+	/**
+	 * A bee with the keep stinger gene stays angry after a sting, so it stings again after its attack time.
+	 */
+	@WrapOperation(method = "doHurtTarget", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/animal/bee/Bee;stopBeingAngry()V"))
+	private void originofspawns$stayAngry(Bee bee, Operation<Void> original) {
+		if (!GeneCombat.has(bee, GeneEffect.KeepStinger.class)) {
+			original.call(bee);
 		}
 	}
 }

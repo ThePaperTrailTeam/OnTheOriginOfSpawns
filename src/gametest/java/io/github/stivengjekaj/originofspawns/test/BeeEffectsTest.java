@@ -182,4 +182,22 @@ public class BeeEffectsTest {
 				"two times the volume");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSecondStingKeepsTheStingerAndTheAnger(GameTestHelper helper) {
+		Bee plain = bee(helper, new BlockPos(2, 1, 1));
+		Bee keeper = bee(helper, new BlockPos(2, 1, 5), "test_bee_second_sting");
+		// Each bee stings its own player, because a player takes no second hit so soon.
+		for (Bee each : java.util.List.of(plain, keeper)) {
+			var player = CreeperEffectsTest.survivalPlayer(helper).player();
+			player.setPos(each.position().add(1.0, 0.0, 0.0));
+			anger(each, player);
+			helper.assertTrue(each.doHurtTarget(helper.getLevel(), player), "the bee stings");
+		}
+		helper.assertTrue(plain.hasStung(), "a plain bee loses its stinger");
+		helper.assertFalse(plain.isAngry(), "a plain bee calms down after its sting");
+		helper.assertFalse(keeper.hasStung(), "Second Sting keeps the stinger");
+		helper.assertTrue(keeper.isAngry(), "Second Sting stays angry");
+		helper.succeed();
+	}
 }
