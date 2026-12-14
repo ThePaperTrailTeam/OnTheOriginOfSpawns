@@ -28,6 +28,23 @@ Change this document when a decision changes.
   The categories are hot, cold, wet, temperate, nether, and end.
 - A small part of each pool flows to the pools of neighbor categories.
   Thus, genes move slowly across the world.
+- Gene flow happens once each in-game day, at the same time as the decay.
+  Each gene in a pool moves 2% of the way to its frequency in each
+  neighbor pool.
+- These are the neighbor categories:
+
+| Category | Neighbors |
+|---|---|
+| Temperate | Hot, cold, wet |
+| Hot | Temperate, wet, nether |
+| Cold | Temperate, wet |
+| Wet | Temperate, hot, cold |
+| Nether | Hot |
+| End | None |
+
+- Reason: the End is an island. Its pools evolve alone, as on the
+  Galapagos islands. The Nether touches the hot biomes through the heat that
+  they share.
 - A configuration option sets the pool scope to "global" or "per biome".
   This option comes after version 1.0.0.
 
@@ -213,13 +230,42 @@ Thus, the bones look worn, not undead.
 - The difficulty sets the speed of evolution.
   Peaceful has no evolution.
   Hard has the fastest evolution.
+- The speed multiplies the selection rate of each gene: 0 on peaceful, 0.5
+  on easy, 1 on normal, and 1.5 on hard.
+  The speed does not change the decay or the gene flow.
 - A gamerule overrides the speed.
+  The gamerule `originofspawns:evolution_speed` is a percent.
+  The default, -1, follows the difficulty.
+  For example, 200 makes evolution two times as fast as on normal.
 
 ## Extinction
 
 - If players kill a species too much in a category, the species goes extinct
   in that category.
   An extinct species does not spawn there.
+- Each kill by a player counts for the species in the category of the biome
+  of the death.
+  The count of a day goes away after 3 in-game days.
+- At 300 kills in 3 days, the species goes extinct in the category for 5
+  in-game days.
+  At 225 kills, all players get a warning: "The zombies of the hot biomes are
+  rare."
+- Extinction stops the natural spawns of the species in the category.
+  Spawners, spawn eggs, commands, raids, structures, and babies still make
+  the mob.
+- After 5 days, the species comes back from a neighbor category.
+  Its pool becomes a copy of the neighbor pool with the most genes.
+  Thus, the new population carries the genes of its neighbors, as founders
+  do.
+  A species in the End comes back with its own pool.
+- All players get a message when a species goes extinct and when it comes
+  back.
+  The notebook marks an extinct species on its tab.
+- The gamerule `originofspawns:extinction` turns extinction off.
+  It is on by default.
+- Reason: a mob farm kills thousands of mobs.
+  Extinction makes the farm stop for some days, so the player must think
+  about the population.
 - Families replace named variants.
   Refer to "Families".
 
@@ -310,6 +356,16 @@ Thus, the bones look worn, not undead.
   trait.
   For example, burned spiders and burned zombies both get char plates.
   The notebook shows the match.
+- A match is two species in the same category, each with a gene at 50% or
+  more that counters the same pressure.
+  The check happens once each in-game day.
+- When a new match starts, all players get a message, for example
+  "Convergent evolution: the zombies and the spiders of the hot biomes both
+  resist fire."
+  The message uses the text of the pressure.
+- The notebook has a Convergence page.
+  It shows each match of the world now, with the two genes.
+  It shows only the species that the player discovered.
 
 ## Population genetics
 
