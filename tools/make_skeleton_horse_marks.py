@@ -438,9 +438,19 @@ def kelp_mane_model():
     # Green kelp in the mane: loose, wavy strands of kelp hang from the mane
     # on both sides of the neck, in three lengths. Each strand is a chain of
     # small pieces that bend one way and then the other, as kelp in water.
+    # The colors are the colors of the vanilla kelp block: a light olive green
+    # on the lit faces, a mid green on the sides, and a dark olive on the
+    # faces in shade, with a darker joint at the top of each piece.
     im = model_image(32, 16)
-    paint_box(im, 0, 0, 1, 2, 1, lambda f, x, y: "#2E8A2A" if y == 0 else "#4AA838")
-    paint_box(im, 4, 0, 1, 2, 1, lambda f, x, y: "#3A9A30" if y == 0 else "#5AB840")
+
+    def kelp(f, x, y, light):
+        if f in ("bottom", "back"):
+            return "#47571A"
+        if y == 0:
+            return "#50712D"
+        return light if f in ("top", "front") else "#5C8332"
+    paint_box(im, 0, 0, 1, 2, 1, lambda f, x, y: kelp(f, x, y, "#59AB30"))
+    paint_box(im, 4, 0, 1, 2, 1, lambda f, x, y: kelp(f, x, y, "#5E7025"))
     parts = []
     for x in (2.1, -3.1):
         for y0, count in ((-4, 3), (-1, 5), (2, 4)):
