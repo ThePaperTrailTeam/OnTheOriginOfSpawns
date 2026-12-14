@@ -146,9 +146,9 @@ def hot_temper():
     # Red eyes: each eye glows red with a bright middle, and a dark red brow
     # slants over it. An angry wolf has brows at the same pixels, so it
     # keeps its angry look.
-    red = Mark("#C81010")
-    hot = Mark("#FF4A2A")
-    brow = Mark("#5A0A0A")
+    red = Mark("#9A5A48")
+    hot = Mark("#B87458")
+    brow = Mark("#7A4A3E")
     red.put([face(0, 2), face(5, 2)])
     hot.put([face(1, 2), face(4, 2)])
     brow.put([face(0, 1), face(1, 1), face(4, 1), face(5, 1)])
@@ -259,8 +259,8 @@ def wet_nose():
 def bone_crush():
     # Chipped, yellow teeth: the teeth on the front of the snout and at its
     # front corners are yellow, with dark chips and brown roots.
-    tooth = Mark("#E8C850")
-    chip = Mark("#3A2A10")
+    tooth = Mark("#CDBE96")
+    chip = Mark("#6A5A44")
     root = Mark("#8A6A28")
     for x, y, f, col, row in pixels(SNOUT, ("front",), rows=(1, 2)):
         if row == 2 and col == 1:
@@ -346,8 +346,8 @@ def moon_howl():
 def rend():
     # Red stains: the blood of its prey runs from the muzzle down the throat
     # and dries in drips on the low part of rows 3 to 5 of the mane.
-    red = Mark("#A81212")
-    dark = Mark("#5A0606")
+    red = Mark("#8E2A26")
+    dark = Mark("#5A1C1A")
     drips = {(6, 3): red, (5, 3): red, (4, 3): dark, (6, 4): dark, (5, 4): red, (6, 5): red, (5, 5): dark}
     for (c, r), m in drips.items():
         m.put(side(MANE, c, r))
@@ -410,10 +410,10 @@ def fear_howl_model():
 # The back and the flanks.
 
 def night_prowl():
-    # A dark stripe down the back: a dark band runs down the middle of the
+    # A dark stripe down the back: a band of dark fur runs down the middle of the
     # back of the mane and the body, and over the top of the tail.
-    dark = Mark("#141418")
-    edge = Mark("#3A3A44")
+    dark = Mark("#6E665E")
+    edge = Mark("#857C74")
     put(dark, MANE, ("back",), cols=(3, 4), rows=(3, 4, 5))
     for x, y, f, col, row in pixels(BODY, ("back",), cols=(2, 3)):
         dark.put((x, y))
@@ -492,8 +492,8 @@ def mud_coat():
 def frost_coat():
     # White tips on the fur: the fur of the rump has white, frosty tips, with
     # pale blue ice between them.
-    white = Mark("#FFFFFF")
-    ice = Mark("#B8D8F0")
+    white = Mark("#EEF4F6")
+    ice = Mark("#D4E2EA")
     for x, y, f, col, row in pixels(BODY, ("bottom",)):
         (ice if noise100(x, y, 6631) < 35 else white).put((x, y))
     return [white, ice]
@@ -554,7 +554,7 @@ def spring_leap():
     # Strong legs with dark bands: two dark bands round the high part of each
     # leg, rows 1 to 3, with a pale gap between them. The four legs use the
     # same pixels, so the bands are on each leg.
-    dark = Mark("#1A1612")
+    dark = Mark("#6E645A")
     gap = Mark("#8A7E70")
     not_stripe = lambda f, c, r: not (f == "left" and c == 1)
     leg_put(dark, SIDES, (1, 3), not_stripe)
@@ -566,8 +566,8 @@ def hamstring():
     # White fang marks: pairs of white fang holes with red edges in row 4 of
     # each leg, where a wolf bites its prey. The stripe of Lope goes
     # through the row on the outer side.
-    white = Mark("#FFFFFF")
-    red = Mark("#A02020")
+    white = Mark("#D8C8BE")
+    red = Mark("#B48478")
     leg_put(white, SIDES, (4,), lambda f, c, r: c == 0)
     leg_put(red, SIDES, (4,), lambda f, c, r: c == 1 and f != "left")
     return [white, red]
@@ -575,8 +575,8 @@ def hamstring():
 
 def pack_sprint():
     # Dark socks on the paws: rows 5 and 6 of each leg are dark.
-    dark = Mark("#18140F")
-    edge = Mark("#3A3028")
+    dark = Mark("#6A5E54")
+    edge = Mark("#857A70")
     leg_put(edge, SIDES, (5,))
     leg_put(dark, SIDES, (6,))
     return [dark, edge]
@@ -614,4 +614,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="wolf genes",
-              texture="assets/minecraft/textures/entity/wolf/wolf.png")
+              texture="assets/minecraft/textures/entity/wolf/wolf.png", fur=tuple(GENES))

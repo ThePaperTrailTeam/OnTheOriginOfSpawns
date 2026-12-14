@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rend_0.png",
-				"tint": "#A81212"
+				"tint": "#8E2A26"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rend_1.png",
-				"tint": "#5A0808"
+				"tint": "#5A1C1A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rend_2.png",
-				"tint": "#A81212"
+				"tint": "#8E2A26"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rend_3.png",
-				"tint": "#5A0808"
+				"tint": "#5A1C1A"
 			}
 		}
 	]

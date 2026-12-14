@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_temper_0.png",
-				"tint": "#C81010"
+				"tint": "#9A5A48"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_temper_1.png",
-				"tint": "#F54A2A"
+				"tint": "#B87458"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hot_temper_2.png",
-				"tint": "#5A0A0A"
+				"tint": "#7A4A3E"
 			}
 		}
 	]

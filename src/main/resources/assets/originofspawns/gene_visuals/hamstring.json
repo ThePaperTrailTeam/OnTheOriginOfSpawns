@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hamstring_0.png",
-				"tint": "#F5F5F5"
+				"tint": "#D8C8BE"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hamstring_1.png",
-				"tint": "#A02020"
+				"tint": "#B48478"
 			}
 		}
 	]

@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pack_sprint_0.png",
-				"tint": "#18140F"
+				"tint": "#6A5E54"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pack_sprint_1.png",
-				"tint": "#3A3028"
+				"tint": "#857A70"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pack_sprint_2.png",
-				"tint": "#18140F"
+				"tint": "#6A5E54"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pack_sprint_3.png",
-				"tint": "#3A3028"
+				"tint": "#857A70"
 			}
 		}
 	]
