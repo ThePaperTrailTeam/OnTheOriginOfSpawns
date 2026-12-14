@@ -139,6 +139,13 @@ The visual column gives the region and the mark.
 | Silver Coat | Brushtail | `predator` | In a snowy biome, wolves and polar bears target it only in 6 blocks | 10% less speed | Body: silver-gray tips on the fur |
 | Tail Wrap | Brushtail, sub Dusker | `cold` | While it sleeps, it heals 1 health each 3 seconds | 10% less speed | Head: a soft, pale ruff on the cheeks |
 
+## Display and parasite genes
+
+- Display genes: Thick Brush and Magpie Eye. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Tail Wrap.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
