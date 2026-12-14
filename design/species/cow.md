@@ -139,6 +139,13 @@ The visual column gives the region and the mark.
 | Sure Hoof | Drover | `fall` | It takes no fall damage from 6 blocks or less | 10% less speed | Legs: dark bands over the hooves |
 | Herd Panic | Drover, sub Hornbearer | `player` | When it panics, the cows in 12 blocks flee with it at 20% more speed | 10% less maximum health | Head: a pale ring round each eye |
 
+## Display and parasite genes
+
+- Display genes: Long Horns and Bull Neck. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Oxhide and Marbled Flank.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
