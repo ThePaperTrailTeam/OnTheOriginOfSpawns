@@ -1,0 +1,86 @@
+package io.github.stivengjekaj.originofspawns.player;
+
+import java.util.Locale;
+import java.util.Optional;
+
+import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Does the picks that a player makes in the notebook, after a check.
+ */
+public final class PlayerActions {
+	private PlayerActions() {
+	}
+
+	public static void register() {
+		PayloadTypeRegistry.serverboundPlay().register(PlayerActionPayload.TYPE, PlayerActionPayload.STREAM_CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(PlayerActionPayload.TYPE,
+				(payload, context) -> handle(context.player(), payload));
+	}
+
+	/**
+	 * Does one pick. The inherited gene and the school are picked one time only. A pick that is not valid does nothing.
+	 *
+	 * @return the result of the pick
+	 */
+	public static PlayerPerks.Result handle(ServerPlayer player, PlayerActionPayload payload) {
+		PlayerEvolution data = PlayerEvolution.of(player);
+		PlayerPerks.Result result = switch (payload.action()) {
+			case INHERITED -> pickInherited(player, data, payload.value());
+			case SCHOOL -> pickSchool(player, data, payload.value());
+			case PUT -> {
+				Identifier id = Identifier.tryParse(payload.value());
+				yield id == null || !data.firstStartDone() ? PlayerPerks.Result.NO_SUCH_PERK
+						: PlayerPerks.put(player, payload.slot(), id);
+			}
+			case REMOVE -> {
+				if (!PlayerPerks.isOpen(data, payload.slot())) {
+					yield PlayerPerks.Result.SLOT_CLOSED;
+				}
+				PlayerPerks.remove(player, payload.slot());
+				yield PlayerPerks.Result.DONE;
+			}
+			case REROLL -> PlayerPerks.reroll(player, payload.slot());
+		};
+		if (result != PlayerPerks.Result.DONE) {
+			player.sendSystemMessage(Component.translatable("message.originofspawns.perk."
+					+ result.name().toLowerCase(Locale.ROOT)), true);
+		}
+		return result;
+	}
+
+	private static PlayerPerks.Result pickInherited(ServerPlayer player, PlayerEvolution data, String value) {
+		Identifier id = Identifier.tryParse(value);
+		if (data.inherited.isPresent() || id == null
+				|| player.level().registryAccess().lookupOrThrow(ModRegistries.INHERITED_GENE).getValue(id) == null) {
+			return PlayerPerks.Result.NO_SUCH_PERK;
+		}
+		data.inherited = Optional.of(id);
+		data.inheritedUse = 0.0;
+		data.inheritedTier = 1;
+		data.dirty = true;
+		data.save(player);
+		PlayerEffects.refreshAttributes(player);
+		return PlayerPerks.Result.DONE;
+	}
+
+	private static PlayerPerks.Result pickSchool(ServerPlayer player, PlayerEvolution data, String value) {
+		Optional<PlayerEvolution.School> school = java.util.Arrays.stream(PlayerEvolution.School.values())
+				.filter(one -> one.getSerializedName().equals(value)).findFirst();
+		if (data.school.isPresent() || data.inherited.isEmpty() || school.isEmpty()) {
+			return PlayerPerks.Result.NO_SUCH_PERK;
+		}
+		data.school = school;
+		PlayerPerks.ensureOffers(player, data);
+		data.dirty = true;
+		data.save(player);
+		return PlayerPerks.Result.DONE;
+	}
+}
