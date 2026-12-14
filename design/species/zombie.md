@@ -100,6 +100,7 @@ Each one is a condition of the death, like "unreached".
 | `golem` | An iron golem kills the zombie | New |
 | `player_death` | The zombie kills a player. Each gene of the killer rises by its selection rate, and this pressure counts one time | New |
 | `night` | The zombie dies at night | In the mod |
+| `cold` | The zombie dies in a cold biome, or freezing kills it | New |
 
 ## Genes
 
@@ -138,6 +139,7 @@ The visual column gives the region and the mark.
 | Stoneblood | Tank | `fall` | No fall damage, and full knockback resistance | 50% slower in water | Feet and lower legs: gray, like stone |
 | Blastproof | Tank | `explosion` | 60% less explosion damage | 50% more fire damage | Shirt: soot on the edges |
 | Mender | Tank | `melee` | It heals 1 health each 3 seconds when nothing hits it for 5 seconds | 25% less attack damage | Arms: stitched seams |
+| Frostbitten | Tank | `cold` | It does not freeze. In a cold biome, its hits give Slowness for 2 seconds | 10% less speed in a hot biome | Hands and edges of the face: blue-gray, frostbitten skin |
 
 ### Horde genes
 
