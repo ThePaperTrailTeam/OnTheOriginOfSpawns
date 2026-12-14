@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/death_cry_0.png",
-				"tint": "#FFFFFF"
+				"tint": "#A5A5A5"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/death_cry_1.png",
-				"tint": "#D4D4DC"
+				"tint": "#A4A4AA"
 			}
 		}
 	]

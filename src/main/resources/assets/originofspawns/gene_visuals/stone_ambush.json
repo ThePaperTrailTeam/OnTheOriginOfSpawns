@@ -1,5 +1,19 @@
 {
 	"region_map": "originofspawns:textures/region/silverfish.png",
-	"layers": [],
-	"model": "originofspawns:stone_ambush_jaws"
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stone_ambush_0.png",
+				"tint": "#4A3A2C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stone_ambush_1.png",
+				"tint": "#AEA590"
+			}
+		}
+	]
 }

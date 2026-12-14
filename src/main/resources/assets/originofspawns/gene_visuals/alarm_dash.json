@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/alarm_dash_0.png",
-				"tint": "#F8F4D8"
+				"tint": "#A9A693"
 			}
 		}
 	]

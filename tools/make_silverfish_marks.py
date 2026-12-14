@@ -26,8 +26,8 @@ Each gene keeps to its own zone, so that the marks stack:
   and the bottom. Flint Jaw has the low corners of the front and the low
   row of the sides, the jaw line. Egg Bite has the high row of the sides and
   the front corners of the top, where the jaws join the head. Stone Alarm
-  (long feelers), Tunnel Gnaw (long front teeth), and Stone Ambush (wide
-  jaws) are gene models.
+  (long feelers) is a gene model. Tunnel Gnaw (a long front tooth) and Stone
+  Ambush (wide, dark jaws) are on the texture.
 - The back. Leap Bite has a stripe down the middle of the tops. Death Cry
   has a white band across the back end of segment2: the back row of its top
   and the high row of its back face. Flat Body has the outer columns of the
@@ -178,39 +178,30 @@ def stone_alarm_model():
 
 
 def tunnel_gnaw():
-    # The long front teeth are the gene model tunnel_gnaw_teeth.
-    return []
-
-
-def tunnel_gnaw_model():
-    # Long front teeth: two long, white teeth stick out forward from the
-    # middle of the low row of the front, as the teeth of a rat, with a
-    # yellow tint at the root.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 1, 1, 2, lambda f, x, y: "#E8DCA0" if f == "back" else "#FAFAF2")
-    parts = [{"bone": "segment0", "uv": [0, 0], "from": [x, 1.05, -2.6], "size": [1, 1, 2], "inflate": -0.2}
-             for x in (-1.0, 0.0)]
-    save_model("tunnel_gnaw_teeth", im, parts)
+    # Long front teeth on the texture: a pale tooth in the middle of the jaw
+    # line of the front of the head, with a yellow root over it. No model is
+    # in the mouth.
+    tooth = Mark("#D6D0BE")
+    root = Mark("#B8A868", alpha=200)
+    fx, fy, fw, fh = HEAD["front"]
+    tooth.put((fx + 1, fy + fh - 1))
+    root.put((fx + 1, fy + fh - 2), 220)
+    return [tooth, root]
 
 
 def stone_ambush():
-    # The wide jaws are the gene model stone_ambush_jaws.
-    return []
+    # Wide jaws on the texture: the jaw line on the sides of the head and on
+    # the outer corners of the front turns a dark brown, with a pale point
+    # at the front corners. No model is in the mouth.
+    jaw = Mark("#4A3A2C")
+    point = Mark("#B8AE98")
+    for face in ("right", "left"):
+        x0, y0, w, h = HEAD[face]
+        jaw.put([(x0 + c, y0 + h - 1) for c in range(w)])
+    fx, fy, fw, fh = HEAD["front"]
+    point.put([(fx, fy + fh - 1), (fx + fw - 1, fy + fh - 1)])
+    return [jaw, point]
 
-
-def stone_ambush_model():
-    # Wide jaws: two long, curved, dark brown jaws grow out of the sides of
-    # the head, at the jaw line, and reach wide to the sides and forward,
-    # with pale points.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 1, 1, 3, lambda f, x, y: "#E0D8C0" if f == "front" or
-              (f == "top" and y == 0) else "#4A3424")
-    parts = [{"bone": "segment0", "uv": [0, 0], "from": [x, 1.0, -3.4], "size": [1, 1, 3], "inflate": -0.1,
-              "pivot": [x + 0.5, 1.5, -0.4], "rotation": [0, turn, 0]} for x, turn in ((-2.0, 40), (1.0, -40))]
-    save_model("stone_ambush_jaws", im, parts)
-
-
-# The back.
 
 def leap_bite():
     # A pale stripe down the back: the middle columns of the tops of
@@ -512,8 +503,6 @@ GENES = {
 
 MODEL_GENES = {
     "stone_alarm": (stone_alarm_model, "stone_alarm_feelers"),
-    "tunnel_gnaw": (tunnel_gnaw_model, "tunnel_gnaw_teeth"),
-    "stone_ambush": (stone_ambush_model, "stone_ambush_jaws"),
     "brood_burst": (brood_burst_model, "brood_burst_segment"),
     "fast_scuttle": (fast_scuttle_model, "fast_scuttle_fork"),
     "wall_climb": (wall_climb_model, "wall_climb_hook"),
@@ -522,4 +511,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="silverfish genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="silverfish genes",
+              texture="assets/minecraft/textures/entity/silverfish/silverfish.png")

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/leap_bite_0.png",
-				"tint": "#E8DCB4"
+				"tint": "#AFA688"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/leap_bite_1.png",
-				"tint": "#C4B488"
+				"tint": "#B4A57D"
 			}
 		}
 	]

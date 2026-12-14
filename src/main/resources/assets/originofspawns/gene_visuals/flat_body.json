@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/flat_body_1.png",
-				"tint": "#B8C8D8"
+				"tint": "#9AA7B5"
 			}
 		}
 	]

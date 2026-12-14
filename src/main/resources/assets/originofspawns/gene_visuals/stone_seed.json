@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stone_seed_0.png",
-				"tint": "#F4ECD0"
+				"tint": "#ABA692"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stone_seed_1.png",
-				"tint": "#D8CCA4"
+				"tint": "#B0A685"
 			}
 		}
 	]
