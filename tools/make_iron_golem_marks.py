@@ -282,7 +282,7 @@ def rage_core():
     red = Mark("#FF3010")
     glow = Mark("#A02008")
     iron = Mark("#6A5852")
-    cracks = crack_paths(6, 6, (3,), 5301)
+    cracks = crack_paths(6, 6, (4,), 5301)
     for c in range(6):
         for r in range(6):
             mark = red if (c, r) in cracks else glow if (c - 1, r) in cracks else iron
@@ -341,21 +341,21 @@ def thick_plating_model():
     # Extra plates of iron: two thick plates of dark iron with bright rivets
     # lie on the high outer corners of the chest, over the shoulders, each
     # turned a little out. The middle of the chest stays open for the banner.
-    # Each plate is 5 wide, 4 high, and 1 thick, on the bone body.
+    # Each plate is 4 wide, 3 high, and 1 thick, on the bone body.
     im = model_image(32, 16)
 
     def plate(f, x, y):
         if f == "front":
-            if (x, y) in ((0, 0), (4, 0), (0, 3), (4, 3)):
+            if (x, y) in ((0, 0), (3, 0), (0, 2), (3, 2)):
                 return "#F4F4FA"
-            return "#6A6A72" if x in (0, 4) or y in (0, 3) else "#8E8E96"
+            return "#6A6A72" if x in (0, 3) or y in (0, 2) else "#8E8E96"
         return "#4A4A52"
-    paint_box(im, 0, 0, 5, 4, 1, plate)
+    paint_box(im, 0, 0, 4, 3, 1, plate)
     parts = []
     for side in (-1, 1):
-        x = -9.5 if side < 0 else 4.5
-        parts.append({"bone": "body", "uv": [0, 0], "from": [x, -2.5, -7], "size": [5, 4, 1],
-                      "pivot": [x + 2.5, 0, -6], "rotation": [0, 10 * side, 0]})
+        x = -9.5 if side < 0 else 5.5
+        parts.append({"bone": "body", "uv": [0, 0], "from": [x, -2.5, -7], "size": [4, 3, 1],
+                      "pivot": [x + 2, 0, -6], "rotation": [0, 10 * side, 0]})
     save_model("thick_plating_plates", im, parts)
 
 
