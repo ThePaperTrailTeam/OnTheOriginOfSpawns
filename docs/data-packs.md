@@ -120,6 +120,8 @@ Times are in seconds, and distances are in blocks.
 | `damage_from` | `attackers`, `multiplier` | Multiplies the damage from these entity types, for example `minecraft:iron_golem` |
 | `damage_from_item` | `items`, `multiplier` | Multiplies the melee damage from an attacker that holds an item of this tag, for example `#minecraft:pickaxes` |
 | `sunburn` | `multiplier` | Multiplies the fire damage while the sun burns the mob. Other fire does normal damage |
+| `sun_proof` | `when` (`always`), `after_water_seconds` (`0`) | The sun does not set the mob on fire while the state is true. With `after_water_seconds` above 0, only in the seconds after the mob was last in water |
+| `freeze_immune` | | The mob does not freeze in powder snow, and a skeleton does not become a stray |
 | `critical_immunity` | | A critical hit of a player does no extra damage to the mob |
 | `speed_when` | `when`, `multiplier` | Multiplies the speed of the mob while the state is true |
 | `attribute_when` | `when`, `attribute`, `amount`, `operation` | Changes an attribute of the mob while the state is true |
@@ -217,6 +219,10 @@ The states for `when` are:
 | `underground` | No sky is above the entity, or it is under y 40 |
 | `pack_near` | A tame wolf or another player is in 12 blocks. It is for the player effects |
 | `no_pack` | No tame wolf and no other player is in 12 blocks |
+| `hot_biome` | The mob is in a hot biome, or in the Nether |
+| `not_cold_biome` | The mob is in a biome that is not cold enough for snow |
+| `in_raid` | The mob is a raider in an active raid |
+| `not_in_raid` | The mob is not a raider in an active raid |
 
 #### Hits
 
@@ -238,7 +244,7 @@ The states for `when` are:
 
 | Type | Fields | Result |
 |---|---|---|
-| `effect_on_hurt` | `effect`, `seconds`, `amplifier` (`0`), `cooldown_seconds` (`0`), `ink` (`false`), `ally_radius` (`0`), `player_radius` (`0`), `hits` (`any`) | When an attacker hurts the mob with a hit of the kind in `hits`, the attacker gets a status effect, after each cooldown. `ink` also sprays a cloud of ink. With an `ally_radius` above 0, the mobs of its species in the radius get the effect, and the attacker does not. With a `player_radius` above 0, the players in the radius get the effect, and the attacker does not |
+| `effect_on_hurt` | `effect`, `seconds`, `amplifier` (`0`), `cooldown_seconds` (`0`), `ink` (`false`), `ally_radius` (`0`), `player_radius` (`0`), `hits` (`any`), `when` (`always`), `attackers` (all) | When an attacker hurts the mob with a hit of the kind in `hits`, the attacker gets a status effect, after each cooldown. `ink` also sprays a cloud of ink. With an `ally_radius` above 0, the mobs of its species in the radius get the effect, and the attacker does not. With a `player_radius` above 0, the players in the radius get the effect, and the attacker does not |
 | `barrage` | `group` (`3`), `radius` (`16`) | When the mob shoots at a player, and this many skeletons of its species in the radius target that player and see the player, they get the same wait to the next shot. Then they all shoot at the same time |
 | `call_on_hurt` | `radius`, `smoke` (`false`), `cooldown_seconds` (`0`) | When the mob is hurt, the mobs of its species in the radius attack the attacker. `smoke` also makes a column of smoke. The call waits for its cooldown |
 | `share_damage` | `fraction`, `radius` (`8`) | A part of the damage that the mob takes goes to the mobs of its species in the radius |
@@ -357,10 +363,10 @@ change them. A vex has no genes of its own.
 | `spell_interval` | `multiplier` | Multiplies the time between the fang spell (vanilla 5 seconds) and the vex spell (vanilla 17 seconds). `0.7` is 30% less time. The sheep spell does not change. More than one effect multiplies together |
 | `fang_line` | `fangs` | The number of fangs in the line. Vanilla has 16 fangs, one each 1.25 blocks. With more than one effect, the largest number counts |
 | `fang_ring` | `range` | The mob casts the ring of fangs in place of the line when its target is in this range. Vanilla is 3 blocks. With more than one effect, the largest range counts |
-| `vex_count` | `count` | The number of vexes of the vex spell. Vanilla is 3. With more than one effect, the largest number counts |
+| `vex_count` | `count`, `when` (`always`) | The number of vexes of the vex spell. Vanilla is 3. With more than one effect, the largest number counts |
 | `vex_health` | `multiplier` | Multiplies the maximum health of the vexes of the mob. A vex has 14 health |
 | `vex_damage` | `multiplier` | Multiplies the attack damage of the vexes of the mob |
-| `vex_life` | `multiplier` | Multiplies the life of the vexes of the mob. A vex lives 30 to 119 seconds in vanilla |
+| `vex_life` | `multiplier`, `when` (`always`) | Multiplies the life of the vexes of the mob. A vex lives 30 to 119 seconds in vanilla |
 | `vex_effect` | `effect`, `seconds`, `amplifier` (`0`), `chance` (`1`) | Gives the status effect to each target that a vex of the mob hits |
 | `vex_heal` | `amount` | Each hit of a vex of the mob heals the mob this much health |
 | `hex` | `effect`, `seconds`, `amplifier` (`0`), `range` (`16`), `cooldown_seconds` (`15`) | One time in each cooldown, the mob gives its target the effect, if the target is in the range and the mob sees it. It throws no item. The mob and the target show the spell particles of the evoker, in the color of the effect. Each hex has its own cooldown |
@@ -383,12 +389,13 @@ spread of the thrown potions.
 | `potion_lingering` | | The thrown potions are lingering potions. They leave a cloud, as the lingering potion of a player does |
 | `potion_count` | `count` (`2`), `spread_degrees` (`8`) | The mob throws this many potions in one throw, this many degrees apart. With more than one effect, the largest number counts |
 | `potion_splash` | `multiplier` | Multiplies the radius of the splash (vanilla 4 blocks) and the start radius of a lingering cloud (vanilla 3 blocks) |
-| `potion_damage` | `multiplier`, `targets` (none) | Multiplies the damage of the potions of the mob, for example Harming. With `targets`, only the damage to the entities of this tag changes |
+| `potion_damage` | `multiplier`, `targets` (none), `when` (`always`) | Multiplies the damage of the potions of the mob, for example Harming. With `targets`, only the damage to the entities of this tag changes |
 | `potion_shards` | `damage` | A thrown potion that breaks on a living entity does this much damage to it |
 | `potion_heal` | `amount` | A thrown potion that breaks on a living entity heals the mob this much health |
 | `drink` | `potion`, `when`, `cooldown_seconds` (`0`), `seconds` (none) | The mob drinks the potion while the state is true, one time in each cooldown. It does not drink when it already has each lasting effect of the potion. A drink takes the vanilla time, and the mob is slow while it drinks. With `seconds`, the effects last this long. `potion` is a potion id, such as `minecraft:strong_swiftness` |
 | `shared_drink` | `radius` (`4`) | When the mob ends a drink, the monsters in the radius get the same effects. Each drink counts, also a vanilla drink. A monster is a hostile mob |
-| `heal_throw` | `radius` (`8`), `cooldown_seconds` (`15`) | One time in each cooldown, the mob throws a splash potion of Healing at the nearest hurt monster in the radius that it sees. It does not throw at its own target. An undead monster gets Harming, which heals it. The vanilla raid heal stays |
+| `heal_throw` | `radius` (`8`), `cooldown_seconds` (`15`), `when` (`always`) | One time in each cooldown, the mob throws a splash potion of Healing at the nearest hurt monster in the radius that it sees. It does not throw at its own target. An undead monster gets Harming, which heals it. The vanilla raid heal stays |
+| `heal_drink_rate` | `multiplier`, `when` (`always`) | Multiplies the chance that a hurt witch drinks a potion of Healing while the state is true. The vanilla chance is 5% in each tick |
 
 #### Endermen
 
@@ -677,7 +684,7 @@ change the blast damage, and the `hits` field counts a blast as `melee`.
 | Type | Fields | Result |
 |---|---|---|
 | `blast_size` | `multiplier`, `when` (`always`) | Multiplies the radius of the blast while the state is true. It also multiplies the radius of a charged creeper |
-| `fuse_time` | `multiplier` | Multiplies the time that the fuse burns |
+| `fuse_time` | `multiplier`, `when` (`always`) | Multiplies the time that the fuse burns while the state is true |
 | `blast_cloud` | `effect`, `seconds`, `amplifier` (`0`), `effect_seconds` (the value of `seconds`) | The blast leaves a cloud of the status effect, with the radius of the blast. The cloud stays for `seconds`. It comes in addition to the vanilla cloud of a creeper with status effects |
 | `blast_effect` | `effect`, `seconds`, `amplifier` (`0`) | Each living entity that the blast damages gets the status effect. A shield that stops the blast also stops the effect. Use one entry for each effect |
 | `chain_reaction` | `radius` (`5`) | The blast lights the fuses of the creepers in the radius whose fuses do not burn yet. A creeper that a chain lit does not light more creepers |
