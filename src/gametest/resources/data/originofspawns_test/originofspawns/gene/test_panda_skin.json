@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:panda",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "damage_taken", "damage_types": "#minecraft:is_fire", "multiplier": 0.5 }],
+	"mutation_rate": 0
+}
