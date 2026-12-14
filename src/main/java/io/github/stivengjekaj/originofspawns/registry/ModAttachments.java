@@ -546,6 +546,11 @@ public final class ModAttachments {
 	public static final AttachmentType<Integer> MEALS =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("meals"), com.mojang.serialization.Codec.INT);
 
+	/**
+	 * The blocks of the one panic jump that a panicking mob has, from its panic jump effect. The game does not save it.
+	 */
+	public static final AttachmentType<Float> PANIC_JUMP = AttachmentRegistry.create(OriginOfSpawns.id("panic_jump"));
+
 	private ModAttachments() {
 	}
 

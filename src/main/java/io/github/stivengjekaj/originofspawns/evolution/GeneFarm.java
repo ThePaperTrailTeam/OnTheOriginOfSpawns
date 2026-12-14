@@ -199,6 +199,9 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.hasAttached(ModAttachments.PANIC_JUMP)) {
+			panicJump(mob);
+		}
 		if (mob.tickCount % 10 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.TemptCall.class::isInstance).map(GeneEffect.TemptCall.class::cast)
 					.findFirst().ifPresent(call -> temptCall(mob, level, call));
@@ -291,6 +294,10 @@ public final class GeneFarm {
 			return false;
 		}
 		if (panics) {
+			Long previous = mob.getAttached(ModAttachments.PANIC_AT);
+			if (previous == null || time - previous > PANIC_TICKS) {
+				rollPanicJump(mob);
+			}
 			mob.setAttached(ModAttachments.PANIC_AT, time);
 			return true;
 		}
@@ -535,6 +542,42 @@ public final class GeneFarm {
 			if (other.distanceTo(player) > 2.5) {
 				other.getNavigation().moveTo(player, 1.0);
 			}
+		}
+	}
+
+	/**
+	 * At the start of a panic, gives the mob one jump with the chance of its panic jump effect.
+	 */
+	static void rollPanicJump(net.minecraft.world.entity.PathfinderMob mob) {
+		mob.removeAttached(ModAttachments.PANIC_JUMP);
+		if (!mob.hasAttached(ModAttachments.GENES)) {
+			return;
+		}
+		GeneEffects.of(mob).filter(GeneEffect.PanicJump.class::isInstance).map(GeneEffect.PanicJump.class::cast)
+				.filter(jump -> mob.getRandom().nextFloat() < jump.chance())
+				.max(java.util.Comparator.comparingDouble(GeneEffect.PanicJump::blocks))
+				.ifPresent(jump -> mob.setAttached(ModAttachments.PANIC_JUMP, jump.blocks()));
+	}
+
+	/**
+	 * Uses the panic jump of a mob that runs into a block on the ground while it panics. After the panic, the jump goes.
+	 */
+	public static void panicJump(Mob mob) {
+		Float blocks = mob.getAttached(ModAttachments.PANIC_JUMP);
+		Long at = mob.getAttached(ModAttachments.PANIC_AT);
+		if (blocks == null) {
+			return;
+		}
+		if (at == null || mob.level().getGameTime() - at > PANIC_TICKS) {
+			mob.removeAttached(ModAttachments.PANIC_JUMP);
+			return;
+		}
+		if (mob.horizontalCollision && mob.onGround()) {
+			// The speed that lifts a mob this many blocks against the gravity of 0.08 for each tick.
+			double speed = Math.sqrt(2.0 * 0.08 * blocks) + 0.04;
+			mob.setDeltaMovement(mob.getDeltaMovement().x, speed, mob.getDeltaMovement().z);
+			mob.needsSync = true;
+			mob.removeAttached(ModAttachments.PANIC_JUMP);
 		}
 	}
 }

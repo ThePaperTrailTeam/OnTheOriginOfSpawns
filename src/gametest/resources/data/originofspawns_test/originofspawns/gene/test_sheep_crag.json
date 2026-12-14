@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:sheep",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"downsides": [{ "type": "panic_jump", "chance": 1, "blocks": 1.5 }],
+	"mutation_rate": 0
+}

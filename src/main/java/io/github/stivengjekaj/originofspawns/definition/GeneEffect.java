@@ -470,7 +470,8 @@ public sealed interface GeneEffect {
 			Map.entry("graze_strip", GrazeStrip.CODEC),
 			Map.entry("hidden_from_hunters", HiddenFromHunters.CODEC),
 			Map.entry("calm_near_tempter", CalmNearTempter.CODEC),
-			Map.entry("tempt_call", TemptCall.CODEC)
+			Map.entry("tempt_call", TemptCall.CODEC),
+			Map.entry("panic_jump", PanicJump.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8145,6 +8146,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "tempt_call";
+		}
+	}
+
+	/**
+	 * When the mob starts to panic, it gets one jump with the chance: the next time that it runs into a block on the
+	 * ground in this panic, it jumps this many blocks high, for example over a fence. Crag Foot: 0.05 and 1.5 blocks.
+	 */
+	record PanicJump(float chance, float blocks) implements GeneEffect {
+		public static final MapCodec<PanicJump> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(PanicJump::chance),
+				Codec.floatRange(0.5F, 4.0F).optionalFieldOf("blocks", 1.5F).forGetter(PanicJump::blocks)
+		).apply(instance, PanicJump::new));
+
+		@Override
+		public String type() {
+			return "panic_jump";
 		}
 	}
 }

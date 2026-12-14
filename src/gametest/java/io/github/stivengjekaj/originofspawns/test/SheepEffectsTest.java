@@ -155,4 +155,25 @@ public class SheepEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aCragFootSheepGetsOneJumpWhenItStartsToPanic(GameTestHelper helper) {
+		Sheep sheep = sheep(helper, new BlockPos(2, 1, 2), "test_sheep_crag");
+		Sheep plain = sheep(helper, new BlockPos(5, 1, 5));
+		var player = PlayerPerksTest.player(helper);
+		for (Sheep each : java.util.List.of(sheep, plain)) {
+			each.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1.0F);
+			((io.github.stivengjekaj.originofspawns.mixin.PanicGoalInvoker) goal(each, net.minecraft.world.entity.ai.goal.PanicGoal.class)
+					.getGoal()).originofspawns$shouldPanic();
+		}
+		var jump = io.github.stivengjekaj.originofspawns.registry.ModAttachments.PANIC_JUMP;
+		helper.assertValueEqual(sheep.getAttached(jump), 1.5F, "the sheep gets a jump of 1.5 blocks");
+		helper.assertFalse(plain.hasAttached(jump), "a plain sheep gets no jump");
+		sheep.horizontalCollision = true;
+		sheep.setOnGround(true);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.panicJump(sheep);
+		helper.assertTrue(sheep.getDeltaMovement().y > 0.5, "the sheep jumps at a fence: " + sheep.getDeltaMovement().y);
+		helper.assertFalse(sheep.hasAttached(jump), "the jump is used");
+		helper.succeed();
+	}
 }
