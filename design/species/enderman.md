@@ -149,6 +149,13 @@ The visual column gives the region and the mark.
 | Mud Hands | Rainwalker, sub Hauler | `spotted` | In the rain, its thrown block gives Slowness for 3 seconds | 10% less damage | Arms: mud on the hands |
 | Dust Skin | Rainwalker | `dry` | 50% less damage from water and rain | 10% less maximum health | Legs: specks the color of dust |
 
+## Display and parasite genes
+
+- Display genes: Sudden Step and Far Step. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Stone Skin and Pearl Heart.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
