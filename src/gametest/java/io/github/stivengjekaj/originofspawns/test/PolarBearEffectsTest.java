@@ -211,4 +211,21 @@ public class PolarBearEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aLoomingPolarBearSlowsAStaringPlayerOnlyWhileItIsAngry(GameTestHelper helper) {
+		PolarBear bear = bear(helper, new BlockPos(4, 1, 5));
+		// The vanilla follow range is 20 blocks, and it reaches the players of other tests.
+		bear.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(6.0);
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(4, 1, 1))));
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, bear.getEyePosition());
+		var looming = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.StareEffect(MobEffects.SLOWNESS, 2.0F, 0);
+		helper.assertTrue(GeneCombat.staredBy(bear, player), "the player stares at the polar bear");
+		helper.assertValueEqual(GeneBehaviors.stareEffect(bear, helper.getLevel(), looming), 0, "a calm polar bear slows no one");
+		anger(bear, player);
+		helper.assertValueEqual(GeneBehaviors.stareEffect(bear, helper.getLevel(), looming), 1, "an angry polar bear slows the player");
+		helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "the player gets Slowness");
+		helper.succeed();
+	}
 }

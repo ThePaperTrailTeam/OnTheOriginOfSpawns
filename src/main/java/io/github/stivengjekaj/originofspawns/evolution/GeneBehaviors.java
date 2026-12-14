@@ -2684,14 +2684,16 @@ public final class GeneBehaviors {
 	}
 
 	/**
-	 * Gives the effect of the stare to each player that stares at the face of the mob now.
+	 * Gives the effect of the stare to each player that stares at the face of the mob now. A neutral mob gives it only
+	 * to a player that it fights.
 	 *
 	 * @return the number of players that got the effect
 	 */
 	public static int stareEffect(Mob mob, ServerLevel level, GeneEffect.StareEffect stare) {
 		int stared = 0;
 		for (Player player : level.players()) {
-			if (player.isAlive() && !player.isSpectator() && GeneCombat.staredBy(mob, player)) {
+			if (player.isAlive() && !player.isSpectator() && NeutralMobs.isFoe(mob, player)
+					&& GeneCombat.staredBy(mob, player)) {
 				player.addEffect(new MobEffectInstance(stare.effect(), Math.round(stare.seconds() * 20.0F),
 						stare.amplifier()), mob);
 				stared++;
