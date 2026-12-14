@@ -1,7 +1,7 @@
 {
 	"xp_cost": 15,
 	"pressure": "originofspawns:sunlight",
-	"pressure_weight": 5,
+	"pressure_weight": 10,
 	"gains": [
 		{
 			"type": "mimic_scent",
