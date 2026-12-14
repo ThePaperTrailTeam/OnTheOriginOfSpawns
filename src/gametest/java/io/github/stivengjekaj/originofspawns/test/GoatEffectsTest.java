@@ -63,4 +63,47 @@ public class GoatEffectsTest {
 		helper.assertTrue(pools.frequency(GOAT, category, FLEECE) > before, "the death of a goat raises the fire gene");
 		helper.succeed();
 	}
+
+	/**
+	 * Makes a goat with AI that rams at once.
+	 */
+	static Goat rammer(GameTestHelper helper, BlockPos pos, String... genes) {
+		Goat goat = goat(helper, pos, genes);
+		goat.setNoAi(false);
+		goat.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS);
+		goat.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS);
+		goat.getBrain().setMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.LONG_JUMP_COOLDOWN_TICKS, 100000);
+		return goat;
+	}
+
+	/**
+	 * Puts stone under the test area. A goat finds a place to start its ram only on a solid floor.
+	 */
+	static void stoneFloor(GameTestHelper helper) {
+		for (int x = 0; x <= 7; x++) {
+			for (int z = 0; z <= 7; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), net.minecraft.world.level.block.Blocks.STONE);
+			}
+		}
+	}
+
+	static net.minecraft.world.entity.animal.pig.Pig standingPig(GameTestHelper helper, BlockPos pos) {
+		return helper.spawnWithNoFreeWill(EntityTypes.PIG, pos);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aGoatWithGenesRamsItsTargetFirstAndThenForgetsIt(GameTestHelper helper) {
+		stoneFloor(helper);
+		Goat goat = rammer(helper, new BlockPos(1, 1, 1), "test_goat_fleece");
+		var near = standingPig(helper, new BlockPos(1, 1, 6));
+		var target = standingPig(helper, new BlockPos(7, 1, 1));
+		goat.setTarget(target);
+		helper.onEachTick(() -> {
+			helper.assertTrue(near.getHealth() == near.getMaxHealth(), "the goat does not ram the near pig");
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(target.getHealth() < target.getMaxHealth(), "the goat rams its target");
+			helper.assertTrue(goat.getTarget() == null, "the goat forgets its target after the ram");
+		});
+	}
 }
