@@ -161,8 +161,13 @@ These features are for version 1.0.0. Some are not complete.
   category, the genes, the family tree, a chart of the last 60 days, the
   day when each family split, and a prediction of the change to come
 - 12 advancements named after the chapters of "On the Origin of Species"
-- The Royal Society block and the Naturalist villager, to share notebook
-  pages for XP
+- The Royal Society desk: put in the notebooks of two or more players, and
+  each notebook gets the pages of the others, for XP
+- A notebook that keeps the name of its owner, and that other players can
+  read but not learn from
+- The Naturalist villager, with the desk as its job site, and field notes and
+  rare field notes that teach a family, a gene, or a species
+- A study in about one village in three, with a desk, a lectern, and a chest
 - Gene pools that all players in a world share
 - Genes, families, perks, player families, inherited genes, and pressures in
   data packs
