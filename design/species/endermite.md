@@ -145,6 +145,13 @@ The visual column gives the region and the mark.
 | Void Skin | Warper | `fall` | Half the fall damage | 10% less maximum health | Body: a dark purple shell |
 | Ender Scent | Warper, sub Tunneler | `spotted` | The endermen in 16 blocks get angry at the player that it attacks | 10% less maximum health | Body: a purple mist on the shell |
 
+## Display and parasite genes
+
+- Display genes: Pack Bite and Mite Call. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Hard Shell and Blood Bite.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
