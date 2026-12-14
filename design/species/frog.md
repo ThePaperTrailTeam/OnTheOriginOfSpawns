@@ -142,6 +142,13 @@ The visual column gives the region and the mark.
 | Heat Skin | Lightcatcher | `heat` | Half the damage from fire, and no damage from magma blocks | 10% less speed in water | Legs: orange-red legs |
 | Ember Gulp | Lightcatcher, sub Tonguer | `heat` | After it eats a magma cube, its next 3 tongue hits set the target on fire for 3 seconds | 10% less maximum health | Body: dark red spots on the belly |
 
+## Display and parasite genes
+
+- Display genes: Warning Colors and Lure Croak. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Lily Hop.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
