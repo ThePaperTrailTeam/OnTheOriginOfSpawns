@@ -144,7 +144,12 @@ def write_species(genes, model_genes, region_map, textures, label, depth=0.5, fu
     marks with a tint in keep do not move into the value range.
     """
     os.makedirs(MARK_DIR, exist_ok=True)
-    tex = mean_texture(textures)
+    # textures can also be a dict: the textures of each target, as
+    # {None: [...], "outer": [...]}. A mark on a target other than None
+    # keeps its tint, because the color of that layer comes later, as the
+    # dye of the wool.
+    by_target = textures if isinstance(textures, dict) else {None: textures}
+    texs = {target: mean_texture(paths) for target, paths in by_target.items()}
     for make, _ in model_genes.values():
         make()
     models = {gene: "originofspawns:" + name for gene, (_, name) in model_genes.items()}
@@ -156,7 +161,8 @@ def write_species(genes, model_genes, region_map, textures, label, depth=0.5, fu
                     marks += furry(mark, 3000 + 37 * n + len(gene))
         for mark in marks:
             if isinstance(mark, Mark):
-                if mark.tint not in keep:
+                tex = texs.get(mark.target, texs[None])
+                if mark.tint not in keep and mark.target is None:
                     settle(mark, tex)
                 follow(mark, tex, depth)
         write(gene, marks, models, region_map)
