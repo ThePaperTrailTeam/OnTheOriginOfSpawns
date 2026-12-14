@@ -149,6 +149,13 @@ The visual column gives the region and the mark.
 | Bog Mist | Mosshide | `melee` | When it is hurt, the attacker gets Blindness for 1 second, each 15 seconds | 10% less maximum health | Body: a gray haze of mist on the cloth |
 | Barkskin | Mosshide | `explosion` | 4 more armor | 15% less speed | Arms and legs: plates of wet bark |
 
+## Display and parasite genes
+
+- Display genes: Puffball and Mushroom Shot. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Antivenom and Mossbed.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
