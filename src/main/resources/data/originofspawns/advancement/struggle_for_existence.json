@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:iron_sword"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.struggle_for_existence.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.struggle_for_existence.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "struggle_for_existence"
+			}
+		}
+	}
+}

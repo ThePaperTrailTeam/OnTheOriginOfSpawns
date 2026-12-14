@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:variation_under_nature",
+	"display": {
+		"icon": {
+			"id": "minecraft:piglin_head"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.laws_of_variation.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.laws_of_variation.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "laws_of_variation"
+			}
+		}
+	}
+}

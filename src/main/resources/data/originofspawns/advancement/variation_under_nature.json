@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:spyglass"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.variation_under_nature.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.variation_under_nature.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "variation_under_nature"
+			}
+		}
+	}
+}

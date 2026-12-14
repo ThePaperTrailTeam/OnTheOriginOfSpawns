@@ -38,6 +38,7 @@ public class OriginOfSpawns implements ModInitializer {
 		io.github.stivengjekaj.originofspawns.player.PlayerActivities.register();
 		io.github.stivengjekaj.originofspawns.player.PlayerPressure.register();
 		io.github.stivengjekaj.originofspawns.player.PlayerActions.register();
+		io.github.stivengjekaj.originofspawns.notebook.Records.register();
 		PayloadTypeRegistry.clientboundPlay().register(NotebookPayload.TYPE, NotebookPayload.STREAM_CODEC);
 		CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) ->
 				PoolCommand.register(dispatcher, context));

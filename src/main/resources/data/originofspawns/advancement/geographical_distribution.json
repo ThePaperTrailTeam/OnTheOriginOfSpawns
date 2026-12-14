@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:variation_under_nature",
+	"display": {
+		"icon": {
+			"id": "minecraft:filled_map"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.geographical_distribution.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.geographical_distribution.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "geographical_distribution"
+			}
+		}
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:egg"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.instinct.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.instinct.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "instinct"
+			}
+		}
+	}
+}

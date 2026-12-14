@@ -1,0 +1,30 @@
+{
+	"display": {
+		"icon": {
+			"id": "originofspawns:beagle_notebook"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.root.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.root.description"
+		},
+		"frame": "task",
+		"show_toast": false,
+		"announce_to_chat": false,
+		"hidden": false,
+		"background": "minecraft:gui/advancements/backgrounds/stone"
+	},
+	"criteria": {
+		"notebook": {
+			"trigger": "minecraft:inventory_changed",
+			"conditions": {
+				"items": [
+					{
+						"items": "originofspawns:beagle_notebook"
+					}
+				]
+			}
+		}
+	}
+}

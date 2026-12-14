@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:laws_of_variation",
+	"display": {
+		"icon": {
+			"id": "minecraft:mule_spawn_egg"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.hybridism.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.hybridism.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "hybridism"
+			}
+		}
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:instinct",
+	"display": {
+		"icon": {
+			"id": "minecraft:skeleton_skull"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.difficulties_on_theory.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.difficulties_on_theory.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "difficulties_on_theory"
+			}
+		}
+	}
+}

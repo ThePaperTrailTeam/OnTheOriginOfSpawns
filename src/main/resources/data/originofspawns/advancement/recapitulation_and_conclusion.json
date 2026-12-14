@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:geographical_distribution",
+	"display": {
+		"icon": {
+			"id": "minecraft:written_book"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.recapitulation_and_conclusion.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.recapitulation_and_conclusion.description"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "recapitulation_and_conclusion"
+			}
+		}
+	}
+}

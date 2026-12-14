@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:natural_selection",
+	"display": {
+		"icon": {
+			"id": "minecraft:compass"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.mutual_affinities.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.mutual_affinities.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "mutual_affinities"
+			}
+		}
+	}
+}

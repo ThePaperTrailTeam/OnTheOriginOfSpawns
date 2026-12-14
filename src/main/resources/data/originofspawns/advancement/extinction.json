@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:natural_selection",
+	"display": {
+		"icon": {
+			"id": "minecraft:wither_skeleton_skull"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.extinction.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.extinction.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "extinction"
+			}
+		}
+	}
+}

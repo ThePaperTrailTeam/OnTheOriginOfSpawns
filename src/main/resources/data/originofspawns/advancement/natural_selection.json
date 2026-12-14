@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:struggle_for_existence",
+	"display": {
+		"icon": {
+			"id": "minecraft:zombie_head"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.natural_selection.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.natural_selection.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "natural_selection"
+			}
+		}
+	}
+}
