@@ -30,10 +30,12 @@ Each gene keeps to its own zone, so that the marks stack:
   the belly, and the low two columns of the sides there.
 - The belly. Daily Clutch has rows 5 to 7 of the belly.
 - The back. Frizzle has rows 0 to 4 of the back and the spine column of the
-  sides. High Roost has rows 5 to 7 of the back, the tail end, and the tail
-  of the cold chicken.
+  sides. Cat Spots has spots on row 7 of the sides, behind the wings. High
+  Roost has rows 5 to 7 of the back, the tail end, and the tail of the cold
+  chicken.
 - The wings. Quick Feathering has the pale edges in columns 0 to 3. Long Wing
-  has the flight feathers in columns 4 and 5 and the back edge.
+  has the flight feathers in columns 4 and 5 and the back edge. Cat Spots has
+  stripes on columns 0 and 2; they cross some pixels of Quick Feathering.
 - The legs. Heavy Shank has all of them.
 Hard Feather and Silkie Down change the color of the whole body. They go
 under the marks of the other genes (order -1).
@@ -229,6 +231,19 @@ def hard_feather():
     return [dark, sheen]
 
 
+def cat_spots():
+    # Dark spots and stripes, as on the coat of a cat: dark stripes run down
+    # the front part of each wing, and dark spots lie on the back end of the
+    # sides, behind the wings.
+    dark = Mark(DARK, alpha=185)
+    for c in (0, 2):
+        for r in range(4):
+            put(dark, wing(c, r))
+    for c in (1, 3):
+        put(dark, flank(c, 7))
+    return [dark]
+
+
 def dawn_crow():
     # A tall, red comb on the top of the head: the top of the head is red,
     # and the comb goes on down row 0 of the face and of the sides, with a
@@ -305,7 +320,7 @@ GENES = {
     "daily_clutch": daily_clutch, "double_yolk": double_yolk, "broody_hen": broody_hen,
     "plump_breast": plump_breast, "quick_feathering": quick_feathering, "heavy_shank": heavy_shank,
     "long_wing": long_wing, "high_roost": high_roost, "flap_escape": flap_escape,
-    "game_peck": game_peck, "hard_feather": hard_feather, "dawn_crow": dawn_crow,
+    "game_peck": game_peck, "hard_feather": hard_feather, "dawn_crow": dawn_crow, "cat_spots": cat_spots,
     "topknot": topknot, "silkie_down": silkie_down, "frizzle": frizzle,
 }
 

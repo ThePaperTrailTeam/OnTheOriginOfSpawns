@@ -2623,7 +2623,7 @@ CHICKEN_FAMILIES = {
     "layers": ["daily_clutch", "double_yolk", "broody_hen"],
     "broilers": ["plump_breast", "quick_feathering", "heavy_shank"],
     "flutterers": ["long_wing", "high_roost", "flap_escape"],
-    "gamecocks": ["game_peck", "hard_feather", "dawn_crow"],
+    "gamecocks": ["game_peck", "hard_feather", "dawn_crow", "cat_spots"],
     "plumers": ["topknot", "silkie_down", "frizzle"],
 }
 CHICKEN_EXTRA = bred_extra(CHICKEN_FAMILIES, {
