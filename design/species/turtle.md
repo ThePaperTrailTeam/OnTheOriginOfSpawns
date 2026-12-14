@@ -140,6 +140,13 @@ The visual column gives the region and the mark.
 | Hatchling Dash | Homer | `predator` | Its babies run to the water 50% faster and take 50% less damage on land | 10% less speed in water | Head: pale spots on the head |
 | Beach Choice | Homer, sub Voyager | `player` | After a player breeds it, its home beach becomes the beach where it bred | 10% less maximum health | Legs: pale spots on the flippers |
 
+## Display and parasite genes
+
+- Display genes: Sun Clutch and Domed Shell. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Sun Bask.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
