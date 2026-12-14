@@ -58,7 +58,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
       <dl class="answers">
         {answers.map(({ pressure, genes: list }) => (
           <div class="answer">
-            <dt>{deed(pressure)}</dt>
+            <dt>{deed(pressure, sp.id)}</dt>
             <dd>
               {list.map((g) => (
                 <p><a class="gene-name" href={geneLink(g)} style={`--fam:var(--${g.family})`}>{g.name}</a>: {clause(g.gains)}.</p>
@@ -120,7 +120,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
                   <tr id={`gene-${g.id}`}>
                     <th scope="row" style={`--fam:var(--${g.family})`}>{g.name}</th>
                     <td>{famName(g.family)}{g.sub && <span class="muted">, a little {famName(g.sub)}</span>}</td>
-                    <td>{p ? deed(p) : g.counters}</td>
+                    <td>{p ? deed(p, sp.id) : g.counters}</td>
                     <td>{g.gains}</td>
                     <td>{g.downsides}</td>
                   </tr>
