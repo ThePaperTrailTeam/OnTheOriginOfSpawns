@@ -1,9 +1,23 @@
 package io.github.stivengjekaj.originofspawns.test;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.client.screen.NotebookScreen;
+import io.github.stivengjekaj.originofspawns.client.screen.PlayerPage;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Convergences;
+import io.github.stivengjekaj.originofspawns.evolution.Extinctions;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
+import io.github.stivengjekaj.originofspawns.notebook.PoolHistory;
+import io.github.stivengjekaj.originofspawns.notebook.Records;
+import io.github.stivengjekaj.originofspawns.notebook.SplitDays;
+import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import io.github.stivengjekaj.originofspawns.registry.ModItems;
 
@@ -11,138 +25,177 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.ServerLevelData;
 
 /**
- * Uses the Beagle Notebook in the game, and checks that its screen opens.
+ * Opens the Beagle Notebook in a world with 30 days of history, and takes a screenshot of each chapter and each tab
+ * at the default window and at GUI scale 3. It checks that each button is in the screen.
  */
 public class NotebookClientTest implements FabricClientGameTest {
+	private static final Identifier ZOMBIE = Identifier.withDefaultNamespace("zombie");
+	private static final long DAYS = 30L;
+
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-			// The player ended the first start, so the notebook opens on its normal pages.
+			// The world is 30 days old. The daily decay runs first, so the pools below stay as they are.
+			singleplayer.getServer().runOnServer(server ->
+					((ServerLevelData) server.overworld().getLevelData()).setGameTime(DAYS * 24000L + 100L));
+			context.waitTicks(5);
+			singleplayer.getServer().runOnServer(NotebookClientTest::prepare);
+			context.waitTicks(5);
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-				io.github.stivengjekaj.originofspawns.player.PlayerEvolution data =
-						io.github.stivengjekaj.originofspawns.player.PlayerEvolution.of(player);
-				data.inherited = java.util.Optional.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("stone_sense"));
-				data.school = java.util.Optional.of(io.github.stivengjekaj.originofspawns.player.PlayerEvolution.School.LAMARCK);
-				data.save(player);
-			});
-			context.waitTicks(3);
-			singleplayer.getServer().runCommand("originofspawns pool set minecraft:zombie hot originofspawns:cinder 0.42");
-			singleplayer.getServer().runOnServer(server -> {
-				// The zombies are extinct in the hot biomes, and they match the spiders there.
-				io.github.stivengjekaj.originofspawns.evolution.Extinctions.get(server).makeExtinct(
-						new io.github.stivengjekaj.originofspawns.evolution.Extinctions.Key(
-								net.minecraft.resources.Identifier.withDefaultNamespace("zombie"),
-								io.github.stivengjekaj.originofspawns.evolution.BiomeCategory.HOT), Long.MAX_VALUE);
-				io.github.stivengjekaj.originofspawns.evolution.Convergences.get(server).update(java.util.List.of(
-						new io.github.stivengjekaj.originofspawns.evolution.Convergences.Match(
-								io.github.stivengjekaj.originofspawns.evolution.BiomeCategory.HOT,
-								io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("fire"),
-								net.minecraft.resources.Identifier.withDefaultNamespace("spider"),
-								io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("bound"),
-								net.minecraft.resources.Identifier.withDefaultNamespace("zombie"),
-								io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("cinder"))));
-				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-				player.setAttached(ModAttachments.DISCOVERED, new DiscoveredFamilies(Set.of(
-						"family.originofspawns.zombie.predator", "family.originofspawns.zombie.stalker.predator",
-						"family.originofspawns.zombie.horde.and.tank", "family.originofspawns.neutral",
-						io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog.of(server.registryAccess(),
-								net.minecraft.world.entity.EntityTypes.SPIDER).getFirst().key()),
-						Set.of("family.originofspawns.zombie.tank", "family.originofspawns.zombie.blight.horde")));
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BEAGLE_NOTEBOOK));
 				player.getItemInHand(InteractionHand.MAIN_HAND).use(player.level(), player, InteractionHand.MAIN_HAND);
 			});
 			context.waitForScreen(NotebookScreen.class);
-			int zombie = context.computeOnClient(client -> zombiePage(client));
-			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).show(zombie, NotebookScreen.Section.GENES));
-			context.waitTicks(2);
-			context.takeScreenshot("notebook");
-			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).scrollTo(100));
-			context.waitTicks(2);
-			context.takeScreenshot("notebook_scrolled");
-			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).show(zombie, NotebookScreen.Section.FAMILIES));
-			context.waitTicks(2);
-			context.takeScreenshot("notebook_families");
 			int matches = context.computeOnClient(client -> ((NotebookScreen) client.gui.screen()).convergences().size());
 			if (matches != 1) {
-				throw new AssertionError("The Convergence page has " + matches + " matches, not 1");
+				throw new AssertionError("The Convergence chapter has " + matches + " matches, not 1");
 			}
+			shootAll(context, "");
+			context.getInput().resizeWindow(1920, 1080);
 			context.runOnClient(client -> {
-				NotebookScreen screen = (NotebookScreen) client.gui.screen();
-				screen.show(screen.convergenceIndex(), NotebookScreen.Section.GENES);
+				client.options.guiScale().set(3);
+				client.resizeGui();
 			});
 			context.waitTicks(2);
-			context.takeScreenshot("notebook_convergence");
-			checkTabs(context);
+			shootAll(context, "_scale3");
+			context.runOnClient(client -> {
+				client.options.guiScale().set(0);
+				client.resizeGui();
+			});
+			context.getInput().resizeWindow(854, 480);
+			context.waitTicks(2);
 			context.setScreen(() -> null);
 			context.waitTicks(5);
 			context.takeScreenshot("notebook_in_hand");
 		}
 	}
 
-	private static int zombiePage(net.minecraft.client.Minecraft client) {
-		return ((NotebookScreen) client.gui.screen()).speciesIndex(net.minecraft.resources.Identifier.withDefaultNamespace("zombie"));
-	}
-
 	/**
-	 * Opens the last species tab, the iron golem, and checks that its tab is in view at the default window size and at
-	 * GUI scale 3 and 4. It also checks that the mouse wheel over the tabs moves them.
+	 * Gives the world 30 days of zombie history, an extinction, splits, and a convergence, and gives the player
+	 * the first start, known families and genes, observations, and some records.
 	 */
-	private static void checkTabs(ClientGameTestContext context) {
-		net.minecraft.resources.Identifier golem = net.minecraft.resources.Identifier.withDefaultNamespace("iron_golem");
-		context.runOnClient(client -> {
-			NotebookScreen screen = (NotebookScreen) client.gui.screen();
-			screen.show(screen.speciesIndex(golem), NotebookScreen.Section.GENES);
-		});
-		context.waitTicks(2);
-		assertTabInView(context, golem, "the default window");
-		context.takeScreenshot("notebook_tabs");
-		int before = context.computeOnClient(client -> ((NotebookScreen) client.gui.screen()).visibleTabs()[0]);
-		context.runOnClient(client -> {
-			NotebookScreen screen = (NotebookScreen) client.gui.screen();
-			screen.mouseScrolled(screen.width / 2.0, screen.height / 2.0 - 113.0, 0.0, 1.0);
-		});
-		int after = context.computeOnClient(client -> ((NotebookScreen) client.gui.screen()).visibleTabs()[0]);
-		if (after != before - 1) {
-			throw new AssertionError("The mouse wheel over the tabs moves the first tab from " + before + " to " + after);
+	private static void prepare(MinecraftServer server) {
+		GenePools pools = GenePools.get(server);
+		Extinctions extinctions = Extinctions.get(server);
+		PoolHistory history = PoolHistory.get(server);
+		var registry = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		List<Identifier> zombieGenes = registry.entrySet().stream()
+				.filter(entry -> entry.getValue().carriedBy(net.minecraft.world.entity.EntityTypes.ZOMBIE))
+				.map(entry -> entry.getKey().identifier()).sorted().limit(8).toList();
+		Extinctions.Key hot = new Extinctions.Key(ZOMBIE, BiomeCategory.HOT);
+		for (long day = 1; day <= DAYS; day++) {
+			for (int i = 0; i < zombieGenes.size(); i++) {
+				float wave = (float) (0.1 + 0.08 * i + 0.3 * Math.sin((day + i * 7) / 6.0) * Math.min(1.0, day / 10.0));
+				pools.setFrequency(ZOMBIE, BiomeCategory.TEMPERATE, zombieGenes.get(i), Math.clamp(wave, 0.0F, 0.95F));
+				pools.setFrequency(ZOMBIE, BiomeCategory.HOT, zombieGenes.get(i), Math.clamp(wave * 0.8F, 0.0F, 0.95F));
+			}
+			if (day == 12) {
+				extinctions.makeExtinct(hot, 17L);
+			}
+			if (day == 17) {
+				extinctions.lift(hot);
+			}
+			history.record(pools, extinctions, day);
 		}
-		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).pageTabs(before));
-		context.getInput().resizeWindow(1920, 1080);
-		for (int scale : new int[] {3, 4}) {
-			context.runOnClient(client -> {
-				client.options.guiScale().set(scale);
-				client.resizeGui();
-			});
-			context.waitTicks(2);
-			assertTabInView(context, golem, "GUI scale " + scale);
-			context.takeScreenshot("notebook_tabs_scale" + scale);
+		SplitDays splits = SplitDays.get(server);
+		splits.record(ZOMBIE, BiomeCategory.TEMPERATE, "family.originofspawns.zombie.predator", 2L);
+		splits.record(ZOMBIE, BiomeCategory.TEMPERATE, "family.originofspawns.zombie.horde", 5L);
+		splits.record(ZOMBIE, BiomeCategory.TEMPERATE, "family.originofspawns.zombie.predator.stalker", 9L);
+		splits.record(ZOMBIE, BiomeCategory.TEMPERATE, "family.originofspawns.zombie.horde.and.tank", 14L);
+		splits.record(ZOMBIE, BiomeCategory.TEMPERATE, "family.originofspawns.zombie.tank", 21L);
+		splits.record(ZOMBIE, BiomeCategory.TEMPERATE, "family.originofspawns.zombie.blight", 26L);
+		Convergences.get(server).update(List.of(new Convergences.Match(BiomeCategory.HOT, OriginOfSpawns.id("fire"),
+				Identifier.withDefaultNamespace("spider"), OriginOfSpawns.id("bound"), ZOMBIE, OriginOfSpawns.id("cinder"))));
+		ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+		player.setAttached(ModAttachments.DISCOVERED, new DiscoveredFamilies(Set.of(
+				"family.originofspawns.zombie.predator", "family.originofspawns.zombie.predator.stalker",
+				"family.originofspawns.zombie.horde.and.tank", io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog.of(
+						server.registryAccess(), net.minecraft.world.entity.EntityTypes.SPIDER).getFirst().key()),
+				Set.of("family.originofspawns.zombie.tank", "family.originofspawns.zombie.horde")));
+		PlayerEvolution data = PlayerEvolution.of(player);
+		data.inherited = Optional.of(OriginOfSpawns.id("stone_sense"));
+		data.school = Optional.of(PlayerEvolution.School.LAMARCK);
+		data.knownGenes.addAll(zombieGenes.subList(0, 5));
+		Map<Identifier, List<String>> observed = new HashMap<>();
+		for (String species : List.of("zombie", "husk", "skeleton", "creeper", "spider", "enderman", "wolf", "blaze",
+				"pillager", "phantom", "ravager", "camel_husk", "zombie_nautilus", "goat")) {
+			observed.put(Identifier.withDefaultNamespace(species), List.of("temperate"));
 		}
-		context.runOnClient(client -> {
-			client.options.guiScale().set(0);
-			client.resizeGui();
-		});
-		context.getInput().resizeWindow(854, 480);
-		context.waitTicks(2);
+		data.notes = new PlayerEvolution.Notes(Map.of(Records.INSTINCT, 0L, Records.VARIATION_UNDER_NATURE, 2L,
+				Records.STRUGGLE_FOR_EXISTENCE, 3L, Records.LAWS_OF_VARIATION, 14L, Records.MUTUAL_AFFINITIES, 20L), observed);
+		data.save(player);
 	}
 
-	private static void assertTabInView(ClientGameTestContext context, net.minecraft.resources.Identifier species, String when) {
+	private static NotebookScreen book(net.minecraft.client.Minecraft client) {
+		return (NotebookScreen) client.gui.screen();
+	}
+
+	private static void shootAll(ClientGameTestContext context, String suffix) {
+		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.CONTENTS));
+		shoot(context, "book_contents" + suffix);
+		context.runOnClient(client -> book(client).showContentsSpread(1));
+		shoot(context, "book_contents_2" + suffix);
+		context.runOnClient(client -> book(client).showContentsSpread(0));
+		for (NotebookScreen.SpeciesTab tab : NotebookScreen.SpeciesTab.values()) {
+			context.runOnClient(client -> {
+				NotebookScreen book = book(client);
+				book.selectCategory(BiomeCategory.TEMPERATE);
+				book.showSpecies(book.speciesIndex(ZOMBIE), tab);
+			});
+			shoot(context, "book_species_" + tab.name().toLowerCase(java.util.Locale.ROOT) + suffix);
+		}
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.FAMILIES);
+			book.speciesPages().selectFamily("family.originofspawns.zombie.predator.stalker");
+		});
+		shoot(context, "book_species_family_open" + suffix);
+		// The History tab of the hot biomes shows the gray band of the extinction.
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.HISTORY);
+			book.selectCategory(BiomeCategory.HOT);
+		});
+		shoot(context, "book_species_history_hot" + suffix);
+		context.runOnClient(client -> book(client).selectCategory(BiomeCategory.TEMPERATE));
+		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.PLAYER));
+		context.runOnClient(client -> book(client).playerPage().show(PlayerPage.Section.SLOTS));
+		shoot(context, "book_player" + suffix);
+		context.runOnClient(client -> book(client).playerPage().show(PlayerPage.Section.PERKS));
+		shoot(context, "book_player_perks" + suffix);
+		context.runOnClient(client -> book(client).playerPage().show(PlayerPage.Section.SLOTS));
+		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.CONVERGENCE));
+		shoot(context, "book_convergence" + suffix);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.RecordsPages.select(Records.LAWS_OF_VARIATION);
+			book(client).show(NotebookScreen.Chapter.RECORDS);
+		});
+		shoot(context, "book_records" + suffix);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.RecordsPages.select(Records.DIFFICULTIES_ON_THEORY);
+			book(client).rebuild();
+		});
+		shoot(context, "book_records_open" + suffix);
+	}
+
+	private static void shoot(ClientGameTestContext context, String name) {
+		context.waitTicks(3);
 		String failure = context.computeOnClient(client -> {
-			NotebookScreen screen = (NotebookScreen) client.gui.screen();
-			int index = screen.speciesIndex(species);
-			int[] tabs = screen.visibleTabs();
-			if (index < tabs[0] || index >= tabs[1]) {
-				return "At " + when + ", the tab " + index + " is out of the tabs in view " + tabs[0] + " to " + tabs[1];
-			}
-			// Each tab in view is inside the screen.
+			NotebookScreen screen = book(client);
 			for (var child : screen.children()) {
 				if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget
-						&& (widget.getX() < 0 || widget.getRight() > screen.width || widget.getY() < 0 || widget.getBottom() > screen.height)) {
-					return "At " + when + ", a button is out of the screen: " + widget.getMessage().getString();
+						&& (widget.getX() < 0 || widget.getRight() > screen.width || widget.getY() < 0
+								|| widget.getBottom() > screen.height)) {
+					return name + ": a button is out of the screen at " + widget.getX() + ", " + widget.getY();
 				}
 			}
 			return null;
@@ -150,5 +203,6 @@ public class NotebookClientTest implements FabricClientGameTest {
 		if (failure != null) {
 			throw new AssertionError(failure);
 		}
+		context.takeScreenshot(name);
 	}
 }

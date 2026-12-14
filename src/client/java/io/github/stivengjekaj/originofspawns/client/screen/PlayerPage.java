@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import io.github.stivengjekaj.originofspawns.client.screen.book.BookArt;
 import io.github.stivengjekaj.originofspawns.definition.InheritedGene;
 import io.github.stivengjekaj.originofspawns.definition.Perk;
 import io.github.stivengjekaj.originofspawns.player.Epigenetics;
@@ -36,11 +37,10 @@ import net.minecraft.resources.Identifier;
 public class PlayerPage {
 	private static final int INK = FirstStartScreen.INK;
 	private static final int FADED_INK = FirstStartScreen.FADED_INK;
-	private static final int PADDING = 8;
-	private static final int TAB_HEIGHT = 16;
-	private static final int SLOT_HEIGHT = 20;
-	private static final int PERK_HEIGHT = 15;
-	private static final int PERK_COLUMNS = 3;
+	private static final int SLOT_HEIGHT = 24;
+	private static final int PERK_HEIGHT = 10;
+	private static final int HINT_HEIGHT = 22;
+	private static final int PENCIL = BookArt.PENCIL;
 
 	/**
 	 * The two pages of the Player tab.
@@ -97,19 +97,11 @@ public class PlayerPage {
 		}
 	}
 
-	void init(int tabsRight) {
-		int x = tabsRight;
-		Font font = screen.font();
-		for (Section one : List.of(Section.PERKS, Section.SLOTS)) {
-			Component name = Component.translatable("screen.originofspawns.notebook.player." + one.name().toLowerCase(java.util.Locale.ROOT));
-			int width = font.width(name) + 12;
-			x -= width;
-			Button tab = Button.builder(name, button -> show(one))
-					.bounds(x, screen.top() + PADDING - 4, width, TAB_HEIGHT).build();
-			tab.active = one != section;
-			screen.add(tab);
-			x -= 2;
-		}
+	public Section section() {
+		return section;
+	}
+
+	void init() {
 		PlayerEvolution data = data();
 		if (section == Section.SLOTS) {
 			initSlots(data);
@@ -118,17 +110,20 @@ public class PlayerPage {
 		}
 	}
 
+	/**
+	 * Returns the x of the slots: the right page.
+	 */
 	private int slotsLeft() {
-		return screen.left() + screen.pageWidth() / 2;
+		return screen.rightX();
 	}
 
 	private int bodyTop() {
-		return screen.top() + PADDING + TAB_HEIGHT + 4;
+		return screen.contentTop();
 	}
 
 	private void initSlots(PlayerEvolution data) {
 		boolean darwin = data.school.orElse(null) == PlayerEvolution.School.DARWIN;
-		int right = screen.left() + screen.pageWidth() - PADDING;
+		int right = screen.rightX() + screen.pageWidth();
 		for (int index = 0; index < PlayerEvolution.PERK_SLOTS; index++) {
 			int y = bodyTop() + index * SLOT_HEIGHT;
 			int x = slotsLeft() + 14;
@@ -170,32 +165,41 @@ public class PlayerPage {
 		}
 	}
 
-	private void initPerks(PlayerEvolution data) {
-		boolean darwin = data.school.orElse(null) == PlayerEvolution.School.DARWIN;
-		int columnWidth = (screen.pageWidth() - PADDING * 2) / PERK_COLUMNS;
-		List<Identifier> ids = sortedPerks();
-		int top = bodyTop() + 12;
-		for (int i = 0; i < ids.size(); i++) {
-			Identifier id = ids.get(i);
-			Perk perk = perks().getValue(id);
-			int x = screen.left() + PADDING + (i / rows(ids)) * columnWidth;
-			int y = top + (i % rows(ids)) * PERK_HEIGHT;
-			Component name = Component.translatable(PlayerNames.perkKey(id)).append(" " + perk.xpCost());
-			Button button = Button.builder(name, ignored -> {
-				send(PlayerActionPayload.Action.PUT, selectedSlot, id.toString());
-				selectedSlot = -1;
-				show(Section.SLOTS);
-			}).bounds(x + 14, y, columnWidth - 16, PERK_HEIGHT - 1).build();
-			button.active = !darwin && selectedSlot >= 0 && PlayerPerks.isOpen(data, selectedSlot)
-					&& data.slots.get(selectedSlot).perk().isEmpty() && !data.slots.stream()
-							.anyMatch(slot -> slot.perk().filter(id::equals).isPresent());
-			button.setTooltip(Tooltip.create(perkText(id, true)));
-			screen.add(button);
+	/**
+	 * Returns the place of the perk in the list: the left page first, under the hint, then the right page.
+	 */
+	private int[] perkPlace(int index) {
+		int leftTop = screen.leftBodyTop() + HINT_HEIGHT;
+		int leftRows = (screen.contentBottom() - leftTop) / PERK_HEIGHT;
+		if (index < leftRows) {
+			return new int[] {screen.leftX(), leftTop + index * PERK_HEIGHT};
 		}
+		return new int[] {screen.rightX(), screen.contentTop() + (index - leftRows) * PERK_HEIGHT};
 	}
 
-	private static int rows(List<Identifier> ids) {
-		return (ids.size() + PERK_COLUMNS - 1) / PERK_COLUMNS;
+	/**
+	 * Returns true if the player can put the perk in the selected slot now.
+	 */
+	private static boolean canPick(PlayerEvolution data, Identifier id) {
+		boolean darwin = data.school.orElse(null) == PlayerEvolution.School.DARWIN;
+		return !darwin && selectedSlot >= 0 && PlayerPerks.isOpen(data, selectedSlot)
+				&& data.slots.get(selectedSlot).perk().isEmpty()
+				&& data.slots.stream().noneMatch(slot -> slot.perk().filter(id::equals).isPresent());
+	}
+
+	private void initPerks(PlayerEvolution data) {
+		List<Identifier> ids = sortedPerks();
+		for (int i = 0; i < ids.size(); i++) {
+			Identifier id = ids.get(i);
+			int[] place = perkPlace(i);
+			screen.hit(place[0], place[1], screen.pageWidth(), PERK_HEIGHT, perkText(id, true), ignored -> {
+				if (canPick(data(), id)) {
+					send(PlayerActionPayload.Action.PUT, selectedSlot, id.toString());
+					selectedSlot = -1;
+					show(Section.SLOTS);
+				}
+			});
+		}
 	}
 
 	/**
@@ -239,12 +243,10 @@ public class PlayerPage {
 
 	void draw(GuiGraphicsExtractor graphics) {
 		Font font = screen.font();
-		int left = screen.left() + PADDING;
-		graphics.text(font, Component.translatable("screen.originofspawns.notebook.player"), left, screen.top() + PADDING,
-				INK, false);
+		screen.title(graphics, Component.translatable("screen.originofspawns.notebook.player"));
 		PlayerEvolution data = data();
 		if (section == Section.SLOTS) {
-			drawSummary(graphics, font, data, left);
+			drawSummary(graphics, font, data, screen.leftX());
 			drawSlots(graphics, font, data);
 		} else {
 			drawPerks(graphics, font);
@@ -253,8 +255,8 @@ public class PlayerPage {
 
 	private void drawSummary(GuiGraphicsExtractor graphics, Font font, PlayerEvolution data, int left) {
 		var access = Minecraft.getInstance().player.registryAccess();
-		int width = slotsLeft() - left - 6;
-		int y = bodyTop();
+		int width = screen.pageWidth();
+		int y = screen.leftBodyTop();
 		if (data.inherited.isPresent()) {
 			Identifier id = data.inherited.get();
 			FirstStartScreen.icon(graphics, "inherited", id.getPath(), left, y);
@@ -265,9 +267,9 @@ public class PlayerPage {
 					? Component.translatable("screen.originofspawns.notebook.player.max_tier")
 					: Component.translatable("screen.originofspawns.notebook.player.progress",
 							(long) Math.floor(data.inheritedUse), (long) Math.ceil(gene.uses().get(data.inheritedTier - 1)));
-			graphics.text(font, progress, left + 20, y + 9, FADED_INK, false);
+			graphics.text(font, BookArt.fit(font, progress.getString(), width - 20), left + 20, y + 9, FADED_INK, false);
 		}
-		y += 22;
+		y += 20;
 		Optional<Identifier> main = PlayerClasses.mainFamily(data, access);
 		y = familyLine(graphics, font, "main_family", main, left, y);
 		y = familyLine(graphics, font, "second_family", data.secondFamily, left, y);
@@ -285,14 +287,14 @@ public class PlayerPage {
 				"biome_category.originofspawns." + key)).orElse(Component.translatable("screen.originofspawns.notebook.player.none"));
 		y = line(graphics, font, Component.translatable("screen.originofspawns.notebook.player.buff", buff), left, y,
 				width, INK);
-		// The six categories in two rows of three, so that no name and its time break apart.
-		int cellWidth = width / 3;
+		// The six categories in three rows of two, so that no name and its time break apart.
+		int cellWidth = width / 2;
 		int cell = 0;
 		for (Map.Entry<Epigenetics.Category, Integer> entry : Epigenetics.minutes(data).entrySet()) {
 			Component text = Component.translatable("screen.originofspawns.notebook.player.minutes",
 					Component.translatable("biome_category.originofspawns." + entry.getKey().key() + ".short"),
 					entry.getValue());
-			graphics.text(font, text, left + (cell % 3) * cellWidth, y + (cell / 3) * (font.lineHeight + 1), FADED_INK, false);
+			graphics.text(font, text, left + (cell % 2) * cellWidth, y + (cell / 2) * (font.lineHeight + 1), FADED_INK, false);
 			cell++;
 		}
 	}
@@ -304,7 +306,7 @@ public class PlayerPage {
 		family.ifPresent(id -> FirstStartScreen.icon(graphics, "family", id.getPath(), left, y));
 		graphics.text(font, Component.translatable("screen.originofspawns.notebook.player." + key, name), left + 20,
 				y + 4, INK, false);
-		return y + 18;
+		return y + 17;
 	}
 
 	private static int line(GuiGraphicsExtractor graphics, Font font, Component text, int left, int y, int width, int color) {
@@ -312,7 +314,7 @@ public class PlayerPage {
 			graphics.text(font, part, left, y, color, false);
 			y += font.lineHeight + 1;
 		}
-		return y + 3;
+		return y + 2;
 	}
 
 	private void drawSlots(GuiGraphicsExtractor graphics, Font font, PlayerEvolution data) {
@@ -347,17 +349,23 @@ public class PlayerPage {
 	}
 
 	private void drawPerks(GuiGraphicsExtractor graphics, Font font) {
-		int y = bodyTop();
-		graphics.text(font, Component.translatable("screen.originofspawns.notebook.player.pick_slot"),
-				screen.left() + PADDING, y, FADED_INK, false);
+		PlayerEvolution data = data();
+		boolean darwin = data.school.orElse(null) == PlayerEvolution.School.DARWIN;
+		Component hint = Component.translatable(darwin ? "screen.originofspawns.notebook.player.darwin_hint"
+				: "screen.originofspawns.notebook.player.pick_slot");
+		BookArt.wrapped(graphics, font, hint, screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), FADED_INK, 2);
 		List<Identifier> ids = sortedPerks();
-		int columnWidth = (screen.pageWidth() - PADDING * 2) / PERK_COLUMNS;
 		for (int i = 0; i < ids.size(); i++) {
-			int x = screen.left() + PADDING + (i / rows(ids)) * columnWidth;
-			int iconY = y + 12 + (i % rows(ids)) * PERK_HEIGHT;
+			Identifier id = ids.get(i);
+			int[] place = perkPlace(i);
+			boolean can = canPick(data, id);
 			graphics.blit(RenderPipelines.GUI_TEXTURED, io.github.stivengjekaj.originofspawns.OriginOfSpawns.id(
-					"textures/gui/player/perk/" + ids.get(i).getPath() + ".png"), x, iconY + 1, 0.0F, 0.0F, 12, 12, 16, 16,
-					16, 16);
+					"textures/gui/player/perk/" + id.getPath() + ".png"), place[0], place[1], 0.0F, 0.0F, 10, 10,
+					16, 16, 16, 16);
+			Component name = Component.translatable(PlayerNames.perkKey(id));
+			graphics.text(font, name, place[0] + 13, place[1] + 1, can || selectedSlot < 0 ? INK : PENCIL, false);
+			String xp = String.valueOf(perks().getValue(id).xpCost());
+			graphics.text(font, xp, place[0] + screen.pageWidth() - font.width(xp), place[1] + 1, FADED_INK, false);
 		}
 	}
 }

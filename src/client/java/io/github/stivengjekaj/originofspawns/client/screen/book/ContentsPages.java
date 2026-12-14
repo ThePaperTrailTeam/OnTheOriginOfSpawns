@@ -1,0 +1,238 @@
+package io.github.stivengjekaj.originofspawns.client.screen.book;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen;
+import io.github.stivengjekaj.originofspawns.client.screen.NotebookScreen;
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
+import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
+import io.github.stivengjekaj.originofspawns.notebook.NotebookPayload;
+import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
+import io.github.stivengjekaj.originofspawns.player.PlayerKnowledge;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+
+/**
+ * The Contents chapter: the species in their groups, each with its face and its name, and the knowledge percentage.
+ * The list goes on over the spreads of the chapter.
+ */
+public class ContentsPages {
+	private static final int ENTRY_HEIGHT = 18;
+	private static final int HEADER_HEIGHT = 13;
+	private static final int KNOWLEDGE_HEIGHT = 24;
+
+	/**
+	 * The groups of the species, in the order of the book.
+	 */
+	public static final Map<String, List<String>> GROUPS = groups();
+
+	private static Map<String, List<String>> groups() {
+		Map<String, List<String>> groups = new LinkedHashMap<>();
+		groups.put("undead", List.of("zombie", "husk", "drowned", "skeleton", "stray", "bogged", "parched",
+				"skeleton_horse", "zombie_horse", "camel_husk", "zombie_nautilus"));
+		groups.put("creepers", List.of("creeper", "spider", "cave_spider", "silverfish", "endermite"));
+		groups.put("illagers", List.of("pillager", "vindicator", "evoker", "witch"));
+		groups.put("nether", List.of("piglin", "piglin_brute", "zombified_piglin", "hoglin", "zoglin", "blaze", "ghast",
+				"magma_cube", "wither_skeleton"));
+		groups.put("sky_and_sea", List.of("phantom", "breeze", "guardian", "slime"));
+		groups.put("end", List.of("enderman", "shulker"));
+		groups.put("odd_beasts", List.of("ravager", "creaking"));
+		groups.put("neutral", List.of("wolf", "polar_bear", "bee", "goat", "dolphin", "panda", "llama", "iron_golem"));
+		return groups;
+	}
+
+	/**
+	 * One line of the list: a group header, or a species with the index of its page.
+	 */
+	private record Item(String group, int page) {
+		boolean header() {
+			return group != null;
+		}
+	}
+
+	/**
+	 * One page of a spread: its top, and its items.
+	 */
+	private record Page(boolean left, List<Item> items) {
+	}
+
+	private final NotebookScreen screen;
+
+	public ContentsPages(NotebookScreen screen) {
+		this.screen = screen;
+	}
+
+	/**
+	 * Returns the items in the order of the groups. A species with no group goes in the group "Other".
+	 */
+	private List<Item> items() {
+		List<NotebookPayload.Page> pages = screen.pages();
+		List<Item> items = new ArrayList<>();
+		List<Integer> placed = new ArrayList<>();
+		for (Map.Entry<String, List<String>> group : GROUPS.entrySet()) {
+			List<Integer> members = new ArrayList<>();
+			for (String path : group.getValue()) {
+				for (int i = 0; i < pages.size(); i++) {
+					if (pages.get(i).species().getNamespace().equals("minecraft") && pages.get(i).species().getPath().equals(path)) {
+						members.add(i);
+					}
+				}
+			}
+			if (!members.isEmpty()) {
+				items.add(new Item(group.getKey(), -1));
+				members.forEach(index -> items.add(new Item(null, index)));
+				placed.addAll(members);
+			}
+		}
+		List<Integer> other = new ArrayList<>();
+		for (int i = 0; i < pages.size(); i++) {
+			if (!placed.contains(i)) {
+				other.add(i);
+			}
+		}
+		if (!other.isEmpty()) {
+			items.add(new Item("other", -1));
+			other.forEach(index -> items.add(new Item(null, index)));
+		}
+		return items;
+	}
+
+	/**
+	 * Puts the items on the pages. The first left page starts under the knowledge. A header never ends a page.
+	 */
+	private List<Page> layout() {
+		List<Page> pages = new ArrayList<>();
+		List<Item> items = items();
+		int index = 0;
+		boolean left = true;
+		boolean first = true;
+		while (index < items.size() || pages.isEmpty()) {
+			int top = left ? screen.leftBodyTop() + (first ? KNOWLEDGE_HEIGHT : 0) : screen.contentTop();
+			int bottom = screen.contentBottom() - 12;
+			List<Item> page = new ArrayList<>();
+			int y = top;
+			while (index < items.size()) {
+				Item item = items.get(index);
+				int height = item.header() ? HEADER_HEIGHT : ENTRY_HEIGHT;
+				boolean lonelyHeader = item.header() && y + HEADER_HEIGHT + ENTRY_HEIGHT > bottom;
+				if (y + height > bottom || lonelyHeader) {
+					break;
+				}
+				page.add(item);
+				y += height;
+				index++;
+			}
+			pages.add(new Page(left, page));
+			left = !left;
+			first = false;
+			if (page.isEmpty() && index < items.size() && pages.size() > 200) {
+				break;
+			}
+		}
+		if (pages.size() % 2 == 1) {
+			pages.add(new Page(false, List.of()));
+		}
+		return pages;
+	}
+
+	private int spreads(List<Page> pages) {
+		return pages.size() / 2;
+	}
+
+	public void init() {
+		List<Page> pages = layout();
+		int spread = Math.clamp(screen.contentsSpread(), 0, spreads(pages) - 1);
+		screen.pageArrows(spread, spreads(pages), screen::showContentsSpread);
+		for (int side = 0; side < 2; side++) {
+			Page page = pages.get(spread * 2 + side);
+			int x = page.left() ? screen.leftX() : screen.rightX();
+			int y = pageTop(page, spread);
+			for (Item item : page.items()) {
+				if (!item.header() && observed(screen.pages().get(item.page()))) {
+					int index = item.page();
+					screen.hit(x, y, screen.pageWidth(), ENTRY_HEIGHT - 1, null,
+							button -> screen.showSpecies(index, NotebookScreen.SpeciesTab.GENES));
+				}
+				y += item.header() ? HEADER_HEIGHT : ENTRY_HEIGHT;
+			}
+		}
+	}
+
+	private int pageTop(Page page, int spread) {
+		return page.left() ? screen.leftBodyTop() + (spread == 0 ? KNOWLEDGE_HEIGHT : 0) : screen.contentTop();
+	}
+
+	/**
+	 * Returns true if the player observed the species, or knows or saw a family of it.
+	 */
+	public static boolean observed(NotebookPayload.Page page) {
+		PlayerEvolution data = FirstStartScreen.data();
+		return data.notes.observed().containsKey(page.species()) || page.families().stream()
+				.anyMatch(family -> family.kind() != FamilyResult.Kind.NEUTRAL && family.knowledge() != Knowledge.NONE);
+	}
+
+	/**
+	 * Returns the face of the species, or its silhouette when the player did not observe it.
+	 */
+	public static Identifier face(Identifier species, boolean observed) {
+		return BookArt.texture("face/" + (observed ? "" : "unknown/") + species.getPath());
+	}
+
+	public static Component name(Identifier species) {
+		return Component.translatable("entity." + species.getNamespace() + "." + species.getPath());
+	}
+
+	public void draw(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+		Font font = screen.font();
+		screen.title(graphics, Component.translatable("screen.originofspawns.notebook.chapter.contents"));
+		List<Page> pages = layout();
+		int spread = Math.clamp(screen.contentsSpread(), 0, spreads(pages) - 1);
+		if (spread == 0) {
+			int knowledge = screen.knowledge();
+			int next = Math.max(PlayerKnowledge.slotsFor(knowledge), FirstStartScreen.data().openSlots) + 1;
+			Component text = next > PlayerEvolution.PERK_SLOTS
+					? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
+					: Component.translatable("screen.originofspawns.notebook.player.knowledge", knowledge,
+							PlayerKnowledge.percentFor(next));
+			BookArt.wrapped(graphics, font, text, screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), BookArt.INK, 2);
+			BookArt.line(graphics, screen.leftX(), screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5,
+					screen.leftX() + screen.pageWidth() - 1, screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5, BookArt.PENCIL);
+		}
+		for (int side = 0; side < 2; side++) {
+			Page page = pages.get(spread * 2 + side);
+			int x = page.left() ? screen.leftX() : screen.rightX();
+			int y = pageTop(page, spread);
+			for (Item item : page.items()) {
+				if (item.header()) {
+					graphics.text(font, Component.translatable("screen.originofspawns.notebook.group." + item.group()), x,
+							y + 3, BookArt.FADED_INK, false);
+					y += HEADER_HEIGHT;
+					continue;
+				}
+				NotebookPayload.Page species = screen.pages().get(item.page());
+				boolean observed = observed(species);
+				if (observed && mouseX >= x && mouseX < x + screen.pageWidth() && mouseY >= y && mouseY < y + ENTRY_HEIGHT - 1) {
+					graphics.fill(x - 2, y, x + screen.pageWidth(), y + ENTRY_HEIGHT - 1, BookArt.HIGHLIGHT);
+				}
+				Identifier face = face(species.species(), observed);
+				if (BookArt.exists(face)) {
+					BookArt.icon(graphics, face, x + 4, y, 16);
+				} else {
+					graphics.outline(x + 4, y, 16, 16, BookArt.PENCIL);
+				}
+				Component name = observed ? name(species.species()) : Component.literal("???");
+				if (observed && !species.extinct().isEmpty()) {
+					name = Component.translatable("screen.originofspawns.notebook.extinct_mark", name);
+				}
+				graphics.text(font, name, x + 24, y + 5, observed ? BookArt.INK : BookArt.PENCIL, false);
+				y += ENTRY_HEIGHT;
+			}
+		}
+	}
+}
