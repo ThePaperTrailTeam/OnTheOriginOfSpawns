@@ -2,6 +2,6 @@
 	"species": "minecraft:wolf",
 	"counters": "originofspawns_test:test_heat",
 	"family": "originofspawns_test:test",
-	"gains": [{ "type": "call_on_sight", "radius": 24, "when": "night" }],
+	"gains": [{ "type": "call_on_sight", "radius": 8, "when": "night" }],
 	"mutation_rate": 0
 }

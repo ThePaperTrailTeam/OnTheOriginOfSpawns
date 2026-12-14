@@ -2,6 +2,6 @@
 	"species": "minecraft:wolf",
 	"counters": "originofspawns_test:test_heat",
 	"family": "originofspawns_test:test",
-	"gains": [{ "type": "call_on_death", "radius": 24 }],
+	"gains": [{ "type": "call_on_death", "radius": 8 }],
 	"mutation_rate": 0
 }
