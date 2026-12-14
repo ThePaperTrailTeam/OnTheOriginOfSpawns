@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_guard_0.png",
-				"tint": "#E0E8EE"
+				"tint": "#DFE6EC"
 			}
 		},
 		{

@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kin_current_1.png",
-				"tint": "#C8FFD8"
+				"tint": "#C3F5D3"
 			}
 		}
 	]

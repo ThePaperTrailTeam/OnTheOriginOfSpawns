@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sealed_shell_0.png",
-				"tint": "#FFE8A0"
+				"tint": "#F5E69F"
 			}
 		},
 		{

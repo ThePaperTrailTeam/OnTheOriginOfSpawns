@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_shell_2.png",
-				"tint": "#E8F0F4"
+				"tint": "#DFE7EA"
 			}
 		}
 	]

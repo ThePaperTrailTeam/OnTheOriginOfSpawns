@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sour_ink_1.png",
-				"tint": "#E0A8FF"
+				"tint": "#E0A8F5"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_ram_0.png",
-				"tint": "#E8F0E0"
+				"tint": "#E1E9D9"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_ram_1.png",
-				"tint": "#FFFFFF"
+				"tint": "#E5E5E5"
 			}
 		}
 	]
