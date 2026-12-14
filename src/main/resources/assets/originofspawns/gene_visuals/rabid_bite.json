@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rabid_bite_1.png",
 				"tint": "#C8DCDC"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rabid_bite_2.png",
+				"tint": "#F5F5F5"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rabid_bite_3.png",
+				"tint": "#C8DCDC"
+			}
 		}
 	]
 }

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rot_cloud_1.png",
 				"tint": "#4A6A2A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rot_cloud_2.png",
+				"tint": "#8AB060"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rot_cloud_3.png",
+				"tint": "#4A6A2A"
+			}
 		}
 	]
 }

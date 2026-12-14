@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/grave_leap_1.png",
 				"tint": "#6A2020"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grave_leap_2.png",
+				"tint": "#F0E8D0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grave_leap_3.png",
+				"tint": "#6A2020"
+			}
 		}
 	]
 }

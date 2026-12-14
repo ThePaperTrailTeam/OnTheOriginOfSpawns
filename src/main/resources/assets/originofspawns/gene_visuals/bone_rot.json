@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/bone_rot_1.png",
 				"tint": "#5A4020"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_rot_2.png",
+				"tint": "#F0E8D0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bone_rot_3.png",
+				"tint": "#5A4020"
+			}
 		}
 	]
 }

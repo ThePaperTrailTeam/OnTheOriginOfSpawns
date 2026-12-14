@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/corpse_feeder_2.png",
 				"tint": "#F5F4E8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/corpse_feeder_3.png",
+				"tint": "#B01818"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/corpse_feeder_4.png",
+				"tint": "#5A0808"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/corpse_feeder_5.png",
+				"tint": "#F5F4E8"
+			}
 		}
 	]
 }

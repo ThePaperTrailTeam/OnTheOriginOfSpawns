@@ -149,7 +149,9 @@ def grim_charge():
 # The Stampeders.
 
 def dead_run():
-    dark = Mark("#3A2018")
+    # Dead, lean legs: a soft shade down the edges of each leg, and patches
+    # of rot on the hide.
+    dark = Mark("#6A3A2C", alpha=200)
     rot = Mark(ROT[0])
     for leg in LEGS:
         w = leg["front"][2]
@@ -189,23 +191,27 @@ def grave_leap():
 
 
 def dodge_rot():
-    # A twisted, low body: dark bands slant along the flanks, as twists in
-    # the body, and the low rows are dark.
-    dark = Mark("#5A2A20")
+    # A twisted, low body: soft bands of shade slant along the flanks, as
+    # twists in the body, and the low rows are in shade.
+    dark = Mark("#7A3A30", alpha=190)
     for x, y, f, col, row in pixels(BODY, FLANKS):
-        if (col + row) % 7 in (0, 1) or row >= 12:
+        if (col + row) % 7 == 0 or row >= 12:
             dark.put((x, y))
     return [dark]
 
 
 def rot_rush():
-    flesh = Mark("#9A1A1A")
-    edge = Mark("#F0D8C8")
+    # Rotten knees: open, dark red wounds round the knees, with a ragged edge
+    # of pale, dead hide.
+    flesh = Mark("#8A2E2A")
+    edge = Mark("#C8A090")
     for leg in LEGS:
         h = height(leg)
         knee = h // 2
         for x, y, f, col, row in pixels(leg, SIDES, rows=(knee - 1, knee, knee + 1)):
-            (edge if row == knee - 1 and col % 2 == 0 or row == knee + 1 and col % 2 else flesh).put((x, y))
+            n = noise100(x, y, 7302)
+            if row == knee or n < 40:
+                (flesh if row == knee and n < 75 else edge).put((x, y))
     return [flesh, edge]
 
 
@@ -327,12 +333,15 @@ def bone_plates_model():
 
 
 def rib_cage():
-    # Ribs through the hide: pale ribs go down the middle of each flank, with
-    # dark gaps between them.
+    # Ribs through the hide: pale ribs show down the middle of each flank,
+    # with the shade of the sunken hide between them.
     rib = Mark(BONE[0])
-    gap = Mark("#4A1A14")
+    gap = Mark("#8A3A30", alpha=190)
     for x, y, f, col, row in pixels(BODY, FLANKS, cols=range(8, 20), rows=range(2, 11)):
-        (rib if col % 3 == 0 else gap if col % 3 == 1 else None) and (rib if col % 3 == 0 else gap).put((x, y))
+        if col % 3 == 0:
+            rib.put((x, y), 255 if row < 9 else 220)
+        elif col % 3 == 1 and row > 2:
+            gap.put((x, y))
     return [rib, gap]
 
 
@@ -364,18 +373,22 @@ def skull_crest_model():
 
 
 def holy_bane():
-    # Dark runes on the bones: dark rune signs of 3x3 in a row along the
-    # flanks, and dark rings round the tusks.
-    rune = Mark("#2A1440")
-    shapes = (((0, 0), (1, 1), (2, 2), (0, 2), (2, 0)), ((1, 0), (1, 1), (1, 2), (0, 1), (2, 1)),
-              ((0, 0), (1, 0), (2, 0), (1, 1), (1, 2)))
+    # Old holy burns: pale, blistered scars of burnt hide in patches along
+    # the flanks, with a sore pink middle, and the tusks are scorched in
+    # rings near their roots.
+    scar = Mark("#ECD4CA")
+    sore = Mark("#A8645C")
+    scorch = Mark("#6A4A3A")
     for f in FLANKS:
-        for n, c0 in enumerate(range(2, 24, 5)):
-            for dc, dr in shapes[n % 3]:
-                rune.put(at(BODY, f, c0 + dc, 4 + dr))
+        for x, y, ff, col, row in pixels(BODY, (f,), rows=range(2, 10)):
+            n = noise100(col // 2, row // 2, 7301 + len(f))
+            if n < 14:
+                sore.put((x, y))
+            elif n < 34:
+                scar.put((x, y))
     for tusk in TUSKS:
-        put(rune, tusk, SIDES, rows=(3, 6, 9))
-    return [rune]
+        put(scorch, tusk, SIDES, rows=(8, 9))
+    return [scar, sore, scorch]
 
 
 def spine_spikes():
@@ -423,7 +436,7 @@ def mad_squeal():
     # A wide-open black snout with yellow, broken teeth: the end of the snout
     # is a black opening, and yellow teeth of uneven length stand round its
     # rim, some of them broken, with black gaps.
-    black = Mark("#0E0808")
+    black = Mark("#2A1614")
     tooth = Mark("#D8C050")
     stain = Mark("#8A7020")
     # The length of each tooth, by column: 0 is a gap, 1 a broken stub, and 2
@@ -521,4 +534,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="zoglin genes",
-              texture="assets/minecraft/textures/entity/hoglin/zoglin.png")
+              texture="assets/minecraft/textures/entity/hoglin/zoglin.png", fur=tuple(GENES))

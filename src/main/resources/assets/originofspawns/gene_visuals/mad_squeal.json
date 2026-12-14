@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mad_squeal_0.png",
-				"tint": "#221C1C"
+				"tint": "#2C1816"
 			}
 		},
 		{
@@ -19,6 +19,27 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mad_squeal_2.png",
+				"tint": "#8A7020"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mad_squeal_3.png",
+				"tint": "#2C1816"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mad_squeal_4.png",
+				"tint": "#D8C050"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mad_squeal_5.png",
 				"tint": "#8A7020"
 			}
 		}

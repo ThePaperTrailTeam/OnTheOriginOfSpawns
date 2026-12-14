@@ -5,13 +5,27 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dead_run_0.png",
-				"tint": "#3A2018"
+				"tint": "#6A3A2C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dead_run_1.png",
+				"tint": "#5A7A2A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dead_run_2.png",
+				"tint": "#6A3A2C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dead_run_3.png",
 				"tint": "#5A7A2A"
 			}
 		}

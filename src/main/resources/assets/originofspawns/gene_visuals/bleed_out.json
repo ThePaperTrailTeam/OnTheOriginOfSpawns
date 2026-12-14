@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/bleed_out_2.png",
 				"tint": "#F5E8E8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bleed_out_3.png",
+				"tint": "#B01818"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bleed_out_4.png",
+				"tint": "#5A0808"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bleed_out_5.png",
+				"tint": "#F5E8E8"
+			}
 		}
 	]
 }

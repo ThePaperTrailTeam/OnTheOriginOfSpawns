@@ -5,7 +5,42 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/holy_bane_0.png",
-				"tint": "#2A1440"
+				"tint": "#ECD4CA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_bane_1.png",
+				"tint": "#A8645C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_bane_2.png",
+				"tint": "#6A4A3A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_bane_3.png",
+				"tint": "#ECD4CA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_bane_4.png",
+				"tint": "#A8645C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/holy_bane_5.png",
+				"tint": "#6A4A3A"
 			}
 		}
 	]

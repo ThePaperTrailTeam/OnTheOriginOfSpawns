@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/blind_fury_2.png",
 				"tint": "#420E0E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blind_fury_3.png",
+				"tint": "#E01010"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blind_fury_4.png",
+				"tint": "#F56040"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blind_fury_5.png",
+				"tint": "#420E0E"
+			}
 		}
 	]
 }

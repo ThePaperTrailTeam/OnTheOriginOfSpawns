@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/grim_charge_1.png",
 				"tint": "#3A3428"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grim_charge_2.png",
+				"tint": "#F0E8D0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/grim_charge_3.png",
+				"tint": "#3A3428"
+			}
 		}
 	]
 }
