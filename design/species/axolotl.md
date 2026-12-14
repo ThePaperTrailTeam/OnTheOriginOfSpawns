@@ -141,6 +141,13 @@ The visual column gives the region and the mark.
 | Mottled Skin | Feigner | `predator` | In a lush cave, hostile mobs target it only in 6 blocks | 10% less maximum health | Body: dark, mottled spots |
 | Sudden Wake | Feigner, sub Gillhunter | `predator` | When it stops playing dead, its first bite does 4 more damage | 10% less maximum health | Head: bright, pale eyes |
 
+## Display and parasite genes
+
+- Display genes: Warm Bond and Neoteny. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Limb Regrowth and Deep Heal.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
