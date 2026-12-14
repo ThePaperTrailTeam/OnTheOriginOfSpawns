@@ -109,7 +109,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Layered Shell | Whorlback | `projectile` | 30% less damage from projectiles | 10% less speed | Shell: thick, layered ridges |
-| Trident Shell | Whorlback | `trident` | Half the damage from tridents | 10% less speed | Shell: steel bands round the shell |
+| Trident Shell | Whorlback | `trident` | Half the damage from tridents | 10% less speed | Shell: raised growth ridges round the shell |
 | Coral Crust | Whorlback | `explosion` | Half the damage from explosions | 10% less speed | Shell: pink coral patches |
 | Barnacle Hide | Whorlback | `melee` | When a melee hit hurts it, the attacker takes 2 damage | 10% less speed | Shell: rows of barnacles |
 | Sealed Shell | Whorlback | `critical` | One time in its life, it heals to full health at under 25% health | 4 less maximum health | Shell: a bright scar across the shell |
@@ -132,7 +132,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Shell Wall | Tidebearer | `projectile` | Its riders take 30% less damage from projectiles | 10% less maximum health | Shell: a high shell rim. This changes the model |
 | Tide Shield | Tidebearer | `melee` | Its riders take 20% less melee damage | 10% less speed | Shell: a broad, flat shell edge |
-| Trident Guard | Tidebearer | `trident` | Its riders take half the damage from tridents | 10% less speed | Shell: a silver ring |
+| Trident Guard | Tidebearer | `trident` | Its riders take half the damage from tridents | 10% less speed | Shell: a band of pale nacre |
 | Kin Current | Tidebearer | `critical` | When a rider is under half health, the rider heals 4 health at once, one time each 30 seconds | 10% less maximum health | Shell: a green wave over the mouth |
 | Last Current | Tidebearer | `player_death` | When it dies, its riders get Resistance for 10 seconds | 10% less maximum health | Tentacles: curved tentacles with pale tips. This changes the model |
 | Ink Veil | Tidebearer, sub Inker | `spotted` | Its riders are near invisible in the dark | 10% less maximum health | Shell: dark ink streaks along the spiral |
