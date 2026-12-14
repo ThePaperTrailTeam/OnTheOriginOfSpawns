@@ -1,0 +1,33 @@
+{
+	"region_map": "originofspawns:textures/region/cow.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_nurse_0.png",
+				"tint": "#D2C3A8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_nurse_1.png",
+				"tint": "#D2C3A8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_nurse_2.png",
+				"tint": "#D2C3A8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wet_nurse_3.png",
+				"tint": "#D2C3A8"
+			}
+		}
+	]
+}

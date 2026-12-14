@@ -2426,6 +2426,89 @@ SPECIES = {
 }
 
 
+# The bred species of milestone 6. Each has 5 families of 3 genes. Each
+# entry of BRED gives a look: the cubes, the bones, the wraps (cubes with an
+# inflate, as a coat of fur), the frame, the close-up, the texture, the
+# families, the extra columns, and the views of the sheets.
+BRED = {}
+BRED_VIEWS = {}
+
+
+def bred_extra(families, picks, night_family):
+    """Return the extra columns of the sheets of a bred species, as next_family_extra does."""
+    names = list(families)
+    extra = {}
+    for n, family in enumerate(names):
+        nxt = names[(n + 1) % len(names)]
+        extra[family] = [(f"All 3 + {nxt.capitalize()}", picks[nxt], True, {})]
+    extra[night_family].insert(0, ("All 3 at night", [], True, {"light": 0.18}))
+    return extra
+
+
+def add_bred(key, path, cubes, bone_pivots, frame, closeup, families, extra, views, wraps=()):
+    NETHER_LOOKS[key] = (cubes, bone_pivots, None, list(wraps), frame, closeup, False)
+    SPECIES[key] = (path, None, families, extra, [])
+    BRED_VIEWS[key] = views
+
+
+# The cow, from CowModel, ColdCowModel, and WarmCowModel. The body turns by
+# 90 degrees round x. The cold cow has a coat of fur over the body, 0.5
+# pixel larger, and long horns that turn by 90 degrees. The warm cow has
+# wide horns. The mooshroom has the model of the temperate cow.
+COW_FAMILIES = {
+    "dairies": ["full_udder", "cream_milk", "wet_nurse"],
+    "beefers": ["deep_brisket", "marbled_flank", "quick_fattening"],
+    "hiders": ["oxhide", "sunbleached_hide", "winter_shag"],
+    "hornbearers": ["long_horns", "bull_neck", "herd_guard"],
+    "drovers": ["drove_stride", "sure_hoof", "herd_panic"],
+}
+COW_EXTRA = bred_extra(COW_FAMILIES, {
+    "dairies": ["full_udder", "cream_milk"], "beefers": ["deep_brisket", "marbled_flank"],
+    "hiders": ["oxhide", "sunbleached_hide"], "hornbearers": ["long_horns", "bull_neck"],
+    "drovers": ["drove_stride", "sure_hoof"],
+}, "drovers")
+COW_HEAD = (0, 4, -8)
+COW_PIVOTS = {
+    "head": COW_HEAD, "body": (0, 5, 2, 90, 0, 0),
+    "right_hind_leg": (-4, 12, 7), "left_hind_leg": (4, 12, 7),
+    "right_front_leg": (-4, 12, -5), "left_front_leg": (4, 12, -5),
+    "right_horn": child_pivot(COW_HEAD, (-4.5, -2.5, -3.5), (90, 0, 0)),
+    "left_horn": child_pivot(COW_HEAD, (5.5, -2.5, -5), (90, 0, 0)),
+}
+COW_BASE = [
+    ("head", (0, 0), (-4, -4, -6), (8, 8, 6), False),
+    ("body", (18, 4), (-6, -10, -7), (12, 18, 10), False),
+    ("body", (52, 0), (-2, 2, -8), (4, 6, 1), False),
+] + [(leg, (0, 16), (-2, 0, -2), (4, 12, 4), leg.startswith("left"))
+     for leg in ("right_hind_leg", "left_hind_leg", "right_front_leg", "left_front_leg")]
+COW_CUBES = COW_BASE + [
+    ("head", (1, 33), (-3, 1, -7), (6, 3, 1), False),
+    ("head", (22, 0), (-5, -5, -5), (1, 3, 1), False),
+    ("head", (22, 0), (4, -5, -5), (1, 3, 1), False),
+]
+COW_WARM_CUBES = COW_BASE + [
+    ("head", (1, 33), (-3, 1, -7), (6, 3, 1), False),
+    ("head", (27, 0), (-8, -3, -5), (4, 2, 2), False),
+    ("head", (39, 0), (-8, -5, -5), (2, 2, 2), False),
+    ("head", (27, 0), (4, -3, -5), (4, 2, 2), True),
+    ("head", (39, 0), (6, -5, -5), (2, 2, 2), True),
+]
+COW_COLD_CUBES = COW_BASE + [
+    ("head", (9, 33), (-3, 1, -7), (6, 3, 1), False),
+    ("right_horn", (0, 40), (-1.5, -4.5, -0.5), (2, 6, 2), False),
+    ("left_horn", (0, 32), (-1.5, -3, -0.5), (2, 6, 2), False),
+]
+COW_COAT = [("body", (20, 32), (-6, -10, -7), (12, 18, 10), False, 0.5)]
+COW_FRAME, COW_CLOSEUP = (26, 4, 52, 32), ((54, 36), (0, 11))
+COW_VIEWS = [(-35, 15), (145, 15), (-90, 5)]
+for key, name, cubes, wraps in (("cow", "cow_temperate", COW_CUBES, ()), ("cow_warm", "cow_warm", COW_WARM_CUBES, ()),
+                                ("cow_cold", "cow_cold", COW_COLD_CUBES, COW_COAT),
+                                ("mooshroom", "mooshroom_red", COW_CUBES, ()),
+                                ("mooshroom_brown", "mooshroom_brown", COW_CUBES, ())):
+    add_bred(key, "assets/minecraft/textures/entity/cow/" + name + ".png", cubes, COW_PIVOTS, COW_FRAME,
+             COW_CLOSEUP, COW_FAMILIES, COW_EXTRA, COW_VIEWS, wraps)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
@@ -2605,6 +2688,8 @@ def set_mob(species):
             # the front at a turn, from behind at a turn, and from the side,
             # a little from above.
             MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
+        if species in BRED_VIEWS:
+            MOB["sheet_views"] = BRED_VIEWS[species]
         if species in LLAMA_TEXTURES:
             # The llama is tall. Its sheets look at it from the front at a
             # turn, from behind at a turn, and from the side, a little from

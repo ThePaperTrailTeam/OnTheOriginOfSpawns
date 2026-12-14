@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/cow.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_brisket_0.png",
+				"tint": "#3A2A2C"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_brisket_1.png",
+				"tint": "#54403A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/deep_brisket_2.png",
+				"tint": "#D2C3A8"
+			}
+		}
+	]
+}

@@ -1,0 +1,29 @@
+{
+	"region_map": "originofspawns:textures/region/cow.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sunbleached_hide_0.png",
+				"tint": "#D2C3A8"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sunbleached_hide_1.png",
+				"tint": "#D2C3A8"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sunbleached_hide_2.png",
+				"tint": "#D2C3A8"
+			},
+			"order": -1
+		}
+	]
+}

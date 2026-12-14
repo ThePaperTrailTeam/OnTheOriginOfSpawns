@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/cow.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/drove_stride_0.png",
+				"tint": "#D2C3A8"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/drove_stride_1.png",
+				"tint": "#D2C3A8"
+			},
+			"order": -1
+		}
+	]
+}
