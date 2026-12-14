@@ -114,6 +114,7 @@ The visual column gives the region and the mark.
 | Mire Grip | Mirefolk | `boat` | Its arrows give Slowness II for 3 seconds to a target in water | 10% less arrow damage | Hands: webbed fingers of rotten skin |
 | Swamp Gas | Mirefolk | `fire` | When it dies, it leaves a cloud of Poison for 4 seconds | 50% more explosion damage | Pelvis: bubbles of gas under the cloth |
 | Leechbone | Mirefolk | `alone` | Each arrow hit heals it 1 health while it is in water or on mud | 2 less armor | Arms: black leeches on the forearms. This changes the model |
+| Mud Mantle | Mirefolk | `sunlight` | The sun burns it for 50% less time | 10% less speed | Ribs and legs: patches of dried mud |
 
 ### Venomer genes
 
