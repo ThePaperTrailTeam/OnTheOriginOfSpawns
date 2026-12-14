@@ -299,4 +299,80 @@ public class PlayerPerksTest {
 		helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "slowness after the sleep");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLamarckPerkGrowsFromAQuarterToItsFullStrengthAndKeepsItsGrowthWhenParked(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		double speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		PlayerEvolution data = PlayerEvolution.of(player);
+		data.school = Optional.of(PlayerEvolution.School.LAMARCK);
+		data.save(player);
+		data = give(player, "thick_hide");
+		var generic = player.damageSources().generic();
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, generic, 10.0F) - 9.75F) < 1e-4,
+				"a new perk acts at 25%: 2.5% less damage");
+		helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * 0.975) < 1e-6,
+				"and its cost too: 2.5% less speed");
+		PlayerPerks.everySecond(player, data);
+		helper.assertValueEqual(PlayerEvolution.of(player).slots.getFirst().growth(), 20L, "one second of growth");
+		data = PlayerEvolution.of(player);
+		data.slots.set(0, new PlayerEvolution.Slot(Optional.of(id("thick_hide")), PlayerPerks.GROW_TICKS));
+		data.save(player);
+		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(player, generic, 10.0F) - 9.0F) < 1e-4,
+				"after 2 hours the perk acts at 100%");
+		data = PlayerEvolution.of(player);
+		data.slots.set(0, new PlayerEvolution.Slot(Optional.of(id("thick_hide")), 50_000L));
+		data.save(player);
+		PlayerPerks.remove(player, 0);
+		helper.assertValueEqual(PlayerPerks.put(player, 0, id("thick_hide")), PlayerPerks.Result.DONE, "back in its slot");
+		helper.assertValueEqual(PlayerEvolution.of(player).slots.getFirst().growth(), 50_000L,
+				"a perk parked for less than 1 hour keeps its growth");
+		PlayerPerks.remove(player, 0);
+		data = PlayerEvolution.of(player);
+		data.playTicks += PlayerPerks.PARK_TICKS + 1L;
+		data.save(player);
+		PlayerPerks.put(player, 0, id("thick_hide"));
+		helper.assertValueEqual(PlayerEvolution.of(player).slots.getFirst().growth(), 0L,
+				"after 1 hour parked the perk starts again");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aDarwinSlotOffersThreePerksAndANewSetCostsThreeLevels(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		PlayerEvolution data = give(player, "thick_hide");
+		data.school = Optional.of(PlayerEvolution.School.DARWIN);
+		data.openSlots = 3;
+		data.save(player);
+		data = PlayerEvolution.of(player);
+		for (int roll = 0; roll < 40; roll++) {
+			data.offers.clear();
+			PlayerPerks.ensureOffers(player, data);
+			helper.assertTrue(!data.offers.containsKey("2"), "a full slot gets no offer");
+			List<Identifier> offer = data.offers.get("3");
+			helper.assertValueEqual(offer.size(), 3, "three perks for the open, empty slot");
+			helper.assertValueEqual(offer.stream().distinct().count(), 3L, "three different perks");
+			helper.assertTrue(!offer.contains(id("thick_hide")) && !offer.contains(id("lean_frame")),
+					"no perk in a slot and no perk of a forbidden pair");
+		}
+		data.save(player);
+		List<Identifier> offer = PlayerEvolution.of(player).offers.get("3");
+		Identifier other = PERKS.stream().map(PlayerPerksTest::id)
+				.filter(perk -> !offer.contains(perk) && !perk.equals(id("thick_hide")) && !perk.equals(id("lean_frame")))
+				.findFirst().orElseThrow();
+		player.setExperienceLevels(100);
+		helper.assertValueEqual(PlayerPerks.put(player, 1, other), PlayerPerks.Result.NOT_OFFERED,
+				"a Darwin player takes only an offered perk");
+		player.setExperienceLevels(2);
+		helper.assertValueEqual(PlayerPerks.reroll(player, 1), PlayerPerks.Result.NOT_ENOUGH_XP, "a new set costs 3 levels");
+		player.setExperienceLevels(20);
+		helper.assertValueEqual(PlayerPerks.reroll(player, 1), PlayerPerks.Result.DONE, "a new set");
+		helper.assertValueEqual(player.experienceLevel, 17, "3 levels for the new set");
+		Identifier pick = PlayerEvolution.of(player).offers.get("3").getFirst();
+		int cost = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PERK).getValue(pick).xpCost();
+		helper.assertValueEqual(PlayerPerks.put(player, 1, pick), PlayerPerks.Result.DONE, "the pick");
+		helper.assertValueEqual(player.experienceLevel, 17 - cost, "a Darwin perk costs its XP");
+		helper.assertTrue(!PlayerEvolution.of(player).offers.containsKey("3"), "the pick ends the offer");
+		helper.succeed();
+	}
 }

@@ -93,6 +93,26 @@ public final class PlayerPerks {
 	 */
 	private static final long NEVER = -1_000_000_000L;
 	/**
+	 * The play time with a perk in a slot after which a Lamarck perk acts at its full strength: 2 hours.
+	 */
+	public static final long GROW_TICKS = 144_000L;
+	/**
+	 * The strength of a new Lamarck perk.
+	 */
+	public static final double START_STRENGTH = 0.25;
+	/**
+	 * The play time for which a parked perk keeps its growth: 1 hour.
+	 */
+	public static final long PARK_TICKS = 72_000L;
+	/**
+	 * The number of perks in a Darwin offer.
+	 */
+	public static final int OFFER_SIZE = 3;
+	/**
+	 * The XP levels of a new Darwin offer.
+	 */
+	public static final int REROLL_COST = 3;
+	/**
 	 * The raw meats and the cooked meats that give their food.
 	 */
 	private static final Map<Item, Item> COOKED = Map.of(
@@ -123,7 +143,8 @@ public final class PlayerPerks {
 		SLOT_CLOSED,
 		ALREADY_IN_SLOT,
 		FORBIDDEN_PAIR,
-		NOT_ENOUGH_XP
+		NOT_ENOUGH_XP,
+		NOT_OFFERED
 	}
 
 	/**
@@ -169,8 +190,22 @@ public final class PlayerPerks {
 	/**
 	 * Returns the strength of a perk in a slot, from 0 to 1. The Lamarck school changes it.
 	 */
-	static double strength(PlayerEvolution data, PlayerEvolution.Slot slot) {
-		return 1.0;
+	public static double strength(PlayerEvolution data, PlayerEvolution.Slot slot) {
+		if (data.school.orElse(null) != PlayerEvolution.School.LAMARCK) {
+			return 1.0;
+		}
+		return START_STRENGTH + (1.0 - START_STRENGTH) * Math.min(1.0, (double) slot.growth() / GROW_TICKS);
+	}
+
+	private static boolean darwin(PlayerEvolution data) {
+		return data.school.orElse(null) == PlayerEvolution.School.DARWIN;
+	}
+
+	/**
+	 * Returns the key of the Darwin offer of a perk slot: the number of the slot, from 2 to 8.
+	 */
+	public static String offerKey(int index) {
+		return String.valueOf(index + 2);
 	}
 
 	/**
@@ -197,6 +232,9 @@ public final class PlayerPerks {
 		if (check != Result.DONE) {
 			return check;
 		}
+		if (darwin(data) && !data.offers.getOrDefault(offerKey(index), List.of()).contains(id)) {
+			return Result.NOT_OFFERED;
+		}
 		int cost = xpCost(player, data, perk);
 		if (player.experienceLevel < cost) {
 			return Result.NOT_ENOUGH_XP;
@@ -205,7 +243,17 @@ public final class PlayerPerks {
 			player.giveExperienceLevels(-cost);
 		}
 		removeAt(player, data, index);
-		data.slots.set(index, new PlayerEvolution.Slot(Optional.of(id), 0L));
+		long growth = 0L;
+		for (PlayerEvolution.Parked parked : List.copyOf(data.parked)) {
+			if (parked.perk().equals(id)) {
+				data.parked.remove(parked);
+				if (data.playTicks - parked.since() <= PARK_TICKS) {
+					growth = parked.growth();
+				}
+			}
+		}
+		data.slots.set(index, new PlayerEvolution.Slot(Optional.of(id), growth));
+		data.offers.remove(offerKey(index));
 		data.dirty = true;
 		data.save(player);
 		PlayerEffects.refreshAttributes(player);
@@ -254,6 +302,7 @@ public final class PlayerPerks {
 		PlayerEvolution data = PlayerEvolution.of(player);
 		removeAt(player, data, index);
 		data.dirty = true;
+		ensureOffers(player, data);
 		data.save(player);
 		PlayerEffects.refreshAttributes(player);
 	}
@@ -267,6 +316,80 @@ public final class PlayerPerks {
 		data.slots.set(index, PlayerEvolution.Slot.EMPTY);
 		if (slot.perk().isPresent()) {
 			removeLight(player, state(player));
+		}
+	}
+
+	/**
+	 * Gives each open, empty slot of a Darwin player an offer of 3 random perks, if it has none. An offer stays until
+	 * the player picks.
+	 */
+	public static void ensureOffers(Player player, PlayerEvolution data) {
+		if (!darwin(data)) {
+			return;
+		}
+		for (int index = 0; index < PlayerEvolution.PERK_SLOTS; index++) {
+			if (isOpen(data, index) && data.slots.get(index).perk().isEmpty()
+					&& !data.offers.containsKey(offerKey(index))) {
+				data.offers.put(offerKey(index), roll(player, data, index));
+				data.dirty = true;
+			}
+		}
+	}
+
+	/**
+	 * Gives a Darwin slot a new offer of 3 perks for 3 XP levels.
+	 */
+	public static Result reroll(ServerPlayer player, int index) {
+		PlayerEvolution data = PlayerEvolution.of(player);
+		if (!isOpen(data, index) || !darwin(data)) {
+			return Result.SLOT_CLOSED;
+		}
+		int cost = player.getAbilities().instabuild ? 0 : REROLL_COST;
+		if (player.experienceLevel < cost) {
+			return Result.NOT_ENOUGH_XP;
+		}
+		if (cost > 0) {
+			player.giveExperienceLevels(-cost);
+		}
+		data.offers.put(offerKey(index), roll(player, data, index));
+		data.dirty = true;
+		data.save(player);
+		return Result.DONE;
+	}
+
+	/**
+	 * Returns up to 3 random perks for the slot. A perk in another slot, and a perk that a pair with a perk in another
+	 * slot forbids, are never in an offer.
+	 */
+	static List<Identifier> roll(Player player, PlayerEvolution data, int index) {
+		var perks = player.level().registryAccess().lookupOrThrow(ModRegistries.PERK);
+		List<Identifier> candidates = new ArrayList<>();
+		perks.listElements().forEach(holder -> {
+			Identifier id = holder.key().identifier();
+			if (check(player, data, index, id, holder.value()) == Result.DONE) {
+				candidates.add(id);
+			}
+		});
+		candidates.sort(null);
+		net.minecraft.util.Util.shuffle(candidates, player.getRandom());
+		return List.copyOf(candidates.subList(0, Math.min(OFFER_SIZE, candidates.size())));
+	}
+
+	/**
+	 * Grows the Lamarck perks in the slots, and ends the growth of the perks that were parked for too long.
+	 */
+	static void grow(PlayerEvolution data, long ticks) {
+		if (data.school.orElse(null) == PlayerEvolution.School.LAMARCK) {
+			for (int index = 0; index < data.slots.size(); index++) {
+				PlayerEvolution.Slot slot = data.slots.get(index);
+				if (slot.perk().isPresent() && slot.growth() < GROW_TICKS) {
+					data.slots.set(index, new PlayerEvolution.Slot(slot.perk(), Math.min(GROW_TICKS, slot.growth() + ticks)));
+					data.dirty = true;
+				}
+			}
+		}
+		if (data.parked.removeIf(parked -> data.playTicks - parked.since() > PARK_TICKS)) {
+			data.dirty = true;
 		}
 	}
 
@@ -290,6 +413,8 @@ public final class PlayerPerks {
 	public static void everySecond(ServerPlayer player, PlayerEvolution data) {
 		ServerLevel level = player.level();
 		State state = state(player);
+		grow(data, 20L);
+		ensureOffers(player, data);
 		List<GeneEffect> effects = PlayerEffects.of(player).toList();
 		boolean sunlit = GeneCombat.test(player, GeneEffect.When.SUNLIT);
 		boolean nightEyes = false;
