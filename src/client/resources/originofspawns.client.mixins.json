@@ -28,6 +28,7 @@
 		"MinecraftEchoGlowMixin",
 		"MinecraftPlaceSpeedMixin",
 		"PandaRendererMixin",
+		"PigRendererMixin",
 		"PolarBearRendererMixin",
 		"RavagerRendererMixin",
 		"SheepRendererMixin",
