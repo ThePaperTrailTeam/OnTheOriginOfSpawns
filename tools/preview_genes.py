@@ -120,6 +120,10 @@ PANDA_TEXTURES = {"panda": "panda", **{"panda_" + p: "panda_" + p for p in (
 LLAMA_TEXTURES = {"llama": "llama_creamy", "llama_white": "llama_white", "llama_brown": "llama_brown",
                   "llama_gray": "llama_gray", "llama_carpet": "llama_creamy"}
 LLAMA_CARPET_PATH = "assets/minecraft/textures/entity/equipment/llama_body/red.png"
+# The iron golem. "iron_golem_cracked" is a golem with low health, with the
+# high cracks of IronGolemCrackinessLayer over the marks.
+IRON_GOLEM_PATH = "assets/minecraft/textures/entity/iron_golem/iron_golem.png"
+IRON_GOLEM_CRACKS_PATH = "assets/minecraft/textures/entity/iron_golem/iron_golem_crackiness_high.png"
 BEE_TEXTURES = {"bee": "bee", "bee_angry": "bee_angry", "bee_nectar": "bee_nectar",
                 "bee_angry_nectar": "bee_angry_nectar"}
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
@@ -752,6 +756,15 @@ LLAMA_FAMILIES = {
     "highlanders": ["fleet_hooves", "cliff_spring", "dodge_step", "kick_back", "peak_runner", "retreat_spit"],
 }
 
+# The families of the iron golem, from design/species/iron_golem.md.
+IRON_GOLEM_FAMILIES = {
+    "smashers": ["sledge_fist", "plate_breaker", "shield_smash", "rage_core", "iron_sweep", "uppercut"],
+    "tossers": ["launch_swing", "iron_reach", "fling", "hurl", "quake_step", "iron_grip"],
+    "plateborn": ["thick_plating", "riveted", "belly_plate", "crack_seal", "heat_shield", "living_vines"],
+    "forgeborn": ["iron_mend", "second_forge", "scrap_feed", "cold_iron", "raid_mend", "hearth_bond"],
+    "villagewards": ["village_watch", "village_wrath", "bell_call", "sworn_foe", "iron_grudge", "raid_breaker"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -876,6 +889,11 @@ LLAMA_EXTRA = next_family_extra(LLAMA_FAMILIES, {
     "woolcoats": ["thick_wool", "packed_wool"], "packbeasts": ["big_frame", "heavy_load"],
     "highlanders": ["fleet_hooves", "dodge_step"],
 }, "highlanders")
+IRON_GOLEM_EXTRA = next_family_extra(IRON_GOLEM_FAMILIES, {
+    "smashers": ["sledge_fist", "rage_core"], "tossers": ["launch_swing", "hurl"],
+    "plateborn": ["thick_plating", "riveted"], "forgeborn": ["second_forge", "cold_iron"],
+    "villagewards": ["village_wrath", "iron_grudge"],
+}, "villagewards")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1718,6 +1736,25 @@ LLAMA_CUBES = [
 ]
 LLAMA_FRAME, LLAMA_CLOSEUP = (26, 17, 52, 46), ((50, 48), (0, 3))
 
+# The iron golem, from IronGolemModel: the head with the nose, the body, two
+# long arms, and two legs. Each limb has its own pixels. The waist is 0.5
+# pixel larger, so it is a wrap.
+IRON_GOLEM_PIVOTS = {
+    "head": (0, -7, -2), "body": (0, -7, 0), "right_arm": (0, -7, 0), "left_arm": (0, -7, 0),
+    "right_leg": (-4, 11, 0), "left_leg": (5, 11, 0),
+}
+IRON_GOLEM_CUBES = [
+    ("head", (0, 0), (-4, -12, -5.5), (8, 10, 8), False),
+    ("head", (24, 0), (-1, -5, -7.5), (2, 4, 2), False),
+    ("body", (0, 40), (-9, -2, -6), (18, 12, 11), False),
+    ("right_arm", (60, 21), (-13, -2.5, -3), (4, 30, 6), False),
+    ("left_arm", (60, 58), (9, -2.5, -3), (4, 30, 6), False),
+    ("right_leg", (37, 0), (-3.5, -3, -3), (6, 16, 5), False),
+    ("left_leg", (60, 0), (-3.5, -3, -3), (6, 16, 5), True),
+]
+IRON_GOLEM_WRAPS = [("body", (0, 70), (-4.5, 10, -3), (9, 5, 6), False, 0.5)]
+IRON_GOLEM_FRAME, IRON_GOLEM_CLOSEUP = (30, 22, 60, 50), ((60, 54), (0, 2))
+
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
 # the sheets (VIEW_X, VIEW_Y, VIEW_W, VIEW_H), the frame of the close-ups,
 # and whether the sheets look down on it.
@@ -1761,6 +1798,8 @@ NETHER_LOOKS.update({key: (PANDA_CUBES, PANDA_PIVOTS, None, [], PANDA_FRAME, PAN
                      for key in PANDA_TEXTURES})
 NETHER_LOOKS.update({key: (LLAMA_CUBES, LLAMA_PIVOTS, None, [], LLAMA_FRAME, LLAMA_CLOSEUP, False)
                      for key in LLAMA_TEXTURES})
+NETHER_LOOKS.update({key: (IRON_GOLEM_CUBES, IRON_GOLEM_PIVOTS, None, IRON_GOLEM_WRAPS, IRON_GOLEM_FRAME,
+                            IRON_GOLEM_CLOSEUP, False) for key in ("iron_golem", "iron_golem_cracked")})
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2382,6 +2421,8 @@ SPECIES = {
        for key, name in PANDA_TEXTURES.items()},
     **{key: ("assets/minecraft/textures/entity/llama/" + name + ".png", None, LLAMA_FAMILIES, LLAMA_EXTRA, [])
        for key, name in LLAMA_TEXTURES.items()},
+    **{key: (IRON_GOLEM_PATH, None, IRON_GOLEM_FAMILIES, IRON_GOLEM_EXTRA, [])
+       for key in ("iron_golem", "iron_golem_cracked")},
 }
 
 
@@ -2476,11 +2517,12 @@ def set_mob(species):
     MOB["wind"] = None
     MOB["held"] = (stone_sword() if species == "wither_skeleton"
                    else carried_block() if species == "enderman_carrying" else [])
-    # The bones of the skeleton horse and the fur of the polar bear, the
-    # goat, and the llama are near white, so their previews have a mid gray
-    # background. The other species have a white background.
-    MOB["background"] = (GRAY if species in ("skeleton_horse", "polar_bear", "goat") or species in LLAMA_TEXTURES
-                         else WHITE)
+    # The bones of the skeleton horse, the fur of the polar bear, the goat,
+    # and the llama, and the iron of the iron golem are near white, so their
+    # previews have a mid gray background. The other species have a white
+    # background.
+    MOB["background"] = (GRAY if species in ("skeleton_horse", "polar_bear", "goat", "iron_golem",
+                                             "iron_golem_cracked") or species in LLAMA_TEXTURES else WHITE)
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.
@@ -2558,6 +2600,11 @@ def set_mob(species):
             # sheets look at it from the front at a turn, from behind at a turn
             # from below, and from the side.
             MOB["sheet_views"] = [(-35, 15), (145, -20), (-90, 5)]
+        if species in ("iron_golem", "iron_golem_cracked"):
+            # The golem is tall, with long arms. Its sheets look at it from
+            # the front at a turn, from behind at a turn, and from the side,
+            # a little from above.
+            MOB["sheet_views"] = [(-35, 15), (145, 15), (-90, 5)]
         if species in LLAMA_TEXTURES:
             # The llama is tall. Its sheets look at it from the front at a
             # turn, from behind at a turn, and from the side, a little from
@@ -2570,6 +2617,10 @@ def set_mob(species):
         # llama 0.5 pixel larger with the carpet texture, over the marks.
         MOB["collar"] = find_zombie_texture(LLAMA_CARPET_PATH)
         MOB["collar_inflate"] = 0.5
+    if species == "iron_golem_cracked":
+        # The cracks of a hurt golem: IronGolemCrackinessLayer draws the
+        # cubes of the golem with the crack texture, over the marks.
+        MOB["collar"] = find_zombie_texture(IRON_GOLEM_CRACKS_PATH)
 
 
 def wolf_collar():

@@ -702,6 +702,9 @@ LLAMA_CLOSEUPS = {key: nether_closeup(key, title)
                   for key, title in (("llama", "Llama, creamy"), ("llama_white", "Llama, white"),
                                      ("llama_brown", "Llama, brown"), ("llama_gray", "Llama, gray"),
                                      ("llama_carpet", "Llama, creamy, tame, red carpet"))}
+IRON_GOLEM_CLOSEUPS = {key: nether_closeup(key, title)
+                       for key, title in (("iron_golem", "Iron golem"),
+                                          ("iron_golem_cracked", "Iron golem, low health, with cracks"))}
 
 SPECIES = {
     "zombie": (pg.ZOMBIE_PATH, pg.BABY_PATH, CLOSEUPS),
@@ -756,6 +759,7 @@ SPECIES = {
     "dolphin": (pg.DOLPHIN_PATH, None, DOLPHIN_CLOSEUPS),
     **{key: (pg.SPECIES[key][0], None, PANDA_CLOSEUPS[key]) for key in PANDA_CLOSEUPS},
     **{key: (pg.SPECIES[key][0], None, LLAMA_CLOSEUPS[key]) for key in LLAMA_CLOSEUPS},
+    **{key: (pg.SPECIES[key][0], None, IRON_GOLEM_CLOSEUPS[key]) for key in IRON_GOLEM_CLOSEUPS},
 }
 
 
