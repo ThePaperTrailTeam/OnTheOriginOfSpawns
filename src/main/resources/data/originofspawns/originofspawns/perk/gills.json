@@ -4,6 +4,7 @@
 		"originofspawns:hard_shell"
 	],
 	"pressure": "originofspawns:in_water",
+	"pressure_weight": 5,
 	"gains": [
 		{
 			"type": "attribute",

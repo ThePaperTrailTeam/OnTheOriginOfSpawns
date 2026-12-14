@@ -4,6 +4,7 @@
 		"originofspawns:bioluminescence"
 	],
 	"pressure": "originofspawns:night",
+	"pressure_weight": 7,
 	"gains": [
 		{
 			"type": "night_vision_in_dark",

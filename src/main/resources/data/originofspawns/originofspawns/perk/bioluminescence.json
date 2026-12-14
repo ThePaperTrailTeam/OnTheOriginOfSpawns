@@ -4,6 +4,7 @@
 		"originofspawns:night_eyes"
 	],
 	"pressure": "originofspawns:night",
+	"pressure_weight": 7,
 	"gains": [
 		{
 			"type": "glow_light",

@@ -4,6 +4,7 @@
 		"originofspawns:nocturnal"
 	],
 	"pressure": "originofspawns:day",
+	"pressure_weight": 5,
 	"gains": [
 		{
 			"type": "sleep_restore"

@@ -173,15 +173,16 @@ final class BalanceSimulation {
 
 	/**
 	 * Returns the daily pressure of the profile: its class as the main family, with the pressure weight of the class,
-	 * and 1 for each perk, as PlayerPressure counts them.
+	 * and 1 for each perk with its pressure weight, as PlayerPressure counts them.
 	 */
 	Map<String, Float> daily(Profile profile) {
 		Map<String, Float> daily = new TreeMap<>();
 		daily.putAll(classPressure(profile.playerClass));
 		var perks = level.registryAccess().lookupOrThrow(ModRegistries.PERK);
 		for (String perk : profile.perks) {
-			perks.getValue(PlayerPerksTest.id(perk)).pressure().ifPresent(pressure ->
-					daily.merge(pressure.identifier().getPath(), PlayerPressure.PERK_WEIGHT, Float::sum));
+			var value = perks.getValue(PlayerPerksTest.id(perk));
+			value.pressure().ifPresent(pressure -> daily.merge(pressure.identifier().getPath(),
+					PlayerPressure.PERK_WEIGHT * value.pressureWeight(), Float::sum));
 		}
 		return daily;
 	}

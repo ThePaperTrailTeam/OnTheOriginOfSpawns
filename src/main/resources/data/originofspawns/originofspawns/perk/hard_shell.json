@@ -4,6 +4,7 @@
 		"originofspawns:gills"
 	],
 	"pressure": "originofspawns:shield",
+	"pressure_weight": 2,
 	"gains": [
 		{
 			"type": "attribute",

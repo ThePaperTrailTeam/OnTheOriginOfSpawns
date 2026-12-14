@@ -1,6 +1,7 @@
 {
 	"xp_cost": 15,
 	"pressure": "originofspawns:player_death",
+	"pressure_weight": 3,
 	"gains": [
 		{
 			"type": "adrenaline",

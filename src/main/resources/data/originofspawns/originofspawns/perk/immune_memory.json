@@ -1,6 +1,7 @@
 {
 	"xp_cost": 10,
 	"pressure": "originofspawns:raid",
+	"pressure_weight": 5,
 	"gains": [
 		{
 			"type": "immune_memory",

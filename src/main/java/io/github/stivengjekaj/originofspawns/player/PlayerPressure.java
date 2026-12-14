@@ -92,7 +92,7 @@ public final class PlayerPressure {
 
 	/**
 	 * Returns the pressures of a player with their weights: 3 for the main family, 1 for the second family, and 1 for
-	 * each perk. The pressure weight of a family multiplies its weight. Two sources of the same pressure add their
+	 * each perk. The pressure weight of a family or a perk multiplies its weight. Two sources of the same pressure add their
 	 * weights.
 	 */
 	public static Map<ResourceKey<Pressure>, Float> pressures(PlayerEvolution data, RegistryAccess access) {
@@ -104,8 +104,8 @@ public final class PlayerPressure {
 				pressures.merge(family.pressure(), SECOND_FAMILY_WEIGHT * family.pressureWeight(), Float::sum));
 		var perks = access.lookupOrThrow(ModRegistries.PERK);
 		for (PlayerEvolution.Slot slot : data.slots) {
-			slot.perk().map(perks::getValue).flatMap(Perk::pressure)
-					.ifPresent(pressure -> pressures.merge(pressure, PERK_WEIGHT, Float::sum));
+			slot.perk().map(perks::getValue).ifPresent(perk -> perk.pressure().ifPresent(pressure ->
+					pressures.merge(pressure, PERK_WEIGHT * perk.pressureWeight(), Float::sum)));
 		}
 		return pressures;
 	}

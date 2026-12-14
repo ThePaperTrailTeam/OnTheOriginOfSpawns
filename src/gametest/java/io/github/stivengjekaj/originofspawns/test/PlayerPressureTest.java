@@ -37,7 +37,8 @@ public class PlayerPressureTest {
 		float fabers = weight(helper, "fabers");
 		float warriors = weight(helper, "warriors");
 		helper.assertValueEqual(pressures, Map.of(pressure("projectile"), 3.0F * fabers,
-				pressure("melee"), warriors + 1.0F, pressure("night"), 1.0F),
+				pressure("melee"), warriors + perkWeight(helper, "thick_hide"), pressure("night"),
+				perkWeight(helper, "night_eyes")),
 				"Fabers 3 times, Warriors and thick hide 1 time each, night eyes 1 time, with the class weights");
 		helper.succeed();
 	}
@@ -45,6 +46,23 @@ public class PlayerPressureTest {
 	static float weight(GameTestHelper helper, String family) {
 		return helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PLAYER_FAMILY)
 				.getValue(PlayerPerksTest.id(family)).pressureWeight();
+	}
+
+	static float perkWeight(GameTestHelper helper, String perk) {
+		return helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PERK)
+				.getValue(PlayerPerksTest.id(perk)).pressureWeight();
+	}
+
+	@GameTest
+	public void aPerkHasAPressureWeightOfOneUnlessItsDataGivesOne(GameTestHelper helper) {
+		var ops = com.mojang.serialization.JsonOps.INSTANCE;
+		var codec = io.github.stivengjekaj.originofspawns.definition.Perk.CODEC;
+		var plain = com.google.gson.JsonParser.parseString("{\"xp_cost\": 5, \"pressure\": \"originofspawns:night\"}");
+		var weighted = com.google.gson.JsonParser.parseString(
+				"{\"xp_cost\": 5, \"pressure\": \"originofspawns:night\", \"pressure_weight\": 4}");
+		helper.assertValueEqual(codec.parse(ops, plain).getOrThrow().pressureWeight(), 1.0F, "the default weight");
+		helper.assertValueEqual(codec.parse(ops, weighted).getOrThrow().pressureWeight(), 4.0F, "the weight of the data");
+		helper.succeed();
 	}
 
 	@GameTest

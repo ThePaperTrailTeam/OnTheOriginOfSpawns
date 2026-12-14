@@ -4,6 +4,7 @@
 		"originofspawns:hibernation"
 	],
 	"pressure": "originofspawns:night",
+	"pressure_weight": 7,
 	"gains": [
 		{
 			"type": "damage_dealt_when",

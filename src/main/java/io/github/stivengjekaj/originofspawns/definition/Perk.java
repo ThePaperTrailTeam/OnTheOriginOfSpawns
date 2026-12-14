@@ -19,17 +19,25 @@ import net.minecraft.resources.ResourceKey;
  * @param gains the effects that help the player
  * @param costs the effects that hurt the player
  * @param pressure the pressure that the perk puts on the mobs each day
+ * @param pressureWeight multiplies the daily pressure of the perk. A pressure with few genes needs more weight, so
+ *     that the mobs can adapt to the perk
  */
 public record Perk(int xpCost, List<ResourceKey<Perk>> incompatibleWith, List<GeneEffect> gains, List<GeneEffect> costs,
-		Optional<ResourceKey<Pressure>> pressure) {
+		Optional<ResourceKey<Pressure>> pressure, float pressureWeight) {
 	public static final Codec<Perk> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.intRange(0, Integer.MAX_VALUE).fieldOf("xp_cost").forGetter(Perk::xpCost),
 			ResourceKey.codec(ModRegistries.PERK).listOf().optionalFieldOf("incompatible_with", List.of())
 					.forGetter(Perk::incompatibleWith),
 			GeneEffect.CODEC.listOf().optionalFieldOf("gains", List.of()).forGetter(Perk::gains),
 			GeneEffect.CODEC.listOf().optionalFieldOf("costs", List.of()).forGetter(Perk::costs),
-			ResourceKey.codec(ModRegistries.PRESSURE).optionalFieldOf("pressure").forGetter(Perk::pressure)
+			ResourceKey.codec(ModRegistries.PRESSURE).optionalFieldOf("pressure").forGetter(Perk::pressure),
+			Codec.floatRange(0.0F, 10.0F).optionalFieldOf("pressure_weight", 1.0F).forGetter(Perk::pressureWeight)
 	).apply(instance, Perk::new));
+
+	public Perk(int xpCost, List<ResourceKey<Perk>> incompatibleWith, List<GeneEffect> gains, List<GeneEffect> costs,
+			Optional<ResourceKey<Pressure>> pressure) {
+		this(xpCost, incompatibleWith, gains, costs, pressure, 1.0F);
+	}
 
 	public Perk(int xpCost, List<ResourceKey<Perk>> incompatibleWith) {
 		this(xpCost, incompatibleWith, List.of(), List.of(), Optional.empty());

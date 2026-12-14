@@ -1,6 +1,7 @@
 {
 	"xp_cost": 10,
 	"pressure": "originofspawns:wolf",
+	"pressure_weight": 5,
 	"gains": [
 		{
 			"type": "symbiosis",

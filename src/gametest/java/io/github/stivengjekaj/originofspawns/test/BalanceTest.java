@@ -351,16 +351,17 @@ public class BalanceTest {
 		}
 
 		out.append("\n## The strength of each class and perk\n\n");
-		out.append("Only the daily pressure of one class (weight 3 times its pressure weight) or one perk (weight 1) acts, in each category, on all ")
+		out.append("Only the daily pressure of one class (weight 3 times its pressure weight) or one perk (weight 1 times its pressure weight) acts, in each category, on all ")
 				.append("species. The value is the part of the mobs that carries a gene against it, the mean of all species ")
 				.append("and categories. A low value means that the mobs cannot adapt to it, so it is strong.\n\n");
-		out.append("| Class or perk | XP cost | Day 15 | Day 30 |\n|---|---|---|---|\n");
+		out.append("| Class or perk | XP cost | Pressure weight | Day 15 | Day 30 |\n|---|---|---|---|---|\n");
 		var perkRegistry = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PERK);
 		Map<String, Map<String, Float>> sets = new java.util.LinkedHashMap<>();
 		BalanceSimulation.CLASSES.keySet().forEach(name -> sets.put(name, simulation.classPressure(name)));
 		for (var entry : new TreeMap<>(perkRegistry.entrySet().stream().collect(
 				java.util.stream.Collectors.toMap(e -> e.getKey().identifier().getPath(), Map.Entry::getValue))).entrySet()) {
-			entry.getValue().pressure().ifPresent(pressure -> sets.put(entry.getKey(), Map.of(pressure.identifier().getPath(), 1.0F)));
+			entry.getValue().pressure().ifPresent(pressure -> sets.put(entry.getKey(),
+					Map.of(pressure.identifier().getPath(), entry.getValue().pressureWeight())));
 		}
 		for (var entry : sets.entrySet()) {
 			double[] means = new double[2];
@@ -378,7 +379,8 @@ public class BalanceTest {
 			}
 			var perk = perkRegistry.getValue(PlayerPerksTest.id(entry.getKey()));
 			out.append("| ").append(entry.getKey()).append(" | ").append(perk == null ? "class" : perk.xpCost())
-					.append(String.format(Locale.ROOT, " | %.2f | %.2f |%n", means[0], means[1]));
+					.append(" | ").append(perk == null ? entry.getValue().values().iterator().next() / 3.0F : perk.pressureWeight())
+					.append(String.format(Locale.ROOT, " | %.3f | %.3f |%n", means[0], means[1]));
 		}
 
 		out.append("\n## Perk costs and XP\n\n");

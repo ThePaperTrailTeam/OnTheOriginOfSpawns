@@ -4,6 +4,7 @@
 		"originofspawns:carnivore"
 	],
 	"pressure": "originofspawns:day",
+	"pressure_weight": 5,
 	"gains": [
 		{
 			"type": "graze",
