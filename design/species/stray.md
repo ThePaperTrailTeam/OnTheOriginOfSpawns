@@ -102,6 +102,7 @@ The visual column gives the region and the mark.
 | Rimeshell | Glacier, sub Frostbiter | `cold` | A player that hits it in melee freezes for 2 seconds | 10% less speed | Arms: a crust of rime on the forearms |
 | Glacial Wall | Glacier | `projectile` | 40% less damage from projectiles | It shoots 15% less often | Chest: a slab of ice over the ribs. This changes the model |
 | Icebound | Glacier | `explosion` | Full knockback resistance | 20% less speed when it is not on snow or ice | Feet: frozen into blocks of ice. This changes the model |
+| Rime Veil | Glacier | `sunlight` | The sun does not burn it while it stands in a cold biome | 15% less speed in a biome that is not cold | Skull top and shoulders: a thin rime of frost |
 
 ### Blizzard genes
 
@@ -135,6 +136,7 @@ The visual column gives the region and the mark.
 | Coldsnap | Frostbiter | `shield` | The Slowness from its arrows lasts two times longer and is one level stronger | It shoots 15% less often | Bow arm: frost on the hand that holds the bow. This changes the model |
 | Rimefall | Frostbiter, sub Drifter | `critical` | When it dies, powder snow fills the block where it died | 4 less maximum health | Pelvis: a lump of packed snow |
 | Brittle Shot | Frostbiter | `shield` | Its arrows break the armor of a frozen player two times faster | 10% less arrow damage | Ribs: cracks filled with ice |
+| Cold Rattle | Frostbiter | `wolf` | A wolf that bites it gets Slowness for 3 seconds | 10% less arrow damage | Ribs: frost on the ribs |
 
 ### Wailer genes
 
