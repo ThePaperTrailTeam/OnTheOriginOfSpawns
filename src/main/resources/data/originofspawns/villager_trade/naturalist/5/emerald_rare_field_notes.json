@@ -1,0 +1,12 @@
+{
+	"gives": {
+		"id": "originofspawns:rare_field_notes"
+	},
+	"max_uses": 4,
+	"reputation_discount": 0.2,
+	"wants": {
+		"id": "minecraft:emerald",
+		"count": 20
+	},
+	"xp": 30
+}

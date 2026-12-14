@@ -26,6 +26,7 @@
 	"advancements.originofspawns.recapitulation_and_conclusion.title": "Recapitulation and Conclusion",
 	"advancements.originofspawns.recapitulation_and_conclusion.description": "Reach 90% knowledge",
 	"item.originofspawns.beagle_notebook": "Beagle Notebook",
+	"entity.originofspawns.villager.naturalist": "Naturalist",
 	"item.originofspawns.field_notes": "Field Notes",
 	"item.originofspawns.rare_field_notes": "Rare Field Notes",
 	"message.originofspawns.field_notes.family": "You learn the %s and their genes.",

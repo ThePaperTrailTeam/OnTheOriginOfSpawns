@@ -33,6 +33,7 @@ public class OriginOfSpawns implements ModInitializer {
 		Evolution.register();
 		ModBlocks.register();
 		io.github.stivengjekaj.originofspawns.registry.ModComponents.register();
+		io.github.stivengjekaj.originofspawns.society.Naturalist.register();
 		io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.register();
 		ModItems.register();
 		Discovery.register();

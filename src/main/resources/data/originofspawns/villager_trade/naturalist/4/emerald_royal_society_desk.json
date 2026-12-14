@@ -1,0 +1,12 @@
+{
+	"gives": {
+		"id": "originofspawns:royal_society_desk"
+	},
+	"max_uses": 6,
+	"reputation_discount": 0.2,
+	"wants": {
+		"id": "minecraft:emerald",
+		"count": 12
+	},
+	"xp": 15
+}
