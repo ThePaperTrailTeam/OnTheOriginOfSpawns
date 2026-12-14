@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:thick_hide"
 	],
+	"pressure": "originofspawns:unreached",
 	"gains": [
 		{
 			"type": "attribute_when",

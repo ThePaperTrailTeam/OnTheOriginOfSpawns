@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:gills"
 	],
+	"pressure": "originofspawns:shield",
 	"gains": [
 		{
 			"type": "attribute",

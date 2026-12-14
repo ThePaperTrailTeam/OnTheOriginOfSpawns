@@ -1,5 +1,6 @@
 {
 	"xp_cost": 10,
+	"pressure": "originofspawns:fire",
 	"gains": [
 		{
 			"type": "damage_taken",

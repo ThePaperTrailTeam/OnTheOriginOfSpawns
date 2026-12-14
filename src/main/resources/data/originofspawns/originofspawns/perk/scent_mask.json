@@ -1,5 +1,6 @@
 {
 	"xp_cost": 10,
+	"pressure": "originofspawns:unreached",
 	"gains": [
 		{
 			"type": "notice_range",

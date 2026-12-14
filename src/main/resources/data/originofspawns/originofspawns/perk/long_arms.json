@@ -1,5 +1,6 @@
 {
 	"xp_cost": 10,
+	"pressure": "originofspawns:melee",
 	"gains": [
 		{
 			"type": "attribute",

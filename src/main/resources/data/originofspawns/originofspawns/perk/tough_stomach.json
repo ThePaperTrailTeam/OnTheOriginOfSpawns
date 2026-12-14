@@ -1,5 +1,6 @@
 {
 	"xp_cost": 5,
+	"pressure": "originofspawns:dry",
 	"gains": [
 		{
 			"type": "tough_stomach"

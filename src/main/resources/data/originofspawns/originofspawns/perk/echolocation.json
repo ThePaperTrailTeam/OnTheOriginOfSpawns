@@ -1,5 +1,6 @@
 {
 	"xp_cost": 15,
+	"pressure": "originofspawns:night",
 	"gains": [
 		{
 			"type": "echolocation",

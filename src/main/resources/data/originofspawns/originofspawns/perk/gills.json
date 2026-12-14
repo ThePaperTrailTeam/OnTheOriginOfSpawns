@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:hard_shell"
 	],
+	"pressure": "originofspawns:in_water",
 	"gains": [
 		{
 			"type": "attribute",

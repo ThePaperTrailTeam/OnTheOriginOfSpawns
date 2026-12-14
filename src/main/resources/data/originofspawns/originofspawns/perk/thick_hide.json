@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:lean_frame"
 	],
+	"pressure": "originofspawns:melee",
 	"gains": [
 		{
 			"type": "damage_taken_when",

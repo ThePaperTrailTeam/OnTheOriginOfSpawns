@@ -1,5 +1,6 @@
 {
 	"xp_cost": 5,
+	"pressure": "originofspawns:snow",
 	"gains": [
 		{
 			"type": "saturation_rate",

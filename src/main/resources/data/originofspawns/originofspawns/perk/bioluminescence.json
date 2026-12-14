@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:night_eyes"
 	],
+	"pressure": "originofspawns:night",
 	"gains": [
 		{
 			"type": "glow_light",

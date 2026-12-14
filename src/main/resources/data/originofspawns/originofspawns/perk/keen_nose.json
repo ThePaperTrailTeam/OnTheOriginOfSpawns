@@ -1,5 +1,6 @@
 {
 	"xp_cost": 10,
+	"pressure": "originofspawns:spotted",
 	"gains": [
 		{
 			"type": "mob_trails",

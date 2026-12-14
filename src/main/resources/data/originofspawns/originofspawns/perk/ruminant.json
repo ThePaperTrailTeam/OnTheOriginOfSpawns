@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:carnivore"
 	],
+	"pressure": "originofspawns:day",
 	"gains": [
 		{
 			"type": "graze",

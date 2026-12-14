@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:bioluminescence"
 	],
+	"pressure": "originofspawns:night",
 	"gains": [
 		{
 			"type": "night_vision_in_dark",

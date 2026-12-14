@@ -1,5 +1,6 @@
 {
 	"xp_cost": 15,
+	"pressure": "originofspawns:melee",
 	"gains": [
 		{
 			"type": "effect_on_hit",

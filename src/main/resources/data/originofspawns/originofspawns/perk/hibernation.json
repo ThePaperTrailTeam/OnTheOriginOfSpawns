@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:nocturnal"
 	],
+	"pressure": "originofspawns:day",
 	"gains": [
 		{
 			"type": "sleep_restore"

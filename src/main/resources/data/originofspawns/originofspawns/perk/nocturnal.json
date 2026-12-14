@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:hibernation"
 	],
+	"pressure": "originofspawns:night",
 	"gains": [
 		{
 			"type": "damage_dealt_when",

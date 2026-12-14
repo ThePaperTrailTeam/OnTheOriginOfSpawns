@@ -3,6 +3,7 @@
 	"incompatible_with": [
 		"originofspawns:ruminant"
 	],
+	"pressure": "originofspawns:crowd",
 	"gains": [
 		{
 			"type": "raw_meat"
