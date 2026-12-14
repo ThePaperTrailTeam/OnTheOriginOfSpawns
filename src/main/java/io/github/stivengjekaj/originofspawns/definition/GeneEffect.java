@@ -5525,8 +5525,8 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Multiplies the push of the vanilla charge attack of a nautilus on its target. More than one effect multiplies
-	 * together. Tide Charge: 2.
+	 * Multiplies the push of the vanilla charge attack of a nautilus on its target. It also multiplies the push of the
+	 * ram of a goat. More than one effect multiplies together. Tide Charge: 2.
 	 */
 	record ChargePush(float multiplier) implements GeneEffect {
 		public static final MapCodec<ChargePush> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

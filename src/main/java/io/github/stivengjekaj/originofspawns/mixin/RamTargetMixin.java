@@ -6,6 +6,7 @@ import com.llamalad7.mixinextras.sugar.Local;
 
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCubes;
+import io.github.stivengjekaj.originofspawns.evolution.GeneGoats;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.server.level.ServerLevel;
@@ -52,5 +53,16 @@ public abstract class RamTargetMixin {
 			}
 		}
 		return hurt;
+	}
+
+	/**
+	 * The charge push genes push the target of the ram farther.
+	 */
+	@WrapOperation(method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/animal/goat/Goat;J)V",
+			at = @At(value = "INVOKE",
+					target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDDLnet/minecraft/world/damagesource/DamageSource;F)V"))
+	private void originofspawns$ramPush(LivingEntity target, double power, double x, double z, DamageSource source,
+			float damage, Operation<Void> original, @Local(argsOnly = true) Goat body) {
+		original.call(target, power * GeneGoats.pushMultiplier(body), x, z, source, damage);
 	}
 }

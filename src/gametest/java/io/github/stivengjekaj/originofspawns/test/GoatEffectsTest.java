@@ -136,6 +136,23 @@ public class GoatEffectsTest {
 	}
 
 	@GameTest
+	public void aHardShovePushesTwoTimesAsFar(GameTestHelper helper) {
+		Goat plain = goat(helper, new BlockPos(1, 1, 1));
+		Goat shove = goat(helper, new BlockPos(1, 1, 5), "test_goat_shove");
+		var plainPig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));
+		var shovePig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
+		ramNow(helper, plain, plainPig);
+		ramNow(helper, shove, shovePig);
+		// The hurt of the ram pushes 0.4 first, and the ram keeps half of that push, so a pig moves 0.2 plus the push of
+		// the ram.
+		double plainPush = plainPig.getDeltaMovement().horizontalDistance() - 0.2;
+		double shovePush = shovePig.getDeltaMovement().horizontalDistance() - 0.2;
+		helper.assertTrue(plainPush > 0.0, "the plain ram pushes the pig");
+		helper.assertTrue(Math.abs(shovePush / plainPush - 2.0) < 0.01, "two times the push, not " + shovePush / plainPush);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theHitGenesActOnTheRamOfAGoat(GameTestHelper helper) {
 		Goat goat = goat(helper, new BlockPos(1, 1, 1), "test_goat_frost_ram");
 		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 1));
