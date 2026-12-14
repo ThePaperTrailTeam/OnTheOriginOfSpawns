@@ -51,7 +51,7 @@ import net.minecraft.world.entity.LivingEntity;
 public class SpeciesPages {
 	private static final int SKETCH_HEIGHT = 84;
 	private static final int ROW_HEIGHT = 11;
-	private static final int TREE_ROW = 22;
+	private static final int TREE_ROW = 10;
 	private static final int SPLIT_ROW = 14;
 	private static final int CHART_HEIGHT = 112;
 	private static final int CHART_WIDTH = 80;
@@ -65,6 +65,7 @@ public class SpeciesPages {
 	private int scroll;
 	private int maxScroll;
 	private String selectedFamily;
+	private int familyPage;
 
 	public SpeciesPages(NotebookScreen screen) {
 		this.screen = screen;
@@ -77,6 +78,7 @@ public class SpeciesPages {
 		sketchKey = "";
 		scroll = 0;
 		selectedFamily = null;
+		familyPage = 0;
 	}
 
 	private static RegistryAccess access() {
@@ -155,6 +157,14 @@ public class SpeciesPages {
 	 */
 	public void selectFamily(String key) {
 		selectedFamily = key;
+	}
+
+	/**
+	 * Shows a page of the family tree. A test uses it.
+	 */
+	public void showFamilyPage(int page) {
+		selectedFamily = null;
+		familyPage = page;
 	}
 
 	/**
@@ -372,11 +382,26 @@ public class SpeciesPages {
 	// The Families tab: the family tree.
 
 	/**
-	 * One family of the tree: its result, and its place.
+	 * The kinds of lines of the tree.
 	 */
-	private record Node(FamilyResult result, int x, int y, int width, int height) {
+	private enum RowKind {
+		ROOT,
+		MAJOR,
+		MINOR,
+		HEADER,
+		HYBRID
+	}
+
+	/**
+	 * One line of the tree. The root and the header have no family.
+	 */
+	private record Row(RowKind kind, FamilyResult result) {
 		String key() {
-			return result.translationKey();
+			return result == null ? "" : result.translationKey();
+		}
+
+		int height() {
+			return kind == RowKind.MAJOR || kind == RowKind.HEADER ? TREE_ROW + 2 : TREE_ROW;
 		}
 	}
 
@@ -392,121 +417,230 @@ public class SpeciesPages {
 		return families;
 	}
 
-	private int treeRowY(int index) {
-		return screen.contentTop() + 6 + index * TREE_ROW;
-	}
-
-	private List<Node> nodes(NotebookPayload.Page page) {
+	/**
+	 * Returns the lines of the tree on its pages. A major and its minors stay on one page.
+	 */
+	private List<List<Row>> treePages(NotebookPayload.Page page) {
 		List<Identifier> majors = majors(page);
-		int x = screen.rightX();
-		int width = screen.pageWidth();
-		List<Node> nodes = new ArrayList<>();
-		for (int i = 0; i < majors.size(); i++) {
-			int y = treeRowY(i);
-			nodes.add(new Node(new FamilyResult(FamilyResult.Kind.PURE, Optional.of(majors.get(i)), Optional.empty()),
-					x + 14, y - 5, 74, 11));
-			int twig = 0;
+		List<List<Row>> blocks = new ArrayList<>();
+		blocks.add(List.of(new Row(RowKind.ROOT, null)));
+		for (Identifier major : majors) {
+			List<Row> block = new ArrayList<>();
+			block.add(new Row(RowKind.MAJOR, new FamilyResult(FamilyResult.Kind.PURE, Optional.of(major), Optional.empty())));
 			for (Identifier sub : majors) {
-				if (!sub.equals(majors.get(i))) {
-					nodes.add(new Node(new FamilyResult(FamilyResult.Kind.MINOR, Optional.of(majors.get(i)), Optional.of(sub)),
-							x + 92 + twig * 8, y, 6, 6));
-					twig++;
+				if (!sub.equals(major)) {
+					block.add(new Row(RowKind.MINOR, new FamilyResult(FamilyResult.Kind.MINOR, Optional.of(major),
+							Optional.of(sub))));
 				}
 			}
+			blocks.add(block);
 		}
-		int link = 0;
+		List<Row> hybrids = new ArrayList<>();
 		for (int i = 0; i < majors.size(); i++) {
 			for (int j = i + 1; j < majors.size(); j++) {
-				int lx = x + width - 30 + link * 3;
-				nodes.add(new Node(new FamilyResult(FamilyResult.Kind.HYBRID, Optional.of(majors.get(i)),
-						Optional.of(majors.get(j))), lx, treeRowY(i), 2, treeRowY(j) - treeRowY(i) + 1));
-				link++;
+				hybrids.add(new Row(RowKind.HYBRID, new FamilyResult(FamilyResult.Kind.HYBRID, Optional.of(majors.get(i)),
+						Optional.of(majors.get(j)))));
 			}
 		}
-		return nodes;
+		if (!hybrids.isEmpty()) {
+			blocks.add(List.of(new Row(RowKind.HEADER, null), hybrids.getFirst()));
+			hybrids.subList(1, hybrids.size()).forEach(row -> blocks.add(List.of(row)));
+		}
+		int capacity = screen.contentBottom() - 14 - screen.contentTop();
+		List<List<Row>> pages = new ArrayList<>();
+		List<Row> current = new ArrayList<>();
+		int used = 0;
+		for (List<Row> block : blocks) {
+			int height = block.stream().mapToInt(Row::height).sum();
+			if (used + height > capacity && !current.isEmpty()) {
+				pages.add(current);
+				current = new ArrayList<>();
+				used = 0;
+			}
+			current.addAll(block);
+			used += height;
+		}
+		if (!current.isEmpty()) {
+			pages.add(current);
+		}
+		return pages;
 	}
 
 	private void initFamilies(NotebookPayload.Page page) {
-		for (Node node : nodes(page)) {
-			Knowledge knowledge = knowledge(page, node.key());
-			Component tip = knowledge == Knowledge.NONE ? Component.literal("???") : Component.translatable(node.key());
-			screen.hit(node.x(), node.y(), node.width(), node.height(), tip, button -> {
-				selectedFamily = node.key();
+		int x = screen.rightX();
+		int width = screen.pageWidth();
+		if (selectedFamily != null) {
+			screen.add(Button.builder(Component.translatable("screen.originofspawns.notebook.families.back"), ignored -> {
+				selectedFamily = null;
+				screen.turnPage();
 				screen.rebuild();
-			});
+			}).bounds(x, screen.contentBottom() - 12, 40, 12).build());
+			return;
 		}
+		List<List<Row>> pages = treePages(page);
+		familyPage = Math.clamp(familyPage, 0, pages.size() - 1);
+		if (pages.size() > 1) {
+			Button back = Button.builder(Component.literal("<"), ignored -> turnFamilyPage(-1))
+					.bounds(x, screen.contentBottom() - 12, 14, 12).build();
+			back.active = familyPage > 0;
+			screen.add(back);
+			Button next = Button.builder(Component.literal(">"), ignored -> turnFamilyPage(1))
+					.bounds(x + width - 14, screen.contentBottom() - 12, 14, 12).build();
+			next.active = familyPage < pages.size() - 1;
+			screen.add(next);
+		}
+		int y = screen.contentTop();
+		for (Row row : pages.get(familyPage)) {
+			if (row.result() != null) {
+				int indent = indent(row);
+				screen.hit(x + indent, y, width - indent, row.height() - 1, null, ignored -> {
+					selectedFamily = row.key();
+					screen.turnPage();
+					screen.rebuild();
+				});
+			}
+			y += row.height();
+		}
+	}
+
+	private void turnFamilyPage(int step) {
+		familyPage += step;
+		screen.turnPage();
+		screen.rebuild();
+	}
+
+	private static int indent(Row row) {
+		return switch (row.kind()) {
+			case MAJOR -> 10;
+			case MINOR -> 22;
+			default -> 0;
+		};
+	}
+
+	/**
+	 * Returns the name of a family on the tree: its name if the player knows or saw it, else "???".
+	 */
+	private static Component treeName(NotebookPayload.Page page, Row row) {
+		if (row.kind() == RowKind.HYBRID) {
+			// A hybrid shows the two majors that it links.
+			Component a = majorName(page, row.result().first().orElseThrow());
+			Component b = majorName(page, row.result().second().orElseThrow());
+			return Component.translatable("screen.originofspawns.notebook.families.link", a, b);
+		}
+		return knowledge(page, row.key()) == Knowledge.NONE ? Component.literal("???") : Component.translatable(row.key());
+	}
+
+	private static Component majorName(NotebookPayload.Page page, Identifier major) {
+		String key = new FamilyResult(FamilyResult.Kind.PURE, Optional.of(major), Optional.empty()).translationKey();
+		return knowledge(page, key) == Knowledge.NONE ? Component.literal("???") : Component.translatable(key);
 	}
 
 	private void drawFamilies(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page, int mouseX, int mouseY) {
 		int x = screen.rightX();
-		List<Identifier> majors = majors(page);
-		if (majors.isEmpty()) {
+		int width = screen.pageWidth();
+		if (majors(page).isEmpty()) {
 			graphics.text(font, Component.translatable("screen.originofspawns.notebook.no_genes"), x, screen.contentTop(),
 					BookArt.PENCIL, false);
 			return;
 		}
-		int top = treeRowY(0);
-		int bottom = treeRowY(majors.size() - 1);
-		BookArt.line(graphics, x + 4, top, x + 4, bottom, BookArt.INK);
-		graphics.fill(x + 2, (top + bottom) / 2 - 1, x + 6, (top + bottom) / 2 + 2, BookArt.INK);
-		for (Node node : nodes(page)) {
-			Knowledge knowledge = knowledge(page, node.key());
-			int color = knowledge == Knowledge.NONE ? BookArt.PENCIL : BookArt.INK;
-			boolean selected = node.key().equals(selectedFamily);
-			switch (node.result().kind()) {
-				case PURE -> {
-					int y = node.y() + 5;
-					BookArt.line(graphics, x + 4, y, x + 13, y, BookArt.INK);
-					if (knowledge == Knowledge.NONE) {
-						BookArt.line(graphics, x + 14, y, x + 88, y, BookArt.PENCIL);
-					} else {
-						graphics.text(font, BookArt.fit(font, Component.translatable(node.key()).getString(), 72), x + 16,
-								node.y() + 1, selected ? BookArt.RED_INK : BookArt.INK, false);
-					}
-					BookArt.line(graphics, x + 89, y, x + screen.pageWidth() - 32, y, color);
-				}
-				case MINOR -> BookArt.line(graphics, node.x(), node.y(), node.x() + 3, node.y() + 4,
-						selected ? BookArt.RED_INK : color);
-				default -> {
-					BookArt.line(graphics, node.x(), node.y(), node.x(), node.y() + node.height() - 1,
-							selected ? BookArt.RED_INK : color);
-					BookArt.line(graphics, node.x() - 1, node.y(), node.x() + 1, node.y(), selected ? BookArt.RED_INK : color);
-					BookArt.line(graphics, node.x() - 1, node.y() + node.height() - 1, node.x() + 1,
-							node.y() + node.height() - 1, selected ? BookArt.RED_INK : color);
-				}
-			}
-		}
-		int y = treeRowY(majors.size() - 1) + 12;
-		BookArt.line(graphics, x, y, x + screen.pageWidth() - 1, y, BookArt.PENCIL);
-		y += 4;
-		if (selectedFamily == null) {
-			BookArt.wrapped(graphics, font, Component.translatable("screen.originofspawns.notebook.families.pick"), x, y,
-					screen.pageWidth(), BookArt.PENCIL, 3);
+		if (selectedFamily != null) {
+			drawFamily(graphics, font, page);
 			return;
 		}
-		drawFamily(graphics, font, page, majors, y);
+		List<List<Row>> pages = treePages(page);
+		List<Row> rows = pages.get(Math.clamp(familyPage, 0, pages.size() - 1));
+		int y = screen.contentTop();
+		int trunkTop = -1;
+		int lastMajor = -1;
+		int majorY = -1;
+		int lastMinor = -1;
+		for (Row row : rows) {
+			int mid = y + 4;
+			boolean known = row.result() != null && knowledge(page, row.key()) != Knowledge.NONE;
+			int color = known ? BookArt.INK : BookArt.PENCIL;
+			int indent = indent(row);
+			if (row.result() != null && mouseX >= x + indent && mouseX < x + width && mouseY >= y
+					&& mouseY < y + row.height() - 1) {
+				graphics.fill(x + indent - 1, y - 1, x + width, y + row.height() - 2, BookArt.HIGHLIGHT);
+			}
+			switch (row.kind()) {
+				case ROOT -> {
+					graphics.text(font, ContentsPages.name(page.species()), x, y, BookArt.INK, false);
+					trunkTop = y + 9;
+				}
+				case MAJOR -> {
+					if (majorY >= 0 && lastMinor >= 0) {
+						BookArt.line(graphics, x + 14, majorY + 9, x + 14, lastMinor, BookArt.FADED_INK);
+					}
+					BookArt.line(graphics, x + 2, mid, x + 8, mid, BookArt.INK);
+					graphics.text(font, BookArt.fit(font, treeName(page, row).getString(), width - 12), x + 10, y,
+							known ? BookArt.INK : BookArt.PENCIL, false);
+					if (!known) {
+						BookArt.line(graphics, x + 10 + font.width("???") + 2, mid, x + width - 2, mid, BookArt.PENCIL);
+					}
+					lastMajor = mid;
+					majorY = y;
+					lastMinor = -1;
+					if (trunkTop < 0) {
+						trunkTop = y;
+					}
+				}
+				case MINOR -> {
+					BookArt.line(graphics, x + 14, mid, x + 20, mid, color);
+					graphics.text(font, BookArt.fit(font, treeName(page, row).getString(), width - 24), x + 22, y,
+							known ? BookArt.FADED_INK : BookArt.PENCIL, false);
+					lastMinor = mid;
+				}
+				case HEADER -> graphics.text(font, Component.translatable("screen.originofspawns.notebook.families.hybrids"),
+						x, y + 2, BookArt.FADED_INK, false);
+				case HYBRID -> {
+					graphics.fill(x + 2, mid - 1, x + 5, mid + 2, color);
+					graphics.text(font, BookArt.fit(font, treeName(page, row).getString(), width - 8), x + 8, y,
+							known ? BookArt.INK : BookArt.PENCIL, false);
+				}
+			}
+			y += row.height();
+		}
+		if (majorY >= 0 && lastMinor >= 0) {
+			BookArt.line(graphics, x + 14, majorY + 9, x + 14, lastMinor, BookArt.FADED_INK);
+		}
+		if (lastMajor >= 0) {
+			BookArt.line(graphics, x + 2, Math.max(trunkTop, screen.contentTop()), x + 2, lastMajor, BookArt.INK);
+		}
+		if (pages.size() > 1) {
+			Component number = Component.literal((familyPage + 1) + " / " + pages.size());
+			graphics.text(font, number, x + (width - font.width(number)) / 2, screen.contentBottom() - 10, BookArt.FADED_INK,
+					false);
+		}
 	}
 
 	/**
-	 * Draws the selected family: its name, the effects of its tiers, and its genes.
+	 * Draws the selected family: its name, the texts of its tiers, and its genes.
 	 */
-	private void drawFamily(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page, List<Identifier> majors,
-			int y) {
+	private void drawFamily(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page) {
 		int x = screen.rightX();
 		int width = screen.pageWidth();
-		Node node = nodes(page).stream().filter(one -> one.key().equals(selectedFamily)).findFirst().orElse(null);
+		int y = screen.contentTop();
+		Row row = treePages(page).stream().flatMap(List::stream).filter(one -> one.key().equals(selectedFamily))
+				.findFirst().orElse(null);
 		Knowledge knowledge = knowledge(page, selectedFamily);
-		if (node == null || knowledge == Knowledge.NONE) {
+		if (row == null || knowledge == Knowledge.NONE) {
 			graphics.text(font, "???", x, y, BookArt.PENCIL, false);
 			return;
 		}
-		graphics.text(font, Component.translatable(selectedFamily), x, y, BookArt.INK, false);
-		y += 10;
+		y = BookArt.wrapped(graphics, font, Component.translatable(selectedFamily), x, y, width, BookArt.INK, 2);
+		if (row.kind() == RowKind.HYBRID) {
+			y = BookArt.wrapped(graphics, font, treeName(page, row), x, y, width, BookArt.FADED_INK, 2);
+		}
+		y += 3;
 		Registry<Family> families = access().lookupOrThrow(ModRegistries.FAMILY);
-		FamilyResult result = node.result();
+		FamilyResult result = row.result();
 		List<Component> lines = new ArrayList<>();
-		switch (result.kind()) {
-			case PURE -> tierLines(lines, families, result.first().orElseThrow(), 3);
+		switch (row.kind()) {
+			case MAJOR -> {
+				tierLines(lines, families, result.first().orElseThrow(), 3);
+				tierLines(lines, families, result.first().orElseThrow(), 2);
+			}
 			case MINOR -> {
 				tierLines(lines, families, result.first().orElseThrow(), 2);
 				tierLines(lines, families, result.second().orElseThrow(), 1);
@@ -516,7 +650,7 @@ public class SpeciesPages {
 				tierLines(lines, families, result.second().orElseThrow(), 2);
 			}
 		}
-		int bottom = screen.contentBottom() - 19;
+		int bottom = screen.contentBottom() - 34;
 		for (Component line : lines) {
 			if (y + 9 > bottom) {
 				break;
@@ -529,11 +663,16 @@ public class SpeciesPages {
 			Gene gene = genes.getValue(entry.getKey());
 			if (gene != null && (result.first().filter(gene.family()::equals).isPresent()
 					|| result.second().filter(gene.family()::equals).isPresent())) {
-				names.add(knowledge == Knowledge.KNOWN ? geneName(entry.getKey()).getString() : "???");
+				names.add(knowledge == Knowledge.KNOWN && knownGene(entry.getKey()) ? geneName(entry.getKey()).getString() : "");
 			}
 		}
+		long unknown = names.stream().filter(String::isEmpty).count();
+		List<String> shown = new ArrayList<>(names.stream().filter(name -> !name.isEmpty()).toList());
+		if (unknown > 0) {
+			shown.add(Component.translatable("screen.originofspawns.notebook.families.unknown_genes", unknown).getString());
+		}
 		BookArt.wrapped(graphics, font, Component.translatable("screen.originofspawns.notebook.families.genes",
-				String.join(", ", names)), x, Math.min(y, bottom), width, BookArt.INK, 2);
+				String.join(", ", shown)), x, bottom + 2, width, BookArt.INK, 2);
 	}
 
 	/**

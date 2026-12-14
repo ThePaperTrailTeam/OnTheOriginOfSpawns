@@ -153,12 +153,29 @@ public class NotebookClientTest implements FabricClientGameTest {
 			});
 			shoot(context, "book_species_" + tab.name().toLowerCase(java.util.Locale.ROOT) + suffix);
 		}
+		for (int page = 1; page < 3; page++) {
+			int index = page;
+			context.runOnClient(client -> {
+				NotebookScreen book = book(client);
+				book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.FAMILIES);
+				book.speciesPages().showFamilyPage(index);
+				book.rebuild();
+			});
+			shoot(context, "book_species_families_" + (page + 1) + suffix);
+		}
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
-			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.FAMILIES);
 			book.speciesPages().selectFamily("family.originofspawns.zombie.predator.stalker");
+			book.rebuild();
 		});
 		shoot(context, "book_species_family_open" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			book.speciesPages().selectFamily("family.originofspawns.zombie.horde.and.tank");
+			book.rebuild();
+		});
+		shoot(context, "book_species_family_hybrid" + suffix);
+		context.runOnClient(client -> book(client).speciesPages().showFamilyPage(0));
 		// The History tab of the hot biomes shows the gray band of the extinction.
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
