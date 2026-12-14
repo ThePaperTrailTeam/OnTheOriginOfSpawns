@@ -2823,6 +2823,39 @@ for key, name in (("fox", "fox"), ("fox_snow", "fox_snow"), ("fox_sleep", "fox_s
              FOX_CLOSEUP, FOX_FAMILIES, FOX_EXTRA, HORSE_VIEWS)
 
 
+# The turtle, from AdultTurtleModel. The body turns by 90 degrees round x,
+# so the back face of the shell is its top.
+TURTLE_FAMILIES = {
+    "nesters": ["large_clutch", "deep_nest", "sun_clutch"],
+    "scuters": ["thick_scute", "shed_scute", "hard_hatchling"],
+    "voyagers": ["long_flipper", "kelp_grazer", "wave_dive"],
+    "domebacks": ["domed_shell", "serrated_rim", "sun_bask"],
+    "homers": ["true_home", "hatchling_dash", "beach_choice"],
+}
+TURTLE_EXTRA = bred_extra(TURTLE_FAMILIES, {
+    "nesters": ["sun_clutch", "deep_nest"], "scuters": ["thick_scute", "hard_hatchling"],
+    "voyagers": ["long_flipper", "wave_dive"], "domebacks": ["domed_shell", "serrated_rim"],
+    "homers": ["true_home", "hatchling_dash"],
+}, "voyagers")
+TURTLE_PIVOTS = {
+    "head": (0, 19, -10), "body": (0, 11, -10, 90, 0, 0),
+    "right_hind_leg": (-3.5, 22, 11), "left_hind_leg": (3.5, 22, 11),
+    "right_front_leg": (-5, 21, -4), "left_front_leg": (5, 21, -4),
+}
+TURTLE_CUBES = [
+    ("head", (3, 0), (-3, -1, -3), (6, 5, 6), False),
+    ("body", (7, 37), (-9.5, 3, -10), (19, 20, 6), False),
+    ("body", (31, 1), (-5.5, 3, -13), (11, 18, 3), False),
+    ("right_hind_leg", (1, 23), (-2, 0, 0), (4, 1, 10), False),
+    ("left_hind_leg", (1, 12), (-2, 0, 0), (4, 1, 10), False),
+    ("right_front_leg", (27, 30), (-13, 0, -2), (13, 1, 5), False),
+    ("left_front_leg", (27, 24), (0, 0, -2), (13, 1, 5), False),
+]
+TURTLE_FRAME, TURTLE_CLOSEUP = (22, -6, 44, 26), ((46, 28), (0, 18))
+add_bred("turtle", "assets/minecraft/textures/entity/turtle/turtle.png", TURTLE_CUBES, TURTLE_PIVOTS,
+         TURTLE_FRAME, TURTLE_CLOSEUP, TURTLE_FAMILIES, TURTLE_EXTRA, [(-35, 25), (145, 25), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

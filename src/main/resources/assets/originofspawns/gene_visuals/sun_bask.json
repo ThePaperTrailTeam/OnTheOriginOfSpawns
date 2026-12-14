@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/turtle.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sun_bask_0.png",
+				"tint": "#C8C890"
+			},
+			"order": -1
+		}
+	]
+}

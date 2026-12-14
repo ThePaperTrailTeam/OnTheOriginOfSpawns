@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/domed_shell_dome.png",
+	"texture_width": 64,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-7.5,
+				5,
+				-4.1
+			],
+			"size": [
+				15,
+				16,
+				2
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				36,
+				0
+			],
+			"from": [
+				-4.5,
+				8,
+				-2.2
+			],
+			"size": [
+				9,
+				10,
+				1
+			]
+		}
+	]
+}
