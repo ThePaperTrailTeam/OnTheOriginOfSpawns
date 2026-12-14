@@ -21,7 +21,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/mire_grip_2.png",
-				"tint": "#9CD060"
+				"tint": "#8AB650"
 			},
 			"order": 1
 		}

@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rot_mend_1.png",
-				"tint": "#FFFFFF"
+				"tint": "#E0DCC0"
 			}
 		}
 	]

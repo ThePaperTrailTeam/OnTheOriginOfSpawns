@@ -37,7 +37,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/regrowth_4.png",
-				"tint": "#1E2814"
+				"tint": "#2C3618"
 			},
 			"target": "outer"
 		}

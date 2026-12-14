@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swamp_gas_0.png",
-				"tint": "#9CF060"
+				"tint": "#88C454"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swamp_gas_1.png",
-				"tint": "#FFFFFF"
+				"tint": "#DCEAC0"
 			}
 		},
 		{
@@ -26,7 +26,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swamp_gas_3.png",
-				"tint": "#9CF060"
+				"tint": "#88C454"
 			},
 			"target": "outer"
 		},
@@ -34,7 +34,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swamp_gas_4.png",
-				"tint": "#FFFFFF"
+				"tint": "#DCEAC0"
 			},
 			"target": "outer"
 		},

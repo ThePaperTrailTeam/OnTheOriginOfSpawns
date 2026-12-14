@@ -225,7 +225,7 @@ def regrowth():
     spot = Mark(RED[2], target="outer")
     brown = Mark(BROWN[0], target="outer")
     stem = Mark(CREAM[1], target="outer")
-    dark = Mark("#1E2814", target="outer")
+    dark = Mark("#2C3618", target="outer")
     red.put((9, 11))
     spot.put((10, 11))
     brown.put((13, 11)).put((14, 11))
@@ -239,7 +239,7 @@ def rot_mend():
     # where the vines leave the ribs bare: thin lines that cross between
     # the ribs, with a few knots where they meet.
     thread = Mark(CREAM[0], alpha=230)
-    knot = Mark("#FFFFFF")
+    knot = Mark("#E0DCC0")
     for x in range(21, 27):
         for y in range(21, 25):
             if (x + y) % 3 == 0 or (x - y) % 4 == 0:
@@ -339,7 +339,7 @@ def mire_grip():
     # goes over the Barkskin bark on the wrists (order 1).
     skin = Mark("#5E8A3A", order=1)
     web = Mark("#2E4A1E", order=1)
-    slime = Mark("#9CD060", order=1)
+    slime = Mark("#8AB650", order=1)
     for face in SIDES:
         for col in (0, 1):
             for row in (7, 8, 9, 10):
@@ -353,14 +353,14 @@ def mire_grip():
 
 
 def swamp_gas():
-    # Large, bright green bubbles of gas over the pelvis: round bubbles of 2
-    # by 2 pixels, with a white shine and a dark rim under them, on the
+    # Large, green bubbles of gas over the pelvis: round bubbles of 2
+    # by 2 pixels, with a pale shine and a dark rim under them, on the
     # pelvis (y 28 to 31) and on the lower edge of the outer layer of the
     # body over it (y 24 to 30).
     marks = []
     for target in (None, "outer"):
-        bubble = Mark("#9CF060", target=target)
-        shine = Mark("#FFFFFF", target=target)
+        bubble = Mark("#88C454", alpha=225, target=target)
+        shine = Mark("#DCEAC0", target=target)
         rim = Mark("#3E6A1E", target=target)
         spots = (((17, 29), (21, 29), (25, 28), (29, 29), (33, 29), (37, 28)) if target is None else
                  ((16, 26), (20, 24), (26, 25), (30, 27), (34, 26), (38, 24), (22, 28), (36, 28)))
@@ -398,7 +398,7 @@ def leechbone_model():
     save_model("leechbone_leeches", im, parts)
 
 
-VENOM = ("#78B838", "#3E6A1E", "#B8E878", "#A8F040")
+VENOM = ("#72A63C", "#3E6A1E", "#A8D274", "#94CC48")
 
 
 def venom_gland():
@@ -434,7 +434,7 @@ def toxic_tip():
     # tips (arm row 11) and the bottom of the arm are a bright, toxic green
     # with a pale shine. The bogged has dark hands, so the green reads.
     green = Mark(VENOM[3])
-    shine = Mark("#E0FFB0")
+    shine = Mark("#CCE29C")
     for face in SIDES:
         for col in (0, 1):
             (shine if (face, col) in ((FRONT, 0), (BACK, 1)) else green).put(arm(face, col, 11))
@@ -445,11 +445,11 @@ def toxic_tip():
 
 
 def bile_shot():
-    # Large, bright yellow-green stains of bile on the front of the ribs:
+    # Large, yellow-green stains of bile on the front of the ribs:
     # blotches on y 23 to 25, and drips that run down the ribs from them to
     # y 29, each drip a different length, with a darker edge.
-    bile = Mark("#D8E040")
-    dark = Mark("#9AA020")
+    bile = Mark("#B4B848", alpha=220)
+    dark = Mark("#767A28")
     for x in range(20, 28):
         for y in (23, 24, 25):
             if noise100(x, y, 291) < 70:
