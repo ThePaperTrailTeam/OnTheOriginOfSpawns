@@ -506,14 +506,14 @@ public class SpeciesPages {
 		FamilyResult result = node.result();
 		List<Component> lines = new ArrayList<>();
 		switch (result.kind()) {
-			case PURE -> tierLines(lines, families.getValue(result.first().orElseThrow()), 3);
+			case PURE -> tierLines(lines, families, result.first().orElseThrow(), 3);
 			case MINOR -> {
-				tierLines(lines, families.getValue(result.first().orElseThrow()), 2);
-				tierLines(lines, families.getValue(result.second().orElseThrow()), 1);
+				tierLines(lines, families, result.first().orElseThrow(), 2);
+				tierLines(lines, families, result.second().orElseThrow(), 1);
 			}
 			default -> {
-				tierLines(lines, families.getValue(result.first().orElseThrow()), 2);
-				tierLines(lines, families.getValue(result.second().orElseThrow()), 2);
+				tierLines(lines, families, result.first().orElseThrow(), 2);
+				tierLines(lines, families, result.second().orElseThrow(), 2);
 			}
 		}
 		int bottom = screen.contentBottom() - 19;
@@ -521,7 +521,7 @@ public class SpeciesPages {
 			if (y + 9 > bottom) {
 				break;
 			}
-			y = BookArt.wrapped(graphics, font, line, x, y, width, BookArt.FADED_INK, 1);
+			y = BookArt.wrapped(graphics, font, line, x, y, width, BookArt.FADED_INK, (bottom - y) / (font.lineHeight + 1));
 		}
 		Registry<Gene> genes = access().lookupOrThrow(ModRegistries.GENE);
 		List<String> names = new ArrayList<>();
@@ -536,7 +536,28 @@ public class SpeciesPages {
 				String.join(", ", names)), x, Math.min(y, bottom), width, BookArt.INK, 2);
 	}
 
-	private static void tierLines(List<Component> lines, Family family, int tier) {
+	/**
+	 * Adds the lines of one tier of a family: a head, the buff in ink, and the debuff in red ink. The text comes from
+	 * the language keys {@code <family key>.tier<N>.buff} and {@code .debuff}. A family with no keys, for example of a
+	 * data pack, gets the text that the code makes from its effects.
+	 */
+	private static void tierLines(List<Component> lines, Registry<Family> families, Identifier id, int tier) {
+		Family family = families.getValue(id);
+		String key = new FamilyResult(FamilyResult.Kind.PURE, Optional.of(id), Optional.empty()).translationKey()
+				+ ".tier" + tier;
+		lines.add(Component.translatable("screen.originofspawns.notebook.families.tier",
+				Component.translatable(new FamilyResult(FamilyResult.Kind.PURE, Optional.of(id), Optional.empty())
+						.translationKey()), tier).withColor(BookArt.FADED_INK));
+		net.minecraft.locale.Language language = net.minecraft.locale.Language.getInstance();
+		if (language.has(key + ".buff") || language.has(key + ".debuff")) {
+			if (language.has(key + ".buff")) {
+				lines.add(Component.translatable(key + ".buff").withColor(BookArt.INK));
+			}
+			if (language.has(key + ".debuff")) {
+				lines.add(Component.translatable(key + ".debuff").withColor(BookArt.RED_INK));
+			}
+			return;
+		}
 		if (family == null) {
 			return;
 		}

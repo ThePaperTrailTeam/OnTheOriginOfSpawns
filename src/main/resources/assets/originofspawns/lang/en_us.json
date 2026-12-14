@@ -330,6 +330,7 @@
 	"screen.originofspawns.notebook.sketch.turn": "Drag to turn",
 	"screen.originofspawns.notebook.sketch.family": "Family: %s",
 	"screen.originofspawns.notebook.families.pick": "Click a family on the tree to see its tiers and its genes.",
+	"screen.originofspawns.notebook.families.tier": "%s, tier %s",
 	"screen.originofspawns.notebook.families.genes": "Genes: %s",
 	"screen.originofspawns.notebook.history.none": "The notebook has no history of this place yet. It takes one sample each day.",
 	"screen.originofspawns.notebook.history.extinct": "Extinct",
