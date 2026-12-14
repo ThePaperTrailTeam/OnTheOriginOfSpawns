@@ -141,6 +141,13 @@ The visual column gives the region and the mark.
 | Huddle Roost | Colonial | `cold` | With 3 or more bats in 6 blocks, it heals 1 health each 5 seconds | 10% less speed alone | Body: a pale collar of fur on the neck |
 | Colony Alarm | Colonial, sub Echoer | `player` | When something hurts it, the bats in 16 blocks wake and fly away | Players hear the alarm from 32 blocks | Head: a pale, short face |
 
+## Display and parasite genes
+
+- Display genes: Sonar Ping and Colony Alarm. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Huddle Roost.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
