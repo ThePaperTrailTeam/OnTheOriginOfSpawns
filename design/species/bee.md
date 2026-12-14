@@ -104,12 +104,12 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Barbed Sting | Lancer | `melee` | 20% more damage | It attacks 15% slower | Tail: black barbs from the root of the stinger |
-| Second Sting | Lancer | `player_death` | It keeps its stinger after it stings, and it does not die of the lost stinger | 10% less maximum health | Body: a gold ring at the base of the stinger |
-| Needle Point | Lancer | `shield` | Its sting goes through a raised shield | 10% less maximum health | Body: a white tip on the stinger |
+| Barbed Sting | Lancer | `melee` | 20% more damage | It attacks 15% slower | Tail: a swollen, dark root of the stinger |
+| Second Sting | Lancer | `player_death` | It keeps its stinger after it stings, and it does not die of the lost stinger | 10% less maximum health | Tail: an amber base on the stinger |
+| Needle Point | Lancer | `shield` | Its sting goes through a raised shield | 10% less maximum health | Tail: a pale tip on the stinger and a pale, worn root |
 | Fury Sting | Lancer | `critical` | 30% more damage while its health is under half | 10% less maximum health | Body: red stripes on the back |
 | Ambush Sting | Lancer | `spotted` | Its first hit on a player does 30% more damage | 10% less maximum health | Head: black rims round the eyes |
-| Bitter Sting | Lancer, sub Venomtail | `bane` | Its hits give Nausea for 4 seconds | 10% less damage | Body: a green band at the base of the stinger |
+| Bitter Sting | Lancer, sub Venomtail | `bane` | Its hits give Nausea for 4 seconds | 10% less damage | Tail: a dull olive stain round the root of the stinger |
 
 ### Venomtail genes
 
@@ -153,7 +153,7 @@ The visual column gives the region and the mark.
 | Burst Shell | Hardshell | `explosion` | Half the damage from explosions | 10% less flying speed | Body: gray bands on the belly |
 | Round Shell | Hardshell | `projectile` | 30% less damage from projectiles | 10% less flying speed | Body: a hard, round tail end |
 | Bane Ward | Hardshell | `bane` | Half the extra damage of Bane of Arthropods | 10% less maximum health | Body: silver flecks on the back |
-| Spiked Shell | Hardshell, sub Lancer | `critical` | A player that hits it in melee takes 1 damage | 10% less flying speed | Body: tiny dark spikes on the tail end |
+| Spiked Shell | Hardshell, sub Lancer | `critical` | A player that hits it in melee takes 1 damage | 10% less flying speed | Tail: short, stiff, pale hairs on the edge of the tail end |
 
 ## Gene details
 
