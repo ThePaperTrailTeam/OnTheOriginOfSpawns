@@ -119,6 +119,7 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				.registerReloadListener(OriginOfSpawns.id("gene_visuals"), new GeneVisuals());
 		ResourceLoader.get(PackType.CLIENT_RESOURCES)
 				.registerReloadListener(OriginOfSpawns.id("gene_models"), new GeneModels());
+		io.github.stivengjekaj.originofspawns.client.player.PerkSenses.register();
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(GeneTextures::clear));
 		ClientPlayNetworking.registerGlobalReceiver(NotebookPayload.TYPE,
 				(payload, context) -> context.client().gui.setScreen(new NotebookScreen(payload)));
