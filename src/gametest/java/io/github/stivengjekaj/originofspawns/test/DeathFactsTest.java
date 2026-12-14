@@ -214,9 +214,9 @@ public class DeathFactsTest {
 
 		Evolution.onPlayerKilled(helper.getLevel(), drowned, helper.getLevel().damageSources().mobAttack(drowned));
 
-		helper.assertValueEqual(pools.frequency(species, category, heatSkin), heatBefore + 0.02F * (1 - heatBefore),
+		helper.assertValueEqual(pools.frequency(species, category, heatSkin), heatBefore + SelectionTest.rate(helper, heatSkin) * (1 - heatBefore),
 				"gene of the killer");
-		helper.assertValueEqual(pools.frequency(species, category, plague), plagueBefore + 0.02F * (1 - plagueBefore),
+		helper.assertValueEqual(pools.frequency(species, category, plague), plagueBefore + SelectionTest.rate(helper, plague) * (1 - plagueBefore),
 				"player death gene");
 		helper.succeed();
 	}

@@ -83,7 +83,7 @@ public class SelectionTest {
 			rules.set(rule, 200, server);
 			plainZombie(helper, new BlockPos(3, 1, 3)).hurtServer(helper.getLevel(),
 					helper.getLevel().damageSources().inFire(), 1000.0F);
-			float expected = heat + 0.04F * (1.0F - heat);
+			float expected = heat + 2.0F * rate(helper, HEAT_SKIN) * (1.0F - heat);
 			helper.assertTrue(Math.abs(pools.frequency(ZOMBIE, category, HEAT_SKIN) - expected) < 0.0001F,
 					"two times the rise at 200 percent");
 		} finally {
@@ -144,7 +144,7 @@ public class SelectionTest {
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().inFire(), 1000.0F);
 
 		helper.assertTrue(zombie.isDeadOrDying(), "the zombie died");
-		helper.assertValueEqual(pools.frequency(ZOMBIE, category, HEAT_SKIN), heatBefore + 0.02F * (1.0F - heatBefore),
+		helper.assertValueEqual(pools.frequency(ZOMBIE, category, HEAT_SKIN), heatBefore + rate(helper, HEAT_SKIN) * (1.0F - heatBefore),
 				"fire gene");
 		helper.assertValueEqual(pools.frequency(ZOMBIE, category, CHASER), chaserBefore, "unreached gene");
 		helper.succeed();
@@ -162,7 +162,7 @@ public class SelectionTest {
 		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000.0F);
 
 		helper.assertTrue(zombie.isDeadOrDying(), "the zombie died");
-		helper.assertValueEqual(pools.frequency(ZOMBIE, category, CHASER), chaserBefore + 0.02F * (1.0F - chaserBefore),
+		helper.assertValueEqual(pools.frequency(ZOMBIE, category, CHASER), chaserBefore + rate(helper, CHASER) * (1.0F - chaserBefore),
 				"unreached gene");
 		helper.succeed();
 	}
@@ -171,5 +171,13 @@ public class SelectionTest {
 		Zombie zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, pos);
 		zombie.setAttached(ModAttachments.GENES, new CarriedGenes(List.of()));
 		return zombie;
+	}
+
+	/**
+	 * Returns the selection rate of the gene in the registry.
+	 */
+	static float rate(GameTestHelper helper, Identifier gene) {
+		return helper.getLevel().registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE)
+				.getValue(gene).selectionRate();
 	}
 }

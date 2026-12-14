@@ -121,7 +121,7 @@ public class DefinitionTest {
 		helper.assertValueEqual(gene.subFamily(), Optional.of(Identifier.fromNamespaceAndPath(NAMESPACE, "predator")),
 				"sub family");
 		helper.assertValueEqual(gene.mutationRate(), 0.5F, "mutation rate");
-		helper.assertValueEqual(gene.selectionRate(), 0.02F, "default selection rate");
+		helper.assertValueEqual(gene.selectionRate(), Gene.DEFAULT_SELECTION_RATE, "default selection rate");
 		helper.assertValueEqual(gene.decayRate(), 0.01F, "default decay rate");
 		helper.assertValueEqual(gene.gains(), List.of(
 				new GeneEffect.DamageTaken(DamageTypeTags.IS_FIRE, 0.0F),

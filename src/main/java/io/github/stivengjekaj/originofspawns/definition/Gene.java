@@ -41,6 +41,11 @@ public record Gene(
 		float mutationRate,
 		float decayRate
 ) {
+	/**
+	 * The rise of a gene for each death that counts for its pressure, as a part of the distance to 100%. The balance
+	 * simulation of the tests chose this value: with it, the mobs adapt to a player in about 5 to 15 days.
+	 */
+	public static final float DEFAULT_SELECTION_RATE = 0.001F;
 	public static final Codec<Gene> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("species").forGetter(Gene::species),
 			ResourceKey.codec(ModRegistries.PRESSURE).fieldOf("counters").forGetter(Gene::counters),
@@ -48,7 +53,7 @@ public record Gene(
 			Identifier.CODEC.optionalFieldOf("sub_family").forGetter(Gene::subFamily),
 			GeneEffect.CODEC.listOf().optionalFieldOf("gains", List.of()).forGetter(Gene::gains),
 			GeneEffect.CODEC.listOf().optionalFieldOf("downsides", List.of()).forGetter(Gene::downsides),
-			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("selection_rate", 0.02F).forGetter(Gene::selectionRate),
+			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("selection_rate", DEFAULT_SELECTION_RATE).forGetter(Gene::selectionRate),
 			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("mutation_rate", 0.003F).forGetter(Gene::mutationRate),
 			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("decay_rate", 0.01F).forGetter(Gene::decayRate)
 	).apply(instance, Gene::new));
