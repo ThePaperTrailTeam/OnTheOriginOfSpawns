@@ -141,7 +141,8 @@ public class ExtinctionTest {
 		helper.assertTrue(Extinction.hasGenes(server, EntityTypes.ZOMBIE), "the zombie has genes");
 		helper.assertFalse(Extinction.hasGenes(server, EntityTypes.COW), "the cow has no genes, so it never goes extinct");
 		var level = helper.getLevel();
-		var zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
+		// The zombie has no genes, so no gene saves it from the kill.
+		var zombie = MountEffectsTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
 		var key = new Extinctions.Key(Identifier.withDefaultNamespace("zombie"), BiomeCategory.of(level.getBiome(zombie.blockPosition())));
 		long day = server.overworld().getGameTime() / 24000L;
 		int before = Extinctions.get(server).kills(key, day);
