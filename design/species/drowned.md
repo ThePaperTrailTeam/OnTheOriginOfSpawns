@@ -100,6 +100,7 @@ The visual column gives the region and the mark.
 | Capsizer | Riptide | `boat` | Its hits break boats and throw the riders into the water | 20% less speed on land | Hands: webbed fingers |
 | Breacher | Riptide | `on_land` | It jumps out of the water at players on the shore, docks, or boats | 50% more fall damage | Back: a tall fin, like the fin of a shark. This changes the model |
 | Gills | Riptide | `on_land` | It heals 1 health each 3 seconds in water | Out of water in the sun, it takes 1 damage each 4 seconds | Neck: open gills |
+| Wet Skin | Riptide | `sunlight` | The sun does not burn it for 60 seconds after it leaves water | 20% more fire damage | Arms and edges of the face: darker, wet skin |
 
 ### Harpooner genes
 
