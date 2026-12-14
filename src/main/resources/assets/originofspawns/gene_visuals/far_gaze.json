@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_gaze_0.png",
-				"tint": "#C050F0"
+				"tint": "#B054DC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_gaze_1.png",
-				"tint": "#F8D0FF"
+				"tint": "#E4C4F0"
 			}
 		},
 		{

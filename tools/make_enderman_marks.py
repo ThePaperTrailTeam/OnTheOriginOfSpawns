@@ -94,8 +94,8 @@ EYES = {(8, 12), (9, 12), (10, 12), (13, 12), (14, 12), (15, 12)}
 
 ARMS = ("right_arm", "left_arm")
 LEGS = ("right_leg", "left_leg")
-VIOLET = ("#B040F0", "#E8A0FF", "#5A2A7A")
-BLUE = ("#5090E0", "#B0D8FF", "#2A4A80")
+VIOLET = ("#9442C4", "#D0A0E8", "#522A6E")
+BLUE = ("#4E82C2", "#A4C8E6", "#2A4672")
 
 
 def pixels(part, faces):
@@ -214,7 +214,7 @@ def blast_step_model():
     def burn(face, col, row):
         n = noise100(col + 3 * len(face), row // 2, 1705)
         if 0 <= row <= 29 and n < 30:
-            return "#E86020" if (row + col) % 5 == 0 else "#5A3018"
+            return "#CC6A2C" if (row + col) % 5 == 0 else "#5A3018"
         return None
     limb_overlay("blast_step_burns", ARMS, burn)
 
@@ -250,7 +250,7 @@ def dread_gaze():
 
 
 def dread_gaze_model():
-    eye_plates("dread_gaze_eyes", "dread_gaze", "#FFFFFF", rows=2)
+    eye_plates("dread_gaze_eyes", "dread_gaze", "#E6E2EE", rows=2)
 
 
 def chill_gaze():
@@ -278,8 +278,8 @@ def mind_gaze_model():
 def far_gaze():
     # A third eye on the forehead: a purple eye on row 2 of the face (x 11 and
     # 12), with a dark lid over it on row 1 and a pale point in its middle.
-    eye = Mark("#C050F0")
-    point = Mark("#F8D0FF")
+    eye = Mark("#B054DC")
+    point = Mark("#E4C4F0")
     lid = Mark("#0A060E")
     lid.put([(10, 9), (11, 9), (12, 9), (13, 9)])
     eye.put([(11, 10), (12, 10), (10, 10), (13, 10)])
@@ -402,7 +402,7 @@ def dust_throw_model():
     def sand(face, col, row):
         n = noise100(col + 3 * len(face), row, 1711)
         if row >= 22 and n < (row - 19) * 9:
-            return "#E0C890" if n % 2 else "#C8A868"
+            return "#CCB482" if n % 2 else "#AE9260"
         return None
     limb_overlay("dust_throw_sand", ARMS, sand)
 
@@ -454,8 +454,8 @@ def ender_rage():
     # the mouth is on the jaw. The face is black, so the mouth is purple, not
     # black, to show on it.
     mouth = Mark("#4A1060")
-    inside = Mark("#C030E0")
-    tooth = Mark("#F0E8F8")
+    inside = Mark("#A23AC0")
+    tooth = Mark("#DCD4E2")
     mouth.put([(x, 30) for x in range(9, 15)] + [(9, 31), (14, 31)])
     inside.put([(10, 31), (11, 31), (12, 31), (13, 31), (11, 30), (12, 30)])
     tooth.put([(9, 30), (14, 30)])
@@ -465,8 +465,8 @@ def ender_rage():
 def stone_skin():
     # Gray plates on the body: tiles of gray stone with dark seams on all the
     # faces of the body.
-    plate = Mark("#5A5A60")
-    seam = Mark("#1E1E22")
+    plate = Mark("#4A4A52")
+    seam = Mark("#26262C")
     for x, y, face, col, row in pixels(BODY, ALL):
         (seam if col % 3 == 2 or row % 3 == 2 else plate).put((x, y))
     return [plate, seam]

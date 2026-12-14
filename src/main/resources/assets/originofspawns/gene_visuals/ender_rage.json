@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ender_rage_1.png",
-				"tint": "#C030E0"
+				"tint": "#A23AC0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ender_rage_2.png",
-				"tint": "#F0E8F8"
+				"tint": "#DCD4E2"
 			}
 		}
 	]
