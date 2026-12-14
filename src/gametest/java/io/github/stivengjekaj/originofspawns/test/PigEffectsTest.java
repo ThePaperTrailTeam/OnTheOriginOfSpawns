@@ -128,4 +128,34 @@ public class PigEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void theStatesRiddenByPlayerAndForestFollowTheRiderAndTheBiome(GameTestHelper helper) {
+		Pig pig = pig(helper, new BlockPos(2, 1, 2));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(pig,
+				io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.RIDDEN_BY_PLAYER), "no rider");
+		var player = PlayerPerksTest.player(helper);
+		helper.assertTrue(player.startRiding(pig, true, false), "the player gets on the pig");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(pig,
+				io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.RIDDEN_BY_PLAYER), "a player rides the pig");
+		player.stopRiding();
+		// The test fills a forest biome around the pig and restores the biome in the same tick.
+		var level = helper.getLevel();
+		var before = level.getBiome(pig.blockPosition());
+		var forest = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+				.getOrThrow(net.minecraft.world.level.biome.Biomes.TAIGA);
+		BlockPos from = pig.blockPosition().offset(-2, -2, -2);
+		BlockPos to = pig.blockPosition().offset(2, 2, 2);
+		var stateForest = io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.FOREST;
+		boolean plain = io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(pig, stateForest);
+		try {
+			net.minecraft.server.commands.FillBiomeCommand.fill(level, from, to, forest);
+			helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(pig, stateForest), "in a taiga");
+		} finally {
+			net.minecraft.server.commands.FillBiomeCommand.fill(level, from, to, before);
+		}
+		helper.assertFalse(plain && !before.is(net.minecraft.tags.BiomeTags.IS_FOREST) && !before.is(net.minecraft.tags.BiomeTags.IS_TAIGA),
+				"out of a forest, the state is false");
+		helper.succeed();
+	}
 }

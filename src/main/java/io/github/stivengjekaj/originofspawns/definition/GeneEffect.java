@@ -915,7 +915,15 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is on a lead, or it follows a player that holds its food.
 		 */
-		ON_LEAD;
+		ON_LEAD,
+		/**
+		 * A player rides the mob.
+		 */
+		RIDDEN_BY_PLAYER,
+		/**
+		 * The mob is in a forest or a taiga biome.
+		 */
+		FOREST;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 

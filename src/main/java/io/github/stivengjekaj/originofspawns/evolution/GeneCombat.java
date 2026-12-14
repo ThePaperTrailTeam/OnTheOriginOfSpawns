@@ -225,6 +225,10 @@ public final class GeneCombat {
 			case IN_RAID -> inRaid(entity);
 			case NOT_IN_RAID -> !inRaid(entity);
 			case ON_LEAD -> onLead(entity);
+			case RIDDEN_BY_PLAYER -> entity.getControllingPassenger() instanceof Player
+					|| entity.getFirstPassenger() instanceof Player;
+			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_TAIGA);
 		};
 	}
 
