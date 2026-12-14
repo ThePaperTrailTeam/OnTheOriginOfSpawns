@@ -145,6 +145,13 @@ The visual column gives the region and the mark.
 | Cinder Heart | Steamhide | `critical` | One time in its life, it heals to full health at under 25% health | 4 less maximum health | Head: a bright mark on the chest |
 | Steam Burst | Steamhide, sub Volleyer | `crowd` | When something hurts it, it pushes the mobs and players in 3 blocks away | 10% less maximum health | Rods: rods with open vents |
 
+## Display and parasite genes
+
+- Display genes: Spark Ring and Seeker Spark. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Fire Feed and Cinder Heart.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
