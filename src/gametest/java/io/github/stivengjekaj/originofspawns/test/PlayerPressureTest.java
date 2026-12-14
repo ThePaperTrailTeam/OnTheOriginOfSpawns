@@ -61,4 +61,34 @@ public class PlayerPressureTest {
 				"a gene that counters another pressure stays");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theDayOfNowSurvivesASaveAndItsEndRaisesTheGenes(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		var days = io.github.stivengjekaj.originofspawns.player.PlayerDays.get(server);
+		java.util.UUID player = java.util.UUID.randomUUID();
+		var record = days.player(player);
+		record.seconds().put(BiomeCategory.END, 600);
+		record.seconds().put(BiomeCategory.HOT, 20);
+		record.pressures().put(PlayerPerksTest.id("melee"), 3.0F);
+		var codec = io.github.stivengjekaj.originofspawns.player.PlayerDays.CODEC;
+		var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+		var loaded = codec.parse(ops, codec.encodeStart(ops, days).getOrThrow()).getOrThrow();
+		helper.assertValueEqual(loaded.day(), days.day(), "the day survives a save");
+		helper.assertValueEqual(loaded.players().get(player).seconds().get(BiomeCategory.END), 600, "the seconds survive");
+		helper.assertValueEqual(loaded.players().get(player).pressures(), java.util.Map.of(PlayerPerksTest.id("melee"), 3.0F),
+				"the pressures survive");
+		var genes = level.registryAccess().lookupOrThrow(ModRegistries.GENE);
+		var melee = genes.entrySet().stream()
+				.filter(entry -> entry.getValue().counters().equals(pressure("melee"))).findFirst().orElseThrow();
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(melee.getValue().species().get(0).value());
+		GenePools pools = GenePools.get(server);
+		float before = pools.frequency(species, BiomeCategory.END, melee.getKey().identifier());
+		PlayerPressure.endDay(server);
+		helper.assertTrue(pools.frequency(species, BiomeCategory.END, melee.getKey().identifier()) > before,
+				"the end of the day raises the gene in the category of the most time");
+		helper.assertTrue(days.players().isEmpty(), "a new day starts empty");
+		helper.succeed();
+	}
 }

@@ -1,10 +1,7 @@
 package io.github.stivengjekaj.originofspawns.player;
 
-import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
 
 import io.github.stivengjekaj.originofspawns.definition.Gene;
 import io.github.stivengjekaj.originofspawns.definition.Perk;
@@ -15,7 +12,6 @@ import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
 import net.minecraft.core.Holder;
@@ -39,37 +35,26 @@ public final class PlayerPressure {
 	public static final float PERK_WEIGHT = 1.0F;
 	private static final long TICKS_PER_DAY = 24000L;
 
-	/**
-	 * What one player did in the day of now.
-	 */
-	private record Day(Map<BiomeCategory, Integer> seconds, Map<ResourceKey<Pressure>, Float> pressures) {
-	}
-
-	private static final Map<UUID, Day> DAYS = new HashMap<>();
-	private static long day = -1L;
-
 	private PlayerPressure() {
 	}
 
 	public static void register() {
-		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
-			DAYS.clear();
-			day = server.overworld().getGameTime() / TICKS_PER_DAY;
-		});
 		ServerTickEvents.END_SERVER_TICK.register(PlayerPressure::tick);
 	}
 
-	private static void tick(MinecraftServer server) {
+	/**
+	 * Applies the pressures of the day that ended, when the day changes. Then it counts each online player one time
+	 * each second.
+	 */
+	static void tick(MinecraftServer server) {
+		PlayerDays days = PlayerDays.get(server);
 		long now = server.overworld().getGameTime() / TICKS_PER_DAY;
-		if (day < 0L) {
-			day = now;
+		if (days.day() < 0L) {
+			days.setDay(now);
 		}
-		if (now != day) {
-			day = now;
-			for (Day record : DAYS.values()) {
-				apply(server.overworld(), mostTime(record.seconds()), record.pressures());
-			}
-			DAYS.clear();
+		if (now != days.day()) {
+			endDay(server);
+			days.setDay(now);
 		}
 		if (server.getTickCount() % 20 != 0) {
 			return;
@@ -79,12 +64,25 @@ public final class PlayerPressure {
 				continue;
 			}
 			BiomeCategory category = BiomeCategory.of(player.level().getBiome(player.blockPosition()));
-			Day record = DAYS.computeIfAbsent(player.getUUID(),
-					id -> new Day(new EnumMap<>(BiomeCategory.class), new HashMap<>()));
+			PlayerDays.Day record = days.player(player.getUUID());
 			record.seconds().merge(category, 1, Integer::sum);
 			record.pressures().clear();
-			record.pressures().putAll(pressures(PlayerEvolution.of(player), player.level().registryAccess()));
+			pressures(PlayerEvolution.of(player), player.level().registryAccess())
+					.forEach((key, weight) -> record.pressures().put(key.identifier(), weight));
 		}
+	}
+
+	/**
+	 * Applies the pressures of each player of the day, and starts a new day.
+	 */
+	public static void endDay(MinecraftServer server) {
+		PlayerDays days = PlayerDays.get(server);
+		for (PlayerDays.Day record : days.players().values()) {
+			Map<ResourceKey<Pressure>, Float> pressures = new HashMap<>();
+			record.pressures().forEach((id, weight) -> pressures.put(ResourceKey.create(ModRegistries.PRESSURE, id), weight));
+			apply(server.overworld(), mostTime(record.seconds()), pressures);
+		}
+		days.clear();
 	}
 
 	private static BiomeCategory mostTime(Map<BiomeCategory, Integer> seconds) {
@@ -134,11 +132,4 @@ public final class PlayerPressure {
 		}
 	}
 
-	/**
-	 * Returns the biome category of the most time of the player today, if the player was online today.
-	 */
-	public static Optional<BiomeCategory> categoryToday(UUID player) {
-		Day record = DAYS.get(player);
-		return record == null ? Optional.empty() : Optional.of(mostTime(record.seconds()));
-	}
 }
