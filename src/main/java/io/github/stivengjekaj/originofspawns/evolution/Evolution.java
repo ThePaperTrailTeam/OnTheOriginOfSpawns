@@ -179,6 +179,15 @@ public final class Evolution {
 		if (mob.hasAttached(ModAttachments.SPAWN_REASON) && mob.getType().builtInRegistryHolder().is(NO_ITEM_PICKUP)) {
 			mob.setCanPickUpLoot(false);
 		}
+		// A boss with a lineage gets the genes of its lineage level, not genes of a pool.
+		var boss = Lineage.bossOf(level.getServer(), mob.getType());
+		if (boss.isPresent()) {
+			if (!mob.hasAttached(ModAttachments.GENES)) {
+				Lineage.onSpawn(mob, level, boss.get());
+			}
+			GeneBehaviors.installGoals(mob);
+			return;
+		}
 		// A tame mob gets no new genes. A baby that its parents make gets genes, also when it is tame at birth.
 		boolean bred = mob.getAttached(ModAttachments.SPAWN_REASON) == EntitySpawnReason.BREEDING;
 		if (!mob.hasAttached(ModAttachments.GENES) && (bred || !NeutralMobs.outsidePool(mob))) {
@@ -301,6 +310,7 @@ public final class Evolution {
 		if (source.getEntity() instanceof ServerPlayer killer) {
 			Discovery.learn(killer, mob);
 		}
+		Lineage.bossOf(level.getServer(), mob.getType()).ifPresent(boss -> Lineage.onDefeat(mob, level, boss));
 		GeneCombat.onDeath(mob, level, source);
 		// The death of a tame mob does not count in the pool.
 		if (NeutralMobs.outsidePool(mob)) {

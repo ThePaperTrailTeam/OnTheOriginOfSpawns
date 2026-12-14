@@ -23,6 +23,12 @@ public final class ModGameRules {
 	public static final GameRule<Boolean> EXTINCTION = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("extinction"));
 
+	/**
+	 * True if each defeat of a boss makes its next fight stronger. The default is true.
+	 */
+	public static final GameRule<Boolean> BOSS_LINEAGE = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("boss_lineage"));
+
 	private ModGameRules() {
 	}
 

@@ -1,0 +1,150 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+
+import io.github.stivengjekaj.originofspawns.definition.Boss;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.Lineage;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+import io.github.stivengjekaj.originofspawns.registry.ModGameRules;
+import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.boss.wither.WitherBoss;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Checks the lineage of the bosses: the level, the genes of a new boss, the odds of the genes, and the gamerule.
+ */
+public class LineageTest {
+	static final Identifier FIRE = Identifier.fromNamespaceAndPath("originofspawns_test", "test_wither_fire");
+
+	static Boss wither(GameTestHelper helper) {
+		return Lineage.bossOf(helper.getLevel().getServer(), EntityTypes.WITHER).orElseThrow();
+	}
+
+	static WitherBoss spawnWither(GameTestHelper helper) {
+		WitherBoss wither = EntityTypes.WITHER.create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
+		wither.setNoAi(true);
+		wither.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 1, 2))), 0.0F, 0.0F);
+		helper.getLevel().addFreshEntity(wither);
+		return wither;
+	}
+
+	@GameTest
+	public void theFourBossesHaveALineage(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		for (var type : List.of(EntityTypes.WITHER, EntityTypes.ENDER_DRAGON, EntityTypes.WARDEN, EntityTypes.ELDER_GUARDIAN)) {
+			helper.assertTrue(Lineage.bossOf(server, type).isPresent(), type + " has a lineage");
+		}
+		helper.assertTrue(server.registryAccess().lookupOrThrow(ModRegistries.BOSS).size() >= 4, "the four boss files load");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBossSpawnsWithAsManyGenesAsItsLevel(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		Lineage lineage = Lineage.get(server);
+		int before = lineage.level(EntityTypes.WITHER);
+		try {
+			lineage.setLevel(EntityTypes.WITHER, 0);
+			WitherBoss first = spawnWither(helper);
+			helper.assertValueEqual(first.getAttached(ModAttachments.GENES).genes().size(), 0, "level 0 gives no gene");
+			first.discard();
+			lineage.setLevel(EntityTypes.WITHER, 2);
+			WitherBoss second = spawnWither(helper);
+			List<Identifier> genes = second.getAttached(ModAttachments.GENES).genes();
+			helper.assertValueEqual(genes.size(), 2, "level 2 gives two genes");
+			helper.assertValueEqual(new HashSet<>(genes).size(), 2, "the two genes are different");
+			second.discard();
+		} finally {
+			lineage.setLevel(EntityTypes.WITHER, before);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aDefeatRaisesTheLevelToFiveAtMost(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Lineage lineage = Lineage.get(level.getServer());
+		int before = lineage.level(EntityTypes.WITHER);
+		try {
+			lineage.setLevel(EntityTypes.WITHER, 4);
+			WitherBoss wither = spawnWither(helper);
+			int fights = lineage.fights(EntityTypes.WITHER).size();
+			Lineage.onDefeat(wither, level, wither(helper));
+			helper.assertValueEqual(lineage.level(EntityTypes.WITHER), 5, "a defeat raises the level by one");
+			helper.assertValueEqual(lineage.fights(EntityTypes.WITHER).size(), fights + 1, "the world keeps the fight");
+			Lineage.onDefeat(wither, level, wither(helper));
+			helper.assertValueEqual(lineage.level(EntityTypes.WITHER), 5, "the level stays at 5");
+			wither.discard();
+		} finally {
+			lineage.setLevel(EntityTypes.WITHER, before);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theGameruleTurnsLineageOff(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		var rules = level.getGameRules();
+		Lineage lineage = Lineage.get(server);
+		int before = lineage.level(EntityTypes.WITHER);
+		try {
+			rules.set(ModGameRules.BOSS_LINEAGE, false, server);
+			lineage.setLevel(EntityTypes.WITHER, 3);
+			WitherBoss wither = spawnWither(helper);
+			helper.assertValueEqual(wither.getAttached(ModAttachments.GENES).genes().size(), 0, "with lineage off, no gene");
+			Lineage.onDefeat(wither, level, wither(helper));
+			helper.assertValueEqual(lineage.level(EntityTypes.WITHER), 3, "with lineage off, a defeat changes nothing");
+			wither.discard();
+		} finally {
+			rules.set(ModGameRules.BOSS_LINEAGE, true, server);
+			lineage.setLevel(EntityTypes.WITHER, before);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGeneAgainstTheStrongestPressureOfTheFeedersIsTheMostLikely(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		var registry = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
+		// A wither skeleton gene against fire, at a high frequency in the Nether, makes fire the strongest pressure.
+		Identifier feederGene = Evolution.genesOf(registry, EntityTypes.WITHER_SKELETON).stream()
+				.filter(entry -> entry.getValue().counters().identifier().getPath().equals("fire"))
+				.map(entry -> entry.getKey().identifier()).findFirst().orElseThrow();
+		GenePools pools = GenePools.get(server);
+		Identifier species = Identifier.withDefaultNamespace("wither_skeleton");
+		Map<BiomeCategory, Float> before = new HashMap<>();
+		for (BiomeCategory category : BiomeCategory.values()) {
+			before.put(category, pools.frequency(species, category, feederGene));
+		}
+		try {
+			pools.setFrequency(species, BiomeCategory.NETHER, feederGene, 1.0F);
+			Map<Identifier, Integer> counts = new HashMap<>();
+			RandomSource random = RandomSource.create(7L);
+			for (int i = 0; i < 2000; i++) {
+				Lineage.pickGenes(server, wither(helper), 1, random).forEach(gene -> counts.merge(gene, 1, Integer::sum));
+			}
+			int fire = counts.getOrDefault(FIRE, 0);
+			counts.forEach((gene, count) -> helper.assertTrue(gene.equals(FIRE) || count < fire,
+					"the fire gene is picked more often than " + gene + ": " + fire + " to " + count));
+		} finally {
+			before.forEach((category, value) -> pools.setFrequency(species, category, feederGene, value));
+		}
+		helper.succeed();
+	}
+}

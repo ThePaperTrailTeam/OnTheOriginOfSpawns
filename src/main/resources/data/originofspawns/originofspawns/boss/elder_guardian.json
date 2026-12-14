@@ -1,0 +1,6 @@
+{
+	"entity": "minecraft:elder_guardian",
+	"feeders": [
+		"minecraft:guardian"
+	]
+}

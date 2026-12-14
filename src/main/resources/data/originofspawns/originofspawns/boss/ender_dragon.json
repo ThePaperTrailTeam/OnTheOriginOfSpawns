@@ -1,0 +1,9 @@
+{
+	"entity": "minecraft:ender_dragon",
+	"feeders": [
+		"minecraft:enderman",
+		"minecraft:endermite",
+		"minecraft:shulker"
+	],
+	"category": "end"
+}

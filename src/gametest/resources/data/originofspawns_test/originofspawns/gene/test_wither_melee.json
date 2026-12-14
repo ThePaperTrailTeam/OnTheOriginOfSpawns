@@ -1,0 +1,6 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0
+}

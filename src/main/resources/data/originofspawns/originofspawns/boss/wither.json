@@ -1,0 +1,8 @@
+{
+	"entity": "minecraft:wither",
+	"feeders": [
+		"minecraft:wither_skeleton",
+		"minecraft:skeleton"
+	],
+	"category": "nether"
+}
