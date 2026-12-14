@@ -486,6 +486,171 @@ const worldRules = {
 };
 if (worldRules.speed.levels.length !== 4) throw new Error("docs/data-packs.md: the speed of evolution does not give 4 difficulties");
 if (worldRules.flow.neighbors.length !== 6) throw new Error("docs/data-packs.md: the gene flow table does not have 6 categories");
+// Player evolution, milestone 3: design/player.md gives the text. The data
+// files and the language file give the values that the game uses. The
+// script compares the numbers of the design file with the data files and the
+// code, and it fails when they do not agree.
+const JAVA = "src/main/java/io/github/stivengjekaj/originofspawns";
+function javaNumber(file, name) {
+  // A value is a number or a product of numbers, for example 2L * 60L * 20L.
+  const m = new RegExp(`\\b${name}\\s*=\\s*(-?[\\d_.]+[LFD]?(?:\\s*\\*\\s*[\\d_.]+[LFD]?)*);`).exec(read(`${JAVA}/${file}`));
+  if (!m) throw new Error(`${file} has no constant ${name}`);
+  return m[1].split("*").map((x) => Number(x.trim().replace(/[_LFD]/g, ""))).reduce((a, b) => a * b, 1);
+}
+const playerMd = sections(read("design/player.md"));
+const playerLines = (title) => {
+  const found = section(playerMd, title);
+  if (!found) throw new Error(`design/player.md has no section "${title}"`);
+  return found.lines;
+};
+const mustSay = (where, text, part) => {
+  if (!text.includes(part)) throw new Error(`${where} does not say "${part}", but the code does`);
+};
+const TICKS_PER_HOUR = 72_000;
+const hours = (ticks) => (ticks === TICKS_PER_HOUR ? "1 hour" : `${ticks / TICKS_PER_HOUR} hours`);
+const count = (s) => Number(String(s).replace(/,/g, ""));
+
+const perkTable = tables(playerLines("Perks"));
+const perkRows = perkTable.find((tb) => tb.head[1] === "XP");
+const perkPressureRows = perkTable.find((tb) => tb.head[1] === "Pressure");
+const perkJson = Object.fromEntries(jsonDir(path.join(DATA, "perk")).map((p) => [p.id, p.json]));
+const perkList = perkRows.map((r) => {
+  const id = Object.keys(perkJson).find((k) => t(`perk.${NS}.${k}`) === r.Perk);
+  if (!id) throw new Error(`design/player.md: the perk ${r.Perk} has no data file`);
+  const json = perkJson[id];
+  if (json.xp_cost !== Number(r.XP)) throw new Error(`the perk ${id} costs ${json.xp_cost} XP in its data file, but ${r.XP} in design/player.md`);
+  const pressure = short(json.pressure);
+  const designPressure = plain(perkPressureRows.find((p) => p.Perk === r.Perk)?.Pressure || "");
+  if (designPressure !== pressure) throw new Error(`the perk ${id} counts as ${pressure} in its data file, but ${designPressure} in design/player.md`);
+  return {
+    id,
+    name: t(`perk.${NS}.${id}`),
+    xp: json.xp_cost,
+    gain: t(`perk.${NS}.${id}.gain`),
+    cost: t(`perk.${NS}.${id}.cost`),
+    not: (json.incompatible_with || []).map(short),
+    pressure,
+    reason: perkPressureRows.find((p) => p.Perk === r.Perk)?.Reason || "",
+  };
+});
+if (perkList.length !== Object.keys(perkJson).length) throw new Error("design/player.md does not list each perk of the data files");
+for (const p of perkList) for (const o of p.not) {
+  if (!perkList.find((x) => x.id === o)?.not.includes(p.id)) throw new Error(`the pair ${p.id} and ${o} is in one data file only`);
+}
+
+const inheritedRows = tables(playerLines("Inherited genes"))[0];
+const familyRows = tables(playerLines("Evolution classes"))[0];
+const familyPressureRows = tables(playerLines("Mobs against the classes"))[0];
+const inheritedJson = jsonDir(path.join(DATA, "inherited_gene"));
+const playerFamilies = jsonDir(path.join(DATA, "player_family")).map(({ id, json }) => {
+  const name = t(`player_family.${NS}.${id}`);
+  const gene = inheritedJson.find((g) => short(g.json.family) === id);
+  if (!gene) throw new Error(`the player family ${id} has no inherited gene`);
+  const row = inheritedRows.find((r) => r.Family === name);
+  const cls = familyRows.find((r) => r.Family === name);
+  const pr = familyPressureRows.find((r) => r.Family === name);
+  if (!row || !cls || !pr) throw new Error(`design/player.md has no row for the family ${name}`);
+  const [to2, to3] = gene.json.uses;
+  if (count(row["To tier 2"]) !== to2 || count(row["To tier 3"]) !== to3) {
+    throw new Error(`the inherited gene ${gene.id} needs ${to2} and ${to3} uses in its data file, but design/player.md gives ${row["To tier 2"]} and ${row["To tier 3"]}`);
+  }
+  if (plain(pr.Pressure) !== short(json.pressure)) throw new Error(`the family ${id} counts as ${short(json.pressure)} in its data file, but ${plain(pr.Pressure)} in design/player.md`);
+  return {
+    id, name,
+    activity: json.activity,
+    pressure: short(json.pressure),
+    reason: pr.Reason,
+    tiers: [
+      { gain: cls["Tier 1 gain"], cost: cls["Tier 1 cost"] },
+      { gain: cls["Tier 2 gain"], cost: cls["Tier 2 cost"] },
+    ],
+    gene: {
+      id: gene.id,
+      name: t(`inherited_gene.${NS}.${gene.id}`),
+      desc: t(`inherited_gene.${NS}.${gene.id}.desc`),
+      tiers: [row["Tier 1"], row["Tier 2"], row["Tier 3"]],
+      use: row.Use,
+      uses: gene.json.uses,
+    },
+  };
+});
+const FAMILY_ORDER = ["fabers", "warriors", "wayfarers", "fossors", "cultors"];
+playerFamilies.sort((a, b) => FAMILY_ORDER.indexOf(a.id) - FAMILY_ORDER.indexOf(b.id));
+
+// The numbers of the code.
+const slotStep = javaNumber("player/PlayerKnowledge.java", "SLOT_STEP");
+const perkSlots = javaNumber("player/PlayerEvolution.java", "PERK_SLOTS");
+const knowledgeRows = tables(section(designMd, "Player adaptations").lines)[0];
+knowledgeRows.forEach((r, i) => {
+  if (parseInt(r.Knowledge) !== i * slotStep || Number(r["Perk slots"]) !== Math.min(1 + i, perkSlots)) {
+    throw new Error(`DESIGN.md: the knowledge row ${r.Knowledge} does not agree with SLOT_STEP ${slotStep} in PlayerKnowledge.java`);
+  }
+});
+const schoolLines = playerLines("Schools");
+const schoolText = schoolLines.join(" ");
+mustSay("design/player.md, Schools", schoolText, `${javaNumber("player/PlayerPerks.java", "START_STRENGTH") * 100}%`);
+mustSay("design/player.md, Schools", schoolText, hours(javaNumber("player/PlayerPerks.java", "GROW_TICKS")));
+mustSay("design/player.md, Schools", schoolText, `keeps its growth for ${hours(javaNumber("player/PlayerPerks.java", "PARK_TICKS"))}`);
+mustSay("design/player.md, Schools", schoolText, `offers ${javaNumber("player/PlayerPerks.java", "OFFER_SIZE")} random perks`);
+mustSay("design/player.md, Schools", schoolText, `costs ${javaNumber("player/PlayerPerks.java", "REROLL_COST")} levels`);
+const activityLines = playerLines("Activity");
+const activityText = activityLines.join(" ");
+mustSay("design/player.md, Activity", activityText, `after ${hours(javaNumber("player/PlayerClasses.java", "HALF_LIFE_TICKS"))} of play`);
+mustSay("design/player.md, Activity", activityText, `less than ${javaNumber("player/PlayerClasses.java", "MIN_TOTAL")} points`);
+mustSay("design/player.md, Activity", activityText, `by ${javaNumber("player/PlayerClasses.java", "SWITCH_LEAD") * 100}% or more`);
+const epiLines = playerLines("Epigenetics");
+const epiText = epiLines.join(" ");
+const bucket = javaNumber("player/Epigenetics.java", "BUCKET_TICKS");
+mustSay("design/player.md, Epigenetics", epiText, `After ${hours(bucket * javaNumber("player/Epigenetics.java", "BUFF_BUCKETS"))} of play`);
+mustSay("design/player.md, Epigenetics", epiText, `last ${hours(bucket * javaNumber("player/Epigenetics.java", "HISTORY_BUCKETS"))} of play`);
+mustSay("design/player.md, Epigenetics", epiText, `after ${hours(javaNumber("player/Epigenetics.java", "FADE_TICKS"))} of play`);
+const epiJava = read(`${JAVA}/player/Epigenetics.java`);
+const buffs = tables(epiLines)[0].map((r) => {
+  const id = r.Category.toLowerCase();
+  const pct = Number((/(\d+)%/.exec(r.Buff) || [])[1]);
+  const line = new RegExp(`^\\s*${id.toUpperCase()}\\(.*$`, "m").exec(epiJava)?.[0] || "";
+  const values = [...line.matchAll(/\b(\d+\.\d+)F?\b/g)].map((m) => Math.round(Number(m[1]) * 1000));
+  if (![1000 - pct * 10, 1000 + pct * 10, pct * 10].some((v) => values.includes(v))) {
+    throw new Error(`design/player.md: the ${r.Category} buff "${r.Buff}" does not agree with Epigenetics.java`);
+  }
+  return { id, name: t(`biome_category.${NS}.${id}`), buff: r.Buff };
+});
+const activityEnum = read(`${JAVA}/definition/PlayerActivity.java`);
+const perPoint = Object.fromEntries([...activityEnum.matchAll(/^\s*([A-Z]+)\(([\d.]+)\)/gm)].map((m) => [m[1].toLowerCase(), Number(m[2])]));
+mustSay("design/player.md, Activity", activityText, `${perPoint.fight} damage dealt`);
+mustSay("design/player.md, Activity", activityText, `${perPoint.travel} blocks traveled`);
+const pressureWeights = [
+  javaNumber("player/PlayerPressure.java", "MAIN_FAMILY_WEIGHT"),
+  javaNumber("player/PlayerPressure.java", "SECOND_FAMILY_WEIGHT"),
+];
+const familyPressureText = playerLines("Mobs against the classes").join(" ");
+mustSay("design/player.md, Mobs against the classes", familyPressureText, `times ${pressureWeights[0]} for the main family`);
+mustSay("design/player.md, Mobs against the classes", familyPressureText, `times ${pressureWeights[1]} for the second family`);
+
+const player = {
+  milestone: milestoneOf("Milestone 3"),
+  knowledge: bullets(playerLines("Knowledge")).map((b) => b.text),
+  slots: knowledgeRows.map((r) => ({ knowledge: r.Knowledge, slots: Number(r["Perk slots"]) })),
+  firstStart: bullets(playerLines("First start")).map((b) => b.text),
+  quote: t(`screen.${NS}.first_start.quote`).replace(/^"|"$/g, ""),
+  quoteSource: t(`screen.${NS}.first_start.source`),
+  inheritance: t(`screen.${NS}.first_start.inheritance`),
+  inheritedRules: bullets(playerLines("Inherited genes")).map((b) => b.text),
+  families: playerFamilies,
+  classRules: bullets(playerLines("Evolution classes")).map((b) => b.text),
+  activity: bullets(activityLines).map((b) => b.text),
+  classPressure: bullets(playerLines("Mobs against the classes")).map((b) => b.text),
+  perkRules: bullets(playerLines("Perks")).filter((b) => b.depth === 0).map((b) => b.text),
+  perks: perkList,
+  schools: {
+    rules: bullets(schoolLines).map((b) => b.text),
+    lamarck: t(`screen.${NS}.first_start.lamarck`),
+    darwin: t(`screen.${NS}.first_start.darwin`),
+  },
+  epigenetics: { rules: bullets(epiLines).map((b) => b.text), buffs },
+  notebook: bullets(playerLines("Notebook")).map((b) => b.text),
+};
+
 const notebook = {
   design: designBullets("Beagle Notebook"),
   mobInfo: designBullets("Mob info on hover"),
@@ -527,6 +692,7 @@ const out = {
   perks: plainDeep(perks),
   dataPacks,
   worldRules: plainDeep(worldRules),
+  player: plainDeep(player),
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
@@ -536,6 +702,13 @@ const PUBLIC = path.join(SITE, "public");
 const img = path.join(PUBLIC, "img");
 fs.mkdirSync(img, { recursive: true });
 fs.copyFileSync(path.join(ASSETS, "textures/item/beagle_notebook.png"), path.join(img, "beagle_notebook.png"));
+// The icons of the perks, the player families, and the inherited genes.
+for (const kind of ["perk", "family", "inherited"]) {
+  const from = path.join(ASSETS, "textures/gui/player", kind);
+  const to = path.join(img, "player", kind);
+  fs.mkdirSync(to, { recursive: true });
+  for (const f of fs.readdirSync(from).filter((x) => x.endsWith(".png"))) fs.copyFileSync(path.join(from, f), path.join(to, f));
+}
 
 const withShot = genes.filter((g) => g.shot).length;
 if (!fs.existsSync(SHOTS)) console.warn("warning: website/public/shots/ is not there, so the pages show no pictures");

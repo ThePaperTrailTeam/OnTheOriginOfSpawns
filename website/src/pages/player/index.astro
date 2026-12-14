@@ -1,0 +1,261 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Icon from "../../components/Icon.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const p = site.player;
+const status = p.milestone.done ? "released" : "development";
+const statusLabel = p.milestone.done ? undefined : `${p.milestone.key}, in development`;
+const perkName = Object.fromEntries(p.perks.map((x) => [x.id, x.name]));
+// Each pair shows one time.
+const pairs = p.perks.flatMap((x) => x.not.filter((o) => x.id < o).map((o) => [x.name, perkName[o]]));
+const xpLevels = [...new Set(p.perks.map((x) => x.xp))].sort((a, b) => a - b);
+// Find a text in the rules. The build fails if the text changes its form.
+const find = (list, re, what) => {
+  const x = list.find((s) => re.test(s));
+  if (!x) throw new Error(`player page: no text for ${what}`);
+  return x;
+};
+const pages = [
+  ["1", "The quote", "A quote of Charles Darwin opens the notebook."],
+  ["2", "Your inheritance", p.inheritance],
+  ["3", "Pick your inherited gene", "Pick one of the 5 player families. Its inherited gene takes slot 1, and the family is your main family."],
+  ["4", "Pick your school", "Pick Lamarck or Darwin. The school sets how you get perks. It never changes."],
+];
+const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the first start");
+---
+<Layout title="Player evolution" description="Knowledge, the inherited genes, the 5 player classes, the 30 perks, the two schools, and epigenetics in On the Origin of Spawns.">
+  <PageHeader eyebrow="Player evolution" title="You evolve too">
+    The mobs adapt to you, and you adapt to them. You start with one inherited gene. Your play style gives you a class. Knowledge opens slots for perks. Each perk has a gain and a cost. Then the mobs evolve to counter what you picked.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{p.milestone.title}</span></div>
+
+    <nav class="toc card tight" aria-label="On this page">
+      <a href="#first-start">First start</a>
+      <a href="#inherited">Inherited genes</a>
+      <a href="#knowledge">Knowledge and slots</a>
+      <a href="#classes">Classes</a>
+      <a href="#perks">Perks</a>
+      <a href="#schools">Schools</a>
+      <a href="#epigenetics">Epigenetics</a>
+    </nav>
+
+    <section class="section" id="first-start">
+      <div class="section-head">
+        <h2>The first start</h2>
+        <p>The first time that you open the Beagle Notebook, it shows four pages before the normal pages.</p>
+      </div>
+      <blockquote class="quote card">
+        <p>"{p.quote}"</p>
+        <footer class="muted small">{p.quoteSource}</footer>
+      </blockquote>
+      <ol class="steps grid grid-4">
+        {pages.map(([n, title, text]) => (
+          <li class="card tight">
+            <span class="num">{n}</span>
+            <h3>{title}</h3>
+            <p class="muted small">{text}</p>
+          </li>
+        ))}
+      </ol>
+      <p class="muted small note">{pick}</p>
+    </section>
+
+    <section class="section" id="inherited">
+      <div class="section-head">
+        <h2>Inherited genes</h2>
+        <p>Each player family has one inherited gene. An inherited gene costs nothing. It grows from tier 1 to tier 3 as you use it, and a tier never goes down. Each gene counts its own use.</p>
+      </div>
+      <div class="grid grid-3">
+        {p.families.map((f) => (
+          <article class="card fam">
+            <div class="fam-head">
+              <span class="mc-slot"><img src={url(`img/player/inherited/${f.gene.id}.png`)} alt="" width="30" height="30" /></span>
+              <div>
+                <h3>{f.gene.name}</h3>
+                <div class="muted small"><img class="pix" src={url(`img/player/family/${f.id}.png`)} alt="" width="16" height="16" /> {f.name}</div>
+              </div>
+            </div>
+            <ol class="tiers">
+              {f.gene.tiers.map((x, i) => (
+                <li>
+                  <span class="tier">Tier {i + 1}</span>
+                  <span>{x}</span>
+                  {i > 0 && <span class="muted small">After {f.gene.uses[i - 1].toLocaleString("en-US")} uses</span>}
+                </li>
+              ))}
+            </ol>
+            <p class="muted small">Use: {f.gene.use.toLowerCase()}.</p>
+          </article>
+        ))}
+      </div>
+      <ul class="muted small note">{p.inheritedRules.filter((x) => !/never goes down/.test(x)).map((x) => <li>{x}</li>)}</ul>
+    </section>
+
+    <section class="section" id="knowledge">
+      <div class="section-head">
+        <h2>Knowledge and perk slots</h2>
+        <p>You have 8 gene slots. Slot 1 holds the inherited gene. The knowledge percentage of the notebook opens slots 2 to 8 for perks. A slot that is open stays open.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Perk slots</h3>
+          <div class="slots">
+            {p.slots.map((k) => (
+              <div class="slot-row">
+                <span class="small muted">{k.knowledge}</span>
+                <div class="xp"><span style={`--w:${Math.max(3, parseFloat(k.knowledge))}%`}></span></div>
+                <span class="small"><b>{k.slots}</b> {k.slots === 1 ? "slot" : "slots"}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div class="card">
+          <h3>How knowledge counts</h3>
+          <ul class="muted small">{p.knowledge.map((x) => <li>{x}</li>)}</ul>
+          <p class="muted small">You learn a family when you kill a mob of it, or when it kills you. A mob in 16 blocks that you can see for 8 seconds shows its family as seen. See <a href={url("notebook/")}>the Beagle Notebook</a>.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="classes">
+      <div class="section-head">
+        <h2>Evolution classes</h2>
+        <p>The 5 player families are also the 5 classes. Your inherited gene sets your main family, which acts at tier 2. Your play style sets your second family, which acts at tier 1. You do not pick the second family. The family of your inherited gene can never be your second family.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Family</th><th>Activity</th><th>Tier 1, second family</th><th>Tier 2, main family</th></tr></thead>
+          <tbody>
+            {p.families.map((f) => (
+              <tr>
+                <td class="nowrap"><img class="pix" src={url(`img/player/family/${f.id}.png`)} alt="" width="16" height="16" /> <b>{f.name}</b></td>
+                <td>{f.gene.use}</td>
+                <td><span class="gain">+</span> {f.tiers[0].gain}<br /><span class="cost">-</span> {f.tiers[0].cost}</td>
+                <td><span class="gain">+</span> {f.tiers[1].gain}<br /><span class="cost">-</span> {f.tiers[1].cost}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="grid grid-2 more">
+        <div class="card">
+          <h3>Your play style</h3>
+          <ul class="muted small">{p.activity.map((x) => <li>{x.replace(/ of DESIGN\.md/, "")}</li>)}</ul>
+        </div>
+        <div class="card">
+          <h3>The mobs counter your class</h3>
+          <ul class="muted small">{p.classPressure.map((x) => <li>{x}</li>)}</ul>
+          <ul class="counter">
+            {p.families.map((f) => <li><b>{f.name}</b>: <code>{f.pressure}</code>. <span class="muted">{f.reason}.</span></li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="perks">
+      <div class="section-head">
+        <h2>The {p.perks.length} perks</h2>
+        <p>A perk goes in a slot from 2 to 8. Each perk has a gain and a cost. A perk costs {xpLevels.join(", ").replace(/, (?=[^,]*$)/, ", or ")} XP levels. To remove a perk costs nothing. To put a perk in a slot costs its full XP cost each time. A Lamarck player pays no XP.</p>
+      </div>
+      <div class="callout pairs">
+        <h4>Pairs that cannot go together</h4>
+        <ul>{pairs.map(([a, b]) => <li>{a} and {b}</li>)}</ul>
+      </div>
+      <div class="grid grid-3 perks">
+        {p.perks.map((x) => (
+          <article class="card tight perk" id={`perk-${x.id}`}>
+            <div class="perk-head">
+              <span class="mc-slot sm"><img src={url(`img/player/perk/${x.id}.png`)} alt="" width="22" height="22" /></span>
+              <h3>{x.name}</h3>
+              <span class="xp-cost" title={`${x.xp} XP levels`}>{x.xp}</span>
+            </div>
+            <p class="small"><span class="gain">+</span> {x.gain}</p>
+            <p class="small"><span class="cost">-</span> {x.cost}</p>
+            {x.not.length > 0 && <p class="small muted">Not with {x.not.map((o) => perkName[o]).join(", ")}.</p>}
+            <p class="small muted">The mobs counter it as <code>{x.pressure}</code>: {x.reason.charAt(0).toLowerCase() + x.reason.slice(1)}.</p>
+          </article>
+        ))}
+      </div>
+      <p class="muted small note">{find(p.perkRules, /Each perk counts as a pressure/, "the perk pressure")}</p>
+    </section>
+
+    <section class="section" id="schools">
+      <div class="section-head">
+        <h2>Schools</h2>
+        <p>On page 4 of the first start, you pick a school. The school never changes.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card school">
+          <h3>Lamarck</h3>
+          <p class="muted">{p.schools.lamarck}</p>
+          <p class="muted small">{find(p.schools.rules, /^Lamarck:/, "Lamarck").replace(/^Lamarck: /, "")}</p>
+        </div>
+        <div class="card school">
+          <h3>Darwin</h3>
+          <p class="muted">{p.schools.darwin}</p>
+          <p class="muted small">{find(p.schools.rules, /^Darwin:/, "Darwin").replace(/^Darwin: /, "")}</p>
+        </div>
+      </div>
+      <p class="muted small note">{find(p.schools.rules, /^Reason:/, "the reason").replace(/^Reason: /, "")}</p>
+    </section>
+
+    <section class="section" id="epigenetics">
+      <div class="section-head">
+        <h2>Epigenetics</h2>
+        <p>The place where you live gives a short buff.</p>
+      </div>
+      <div class="grid grid-3">
+        {p.epigenetics.buffs.map((b) => (
+          <div class="card tight buff">
+            <span class="mc-slot sm"><Icon name={b.id} /></span>
+            <div><h3>{b.name}</h3><p class="muted small">{b.buff}</p></div>
+          </div>
+        ))}
+      </div>
+      <ul class="muted small note">{p.epigenetics.rules.map((x) => <li>{x}</li>)}</ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
+  .toc a { font-size: var(--fs-sm); font-weight: 600; }
+  .note { margin-top: var(--s-4); max-width: 80ch; }
+  .more { margin-top: var(--s-4); }
+  .nowrap { white-space: nowrap; }
+  .pix { image-rendering: pixelated; vertical-align: -3px; }
+  .quote { margin: 0 0 var(--s-4); font-family: var(--font-display); font-size: var(--fs-lg); }
+  .quote footer { margin-top: var(--s-2); font-family: var(--font-body, inherit); }
+  .steps { list-style: none; padding: 0; margin: 0; }
+  .steps li { display: grid; gap: var(--s-2); align-content: start; }
+  .num {
+    display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-family: var(--font-display); font-weight: 700;
+  }
+  .fam { display: grid; gap: var(--s-3); align-content: start; }
+  .fam-head { display: flex; gap: var(--s-3); align-items: center; }
+  .tiers { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+  .tiers li { display: grid; gap: 2px; padding-left: var(--s-3); border-left: 3px solid var(--border); font-size: var(--fs-sm); }
+  .tier { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-faint); }
+  .slots { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+  .slot-row { display: grid; grid-template-columns: 40px 1fr 64px; gap: var(--s-3); align-items: center; }
+  .gain { color: var(--ok); font-weight: 700; }
+  .cost { color: var(--fam-0); font-weight: 700; }
+  .counter { list-style: none; padding: 0; margin: var(--s-3) 0 0; display: grid; gap: var(--s-1); font-size: var(--fs-sm); }
+  .pairs { margin-bottom: var(--s-4); }
+  .pairs ul { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-5); margin: var(--s-2) 0 0; padding-left: var(--s-4); }
+  .perk { display: grid; gap: var(--s-2); align-content: start; }
+  .perk-head { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-3); align-items: center; }
+  .xp-cost {
+    min-width: 28px; padding: 2px 6px; border-radius: 6px; text-align: center;
+    font: 700 var(--fs-sm) / 1.2 var(--font-display); color: #80ff20; background: rgba(0, 0, 0, 0.55); text-shadow: 1px 1px 0 #000;
+  }
+  .buff { display: flex; gap: var(--s-3); align-items: center; }
+  .school h3 { color: var(--accent); }
+</style>

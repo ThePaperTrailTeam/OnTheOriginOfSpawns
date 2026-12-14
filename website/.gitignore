@@ -4,3 +4,4 @@ dist/
 # build.mjs makes these files from the mod files.
 src/data/site.json
 public/img/beagle_notebook.png
+public/img/player/
