@@ -969,6 +969,10 @@ mark goes on a chest. Thick Wool uses `body` and the texture of the mob
 (128 x 64). A trader llama has no genes, so it keeps its texture. A baby
 llama has its own model and textures, so it draws no gene marks and no gene
 models until it grows up. It keeps its genes.
+An iron golem has `head`, `body`, the two arms, and the two legs. `body`
+does not turn. Thick Plating uses `body`. The cracks of a hurt golem and the
+poppy draw over the marks. A golem that a player builds has no genes, so it
+keeps its texture. The golem has no baby.
 
     {
         "texture": "originofspawns:textures/entity/bone_leg.png",
@@ -1019,7 +1023,7 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
 ### Neutral mobs that fight the player
 
 These rules are for the species in the tag
-`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, bee, goat, dolphin, panda, and the llama.
+`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, bee, goat, dolphin, panda, llama, and the iron golem.
 
 - Each death of a wild mob counts in the pool, angry or not.
 - A tame mob is a mob of the tag with an owner, for example a tame wolf.
@@ -1070,6 +1074,11 @@ The species of the tag add these rules:
   wolf. The llamas of its caravan are the llamas of the same owner. Each
   death of a wild llama counts. The trader llama is not in the tag, and it
   gets no genes. The llama has no melee hit: its genes change its spit.
+- The iron golem: a golem that a player builds gets no genes, and its
+  death does not count. A golem that spawns in a village, also one that
+  villagers call, gets genes from the pool. Each death of a golem with genes
+  counts. Against mobs, the golem uses its gains as in vanilla. The snow
+  golem is not in the tag.
 
 ### Entity tags
 
@@ -1081,7 +1090,7 @@ species to them.
 | `#originofspawns:no_random_equipment` | The species spawns with no random weapon, no random armor, and no random enchantments. A natural weapon, such as the bow of a skeleton, stays |
 | `#originofspawns:no_item_pickup` | The species does not pick up items, unless a gene gives it pickup |
 | `#originofspawns:no_vanilla_babies` | The species spawns no babies in vanilla ways. Its babies come only from a gene |
-| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, bee, goat, dolphin, panda, and the llama |
+| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, bee, goat, dolphin, panda, llama, and the iron golem |
 | `#originofspawns:no_vanilla_jockeys` | The species spawns with no rider in vanilla ways, for example the spider that carries a skeleton. A rider comes only from a gene |
 
 These tags are for the fields of effects, such as the `targets` of
