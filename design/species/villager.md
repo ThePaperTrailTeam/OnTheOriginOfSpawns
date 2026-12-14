@@ -187,6 +187,13 @@ The visual column gives the region and the mark.
 | Hard Knocks | Wanderer | `zombie` | 2 armor, and a zombie turns it on Normal only with a 25% chance | 10% less speed | Face: an old scar on the cheek |
 | Second Chance | Wanderer, sub Scholar | `cure` | When a player cures it, it gives the player 3 emeralds, and its prices fall two times as far | 10% less maximum health | Face: pale, healed skin round the eyes |
 
+## Display and parasite genes
+
+- Display genes: Bell Ringer and Cure Lore. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Herb Healer and Hard Knocks.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
