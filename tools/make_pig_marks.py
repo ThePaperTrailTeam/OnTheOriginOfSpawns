@@ -18,8 +18,9 @@ gives the uv of each part):
 - the legs. All four legs use the same pixels: 6 rows, with the hoof in row
   5. The back face of a leg is the hock.
 Each gene keeps to its own zone, so that the marks stack:
-- The snout. Truffle Snout has the top and the sides and row 0 of the
-  front. Carrot Scent has rows 1 and 2 of the front, the nostrils.
+- The snout. Truffle Snout has the top, rows 0 and 2 of the sides, and
+  row 0 of the front. Carrot Scent has rows 1 and 2 of the front, the
+  nostrils, and row 1 of the sides.
 - The shoulders. Long Boost has a pale band round rows 0 and 1 of the body.
   Boar Shield has rows 2 to 6 of the sides, and the outer columns of the
   back there.
@@ -32,8 +33,9 @@ Each gene keeps to its own zone, so that the marks stack:
 - The rump. Mast Fattening has the rump, and rows 14 and 15 of the back and
   of the sides.
 - The legs. Long Boost has rows 0 and 1. Heavy Trot has the hock, rows 2
-  and 3 of the back face. Gleaner has mud on rows 3 and 4 of the other
-  faces. Quick Trot has the pale hooves, row 5 and the bottom.
+  and 3 of the back face and of the back half of the sides. Gleaner has
+  mud on rows 3 and 4 of the front face and on row 4 of the sides. Quick
+  Trot has the pale hooves, row 5 and the bottom.
 Curly Coat, the dark legs of Quick Trot, and Deep Wallow change the color of
 a whole part. They go under the marks of the other genes (order -1).
 This script needs Pillow.
@@ -108,13 +110,17 @@ def lard_back():
 
 def twin_litter():
     # Two rows of pink teats on the belly: two rows of small, deep pink
-    # teats run along the belly, each with a pale pixel on its front side.
+    # teats run along the belly, each with a pale pixel on its front side,
+    # and the outer teats show on the low edge of the sides.
     teat = Mark(PINK, alpha=225)
     lit = Mark("#F4B8B8", alpha=170)
     for c in (2, 7):
         for r in (3, 6, 9, 12):
             put(teat, belly(c, r))
             put(lit, belly(c, r - 1))
+    # The outer row of teats also shows on the low edge of the sides.
+    for r in (2, 4, 6):
+        put(teat, flank(7, r))
     return [teat, lit]
 
 
@@ -140,7 +146,8 @@ def truffle_snout():
     # and its high row, are dark brown earth, with a few lighter crumbs.
     earth = Mark("#5A4232", alpha=215)
     crumb = Mark("#8A6E52", alpha=200)
-    cells = SNOUT.cells(("top", "right", "left")) + [SNOUT.at("front", c, 0) for c in range(4)]
+    cells = (SNOUT.cells("top") + SNOUT.cells(("right", "left"), rows=(0, 2))
+             + [SNOUT.at("front", c, 0) for c in range(4)])
     scatter([crumb], cells, 25, 9401)
     put(earth, [p for p in cells if p not in crumb.pixels])
     return [earth, crumb]
@@ -152,13 +159,13 @@ def gleaner():
     # pixels, so all four legs have it.
     mud = Mark(MUD, alpha=215)
     wet = Mark("#5A4838", alpha=200)
-    hock_edge = {LEG.at("right", 0, r) for r in (2, 3)} | {LEG.at("left", 3, r) for r in (2, 3)}
-    for x, y in legs((3, 4), ("right", "front", "left")):
+    hock_edge = set()
+    for x, y in legs((3, 4), ("front",)) + legs((4,), ("right", "left")):
         n = noise100(x, y, 9501)
         if n < 75 and (x, y) not in hock_edge:
             (wet if n < 25 else mud).put((x, y))
     for x, y in legs((2,), ("front",)):
-        if noise100(x, y, 9502) < 50:
+        if noise100(x, y, 9502) < 50 and (x, y) not in LEG.cells("front", rows=(1, 2)):
             mud.put((x, y))
     return [mud, wet]
 
@@ -174,6 +181,9 @@ def carrot_scent():
     for c in (1, 2):
         hole.put(SNOUT.at("front", c, 1))
         rim.put(SNOUT.at("front", c, 2))
+    # The wide nostrils open onto the sides of the snout, so they show in
+    # profile.
+    put(hole, SNOUT.cells(("right", "left"), rows=[1]))
     return [hole, rim]
 
 
@@ -201,14 +211,14 @@ def quick_trot():
 
 def heavy_trot():
     # Thick, dark hocks on the hind legs: the back of each leg is dark and
-    # thick at the hock, rows 2 and 3, with a lighter edge on the sides. The
-    # legs share their pixels, so the front legs have it too.
-    hock = Mark(DARK, alpha=220)
-    edge = Mark(DEEP, alpha=160)
+    # thick at the hock, rows 2 and 3, and the dark wraps round the back
+    # half of the sides, so it shows from the side. The legs share their
+    # pixels, so the front legs have it too.
+    hock = Mark(DARK, alpha=225)
+    edge = Mark(DARK, alpha=190)
     put(hock, LEG.cells("back", rows=(2, 3)))
     for r in (2, 3):
-        edge.put(LEG.at("right", 0, r))
-        edge.put(LEG.at("left", 3, r))
+        put(edge, [LEG.at("right", 0, r), LEG.at("right", 1, r), LEG.at("left", 3, r), LEG.at("left", 2, r)])
     return [hock, edge]
 
 
@@ -232,13 +242,13 @@ def curly_coat():
     # Long, curly bristles on the back and the flanks: small hooks of light
     # bristle, each with a dark pixel at its end, lie at uneven places over
     # the back and the high half of the sides.
-    curl = Mark(PALE, alpha=150, order=-1)
-    shade = Mark(DEEP, alpha=140, order=-1)
+    curl = Mark(PALE, alpha=205, order=-1)
+    shade = Mark(DEEP, alpha=185, order=-1)
     faces = [[back(c, r) for c in range(10)] for r in range(16)]
-    sides = [[flank(c, r) for c in range(4)] for r in range(16)]
-    for grid, w in ((faces, 10), (sides, 4)):
-        for r0 in range(0, 15, 3):
-            for c0 in range(0, w - 1, 3):
+    sides = [[flank(c, r) for c in range(5)] for r in range(16)]
+    for grid, w, step in ((faces, 10, 3), (sides, 5, 2)):
+        for r0 in range(0, 15, step):
+            for c0 in range(0, w - 1, step):
                 if noise100(c0, r0, 9801 + w) >= 75:
                     continue
                 c = c0 + noise100(c0, r0, 9803) % 2
@@ -294,7 +304,7 @@ def boar_shield():
     for c in (2, 3, 4):
         put(crease, flank(c, 4 if c != 3 else 3))
     put(shield, [p for p in cells if p not in crease.pixels])
-    near = [p for r in range(2, 7) for c in range(8) for p in flank(c, r)]
+    near = [p for r in range(2, 7) for c in range(7) for p in flank(c, r)]
     return [shield, crease, soft(shield, near, 100, 9952, 60)]
 
 
