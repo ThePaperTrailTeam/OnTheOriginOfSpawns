@@ -100,14 +100,77 @@ public class HabitatSocialTest {
 	}
 
 	@GameTest
+	public void aRealCureWithAGoldenAppleCountsInThePoolOfTheVillagers(GameTestHelper helper) {
+		var zombieVillager = mob(helper, EntityTypes.ZOMBIE_VILLAGER, new BlockPos(2, 1, 2));
+		Villager probe = mob(helper, EntityTypes.VILLAGER, new BlockPos(4, 1, 4));
+		float before = frequency(helper, probe, "test_villager_cure");
+		var player = PlayerPerksTest.player(helper);
+		zombieVillager.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 1200));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.GOLDEN_APPLE));
+		// The player feeds the golden apple, as in the game. Then the conversion time is short, so that the test is fast.
+		zombieVillager.mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertTrue(zombieVillager.isConverting(), "the golden apple starts the cure");
+		zombieVillager.setVillagerConversionTime(1);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(zombieVillager.isRemoved(), "the zombie villager becomes a villager");
+			// The other cure test can count in the same pool at the same time, so the gene rises one step or more.
+			float after = frequency(helper, probe, "test_villager_cure");
+			helper.assertTrue(after >= raised(helper, before, "test_villager_cure", "cure") - 0.00001F,
+					"the cure raises the cure gene: " + before + " to " + after);
+			// The new villager and the probe go, so that they do not count in the villages of other tests.
+			helper.getLevel().getEntitiesOfClass(Villager.class, zombieVillager.getBoundingBox().inflate(1.0))
+					.forEach(Villager::discard);
+			probe.discard();
+		});
+	}
+
+	@GameTest
+	public void aRealRaidStartCountsForTheVillagersOfTheVillage(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Villager villager = mob(helper, EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+		float before = frequency(helper, villager, "test_villager_raid");
+		var player = PlayerPerksTest.player(helper);
+		net.minecraft.world.entity.raid.Raid raid = level.getRaids().createOrExtendRaid(player, villager.blockPosition());
+		helper.assertTrue(raid != null, "the raid starts");
+		try {
+			float after = frequency(helper, villager, "test_villager_raid");
+			helper.assertTrue(after > before, "the raid start raises the raid gene of the villager: " + before + " to " + after);
+			float once = frequency(helper, villager, "test_villager_raid");
+			level.getRaids().createOrExtendRaid(player, villager.blockPosition());
+			helper.assertValueEqual(frequency(helper, villager, "test_villager_raid"), once, "the same raid counts one time");
+		} finally {
+			raid.stop();
+			villager.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aVillageWithAGolemAndABedForEachVillagerIsProtected(GameTestHelper helper) {
 		Villager villager = mob(helper, EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
 		helper.assertFalse(Social.isProtected(helper.getLevel(), villager), "with no golem, the village is not protected");
 		mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(5, 1, 5));
-		// The head of a bed is the point of interest of a home.
-		helper.setBlock(new BlockPos(1, 1, 4), Blocks.BED.red().defaultBlockState()
-				.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
-		helper.assertTrue(Social.isProtected(helper.getLevel(), villager), "a golem and one bed for one villager");
+		// The head of a bed is the point of interest of a home. Other tests can have villagers in 48 blocks, so the test
+		// puts one bed for each villager in range.
+		int villagers = helper.getLevel().getEntitiesOfClass(Villager.class, villager.getBoundingBox().inflate(Social.VILLAGE_RADIUS)).size();
+		int beds = 0;
+		// A bed head breaks when the block at its foot changes, so the beds have a space between them. Beds on top of
+		// each other do not break.
+		for (int y = 1; y < 4 && beds < villagers; y++) {
+			for (int x = 0; x < 5 && beds < villagers; x += 2) {
+				for (int z = 3; z < 6 && beds < villagers; z += 2) {
+					helper.setBlock(new BlockPos(x, y, z), Blocks.BED.red().defaultBlockState()
+							.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+					beds++;
+				}
+			}
+		}
+		helper.assertValueEqual(beds, villagers, "one bed for each villager in range");
+		long homes = helper.getLevel().getPoiManager().getCountInRange(
+				type -> type.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.HOME), villager.blockPosition(),
+				(int) Social.VILLAGE_RADIUS, net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
+		helper.assertTrue(Social.isProtected(helper.getLevel(), villager),
+				"a golem and one bed for each villager: " + homes + " homes, " + villagers + " villagers");
 		float before = frequency(helper, villager, "test_villager_protected");
 		Social.endDay(helper.getLevel().getServer());
 		helper.assertTrue(frequency(helper, villager, "test_villager_protected") > before, "the day counts as protected");
