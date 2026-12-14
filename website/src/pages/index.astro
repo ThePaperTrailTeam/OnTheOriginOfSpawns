@@ -43,7 +43,9 @@ const explore = [
   ["families/", "Families", "The major families, minor families, and hybrids of each species.", "stalker"],
   ["genes/", "Genes", `All ${site.genes.length} genes, with their gains, downsides, and marks.`, "blight"],
   ["roadmap/", "Roadmap", "The milestones to version 1.0.0, and the state of each one.", "predator"],
+  ["player/", "Player evolution", `Your inherited gene, your class, the ${site.player.perks.length} perks, the two schools, and epigenetics.`, "brawler"],
   ["notebook/", "Beagle Notebook", "The notebook, the mob info panel, and the perks.", "tank"],
+  ["royal-society/", "Royal Society", "Share notebooks at the desk, trade with the Naturalist, and find the study.", "villageward"],
   ["data-packs/", "Data packs", "Add your own genes, families, and pressures.", "horde"],
 ];
 ---
@@ -176,8 +178,8 @@ const explore = [
           </div>
           <div class="card">
             <h3>Players adapt too</h3>
-            <p class="muted">You choose small adaptations, each with a trade-off. Then the mobs adapt to counter you. Milestone 3 adds the perks.</p>
-            <div class="actions"><a class="btn sm" href={url("notebook/#perks")}>See the perks</a></div>
+            <p class="muted">You inherit one strong gene, and you choose small adaptations, each with a trade-off. Then the mobs adapt to counter you.</p>
+            <div class="actions"><a class="btn sm" href={url("player/#perks")}>See the perks</a></div>
           </div>
           <div class="card notebook-card">
             <span class="mc-slot"><img src={url("img/beagle_notebook.png")} alt="" width="30" height="30" /></span>
