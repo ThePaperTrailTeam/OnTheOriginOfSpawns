@@ -164,6 +164,11 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				helper.register(new GeneModelLayer<BeeRenderState, BeeModel>(bee));
 			} else if (renderer instanceof GoatRenderer goat) {
 				helper.register(new GeneModelLayer<GoatRenderState, GoatModel>(goat));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.CowRenderer
+					|| renderer instanceof net.minecraft.client.renderer.entity.MushroomCowRenderer) {
+				// The cow model takes any living render state, so the layer sees it as a model of the living one.
+				helper.register(new GeneModelLayer<>(
+						(RenderLayerParent<LivingEntityRenderState, EntityModel<LivingEntityRenderState>>) (Object) renderer));
 			} else if (renderer instanceof DolphinRenderer dolphin) {
 				helper.register(new GeneModelLayer<DolphinRenderState, DolphinModel>(dolphin));
 			} else if (renderer instanceof PandaRenderer panda) {

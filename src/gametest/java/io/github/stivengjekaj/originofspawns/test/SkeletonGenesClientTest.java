@@ -137,6 +137,15 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/goat/goat.png"), "goat");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.GOAT, "test_goat_mark",
 					Identifier.withDefaultNamespace("textures/entity/goat/goat_baby.png"));
+			// One cow region map serves the cow and the mooshroom. A calf has its own texture and gets no marks.
+			checkMarkAndModel(context, singleplayer, EntityTypes.COW, "test_cow_mark",
+					Identifier.withDefaultNamespace("textures/entity/cow/cow_temperate.png"), "cow");
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.COW, "test_cow_mark",
+					Identifier.withDefaultNamespace("textures/entity/cow/cow_temperate_baby.png"));
+			checkMarkAndModel(context, singleplayer, EntityTypes.MOOSHROOM, "test_cow_mark",
+					Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_red.png"), "cow");
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.MOOSHROOM, "test_cow_mark",
+					Identifier.withDefaultNamespace("textures/entity/cow/mooshroom_red_baby.png"));
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
