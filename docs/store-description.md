@@ -25,8 +25,10 @@ can read the evolution of your world on the bodies of its mobs.
 > the bee, the goat, the dolphin, the panda, the llama, and the iron golem.
 > Each species has 30 genes, 5 families, 20 minor families, and 10 hybrids of
 > its own. The shulker has 15 genes. A tame mob keeps its genes, and a golem
-> that you build gets none. The player adaptations and the later notebook
-> pages are the plan for version 1.0.0. Use a test world.
+> that you build gets none. Gene flow, extinction, convergent evolution,
+> the inherited genes, the 30 perks, and the classes are in. The later
+> notebook pages and the Royal Society are the plan for version 1.0.0.
+> Use a test world.
 > The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each
 > gene and family.
 
@@ -97,6 +99,16 @@ Look at a mob to see what you know about its family and its genes.
 
 ## Artificial selection
 
+The first time that you open the notebook, you pick a gene that your parents
+gave you. There are 5 player families: Fabers build, Warriors fight,
+Wayfarers explore, Fossors mine, and Cultors farm. Your inherited gene grows
+from tier 1 to tier 3 as you use it, and your play style gives you a second
+family.
+
+Then you pick your school. A Lamarck player gets perks for free, and they
+grow with use. A Darwin player pays XP and gets full perks at once, but picks
+from 3 random offers.
+
 You get 30 adaptations.
 Each one has a gain and a cost.
 
@@ -117,7 +129,8 @@ More slots open as your notebook fills: 2 at 15% knowledge, 3 at 30%, 4 at 45%,
 To take an adaptation, you pay XP levels.
 
 The mobs watch you.
-If you take fire perks, the mobs evolve to ignore fire.
+Each day, your family and your perks put pressure on the mobs near you.
+A world of Warriors breeds mobs that resist melee hits.
 
 ## The Beagle Notebook
 
