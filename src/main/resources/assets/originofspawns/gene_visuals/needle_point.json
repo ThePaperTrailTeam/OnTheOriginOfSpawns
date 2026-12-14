@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/needle_point_0.png",
-				"tint": "#F5F5F5"
+				"tint": "#E8E0CC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/needle_point_1.png",
+				"tint": "#B8A888"
 			}
 		}
 	]

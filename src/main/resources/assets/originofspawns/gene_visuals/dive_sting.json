@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dive_sting_0.png",
-				"tint": "#121212"
+				"tint": "#2A2420"
 			}
 		}
 	]

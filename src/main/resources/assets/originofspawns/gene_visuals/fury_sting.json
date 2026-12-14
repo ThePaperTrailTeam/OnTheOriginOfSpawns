@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fury_sting_0.png",
-				"tint": "#D01818"
+				"tint": "#A8402A"
 			}
 		}
 	]

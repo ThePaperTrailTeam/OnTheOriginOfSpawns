@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/barbed_sting_0.png",
-				"tint": "#141010"
+				"tint": "#2A1810"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/barbed_sting_1.png",
+				"tint": "#3E2414"
 			}
 		}
 	]

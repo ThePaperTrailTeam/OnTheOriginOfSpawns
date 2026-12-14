@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ambush_sting_0.png",
-				"tint": "#111117"
+				"tint": "#2A2420"
 			}
 		}
 	]

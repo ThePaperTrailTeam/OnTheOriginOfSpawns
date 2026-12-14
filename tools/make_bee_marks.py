@@ -30,12 +30,11 @@ stack:
   rest of the
   antennae, the corners and the middle of the top row, and the corners of
   row 1.
-- The tail end. Needle Point has the tip of the stinger and a white cross at
-  its root. Second Sting has the base of the stinger and the four corners
-  round the root (a gold ring). Barbed Sting has dark lines from the root
-  out to the edges. Bitter Sting has the other cells of the next ring (a
-  green band). Round Shell has the four corners of the face, and Spiked
-  Shell the cells between them.
+- The tail end. Needle Point has the tip of the stinger and its root.
+  Second Sting has the base of the stinger and two cells beside the root.
+  Barbed Sting has the shade round the root. Bitter Sting has an olive
+  stain in the next ring. Round Shell has the four corners, and Spiked
+  Shell has hairs on the edge between them.
 - The body, by slices. The top: Alarm Scent (slices 0 and 1), Night Flight
   (2 and 3), Swarm Might (4 and 6), Fury Sting (5 and 7), and Rot Venom (8).
   The high two rows of the sides: Alarm Scent (0 and 1), Chitin (2 and 3),
@@ -108,8 +107,8 @@ def slice_top(mark, k):
 def long_buzz():
     # Red eyes: the eyes glow red, with a bright red middle, on the face and
     # round the front corners of the body.
-    red = Mark("#B01010")
-    hot = Mark("#FF3A2A")
+    red = Mark("#9A3A2A")
+    hot = Mark("#C85A40")
     for c in (0, 1, 5, 6):
         for r in (3, 4, 5):
             (hot if r == 4 and c in (1, 5) else red).put(face(c, r))
@@ -121,7 +120,7 @@ def long_buzz():
 def ambush_sting():
     # Dark, wide eyes: black rims beside and under each eye make the eyes
     # wide and dark.
-    dark = Mark("#0A0A10")
+    dark = Mark("#2A2420")
     for c in (2, 4):
         for r in (3, 4, 5):
             dark.put(face(c, r))
@@ -133,7 +132,7 @@ def ambush_sting():
 def hive_memory():
     # A pale mark between the eyes: a cream white stripe runs down the middle
     # of the face.
-    pale = Mark("#FFF8E8")
+    pale = Mark("#F0E6CC")
     for r in (2, 3, 4, 5):
         pale.put(face(3, r))
     return [pale]
@@ -165,67 +164,84 @@ def fog_venom():
 # The tail end and the stinger.
 
 def needle_point():
-    # A white tip on the stinger: the tip of the stinger is white, and a
-    # white cross marks the root of the stinger on the tail end.
-    white = Mark("#FFFFFF")
-    white.put(STING_TIP)
-    for c, r in ((3, 3), (2, 3), (4, 3), (3, 2), (3, 4)):
-        white.put(tail(c, r))
-    return [white]
+    # A pale, sharp stinger: the tip of the stinger is pale, and the root of
+    # the stinger on the tail end is a pale, worn spot.
+    pale = Mark("#E8E0CC")
+    root = Mark("#B8A888")
+    pale.put(STING_TIP)
+    root.put(tail(3, 3))
+    root.put(tail(3, 2))
+    return [pale, root]
 
 
 def second_sting():
-    # A gold ring at the base of the stinger: the base of the stinger and the
-    # four corners round its root are bright gold.
-    gold = Mark("#FFD020")
-    gold.put(STING_BASE)
-    for c, r in ((2, 2), (4, 2), (2, 4), (4, 4)):
-        gold.put(tail(c, r))
-    return [gold]
+    # An amber stinger base: the base of the stinger is amber, and a little
+    # amber shows on the shell beside its root.
+    amber = Mark("#C8A040")
+    dull = Mark("#8A6A2A")
+    amber.put(STING_BASE)
+    for c, r in ((2, 3), (3, 4)):
+        dull.put(tail(c, r))
+    return [amber, dull]
 
 
 def barbed_sting():
-    # A long, dark stinger: black lines run from the root of the stinger out
-    # to the four edges of the tail end, as the barbs of a long stinger.
-    dark = Mark("#0A0606")
-    for c, r in ((3, 1), (3, 0), (3, 5), (3, 6), (1, 3), (0, 3), (5, 3), (6, 3)):
+    # A long, heavy stinger: the root of the stinger is swollen, and dark
+    # shade lies round it.
+    dark = Mark("#2A1810")
+    shade = Mark("#3E2414")
+    for c, r in ((2, 2), (4, 2), (2, 4), (4, 4)):
         dark.put(tail(c, r))
-    return [dark]
+    shade.put(tail(4, 3))
+    return [dark, shade]
 
 
 def bitter_sting():
-    # A green band at the base of the stinger: a bright green band runs
-    # round the root of the stinger.
-    green = Mark("#40C020")
-    dark = Mark("#1A6010")
+    # A sour stain at the base of the stinger: a dull olive stain spreads
+    # round the root of the stinger, in uneven spots.
+    stain = Mark("#6A6A2A")
+    dark = Mark("#4A4A1E")
     for c in range(1, 6):
         for r in range(1, 6):
-            if max(abs(c - 3), abs(r - 3)) == 2 and c != 3 and r != 3:
-                (dark if (c + r) % 2 else green).put(tail(c, r))
-    return [green, dark]
+            if max(abs(c - 3), abs(r - 3)) != 2 or c in (1, 5) and r in (1, 5):
+                continue
+            n = noise100(c, r, 4102)
+            if n < 30:
+                dark.put(tail(c, r))
+            elif n < 60:
+                stain.put(tail(c, r))
+    return [stain, dark]
 
 
 def round_shell():
-    # A hard, round tail end: hard, dark brown shell rounds off the four
-    # corners of the tail end, with a shiny edge.
-    shell = Mark("#3A2010")
-    shine = Mark("#C89050")
+    # A hard, round tail end: the corners of the tail end are in deep shade,
+    # as a round shell, with a soft shine inside each corner.
+    shell = Mark("#3A2416")
+    shine = Mark("#8A6038")
     for cx, cy in ((0, 0), (6, 0), (0, 6), (6, 6)):
         dx = 1 if cx == 0 else -1
         dy = 1 if cy == 0 else -1
         shell.put(tail(cx, cy))
-        shine.put(tail(cx + dx, cy))
-        shine.put(tail(cx, cy + dy))
+        shell.put(tail(cx + dx, cy))
+        shell.put(tail(cx, cy + dy))
+        shine.put(tail(cx + dx, cy + dy))
     return [shell, shine]
 
 
 def spiked_shell():
-    # Tiny, dark spikes on the tail end: black spikes with pale points stand
-    # round the edge of the tail end.
-    dark = Mark("#000000")
-    point = Mark("#E8E0C8")
-    for c, r in ((2, 0), (4, 0), (0, 2), (0, 4), (6, 2), (6, 4), (2, 6), (4, 6)):
-        (point if (c + r) % 4 == 2 else dark).put(tail(c, r))
+    # Stiff hairs on the tail end: short, stiff, pale hairs stand on the edge
+    # of the tail end, in uneven tufts, with dark roots.
+    dark = Mark("#2A1A10")
+    point = Mark("#C8B89A")
+    for c in range(7):
+        for r in range(7):
+            if min(c, r, 6 - c, 6 - r) != 0 or min(c, 6 - c) <= 1 and min(r, 6 - r) <= 1:
+                continue
+            n = noise100(c, r, 4103)
+            if n < 30:
+                point.put(tail(c, r))
+            elif n < 45:
+                dark.put(tail(c, r))
     return [dark, point]
 
 
@@ -234,8 +250,8 @@ def spiked_shell():
 def deep_venom():
     # A swollen, green tail end: the last slice of the body is swollen and
     # venom green, with a pale green shine.
-    green = Mark("#38A020")
-    shine = Mark("#A8F070")
+    green = Mark("#6A8A3A")
+    shine = Mark("#A8C080")
     for c in range(7):
         (shine if c in (2, 3) else green).put(top(c, 9))
         green.put(bottom(c, 9))
@@ -247,8 +263,8 @@ def deep_venom():
 def alarm_scent():
     # Orange fuzz on the front of the back: bright orange fuzz covers the
     # front two slices of the back and of the high rows of the sides.
-    orange = Mark("#FF7A10")
-    tip = Mark("#FFC070")
+    orange = Mark("#E08A3A")
+    tip = Mark("#F0B070")
     for k in (0, 1):
         for c in range(7):
             (tip if (c + k) % 3 == 0 else orange).put(top(c, k))
@@ -260,8 +276,8 @@ def alarm_scent():
 def night_flight():
     # A dark blue sheen on the back: slices 2 and 3 of the back shine dark
     # blue, with a light blue gleam.
-    blue = Mark("#202A70")
-    gleam = Mark("#5A7AE0")
+    blue = Mark("#3A3A58")
+    gleam = Mark("#6A70A0")
     for k in (2, 3):
         for c in range(7):
             (gleam if c == k else blue).put(top(c, k))
@@ -280,7 +296,7 @@ def swarm_might():
 def fury_sting():
     # Red stripes on the back: two red stripes cross the back, on slices 5
     # and 7.
-    red = Mark("#D01818")
+    red = Mark("#A8402A")
     for k in (5, 7):
         slice_top(red, k)
     return [red]
@@ -312,8 +328,8 @@ def chitin():
 def wet_wings():
     # A shiny, wet back: the high three rows of the sides on slices 4 and 5
     # are wet and dark, with white glints.
-    wet = Mark("#2A3A4A")
-    glint = Mark("#E8F4FF")
+    wet = Mark("#3A3E44")
+    glint = Mark("#E0E8EC")
     for k in (4, 5):
         for r in (0, 1, 2):
             (glint if (k, r) in ((4, 0), (5, 1)) else wet).put(side(k, r))
@@ -334,8 +350,8 @@ def soot_shell():
 def bane_ward():
     # Silver flecks on the back: bright silver flecks sit along row 2 of the
     # sides, under the edge of the back. Wet Wings keeps slices 4 and 5.
-    silver = Mark("#E0E8F0")
-    gray = Mark("#8A949E")
+    silver = Mark("#D0CCC0")
+    gray = Mark("#9A9890")
     for k in (0, 1, 2, 3, 6, 7, 8):
         (silver if k % 2 == 0 else gray).put(side(k, 2))
     return [silver, gray]
@@ -355,8 +371,8 @@ def smother():
 def zigzag():
     # Zigzag stripes on the sides: a white zigzag line runs over rows 3 and
     # 4 of the sides, on slices 4 and 5, with a black line beside it.
-    white = Mark("#FFFFFF")
-    dark = Mark("#000000")
+    white = Mark("#E8DCC0")
+    dark = Mark("#3A2A18")
     for k in (4, 5):
         hi = 3 if k % 2 else 4
         white.put(side(k, hi))
@@ -367,8 +383,8 @@ def zigzag():
 def sap_venom():
     # Amber stripes on the sides: amber stripes with dark amber edges run
     # down rows 3 and 4 of the sides, on slices 1 to 3, behind the eyes.
-    amber = Mark("#D06A08")
-    dark = Mark("#6A3006")
+    amber = Mark("#C07A28")
+    dark = Mark("#7A4012")
     for k in (1, 2, 3):
         for r in (3, 4):
             (dark if k == 2 else amber).put(side(k, r))
@@ -408,7 +424,7 @@ def venom_cloud():
 
 def dive_sting():
     # Black wing tips: the tips of the wings are black.
-    dark = Mark("#000000")
+    dark = Mark("#2A2420")
     put(dark, WING_TIPS)
     return [dark]
 
@@ -423,7 +439,7 @@ def escort_flight():
 
 def fast_wings():
     # Pale, bright wings: the outline of the wings is bright, pale blue.
-    bright = Mark("#B8F0FF")
+    bright = Mark("#C8E4EC")
     put(bright, WING_REST)
     return [bright]
 

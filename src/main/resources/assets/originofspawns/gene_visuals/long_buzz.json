@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/long_buzz_0.png",
-				"tint": "#B01010"
+				"tint": "#9A3A2A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/long_buzz_1.png",
-				"tint": "#F53A2A"
+				"tint": "#C85A40"
 			}
 		}
 	]

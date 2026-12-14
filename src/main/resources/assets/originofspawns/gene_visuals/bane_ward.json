@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bane_ward_0.png",
-				"tint": "#E0E8F0"
+				"tint": "#D0CCC0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bane_ward_1.png",
-				"tint": "#8A949E"
+				"tint": "#9A9890"
 			}
 		}
 	]

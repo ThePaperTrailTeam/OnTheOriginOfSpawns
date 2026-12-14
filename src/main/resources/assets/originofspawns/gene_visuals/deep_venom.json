@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_venom_0.png",
-				"tint": "#38A020"
+				"tint": "#6A8A3A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_venom_1.png",
-				"tint": "#A8F070"
+				"tint": "#A8C080"
 			}
 		}
 	]
