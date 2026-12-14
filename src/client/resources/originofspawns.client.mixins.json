@@ -21,6 +21,7 @@
 		"EndermanRendererMixin",
 		"EndermiteRendererMixin",
 		"GoatRendererMixin",
+		"PandaRendererMixin",
 		"PolarBearRendererMixin",
 		"RavagerRendererMixin",
 		"ShulkerRendererMixin",

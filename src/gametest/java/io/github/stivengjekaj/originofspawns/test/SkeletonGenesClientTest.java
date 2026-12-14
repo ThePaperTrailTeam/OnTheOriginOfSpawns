@@ -142,6 +142,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin_baby.png"));
+			// The panda marks go on the texture of each of the 7 personalities. The baby pandas come after the adults.
+			checkPandaTextures(context, singleplayer, false);
+			checkPandaTextures(context, singleplayer, true);
 			// No bee gene changes the model. The bee marks go on its plain, angry, nectar, and angry nectar textures.
 			checkBeeTextures(context, singleplayer, false);
 			checkBeeTextures(context, singleplayer, true);
@@ -447,6 +450,77 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 				.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
 						server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(16.0),
 						bee -> bee.getCustomName() != null)
+				.forEach(net.minecraft.world.entity.Entity::discard));
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that the panda marks go on the texture of each of the 7 personalities, and that the gene model layer draws
+	 * the gene model. A baby panda keeps its vanilla texture and draws no gene model.
+	 */
+	private static void checkPandaTextures(ClientGameTestContext context, TestSingleplayerContext singleplayer, boolean baby) {
+		Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_panda_mark");
+		var personalities = net.minecraft.world.entity.animal.panda.Panda.Gene.values();
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			for (int i = 0; i < personalities.length; i++) {
+				var panda = EntityTypes.PANDA.create(player.level(), EntitySpawnReason.COMMAND);
+				panda.setNoAi(true);
+				panda.setPersistenceRequired();
+				panda.setBaby(baby);
+				panda.setPos(player.position().add(i * 1.5 - 4.5, 0.0, 4.0));
+				panda.setMainGene(personalities[i]);
+				panda.setHiddenGene(personalities[i]);
+				panda.setAttached(ModAttachments.GENES, new CarriedGenes(List.of(mark)));
+				panda.setCustomName(net.minecraft.network.chat.Component.literal("panda " + i));
+				player.level().addFreshEntity(panda);
+			}
+		});
+		context.waitTicks(20);
+		String failure = context.computeOnClient(client -> {
+			var pandas = client.level.getEntitiesOfClass(net.minecraft.world.entity.animal.panda.Panda.class,
+					client.player.getBoundingBox().inflate(8.0), panda -> panda.getCustomName() != null);
+			java.util.Set<Identifier> bases = new java.util.HashSet<>();
+			for (var panda : pandas) {
+				EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+				EntityRenderState render = dispatcher.extractEntity(panda, 1.0F);
+				LivingEntityRenderer<?, ?, ?> renderer = (LivingEntityRenderer<?, ?, ?>) dispatcher.getRenderer(panda);
+				String name = panda.getVariant().getSerializedName();
+				Identifier base = Identifier.withDefaultNamespace(baby
+						? "textures/entity/panda/" + (name.equals("normal") ? "" : name + "_") + "panda_baby.png"
+						: "textures/entity/panda/panda" + (name.equals("normal") ? "" : "_" + name) + ".png");
+				bases.add(base);
+				Identifier baked = textureOf(renderer, render);
+				int drawn = drawnModelParts(renderer, render);
+				if (baby) {
+					if (!baked.equals(base)) {
+						return "A baby panda gets the texture " + baked + ", not " + base;
+					}
+					if (drawn != 0) {
+						return "A baby panda draws " + drawn + " gene model parts";
+					}
+					continue;
+				}
+				if (baked.equals(base)) {
+					return "The panda gets no gene marks on " + base;
+				}
+				String texture = checkRegionMark(client, base, baked, "panda");
+				if (texture != null) {
+					return texture + " on " + base;
+				}
+				if (drawn == 0) {
+					return "The gene model layer draws no part of the gene model on the panda " + name;
+				}
+			}
+			return bases.size() == personalities.length ? null
+					: "The client saw " + bases.size() + " panda textures, not " + personalities.length + ": " + bases;
+		});
+		singleplayer.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().level()
+				.getEntitiesOfClass(net.minecraft.world.entity.animal.panda.Panda.class,
+						server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(16.0),
+						panda -> panda.getCustomName() != null)
 				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);
