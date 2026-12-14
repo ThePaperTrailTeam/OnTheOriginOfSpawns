@@ -5,22 +5,28 @@ natural selection. Burn the zombies, and their children resist fire. Shoot
 them, and they grow armor plates. Every gene changes how a mob looks, so you
 can read the evolution of your world on the bodies of its mobs.
 
-- **8** species: the zombie, the husk, the drowned, the skeleton, the stray,
-  the bogged, the wither skeleton, and the parched
-- **240** genes, each with a gain, a downside, and a look
-- **40** families, and **240** named family mixes
-- **28** causes of death that drive the selection
+- **45** species: the zombies, the skeletons, the creeper, the spiders, the
+  illagers, the endermen, the slimes, the Nether mobs, the flyers, the
+  guardian, the undead mounts, the silverfish, the shulker, the ravager, the
+  creaking, and eight neutral mobs that fight back
+- **1,335** genes, each with a gain, a downside, and a look
+- **225** families, and **1,350** named family mixes
+- **33** causes of death that drive the selection
 - **6** biome pools for each species
-- **1,395,488** possible gene mixes
+- **7,680,127** possible gene mixes
 
 ![The 15 families of the zombie, the husk, and the drowned, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/all_families.png)
 ![The 25 families of the five skeleton species, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/skeleton_families.png)
+![The families of the polar bear, the dolphin, the wolf, and the bee, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_small.png)
+![The families of the iron golem, the panda, the llama, and the goat, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_large.png)
 
-> **Alpha.** The zombie, the husk, the drowned, the skeleton, the stray, the
-> bogged, the wither skeleton, and the parched are complete. Each one has
-> 30 genes, 5 families, 20 minor families, and 10 hybrids of its own. The
-> other mobs, the player adaptations, and the later notebook pages are the
-> plan for version 1.0.0. Use a test world.
+> **Alpha.** All the hostile mobs of milestone 2 are complete,
+> and so are the neutral mobs that fight the player: the wolf, the polar bear,
+> the bee, the goat, the dolphin, the panda, the llama, and the iron golem.
+> Each species has 30 genes, 5 families, 20 minor families, and 10 hybrids of
+> its own. The shulker has 15 genes. A tame mob keeps its genes, and a golem
+> that you build gets none. The player adaptations and the later notebook
+> pages are the plan for version 1.0.0. Use a test world.
 > The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each
 > gene and family.
 
