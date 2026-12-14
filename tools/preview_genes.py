@@ -109,6 +109,11 @@ POLAR_BEAR_PATH = "assets/minecraft/textures/entity/bear/polarbear.png"
 BEE_PATH = "assets/minecraft/textures/entity/bee/bee.png"
 GOAT_PATH = "assets/minecraft/textures/entity/goat/goat.png"
 DOLPHIN_PATH = "assets/minecraft/textures/entity/dolphin/dolphin.png"
+# The panda has a texture for each personality, with one layout. The
+# families show the normal panda. The close-ups show all seven.
+PANDA_PATH = "assets/minecraft/textures/entity/panda/panda.png"
+PANDA_TEXTURES = {"panda": "panda", **{"panda_" + p: "panda_" + p for p in (
+    "aggressive", "brown", "lazy", "playful", "weak", "worried")}}
 BEE_TEXTURES = {"bee": "bee", "bee_angry": "bee_angry", "bee_nectar": "bee_nectar",
                 "bee_angry_nectar": "bee_angry_nectar"}
 BOGGED_OUTER_PATH = "assets/minecraft/textures/entity/skeleton/bogged_overlay.png"
@@ -723,6 +728,15 @@ DOLPHIN_FAMILIES = {
     "wavemakers": ["tail_slap", "wake", "whirl", "backwash", "spray", "play_fight"],
 }
 
+# The families of the panda, from design/species/panda.md.
+PANDA_FAMILIES = {
+    "grapplers": ["bear_hug", "pin_down", "shield_pry", "crush_grip", "sore_loser", "tumble_tackle"],
+    "rollers": ["roly_poly", "quick_paws", "somersault", "bounce", "play_rough", "rolling_fur"],
+    "fluffcoats": ["thick_fluff", "arrow_fluff", "damp_fur", "lazy_bones", "thorny_fur", "bamboo_armor"],
+    "grazers": ["bamboo_feast", "second_helping", "snack_bite", "sneeze_fit", "full_belly", "grumpy_snack"],
+    "grumps": ["grumble_call", "hold_grudge", "sour_mood", "bully", "glare", "sucker_punch"],
+}
+
 
 ZOMBIFIED_PIGLIN_EXTRA = next_family_extra(ZOMBIFIED_PIGLIN_FAMILIES, {
     "vengeful": ["blood_feud", "avenge"], "gilded": ["gold_plating", "gilded_skull"],
@@ -837,6 +851,11 @@ DOLPHIN_EXTRA = next_family_extra(DOLPHIN_FAMILIES, {
     "snouts": ["hard_snout", "bruise"], "thickskins": ["barnacles", "heavy_tail"],
     "wavemakers": ["wake", "backwash"],
 }, "divers")
+PANDA_EXTRA = next_family_extra(PANDA_FAMILIES, {
+    "grapplers": ["bear_hug", "shield_pry"], "rollers": ["roly_poly", "somersault"],
+    "fluffcoats": ["thick_fluff", "damp_fur"], "grazers": ["bamboo_feast", "full_belly"],
+    "grumps": ["sour_mood", "glare"],
+}, "grumps")
 
 CREEPER_EXTRA = {
     "blasters": [("All 6 + Rushers", ["sprinter", "short_fuse"], True, {})],
@@ -1634,6 +1653,27 @@ DOLPHIN_CUBES = [
     ("nose", (0, 13), (-1, 2, -7), (2, 2, 4), False),
 ]
 DOLPHIN_FRAME, DOLPHIN_CLOSEUP = (26, -8, 52, 22), ((54, 30), (0, 19))
+
+# The panda, from PandaModel: the head (with the nose and the ears as boxes
+# of the head), the body, which turns by 90 degrees round x, and four legs
+# with the same pixels.
+PANDA_PIVOTS = {
+    "head": (0, 11.5, -17), "body": (0, 10, 0, 90, 0, 0),
+    "right_hind_leg": (-5.5, 15, 9), "left_hind_leg": (5.5, 15, 9),
+    "right_front_leg": (-5.5, 15, -9), "left_front_leg": (5.5, 15, -9),
+}
+PANDA_CUBES = [
+    ("head", (0, 6), (-6.5, -5, -4), (13, 10, 9), False),
+    ("head", (45, 16), (-3.5, 0, -6), (7, 5, 2), False),
+    ("head", (52, 25), (3.5, -8, -1), (5, 4, 1), False),
+    ("head", (52, 25), (-8.5, -8, -1), (5, 4, 1), False),
+    ("body", (0, 25), (-9.5, -13, -6.5), (19, 26, 13), False),
+    ("right_hind_leg", (40, 0), (-3, 0, -3), (6, 9, 6), False),
+    ("left_hind_leg", (40, 0), (-3, 0, -3), (6, 9, 6), False),
+    ("right_front_leg", (40, 0), (-3, 0, -3), (6, 9, 6), False),
+    ("left_front_leg", (40, 0), (-3, 0, -3), (6, 9, 6), False),
+]
+PANDA_FRAME, PANDA_CLOSEUP = (26, 2, 52, 28), ((54, 32), (0, 12))
 CAMEL_HUSK_FRAME, CAMEL_HUSK_CLOSEUP = (28, 27, 56, 56), ((56, 56), (0, 1))
 
 # Each Nether mob: the cubes, the pivots, the weapon, the wraps, the frame of
@@ -1675,6 +1715,8 @@ NETHER_LOOKS["polar_bear"] = (POLAR_BEAR_CUBES, POLAR_BEAR_PIVOTS, None, [], POL
 NETHER_LOOKS.update({key: (BEE_CUBES, BEE_PIVOTS, None, [], BEE_FRAME, BEE_CLOSEUP, False) for key in BEE_TEXTURES})
 NETHER_LOOKS["goat"] = (GOAT_CUBES, GOAT_PIVOTS, None, [], GOAT_FRAME, GOAT_CLOSEUP, False)
 NETHER_LOOKS["dolphin"] = (DOLPHIN_CUBES, DOLPHIN_PIVOTS, None, [], DOLPHIN_FRAME, DOLPHIN_CLOSEUP, False)
+NETHER_LOOKS.update({key: (PANDA_CUBES, PANDA_PIVOTS, None, [], PANDA_FRAME, PANDA_CLOSEUP, False)
+                     for key in PANDA_TEXTURES})
 # The flyers are seen from below in the game, so their sheets look at them
 # from above, from below, and from the side.
 FLYER_VIEWS = [(-30, 35), (-30, -35), (-90, 5)]
@@ -2291,6 +2333,8 @@ SPECIES = {
        for key, name in BEE_TEXTURES.items()},
     "goat": (GOAT_PATH, None, GOAT_FAMILIES, GOAT_EXTRA, []),
     "dolphin": (DOLPHIN_PATH, None, DOLPHIN_FAMILIES, DOLPHIN_EXTRA, []),
+    **{key: ("assets/minecraft/textures/entity/panda/" + name + ".png", None, PANDA_FAMILIES, PANDA_EXTRA, [])
+       for key, name in PANDA_TEXTURES.items()},
 }
 
 
@@ -2461,6 +2505,11 @@ def set_mob(species):
             # a turn from above, from behind at a turn from below, and from the
             # side.
             MOB["sheet_views"] = [(-35, 20), (145, -25), (-90, 5)]
+        if species in PANDA_TEXTURES:
+            # The panda sits and rolls, so the player sees its belly too. Its
+            # sheets look at it from the front at a turn, from behind at a turn
+            # from below, and from the side.
+            MOB["sheet_views"] = [(-35, 15), (145, -20), (-90, 5)]
     MOB["collar"] = wolf_collar() if species == "wolf_tame" else None
 
 
