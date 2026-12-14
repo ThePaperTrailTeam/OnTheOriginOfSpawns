@@ -10,22 +10,17 @@ import java.util.Optional;
 
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
 
-import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
-
-import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
 
 /**
  * The epigenetics of a player: its play time in each biome category gives it the buff of the category where it
@@ -54,7 +49,7 @@ public final class Epigenetics {
 	public static final TagKey<DamageType> LAVA = TagKey.create(Registries.DAMAGE_TYPE, OriginOfSpawns.id("lava"));
 
 	/**
-	 * The biome categories, with their buffs.
+	 * The biome categories, with their buffs. They have the names of the categories of the gene pools.
 	 */
 	public enum Category {
 		HOT(List.of(new GeneEffect.DamageTaken(DamageTypeTags.IS_FIRE, 0.85F))),
@@ -92,28 +87,12 @@ public final class Epigenetics {
 	}
 
 	/**
-	 * Returns the biome category at the player. The dimension comes first, then water biomes, then the temperature.
+	 * Returns the biome category at the player. It is the category of the gene pools, from the biome tags
+	 * {@code originofspawns:category/<name>}.
 	 */
 	public static Category category(Player player) {
-		Level level = player.level();
-		if (level.dimension() == Level.NETHER) {
-			return Category.NETHER;
-		}
-		if (level.dimension() == Level.END) {
-			return Category.END;
-		}
-		Holder<Biome> biome = level.getBiome(player.blockPosition());
-		if (biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_RIVER) || biome.is(ConventionalBiomeTags.IS_SWAMP)) {
-			return Category.WET;
-		}
-		float temperature = biome.value().getBaseTemperature();
-		if (temperature < 0.2F) {
-			return Category.COLD;
-		}
-		if (temperature >= 1.0F) {
-			return Category.HOT;
-		}
-		return Category.TEMPERATE;
+		BiomeCategory category = BiomeCategory.of(player.level().getBiome(player.blockPosition()));
+		return Category.valueOf(category.name());
 	}
 
 	static void addSources(Player player, PlayerEvolution data, List<GeneEffects.Source> sources) {
