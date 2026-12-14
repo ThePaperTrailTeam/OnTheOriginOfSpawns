@@ -119,30 +119,30 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Thorn Fist | Thornwood | `spotted` | Its hits do 2 more damage | 10% less speed | Arms: short, dark thorns with pale points on the arms. This changes the model |
 | Shield Splinter | Thornwood | `shield` | Its hits disable a shield for 3 seconds, as an axe does | 10% less speed | Arms: dark, heavy hands |
-| Splinter Burst | Thornwood | `heart_far` | When its heart breaks, splinters fly out of it and do 4 damage to the players in 3 blocks | 10% less speed | Body: pale splinters round the red knot on the chest |
+| Splinter Burst | Thornwood | `heart_far` | When its heart breaks, splinters fly out of it and do 4 damage to the players in 3 blocks | 10% less speed | Body: pale, split wood round the knot on the chest |
 | Sap Bite | Thornwood | `alone` | Its hits give Poison for 3 seconds | 10% less speed | Arms: amber sap on the arms |
 | Long Limbs | Thornwood | `unreached` | It hits from 1 block farther | 10% less speed | Arms: a thick, blunt limb of bark below each hand. This changes the model |
-| Thorn Heart | Thornwood, sub Heartkeeper | `heart_trail` | A player that breaks its heart takes 4 damage | 10% less speed | Body: a red knot on the high chest, front and back |
+| Thorn Heart | Thornwood, sub Heartkeeper | `heart_trail` | A player that breaks its heart takes 4 damage | 10% less speed | Body: a knot of red brown resin wood on the chest |
 
 ### Heartkeeper genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Hard Heart | Heartkeeper | `explosion` | Its heart takes 50% more time to break, and explosions do not break it | It stays in 4 fewer blocks of its heart | Body: a thick bark plate on the low chest |
+| Hard Heart | Heartkeeper | `explosion` | Its heart takes 50% more time to break, and explosions do not break it | It stays in 4 fewer blocks of its heart | Body: layers of thick bark on the low chest |
 | Hidden Heart | Heartkeeper | `heart_trail` | When a player hurts it, its heart shows no trail and grows no resin | It stays in 4 fewer blocks of its heart | Head: closed bark over the mouth |
 | Close Guard | Heartkeeper | `heart_far` | When a player comes in 8 blocks of its heart, it goes back to the heart with 50% more speed | It stays in 4 fewer blocks of its heart | Legs: four thick roots that spread from each foot. This changes the model |
 | Root Grip | Heartkeeper | `unreached` | Its hits give Slowness II for 2 seconds | It stays in 4 fewer blocks of its heart | Arms: root bands round the arms |
-| Dark Heart | Heartkeeper | `spotted` | Its heart does not glow | It stays in 4 fewer blocks of its heart | Body: a dark core on the low chest |
+| Dark Heart | Heartkeeper | `spotted` | Its heart does not glow | It stays in 4 fewer blocks of its heart | Body: a deep, dark hollow in the low chest |
 | Heart Sense | Heartkeeper, sub Starer | `alone` | When a player comes in 16 blocks of its heart, it wakes and targets that player, also with no look | It stays in 4 fewer blocks of its heart | Head: orange rims under the eyes and an orange line round the head |
 
 ### Slinker genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Quick Bark | Slinker | `unreached` | 20% more speed | 10% less damage | Legs: pale stripes on the legs |
+| Quick Bark | Slinker | `unreached` | 20% more speed | 10% less damage | Legs: bark that peels off in strips over pale wood |
 | Silent Roots | Slinker | `alone` | Players hear its steps only from 4 blocks | 10% less damage | Legs: moss on the feet |
 | Flank Walk | Slinker | `shield` | It walks round to the side of a player that holds a shield up | 10% less damage | Arms: bark bands on the arms |
-| Hunt Lust | Slinker | `player_death` | After it hits a player, 30% more speed for 5 seconds | 10% less damage | Head: a red stripe on the head |
+| Hunt Lust | Slinker | `player_death` | After it hits a player, 30% more speed for 5 seconds | 10% less damage | Head: a streak of dark red resin down the back of the head |
 | Dusk Bark | Slinker | `spotted` | Its eyes do not glow while no player looks at it | 10% less damage | Head: dark shades and short bark ledges over the eyes. This changes the model |
 | Blast Sense | Slinker, sub Starer | `explosion` | When TNT is lit in 16 blocks of its heart, it wakes and targets the nearest player, also with no look | 10% less damage | Body: gray ash on the back of the chest |
 
@@ -154,8 +154,8 @@ The visual column gives the region and the mark.
 | Stare Back | Starer | `spotted` | When a player looks at it from 8 blocks or less, the player gets Darkness for 3 seconds, one time each 10 seconds | It stays still for 0.5 seconds after a player looks away | Head: a third, glowing eye in a bark knot on the crown. This changes the model |
 | Lone Watch | Starer | `alone` | When only one player is in 16 blocks, it hears that player and targets it, also with no look | It stays still for 0.5 seconds after a player looks away | Body: three pale knots like eyes on the back |
 | Shield Stare | Starer | `shield` | A look from a player that holds a shield up does not stop it | It stays still for 0.5 seconds after a player looks away | Arms: eye knots on the arms |
-| Kill Watch | Starer | `player_death` | After it kills a player, it targets the nearest other player in 24 blocks | It stays still for 0.5 seconds after a player looks away | Head: red glints in the eyes and on the branches of the head |
-| Heart Twitch | Starer, sub Twitcher | `heart_far` | When a player comes in 8 blocks of its heart, it moves for 3 seconds, also while a player looks at it | It stays still for 0.5 seconds after a player looks away | Legs: orange cracks on the legs |
+| Kill Watch | Starer | `player_death` | After it kills a player, it targets the nearest other player in 24 blocks | It stays still for 0.5 seconds after a player looks away | Head: dull red glints in the eyes and dark red resin on the twigs |
+| Heart Twitch | Starer, sub Twitcher | `heart_far` | When a player comes in 8 blocks of its heart, it moves for 3 seconds, also while a player looks at it | It stays still for 0.5 seconds after a player looks away | Legs: thin cracks with an orange glow in them |
 
 ## Gene details
 
