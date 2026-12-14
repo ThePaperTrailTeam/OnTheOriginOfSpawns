@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/panda.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_paws_0.png",
+				"tint": "#F0D8C8"
+			}
+		}
+	]
+}

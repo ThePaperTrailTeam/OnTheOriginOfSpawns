@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/panda.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sore_loser_0.png",
+				"tint": "#C01818"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sore_loser_1.png",
+				"tint": "#6A0808"
+			}
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/panda.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bamboo_armor_0.png",
+				"tint": "#5AB030"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bamboo_armor_1.png",
+				"tint": "#2A6A14"
+			}
+		}
+	]
+}

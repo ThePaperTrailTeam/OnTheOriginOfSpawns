@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/panda.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sucker_punch_0.png",
+				"tint": "#E8A0A8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sucker_punch_1.png",
+				"tint": "#8A3040"
+			}
+		}
+	]
+}

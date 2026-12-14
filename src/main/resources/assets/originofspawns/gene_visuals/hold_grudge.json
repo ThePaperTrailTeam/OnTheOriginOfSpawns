@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/panda.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hold_grudge_0.png",
+				"tint": "#F0C0C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hold_grudge_1.png",
+				"tint": "#B04050"
+			}
+		}
+	]
+}
