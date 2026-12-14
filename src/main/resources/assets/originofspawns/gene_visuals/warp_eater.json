@@ -5,14 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/warp_eater_0.png",
-				"tint": "#20A0A8"
+				"tint": "#2E8A8A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/warp_eater_1.png",
-				"tint": "#70E0D8"
+				"tint": "#6CBCB4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/warp_eater_2.png",
+				"tint": "#2E8A8A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/warp_eater_3.png",
+				"tint": "#6CBCB4"
 			}
 		}
 	]

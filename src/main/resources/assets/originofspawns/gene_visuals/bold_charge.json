@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bold_charge_0.png",
-				"tint": "#2050C8"
+				"tint": "#6A3E2A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bold_charge_1.png",
+				"tint": "#6A3E2A"
 			}
 		}
 	]

@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/big_litter_1.png",
 				"tint": "#B07A60"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/big_litter_2.png",
+				"tint": "#F5C8B0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/big_litter_3.png",
+				"tint": "#B07A60"
+			}
 		}
 	]
 }

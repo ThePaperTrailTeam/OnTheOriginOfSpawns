@@ -5,13 +5,27 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/gore_0.png",
-				"tint": "#C01010"
+				"tint": "#9A2626"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/gore_1.png",
+				"tint": "#6A0808"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/gore_2.png",
+				"tint": "#9A2626"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/gore_3.png",
 				"tint": "#6A0808"
 			}
 		}

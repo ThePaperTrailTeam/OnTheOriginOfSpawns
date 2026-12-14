@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/root_feet_2.png",
 				"tint": "#C8A890"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/root_feet_3.png",
+				"tint": "#231D19"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/root_feet_4.png",
+				"tint": "#5A4A40"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/root_feet_5.png",
+				"tint": "#C8A890"
+			}
 		}
 	]
 }

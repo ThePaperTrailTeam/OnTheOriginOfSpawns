@@ -12,14 +12,35 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/overworld_hide_1.png",
-				"tint": "#5AAE34"
+				"tint": "#4E9A34"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/overworld_hide_2.png",
-				"tint": "#9AE05A"
+				"tint": "#86BC52"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/overworld_hide_3.png",
+				"tint": "#3A7A24"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/overworld_hide_4.png",
+				"tint": "#4E9A34"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/overworld_hide_5.png",
+				"tint": "#86BC52"
 			}
 		}
 	]

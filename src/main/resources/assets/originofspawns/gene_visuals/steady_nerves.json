@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/steady_nerves_1.png",
 				"tint": "#2B1B13"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/steady_nerves_2.png",
+				"tint": "#4A2A1A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/steady_nerves_3.png",
+				"tint": "#2B1B13"
+			}
 		}
 	]
 }

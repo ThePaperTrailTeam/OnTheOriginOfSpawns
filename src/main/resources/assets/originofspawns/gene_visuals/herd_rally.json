@@ -5,14 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_rally_0.png",
-				"tint": "#D01818"
+				"tint": "#A85A48"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_rally_1.png",
-				"tint": "#F0E0D0"
+				"tint": "#E8B49A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/herd_rally_2.png",
+				"tint": "#A85A48"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/herd_rally_3.png",
+				"tint": "#E8B49A"
 			}
 		}
 	]

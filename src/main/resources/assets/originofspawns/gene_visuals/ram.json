@@ -21,6 +21,27 @@
 				"texture": "originofspawns:textures/gene_marks/ram_2.png",
 				"tint": "#3A2418"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_3.png",
+				"tint": "#6A4A38"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_4.png",
+				"tint": "#D8B898"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_5.png",
+				"tint": "#3A2418"
+			}
 		}
 	]
 }

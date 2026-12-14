@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/rock_hide_1.png",
 				"tint": "#5A5652"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rock_hide_2.png",
+				"tint": "#8A8680"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rock_hide_3.png",
+				"tint": "#5A5652"
+			}
 		}
 	]
 }

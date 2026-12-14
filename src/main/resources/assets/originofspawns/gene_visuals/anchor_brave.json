@@ -5,20 +5,34 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/anchor_brave_0.png",
-				"tint": "#A030F0"
+				"tint": "#8442B4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/anchor_brave_1.png",
-				"tint": "#F0C0F5"
+				"tint": "#D8B4E8"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/anchor_brave_2.png",
+				"tint": "#6A2A9A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/anchor_brave_3.png",
+				"tint": "#8442B4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/anchor_brave_4.png",
 				"tint": "#6A2A9A"
 			}
 		}

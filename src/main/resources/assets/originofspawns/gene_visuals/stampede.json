@@ -14,6 +14,20 @@
 				"texture": "originofspawns:textures/gene_marks/stampede_1.png",
 				"tint": "#8A7A60"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stampede_2.png",
+				"tint": "#C8B490"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stampede_3.png",
+				"tint": "#8A7A60"
+			}
 		}
 	]
 }

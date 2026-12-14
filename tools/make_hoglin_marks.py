@@ -73,9 +73,9 @@ from make_zombified_piglin_marks import box_faces, model_image, write_all
 REGION_MAP = "originofspawns:textures/region/hoglin.png"
 
 
-def Mark(tint):
+def Mark(tint, **kw):
     """Return a mark for the 128x64 texture of the hoglin."""
-    return TextureMark(tint, size=128, height=64)
+    return TextureMark(tint, size=128, height=64, **kw)
 
 BODY = box_faces(1, 1, 16, 14, 26)
 MANE = {"right": (90, 52, 19, 10), "left": (109, 52, 19, 10)}
@@ -208,7 +208,7 @@ def sky_toss():
 
 
 def gore():
-    red = Mark("#C01010")
+    red = Mark("#9A2626")
     dark = Mark("#6A0606")
     for tusk in TUSKS:
         put(red, tusk, ALL, rows=range(0, 4))
@@ -272,8 +272,10 @@ def stampede():
 
 
 def long_run():
-    dark = Mark("#4A2A1A")
-    pale = Mark("#F8C8A0")
+    # Long, lean legs: a soft shade down the edges of each leg, and a lit
+    # line down the middle of the front and the back.
+    dark = Mark("#8A4A30", alpha=200)
+    pale = Mark("#EDBC98", alpha=170)
     for leg in LEGS:
         w = leg["front"][2]
         put(dark, leg, SIDES, cols=(0, w - 1))
@@ -372,12 +374,14 @@ def bristle_mat_model():
 
 
 def blast_hide():
-    burnt = Mark("#3A2014")
-    black = Mark("#160C08")
+    # A blast-scarred hide: patches of burnt hide with a charred middle on
+    # the back, the flanks, and the ends of the body.
+    burnt = Mark("#5A3020")
+    black = Mark("#2A160E")
     for x, y, f, col, row in pixels(BODY, ("top",) + FLANKS + ("front", "back")):
         n = noise100(x // 2, y // 2, 5301)
-        if n < 55:
-            (black if n < 20 else burnt).put((x, y))
+        if n < 35:
+            (black if n < 12 else burnt).put((x, y))
     return [burnt, black]
 
 
@@ -437,7 +441,7 @@ def herd_call():
     # A wide, open snout: the end of the snout is a wide, open mouth, dark
     # with a red inside, large nostrils, and the open mouth goes back along
     # the low edge of each side of the head.
-    dark = Mark("#1A0604")
+    dark = Mark("#3A1612")
     red = Mark("#8A1A1A")
     dark.put([at(HEAD, "front", c, r) for c in range(14) for r in range(6) if r in (0, 5) or c in (0, 13)])
     red.put([at(HEAD, "front", c, r) for c in range(1, 13) for r in range(1, 5)])
@@ -483,8 +487,8 @@ def mourning_herd():
     # Dark, wet eyes: each eye is dark, with a wet, white glint, and dark,
     # wet tear streaks two pixels wide run down from it, on the face down to
     # the snout and on the side of the head beside it.
-    dark = Mark("#140A08")
-    glint = Mark("#E8F4FF")
+    dark = Mark("#3A2018")
+    glint = Mark("#E2ECF0")
     tear = Mark("#3A2018")
     wet = Mark("#7A5A50")
     eye_block(dark, dark, size=3)
@@ -501,10 +505,10 @@ def mourning_herd():
 
 
 def herd_rally():
-    # Red ear tags: each ear is red, with a pale tag ring on its top and its
-    # bottom.
-    red = Mark("#D01818")
-    ring = Mark("#F0E0D0")
+    # Torn ears of a herd leader: each ear is a darker, flushed hide, with a
+    # pale notch torn out of its top and its bottom.
+    red = Mark("#A85A48")
+    ring = Mark("#E8B49A")
     for ear in EARS:
         for x, y, f, col, row in pixels(ear, ALL):
             if f in ("top", "bottom") and (col, row) in ((2, 1), (3, 1), (2, 2), (3, 2)):
@@ -525,16 +529,16 @@ def fungus_guard():
 # The Fearless.
 
 def warp_eater():
-    blue = Mark("#20A0A8")
-    pale = Mark("#70E0D8")
+    blue = Mark("#2E8A8A")
+    pale = Mark("#6CBCB4")
     speckle([blue, pale], HEAD, ("top",), 55, 6101, rows=range(10, 19), grain=2)
     speckle([blue, pale], HEAD, ("front",), 60, 6102, grain=2)
     return [blue, pale]
 
 
 def portal_walker():
-    spark = Mark("#C040FF")
-    bright = Mark("#F0B0FF")
+    spark = Mark("#9A4AC4")
+    bright = Mark("#D8B0E6")
     speckle([spark, bright], BODY, ("top",) + FLANKS + ("front", "back"), 9, 6201)
     return [spark, bright]
 
@@ -542,8 +546,8 @@ def portal_walker():
 def anchor_brave():
     # A glowing purple eye: the right eye is a bright purple block of 3x3,
     # with a purple glow round it, on the face and on the side of the head.
-    purple = Mark("#A030F0")
-    bright = Mark("#F0C0FF")
+    purple = Mark("#8442B4")
+    bright = Mark("#D8B4E8")
     glow = Mark("#6A2A9A")
     c0, r0 = EYES[0]
     for c in range(c0, c0 + 3):
@@ -575,8 +579,8 @@ def overworld_hide():
     # on the back and on the flanks, each with dark moss at its edge and
     # bright tufts of grass in it.
     moss = Mark("#3A7A24")
-    grass = Mark("#5AAE34")
-    tuft = Mark("#9AE05A")
+    grass = Mark("#4E9A34")
+    tuft = Mark("#86BC52")
     clumps = (("top", 4, 5, 3.5, 3), ("top", 11, 14, 3, 4), ("top", 5, 21, 3, 3),
               ("right", 6, 4, 4, 2.5), ("right", 18, 3, 3.5, 2.5), ("right", 12, 10, 3, 2.5),
               ("left", 8, 3, 3.5, 2.5), ("left", 20, 5, 4, 2.5), ("left", 14, 11, 3, 2.5))
@@ -591,11 +595,13 @@ def overworld_hide():
 
 
 def bold_charge():
-    blue = Mark("#2050C8")
+    # Bristly legs: thick bands of dark, bristly fur round the high legs and
+    # above the hooves.
+    bristle = Mark("#6A3E2A")
     for leg in LEGS:
         h = height(leg)
-        put(blue, leg, SIDES, rows=(2, 3, h - 6, h - 5))
-    return [blue]
+        put(bristle, leg, SIDES, rows=(2, 3, h - 6, h - 5))
+    return [bristle]
 
 
 GENES = {
@@ -621,4 +627,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="hoglin genes",
-              texture="assets/minecraft/textures/entity/hoglin/hoglin.png")
+              texture="assets/minecraft/textures/entity/hoglin/hoglin.png", fur=tuple(GENES))
