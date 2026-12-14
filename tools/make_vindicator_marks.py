@@ -84,7 +84,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_illager_region_map import HAND_PIXELS
 from make_pillager_marks import ALL, ARM, BODY, COAT, HEAD, LEG, SIDES, STEEL, pixels
@@ -280,7 +280,7 @@ def decapitator_model():
 def bloodlust():
     # Red war paint: two short red bands on each cheek, under the eyes, and a
     # red band across the brow above the eyebrows.
-    red = Mark("#B81818")
+    red = Mark("#982A28")
     red.put([(8, 15), (9, 15), (8, 16), (14, 15), (15, 15), (15, 16)])
     red.put([(x, 11) for x in range(9, 15)])
     return [red]
@@ -290,8 +290,8 @@ def rage():
     # Bared teeth: the mouth is wider, with white teeth and dark gaps at the
     # sides of the mouth (x 9, 10, 13, and 14). The nose hides the middle of
     # the mouth.
-    tooth = Mark("#E8E8E0")
-    gap = Mark("#201818")
+    tooth = Mark("#D6D2C6")
+    gap = Mark("#2E2222")
     tooth.put([(9, 16), (10, 17), (13, 17), (14, 16)])
     gap.put([(10, 16), (9, 17), (13, 16), (14, 17)])
     return [tooth, gap]
@@ -316,7 +316,7 @@ def howl():
     # A wide, open mouth: a dark mouth on rows 15 to 17, wider than the
     # vanilla mouth, with a red tongue at its bottom. The nose hides the
     # middle of the mouth, so the mouth shows at its sides.
-    dark = Mark("#140A0A")
+    dark = Mark("#2A1A1C")
     tongue = Mark("#A83030")
     dark.put([(x, y) for x in range(9, 15) for y in (15, 16)])
     dark.put([(9, 17), (14, 17)])
@@ -327,7 +327,7 @@ def howl():
 def fury():
     # Red veins: on each face of the sleeves, a red vein that runs down the
     # arm and branches twice.
-    vein = Mark("#C02020")
+    vein = Mark("#9A2A2A")
     for x, y, face, col, row in sleeve_pixels(0, 9):
         main = col == (1 if row < 4 else 2)
         branch = (row, col) in ((3, 0), (6, 3), (7, 3), (8, 0))
@@ -553,7 +553,7 @@ def ruthless():
     # A cold, narrow stare: a heavy black brow across the face over the eyes
     # (row 13), gray eye whites, pale icy pupils, and dark lower lids under
     # the eyes.
-    brow = Mark("#141414")
+    brow = Mark("#2A2A2E")
     white = Mark("#7A8484")
     ice = Mark("#C8E8F0")
     lid = Mark("#3A3E3E")
@@ -700,8 +700,8 @@ def alarm_bell():
     # A small bell on the belt: a gold bell with a pale top, a dark mouth, and
     # a clapper, on the left side of the coat at the hip, and its top on the
     # edge of the front.
-    gold = Mark("#E0B030")
-    pale = Mark("#F8E080")
+    gold = Mark("#C8A03A")
+    pale = Mark("#E0CC80")
     dark = Mark("#6A4A10")
     x0, y0 = COAT["left"][:2]
     pale.put((x0 + 2, y0 + 6))
@@ -762,12 +762,26 @@ MODEL_MAKERS = [gash_model, hatchet_model, decapitator_model, torchbearer_model,
                 looting_model, deflect_model, watchman_model]
 
 
+VINDICATOR = vanilla("assets/minecraft/textures/entity/illager/vindicator.png")
+
+# The genes whose marks keep the noise of the coat, with the depth of the
+# noise. A flat mark on the coat looks pasted on.
+FOLLOW = {"bloodlust": 0.5, "fury": 0.6, "thick_blood": 0.9, "battering": 0.8, "bodyguard": 0.8,
+          "stand_ground": 0.6, "door_splitter": 0.6, "bracer": 0.6, "death_wish": 0.6, "golem_smasher": 0.7,
+          "pillage_run": 0.7, "shatterer": 0.6, "sunder": 0.6, "chop": 0.6}
+
+
 def main():
     os.makedirs(MARK_DIR, exist_ok=True)
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(mark, VINDICATOR, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:
