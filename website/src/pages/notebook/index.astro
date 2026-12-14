@@ -1,280 +1,191 @@
 ---
+// The Beagle Notebook, as a player meets it: the chapters of the book, the
+// mob info panel, knowledge, and the records. The pictures come from the game.
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
-import Icon from "../../components/Icon.astro";
-import Status from "../../components/Status.astro";
-import GeneTips from "../../components/GeneTips.astro";
 import site from "../../data/site.json";
-import { t, url } from "../../lib/site.js";
+import { url } from "../../lib/site.js";
 
-const nb = site.notebook;
-const m3 = site.roadmap.find((r) => r.key === "Milestone 3");
-const m4 = nb.m4;
-// The state of a milestone for its badge.
-const badge = (m, key) => (m?.done ? { status: "released", text: undefined } : { status: "planned", text: key });
-const perkByName = Object.fromEntries(site.player.perks.map((p) => [p.name, p]));
-const cats = site.evolution.categories;
-const ribbons = ["#3f7f1c", "#a46a0c", "#1f6f8a", "#6b3a8f", "#4f7f9a", "#8a3a3a", "#3a3a44", "#a8823a", "#2f7f5a", "#3a4a6a", "#2a5a5a", "#7a5a3a", "#6a4a5a", "#7a2a5a", "#6a7a2a", "#3a1a5a", "#7a6a9a", "#5a9a2a", "#b04a1a", "#b06a7a", "#d08a5a", "#4a2a1a", "#9a6a5a", "#7a8a6a", "#3a5a8a", "#7a8aa0", "#c8a020", "#6ab0c8", "#3a8a8a", "#8a4a2a", "#5a5a5a", "#4a6a3a", "#1a4a3a", "#7a7a7a", "#7a3a8a", "#4a3e32", "#3a2c1e", "#8a8078", "#b8c4cc", "#d89a18", "#a89c88", "#4a7a9a", "#2a2a2a", "#c0a070", "#6a7078"];
-// Some ribbons have a text color that is not white.
-const ribbonText = { creaking: "#f0c090", polar_bear: "#1e2a34", bee: "#2a1a08", goat: "#2a2420", llama: "#3a2a18" };
-const initials = (name) => name.split(" ").map((w) => w[0]).join("").toUpperCase();
+const { start, records, player } = site;
+const shot = (f) => url(`shots/guide/${f}.jpg`);
+const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`);
+const stalkers = site.families.find((f) => f.species === "zombie" && f.slot === 1);
+const stalkerGenes = site.genes.filter((g) => g.family === stalkers.id).slice(0, 3);
+const slots = player.slots;
+
+const chapters = [
+  {
+    id: "contents", title: "Contents", shot: "notebook-contents",
+    alt: "The Contents chapter: the mobs in their groups, with a silhouette for each mob that you have not met",
+    caption: "The Contents. A silhouette and \"???\" mark a mob that you have not met.",
+    text: [
+      "The first chapter lists each mob in its group, as the mob pages of this guide do. A mob that you have not met shows only its shadow.",
+      "A mob counts as met when you stay near one for 8 seconds, or kill one. Click a mob to open its pages.",
+      "The top of the page gives your knowledge and the knowledge that opens your next slot.",
+    ],
+  },
+  {
+    id: "genes", title: "A mob: Genes", shot: "notebook-genes",
+    alt: "The Genes tab of the zombie, with a field sketch at the left and bars for each biome type at the right",
+    caption: "The Genes tab. The letters are the six biome types: hot, cold, wet, mild, Nether, and End.",
+    text: [
+      "Each mob has four tabs at the right edge of the book. The left page always shows a field sketch: the mob with the genes of the biome type that you select. Drag the sketch to turn it.",
+      "The Genes tab shows how common each gene is in each biome type. A long bar means that most of these mobs carry the gene. Point at a bar to read the percent. A gene that you have not learned shows \"???\".",
+    ],
+  },
+  {
+    id: "families", title: "A mob: Families", shot: "notebook-family-open",
+    alt: "The Families tab with the Ambushers open: their tiers, gains, and costs",
+    caption: "The Families tab, with one family open. Gains are in ink, costs in red ink.",
+    text: [
+      "The Families tab draws the families as a tree: the five major families are branches, the minor families are twigs, and the hybrids link two branches.",
+      "Click a family to read its gains and its costs at each tier. A family that you have not met stays \"???\".",
+      "You learn a family in a fight: kill a mob of the family, or die to one. Stay within 16 blocks of one for 8 seconds, and you see its name, but its genes stay \"???\".",
+    ],
+  },
+  {
+    id: "history", title: "A mob: History", shot: "notebook-history",
+    alt: "The History tab: a chart of the genes over 30 days",
+    caption: "The History tab. Each line is one gene over the last 30 days.",
+    text: [
+      "The History tab is the record of your deeds. When you burn zombies for a week, you see the fire gene climb. A band marks the days when the mob was extinct in that biome type.",
+      "Under the sketch, the notebook writes a prediction when a gene rises fast, for example: \"In the temperate biomes, the zombies move toward: resist iron golems.\"",
+    ],
+  },
+  {
+    id: "tree", title: "A mob: Tree", shot: "notebook-tree",
+    alt: "The Tree tab: the families of the zombie with the day that each one split",
+    caption: "The Tree tab: the day that each family first showed up.",
+    text: ["The Tree tab gives the day that each family split from the plain mob. In an old world it tells the story of your fights."],
+  },
+  {
+    id: "player", title: "Player", shot: "notebook-player",
+    alt: "The Player chapter: the inherited gene, the families, the knowledge, the school, and the slots",
+    caption: "The Player chapter. The Slots tab is at the left, the Perks tab at the right edge.",
+    text: [
+      "This chapter is about you: your inherited gene and its tier, your main and second family, your knowledge, your school, and your epigenetic buff.",
+      `The Slots tab has ${slots.length + 1} gene slots. Your knowledge opens them, from ${slots[1].knowledge} to ${slots.at(-1).knowledge}. Click an empty slot, then click a perk on the Perks tab.`,
+    ],
+    link: ["player/", "Read about the perks, the classes, and the schools"],
+  },
+  {
+    id: "convergence", title: "Convergence", shot: "notebook-convergence",
+    alt: "The Convergence chapter: the spiders and the zombies of the hot biomes resist fire",
+    caption: "Two species found the same answer to your fire.",
+    text: ["When two different mobs evolve the same kind of answer in the same biome type, the notebook writes it here. If you burn everything in the desert, the spiders and the zombies there both learn to resist fire."],
+  },
+  {
+    id: "records", title: "Records", shot: "notebook-records",
+    alt: "The Records chapter: a list of twelve records with check marks",
+    caption: "The Records. Each one takes its name from a chapter of \"On the Origin of Species\".",
+    text: [`The last chapter keeps ${records.length} records, with the day that you got each one. They are also advancements.`],
+  },
+];
 ---
-<Layout title="Beagle Notebook" description="The Beagle Notebook, the mob info panel, and the player perks of On the Origin of Spawns.">
-  <PageHeader eyebrow={nb.itemName} title="Record each species">
-    The Beagle Notebook is an item. It has a tab for each species. Each species tab has a gene page and a family page.
+<Layout title="The notebook" description="The Beagle Notebook of On the Origin of Spawns: how to make it, each chapter and tab, the mob info panel, knowledge, and the records.">
+  <PageHeader eyebrow="The notebook" title="The Beagle Notebook">
+    Your record of each mob that you meet, and the place of your perks. Craft it from a {list(start.notebookRecipe)}, in any order on the grid.
   </PageHeader>
 
-  <GeneTips />
   <div class="page container">
-    <section>
-      <div class="book">
-        <div class="ribbons" role="group" aria-label="Species">
-          {site.species.map((sp, i) => (
-            <button class="ribbon" type="button" data-species-btn={sp.id} aria-pressed={i === 0 ? "true" : "false"} style={`--rib:${ribbons[i % ribbons.length]}${ribbonText[sp.id] ? `;--rib-text:${ribbonText[sp.id]}` : ""}`} title={sp.name}>{sp.name}</button>
-          ))}
-          <button class="ribbon" type="button" disabled style="--rib:#6b6b6b" data-tip="The passive mobs and the villagers come in milestone 6">More</button>
-        </div>
-        <div class="spread" id="spread">
-          <div class="sheet left" id="sheet-genes-left">
-            <img class="sketch" id="sketch" alt="" height="160" />
-            {site.species.map((sp, i) => (
-              <div data-species-panel={sp.id} hidden={i !== 0}>
-                <h3>{sp.name}</h3>
-                <p class="ink">{sp.intro || "The common zombie. It changes in each biome category. Its marks tell its history."}</p>
-              </div>
-            ))}
-            <h4>Biome category</h4>
-            <div class="cats" id="book-cats">
-              {cats.map((c) => <button type="button" class="cat" data-cat={c.id} aria-pressed={c.id === "temperate" ? "true" : "false"}><Icon name={c.id} />{c.name}</button>)}
-            </div>
-            <span class="folio">1</span>
-          </div>
-          <div class="sheet right" id="sheet-genes-right">
-            <h3>{t("screen.originofspawns.notebook.section.genes", "Genes")}: <span id="book-cat-name">{cats.find((c) => c.id === "temperate")?.name}</span></h3>
-            <div id="book-freq"></div>
-            <p class="ink">The bars show the pool of this biome category in the <a href={url("evolution/#simulator")}>pool simulator</a>. Kill mobs there to change them.</p>
-            <span class="folio">2</span>
-          </div>
-          <div class="sheet left" id="sheet-fam-left" hidden>
-            <h3>{t("screen.originofspawns.notebook.section.families", "Families")}</h3>
-            <p class="found-count" id="found-count"></p>
-            <p class="ink">Each name links to its family on the families page.</p>
-            <h4>{t("screen.originofspawns.notebook.kind.pure", "Pure families")}</h4>
-            <div class="found" data-kind="pure"></div>
-            <h4>{t("screen.originofspawns.notebook.kind.hybrid", "Hybrids")}</h4>
-            <div class="found" data-kind="hybrid"></div>
-            <h4>{t("screen.originofspawns.notebook.kind.neutral", "Neutral")}</h4>
-            <div class="found" data-kind="neutral"></div>
-            <span class="folio">3</span>
-          </div>
-          <div class="sheet right" id="sheet-fam-right" hidden>
-            <h4>{t("screen.originofspawns.notebook.kind.minor", "Minor families")}</h4>
-            <div class="found" data-kind="minor"></div>
+    <nav class="toc" aria-label="Chapters">
+      {chapters.map((c) => <a href={`#${c.id}`}>{c.title}</a>)}
+      <a href="#panel">The info panel</a>
+      <a href="#knowledge">Knowledge</a>
+      <a href="#owners">Owners</a>
+    </nav>
 
-            <span class="folio">4</span>
-          </div>
-          <div class="edge-tabs" role="group" aria-label="Notebook pages">
-            <button type="button" class="edge-tab" data-tab="genes" aria-pressed="true">{t("screen.originofspawns.notebook.section.genes", "Genes")}</button>
-            <button type="button" class="edge-tab" data-tab="families" aria-pressed="false">{t("screen.originofspawns.notebook.section.families", "Families")}</button>
-          </div>
-        </div>
+    <section class="opening">
+      <div class="prose">
+        <p>The first time that you open the notebook, it asks you to pick your inherited gene and your school. The <a href={url("start/#notebook")}>getting started guide</a> takes you through these pages.</p>
+        <p>After that, the notebook opens as a book with ribbons. The ribbons at the top open the chapters. Tabs at the right edge open the parts of a chapter.</p>
       </div>
-      <p class="muted small center">The notebook shows all the genes and families of each species. The gene bars read the pools of the simulator on the Evolution page, and your browser keeps them.</p>
+      <figure class="plate shot-plate">
+        <div class="plate-frame"><img src={shot("notebook-in-hand")} alt="A player holds the Beagle Notebook" width="854" height="480" loading="lazy" /></div>
+        <figcaption><span class="no">Fig. 1.</span> The {start.notebookName} in your hand.</figcaption>
+      </figure>
     </section>
 
-    <section class="section grid grid-2 info">
-      <div class="section-head">
-        <div class="eyebrow">In the game</div>
-        <h2>The mob info panel</h2>
-        <p>When you look at a mob, a small panel shows at the top of the screen. It shows the family of the mob and its dominant genes. Mods such as AppleSkin and Jade show information in a similar way. The scene uses the species of the open notebook tab.</p>
-        <div class="row">
-          <button class="btn sm" type="button" id="info-next">Look at a different mob</button>
-          <button class="btn sm" type="button" id="info-night" aria-pressed="false">Night</button>
+    {chapters.map((c, i) => (
+      <section class="chapter" id={c.id}>
+        <div class="text">
+          <h2>{c.title}</h2>
+          <div class="prose">{c.text.map((x) => <p>{x}</p>)}</div>
+          {c.link && <p class="more"><a href={url(c.link[0])}>{c.link[1]}</a></p>}
+          {c.id === "records" && (
+            <ol class="records">{records.map((r) => <li><span class="r">{r.title}</span> <span class="muted">{r.text}.</span></li>)}</ol>
+          )}
         </div>
-      </div>
-      <div class="scene" id="scene">
-        <div class="mob-info" id="mob-info"></div>
-        <img id="scene-shot" alt="" height="200" />
-        <div class="crosshair" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <section class="section" id="perks">
-      <div class="section-head">
-        <div class="eyebrow"><Status {...badge(m3, "Milestone 3")} /></div>
-        <h2>Knowledge and perks</h2>
-        <p>The notebook shows a knowledge percentage. It is the part of all notebook entries that you filled. The knowledge percentage sets the number of perk slots.</p>
-      </div>
-      <div class="grid grid-2">
-        <div class="card">
-          <h3>Perk slots</h3>
-          <div class="slots">
-            {nb.knowledge.map((k) => (
-              <div class="slot-row">
-                <span class="small muted">{k.knowledge}</span>
-                <div class="xp"><span style={`--w:${Math.max(3, parseFloat(k.knowledge))}%`}></span></div>
-                <span class="small"><b>{k.slots}</b> {k.slots === "1" ? "slot" : "slots"}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-        <div class="card">
-          <h3>The {site.perks.length} perks</h3>
-          <p class="muted small">Each perk has a gain and a cost. You pay XP levels to take a perk. Some perks cannot be used together. Point at a slot to read a perk.</p>
-          <div class="perks">
-            {site.perks.map((p, i) => (
-              <>
-                <span class="mc-slot perk" tabindex="0" data-tip-ref={`tip-perk-${i}`}>{perkByName[p.name] ? <img src={url(`img/player/perk/${perkByName[p.name].id}.png`)} alt={p.name} width="30" height="30" /> : initials(p.name)}</span>
-                <template id={`tip-perk-${i}`}>
-                  <div class="t-name t-gold">{p.name}</div>
-                  <div class="t-gain">+ {p.gain}</div>
-                  <div class="t-loss">- {p.cost}</div>
-                  <div class="t-gray">{perkByName[p.name] ? `${perkByName[p.name].xp} XP levels` : "Milestone 3"}</div>
-                </template>
-              </>
-            ))}
-          </div>
-        </div>
-      </div>
-      {m3 && <p class="muted small" style="margin-top: var(--s-3)">{m3.done ? <>The <a href={url("player/")}>player page</a> explains each perk, the classes, the schools, and epigenetics.</> : "Milestone 3 adds the perks and the knowledge percentage."}</p>}
-    </section>
-
-    {m4 && (
-      <section class="section">
-        <div class="section-head">
-          <div class="eyebrow"><Status {...badge(m4, "Milestone 4")} /></div>
-          <h2>The full notebook</h2>
-        </div>
-        <div class="callout"><ul class="muted">{m4.items.map((x) => <li>{x}</li>)}</ul></div>
+        <figure class="plate shot-plate">
+          <div class="plate-frame"><img src={shot(c.shot)} alt={c.alt} width="854" height="480" loading="lazy" /></div>
+          <figcaption><span class="no">Fig. {i + 2}.</span> {c.caption}</figcaption>
+        </figure>
       </section>
-    )}
+    ))}
+
+    <section class="chapter" id="panel">
+      <div class="text">
+        <h2>The mob info panel</h2>
+        <div class="prose">
+          <p>You do not need the notebook in your hand for this. Put your crosshair on a mob, and a small panel at the top of the screen gives its family and its genes.</p>
+          <p>The genes in gold belong to the family of the mob. The gray ones are extra genes. The panel shows only what you know: an unknown family shows "???", and a family that you have only seen hides its genes. A mob that is almost invisible hides its panel until it is near you.</p>
+        </div>
+      </div>
+      <div class="panel-demo">
+        <div class="mob-info">
+          <div class="n">{stalkers.name} (Major family)</div>
+          {stalkerGenes.map((g) => <div class="g" style="color:#e8d27a">{g.name}</div>)}
+        </div>
+        <p class="caption">The panel over a zombie of the {stalkers.name}.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="knowledge">
+      <div class="text">
+        <h2>Knowledge</h2>
+        <div class="prose">
+          <p>Knowledge is the part of the book that you have filled. Each family that you know and each gene that you know counts. A family that you have only seen counts for half.</p>
+          <p>Knowledge opens your perk slots. There are {site.genes.length.toLocaleString("en")} genes and {site.families.length} families, so the last slot is the work of a long world.</p>
+        </div>
+      </div>
+      <table class="slots">
+        <thead><tr><th>Knowledge</th><th>Perk slots</th></tr></thead>
+        <tbody>{slots.map((s) => <tr><td>{s.knowledge}</td><td>{s.slots}</td></tr>)}</tbody>
+      </table>
+    </section>
+
+    <section class="chapter" id="owners">
+      <div class="text">
+        <h2>Your notebook and other notebooks</h2>
+        <div class="prose">
+          <p>The first player that opens a notebook owns it. Its tooltip shows the name of the owner. A notebook of another player opens read-only: you can read it, but you learn nothing from it.</p>
+          <p>To give your pages to friends, take your notebooks to a Royal Society desk. <a href={url("royal-society/")}>Read about the Royal Society.</a></p>
+        </div>
+      </div>
+    </section>
   </div>
 </Layout>
 
-<script>
-  import "../../scripts/notebook.js";
-</script>
-
 <style>
-  .center { text-align: center; margin-top: var(--s-4); }
-  .book {
-    position: relative; max-width: 1040px; margin: var(--s-6) auto 0; padding: var(--s-4);
-    background: linear-gradient(#6b3a20, var(--leather)); border-radius: 10px;
-    box-shadow: inset 0 0 0 2px #2e170b, inset 0 3px 0 #8a5132, 0 24px 48px -24px rgba(0, 0, 0, 0.6);
-    perspective: 1800px;
-  }
-  /* The ribbons shrink to stay over the book. When they do not fit, they scroll. */
-  .ribbons { position: absolute; top: -40px; left: 40px; right: 40px; padding-top: 14px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
-  .ribbons::-webkit-scrollbar { display: none; }
-  .ribbon {
-    flex: 0 1 72px; min-width: min-content; padding: 18px 2px 7px; border: 0; color: var(--rib-text, #fff); cursor: pointer;
-    font: 500 0.68rem / 1 var(--font-display); background: var(--rib);
-    /* The forked end of the ribbon points away from the book. */
-    clip-path: polygon(0 0, 50% 18%, 100% 0, 100% 100%, 0 100%);
-    transform: translateY(var(--ty, 0)); transition: transform 140ms ease;
-  }
-  .ribbon:hover { --ty: -3px; }
-  .ribbon[aria-pressed="true"] { --ty: -8px; }
-  .ribbon:disabled { cursor: not-allowed; filter: saturate(0.4) brightness(0.8); }
-  .spread {
-    position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 440px;
-    background: var(--paper); color: var(--ink); border-radius: 4px; transform-style: preserve-3d;
-  }
-  .spread::before {
-    content: ""; position: absolute; inset: 0 calc(50% - 14px); z-index: 2; pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.2) 45%, rgba(0, 0, 0, 0.28) 50%, rgba(0, 0, 0, 0.2) 55%, transparent);
-  }
-  .sheet {
-    position: relative; min-width: 0; padding: var(--s-6) var(--s-6) var(--s-7); font-family: var(--font-hand);
-    background: repeating-linear-gradient(transparent 0 27px, rgba(58, 42, 26, 0.12) 27px 28px), linear-gradient(90deg, var(--paper), var(--paper-2));
-  }
-  .sheet.right { background: repeating-linear-gradient(transparent 0 27px, rgba(58, 42, 26, 0.12) 27px 28px), linear-gradient(270deg, var(--paper), var(--paper-2)); }
-  .sheet h3, .sheet h4 { font-family: var(--font-display); color: var(--ink); font-weight: 600; }
-  .sheet h3 { font-size: var(--fs-lg); margin-bottom: var(--s-2); }
-  .sheet h4 { font-size: var(--fs-sm); margin: var(--s-4) 0 var(--s-2); }
-  .sheet a { color: #2f5d0c; font-weight: 600; }
-  .ink { font-style: italic; color: #6a4a2a; }
-  .folio { position: absolute; bottom: var(--s-3); font: 500 var(--fs-xs) / 1 var(--font-display); opacity: 0.55; }
-  .left .folio { left: var(--s-6); }
-  .right .folio { right: var(--s-6); }
-  .sketch { float: right; height: 160px; width: auto; max-width: 40%; object-fit: contain; margin: 0 0 var(--s-2) var(--s-3); filter: sepia(0.35) contrast(0.95); }
-  .sketch:not([src]) { display: none; }
-  .cats { display: flex; flex-wrap: wrap; gap: 6px; }
-  .cat {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px; border-radius: 6px; cursor: pointer;
-    border: 1px solid rgba(58, 42, 26, 0.35); background: rgba(255, 255, 255, 0.25); color: var(--ink);
-    font: 500 var(--fs-xs) / 1.2 var(--font-display);
-  }
-  .cat :global(svg) { width: 14px; height: 14px; }
-  .cat[aria-pressed="true"] { background: #3f7f1c; color: #fff; border-color: #2a5a10; }
-  .edge-tabs { position: absolute; right: -40px; top: 40px; display: grid; gap: 6px; z-index: 3; }
-  .edge-tab {
-    writing-mode: vertical-rl; padding: 10px 6px; border: 0; border-radius: 0 6px 6px 0; cursor: pointer;
-    background: #c9b27a; color: var(--ink); font: 500 var(--fs-xs) / 1 var(--font-display);
-    transition: transform 120ms ease, background 120ms ease;
-  }
-  .edge-tab[aria-pressed="true"] { background: var(--paper); transform: translateX(-4px); }
-  .found-count { font: 500 var(--fs-sm) / 1.4 var(--font-display); }
-  @media (max-width: 1120px) { .edge-tabs { right: -34px; } }
-  @media (max-width: 760px) {
-    .spread { grid-template-columns: 1fr; }
-    .spread::before { display: none; }
-    .sheet { padding: var(--s-5) var(--s-4) var(--s-7); }
-    .sheet.right { border-top: 1px dashed rgba(58, 42, 26, 0.35); }
-    .left .folio { left: var(--s-4); }
-    .right .folio { right: var(--s-4); }
-    .edge-tabs { position: static; display: flex; padding: var(--s-2) var(--s-3) var(--s-3); }
-    .edge-tab { writing-mode: horizontal-tb; border-radius: 6px; }
-    .edge-tab[aria-pressed="true"] { transform: none; box-shadow: inset 0 -3px 0 #3f7f1c; }
-    /* On a phone each ribbon keeps its width, so that each name stays easy to read. */
-    .ribbons { left: var(--s-3); right: var(--s-3); gap: 4px; }
-    .ribbon { flex: none; width: 64px; font-size: 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .book { padding: var(--s-2); }
-  }
+  .toc { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin-bottom: var(--s-6); }
+  .toc a { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--text-muted); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
 
-  .info { align-items: center; }
-  .info .section-head { margin: 0; }
-  .scene {
-    position: relative; overflow: hidden; min-height: 320px; display: grid; justify-items: center;
-    border-radius: var(--radius-lg); border: 1px solid var(--border);
-    background: linear-gradient(transparent 64%, #3f7f1c 64%, #3f7f1c 68%, #6b4a2b 68%), linear-gradient(#7fb8e6, #bfe0f2 64%);
-  }
-  .scene.night { background: linear-gradient(transparent 64%, #1f4310 64%, #1f4310 68%, #3a2816 68%), linear-gradient(#0b1030, #1a2350 64%); }
-  .scene .mob-info { margin-top: var(--s-4); max-width: calc(100% - 24px); height: fit-content; }
-  .scene img { position: absolute; bottom: 10%; height: 200px; width: auto; object-fit: contain; }
-  .scene.night img { filter: brightness(0.55) saturate(0.8); }
-  .scene img:not([src]) { display: none; }
-  .crosshair {
-    position: absolute; left: 50%; top: 52%; width: 18px; height: 18px; transform: translate(-50%, -50%); pointer-events: none; mix-blend-mode: difference;
-    background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat;
-  }
+  .opening, .chapter { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--s-7); align-items: start; }
+  .chapter { padding: var(--s-7) 0; border-top: 1px solid var(--line); }
+  .opening { padding-bottom: var(--s-7); }
+  .chapter:nth-of-type(odd) .text { order: 2; }
+  .text { display: grid; gap: var(--s-4); align-content: start; }
+  .more { font-style: italic; }
+  .records { display: grid; gap: var(--s-1); padding-left: 1.6em; font-size: var(--fs-sm); }
+  .records li { margin: 0; }
+  .records .r { font-family: var(--font-caps); font-size: var(--fs-base); }
+  .panel-demo { display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-6) 0; }
+  .slots { max-width: 360px; border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
+  #owners { grid-template-columns: minmax(0, 1fr); }
 
-  .slots { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
-  .slot-row { display: grid; grid-template-columns: 40px 1fr 64px; gap: var(--s-3); align-items: center; }
-  .perks { display: flex; flex-wrap: wrap; gap: 4px; margin-top: var(--s-4); }
-  .perk { width: 44px; height: 44px; color: #fff; font: 600 var(--fs-xs) / 1 var(--font-display); text-shadow: 1px 1px 0 #000; cursor: help; }
-</style>
-
-<style is:global>
-  .freq { display: grid; grid-template-columns: 100px 1fr 44px; gap: var(--s-2); align-items: center; margin: 6px 0; font-size: var(--fs-sm); }
-  .freq .nm { font-family: var(--font-display); font-weight: 500; }
-  .freq .bar { height: 10px; background: rgba(58, 42, 26, 0.12); border: 1px solid rgba(58, 42, 26, 0.45); }
-  .freq .bar span { display: block; height: 100%; background: var(--fam); transition: width 600ms ease; }
-  .freq .v { font-family: var(--font-display); text-align: right; }
-  .found { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px; font-size: var(--fs-sm); }
-  .found .f { padding: 2px 6px; border: 1px dashed rgba(58, 42, 26, 0.45); }
-  .found a.f { color: var(--ink); font-weight: 400; text-decoration: none; }
-  .found a.f:hover { border-style: solid; }
-  /* The family colors are for the dark page, so the paper uses ink with a mark of the color. */
-  .freq-group { display: flex; align-items: center; gap: 6px; margin: var(--s-3) 0 0; font: 600 var(--fs-xs) / 1 var(--font-display); color: var(--ink); text-transform: uppercase; letter-spacing: 0.06em; }
-  .freq-group::before { content: ""; width: 10px; height: 10px; background: var(--fam); border: 1px solid rgba(58, 42, 26, 0.6); }
-  .page-turn {
-    position: absolute; top: 0; bottom: 0; right: 0; width: 50%; z-index: 4; transform-origin: left center;
-    background: linear-gradient(270deg, var(--paper), var(--paper-2)); box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
-    animation: turn 600ms cubic-bezier(0.4, 0.1, 0.3, 1) forwards; backface-visibility: hidden;
+  @media (max-width: 900px) {
+    .opening, .chapter { grid-template-columns: 1fr; gap: var(--s-5); }
+    .chapter:nth-of-type(odd) .text { order: 0; }
   }
-  .page-turn.back { left: 0; right: auto; transform-origin: right center; animation-name: turn-back; background: linear-gradient(90deg, var(--paper), var(--paper-2)); }
-  @keyframes turn { to { transform: rotateY(-180deg); } }
-  @keyframes turn-back { to { transform: rotateY(180deg); } }
-  @media (max-width: 760px) { .page-turn { width: 100%; } }
 </style>
