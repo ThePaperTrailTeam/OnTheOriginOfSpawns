@@ -62,7 +62,7 @@ its own zone, so that the marks stack:
 The gene model uses the bone body.
 This script needs Pillow.
 """
-from make_gene_marks import Mark as TextureMark, noise100
+from make_gene_marks import Mark as TextureMark, furry, noise100, strand
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import model_image, write_all
 
@@ -159,12 +159,6 @@ def put(mark, cells):
 # strands that run down the body, some pixels of the white fur show through,
 # and its edge is ragged.
 
-def strand(x, y, seed):
-    """Return 0 to 99 for a pixel: a value that is near for the pixels of one
-    strand of fur, which runs down 2 or 3 rows."""
-    return noise100(x, (y + noise100(x, 0, seed) % 3) // 3, seed)
-
-
 def fur(cells, colors, seed, cover=75, alpha=255):
     """Return marks of fur for the cells: colors are (deep, mid, tip).
 
@@ -180,28 +174,6 @@ def fur(cells, colors, seed, cover=75, alpha=255):
         marks[k].put((x, y), 255 if (x + y) % 2 else 235)
     return marks
 
-
-def furry(mark, seed):
-    """Make a flat mark look like fur, in place: drop the pixels of some
-    strands, shade the others along the strand, and return a soft fringe
-    mark for the pixels just under the edge of the mark."""
-    cells = set(mark.pixels)
-    if len(cells) < 8:
-        return []
-    for p in list(cells):
-        s = strand(p[0], p[1], seed)
-        if s < 14:
-            del mark.pixels[p]
-        else:
-            mark.pixels[p] = round(mark.pixels[p] * (0.86 + 0.14 * (s % 3) / 2))
-    fringe = Mark(mark.tint, alpha=110)
-    for x, y in cells:
-        if (x, y + 1) not in cells and strand(x, y + 1, seed) < 45:
-            fringe.put((x, y + 1))
-    return [fringe]
-
-
-# The head.
 
 def long_watch():
     # A scar over the eye: an old, pale scar with pink edges runs from the

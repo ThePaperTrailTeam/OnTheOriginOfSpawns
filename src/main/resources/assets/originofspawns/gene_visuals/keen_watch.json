@@ -21,13 +21,6 @@
 				"texture": "originofspawns:textures/gene_marks/keen_watch_2.png",
 				"tint": "#F4E6C0"
 			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/keen_watch_3.png",
-				"tint": "#A89C88"
-			}
 		}
 	]
 }

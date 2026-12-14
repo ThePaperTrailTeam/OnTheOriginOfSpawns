@@ -191,6 +191,37 @@ def settle(mark, tex=None):
     return mark
 
 
+def strand(x, y, seed):
+    """Return 0 to 99 for a pixel: a value that is near for the pixels of one
+    strand of fur, which runs down 2 or 3 rows."""
+    return noise100(x, (y + noise100(x, 0, seed) % 3) // 3, seed)
+
+
+def furry(mark, seed):
+    """Make a flat mark on fur look like fur, in place.
+
+    The pixels of some strands drop out, so the fur shows through, and the
+    other pixels are shaded along their strand. The function returns a soft
+    fringe mark for the pixels just under the edge of the mark, so the edge
+    is ragged as fur is. A mark with fewer than 8 pixels does not change.
+    """
+    cells = set(mark.pixels)
+    if len(cells) < 8:
+        return []
+    for p in list(cells):
+        s = strand(p[0], p[1], seed)
+        if s < 14:
+            del mark.pixels[p]
+        else:
+            mark.pixels[p] = round(mark.pixels[p] * (0.86 + 0.14 * (s % 3) / 2))
+    fringe = Mark(mark.tint, alpha=110, order=mark.order, regions=mark.regions, materials=mark.materials,
+                  size=mark.size, target=mark.target, height=mark.height)
+    for x, y in cells:
+        if (x, y + 1) not in cells and strand(x, y + 1, seed) < 45:
+            fringe.put((x, y + 1))
+    return [fringe] if fringe.pixels else []
+
+
 def head_side(side, col, row):
     """Return a pixel of a side of the head. Column 0 is next to the face."""
     return (7 - col, 8 + row) if side == 0 else (16 + col, 8 + row)
