@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:iron_golem",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 6
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}

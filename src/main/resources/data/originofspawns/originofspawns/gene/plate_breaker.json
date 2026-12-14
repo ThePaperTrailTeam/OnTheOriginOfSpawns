@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:iron_golem/smasher",
+	"gains": [
+		{
+			"type": "armor_break",
+			"multiplier": 2,
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:night",
+	"family": "originofspawns:iron_golem/forgeborn",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "night",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

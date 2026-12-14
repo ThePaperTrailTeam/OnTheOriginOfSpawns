@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:iron_golem/tosser",
+	"gains": [
+		{
+			"type": "effect_on_hit",
+			"effect": "minecraft:slowness",
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

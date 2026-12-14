@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:iron_golem/tosser",
+	"gains": [
+		{
+			"type": "hit_lift",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

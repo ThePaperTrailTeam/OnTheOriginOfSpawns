@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:iron_golem/smasher",
+	"sub_family": "originofspawns:iron_golem/tosser",
+	"gains": [
+		{
+			"type": "first_strike",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

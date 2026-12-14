@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:iron_golem/villageward",
+	"gains": [
+		{
+			"type": "anger_time",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

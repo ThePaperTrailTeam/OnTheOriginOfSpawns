@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:iron_golem/tosser",
+	"gains": [
+		{
+			"type": "attack_reach",
+			"blocks": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

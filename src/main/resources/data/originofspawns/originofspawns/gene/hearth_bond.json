@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:iron_golem/forgeborn",
+	"sub_family": "originofspawns:iron_golem/villageward",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 3,
+			"when": "near_villager"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

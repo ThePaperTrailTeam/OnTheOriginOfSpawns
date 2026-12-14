@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:iron_golem/villageward",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 32
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

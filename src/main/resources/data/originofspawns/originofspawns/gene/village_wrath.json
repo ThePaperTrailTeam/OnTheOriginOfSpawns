@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:iron_golem/villageward",
+	"gains": [
+		{
+			"type": "damage_dealt_when",
+			"when": "near_villager",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

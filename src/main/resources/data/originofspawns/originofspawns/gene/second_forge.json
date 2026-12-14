@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:iron_golem/forgeborn",
+	"gains": [
+		{
+			"type": "heal_once",
+			"amount": 20
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

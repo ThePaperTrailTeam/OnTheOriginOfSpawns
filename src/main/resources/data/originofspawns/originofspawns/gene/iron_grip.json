@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:iron_golem/tosser",
+	"sub_family": "originofspawns:iron_golem/plateborn",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_explosion",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

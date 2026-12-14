@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:iron_golem/smasher",
+	"gains": [
+		{
+			"type": "shield_break",
+			"seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
