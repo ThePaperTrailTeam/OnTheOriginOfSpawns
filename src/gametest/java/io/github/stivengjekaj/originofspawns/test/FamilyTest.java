@@ -62,6 +62,17 @@ public class FamilyTest {
 	}
 
 	@GameTest
+	public void oneGeneOfAnotherFamilyDoesNotStopAPureFamily(GameTestHelper helper) {
+		FamilyResult result = FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.5F), gene(A, 0.5F), gene(B, 0.9F)));
+		helper.assertValueEqual(result, new FamilyResult(Kind.PURE, Optional.of(A), Optional.empty()), "result");
+		FamilyResult two = FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.5F), gene(A, 0.5F), gene(B, 0.9F),
+				gene(B, 0.9F)));
+		helper.assertValueEqual(two, new FamilyResult(Kind.MINOR, Optional.of(A), Optional.of(B)),
+				"two genes of another family make a minor family");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void moreGenesMakeTheMajorFamily(GameTestHelper helper) {
 		FamilyResult result = FamilyResult.of(List.of(gene(B, 0.9F), gene(A, 0.1F), gene(A, 0.1F)));
 		helper.assertValueEqual(result, new FamilyResult(Kind.MINOR, Optional.of(A), Optional.of(B)), "result");

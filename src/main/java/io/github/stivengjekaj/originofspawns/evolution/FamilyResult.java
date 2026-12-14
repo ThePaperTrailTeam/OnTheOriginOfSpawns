@@ -111,7 +111,7 @@ public record FamilyResult(Kind kind, Optional<Identifier> first, Optional<Ident
 		 */
 		MAJOR(2, 0),
 		/**
-		 * At least 6 points in one family, and no points in other families. Tier 3 effects of that family.
+		 * At least 6 points in one family, and less than 4 points in each other family. Tier 3 effects of that family.
 		 */
 		PURE(3, 0),
 		/**
@@ -184,6 +184,10 @@ public record FamilyResult(Kind kind, Optional<Identifier> first, Optional<Ident
 		}
 		Identifier second = order.get(1);
 		int secondPoints = points.get(second);
+		// One gene of another family does not stop a pure family. Two genes of another family do.
+		if (firstPoints >= PURE_MIN && secondPoints < MAJOR_MIN) {
+			return new FamilyResult(Kind.PURE, Optional.of(first), Optional.empty());
+		}
 		if (secondPoints == firstPoints) {
 			return new FamilyResult(Kind.HYBRID, Optional.of(first), Optional.of(second));
 		}
