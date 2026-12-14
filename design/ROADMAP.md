@@ -114,7 +114,7 @@ The husk and the drowned come out together in one alpha release.
   - Make the region map of its body type, if it is a new body type.
   - Add its genes, its families, and its visuals.
 
-#### Milestone 2d: Systems between pools
+#### Milestone 2d: Systems between pools (done)
 
 - Let genes flow between neighbor categories.
 - Add convergent evolution.
