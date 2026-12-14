@@ -4,7 +4,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ink_0.png",
-				"tint": "#0C0C12"
+				"tint": "#1C1A2C"
 			},
 			"order": 1
 		},
@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ink_1.png",
-				"tint": "#2A2A3A"
+				"tint": "#3A3A52"
 			},
 			"order": 1
 		}

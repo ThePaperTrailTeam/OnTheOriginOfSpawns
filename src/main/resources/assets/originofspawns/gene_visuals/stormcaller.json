@@ -7,7 +7,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stormcaller_0.png",
-				"tint": "#B46A3C"
+				"tint": "#A8683E"
 			},
 			"order": -3
 		},
@@ -18,7 +18,18 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stormcaller_1.png",
-				"tint": "#5ED0A8"
+				"tint": "#9A6040"
+			},
+			"order": -3
+		},
+		{
+			"materials": [
+				"skin"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/stormcaller_2.png",
+				"tint": "#5EB496"
 			},
 			"order": -3
 		}

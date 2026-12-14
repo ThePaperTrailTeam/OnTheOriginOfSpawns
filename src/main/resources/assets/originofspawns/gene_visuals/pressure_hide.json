@@ -11,7 +11,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pressure_hide_1.png",
-				"tint": "#24403E"
+				"tint": "#1E3436"
 			}
 		}
 	]

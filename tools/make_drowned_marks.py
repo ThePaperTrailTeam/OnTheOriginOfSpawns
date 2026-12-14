@@ -92,8 +92,11 @@ import os
 from PIL import Image
 
 from make_gene_marks import (BACK, CHEST, FRONT, INNER, LEFT_SIDE, MARK_DIR, OUTER, RIGHT_SIDE, SHIRT_BACK,
-                             VISUAL_DIR, Mark, arm, body, head_side, leg, noise100, touched, write)
+                             VISUAL_DIR, Mark, arm, body, grain, head_side, leg, noise100, touched, vanilla,
+                             write)
 from make_husk_marks import paint_box, save_model
+
+DROWNED = "assets/minecraft/textures/entity/zombie/drowned.png"
 
 # The outer layer is 0.25 pixel out from the body. A gene model sits a
 # little further out.
@@ -206,16 +209,18 @@ def torrent_model():
 
 
 def surge():
-    # Pale streaks of foam that run down the arms at a slant, on the outer,
-    # the front, and the back faces, rows 1 to 8, with a soft trail.
-    foam = Mark("#E4F6F2", alpha=230)
-    trail = Mark("#E4F6F2", alpha=110)
+    # Streaks of foam that run down the arms at a slant, on the outer, the
+    # front, and the back faces, rows 1 to 8, with a soft trail. The foam is
+    # a light sea green, not white, and it keeps the noise of the skin.
+    tex = vanilla(DROWNED)
+    foam = Mark("#CCE8E0", alpha=210)
+    trail = Mark("#CCE8E0", alpha=100)
     for face in (OUTER, FRONT, BACK):
         for row in range(1, 9):
             for col in range(4):
                 turn = (row - col + face // 4) % 5
                 if turn == 0:
-                    foam.put(arm(face, col, row), 255 if row % 3 else 225)
+                    grain(foam, arm(face, col, row), 245 if row % 3 else 220, 0.6, tex)
                 elif turn == 1 and row < 8:
                     trail.put(arm(face, col, row))
     return [foam, trail]
@@ -397,11 +402,13 @@ def scavenger_model():
 
 
 def spearfisher():
-    # A torn fishing net over the body: a grid of pale rope in diamonds of 4
-    # pixels, with
-    # knots where the lines cross, and torn holes where the net is gone.
-    rope = Mark("#C8B88C")
-    knot = Mark("#8A7650")
+    # A torn fishing net over the body: a grid of rope in diamonds of 4
+    # pixels, with knots where the lines cross, and torn holes where the net
+    # is gone. The rope is a little translucent and keeps the noise of the
+    # shirt under it, so the net lies on the cloth.
+    tex = vanilla(DROWNED)
+    rope = Mark("#BEAE82", alpha=215)
+    knot = Mark("#7E6A46")
     for n, (face, width) in enumerate(((CHEST, 8), (SHIRT_BACK, 8), (RIGHT_SIDE, 4), (LEFT_SIDE, 4))):
         for row in range(12):
             for col in range(width):
@@ -410,27 +417,35 @@ def spearfisher():
                     continue
                 a, b = (col + row) % 4, (col - row) % 4
                 if a == 0 and b == 0:
-                    knot.put(body(face, col, row))
+                    grain(knot, body(face, col, row), 240, 0.5, tex)
                 elif a == 0 or b == 0:
-                    rope.put(body(face, col, row), 255 if (col + row) % 2 else 225)
+                    grain(rope, body(face, col, row), 245 if (col + row) % 2 else 220, 0.5, tex)
     return [rope, knot]
 
 
 def stormcaller():
-    # Skin like old copper: blotches of bare copper with bright green rust
-    # round them, on all the skin, under the marks (order -3). The drowned
-    # skin is already teal, so the copper gives the contrast and the rust
-    # gives the green.
-    copper = Mark("#B46A3C", alpha=230, order=-3, materials=["skin"], size=16)
-    rust = Mark("#5ED0A8", alpha=230, order=-3, materials=["skin"], size=16)
-    for y in range(16):
-        for x in range(16):
+    # Skin like old copper: soft blotches of dull copper with green
+    # verdigris round them, on all the skin, under the marks (order -3).
+    # The colors are translucent and keep the noise of the skin, so the
+    # teal skin shows through. The verdigris is near the teal of the skin,
+    # and the copper gives the contrast.
+    tex = vanilla(DROWNED)
+    skin = {"materials": ["skin"]}
+    copper = Mark("#A8683E", alpha=225, order=-3, **skin)
+    verdigris = Mark("#5EB496", alpha=160, order=-3, **skin)
+    edge = Mark("#9A6040", alpha=90, order=-3, **skin)
+    for y in range(64):
+        for x in range(64):
+            if not tex.getpixel((x, y))[3]:
+                continue
             n = noise100(x // 2, y // 2, 91)
-            if n < 18:
-                copper.put((x, y), 255 if noise100(x, y, 92) < 60 else 220)
-            elif n < 30:
-                rust.put((x, y), 255 if noise100(x, y, 93) < 50 else 215)
-    return [copper, rust]
+            if n < 16:
+                grain(copper, (x, y), 245, tex=tex)
+            elif n < 21:
+                grain(edge, (x, y), 240, tex=tex)
+            elif n < 28:
+                grain(verdigris, (x, y), 235, tex=tex)
+    return [copper, edge, verdigris]
 
 
 GLOW = "#D8FF6A"
@@ -467,18 +482,21 @@ def pressure_hide():
     # Pale, thick skin: heavy pale folds round the legs, which no other
     # Abyssal or Riptide mark uses, and on the sides of the head, beside the
     # Gills slits. Each fold has a pale ridge and a dark crease under it.
-    ridge = Mark("#B4CCC4", alpha=230)
-    crease = Mark("#24403E", alpha=200)
+    # Both are translucent and keep the noise of the texture, so the folds
+    # look like skin and not like stripes of paint.
+    tex = vanilla(DROWNED)
+    ridge = Mark("#B4CCC4", alpha=165)
+    crease = Mark("#1E3436", alpha=150)
     for face in (OUTER, FRONT, INNER, BACK):
         for col in range(4):
             for row in (5, 9):
                 r = row - (1 if (col + face // 4) % 3 == 0 else 0)
-                ridge.put(leg(face, col, r), 255 if col % 2 else 230)
-                crease.put(leg(face, col, r + 1), 220)
+                grain(ridge, leg(face, col, r), 245 if col % 2 else 225, tex=tex)
+                grain(crease, leg(face, col, r + 1), 225, tex=tex)
     for side in (0, 1):
         for col in (0, 1, 2):
-            ridge.put(head_side(side, col, 6), 240)
-            crease.put(head_side(side, col, 7), 220)
+            grain(ridge, head_side(side, col, 6), 235, tex=tex)
+            grain(crease, head_side(side, col, 7), 220, tex=tex)
     return [ridge, crease]
 
 
@@ -494,19 +512,21 @@ def blind_hunter():
 
 
 def ink():
-    # Black ink stains: round the mouth, in drips down the chin, and in a
-    # spray on the chest. The chest stains are at order 1, over the
-    # Spearfisher net.
-    stain = Mark("#0C0C12", order=1)
-    wet = Mark("#2A2A3A", order=1)
+    # Ink stains: round the mouth, in drips down the chin, and in a spray on
+    # the chest. The ink is a very dark indigo, not black, and the wet
+    # pixels are lighter. The stains keep the noise of the texture. The
+    # chest stains are at order 1, over the Spearfisher net.
+    tex = vanilla(DROWNED)
+    stain = Mark("#1C1A2C", order=1)
+    wet = Mark("#3A3A52", alpha=220, order=1)
     for x in range(10, 14):
-        stain.put((x, 14))
-    stain.put((10, 15)).put((12, 15))
+        grain(stain, (x, 14), 245, 0.6, tex)
+    grain(stain, [(10, 15), (12, 15)], 235, 0.6, tex)
     wet.put((11, 15), 230).put((13, 15), 200)
     for col, row in ((3, 0), (3, 1), (4, 0), (3, 2), (5, 1), (2, 3), (6, 3), (1, 5), (4, 4)):
-        stain.put(body(CHEST, col, row), 255 if row < 2 else 225)
+        grain(stain, body(CHEST, col, row), 250 if row < 2 else 225, 0.6, tex)
     for col, row in ((4, 1), (2, 1), (5, 4), (3, 3)):
-        wet.put(body(CHEST, col, row), 220)
+        grain(wet, body(CHEST, col, row), 220, 0.6, tex)
     return [stain, wet]
 
 
@@ -804,30 +824,34 @@ def kelpwrapped():
 
 def siren_song():
     # An open mouth, as if it sings: a dark, round mouth with a pale rim.
-    # The marks are at order 2, over the Ink stains on the mouth.
-    inside = Mark("#140A10", order=2)
-    rim = Mark("#B8E0D8", order=2)
-    for p in ((11, 14), (12, 14), (11, 15), (12, 15)):
-        inside.put(p)
-    for p in ((10, 14), (13, 14), (10, 15), (13, 15)):
-        rim.put(p, 230)
-    rim.put((11, 13), 210).put((12, 13), 210)
-    return [inside, rim]
+    # The inside is a dark purple red, not black. The rim is a light teal of
+    # the skin, so it looks like the lips. The marks are at order 2, over
+    # the Ink stains on the mouth.
+    tex = vanilla(DROWNED)
+    inside = Mark("#2E1624", order=2)
+    deep = Mark("#4A2232", order=2)
+    rim = Mark("#A8D4C8", order=2)
+    inside.put((11, 14)).put((12, 14), 235)
+    deep.put((11, 15), 230).put((12, 15))
+    grain(rim, [(10, 14), (13, 14), (10, 15), (13, 15)], 225, 0.6, tex)
+    grain(rim, [(11, 13), (12, 13)], 205, 0.6, tex)
+    return [inside, deep, rim]
 
 
 def drag_under():
-    # Rows of octopus suction cups: a dark middle with a pale pink rim on
-    # one side and under it, along the front and the inner faces of the
-    # forearms (rows 4 to 8), and on the palms. The marks are at order 1,
-    # over the Surge foam and the Capsizer webs.
-    rim = Mark("#E8B0BC", order=1)
-    middle = Mark("#7A3A4A", order=1)
+    # Rows of octopus suction cups: a dark middle with a pink rim on one side
+    # and under it, along the front and the inner faces of the forearms
+    # (rows 4 to 8), and on the palms. The rim keeps the noise of the skin.
+    # The marks are at order 1, over the Surge foam and the Capsizer webs.
+    tex = vanilla(DROWNED)
+    rim = Mark("#D49CAA", alpha=225, order=1)
+    middle = Mark("#6E3446", order=1)
     cups = (((1, 4), ((2, 4), (1, 5))), ((2, 6), ((1, 6), (2, 7))), ((1, 8), ((2, 8),)))
     for face in (FRONT, INNER):
         for (col, row), ring in cups:
-            middle.put(arm(face, col, row))
+            grain(middle, arm(face, col, row), 240, 0.5, tex)
             for c, r in ring:
-                rim.put(arm(face, c, r), 235)
+                grain(rim, arm(face, c, r), 235, 0.6, tex)
     for x, y in ((48, 16), (50, 18)):
         middle.put([(x, y), (x - 8, y + 32)])
     for x, y in ((49, 16), (48, 17), (51, 18), (50, 19)):

@@ -4,14 +4,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spearfisher_0.png",
-				"tint": "#C8B88C"
+				"tint": "#BEAE82"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spearfisher_1.png",
-				"tint": "#8A7650"
+				"tint": "#7E6A46"
 			}
 		}
 	]
