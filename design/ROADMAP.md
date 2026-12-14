@@ -92,7 +92,7 @@ The husk and the drowned come out together in one alpha release.
 - Let a long-lived mob change one gene toward its pool, only where no player
   sees it. A mob with a name tag keeps its genes.
 
-#### Milestone 2c: The other hostile and neutral mobs
+#### Milestone 2c: The other hostile and neutral mobs (done)
 
 - The order is: skeletons (skeleton, stray, bogged, wither skeleton,
   parched), the creeper, spiders (spider, cave spider), illagers (pillager,
