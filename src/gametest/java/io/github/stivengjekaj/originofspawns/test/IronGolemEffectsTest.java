@@ -119,4 +119,40 @@ public class IronGolemEffectsTest {
 		ReusedEffects.meleeShieldBreak(helper, GOLEM_MAKER);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void anIronGrudgeMakesTheAngerOfAGolemLastTwoTimesAsLong(GameTestHelper helper) {
+		IronGolem plain = golem(helper, new BlockPos(1, 1, 1));
+		IronGolem grudge = golem(helper, new BlockPos(5, 1, 5), "test_wolf_hot_temper");
+		long now = helper.getLevel().getGameTime();
+		// The vanilla anger of an iron golem lasts 20 to 39 seconds.
+		for (int i = 0; i < 20; i++) {
+			plain.startPersistentAngerTimer();
+			grudge.startPersistentAngerTimer();
+			long plainTicks = plain.getPersistentAngerEndTime() - now;
+			long grudgeTicks = grudge.getPersistentAngerEndTime() - now;
+			helper.assertTrue(plainTicks >= 400 && plainTicks <= 780, "the vanilla anger time, not " + plainTicks);
+			helper.assertTrue(grudgeTicks >= 800 && grudgeTicks <= 1560, "two times the anger time, not " + grudgeTicks);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSwornFoeStaysAngryAtAPlayerThatDied(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		IronGolem plain = golem(helper, new BlockPos(1, 1, 1));
+		IronGolem sworn = golem(helper, new BlockPos(5, 1, 5), "test_wolf_old_grudge");
+		for (IronGolem each : java.util.List.of(plain, sworn)) {
+			each.setPersistentAngerTarget(net.minecraft.world.entity.EntityReference.of(player));
+			each.setTimeToRemainAngry(100L);
+			each.setTarget(player);
+			each.playerDied(helper.getLevel(), player);
+		}
+		helper.assertFalse(plain.isAngry(), "a plain golem forgives a dead player");
+		helper.assertTrue(sworn.isAngry(), "Sworn Foe stays angry");
+		helper.assertValueEqual(sworn.getPersistentAngerEndTime() - helper.getLevel().getGameTime(), 6000L,
+				"it stays angry for 5 minutes");
+		helper.assertTrue(sworn.getTarget() == null, "it does not chase the dead body");
+		helper.succeed();
+	}
 }
