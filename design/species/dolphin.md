@@ -113,7 +113,7 @@ The visual column gives the region and the mark.
 | Swift Fin | Diver | `unreached` | 30% more swim speed | 10% less maximum health | Body: dark tips on the fin and the tail |
 | Deep Lung | Diver | `on_land` | It loses air two times slower, and it dries out two times slower on land | 10% less speed | Body: a wide, pale chest |
 | Breach Strike | Diver | `boat` | From water, it leaps at a target in a boat or on the shore from 3 to 6 blocks away | 10% less maximum health | Body: dark bands near the tail |
-| Weave Swim | Diver | `trident` | It steps aside from an aimed shot or a thrown trident, one time each 8 seconds | 10% less maximum health | Body: zigzag marks on the sides |
+| Weave Swim | Diver | `trident` | It steps aside from an aimed shot or a thrown trident, one time each 8 seconds | 10% less maximum health | Body: soft, dark dapples on the front of the sides |
 | Slip Away | Diver | `critical` | It dodges a melee hit with a 15% chance | 10% less maximum health | Body: slick, shiny skin on the back |
 | Ram Dive | Diver, sub Snout | `in_water` | Its hits break boats | 10% less damage | Head: a scarred snout |
 
@@ -122,7 +122,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Hard Snout | Snout | `melee` | 20% more damage | It attacks 15% slower | Head: a dark snout |
-| Bruise | Snout | `critical` | Its hits give Weakness for 4 seconds | 10% less maximum health | Head: dark rings round the eyes |
+| Bruise | Snout | `critical` | Its hits give Weakness for 4 seconds | 10% less maximum health | Head: dark shade round the eyes |
 | Ambush Snout | Snout | `spotted` | Its first hit on a player does 30% more damage | 10% less maximum health | Head: a pale snout tip |
 | Deep Pull | Snout | `unreached` | Its hits pull a player in water down | 10% less damage | Body: dark bands on the belly |
 | Breath Steal | Snout | `in_water` | Its hits take 2 bubbles of air from a player | 10% less maximum health | Head: blue marks on the cheeks |
@@ -145,10 +145,10 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Tail Slap | Wavemaker | `melee` | Its hits push the target back two times as far | 10% less damage | Body: pale bands on the tail |
 | Wake | Wavemaker | `alone` | Players in 4 blocks get Slowness | 10% less maximum health | Body: white foam marks on the back |
-| Whirl | Wavemaker | `crowd` | Players in 4 blocks get Nausea | 10% less maximum health | Body: spiral marks on the sides |
+| Whirl | Wavemaker | `crowd` | Players in 4 blocks get Nausea | 10% less maximum health | Body: pale and dark mottles on the back of the sides |
 | Backwash | Wavemaker | `projectile` | When something hurts it, it pushes the players in 3 blocks away | 10% less maximum health | Body: wide, dark fins |
 | Spray | Wavemaker | `spotted` | Its hits give Blindness for 1 second | 10% less damage | Head: a pale ring round the blowhole |
-| Play Fight | Wavemaker, sub Podkin | `warm` | When it hits a player, the dolphins in 12 blocks get Strength for 5 seconds | 10% less maximum health | Body: matching marks on the back |
+| Play Fight | Wavemaker, sub Podkin | `warm` | When it hits a player, the dolphins in 12 blocks get Strength for 5 seconds | 10% less maximum health | Body: thin, pale rake marks along the back |
 
 ## Gene details
 
