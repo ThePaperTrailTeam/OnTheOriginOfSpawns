@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Overworld Hide | Fearless | `on_land` | In the Overworld, it turns into a zoglin after 60 seconds, not 15 | 10% less maximum health | Body: green moss and grass patches on the back and the flanks |
 | Bold Charge | Fearless, sub Charger | `unreached` | 20% more speed while it chases a player that holds warped fungus | 10% less maximum health | Legs: bands of dark, bristly hair |
 
+## Display and parasite genes
+
+- Display genes: Herd Call and Fungus Guard. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Rock Hide and Scar Hide.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
