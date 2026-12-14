@@ -1,9 +1,10 @@
 """Make the art of the open-book notebook: the book parts, the ribbons, the
 page tabs, and the faces of the mobs.
 
-Usage: uv run --with pillow tools/make_notebook_art.py [book] [faces]
+Usage: uv run --with pillow tools/make_notebook_art.py [book] [faces] [--preview]
 
 With no part named, the script makes the book parts and the faces.
+With --preview, it also writes previews/notebook_art.png.
 
 The script writes to textures/gui/notebook/:
 - book.png: a 9-slice of 84x84 pixels. The border is 10 pixels: the
@@ -36,20 +37,25 @@ import os
 import random
 import sys
 
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TOOLS)
 OUT = os.path.join(ROOT, "src/main/resources/assets/originofspawns/textures/gui/notebook")
 SPECIES_DIR = os.path.join(ROOT, "src/main/resources/data/originofspawns/originofspawns/family")
+PREVIEW = os.path.join(ROOT, "previews/notebook_art.png")
 
 PAPER = (233, 223, 196)
+INK = (59, 47, 34)
 
 # The book.
 TILE = 64
 BORDER = 10
 LEATHER = 7
 FOLD_WIDTH = 12
+# The default size of the whole book, in GUI pixels.
+BOOK_W, BOOK_H = 368, 224
+PAGE_MARGIN = 8
 
 # The chapters and the colors of their ribbons.
 RIBBONS = {
@@ -416,14 +422,115 @@ def write_faces():
     return faces
 
 
+def nine_slice(source, border, width, height):
+    """Draw a 9-slice at a size. The middle and the edges tile."""
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    s = source.width
+    middle = s - 2 * border
+
+    def tile(box, x0, y0, w, h):
+        part = source.crop(box)
+        for y in range(y0, y0 + h, part.height):
+            for x in range(x0, x0 + w, part.width):
+                piece = part.crop((0, 0, min(part.width, x0 + w - x), min(part.height, y0 + h - y)))
+                image.alpha_composite(piece, (x, y))
+
+    inner_w, inner_h = width - 2 * border, height - 2 * border
+    tile((border, border, s - border, s - border), border, border, inner_w, inner_h)
+    tile((border, 0, border + middle, border), border, 0, inner_w, border)
+    tile((border, s - border, border + middle, s), border, height - border, inner_w, border)
+    tile((0, border, border, border + middle), 0, border, border, inner_h)
+    tile((s - border, border, s, border + middle), width - border, border, border, inner_h)
+    for sx, dx in ((0, 0), (s - border, width - border)):
+        for sy, dy in ((0, 0), (s - border, height - border)):
+            image.alpha_composite(source.crop((sx, sy, sx + border, sy + border)), (dx, dy))
+    return image
+
+
+def book_preview(parts):
+    """Draw the book at its default size, with the ribbons and the tabs."""
+    margin_top = 6
+    image = Image.new("RGBA", (BOOK_W + 24, BOOK_H + margin_top + 16), PAPER + (255,))
+    shadow = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rounded_rectangle((4, margin_top + 4, BOOK_W + 4, margin_top + BOOK_H + 4), 3,
+                                             fill=(60, 40, 52, 90))
+    image.alpha_composite(shadow)
+    book = nine_slice(parts["book.png"], BORDER, BOOK_W, BOOK_H)
+    fold = parts["fold.png"]
+    for y in range(0, BOOK_H, fold.height):
+        book.alpha_composite(fold.crop((0, 0, fold.width, min(fold.height, BOOK_H - y))),
+                             ((BOOK_W - FOLD_WIDTH) // 2, y))
+    image.alpha_composite(book, (0, margin_top))
+    # The tabs of the Species chapter, on the outer edge of the right page.
+    right_edge = BOOK_W - BORDER
+    for i, open_tab in enumerate((False, True, False, False)):
+        part = parts["tab_open.png" if open_tab else "tab.png"]
+        width = 18 if open_tab else 14
+        piece = nine_slice_h(part, TAB_BORDER, width + BORDER)
+        image.alpha_composite(piece, (right_edge - BORDER + 2, margin_top + 26 + i * 18))
+    # The ribbons, from the top edge. The Species chapter is open.
+    for i, name in enumerate(RIBBONS):
+        key = f"ribbon_{name}_open.png" if name == "species" else f"ribbon_{name}.png"
+        image.alpha_composite(parts[key], (BORDER + 14 + i * 13, margin_top - 2))
+    return image
+
+
+def nine_slice_h(source, border, width):
+    """Draw a 9-slice of one row at a width: the middle tiles in x."""
+    image = Image.new("RGBA", (width, source.height), (0, 0, 0, 0))
+    middle = source.crop((border, 0, source.width - border, source.height))
+    image.alpha_composite(source.crop((0, 0, border, source.height)), (0, 0))
+    for x in range(border, width - border, middle.width):
+        image.alpha_composite(middle.crop((0, 0, min(middle.width, width - border - x), source.height)), (x, 0))
+    image.alpha_composite(source.crop((source.width - border, 0, source.width, source.height)), (width - border, 0))
+    return image
+
+
+def write_preview(parts, faces):
+    scale = 2
+    book = book_preview(parts)
+    book = book.resize((book.width * scale, book.height * scale), Image.NEAREST)
+    font = ImageFont.load_default(size=12)
+    columns, cell_w, cell_h = 9, 150, 100
+    rows = (len(faces) + columns - 1) // columns
+    grid_h = rows * cell_h + 16
+    paper = paper_tile()
+    width = max(book.width, columns * cell_w) + 32
+    sheet = Image.new("RGBA", (width, book.height + grid_h + 48), (0, 0, 0, 0))
+    for y in range(0, sheet.height, TILE * scale):
+        for x in range(0, sheet.width, TILE * scale):
+            sheet.alpha_composite(paper.resize((TILE * scale, TILE * scale), Image.NEAREST), (x, y))
+    sheet.alpha_composite(book, ((width - book.width) // 2, 16))
+    draw = ImageDraw.Draw(sheet)
+    top = book.height + 40
+    for i, (species, face) in enumerate(faces.items()):
+        x = 16 + (i % columns) * cell_w
+        y = top + (i // columns) * cell_h
+        big = face.resize((64, 64), Image.NEAREST)
+        sheet.alpha_composite(big, (x + 6, y))
+        sheet.alpha_composite(silhouette(face).resize((64, 64), Image.NEAREST), (x + 76, y))
+        name = species.replace("_", " ")
+        w = draw.textlength(name, font=font)
+        draw.text((x + 73 - w / 2, y + 70), name, fill=INK, font=font)
+    os.makedirs(os.path.dirname(PREVIEW), exist_ok=True)
+    sheet.convert("RGB").save(PREVIEW)
+
+
 def main():
-    args = sys.argv[1:]
-    if not args or "book" in args:
-        parts = write_book()
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    do_book = not args or "book" in args
+    do_faces = not args or "faces" in args
+    parts = write_book() if do_book else None
+    if do_book:
         print(f"wrote {len(parts)} book parts")
-    if not args or "faces" in args:
-        faces = write_faces()
+    faces = write_faces() if do_faces else None
+    if do_faces:
         print(f"wrote {len(faces)} faces and {len(faces)} silhouettes")
+    if "--preview" in sys.argv:
+        parts = parts or write_book()
+        faces = faces or write_faces()
+        write_preview(parts, faces)
+        print(f"wrote {os.path.relpath(PREVIEW, ROOT)}")
 
 
 if __name__ == "__main__":
