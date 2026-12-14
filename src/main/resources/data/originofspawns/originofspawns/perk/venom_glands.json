@@ -1,0 +1,16 @@
+{
+	"xp_cost": 15,
+	"gains": [
+		{
+			"type": "effect_on_hit",
+			"effect": "minecraft:poison",
+			"seconds": 3
+		}
+	],
+	"costs": [
+		{
+			"type": "potion_healing",
+			"multiplier": 0.5
+		}
+	]
+}

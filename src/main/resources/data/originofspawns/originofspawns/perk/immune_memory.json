@@ -1,0 +1,16 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "immune_memory",
+			"step": 0.2,
+			"max": 0.6
+		}
+	],
+	"costs": [
+		{
+			"type": "good_effects",
+			"multiplier": 0.8
+		}
+	]
+}

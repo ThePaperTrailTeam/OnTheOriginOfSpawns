@@ -1,0 +1,10 @@
+{
+	"xp_cost": 15,
+	"gains": [
+		{
+			"type": "camouflage",
+			"seconds": 2
+		}
+	],
+	"costs": []
+}

@@ -1,0 +1,17 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "damage_dealt_when",
+			"when": "pack_near",
+			"multiplier": 1.15
+		}
+	],
+	"costs": [
+		{
+			"type": "damage_dealt_when",
+			"when": "no_pack",
+			"multiplier": 0.85
+		}
+	]
+}

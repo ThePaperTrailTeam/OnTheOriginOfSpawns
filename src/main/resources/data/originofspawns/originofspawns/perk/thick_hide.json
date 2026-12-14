@@ -1,0 +1,21 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:lean_frame"
+	],
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "always",
+			"multiplier": 0.9
+		}
+	],
+	"costs": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

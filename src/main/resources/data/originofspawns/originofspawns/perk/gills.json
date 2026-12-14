@@ -1,0 +1,20 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:hard_shell"
+	],
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:oxygen_bonus",
+			"amount": 1.0,
+			"operation": "add_value"
+		}
+	],
+	"costs": [
+		{
+			"type": "sun_air_loss",
+			"after_seconds": 600
+		}
+	]
+}

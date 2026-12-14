@@ -1,0 +1,15 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "notice_range",
+			"multiplier": 0.75
+		}
+	],
+	"costs": [
+		{
+			"type": "animals_flee",
+			"radius": 8
+		}
+	]
+}

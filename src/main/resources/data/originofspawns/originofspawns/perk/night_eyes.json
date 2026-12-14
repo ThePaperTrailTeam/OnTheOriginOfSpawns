@@ -1,0 +1,18 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:bioluminescence"
+	],
+	"gains": [
+		{
+			"type": "night_vision_in_dark",
+			"max_light": 7
+		}
+	],
+	"costs": [
+		{
+			"type": "sun_blind",
+			"seconds": 3
+		}
+	]
+}

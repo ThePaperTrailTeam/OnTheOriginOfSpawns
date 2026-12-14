@@ -1,0 +1,15 @@
+{
+	"xp_cost": 5,
+	"gains": [
+		{
+			"type": "saturation_rate",
+			"multiplier": 0.7
+		}
+	],
+	"costs": [
+		{
+			"type": "swim_speed",
+			"multiplier": 0.8
+		}
+	]
+}

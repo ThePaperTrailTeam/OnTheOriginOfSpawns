@@ -1,0 +1,19 @@
+{
+	"xp_cost": 5,
+	"incompatible_with": [
+		"originofspawns:night_eyes"
+	],
+	"gains": [
+		{
+			"type": "glow_light",
+			"level": 10
+		}
+	],
+	"costs": [
+		{
+			"type": "notice_range",
+			"multiplier": 1.5,
+			"when": "night"
+		}
+	]
+}

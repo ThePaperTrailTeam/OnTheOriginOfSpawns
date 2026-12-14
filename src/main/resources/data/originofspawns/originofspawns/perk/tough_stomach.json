@@ -1,0 +1,14 @@
+{
+	"xp_cost": 5,
+	"gains": [
+		{
+			"type": "tough_stomach"
+		}
+	],
+	"costs": [
+		{
+			"type": "golden_apple",
+			"multiplier": 0.5
+		}
+	]
+}

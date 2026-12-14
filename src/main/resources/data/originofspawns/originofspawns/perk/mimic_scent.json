@@ -1,0 +1,19 @@
+{
+	"xp_cost": 15,
+	"gains": [
+		{
+			"type": "mimic_scent",
+			"mobs": "#originofspawns:mimic_scent"
+		}
+	],
+	"costs": [
+		{
+			"type": "trade_penalty",
+			"multiplier": 1.2
+		},
+		{
+			"type": "golem_anger",
+			"radius": 16
+		}
+	]
+}

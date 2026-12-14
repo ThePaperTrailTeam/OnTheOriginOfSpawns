@@ -1,0 +1,16 @@
+{
+	"xp_cost": 5,
+	"gains": [
+		{
+			"type": "hunger_rate",
+			"multiplier": 0.8
+		}
+	],
+	"costs": [
+		{
+			"type": "status_when",
+			"effect": "minecraft:weakness",
+			"when": "cold_biome"
+		}
+	]
+}

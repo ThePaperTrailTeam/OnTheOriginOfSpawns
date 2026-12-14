@@ -1,0 +1,24 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:gills"
+	],
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2.0,
+			"operation": "add_value"
+		}
+	],
+	"costs": [
+		{
+			"type": "sink",
+			"speed": 0.02
+		},
+		{
+			"type": "swim_speed",
+			"multiplier": 0.7
+		}
+	]
+}

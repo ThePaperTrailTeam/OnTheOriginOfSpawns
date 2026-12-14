@@ -1,0 +1,25 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:block_interaction_range",
+			"amount": 1.0,
+			"operation": "add_value"
+		},
+		{
+			"type": "attribute",
+			"attribute": "minecraft:entity_interaction_range",
+			"amount": 1.0,
+			"operation": "add_value"
+		}
+	],
+	"costs": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -32,6 +32,10 @@ public abstract class MobMixin {
 				&& GeneCombat.ignores(self, target)) {
 			info.cancel();
 		}
+		if (target instanceof Player && !self.level().isClientSide()
+				&& io.github.stivengjekaj.originofspawns.player.PlayerPerks.mimicked(self, target)) {
+			info.cancel();
+		}
 	}
 
 	@Inject(method = "setTarget", at = @At("HEAD"))

@@ -1,0 +1,18 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "symbiosis",
+			"radius": 8,
+			"heal": 1,
+			"interval_seconds": 10
+		}
+	],
+	"costs": [
+		{
+			"type": "shared_damage",
+			"part": 0.25,
+			"radius": 8
+		}
+	]
+}

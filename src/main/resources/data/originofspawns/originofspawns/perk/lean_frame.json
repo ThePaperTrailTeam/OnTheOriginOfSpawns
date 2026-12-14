@@ -1,0 +1,23 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:thick_hide"
+	],
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "sprinting",
+			"attribute": "minecraft:movement_speed",
+			"amount": 0.15,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"costs": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -4.0,
+			"operation": "add_value"
+		}
+	]
+}

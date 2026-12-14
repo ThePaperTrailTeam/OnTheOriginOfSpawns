@@ -1,0 +1,15 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "mob_trails",
+			"radius": 24
+		}
+	],
+	"costs": [
+		{
+			"type": "nausea_triggers",
+			"radius": 4
+		}
+	]
+}

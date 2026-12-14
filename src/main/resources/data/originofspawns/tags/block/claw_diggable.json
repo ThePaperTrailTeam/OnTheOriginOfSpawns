@@ -1,0 +1,14 @@
+{
+	"values": [
+		"#minecraft:dirt",
+		"#minecraft:sand",
+		"minecraft:gravel",
+		"minecraft:suspicious_gravel",
+		"minecraft:suspicious_sand",
+		"minecraft:clay",
+		"minecraft:farmland",
+		"minecraft:dirt_path",
+		"minecraft:soul_sand",
+		"minecraft:soul_soil"
+	]
+}

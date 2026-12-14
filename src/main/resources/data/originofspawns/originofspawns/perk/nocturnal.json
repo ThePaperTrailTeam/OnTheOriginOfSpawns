@@ -1,0 +1,20 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:hibernation"
+	],
+	"gains": [
+		{
+			"type": "damage_dealt_when",
+			"when": "night",
+			"multiplier": 1.2
+		}
+	],
+	"costs": [
+		{
+			"type": "damage_dealt_when",
+			"when": "day",
+			"multiplier": 0.8
+		}
+	]
+}

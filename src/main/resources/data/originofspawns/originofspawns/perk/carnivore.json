@@ -1,0 +1,18 @@
+{
+	"xp_cost": 5,
+	"incompatible_with": [
+		"originofspawns:ruminant"
+	],
+	"gains": [
+		{
+			"type": "raw_meat"
+		}
+	],
+	"costs": [
+		{
+			"type": "food_value",
+			"items": "#originofspawns:plant_food",
+			"multiplier": 0.5
+		}
+	]
+}

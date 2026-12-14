@@ -1,0 +1,17 @@
+{
+	"xp_cost": 15,
+	"gains": [
+		{
+			"type": "adrenaline",
+			"health": 8,
+			"seconds": 8,
+			"cooldown_seconds": 60
+		}
+	],
+	"costs": [
+		{
+			"type": "adrenaline_crash",
+			"seconds": 8
+		}
+	]
+}

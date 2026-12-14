@@ -1,0 +1,15 @@
+{
+	"xp_cost": 5,
+	"gains": [
+		{
+			"type": "claws",
+			"speed": 4
+		}
+	],
+	"costs": [
+		{
+			"type": "tool_wear",
+			"multiplier": 1.25
+		}
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"xp_cost": 10,
+	"incompatible_with": [
+		"originofspawns:nocturnal"
+	],
+	"gains": [
+		{
+			"type": "sleep_restore"
+		}
+	],
+	"costs": [
+		{
+			"type": "after_sleep",
+			"effect": "minecraft:slowness",
+			"seconds": 60
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"xp_cost": 5,
+	"incompatible_with": [
+		"originofspawns:carnivore"
+	],
+	"gains": [
+		{
+			"type": "graze",
+			"food": 1
+		}
+	],
+	"costs": [
+		{
+			"type": "food_value",
+			"items": "#originofspawns:meat",
+			"multiplier": 0.5
+		}
+	]
+}

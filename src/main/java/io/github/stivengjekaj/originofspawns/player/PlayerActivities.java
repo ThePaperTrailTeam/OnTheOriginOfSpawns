@@ -52,6 +52,15 @@ public final class PlayerActivities {
 				tick(player);
 			}
 		});
+		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(
+				(player, level, hand, hit) -> PlayerPerks.graze(player, level, hand, hit));
+		net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents.STOP_SLEEPING.register((entity, pos) -> {
+			if (entity instanceof ServerPlayer player) {
+				PlayerPerks.onWake(player);
+			}
+		});
+		net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+				(handler, server) -> PlayerPerks.onLeave(handler.getPlayer()));
 		PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
 			if (player instanceof ServerPlayer serverPlayer && level instanceof ServerLevel serverLevel) {
 				onBreak(serverPlayer, serverLevel, pos, state);

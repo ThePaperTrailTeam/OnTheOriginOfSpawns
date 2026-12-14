@@ -111,6 +111,12 @@ public final class Evolution {
 				io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(fighter,
 						io.github.stivengjekaj.originofspawns.definition.PlayerActivity.FIGHT, damageTaken,
 						source.getDirectEntity() == fighter);
+				if (source.getDirectEntity() == fighter) {
+					io.github.stivengjekaj.originofspawns.player.PlayerPerks.onMeleeHit(fighter, entity);
+				}
+			}
+			if (!blocked && damageTaken > 0.0F) {
+				io.github.stivengjekaj.originofspawns.player.PlayerPerks.onTameHurt(entity, damageTaken);
 			}
 			if (!blocked && damageTaken > 0.0F && source.getDirectEntity() != null
 					&& source.getDirectEntity().hasAttached(ModAttachments.SPIT)) {

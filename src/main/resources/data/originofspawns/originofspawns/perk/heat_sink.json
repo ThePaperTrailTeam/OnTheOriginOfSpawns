@@ -1,0 +1,16 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fire",
+			"multiplier": 0.6
+		}
+	],
+	"costs": [
+		{
+			"type": "freeze_rate",
+			"multiplier": 2.0
+		}
+	]
+}

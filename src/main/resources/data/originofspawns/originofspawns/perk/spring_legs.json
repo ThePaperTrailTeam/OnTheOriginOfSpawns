@@ -1,0 +1,17 @@
+{
+	"xp_cost": 5,
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:jump_strength",
+			"amount": 0.1,
+			"operation": "add_value"
+		}
+	],
+	"costs": [
+		{
+			"type": "jump_hunger",
+			"multiplier": 1.5
+		}
+	]
+}

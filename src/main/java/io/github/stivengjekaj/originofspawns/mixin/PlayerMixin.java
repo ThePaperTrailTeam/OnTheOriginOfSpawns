@@ -47,4 +47,22 @@ public abstract class PlayerMixin {
 				.reduce(1.0, (a, b) -> a * b);
 		return (float) (amount * rate);
 	}
+
+	/**
+	 * An empty hand with claws digs the claw blocks fast.
+	 */
+	@com.llamalad7.mixinextras.injector.ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
+	private float originofspawns$claws(float speed, net.minecraft.world.level.block.state.BlockState state) {
+		Player player = (Player) (Object) this;
+		if (!player.getMainHandItem().isEmpty() || !state.is(io.github.stivengjekaj.originofspawns.player.PlayerPerks.CLAW_DIGGABLE)) {
+			return speed;
+		}
+		double best = 1.0;
+		for (io.github.stivengjekaj.originofspawns.definition.GeneEffect.Claws claws
+				: io.github.stivengjekaj.originofspawns.player.PlayerPerks.effects(player,
+						io.github.stivengjekaj.originofspawns.definition.GeneEffect.Claws.class)) {
+			best = Math.max(best, claws.speed());
+		}
+		return (float) (speed * best);
+	}
 }

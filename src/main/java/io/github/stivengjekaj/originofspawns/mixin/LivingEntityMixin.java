@@ -7,6 +7,7 @@ import io.github.stivengjekaj.originofspawns.evolution.GeneBlasts;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneTeleports;
 import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
+import io.github.stivengjekaj.originofspawns.player.PlayerPerks;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.server.level.ServerLevel;
@@ -55,7 +56,7 @@ public abstract class LivingEntityMixin {
 			target = "Lnet/minecraft/world/entity/LivingEntity;moveRelative(FLnet/minecraft/world/phys/Vec3;)V"), index = 0)
 	private float originofspawns$swimSpeed(float speed) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (!self.hasAttached(ModAttachments.GENES)) {
+		if (!self.hasAttached(ModAttachments.GENES) && !(self instanceof Player)) {
 			return speed;
 		}
 		float result = speed;
@@ -90,7 +91,8 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "canBeAffected", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$effectImmunity(MobEffectInstance instance, CallbackInfoReturnable<Boolean> info) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (self.hasAttached(ModAttachments.GENES) && GeneCombat.immune(self, instance)) {
+		if (self.hasAttached(ModAttachments.GENES) && GeneCombat.immune(self, instance)
+				|| self instanceof Player && PlayerPerks.blocksFoodEffect(self, instance)) {
 			info.setReturnValue(false);
 		}
 	}
@@ -113,6 +115,56 @@ public abstract class LivingEntityMixin {
 	private void originofspawns$senses(ServerLevel level, Entity looker, CallbackInfoReturnable<Double> info) {
 		if (looker != null && looker.hasAttached(ModAttachments.GENES)) {
 			info.setReturnValue(GeneBehaviors.visibility((LivingEntity) (Object) this, looker, info.getReturnValueD()));
+		}
+		if ((Object) this instanceof Player player) {
+			double notice = PlayerPerks.noticeMultiplier(player);
+			if (notice != 1.0) {
+				info.setReturnValue(info.getReturnValueD() * notice);
+			}
+		}
+	}
+
+	/**
+	 * The knockback taken effects of a player multiply its knockback.
+	 */
+	@ModifyVariable(method = "knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V", at = @At("HEAD"),
+			argsOnly = true, ordinal = 0)
+	private double originofspawns$knockbackTaken(double power) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		return self instanceof Player ? power * PlayerPerks.product(self, GeneEffect.KnockbackTaken.class,
+				effect -> ((GeneEffect.KnockbackTaken) effect).multiplier()) : power;
+	}
+
+	/**
+	 * A player with the sink effect sinks in water.
+	 */
+	@Inject(method = "travelInWater", at = @At("HEAD"))
+	private void originofspawns$sink(CallbackInfo info) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (self instanceof Player) {
+			for (GeneEffect.Sink sink : PlayerPerks.effects(self, GeneEffect.Sink.class)) {
+				self.setDeltaMovement(self.getDeltaMovement().add(0.0, -sink.speed(), 0.0));
+			}
+		}
+	}
+
+	/**
+	 * The effects of a player change the time of a new status effect.
+	 */
+	@ModifyVariable(method = "addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z",
+			at = @At("HEAD"), argsOnly = true)
+	private MobEffectInstance originofspawns$effectTime(MobEffectInstance instance) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		return self instanceof Player && !self.level().isClientSide() ? PlayerPerks.effectTime(self, instance) : instance;
+	}
+
+	/**
+	 * The air of a player with sun air loss does not fill on land after its time in the sun.
+	 */
+	@Inject(method = "increaseAirSupply", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$sunAirLoss(int supply, CallbackInfoReturnable<Integer> info) {
+		if (PlayerPerks.airBlocked((LivingEntity) (Object) this)) {
+			info.setReturnValue(supply);
 		}
 	}
 
@@ -157,6 +209,12 @@ public abstract class LivingEntityMixin {
 		// A climber climbs while it walks into a wall, like a spider.
 		if (!info.getReturnValueZ() && self.horizontalCollision && self.hasAttached(ModAttachments.GENES)
 				&& GeneCombat.has(self, GeneEffect.Climb.class) && !GeneCombat.touchesGlass(self)) {
+			info.setReturnValue(true);
+		}
+		// A player with the wall climb effect climbs while it sneaks against a wall.
+		if (!info.getReturnValueZ() && self instanceof Player player && player.isShiftKeyDown()
+				&& !player.getAbilities().flying && PlayerPerks.has(player, GeneEffect.WallClimb.class)
+				&& PlayerPerks.touchesWall(player)) {
 			info.setReturnValue(true);
 		}
 	}

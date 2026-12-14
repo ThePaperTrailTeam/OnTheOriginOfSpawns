@@ -1,0 +1,15 @@
+{
+	"xp_cost": 15,
+	"gains": [
+		{
+			"type": "wall_climb"
+		}
+	],
+	"costs": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fall",
+			"multiplier": 1.3
+		}
+	]
+}

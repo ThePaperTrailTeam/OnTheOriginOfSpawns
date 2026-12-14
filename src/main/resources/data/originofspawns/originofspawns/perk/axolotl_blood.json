@@ -1,0 +1,15 @@
+{
+	"xp_cost": 10,
+	"gains": [
+		{
+			"type": "natural_healing",
+			"speed": 1.5
+		}
+	],
+	"costs": [
+		{
+			"type": "natural_healing",
+			"hunger": 1.5
+		}
+	]
+}

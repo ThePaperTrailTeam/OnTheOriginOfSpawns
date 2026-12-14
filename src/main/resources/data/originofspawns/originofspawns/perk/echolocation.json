@@ -1,0 +1,15 @@
+{
+	"xp_cost": 15,
+	"gains": [
+		{
+			"type": "echolocation",
+			"radius": 16
+		}
+	],
+	"costs": [
+		{
+			"type": "notice_range",
+			"multiplier": 1.5
+		}
+	]
+}
