@@ -89,6 +89,19 @@ public final class PlayerEvolution {
 		).apply(instance, Epigenetics::new));
 	}
 
+	/**
+	 * The records of the player for the notebook: the in-game day of each advancement of the mod, and the biome
+	 * categories where the player observed each species.
+	 */
+	public record Notes(Map<String, Long> records, Map<Identifier, List<String>> observed) {
+		public static final Notes NONE = new Notes(Map.of(), Map.of());
+		public static final Codec<Notes> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("records", Map.of()).forGetter(Notes::records),
+				Codec.unboundedMap(Identifier.CODEC, Codec.STRING.listOf()).optionalFieldOf("observed", Map.of())
+						.forGetter(Notes::observed)
+		).apply(instance, Notes::new));
+	}
+
 	public static final Codec<PlayerEvolution> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Identifier.CODEC.optionalFieldOf("inherited").forGetter(data -> data.inherited),
 			Codec.DOUBLE.optionalFieldOf("inherited_use", 0.0).forGetter(data -> data.inheritedUse),
@@ -107,7 +120,8 @@ public final class PlayerEvolution {
 					.forGetter(data -> data.knownGenes.stream().sorted().toList()),
 			Codec.LONG.optionalFieldOf("play_ticks", 0L).forGetter(data -> data.playTicks),
 			Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("survived_effects", Map.of())
-					.forGetter(data -> data.survivedEffects)
+					.forGetter(data -> data.survivedEffects),
+			Notes.CODEC.optionalFieldOf("notes", Notes.NONE).forGetter(data -> data.notes)
 	).apply(instance, PlayerEvolution::new));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, PlayerEvolution> STREAM_CODEC =
@@ -128,6 +142,7 @@ public final class PlayerEvolution {
 	public final Set<Identifier> knownGenes = new HashSet<>();
 	public long playTicks;
 	public final Map<Identifier, Integer> survivedEffects = new HashMap<>();
+	public Notes notes;
 
 	/**
 	 * True when a change waits to go to the client. The game does not save it.
@@ -136,13 +151,13 @@ public final class PlayerEvolution {
 
 	public PlayerEvolution() {
 		this(Optional.empty(), 0.0, 1, Optional.empty(), 1, List.of(), List.of(), Map.of(), 0L, Optional.empty(),
-				Epigenetics.NONE, Map.of(), List.of(), 0L, Map.of());
+				Epigenetics.NONE, Map.of(), List.of(), 0L, Map.of(), Notes.NONE);
 	}
 
 	private PlayerEvolution(Optional<Identifier> inherited, double inheritedUse, int inheritedTier, Optional<School> school,
 			int openSlots, List<Slot> slots, List<Parked> parked, Map<Identifier, Double> activity, long activityTime,
 			Optional<Identifier> secondFamily, Epigenetics epigenetics, Map<String, List<Identifier>> offers,
-			List<Identifier> knownGenes, long playTicks, Map<Identifier, Integer> survivedEffects) {
+			List<Identifier> knownGenes, long playTicks, Map<Identifier, Integer> survivedEffects, Notes notes) {
 		this.inherited = inherited;
 		this.inheritedUse = inheritedUse;
 		this.inheritedTier = inheritedTier;
@@ -161,6 +176,7 @@ public final class PlayerEvolution {
 		this.knownGenes.addAll(knownGenes);
 		this.playTicks = playTicks;
 		this.survivedEffects.putAll(survivedEffects);
+		this.notes = notes;
 	}
 
 	/**
