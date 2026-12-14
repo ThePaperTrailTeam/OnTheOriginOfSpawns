@@ -5,21 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_fire_0.png",
-				"tint": "#F2F0F0"
+				"tint": "#EAE6E6"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_fire_1.png",
-				"tint": "#F53535"
-			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/quick_fire_2.png",
-				"tint": "#7E6E72"
+				"tint": "#C2B6B6"
 			}
 		}
 	]

@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spread_fire_0.png",
-				"tint": "#F43C3C"
+				"tint": "#8A8080"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/spread_fire_1.png",
+				"tint": "#B4ACAC"
 			}
 		}
 	]

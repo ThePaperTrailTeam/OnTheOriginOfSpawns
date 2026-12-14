@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ember_spit_0.png",
-				"tint": "#F53B2B"
+				"tint": "#968A88"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ember_spit_1.png",
-				"tint": "#F58A20"
+				"tint": "#B4703E"
 			}
 		}
 	]

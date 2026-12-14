@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blast_cry_0.png",
-				"tint": "#EE3E3E"
+				"tint": "#7A7072"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blast_cry_1.png",
-				"tint": "#BD5353"
+				"tint": "#9C9294"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/blast_cry_2.png",
+				"tint": "#B8B0B0"
 			}
 		}
 	]

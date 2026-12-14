@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/return_ward_0.png",
-				"tint": "#7AB8F0"
+				"tint": "#B8C8D6"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/return_ward_1.png",
-				"tint": "#C8E4F5"
+				"tint": "#E6EEF4"
 			}
 		}
 	]

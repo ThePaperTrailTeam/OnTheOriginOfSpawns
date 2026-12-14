@@ -19,24 +19,25 @@ Pixel plan for the Bombers.
 - Great Blast has a wide, black mouth, wider than both mouths.
 - Fire Rain has orange, burnt tentacle tips.
 - Blast Shell has gray soot on the body: dark streaks of soot.
-- Shield Burst has red cracks round the mouth.
+- Shield Burst has thin gray cracks in the shell round the mouth.
 - Golem Bomb has uneven iron gray patches with rough edges, some with
   rivets.
 - Twin Shot has two small, open mouths at the low left and the low right of
   the face: a gray rim with a dark gray inside.
 
 Pixel plan for the Barragers.
-- Quick Fire has narrow, red eyes: white lids over the high half of the eyes.
+- Quick Fire has narrow eyes: heavy lids of skin over the high half of the
+  eyes, under a soft fold of skin.
 - Far Sight has large, white eyes with a wide, low, dark pupil and a pale
   lid.
-- Spread Fire has three red rings on the tentacles.
+- Spread Fire has patches of soot that climb the tentacles.
 - Hard Fireball has hard, dark plates of uneven sizes and shapes on the
   body, as a crust.
-- Steady Aim has a red mark between the eyes.
-- Ember Spit has red tear streaks.
+- Steady Aim has a deep crease of skin between the eyes.
+- Ember Spit has tear streaks of ash with a dull ember glow at the end.
 
 Pixel plan for the Weepers.
-- Healing Tears has blue tear streaks.
+- Healing Tears has clear, pale blue gray tear streaks.
 - Soul Tears has pale blue eyes with a soft glow.
 - Tear Rain: drops at the tentacle tips, the gene model tear_rain_drops.
 - Sad Shell has a thick, gray shell: an even gray with plate seams.
@@ -48,7 +49,8 @@ Pixel plan for the Driftwings.
 - Dodge Drift has light, thin skin: a pale blue white with faint veins.
 - High Float has short, curled tentacles: spiral stripes and dark ends.
 - Haze Skin has gray, smoky patches: soft, light gray clouds.
-- Return Ward has a pale blue ward rune on the back and the sides.
+- Return Ward has a cold, pale blue sheen in the skin of the back and the
+  sides.
 - Ghost Glide has closed, quiet eyes: curved, blue gray lids.
 
 Pixel plan for the Moaners.
@@ -57,7 +59,7 @@ Pixel plan for the Moaners.
 - Echo Call has ripple lines on the tentacles.
 - Dark Cry has black, empty eyes: round, black holes.
 - Shrill Cry has a small, round mouth.
-- Blast Cry has small, red rings of different sizes on the body.
+- Blast Cry has soft blast scorches of soot on the body.
 This script needs Pillow.
 """
 import math
@@ -148,21 +150,22 @@ def blast_shell():
 
 
 def shield_burst():
-    # Red cracks round the mouth: thick, red cracks that run out from the
-    # mouth in seven directions, with dark ends.
-    red = Mark("#D01818")
-    dark = Mark("#6A0808")
+    # Cracks in the shell round the mouth: thin, branching gray cracks that
+    # run out from the corners of the mouth, with a pale lip on one side of
+    # each crack, as the shell of a ghast that bursts shields.
+    crack = Mark("#7E7676")
+    lip = Mark("#FAF8F6")
     cx, cy = 15.5, 24.5
-    for angle in (200, 240, 290, 340, 20, 110, 160):
+    for angle in (205, 250, 335, 20, 160):
         a = math.radians(angle)
-        for n in range(5, 18):
-            c = int(cx + math.cos(a) * n + (n % 3 - 1) * 0.6)
+        for n in range(6, 15):
+            bend = (noise100(n, angle, 1701) % 3 - 1) * 0.7
+            c = int(cx + math.cos(a) * n + bend)
             r = int(cy + math.sin(a) * n * 0.8)
-            for dc in (0, 1):
-                cc = c + dc
-                if 0 <= cc < 32 and 0 <= r < 32 and not (12 <= cc <= 19 and 20 <= r <= 29):
-                    (dark if n > 14 else red).put(face(cc, r))
-    return [red, dark]
+            if 0 <= c < 32 and 0 <= r < 32 and not (12 <= c <= 19 and 20 <= r <= 29):
+                put_face(crack, [(c, r)])
+                put_face(lip, [(c, r - 1)] if r > 0 else [])
+    return [crack, lip]
 
 
 def golem_bomb():
@@ -212,19 +215,17 @@ def twin_shot():
 # The Barragers.
 
 def quick_fire():
-    # Narrow, red eyes: white lids cover the high half of the eyes of both
-    # faces. The low half is a long, red slit that goes past the eye at both
-    # ends, under a dark, angry brow that slants down to the middle.
-    lid = Mark("#F2F0F0")
-    red = Mark("#E01010")
-    brow = Mark("#3A2A2E")
+    # Narrow eyes: heavy lids of skin cover the high half of the eyes of
+    # both faces, and a soft fold of skin over each lid slants down to the
+    # middle, as an angry, quick glare.
+    lid = Mark("#EAE6E6")
+    fold = Mark("#C2B6B6")
     for cols, inner in ((EYE_COLS[0], 1), (EYE_COLS[1], -1)):
         put_face(lid, [(c, r) for c in cols for r in (8, 9)])
-        put_face(red, [(c, r) for c in range(cols[0] - 2, cols[-1] + 3) for r in (10, 11)])
         for n, c in enumerate(range(cols[0] - 1, cols[-1] + 2)):
             k = n if inner == 1 else 9 - n
-            put_face(brow, [(c, 5 + k // 3), (c, 6 + k // 3)])
-    return [lid, red, brow]
+            put_face(fold, [(c, 6 + k // 3)])
+    return [lid, fold]
 
 
 def far_sight():
@@ -250,10 +251,16 @@ def far_sight():
 
 
 def spread_fire():
-    red = Mark("#D01818")
-    for x, y, f, col, row in pixels(TENTACLE, SIDES, rows=(6, 7, 11, 12, 16, 17)):
-        red.put((x, y))
-    return [red]
+    # Scorched tentacles: uneven, gray patches of soot climb the tentacles
+    # from the middle down, more of them low on each tentacle, as fire that
+    # spread.
+    soot = Mark("#8A8080")
+    ash = TextureMark("#B4ACAC", alpha=150, size=128, height=64)
+    for x, y, f, col, row in pixels(TENTACLE, SIDES, rows=range(10, 30)):
+        n = noise100(col // 2, row // 2, 1801 + SIDES.index(f))
+        if n < row * 2 - 14:
+            (soot if n < row - 8 else ash).put((x, y))
+    return [soot, ash]
 
 
 def hard_fireball():
@@ -276,41 +283,52 @@ def hard_fireball():
 
 
 def steady_aim():
-    # A red mark between the eyes: a large, red diamond between the eyes,
-    # with a dark middle, and a red line down the brow above it.
-    red = Mark("#E01818")
-    dark = Mark("#6A0808")
-    for r in range(1, 20):
-        half = max(0, 4 - abs(r - 11) // 2) if r >= 4 else 1
-        for c in range(16 - half, 16 + half):
-            (dark if half >= 3 and abs(c - 15.5) < half - 1.5 else red).put(face(c, r))
-    return [red, dark]
+    # A hard, steady glare: a short, deep crease of skin between the eyes,
+    # lit on one side, as a face that frowns to aim.
+    crease = Mark("#A69C9C")
+    light = Mark("#FAF8F8")
+    for r in range(6, 12):
+        put_face(crease, [(15, r)] + ([(16, r)] if 7 <= r <= 9 else []))
+        put_face(light, [(17, r)] if 7 <= r <= 9 else [])
+    return [crease, light]
 
 
-def tear_streaks(color, dark_color):
-    tear = Mark(color)
-    dark = Mark(dark_color)
-    for cols in ((8, 9), (22, 23)):
-        for r in range(12, 26):
-            put_face(tear, [(c, r) for c in cols])
-            if r % 4 == 1:
-                put_face(dark, [(cols[0] - 1, r), (cols[1] + 1, r)])
-        put_face(dark, [(cols[0], 26), (cols[1], 26)])
-    return [tear, dark]
+def tear_path(side):
+    """Return the face pixels of a tear that follows the vanilla tear stain under
+    an eye and runs on a little: two columns wide, then one, then a drop."""
+    a, b = (8, 9) if side == 0 else (22, 23)
+    outer = a if side == 0 else b
+    cells = [(c, r) for r in range(12, 15) for c in (a, b)]
+    cells += [(outer, r) for r in range(15, 18)]
+    return cells, (outer, 18)
+
 
 
 def ember_spit():
-    # Red tear streaks: red streaks run down the face from both eyes, with
-    # orange drops at their ends.
-    return tear_streaks("#E02010", "#FF8A20")
+    # Tears of ash and ember: the vanilla tear stains under both eyes turn
+    # a sooty gray, run on a little, and end in a drop with a dull ember
+    # glow.
+    tear = Mark("#968A88")
+    ember = Mark("#B4703E")
+    for side in (0, 1):
+        cells, drop = tear_path(side)
+        put_face(tear, cells)
+        put_face(ember, [drop])
+    return [tear, ember]
 
 
 # The Weepers.
 
 def healing_tears():
-    # Blue tear streaks: blue streaks run down the face from both eyes, with
-    # pale blue drops at their ends.
-    return tear_streaks("#2A6ADA", "#9AC8FF")
+    # Clear, healing tears: the vanilla tear stains under both eyes turn a
+    # pale, wet blue gray, run on a little, and end in a light drop.
+    tear = TextureMark("#A8BED0", alpha=200, size=128, height=64)
+    drop = Mark("#D4E4EE")
+    for side in (0, 1):
+        cells, end = tear_path(side)
+        put_face(tear, cells)
+        put_face(drop, [end])
+    return [tear, drop]
 
 
 def soul_tears():
@@ -453,18 +471,19 @@ def haze_skin():
 
 
 def return_ward():
-    # A pale blue ward rune: a large ring with a cross in it, and a dot at
-    # each end of the cross, on the back and on both sides.
-    rune = Mark("#7AB8F0")
-    pale = Mark("#C8E4FF")
+    # A cold sheen in the skin of the back and the sides, as a skin that
+    # turns blows away: faint, pale blue gray clouds in the skin, and a few
+    # lighter flecks where the light catches it.
+    cloud = TextureMark("#B8C8D6", alpha=110, size=128, height=64)
+    shine = Mark("#E6EEF4")
     for f in ("back", "right", "left"):
         for x, y, ff, col, row in pixels(BODY, (f,)):
-            d = math.hypot(col - 15.5, row - 15.5)
-            if 10 <= d < 12 or (abs(col - 15.5) < 1 and d < 10) or (abs(row - 15.5) < 1 and d < 10):
-                rune.put((x, y))
-            elif 12 <= d < 13:
-                pale.put((x, y))
-    return [rune, pale]
+            n = noise100(col // 2, row // 2, 1601 + len(f))
+            if n < 26 and noise100(x, y, 1603) < 80:
+                cloud.put((x, y))
+            elif n > 97 and noise100(x, y, 1602) % 2 == 0:
+                shine.put((x, y))
+    return [cloud, shine]
 
 
 def ghost_glide():
@@ -575,22 +594,26 @@ def shrill_cry():
 
 
 def blast_cry():
-    # Red rings on the body: small, red rings of different sizes, spread over
-    # the back, the sides, and the top, as the marks of blasts.
-    red = Mark("#D02020")
-    dark = Mark("#7A1010")
+    # Old blast scorches on the shell: soft, uneven patches of soot on the
+    # back, the sides, and the top, darkest in the middle and fading into the
+    # pale skin at the edge, as the shell of a ghast that cries out blasts.
+    core = Mark("#6E6466")
+    mid = Mark("#9C9294")
+    edge = TextureMark("#B8B0B0", alpha=120, size=128, height=64)
     for f in ("back", "right", "left", "top"):
-        for n in range(4):
-            cx = 5 + noise100(n, len(f), 1501) % 22
-            cy = 5 + noise100(n, len(f), 1502) % 22
-            size = 2.5 + noise100(n, len(f), 1503) % 3
+        for n in range(3):
+            cx = 6 + noise100(n, len(f), 1501) % 20
+            cy = 6 + noise100(n, len(f), 1502) % 20
+            size = 3 + noise100(n, len(f), 1503) % 3
             for x, y, ff, col, row in pixels(BODY, (f,)):
-                d = math.hypot(col - cx, row - cy)
-                if size - 1 <= d < size:
-                    red.put((x, y))
-                elif size <= d < size + 0.8:
-                    dark.put((x, y))
-    return [red, dark]
+                d = math.hypot(col - cx, (row - cy) * 1.3) + (noise100(x, y, 1504) % 10) / 6
+                if d < size * 0.45:
+                    core.put((x, y))
+                elif d < size * 0.8:
+                    mid.put((x, y))
+                elif d < size * 1.1:
+                    edge.put((x, y))
+    return [core, mid, edge]
 
 
 GENES = {
