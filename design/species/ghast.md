@@ -146,6 +146,13 @@ The visual column gives the region and the mark.
 | Shrill Cry | Moaner | `player_death` | Each 20 seconds, the players in 16 blocks get Mining Fatigue for 6 seconds | 10% less flying speed | Face: a small, round mouth |
 | Blast Cry | Moaner, sub Driftwing | `explosion` | When it shoots, the players in 8 blocks of the blast get Slowness for 3 seconds | 10% less maximum health | Body: soot scorches on the body |
 
+## Display and parasite genes
+
+- Display genes: Echo Call and Fire Rain. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Soul Tears.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
