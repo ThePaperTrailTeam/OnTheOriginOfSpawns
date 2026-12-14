@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/heavy_shank_shanks.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "right_leg",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-0.5,
+				0,
+				-1.5
+			],
+			"size": [
+				2,
+				4,
+				2
+			]
+		},
+		{
+			"bone": "left_leg",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-0.5,
+				0,
+				-1.5
+			],
+			"size": [
+				2,
+				4,
+				2
+			]
+		}
+	]
+}

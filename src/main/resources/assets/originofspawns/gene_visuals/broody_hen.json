@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/broody_hen_1.png",
 				"tint": "#D9D3C5"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/broody_hen_2.png",
+				"tint": "#3A3036"
+			}
 		}
 	]
 }

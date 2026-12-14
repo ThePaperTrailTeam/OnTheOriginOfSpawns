@@ -1,19 +1,5 @@
 {
 	"region_map": "originofspawns:textures/region/chicken.png",
-	"layers": [
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/heavy_shank_0.png",
-				"tint": "#E8B030"
-			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/heavy_shank_1.png",
-				"tint": "#9A6A20"
-			}
-		}
-	]
+	"layers": [],
+	"model": "originofspawns:heavy_shank_shanks"
 }

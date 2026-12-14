@@ -36,18 +36,26 @@ Each gene keeps to its own zone, so that the marks stack:
 - The wings. Quick Feathering has the pale edges in columns 0 to 3. Long Wing
   has the flight feathers in columns 4 and 5 and the back edge. Cat Spots has
   stripes on columns 0 and 2; they cross some pixels of Quick Feathering.
-- The legs. Heavy Shank has all of them.
+- The legs. The vanilla leg is a line of one pixel, so Heavy Shank is a
+  gene model: a thick shank on each leg.
 Hard Feather and Silkie Down change the color of the whole body. They go
 under the marks of the other genes (order -1).
 Topknot is a gene model on the bone head: a round crest of feathers. It uses
 the texture of the chicken, so the crest has the colors of each variant.
+Frizzle also has a gene model on the bone body: curls that stand up out of
+the back, so that the gene shows in the outline of the chicken.
+From the side, the wings hide columns 0 to 3 of rows 1 to 6 of the sides.
+Daily Clutch, Broody Hen, and Plump Breast also put a darker mark on the
+parts of the sides that show, so that they read on a white chicken.
 This script needs Pillow.
 """
 import json
 import os
 
+from PIL import Image
+
 from bred_marks import Box, Mark, noise100, put, scatter, soft, write_species
-from make_husk_marks import MODEL_DIR
+from make_husk_marks import MODEL_DIR, paint_box, save_model
 
 REGION_MAP = "originofspawns:textures/region/chicken.png"
 TEXTURES = ["assets/minecraft/textures/entity/chicken/" + n + ".png"
@@ -99,7 +107,15 @@ def daily_clutch():
     cells = [belly(c, r) for c in range(1, 5) for r in (5, 6, 7)]
     put(bare, cells)
     edge = soft(bare, [belly(c, r) for c in range(6) for r in range(5, 8)], 110)
-    return [bare, edge]
+    # From the side, the bare skin shows on the low columns of the back end
+    # of the sides, behind the wings. It is a deeper pink there, so that it
+    # is darker than white feathers.
+    skin = Mark("#D89484", alpha=225)
+    for r in (5, 6, 7):
+        put(skin, flank(5, r))
+    put(skin, flank(4, 7))
+    put(edge, flank(4, 5) + flank(4, 6))
+    return [bare, edge, skin]
 
 
 def double_yolk():
@@ -121,10 +137,12 @@ def broody_hen():
     fluff = Mark(PALE, alpha=210)
     tuft = Mark("#FBF4E4", alpha=170)
     put(fluff, BODY.cells("top"))
+    # On the front row of the sides, the tufts stand out. A shade under each
+    # tuft makes it read on a white chicken.
+    shade = Mark(DARK, alpha=190)
     for c in range(2, 6):
-        if noise100(c, 0, 1101) < 70:
-            put(tuft, flank(c, 0))
-    return [fluff, tuft]
+        put(tuft if c % 2 == 0 else shade, flank(c, 0))
+    return [fluff, tuft, shade]
 
 
 def plump_breast():
@@ -133,11 +151,17 @@ def plump_breast():
     pale = Mark(PALE, alpha=200)
     put(pale, [belly(c, r) for c in range(6) for r in range(4)])
     for r in range(1, 4):
-        put(pale, flank(4, r) + flank(5, r))
+        put(pale, flank(5, r))
     edge = Mark(PALE, alpha=110)
     for c in range(6):
         edge.put(belly(c, 4))
-    return [pale, edge]
+    # A shade line over the pale on the side, where the round breast turns
+    # away, so the bulge reads on a white chicken.
+    shade = Mark(DEEP, alpha=140)
+    for r in range(1, 4):
+        put(shade, flank(4, r))
+    put(shade, flank(5, 4))
+    return [pale, edge, shade]
 
 
 # The Broiler genes.
@@ -155,13 +179,29 @@ def quick_feathering():
 
 
 def heavy_shank():
-    # Thick, yellow legs: the legs are a deep, warm yellow, with dark lines
-    # of scales across them.
-    yellow = Mark(YELLOW, alpha=220)
-    scale = Mark("#9A6A20", alpha=200)
-    for x, y in LEG.cells():
-        (scale if (y - 3) % 2 == 0 and y < 8 else yellow).put((x, y))
-    return [yellow, scale]
+    # Thick, yellow legs: the gene model heavy_shank_shanks. The vanilla leg
+    # is a line of one pixel on the back face of a 3x5x3 box, so marks on
+    # the leg cannot make it thick.
+    return []
+
+
+def heavy_shank_model():
+    # A thick shank of 2x4x2 on each leg bone, round the vanilla line (x 0 to
+    # 1, z 0). The foot, row 4 of the leg, stays vanilla. The shank is a
+    # deep, warm yellow, with dark lines of scales across it and a shade on
+    # its back half.
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+    def color(face, x, y):
+        if face in ("top", "bottom"):
+            return YELLOW
+        if y % 2 == 1:
+            return "#9A6A20"
+        return "#C8901E" if face == "back" or (face in ("right", "left") and x == 0) else YELLOW
+    paint_box(im, 0, 0, 2, 4, 2, color)
+    parts = [{"bone": bone, "uv": [0, 0], "from": [-0.5, 0, -1.5], "size": [2, 4, 2]}
+             for bone in ("right_leg", "left_leg")]
+    save_model("heavy_shank_shanks", im, parts)
 
 
 # The Flutterer genes.
@@ -316,6 +356,27 @@ def frizzle():
     return [tip, under]
 
 
+def frizzle_model():
+    # Curled feathers that stand up out of the back: the gene model
+    # frizzle_curls. On the bone body, +z is up and +y is to the tail. The
+    # back is at z 3, from x -3 to 3 and from y -4 (the neck) to 4. Each curl
+    # is 1x1x2, sinks 0.1 pixel into the back, and leans out to its side. The
+    # curls use the feathers of the back, with the marks of this gene, so
+    # they have the colors of each variant.
+    curls = ((-2.5, -3.5, -20), (1.5, -3.0, 20), (-0.5, -2.0, 0), (-2.5, -0.5, -25), (1.5, 0.0, 25))
+    parts = []
+    for i, (x, y, lean) in enumerate(curls):
+        part = {"bone": "body", "uv": [18, 15 + i], "from": [x, y, 2.9], "size": [1, 1, 2]}
+        if lean:
+            part["pivot"] = [x + 0.5, y + 0.5, 3]
+            part["rotation"] = [0, lean, 0]
+        parts.append(part)
+    model = {"mob_texture": True, "texture_width": 64, "texture_height": 32, "parts": parts}
+    with open(os.path.join(MODEL_DIR, "frizzle_curls.json"), "w") as fh:
+        json.dump(model, fh, indent="\t")
+        fh.write("\n")
+
+
 GENES = {
     "daily_clutch": daily_clutch, "double_yolk": double_yolk, "broody_hen": broody_hen,
     "plump_breast": plump_breast, "quick_feathering": quick_feathering, "heavy_shank": heavy_shank,
@@ -326,6 +387,8 @@ GENES = {
 
 MODEL_GENES = {
     "topknot": (topknot_model, "topknot_crest"),
+    "heavy_shank": (heavy_shank_model, "heavy_shank_shanks"),
+    "frizzle": (frizzle_model, "frizzle_curls"),
 }
 
 
