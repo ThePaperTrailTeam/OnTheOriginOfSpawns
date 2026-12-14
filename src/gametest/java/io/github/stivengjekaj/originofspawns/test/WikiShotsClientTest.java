@@ -58,7 +58,9 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 			EntityTypes.HOGLIN, EntityTypes.ZOGLIN, EntityTypes.PHANTOM, EntityTypes.GHAST, EntityTypes.BLAZE,
 			EntityTypes.BREEZE, EntityTypes.GUARDIAN, EntityTypes.CAMEL_HUSK,
 			EntityTypes.ZOMBIE_NAUTILUS, EntityTypes.ZOMBIE_HORSE, EntityTypes.SKELETON_HORSE, EntityTypes.SILVERFISH,
-			EntityTypes.SHULKER, EntityTypes.RAVAGER, EntityTypes.CREAKING, EntityTypes.WOLF);
+			EntityTypes.SHULKER, EntityTypes.RAVAGER, EntityTypes.CREAKING, EntityTypes.WOLF,
+			EntityTypes.POLAR_BEAR, EntityTypes.BEE, EntityTypes.GOAT, EntityTypes.DOLPHIN, EntityTypes.PANDA,
+			EntityTypes.LLAMA, EntityTypes.IRON_GOLEM);
 	private static final int SHOT_ID = -424242;
 	private static final int WIDTH = 720;
 	private static final int HEIGHT = 960;
