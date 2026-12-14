@@ -155,4 +155,56 @@ public class PandaEffectsTest {
 		helper.assertValueEqual(listener.volumeOf(net.minecraft.sounds.SoundEvents.PANDA_STEP), 0.3F, "a loud step");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aSourMoodKeepsTheTargetOfAPandaOutOfSightTwoTimesAsLong(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(3, 1, 3));
+		int[] ticks = new int[2];
+		int i = 0;
+		for (Panda each : java.util.List.of(panda(helper, new BlockPos(1, 1, 1)),
+				panda(helper, new BlockPos(5, 1, 5), "test_wolf_hot_temper"))) {
+			each.setLastHurtByMob(pig);
+			var goal = hurtByTargetGoal(each);
+			goal.start();
+			ticks[i++] = ((io.github.stivengjekaj.originofspawns.mixin.TargetGoalAccessor) goal).originofspawns$unseenMemoryTicks();
+		}
+		helper.assertValueEqual(ticks[0], 300, "a plain panda keeps the target out of sight for 15 seconds");
+		helper.assertValueEqual(ticks[1], 600, "Sour Mood keeps it for 30 seconds");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGrumpMakesTheAngerOfThePandasReachTwoTimesAsFar(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		Panda other = withPersonality(panda(helper, new BlockPos(6, 1, 4)), Panda.Gene.AGGRESSIVE);
+		// The test makes the follow range 2 blocks, so the call stays in the test area. The other panda is 5 blocks
+		// away: out of the vanilla call, and in the call that reaches two times as far.
+		for (String gene : new String[] {null, "test_wolf_bayer"}) {
+			Panda caller = gene == null ? panda(helper, new BlockPos(1, 1, 4)) : panda(helper, new BlockPos(1, 1, 4), gene);
+			caller.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+			caller.setLastHurtByMob(pig);
+			hurtByTargetGoal(caller).start();
+			helper.assertValueEqual(other.getTarget() == pig, gene != null, "the call reaches the other panda");
+			other.setTarget(null);
+			caller.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHoldGrudgeAttacksAPlayerAgainAfterItsDeath(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(new Vec3(3.5, 1.0, 3.5)));
+		Panda plain = panda(helper, new BlockPos(1, 1, 1));
+		Panda grudge = panda(helper, new BlockPos(5, 1, 5), "test_wolf_old_grudge");
+		plain.setTarget(player);
+		grudge.setTarget(player);
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.onPlayerDeath(helper.getLevel(), player);
+		helper.assertFalse(plain.hasAttached(ModAttachments.GRUDGE), "a plain panda forgets a dead player");
+		helper.assertTrue(grudge.hasAttached(ModAttachments.GRUDGE), "Hold Grudge remembers the player");
+		helper.assertTrue(grudge.getTarget() == null, "it does not chase the dead body");
+		io.github.stivengjekaj.originofspawns.evolution.GeneAnger.tickGrudge(grudge, helper.getLevel());
+		helper.assertTrue(grudge.getTarget() == player, "it attacks the player again when it sees the player");
+		helper.succeed();
+	}
 }
