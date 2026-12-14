@@ -558,11 +558,12 @@ public final class Evolution {
 
 	private static void decay(MinecraftServer server) {
 		long day = server.overworld().getGameTime() / TICKS_PER_DAY;
-		Extinction.tick(server, day);
 		GenePools pools = GenePools.get(server);
 		if (day == pools.lastDecayDay()) {
 			return;
 		}
+		// One time each day: the extinct species come back, then the pools decay and flow, then the matches change.
+		Extinction.tick(server, day);
 		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
 		pools.decayTo(day, id -> {
 			Gene gene = genes.getValue(id);

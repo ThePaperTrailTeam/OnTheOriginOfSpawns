@@ -108,14 +108,12 @@ public final class Extinction {
 	}
 
 	/**
-	 * Brings back each extinct species whose time is over. Its pool becomes a copy of the neighbor pool with the most
+	 * Runs one time each day. It forgets the old kills and the warnings with no kills, and brings back each extinct
+	 * species whose time is over. Its pool becomes a copy of the neighbor pool with the most
 	 * genes. A species in the End, or with no neighbor pool, comes back with its own pool.
 	 */
 	public static void tick(MinecraftServer server, long day) {
-		Extinctions data = Extinctions.get(server);
-		if (!data.extinct().isEmpty()) {
-			comeBack(server, data, GenePools.get(server), day);
-		}
+		comeBack(server, Extinctions.get(server), GenePools.get(server), day);
 	}
 
 	/**

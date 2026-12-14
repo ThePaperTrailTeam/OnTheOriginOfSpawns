@@ -63,6 +63,21 @@ public class ExtinctionTest {
 	}
 
 	@GameTest
+	public void theWarningCanComeAgainAfterTheKillsGoAway(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		Extinctions data = new Extinctions();
+		GenePools pools = new GenePools();
+		Extinctions.Key key = new Extinctions.Key(SPECIES, BiomeCategory.COLD);
+		data.addKill(key, 10L);
+		helper.assertTrue(data.warn(key), "the first warning");
+		Extinction.comeBack(server, data, pools, 12L);
+		helper.assertFalse(data.warn(key), "no second warning while the kills count");
+		Extinction.comeBack(server, data, pools, 13L);
+		helper.assertTrue(data.warn(key), "the warning can come again after the kills go away");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theSpeciesComesBackWithTheNeighborPoolWithTheMostGenes(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
 		Extinctions data = new Extinctions();
