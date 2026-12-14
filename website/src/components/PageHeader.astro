@@ -12,16 +12,13 @@ const { eyebrow, title } = Astro.props;
 </header>
 
 <style>
-  .page-header {
-    padding: var(--s-8) 0 var(--s-6);
-    margin-bottom: var(--s-6);
-    border-bottom: 1px solid var(--border);
-    background:
-      radial-gradient(60% 120% at 0% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
-      var(--bg-raised);
-  }
+  .page-header { padding: var(--s-8) 0 var(--s-5); margin-bottom: var(--s-6); }
   .page-header .container { display: grid; gap: var(--s-3); }
-  h1 { max-width: 22ch; }
+  .page-header .container::after {
+    content: ""; display: block; height: 8px; margin-top: var(--s-4); background: var(--line);
+    -webkit-mask: var(--pen-rule) center / 100% 100% no-repeat; mask: var(--pen-rule) center / 100% 100% no-repeat;
+  }
+  h1 { max-width: 20ch; }
   .lead { font-size: var(--fs-md); }
-  @media (max-width: 640px) { .page-header { padding: var(--s-6) 0 var(--s-5); } }
+  @media (max-width: 640px) { .page-header { padding: var(--s-6) 0 var(--s-4); } }
 </style>

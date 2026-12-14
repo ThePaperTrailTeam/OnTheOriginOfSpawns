@@ -1,17 +1,22 @@
-/* The design system of the wiki.
-   The site uses one set of tokens for the type, the spacing, and the colors.
-   The light and the dark scheme change only the color tokens.
-   The Minecraft elements (slots, the tooltip, the XP bar, the beveled button,
-   and the notebook page) are drawn in CSS. The site uses no game texture. */
+/* The design system of the wiki: a naturalist's field guide.
+   The pages look like the printed plates and the notebooks of the 19th
+   century: paper, ink, a serif type, thin ruled lines, and framed plates.
+   The light scheme is paper. The dark scheme is ink at night.
+   The two schemes change only the color tokens.
+   The Minecraft elements (the slots, the tooltip, the XP bar, and the mob
+   info panel) keep the look of the game, because they show the game. */
 
-@import "@fontsource-variable/inter";
+@import "@fontsource-variable/source-serif-4/opsz.css";
+@import "@fontsource-variable/source-serif-4/opsz-italic.css";
+@import "@fontsource/im-fell-english/400.css";
+@import "@fontsource/im-fell-english/400-italic.css";
+@import "@fontsource/im-fell-english-sc/400.css";
 @import "@fontsource/pixelify-sans/500.css";
-@import "@fontsource/pixelify-sans/600.css";
 
-/* The "5" of Pixelify Sans looks like an "S". The display font takes its
+/* The "5" of Pixelify Sans looks like an "S". The game font takes its
    digits from Inter, so that numbers stay easy to read. */
 @font-face {
-  font-family: "Display Digits";
+  font-family: "Game Digits";
   font-style: normal;
   font-weight: 100 900;
   font-display: swap;
@@ -22,21 +27,24 @@
 @view-transition { navigation: auto; }
 
 :root {
-  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Display Digits", "Pixelify Sans", ui-monospace, monospace;
+  --font-body: "Source Serif 4 Variable", "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-body);
+  --font-display: "IM Fell English", "Iowan Old Style", Georgia, serif;
+  --font-caps: "IM Fell English SC", "IM Fell English", Georgia, serif;
+  --font-mc: "Game Digits", "Pixelify Sans", ui-monospace, monospace;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --font-hand: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-hand: var(--font-display);
 
-  /* Type scale: a ratio of about 1.25. */
-  --fs-xs: 0.75rem;
-  --fs-sm: 0.875rem;
-  --fs-base: 1rem;
-  --fs-md: 1.125rem;
-  --fs-lg: 1.375rem;
+  /* Type scale: a ratio of about 1.25. The body is large, as in a book. */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1.0625rem;
+  --fs-md: 1.1875rem;
+  --fs-lg: 1.4375rem;
   --fs-xl: 1.75rem;
-  --fs-2xl: clamp(1.75rem, 1.3rem + 1.6vw, 2.25rem);
-  --fs-3xl: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
-  --fs-hero: clamp(2.75rem, 1.6rem + 5vw, 5rem);
+  --fs-2xl: clamp(1.875rem, 1.4rem + 1.6vw, 2.5rem);
+  --fs-3xl: clamp(2.375rem, 1.6rem + 3vw, 3.75rem);
+  --fs-hero: clamp(2.75rem, 1.6rem + 5vw, 5.25rem);
 
   /* Spacing: a 4 px grid. */
   --s-1: 4px;
@@ -49,13 +57,21 @@
   --s-8: 64px;
   --s-9: 96px;
 
-  --radius-sm: 4px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --content: 1160px;
-  --gutter: clamp(16px, 4vw, 32px);
+  /* A printed page has square corners. */
+  --radius-sm: 0;
+  --radius: 0;
+  --radius-lg: 0;
+  --content: 1120px;
+  --measure: 66ch;
+  --gutter: clamp(18px, 4vw, 36px);
   --header-h: 60px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* A line that a pen drew: it is not quite straight. The CSS uses it as a
+     mask, so the line takes the color of the scheme. */
+  --pen-rule: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 8' preserveAspectRatio='none'%3E%3Cpath d='M1 4.6C60 3.4 118 5.2 190 4.2S330 3.1 402 4.4 520 5.3 599 3.9' fill='none' stroke='black' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* The grain of the paper. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.12 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* The Minecraft colors stay the same in both schemes. */
   --mc-tip-bg: rgba(16, 0, 16, 0.94);
@@ -68,108 +84,76 @@
   --ink: #3a2a1a;
   --leather: #5a2f1a;
 
-  color-scheme: dark;
-  --bg: #0c1114;
-  --bg-raised: #10171b;
-  --surface: #151e23;
-  --surface-2: #1b262d;
-  --surface-3: #22303a;
-  --border: #24323b;
-  --border-strong: #344854;
-  --text: #e6ede9;
-  --text-muted: #9fb0aa;
-  --text-faint: #6f817b;
-  --accent: #8bd346;
-  --accent-strong: #a8ea63;
-  --accent-ink: #0e1a06;
-  --accent-soft: rgba(139, 211, 70, 0.12);
-  --cyan: #45d3c5;
-  --link: #9fe3a0;
-  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -16px rgba(0, 0, 0, 0.6);
-  --slot: #10171b;
-  --slot-hi: #2c3a43;
-  --slot-lo: #05080a;
-
-  --fam-0: #f07462;
-  --fam-1: #a993f6;
-  --fam-2: #b8c3cd;
-  --fam-3: #f2ae4f;
-  --fam-4: #8bd346;
-  --neutral: #9fb0aa;
-
-  --ok: #8bd346;
-  --warn: #f2ae4f;
-  --plan: #a993f6;
-}
-
-:root[data-theme="light"] {
+  /* Paper and iron gall ink. */
   color-scheme: light;
-  --bg: #f4f3ee;
-  --bg-raised: #faf9f6;
-  --surface: #ffffff;
-  --surface-2: #f1efe8;
-  --surface-3: #e7e3d8;
-  --border: #e0dbcf;
-  --border-strong: #c9c2b2;
-  --text: #19201d;
-  --text-muted: #56635e;
-  --text-faint: #87928d;
-  --accent: #3f7f19;
-  --accent-strong: #316611;
-  --accent-ink: #ffffff;
-  --accent-soft: rgba(63, 127, 25, 0.1);
-  --cyan: #12857a;
-  --link: #2f6c11;
-  --shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 10px 28px -18px rgba(40, 30, 10, 0.35);
+  --bg: #f1e8d2;
+  --bg-raised: #ebe0c4;
+  --surface: #f6efdc;
+  --surface-2: #e9dec0;
+  --surface-3: #dfd0ab;
+  --border: #cdbb92;
+  --border-strong: #8d7a58;
+  --line: #4a3a28;
+  --text: #2a2017;
+  --text-muted: #5a4936;
+  --text-faint: #86735a;
+  --accent: #8e2f1a;
+  --accent-strong: #74220f;
+  --accent-ink: #f6efdc;
+  --accent-soft: rgba(142, 47, 26, 0.08);
+  --cyan: #2c5866;
+  --link: #7c2812;
+  --shadow: none;
   --slot: #8b8b8b;
   --slot-hi: #ffffff;
   --slot-lo: #373737;
 
-  --fam-0: #c2412f;
-  --fam-1: #6a4bd3;
-  --fam-2: #5a6774;
-  --fam-3: #b1680a;
-  --fam-4: #3f7f19;
-  --neutral: #6c7873;
+  /* The family colors are inks: madder, violet, slate, ochre, and sap green. */
+  --fam-0: #a3362a;
+  --fam-1: #5a4797;
+  --fam-2: #4b5862;
+  --fam-3: #946014;
+  --fam-4: #4c6a22;
+  --neutral: #6e6250;
 
-  --ok: #3f7f19;
-  --warn: #b1680a;
-  --plan: #6a4bd3;
+  --ok: #4c6a22;
+  --warn: #946014;
+  --plan: #5a4797;
 }
 
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    color-scheme: light;
-    --bg: #f4f3ee;
-    --bg-raised: #faf9f6;
-    --surface: #ffffff;
-    --surface-2: #f1efe8;
-    --surface-3: #e7e3d8;
-    --border: #e0dbcf;
-    --border-strong: #c9c2b2;
-    --text: #19201d;
-    --text-muted: #56635e;
-    --text-faint: #87928d;
-    --accent: #3f7f19;
-    --accent-strong: #316611;
-    --accent-ink: #ffffff;
-    --accent-soft: rgba(63, 127, 25, 0.1);
-    --cyan: #12857a;
-    --link: #2f6c11;
-    --shadow: 0 1px 2px rgba(40, 30, 10, 0.06), 0 10px 28px -18px rgba(40, 30, 10, 0.35);
-    --slot: #8b8b8b;
-    --slot-hi: #ffffff;
-    --slot-lo: #373737;
-    --fam-0: #c2412f;
-    --fam-1: #6a4bd3;
-    --fam-2: #5a6774;
-    --fam-3: #b1680a;
-    --fam-4: #3f7f19;
-    --neutral: #6c7873;
-    --ok: #3f7f19;
-    --warn: #b1680a;
-    --plan: #6a4bd3;
-  }
+/* Ink at night: the same page under a candle. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17140f;
+  --bg-raised: #1c1813;
+  --surface: #211c16;
+  --surface-2: #29231b;
+  --surface-3: #332b21;
+  --border: #3e3529;
+  --border-strong: #6a5a44;
+  --line: #cdbf9f;
+  --text: #ece2ca;
+  --text-muted: #b9aa8d;
+  --text-faint: #887a62;
+  --accent: #d9956a;
+  --accent-strong: #e8ad85;
+  --accent-ink: #17140f;
+  --accent-soft: rgba(217, 149, 106, 0.1);
+  --cyan: #93b6bf;
+  --link: #e6a77c;
+  --slot: #1c1813;
+  --slot-hi: #3e3529;
+  --slot-lo: #090806;
+  --fam-0: #e2826e;
+  --fam-1: #b2a3e6;
+  --fam-2: #aeb8c0;
+  --fam-3: #dcb265;
+  --fam-4: #a7c46f;
+  --neutral: #b9aa8d;
+  --ok: #a7c46f;
+  --warn: #dcb265;
+  --plan: #b2a3e6;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.75 0 0 0 0.035 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ------------------------------------------------------------------ */
@@ -184,41 +168,43 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--bg);
+  background: var(--bg) var(--grain);
   color: var(--text);
-  font-family: var(--font-sans);
+  font-family: var(--font-body);
   font-size: var(--fs-base);
+  font-optical-sizing: auto;
   line-height: 1.6;
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  font-variant-numeric: oldstyle-nums proportional-nums;
 }
 
 img, svg, canvas { max-width: 100%; }
 [hidden] { display: none !important; }
 
-a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
-a:hover { text-decoration-thickness: 2px; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
 
-h1, h2, h3, h4 { margin: 0; color: var(--text); line-height: 1.15; }
-h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.01em; }
+h1, h2, h3, h4 { margin: 0; color: var(--text); line-height: 1.12; font-weight: 400; }
+h1, h2 { font-family: var(--font-display); letter-spacing: 0; }
 h1 { font-size: var(--fs-3xl); }
 h2 { font-size: var(--fs-2xl); }
-h3 { font-size: var(--fs-md); font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-family: var(--font-display); font-size: var(--fs-lg); }
 h4 { font-size: var(--fs-base); font-weight: 650; }
 p { margin: 0; }
 p + p { margin-top: var(--s-3); }
-ul { margin: 0; padding-left: 1.2em; }
+ul, ol { margin: 0; padding-left: 1.3em; }
 li + li { margin-top: var(--s-1); }
+strong, b { font-weight: 650; }
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.88em;
-  padding: 0.1em 0.35em;
-  border-radius: var(--radius-sm);
+  font-size: 0.84em;
+  padding: 0.05em 0.3em;
   background: var(--surface-2);
   border: 1px solid var(--border);
   word-break: break-word;
+  font-variant-numeric: normal;
 }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -232,7 +218,7 @@ code {
 
 .skip {
   position: absolute; left: -999px; top: var(--s-2); z-index: 100;
-  padding: var(--s-2) var(--s-3); background: var(--accent); color: var(--accent-ink); border-radius: var(--radius-sm);
+  padding: var(--s-2) var(--s-3); background: var(--text); color: var(--bg);
 }
 .skip:focus { left: var(--s-2); }
 
@@ -244,21 +230,38 @@ main { flex: 1; }
 
 .page { padding-bottom: var(--s-9); view-transition-name: page; }
 .section { margin-top: var(--s-8); }
-.section-head { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); max-width: 68ch; }
+.section-head { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); max-width: var(--measure); }
 .section-head p { color: var(--text-muted); font-size: var(--fs-md); }
 
+/* A small label in small capitals, as the running head of a book. */
 .eyebrow {
-  font-family: var(--font-display);
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-caps);
+  font-size: var(--fs-md);
+  letter-spacing: 0.04em;
   color: var(--accent);
 }
 
-.lead { font-size: var(--fs-md); color: var(--text-muted); max-width: 68ch; }
+.lead { font-size: var(--fs-md); color: var(--text-muted); max-width: var(--measure); }
+.prose { max-width: var(--measure); }
+.prose > * + * { margin-top: var(--s-4); }
+.prose h2 { margin-top: var(--s-7); }
+.prose h3 { margin-top: var(--s-5); }
 .muted { color: var(--text-muted); }
 .small { font-size: var(--fs-sm); }
+
+/* A line that a pen drew, between the parts of a page. */
+.rule, hr {
+  display: block;
+  height: 8px;
+  margin: var(--s-6) 0;
+  border: 0;
+  background: var(--border-strong);
+  -webkit-mask: var(--pen-rule) center / 100% 100% no-repeat;
+  mask: var(--pen-rule) center / 100% 100% no-repeat;
+}
+/* A short ornament between parts: three dots, as a printer sets them. */
+.fleuron { text-align: center; color: var(--text-faint); letter-spacing: 0.6em; margin: var(--s-6) 0; }
+.fleuron::before { content: "\2234\2003\2234\2003\2234"; }
 
 .grid { display: grid; gap: var(--s-4); }
 .grid-2 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
@@ -268,32 +271,68 @@ main { flex: 1; }
 .row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
 
 /* ------------------------------------------------------------------ */
-/* Cards: the main surface. They are flat, with a thin border. */
+/* Plates. A plate is a framed picture with a caption, as in a printed
+   natural history. The frame is a thick line and a thin line. */
+
+.plate {
+  margin: 0;
+  display: grid;
+  gap: var(--s-2);
+  justify-items: center;
+}
+.plate-frame {
+  position: relative;
+  width: 100%;
+  display: grid;
+  place-items: center;
+  padding: var(--s-4);
+  background: var(--surface);
+  border: 1.5px solid var(--line);
+  outline: 1px solid var(--line);
+  outline-offset: 3px;
+  margin: 4px;
+  width: calc(100% - 8px);
+}
+.plate figcaption, .caption {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-style: italic;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 48ch;
+  line-height: 1.45;
+}
+.plate figcaption .no, .caption .no { font-family: var(--font-caps); font-style: normal; color: var(--text); letter-spacing: 0.03em; }
+/* A screenshot of the game, in a plate frame. */
+.shot-plate img { display: block; width: 100%; height: auto; image-rendering: auto; }
+.shot-plate .plate-frame { padding: 6px; }
+
+/* ------------------------------------------------------------------ */
+/* Cards. On paper, a card is a part of the page with a ruled top, not a
+   box that floats. */
 
 .card {
   position: relative;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: var(--s-5);
-  box-shadow: var(--shadow);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: var(--s-4) 0 0;
 }
-.card.tight { padding: var(--s-4); }
+.card.tight { padding-top: var(--s-3); }
 .card h3 + p, .card h3 + ul { margin-top: var(--s-2); }
 .card > * + .actions { margin-top: var(--s-4); }
-.card-quiet { background: var(--surface-2); box-shadow: none; }
+.card-quiet { background: transparent; }
 
+/* A note in the margin: a ruled left edge and an italic voice. */
 .callout {
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius);
-  padding: var(--s-4);
-  background: color-mix(in srgb, var(--plan) 6%, transparent);
+  border-left: 2px solid var(--accent);
+  padding: var(--s-1) 0 var(--s-1) var(--s-4);
+  background: transparent;
 }
-.callout h4 { display: flex; gap: var(--s-2); align-items: center; margin-bottom: var(--s-1); }
+.callout h4 { display: flex; gap: var(--s-2); align-items: center; margin-bottom: var(--s-1); font-family: var(--font-caps); font-weight: 400; font-size: var(--fs-md); }
 
 /* ------------------------------------------------------------------ */
-/* Buttons. The primary button is the Minecraft button with a bevel and a
-   press effect. The other buttons are quiet. */
+/* Buttons. A button is a word in a ruled box, as on a printed form. */
 
 .btn {
   appearance: none;
@@ -303,76 +342,70 @@ main { flex: 1; }
   gap: var(--s-2);
   min-height: 40px;
   padding: 0 var(--s-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface-2);
+  border: 1px solid var(--line);
+  background: transparent;
   color: var(--text);
-  font: 600 var(--fs-sm) / 1 var(--font-sans);
+  font: 400 var(--fs-md) / 1 var(--font-caps);
+  letter-spacing: 0.02em;
   text-decoration: none;
   cursor: pointer;
   user-select: none;
-  transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+  transition: background 120ms ease, color 120ms ease;
 }
-.btn:hover { background: var(--surface-3); text-decoration: none; }
+.btn:hover { background: var(--surface-2); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn svg { width: 18px; height: 18px; flex: none; }
-.btn.sm { min-height: 32px; padding: 0 var(--s-3); font-size: var(--fs-xs); border-radius: 6px; }
-.btn.ghost { background: transparent; border-color: transparent; }
+.btn.sm { min-height: 32px; padding: 0 var(--s-3); font-size: var(--fs-sm); }
+.btn.ghost { border-color: transparent; }
 .btn.ghost:hover { background: var(--surface-2); }
-.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.btn[aria-pressed="true"] { background: var(--text); border-color: var(--text); color: var(--bg); }
 
-.mc-btn {
-  --b: #3f8f1c; --b-hi: #82d24c; --b-lo: #1e470a; --b-text: #fff;
+/* The main action: ink on the button, paper in the words. */
+.mc-btn, .btn.primary {
   appearance: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--s-2);
-  min-height: 48px;
-  padding: 0 var(--s-5) 3px;
-  border: 2px solid #000;
-  background: var(--b);
-  color: var(--b-text);
-  font: 500 var(--fs-md) / 1 var(--font-display);
+  min-height: 46px;
+  padding: 0 var(--s-5);
+  border: 1px solid var(--text);
+  background: var(--text);
+  color: var(--bg);
+  font: 400 var(--fs-md) / 1 var(--font-caps);
+  letter-spacing: 0.03em;
   text-decoration: none;
-  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
   cursor: pointer;
-  box-shadow: inset 3px 3px 0 var(--b-hi), inset -3px -4px 0 var(--b-lo);
-  transition: filter 120ms ease, transform 60ms ease;
+  transition: background 120ms ease;
 }
-.mc-btn:hover { filter: brightness(1.1); text-decoration: none; }
-.mc-btn:active { transform: translateY(2px); box-shadow: inset 3px 3px 0 var(--b-lo), inset -3px -3px 0 var(--b-hi); }
-.mc-btn svg { width: 20px; height: 20px; }
-.mc-btn.modrinth { --b: #00a958; --b-hi: #4fe39a; --b-lo: #005a2f; }
-.mc-btn.curseforge { --b: #e85a2c; --b-hi: #ffa07f; --b-lo: #8a2d0e; }
-.mc-btn.stone { --b: #5f666c; --b-hi: #8f979e; --b-lo: #2b2f33; }
+.mc-btn:hover, .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); text-decoration: none; }
+.mc-btn svg { width: 18px; height: 18px; }
+.mc-btn.stone, .mc-btn.curseforge { background: transparent; color: var(--text); }
+.mc-btn.stone:hover, .mc-btn.curseforge:hover { background: var(--surface-2); color: var(--text); border-color: var(--text); }
 
 /* ------------------------------------------------------------------ */
-/* Badges and tags */
+/* Badges. A badge is a short italic note, with no box. */
 
 .badge {
   display: inline-flex;
-  align-items: center;
+  align-items: baseline;
   gap: 6px;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  line-height: 1;
+  padding: 0;
+  font-size: var(--fs-sm);
+  font-style: italic;
+  line-height: 1.3;
   white-space: nowrap;
-  background: var(--surface-2);
   color: var(--text-muted);
-  border: 1px solid var(--border);
 }
-.badge .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.badge.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, transparent); border-color: color-mix(in srgb, var(--ok) 30%, transparent); }
-.badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); border-color: color-mix(in srgb, var(--warn) 30%, transparent); }
-.badge.plan { color: var(--plan); background: color-mix(in srgb, var(--plan) 10%, transparent); border-color: color-mix(in srgb, var(--plan) 30%, transparent); }
-.badge.fam { color: var(--fam); background: color-mix(in srgb, var(--fam) 12%, transparent); border-color: color-mix(in srgb, var(--fam) 35%, transparent); }
-.badge.fam.sub { background: transparent; border-style: dashed; }
-.badge.pressure { color: var(--cyan); background: color-mix(in srgb, var(--cyan) 10%, transparent); border-color: color-mix(in srgb, var(--cyan) 30%, transparent); font-family: var(--font-mono); font-weight: 500; }
+.badge .dot { display: none; }
+.badge.ok { color: var(--ok); }
+.badge.warn { color: var(--warn); }
+.badge.plan { color: var(--plan); }
+.badge.fam { color: var(--fam); font-style: normal; font-family: var(--font-caps); font-size: var(--fs-base); }
+.badge.fam.sub { font-style: italic; font-family: var(--font-body); font-size: var(--fs-sm); }
+.badge.pressure { color: var(--cyan); font-style: normal; font-family: var(--font-mono); font-size: var(--fs-xs); }
 
+/* ------------------------------------------------------------------ */
 /* ------------------------------------------------------------------ */
 /* Minecraft elements, used where they mean something in the game. */
 
@@ -398,7 +431,7 @@ main { flex: 1; }
   padding: 8px 10px 9px;
   background: var(--mc-tip-bg);
   color: #fff;
-  font-family: var(--font-display);
+  font-family: var(--font-mc);
   font-size: 0.95rem;
   font-weight: 500;
   line-height: 1.35;
@@ -436,7 +469,7 @@ main { flex: 1; }
   inset: 0 auto 0 0;
   width: var(--w, 0%);
   background: linear-gradient(var(--mc-xp-a), #80d81e 45%, #4f9a1c 55%, var(--mc-xp-b));
-  box-shadow: 0 0 10px rgba(126, 210, 58, 0.5);
+  
   transition: width 900ms var(--ease);
 }
 .xp::after {
@@ -446,7 +479,7 @@ main { flex: 1; }
   background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 2px), rgba(0, 0, 0, 0.6) calc(10% - 2px) 10%);
 }
 .xp-level {
-  font-family: var(--font-display);
+  font-family: var(--font-mc);
   font-weight: 600;
   color: #80ff20;
   text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
@@ -462,7 +495,7 @@ main { flex: 1; }
   background: var(--mc-tip-bg);
   color: #fff;
   text-align: center;
-  font-family: var(--font-display);
+  font-family: var(--font-mc);
   font-weight: 500;
   border: 2px solid transparent;
   border-image: linear-gradient(var(--mc-tip-a), var(--mc-tip-b)) 1;
@@ -474,14 +507,23 @@ main { flex: 1; }
 .mob-info.fade { opacity: 0; }
 
 /* ------------------------------------------------------------------ */
-/* Tables */
+/* Tables. A table is ruled as in a book: lines above and below, and no
+   boxes. */
 
-.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.table-wrap { overflow-x: auto; border-top: 1.5px solid var(--line); border-bottom: 1.5px solid var(--line); }
 table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
-th, td { text-align: left; vertical-align: top; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--border); }
-th { font-size: var(--fs-xs); font-weight: 650; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); background: var(--surface-2); }
+th, td { text-align: left; vertical-align: top; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--border); }
+th { font-family: var(--font-caps); font-weight: 400; font-size: var(--fs-base); color: var(--text-muted); border-bottom: 1px solid var(--line); }
 tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 50%, transparent); }
+
+/* A list of entries with dotted leaders, as the contents of a book. */
+.contents { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-2); }
+.contents li { margin: 0; }
+.contents a { display: flex; align-items: baseline; gap: var(--s-2); color: var(--text); text-decoration: none; }
+.contents a::after { content: ""; order: 2; flex: 1; border-bottom: 1px dotted var(--border-strong); transform: translateY(-4px); }
+.contents .t { order: 1; font-family: var(--font-display); font-size: var(--fs-lg); }
+.contents .d { order: 3; color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); text-align: right; }
+.contents a:hover .t { color: var(--accent); }
 
 /* ------------------------------------------------------------------ */
 /* Forms */
@@ -490,21 +532,23 @@ tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 50%, transpa
   width: 100%;
   min-height: 40px;
   padding: 0 var(--s-3);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: var(--fs-sm);
+  font-size: var(--fs-base);
 }
-.input::placeholder { color: var(--text-faint); }
+.input::placeholder { color: var(--text-faint); font-style: italic; }
 
-.segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
-.segmented .btn { border-color: transparent; background: transparent; min-height: 32px; }
-.segmented .btn:hover { background: var(--surface-3); }
-.segmented .btn[aria-pressed="true"] { background: var(--surface); border-color: var(--border-strong); box-shadow: var(--shadow); }
+.segmented { display: inline-flex; flex-wrap: wrap; gap: 2px 0; padding: 0; border: 0; background: transparent; }
+.segmented .btn { border-color: transparent; min-height: 32px; border-bottom: 1px solid var(--border); }
+.segmented .btn:hover { background: var(--surface-2); }
+.segmented .btn[aria-pressed="true"] { background: transparent; color: var(--accent); border-bottom: 2px solid var(--accent); }
 
 input[type="range"] { accent-color: var(--accent); width: 100%; }
+
+details > summary { cursor: pointer; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }

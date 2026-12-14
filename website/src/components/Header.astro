@@ -1,8 +1,7 @@
 ---
-// The header: the name of the wiki, the navigation, and the color button.
+// The header: the name of the wiki, the navigation, and the scheme button.
 import { PAGES } from "../lib/nav.js";
 import { url } from "../lib/site.js";
-import { icon } from "../lib/icons.js";
 
 const here = Astro.url.pathname.replace(/\/$/, "") + "/";
 const isCurrent = (p) => here === url(p).replace(/\/$/, "") + "/";
@@ -11,7 +10,7 @@ const isCurrent = (p) => here === url(p).replace(/\/$/, "") + "/";
   <div class="container bar">
     <a class="brand" href={url("")}>
       <span class="brand-name">On the Origin of Spawns</span>
-      <span class="brand-tag">Wiki</span>
+      <span class="brand-tag">a field guide</span>
     </a>
     <nav class="nav" id="nav" aria-label="Pages">
       {PAGES.map((p) => (
@@ -19,22 +18,18 @@ const isCurrent = (p) => here === url(p).replace(/\/$/, "") + "/";
       ))}
     </nav>
     <div class="tools">
-      <button class="icon-btn" id="theme-btn" type="button" aria-label="Change the color scheme" data-tip="Change the color scheme">
-        <span class="when-dark" set:html={icon("moon")} />
-        <span class="when-light" set:html={icon("sun")} />
+      <button class="text-btn" id="theme-btn" type="button" aria-label="Change between day and night colors">
+        <span class="when-day">Night</span><span class="when-night">Day</span>
       </button>
-      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="Menu">
-        <span set:html={icon("menu")} />
-      </button>
+      <button class="text-btn menu-btn" id="menu-btn" type="button" aria-expanded="false" aria-controls="nav">Contents</button>
     </div>
   </div>
 </header>
 
 <script>
   const root = document.documentElement;
-  const dark = () => (root.dataset.theme || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark")) === "dark";
   document.getElementById("theme-btn")?.addEventListener("click", () => {
-    const next = dark() ? "light" : "dark";
+    const next = root.dataset.theme === "dark" ? "light" : "dark";
     root.dataset.theme = next;
     try { localStorage.setItem("oots-theme", next); } catch {}
   });
@@ -51,63 +46,49 @@ const isCurrent = (p) => here === url(p).replace(/\/$/, "") + "/";
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--bg) 82%, transparent);
-    backdrop-filter: saturate(140%) blur(12px);
-    -webkit-backdrop-filter: saturate(140%) blur(12px);
-    border-bottom: 1px solid var(--border);
+    background: var(--bg) var(--grain);
+    border-bottom: 3px double var(--line);
     view-transition-name: header;
   }
   .bar { height: var(--header-h); display: flex; align-items: center; gap: var(--s-5); }
   .brand { display: flex; align-items: baseline; gap: var(--s-2); text-decoration: none; color: var(--text); flex: none; }
-  .brand-name { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md); letter-spacing: 0.01em; }
-  .brand-tag {
-    font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-    color: var(--accent); padding: 2px 6px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); border-radius: 4px;
-  }
-  .nav { display: flex; gap: 0; margin-left: auto; }
+  .brand-name { font-family: var(--font-display); font-size: var(--fs-lg); line-height: 1; }
+  .brand-tag { font-style: italic; font-size: var(--fs-sm); color: var(--text-muted); }
+  .nav { display: flex; gap: var(--s-1); margin-left: auto; }
   .nav a {
-    padding: 6px 7px; border-radius: 6px; color: var(--text-muted); text-decoration: none;
-    font-size: var(--fs-sm); font-weight: 550; white-space: nowrap;
+    padding: 6px 8px; color: var(--text-muted); text-decoration: none;
+    font-family: var(--font-caps); font-size: var(--fs-md); white-space: nowrap;
   }
-  .nav a:hover { color: var(--text); background: var(--surface-2); }
-  .nav a[aria-current="page"] { color: var(--text); background: var(--accent-soft); box-shadow: inset 0 -2px 0 var(--accent); }
-  .tools { display: flex; gap: var(--s-1); }
-  .icon-btn {
-    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+  .nav a:hover { color: var(--text); }
+  .nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+  .tools { display: flex; gap: var(--s-2); }
+  .text-btn {
+    appearance: none; min-height: 34px; padding: 0 var(--s-3); cursor: pointer;
+    border: 1px solid var(--border-strong); background: transparent; color: var(--text);
+    font-family: var(--font-caps); font-size: var(--fs-base);
   }
-  .icon-btn:hover { background: var(--surface-2); }
-  .icon-btn :global(svg) { width: 18px; height: 18px; }
+  .text-btn:hover { background: var(--surface-2); }
   .menu-btn { display: none; }
-  .when-light { display: none; }
-  :global(:root[data-theme="light"]) .when-light { display: block; }
-  :global(:root[data-theme="light"]) .when-dark { display: none; }
-  @media (prefers-color-scheme: light) {
-    :global(:root:not([data-theme="dark"])) .when-light { display: block; }
-    :global(:root:not([data-theme="dark"])) .when-dark { display: none; }
-  }
-  /* The light sun and the menu lines need a dark color in the light scheme. */
-  :global(:root[data-theme="light"]) .icon-btn :global(rect[fill="#ffffff"]) { fill: var(--text); }
-  @media (prefers-color-scheme: light) {
-    :global(:root:not([data-theme="dark"])) .icon-btn :global(rect[fill="#ffffff"]) { fill: var(--text); }
-  }
+  .when-night { display: none; }
+  :global(:root[data-theme="dark"]) .when-night { display: inline; }
+  :global(:root[data-theme="dark"]) .when-day { display: none; }
 
   @media (max-width: 1270px) {
-    .menu-btn { display: grid; }
+    .menu-btn { display: inline-block; }
     .tools { margin-left: auto; }
     .nav {
       position: absolute; top: var(--header-h); left: 0; right: 0;
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-1);
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0 var(--s-4);
       padding: var(--s-3) var(--gutter) var(--s-4);
-      background: var(--bg-raised); border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      opacity: 0; transform: translateY(-6px); pointer-events: none; visibility: hidden;
-      transition: opacity 160ms ease, transform 160ms ease, visibility 160ms;
+      background: var(--bg) var(--grain); border-bottom: 3px double var(--line);
+      opacity: 0; pointer-events: none; visibility: hidden;
+      transition: opacity 160ms ease, visibility 160ms;
     }
-    .nav.open { opacity: 1; transform: none; pointer-events: auto; visibility: visible; }
-    .nav a { padding: 10px 12px; }
+    .nav.open { opacity: 1; pointer-events: auto; visibility: visible; }
+    .nav a { padding: 10px 0; border-bottom: 1px solid var(--border); }
   }
-  @media (max-width: 400px) {
-    .brand-name { font-size: var(--fs-base); }
+  @media (max-width: 480px) {
+    .brand-tag { display: none; }
+    .brand-name { font-size: var(--fs-md); }
   }
 </style>

@@ -28,14 +28,14 @@ const { links, generated, version } = site;
 </footer>
 
 <style>
-  .site-footer { border-top: 1px solid var(--border); background: var(--bg-raised); padding: var(--s-7) 0 var(--s-6); }
+  .site-footer { border-top: 3px double var(--line); padding: var(--s-7) 0 var(--s-6); }
   .cols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: var(--s-6); }
-  .name { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-md); margin-bottom: var(--s-2); }
+  .name { font-family: var(--font-display); font-size: var(--fs-lg); margin-bottom: var(--s-2); }
   .about p + p { margin-top: var(--s-2); }
   nav { display: grid; gap: 6px; align-content: start; }
   nav a { color: var(--text-muted); text-decoration: none; font-size: var(--fs-sm); }
   nav a:hover { color: var(--text); }
-  .head { font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-faint); margin-bottom: 2px; }
+  .head { font-family: var(--font-caps); font-size: var(--fs-md); color: var(--text); margin-bottom: 2px; }
   .note { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--border); }
   @media (max-width: 720px) {
     .cols { grid-template-columns: 1fr 1fr; }

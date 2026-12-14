@@ -19,18 +19,18 @@ const { shot, alt, height = 160, class: cls = "" } = Astro.props;
 )}
 
 <style>
+  /* The mob stands in a plate frame: a thick line and a thin line. */
   .mob-shot {
     position: relative;
     display: grid;
     place-items: center;
-    margin: 0;
-    height: calc(var(--h) + 16px);
-    padding: 8px;
-    border-radius: var(--radius);
-    background:
-      radial-gradient(60% 50% at 50% 92%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 70%),
-      linear-gradient(var(--surface-2), var(--surface-3));
-    outline-offset: 2px;
+    height: calc(var(--h) + 24px);
+    padding: 12px 8px;
+    margin: 4px;
+    background: var(--surface);
+    border: 1.5px solid var(--line);
+    outline: 1px solid var(--line);
+    outline-offset: 3px;
   }
   .mob-shot img {
     grid-area: 1 / 1;
