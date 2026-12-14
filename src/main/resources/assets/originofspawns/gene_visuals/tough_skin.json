@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tough_skin_1.png",
-				"tint": "#4A4E54"
+				"tint": "#6A7080"
 			}
 		}
 	]

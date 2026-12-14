@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_scar_0.png",
-				"tint": "#F5F4F4"
+				"tint": "#EEF0F4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/trident_scar_1.png",
-				"tint": "#B88894"
+				"tint": "#A8909C"
 			}
 		}
 	]

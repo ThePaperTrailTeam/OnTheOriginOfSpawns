@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/slip_away_1.png",
-				"tint": "#F5F5F5"
+				"tint": "#EEF2F5"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/whirl_0.png",
-				"tint": "#F4F5F5"
+				"tint": "#D8E0EA"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/whirl_1.png",
-				"tint": "#2A3448"
+				"tint": "#5E6A80"
 			}
 		}
 	]

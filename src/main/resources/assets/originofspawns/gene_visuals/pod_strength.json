@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/pod_strength_0.png",
-				"tint": "#1E2838"
+				"tint": "#4E5A70"
 			}
 		}
 	]

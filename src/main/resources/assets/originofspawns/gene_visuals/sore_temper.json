@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sore_temper_0.png",
-				"tint": "#D01010"
+				"tint": "#A84A44"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sore_temper_1.png",
-				"tint": "#6A0808"
+				"tint": "#6A5060"
 			}
 		}
 	]

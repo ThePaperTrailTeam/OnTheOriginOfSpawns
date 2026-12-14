@@ -24,7 +24,7 @@ Each gene keeps to its own zone, so that the marks stack:
   Crack has row 4, over the base of the snout. Ram Dive has the inner parts
   of rows 5 and 6, round the snout, and Breath Steal the outer corners.
 - The sides of the head. Sore Temper has the eye and the cells round it.
-  Bruise has the ring round that, except the front column, which Ram Dive
+  Bruise has the shade round that, except the front column, which Ram Dive
   has. Sea Grudge has the top two rows over the eye. Breath Steal has the
   back column (the cheek).
 - The top of the head: Spray, round the blowhole. The bottom of the head
@@ -171,7 +171,7 @@ def put(mark, cells):
 def sonar():
     # A pale bump on the forehead: the middle of the forehead is pale and
     # round, with a soft shade at its edge.
-    pale = Mark("#F4FAFF")
+    pale = Mark("#E8EEF4")
     shade = Mark("#B8C8DC")
     for c in range(2, 6):
         for r in range(4):
@@ -182,7 +182,7 @@ def sonar():
 def pod_call():
     # Pale spots on the head: round, white spots on the outer parts of the
     # forehead.
-    pale = Mark("#FFFFFF")
+    pale = Mark("#EEF2F6")
     spots = {(0, 0), (1, 1), (0, 2), (1, 3), (0, 3), (7, 0), (6, 1), (7, 2), (6, 3), (7, 3), (1, 0), (6, 0)}
     for c, r in spots:
         pale.put(face(c, r))
@@ -202,8 +202,8 @@ def shell_crack():
 def ram_dive():
     # A scarred snout: pale pink scars cross the face round the base of the
     # snout, and the front column of each side of the head.
-    scar = Mark("#F0D8E0")
-    pink = Mark("#B0606C")
+    scar = Mark("#E0E4EC")
+    pink = Mark("#9C8A98")
     for c in (1, 2, 5, 6):
         for r in (5, 6):
             (scar if (c + r) % 2 else pink).put(face(c, r))
@@ -215,8 +215,8 @@ def ram_dive():
 def breath_steal():
     # Blue marks on the cheeks: bright blue marks on the low corners of the
     # face and on the back column of each side of the head.
-    blue = Mark("#2A6AE0")
-    light = Mark("#7AB0FF")
+    blue = Mark("#5A7AA8")
+    light = Mark("#8AA8CC")
     for c in (0, 7):
         for r in (5, 6):
             blue.put(face(c, r))
@@ -227,8 +227,8 @@ def breath_steal():
 
 def sore_temper():
     # Red eyes: each eye glows red, with a dark red rim.
-    red = Mark("#D01010")
-    rim = Mark("#6A0808")
+    red = Mark("#A84A44")
+    rim = Mark("#6A5060")
     for c in (2, 3, 4):
         for r in (3, 4, 5):
             (red if (c, r) == (3, 4) or c == 3 or r == 4 else rim).put(head_side(c, r))
@@ -236,20 +236,28 @@ def sore_temper():
 
 
 def bruise():
-    # Dark rings round the eyes: a black ring round each eye.
-    dark = Mark("#141418")
+    # Dark shade round the eyes: soft, dark gray blue shade lies round each
+    # eye, darker under and behind it, with an uneven edge.
+    dark = Mark("#4E5A70")
+    soft = Mark("#6A768A")
     for c in range(1, 5):
         for r in range(2, 7):
-            if not (2 <= c <= 4 and 3 <= r <= 5):
+            if 2 <= c <= 4 and 3 <= r <= 5:
+                continue
+            x, y = head_side(c, r)[0]
+            n = noise100(x, y, 5101)
+            if r >= 5 or c == 1:
                 dark.put(head_side(c, r))
-    return [dark]
+            elif n < 55:
+                soft.put(head_side(c, r))
+    return [dark, soft]
 
 
 def sea_grudge():
     # A scar over the eye: a long, pale scar with pink edges runs along the
     # top of each side of the head, over the eye.
-    scar = Mark("#F4E4E8")
-    pink = Mark("#C06878")
+    scar = Mark("#E4E8EE")
+    pink = Mark("#A88A98")
     for c in range(1, 6):
         scar.put(head_side(c, 0))
         pink.put(head_side(c, 1))
@@ -259,7 +267,7 @@ def sea_grudge():
 def spray():
     # A pale ring round the blowhole: a white ring round the blowhole, and a
     # pale wash over the rest of the top of the head.
-    ring = Mark("#FFFFFF")
+    ring = Mark("#EEF2F6")
     wash = Mark("#D8E8F8")
     hole = {(3, 1), (4, 1), (3, 2), (4, 2)}
     for c in range(8):
@@ -273,7 +281,7 @@ def spray():
 
 def ambush_snout():
     # A pale snout tip: the tip of the snout is pale, near white.
-    pale = Mark("#FFFFFF")
+    pale = Mark("#EEF2F6")
     for c in (0, 1):
         for r in (0, 1):
             pale.put(nose_tip(c, r))
@@ -284,7 +292,7 @@ def ambush_snout():
 
 def hard_snout():
     # A dark snout: the sides and the top of the snout are dark gray blue.
-    dark = Mark("#2A3040")
+    dark = Mark("#4E5A70")
     for c in (0, 1, 2):
         for r in (0, 1):
             dark.put(nose_side(c, r))
@@ -299,7 +307,7 @@ def hard_snout():
 def pod_strength():
     # A dark stripe down the back: a wide, dark blue gray stripe runs down the
     # middle of the back and on along the top of the tail.
-    dark = Mark("#1E2838")
+    dark = Mark("#4E5A70")
     for r in range(13):
         for c in (2, 3, 4, 5):
             dark.put(back(c, r))
@@ -313,7 +321,7 @@ def slip_away():
     # Slick, shiny skin on the back: the skin beside the stripe and the sides
     # of the back fin are slick, with white shine lines.
     slick = Mark("#6A8AB0")
-    shine = Mark("#FFFFFF")
+    shine = Mark("#EEF2F6")
     for r in range(13):
         for c in (1, 6):
             (shine if r % 3 == 0 else slick).put(back(c, r))
@@ -328,7 +336,7 @@ def tough_skin():
     # outer edges of the front half of the back and the top row of each side
     # there.
     plate = Mark("#8A8E94")
-    edge = Mark("#4A4E54")
+    edge = Mark("#6A7080")
     for r in range(6, 13):
         for c in (0, 7):
             (edge if r % 3 == 0 else plate).put(back(c, r))
@@ -341,8 +349,8 @@ def wake():
     # White foam marks on the back: white foam with pale blue bubbles on the
     # outer edges of the back half of the back and the top row of each side
     # there.
-    foam = Mark("#FFFFFF")
-    bubble = Mark("#A8D0F0")
+    foam = Mark("#EEF2F6")
+    bubble = Mark("#B8CCDE")
     for r in range(6):
         for c in (0, 7):
             (bubble if noise100(c, r, 9201) < 35 else foam).put(back(c, r))
@@ -352,13 +360,19 @@ def wake():
 
 
 def play_fight():
-    # Matching marks on the back: the same short, dark rake marks run along
-    # row 1 of the two sides of the body.
-    dark = Mark("#2A2E3A")
-    pale = Mark("#E8EEF8")
+    # Rake marks on the back: thin, pale tooth rakes from play run along row
+    # 1 of the two sides of the body, in short, broken lines, with a soft
+    # shade beside them.
+    pale = Mark("#C8D4E0")
+    shade = Mark("#7A8698")
     for c in range(13):
-        (dark if c % 3 != 2 else pale).put(body_side(c, 1))
-    return [dark, pale]
+        x, y = body_side(c, 1)[0]
+        n = noise100(x, y, 5102)
+        if n < 45:
+            pale.put(body_side(c, 1))
+        elif n < 60:
+            shade.put(body_side(c, 1))
+    return [pale, shade]
 
 
 def barnacles():
@@ -393,7 +407,7 @@ def barnacles_model():
 def escort_swim():
     # Pale streaks on the sides: long, pale streaks run along rows 2 and 3 of
     # the front half of each side.
-    pale = Mark("#F4FAFF")
+    pale = Mark("#E4EAF0")
     for c in range(6, 13):
         pale.put(body_side(c, 2))
         if c % 2 == 0:
@@ -405,8 +419,8 @@ def trident_scar():
     # Old, pale scars on the sides: three short, pale scars side by side, as
     # from the three prongs of a trident, on rows 2 and 3 of the back half of
     # each side, with pink healed skin beside them.
-    scar = Mark("#FFF4F4")
-    pink = Mark("#B88894")
+    scar = Mark("#EEF0F4")
+    pink = Mark("#A8909C")
     for c in (0, 2, 4):
         scar.put(body_side(c, 2))
         scar.put(body_side(c, 3))
@@ -415,26 +429,34 @@ def trident_scar():
 
 
 def weave_swim():
-    # Zigzag marks on the sides: a dark zigzag line runs over rows 4 and 5 of
-    # the front half of each side, with a softer blue gray shadow beside it.
-    dark = Mark("#1E2838")
-    soft = Mark("#56647C")
+    # Dappled sides: soft, dark dapples cover rows 4 and 5 of the front half
+    # of each side, in an uneven pattern.
+    dark = Mark("#5A667C")
+    soft = Mark("#7A869A")
     for c in range(6, 13):
-        hi = 4 if c % 2 else 5
-        dark.put(body_side(c, hi))
-        soft.put(body_side(c, 9 - hi))
+        for r in (4, 5):
+            x, y = body_side(c, r)[0]
+            n = noise100(x, y, 5103)
+            if n < 30:
+                dark.put(body_side(c, r))
+            elif n < 55:
+                soft.put(body_side(c, r))
     return [dark, soft]
 
 
 def whirl():
-    # Spiral marks on the sides: a pale and dark spiral on rows 4 and 5 of
-    # the back half of each side.
-    pale = Mark("#F4FAFF")
-    dark = Mark("#2A3448")
-    spiral = {(0, 4): dark, (1, 4): dark, (2, 4): pale, (3, 4): dark, (4, 4): dark, (5, 4): pale,
-              (0, 5): pale, (1, 5): dark, (2, 5): dark, (3, 5): pale, (4, 5): dark, (5, 5): dark}
-    for (c, r), m in spiral.items():
-        m.put(body_side(c, r))
+    # Mottled flanks: pale and dark mottles cover rows 4 and 5 of the back
+    # half of each side, as the skin of an old dolphin.
+    pale = Mark("#D8E0EA")
+    dark = Mark("#5E6A80")
+    for c in range(6):
+        for r in (4, 5):
+            x, y = body_side(c, r)[0]
+            n = noise100(x, y, 5104)
+            if n < 30:
+                pale.put(body_side(c, r))
+            elif n < 55:
+                dark.put(body_side(c, r))
     return [pale, dark]
 
 
@@ -466,8 +488,8 @@ def fat_layer():
 def blast_fat():
     # A dense, dark patch on the chest: a dense, dark patch covers the chest
     # under the head, and the low row of the front half of each side.
-    dark = Mark("#2A3040")
-    edge = Mark("#4A5468")
+    dark = Mark("#4E5A70")
+    edge = Mark("#6A768A")
     for c in range(8):
         for r in range(6):
             (edge if c in (0, 7) or r == 0 else dark).put(head_bottom(c, r))
@@ -479,7 +501,7 @@ def blast_fat():
 def deep_pull():
     # Dark bands on the belly: dark bands cross the back half of the belly,
     # and run along the low row of the back half of each side.
-    dark = Mark("#1E2430")
+    dark = Mark("#4E5A70")
     for c in range(8):
         for r in (1, 4):
             dark.put(belly(c, r))
@@ -491,8 +513,8 @@ def deep_pull():
 def breach_strike():
     # Dark bands near the tail: dark bands cross the back end of the body,
     # round the root of the tail.
-    dark = Mark("#1E2838")
-    pale = Mark("#C8D4E4")
+    dark = Mark("#4E5A70")
+    pale = Mark("#B8C4D4")
     for c in range(8):
         for r in range(7):
             (dark if r % 3 != 2 else pale).put(tail_root(c, r))
@@ -503,7 +525,7 @@ def breach_strike():
 
 def backwash():
     # Wide, dark fins: the side fins are dark gray blue, except their tips.
-    dark = Mark("#2A3448")
+    dark = Mark("#4E5A70")
     for x, y, f, c, r in fin_cells():
         if not fin_tip(f, c, r):
             dark.put((x, y))
@@ -512,8 +534,8 @@ def backwash():
 
 def swift_fin():
     # Dark tips on the fin and the tail: the edges of the back fin, the tips
-    # of the side fins, and the tips of the tail fin are black.
-    dark = Mark("#0E1018")
+    # of the side fins, and the tips of the tail fin are dark gray blue.
+    dark = Mark("#46526A")
     put(dark, [(56, y) for y in range(5)] + [(57, y) for y in range(5)] + [(56, y) for y in range(5, 9)]
         + [(62, y) for y in range(5, 9)])
     for x, y, f, c, r in fin_cells():
@@ -527,8 +549,8 @@ def swift_fin():
 
 def heavy_tail():
     # A broad, dark tail: the tail fin is dark gray blue, except its tips.
-    dark = Mark("#2A3448")
-    edge = Mark("#4A5468")
+    dark = Mark("#4E5A70")
+    edge = Mark("#6A768A")
     for x, y in TAIL_FIN_TOP + TAIL_FIN_BOTTOM:
         if not tail_fin_tip(x, y):
             dark.put((x, y))
@@ -539,7 +561,7 @@ def heavy_tail():
 def tail_slap():
     # Pale bands on the tail: white bands cross the sides and the top of the
     # tail, and the end of the tail.
-    pale = Mark("#FFFFFF")
+    pale = Mark("#EEF2F6")
     shade = Mark("#B8C8DC")
     for c in range(11):
         if c % 3 == 0:

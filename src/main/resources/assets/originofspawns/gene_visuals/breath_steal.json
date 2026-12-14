@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/breath_steal_0.png",
-				"tint": "#2A6AE0"
+				"tint": "#5A7AA8"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/breath_steal_1.png",
-				"tint": "#7AB0F5"
+				"tint": "#8AA8CC"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sea_grudge_0.png",
-				"tint": "#F4E4E8"
+				"tint": "#E4E8EE"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sea_grudge_1.png",
-				"tint": "#C06878"
+				"tint": "#A88A98"
 			}
 		}
 	]
