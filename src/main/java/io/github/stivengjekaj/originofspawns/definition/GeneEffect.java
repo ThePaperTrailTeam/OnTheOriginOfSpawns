@@ -460,7 +460,8 @@ public sealed interface GeneEffect {
 			Map.entry("growth_aura", GrowthAura.CODEC),
 			Map.entry("calf_growth", CalfGrowth.CODEC),
 			Map.entry("panic_time", PanicTime.CODEC),
-			Map.entry("panic_call", PanicCall.CODEC)
+			Map.entry("panic_call", PanicCall.CODEC),
+			Map.entry("guard_young", GuardYoung.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7971,6 +7972,25 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "panic_call";
+		}
+	}
+
+	/**
+	 * When a hostile mob comes in the radius of a baby of the same species, the mob charges it and hits it for the damage,
+	 * one time each cooldown. The mob looks for babies in the range. It is not angry at players. Herd Guard: 4 blocks, 2
+	 * damage, 3 seconds.
+	 */
+	record GuardYoung(float radius, float damage, float cooldownSeconds, float range) implements GeneEffect {
+		public static final MapCodec<GuardYoung> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 16.0F).optionalFieldOf("radius", 4.0F).forGetter(GuardYoung::radius),
+				Codec.floatRange(0.0F, 40.0F).optionalFieldOf("damage", 2.0F).forGetter(GuardYoung::damage),
+				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("cooldown_seconds", 3.0F).forGetter(GuardYoung::cooldownSeconds),
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("range", 12.0F).forGetter(GuardYoung::range)
+		).apply(instance, GuardYoung::new));
+
+		@Override
+		public String type() {
+			return "guard_young";
 		}
 	}
 }

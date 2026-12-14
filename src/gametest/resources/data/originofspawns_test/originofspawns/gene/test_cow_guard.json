@@ -1,0 +1,7 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "guard_young", "radius": 4, "damage": 2, "cooldown_seconds": 3 }],
+	"mutation_rate": 0
+}

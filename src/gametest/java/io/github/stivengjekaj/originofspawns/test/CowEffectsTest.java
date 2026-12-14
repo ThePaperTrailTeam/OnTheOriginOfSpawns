@@ -246,4 +246,27 @@ public class CowEffectsTest {
 				- speed) < 1.0E-4, "the speed goes back when the call ends");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHerdGuardHitsAHostileMobNearACalfOneTimeEachCooldown(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cow guard = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_guard");
+		Cow calf = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(4, 1, 2));
+		calf.setAge(-24000);
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
+		var player = PlayerPerksTest.player(helper);
+		player.snapTo(calf.position());
+		var effect = (io.github.stivengjekaj.originofspawns.definition.GeneEffect.GuardYoung)
+				io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(guard)
+						.filter(io.github.stivengjekaj.originofspawns.definition.GeneEffect.GuardYoung.class::isInstance).findFirst().orElseThrow();
+		float health = zombie.getHealth();
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.guardYoung(guard, level, effect);
+		// The armor of the zombie takes a small part of the 2 damage.
+		helper.assertTrue(zombie.getHealth() < health - 1.5F, "the guard hits the zombie near the calf: " + zombie.getHealth());
+		float after = zombie.getHealth();
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.guardYoung(guard, level, effect);
+		helper.assertValueEqual(zombie.getHealth(), after, "no second hit in the cooldown");
+		helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "the guard does not hit the player");
+		helper.succeed();
+	}
 }

@@ -174,6 +174,10 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 10 == 0 && !mob.isBaby()) {
+			GeneEffects.of(mob).filter(GeneEffect.GuardYoung.class::isInstance).map(GeneEffect.GuardYoung.class::cast)
+					.findFirst().ifPresent(guard -> guardYoung(mob, level, guard));
+		}
 		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
 			GeneEffects.of(mob).filter(GeneEffect.GrowthAura.class::isInstance).map(GeneEffect.GrowthAura.class::cast)
 					.max(java.util.Comparator.comparingDouble(GeneEffect.GrowthAura::multiplier))
@@ -283,6 +287,51 @@ public final class GeneFarm {
 				speed.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PANIC_SPEED,
 						call.speed(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 			}
+		}
+	}
+
+	/**
+	 * The distance in which a guard hits the hostile mob that it charges.
+	 */
+	public static final double GUARD_REACH = 2.5;
+
+	/**
+	 * Looks for a hostile mob near a baby of the same species, and charges it. In reach, it hits the hostile mob and
+	 * pushes it away, and its cooldown starts.
+	 */
+	public static void guardYoung(Mob mob, ServerLevel level, GeneEffect.GuardYoung guard) {
+		long time = level.getGameTime();
+		Long last = mob.getAttached(ModAttachments.GUARD_AT);
+		if (last != null && time - last < guard.cooldownSeconds() * 20.0F) {
+			return;
+		}
+		Mob threat = null;
+		double best = Double.MAX_VALUE;
+		for (net.minecraft.world.entity.AgeableMob baby : level.getEntitiesOfClass(net.minecraft.world.entity.AgeableMob.class,
+				mob.getBoundingBox().inflate(guard.range()), other -> other.getType() == mob.getType() && other.isBaby())) {
+			for (Mob enemy : level.getEntitiesOfClass(Mob.class, baby.getBoundingBox().inflate(guard.radius()),
+					other -> other instanceof net.minecraft.world.entity.monster.Enemy && other.isAlive()
+							&& other.distanceTo(baby) <= guard.radius())) {
+				double distance = enemy.distanceToSqr(mob);
+				if (distance < best) {
+					best = distance;
+					threat = enemy;
+				}
+			}
+		}
+		if (threat == null) {
+			return;
+		}
+		if (mob.distanceTo(threat) <= GUARD_REACH) {
+			threat.hurtServer(level, level.damageSources().mobAttack(mob), guard.damage());
+			net.minecraft.world.phys.Vec3 away = threat.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0);
+			if (away.lengthSqr() > 1.0E-6) {
+				threat.setDeltaMovement(threat.getDeltaMovement().add(away.normalize().scale(0.8)).add(0.0, 0.3, 0.0));
+				threat.needsSync = true;
+			}
+			mob.setAttached(ModAttachments.GUARD_AT, time);
+		} else if (mob instanceof net.minecraft.world.entity.PathfinderMob walker && !mob.isNoAi()) {
+			walker.getNavigation().moveTo(threat, 1.6);
 		}
 	}
 }

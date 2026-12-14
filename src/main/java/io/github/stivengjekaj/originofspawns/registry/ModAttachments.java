@@ -529,6 +529,11 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> PANIC_UNTIL = AttachmentRegistry.create(OriginOfSpawns.id("panic_until"));
 
+	/**
+	 * The game time of the last hit of a mob that guards the young. The game does not save it.
+	 */
+	public static final AttachmentType<Long> GUARD_AT = AttachmentRegistry.create(OriginOfSpawns.id("guard_at"));
+
 	private ModAttachments() {
 	}
 
