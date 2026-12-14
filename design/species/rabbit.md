@@ -141,6 +141,13 @@ The visual column gives the region and the mark.
 | Clover Charm | Charmer | `hunger` | When a player feeds it a golden carrot, the player gets Luck for 5 minutes | It eats carrot crops two times as often | Head: a pale star on the brow |
 | Moon Hare | Charmer, sub Shadecoat | `predator` | At night, hostile mobs do not target it, and a player in 4 blocks of it gets Luck | 20% less speed in the day | Body: a pale crescent on each flank |
 
+## Display and parasite genes
+
+- Display genes: Jink and Moon Hare. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Plush Pelt.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
