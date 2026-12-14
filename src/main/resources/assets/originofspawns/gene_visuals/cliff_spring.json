@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/cliff_spring_0.png",
-				"tint": "#1F1B1B"
+				"tint": "#7A6048"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/cliff_spring_1.png",
-				"tint": "#1F1B1B"
+				"tint": "#7A6048"
 			}
 		}
 	]

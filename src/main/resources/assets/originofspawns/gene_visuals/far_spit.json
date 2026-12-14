@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_spit_0.png",
-				"tint": "#1C1C20"
+				"tint": "#6A5848"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_spit_1.png",
-				"tint": "#6A6A70"
+				"tint": "#9A8A72"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_spit_2.png",
-				"tint": "#1C1C20"
+				"tint": "#6A5848"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_spit_3.png",
-				"tint": "#6A6A70"
+				"tint": "#9A8A72"
 			}
 		}
 	]

@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/old_feud_1.png",
-				"tint": "#B04050"
+				"tint": "#B07070"
 			}
 		},
 		{
@@ -33,7 +33,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/old_feud_4.png",
-				"tint": "#B04050"
+				"tint": "#B07070"
 			}
 		},
 		{

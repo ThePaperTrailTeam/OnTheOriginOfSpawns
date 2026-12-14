@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kick_back_0.png",
-				"tint": "#3A2A1E"
+				"tint": "#6A5444"
 			}
 		},
 		{
@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kick_back_2.png",
-				"tint": "#3A2A1E"
+				"tint": "#6A5444"
 			}
 		}
 	]

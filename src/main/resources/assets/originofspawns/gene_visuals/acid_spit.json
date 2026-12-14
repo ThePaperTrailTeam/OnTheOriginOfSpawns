@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/acid_spit_0.png",
-				"tint": "#7AD020"
+				"tint": "#9AA858"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/acid_spit_1.png",
-				"tint": "#3A7A10"
+				"tint": "#6E7A3C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/acid_spit_2.png",
-				"tint": "#7AD020"
+				"tint": "#9AA858"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/acid_spit_3.png",
-				"tint": "#3A7A10"
+				"tint": "#6E7A3C"
 			}
 		}
 	]

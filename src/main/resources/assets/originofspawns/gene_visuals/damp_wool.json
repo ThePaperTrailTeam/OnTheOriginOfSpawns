@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/damp_wool_0.png",
-				"tint": "#4C545C"
+				"tint": "#BCAC8A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/damp_wool_1.png",
-				"tint": "#2C3238"
+				"tint": "#A08E70"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/damp_wool_2.png",
-				"tint": "#4C545C"
+				"tint": "#BCAC8A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/damp_wool_3.png",
-				"tint": "#2C3238"
+				"tint": "#A08E70"
 			}
 		}
 	]

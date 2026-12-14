@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stubborn_1.png",
-				"tint": "#4A4A52"
+				"tint": "#6A6660"
 			}
 		},
 		{
@@ -26,7 +26,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/stubborn_3.png",
-				"tint": "#4A4A52"
+				"tint": "#6A6660"
 			}
 		}
 	]

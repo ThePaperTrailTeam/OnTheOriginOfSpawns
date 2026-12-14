@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_pride_0.png",
-				"tint": "#4A2E1A"
+				"tint": "#9A7A58"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_pride_1.png",
-				"tint": "#241A12"
+				"tint": "#6E5440"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_pride_2.png",
-				"tint": "#4A2E1A"
+				"tint": "#9A7A58"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/herd_pride_3.png",
-				"tint": "#241A12"
+				"tint": "#6E5440"
 			}
 		}
 	]

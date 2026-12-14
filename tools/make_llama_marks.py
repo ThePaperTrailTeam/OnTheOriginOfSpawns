@@ -143,8 +143,8 @@ def put(mark, cells):
 def rally_spit():
     # Bright tufts on the ears: bright orange tufts with yellow tips cover the
     # front and the top of the ears.
-    orange = Mark("#FF7A10")
-    yellow = Mark("#FFD830")
+    orange = Mark("#D8944A")
+    yellow = Mark("#EAC878")
     put(yellow, EAR_TOP)
     for x, y in EAR_FRONT:
         (yellow if y == 2 else orange).put((x, y))
@@ -154,8 +154,8 @@ def rally_spit():
 def caravan_call():
     # Wide ears with dark tips: the back and the sides of the ears are dark
     # brown, with black tips.
-    dark = Mark("#4A3020")
-    black = Mark("#141010")
+    dark = Mark("#8A6A4C")
+    black = Mark("#5A4434")
     for x, y in EAR_BACK + EAR_SIDES:
         (black if y == 2 else dark).put((x, y))
     return [dark, black]
@@ -164,10 +164,10 @@ def caravan_call():
 # The head.
 
 def lead_llama():
-    # A red mark on the brow: a bright red band crosses the brow, over the
+    # A red mark on the brow: a rust red band crosses the brow, over the
     # eyes, and the top of the head, with a dark red edge.
-    red = Mark("#E01818")
-    dark = Mark("#7A0808")
+    red = Mark("#A84A3C")
+    dark = Mark("#743A30")
     for x, y in NECK_TOP:
         (red if 2 <= x - 6 <= 5 else dark).put((x, y))
     for c in range(8):
@@ -180,8 +180,8 @@ def lead_llama():
 def bad_mood():
     # Red eyes: the eyes glow red, and a dark red glow fills the space round
     # them, over them, and at the front edge of each side of the head.
-    red = Mark("#FF2020")
-    glow = Mark("#8A0C0C")
+    red = Mark("#B85440")
+    glow = Mark("#7A3A2C")
     put(red, EYES)
     for c in range(8):
         glow.put(neck_front(c, 1)[0])
@@ -215,8 +215,8 @@ def blinding_spit():
 def acid_spit():
     # Green stains on the cheeks: acid green stains cover the sides of the
     # snout and the low row of each side of the head.
-    green = Mark("#7AD020")
-    dark = Mark("#3A7A10")
+    green = Mark("#9AA858")
+    dark = Mark("#6E7A3C")
     for f in range(4):
         for r in range(4):
             (dark if noise100(f, r, 4101) < 35 else green).put(snout_side(f, r)[0])
@@ -230,7 +230,7 @@ def stubborn():
     # A hard, gray brow: a hard, gray plate with dark cracks covers the high
     # back of the head, behind the ears.
     gray = Mark("#8A8A90")
-    dark = Mark("#4A4A52")
+    dark = Mark("#6A6660")
     for c in range(8):
         for r in range(3):
             (dark if (c + 2 * r) % 5 == 0 or r == 2 else gray).put(neck_back(c, r)[0])
@@ -240,8 +240,8 @@ def stubborn():
 def retreat_spit():
     # Dark ears: the dark fur of the ears runs down behind them, over the
     # back of the head, to the top of the neck.
-    dark = Mark("#2A1A12")
-    brown = Mark("#5A3A26")
+    dark = Mark("#6A5038")
+    brown = Mark("#8A6C4E")
     for c in range(8):
         for r in range(3, 7):
             (brown if r == 6 and c % 2 else dark).put(neck_back(c, r)[0])
@@ -268,8 +268,8 @@ def rapid_spit():
 def far_spit():
     # Dark rings round the eyes: the dark rings run down from the eyes and
     # close round the neck under the head, black with a gray edge.
-    dark = Mark("#141418")
-    edge = Mark("#6A6A70")
+    dark = Mark("#6A5848")
+    edge = Mark("#9A8A72")
     for c in range(8):
         edge.put(neck_front(c, 6)[0])
         dark.put(neck_front(c, 7)[0])
@@ -283,7 +283,7 @@ def old_feud():
     # A scar across the eye: a long, pink scar runs down each side of the
     # neck from the eye, on a band of torn, gray fur.
     scar = Mark("#F4C0C8")
-    pink = Mark("#B04050")
+    pink = Mark("#B07070")
     torn = Mark("#8A8078")
     for f in range(6):
         for r in range(8, 11):
@@ -327,10 +327,10 @@ def packed_wool():
 # The back.
 
 def herd_pride():
-    # A dark stripe down the back: a wide, dark brown stripe with a black
+    # A dark stripe down the back: a wide, dark brown stripe with a darker
     # middle runs down the middle of the back.
-    dark = Mark("#4A2E1A")
-    black = Mark("#1A1008")
+    dark = Mark("#9A7A58")
+    black = Mark("#6E5440")
     for c in range(3, 9):
         for r in range(18):
             (black if c in (5, 6) else dark).put(back(c, r)[0])
@@ -340,7 +340,7 @@ def herd_pride():
 def big_frame():
     # A broad, dark back: the outer edges of the back and the top edge of
     # each side are dark gray brown.
-    dark = Mark("#3A3028")
+    dark = Mark("#8A7258")
     for r in range(18):
         for c in (0, 11):
             dark.put(back(c, r)[0])
@@ -352,8 +352,8 @@ def frost_wool():
     # Frost in the wool of the back: white frost with ice blue edges covers
     # the wool of the back, between the edges and the middle, and runs over
     # the high edge of the rump.
-    frost = Mark("#F4FCFF")
-    ice = Mark("#8CC8F0")
+    frost = Mark("#F0F4F2")
+    ice = Mark("#BCD4E0")
     for r in range(18):
         for c in (1, 2, 9, 10):
             (ice if (c + r) % 3 == 0 else frost).put(back(c, r)[0])
@@ -439,8 +439,8 @@ def burr_wool():
 def dodge_step():
     # Zigzag marks on the sides: a dark brown zigzag line with a pale edge
     # runs along the low part of the front half of each side.
-    dark = Mark("#3A2414")
-    pale = Mark("#FFF8E8")
+    dark = Mark("#7A5E44")
+    pale = Mark("#F0E4CC")
     for r in range(9):
         top = 6 + (r % 4 if r % 4 < 2 else 4 - r % 4)
         for c in range(6, 10):
@@ -465,10 +465,10 @@ def close_caravan():
 # The chest and the rump.
 
 def spit_spray():
-    # A dark patch on the chest: a round, dark brown patch with a black middle
+    # A dark patch on the chest: a round, dark brown patch with a darker middle
     # fills the chest.
-    dark = Mark("#4A2E1A")
-    black = Mark("#1A1008")
+    dark = Mark("#9A7A58")
+    black = Mark("#6E5440")
     for c in range(12):
         for r in range(10):
             d = ((c - 5.5) / 6) ** 2 + ((r - 4.5) / 5) ** 2
@@ -480,10 +480,10 @@ def spit_spray():
 
 
 def damp_wool():
-    # Wet, dark wool on the rump: the wool of the rump is wet and dark gray,
+    # Wet, dark wool on the rump: the wool of the rump is wet and dark tan,
     # with darker streaks where the water runs down.
-    wet = Mark("#4C545C")
-    dark = Mark("#2C3238")
+    wet = Mark("#BCAC8A")
+    dark = Mark("#A08E70")
     for c in range(12):
         for r in range(7):
             (dark if c % 3 == 1 or noise100(c, r, 4201) < 15 else wet).put(rump(c, r)[0])
@@ -521,9 +521,9 @@ def fleet_hooves():
 
 
 def cliff_spring():
-    # Strong legs with dark bands: two black bands cross rows 8 and 9 of the
+    # Strong legs with dark bands: two dark brown bands cross rows 8 and 9 of the
     # legs.
-    dark = Mark("#141010")
+    dark = Mark("#7A6048")
     put(dark, leg_row(8))
     put(dark, leg_row(9))
     return [dark]
@@ -532,7 +532,7 @@ def cliff_spring():
 def kick_back():
     # Dark, hard hooves: tall, dark brown hooves with pale cracks cover rows
     # 10 and 11 of the legs.
-    hoof = Mark("#3A2A1E")
+    hoof = Mark("#6A5444")
     crack = Mark("#B89A78")
     for x, y in leg_row(10) + leg_row(11):
         (crack if (x + 2 * y) % 5 == 0 else hoof).put((x, y))
@@ -540,9 +540,9 @@ def kick_back():
 
 
 def heavy_load():
-    # Dark hooves: the low rows of the legs and the soles are black hooves.
-    dark = Mark("#0E0C0C")
-    gray = Mark("#4A4646")
+    # Dark hooves: the low rows of the legs and the soles are dark hooves.
+    dark = Mark("#4A3E36")
+    gray = Mark("#6E6258")
     put(gray, leg_row(12))
     put(dark, leg_row(13))
     put(dark, LEG_BOTTOM)
@@ -569,4 +569,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="llama genes",
-              texture="assets/minecraft/textures/entity/llama/llama_creamy.png")
+              texture="assets/minecraft/textures/entity/llama/llama_creamy.png", fur=tuple(GENES))

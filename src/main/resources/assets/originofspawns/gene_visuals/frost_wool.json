@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_wool_0.png",
-				"tint": "#E6EEF1"
+				"tint": "#E9EDEB"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_wool_1.png",
-				"tint": "#8CC8F0"
+				"tint": "#BCD4E0"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_wool_2.png",
-				"tint": "#E6EEF1"
+				"tint": "#E9EDEB"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frost_wool_3.png",
-				"tint": "#8CC8F0"
+				"tint": "#BCD4E0"
 			}
 		}
 	]

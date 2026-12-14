@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heavy_load_0.png",
-				"tint": "#1E1C1C"
+				"tint": "#4A3E36"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heavy_load_1.png",
-				"tint": "#4A4646"
+				"tint": "#6E6258"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heavy_load_2.png",
-				"tint": "#1E1C1C"
+				"tint": "#4A3E36"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heavy_load_3.png",
-				"tint": "#4A4646"
+				"tint": "#6E6258"
 			}
 		}
 	]
