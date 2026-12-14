@@ -152,6 +152,27 @@ public class BeeEffectsTest {
 	}
 
 	@GameTest
+	public void aHivemateGeneMakesTheAngerOfTheHiveReachTwoTimesAsFar(GameTestHelper helper) {
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		Bee other = bee(helper, new BlockPos(6, 1, 4));
+		// The test makes the follow range 2 blocks, so the call stays in the test area. The other bee is 5 blocks
+		// away: out of the vanilla call, and in the call that reaches two times as far.
+		for (String gene : new String[] {null, "test_bee_hive"}) {
+			Bee caller = gene == null ? bee(helper, new BlockPos(1, 1, 4)) : bee(helper, new BlockPos(1, 1, 4), gene);
+			caller.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(2.0);
+			caller.setLastHurtByMob(pig);
+			((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) caller).originofspawns$targetSelector()
+					.getAvailableGoals().stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+					.filter(net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal.class::isInstance)
+					.findFirst().orElseThrow().start();
+			helper.assertValueEqual(other.getTarget() == pig, gene != null, "the call of the hive reaches the other bee");
+			other.setTarget(null);
+			caller.discard();
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aLoudBeeIsHeardFromTwoTimesFarther(GameTestHelper helper) {
 		Bee plain = bee(helper, new BlockPos(1, 1, 1));
 		Bee loud = bee(helper, new BlockPos(5, 1, 5), "test_bee_loud");
