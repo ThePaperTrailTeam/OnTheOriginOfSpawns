@@ -89,9 +89,10 @@ public class NotebookHistoryTest {
 		helper.assertValueEqual(text(change), "prediction.originofspawns.change", "a change");
 		helper.assertValueEqual(change.getString(), "In the hot biomes, the zombies move toward: resist fire.",
 				"the text names the pressure");
-		var stable = java.util.List.of(sample(5, 0.20F, 0.40F), sample(8, 0.21F, 0.41F));
+		float half = io.github.stivengjekaj.originofspawns.notebook.Predictions.MIN_RISE / 2.0F;
+		var stable = java.util.List.of(sample(5, 0.20F, 0.40F), sample(8, 0.20F + half, 0.40F + half));
 		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
-				stable, false, false, pressure)), "prediction.originofspawns.stable", "a rise under 2% is stable");
+				stable, false, false, pressure)), "prediction.originofspawns.stable", "a rise under the minimum is stable");
 		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
 				rising, false, true, pressure)), "message.originofspawns.rare", "a rare species");
 		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,

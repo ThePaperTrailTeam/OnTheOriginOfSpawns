@@ -27,9 +27,10 @@ public final class Predictions {
 	 */
 	public static final int DAYS = 3;
 	/**
-	 * The smallest rise of a gene that is not stable.
+	 * The smallest rise of a gene that is not stable: about 5 deaths at the default selection rate. With this value,
+	 * the balance simulation shows a steady rise on most days that it continues.
 	 */
-	public static final float MIN_RISE = 0.02F;
+	public static final float MIN_RISE = 0.005F;
 	private static final long TICKS_PER_DAY = 24000L;
 
 	private Predictions() {
