@@ -405,7 +405,8 @@ public sealed interface GeneEffect {
 			Map.entry("charge_range", ChargeRange.CODEC),
 			Map.entry("air_time", AirTime.CODEC),
 			Map.entry("fight_back", FightBack.CODEC),
-			Map.entry("hit_lift", HitLift.CODEC)
+			Map.entry("hit_lift", HitLift.CODEC),
+			Map.entry("heal_on_kill", HealOnKill.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -6915,6 +6916,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "hit_lift";
+		}
+	}
+
+	/**
+	 * The mob heals by the amount each time it kills a mob. With {@code mobs}, only a kill of a mob of the tag counts.
+	 * Raid Mend: 4, with {@code #minecraft:raiders}.
+	 */
+	record HealOnKill(float amount, Optional<TagKey<EntityType<?>>> mobs) implements GeneEffect {
+		public static final MapCodec<HealOnKill> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 1024.0F).fieldOf("amount").forGetter(HealOnKill::amount),
+				TagKey.hashedCodec(Registries.ENTITY_TYPE).optionalFieldOf("mobs").forGetter(HealOnKill::mobs)
+		).apply(instance, HealOnKill::new));
+
+		@Override
+		public String type() {
+			return "heal_on_kill";
 		}
 	}
 }

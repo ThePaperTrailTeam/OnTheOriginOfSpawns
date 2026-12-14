@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:iron_golem",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "heal_on_kill", "amount": 4, "mobs": "#minecraft:raiders" }],
+	"mutation_rate": 0
+}

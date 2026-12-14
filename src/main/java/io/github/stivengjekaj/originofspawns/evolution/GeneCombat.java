@@ -553,6 +553,21 @@ public final class GeneCombat {
 	 * Returns the number of other living raiders in 8 blocks of the entity.
 	 */
 	/**
+	 * Heals the killer by each of its heal on kill genes whose tag matches the dead mob.
+	 *
+	 * @return the health that the killer got
+	 */
+	public static float healOnKill(Mob killer, Mob dead) {
+		float before = killer.getHealth();
+		for (GeneEffect effect : GeneEffects.of(killer).toList()) {
+			if (effect instanceof GeneEffect.HealOnKill heal && heal.mobs().map(tag -> dead.getType().builtInRegistryHolder().is(tag)).orElse(true)) {
+				killer.heal(heal.amount());
+			}
+		}
+		return killer.getHealth() - before;
+	}
+
+	/**
 	 * The distance in which a villager counts for the {@code near_villager} state.
 	 */
 	private static final double VILLAGER_RADIUS = 16.0;
@@ -1667,6 +1682,9 @@ public final class GeneCombat {
 	 * Runs the effects that act when the mob dies. The source can be null.
 	 */
 	public static void onDeath(Mob mob, ServerLevel level, DamageSource source) {
+		if (source != null && source.getEntity() instanceof Mob killer && killer != mob && killer.isAlive()) {
+			healOnKill(killer, mob);
+		}
 		healAllies(mob, level);
 		rallyHorsemen(mob, level);
 		// A mob with a sack drops what it took.

@@ -200,4 +200,19 @@ public class IronGolemEffectsTest {
 		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(pig, hit, 10.0F) - 12.0F) < 0.001F, "20% more damage near a villager");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aRaidMendHealsWhenTheGolemKillsARaider(GameTestHelper helper) {
+		IronGolem mend = golem(helper, new BlockPos(1, 1, 1), "test_golem_raid_mend");
+		mend.setHealth(50.0F);
+		var pig = CreeperEffectsTest.pigAt(helper, new BlockPos(4, 1, 1));
+		pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(mend), 1000.0F);
+		helper.assertTrue(pig.isDeadOrDying(), "the golem kills the pig");
+		helper.assertValueEqual(mend.getHealth(), 50.0F, "the kill of a pig heals nothing");
+		var pillager = helper.spawnWithNoFreeWill(EntityTypes.PILLAGER, new BlockPos(4, 1, 4));
+		pillager.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(mend), 1000.0F);
+		helper.assertTrue(pillager.isDeadOrDying(), "the golem kills the pillager");
+		helper.assertValueEqual(mend.getHealth(), 54.0F, "the kill of a raider heals 4 health");
+		helper.succeed();
+	}
 }
