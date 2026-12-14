@@ -568,5 +568,6 @@ public final class Evolution {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
+		Convergence.check(server, pools, Convergences.get(server));
 	}
 }
