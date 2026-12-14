@@ -946,6 +946,11 @@ and no gene models until it grows up. It keeps its genes.
 A bee has no gene model. Its marks go on the four adult textures: plain,
 angry, nectar, and angry nectar. A baby bee has its own model and textures,
 so it draws no gene marks until it grows up. It keeps its genes.
+A goat has `head`, `body`, and the four leg bones of the creeper. `body`
+turns 90 degrees round X. The horns are parts of the head and use the same
+texture, so the marks on a horn go away with a lost horn. Horn Shell uses
+`body`. A baby goat has its own model and texture, so it draws no gene marks
+and no gene models until it grows up. It keeps its genes.
 
     {
         "texture": "originofspawns:textures/entity/bone_leg.png",
@@ -996,7 +1001,7 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
 ### Neutral mobs that fight the player
 
 These rules are for the species in the tag
-`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, and the bee.
+`#originofspawns:neutral_fighters`. Now it holds the wolf, polar bear, bee, and the goat.
 
 - Each death of a wild mob counts in the pool, angry or not.
 - A tame mob is a mob of the tag with an owner, for example a tame wolf.
@@ -1029,6 +1034,12 @@ The species of the tag add these rules:
 - The bee: each death counts. A player cannot tame a bee. A bred baby gets
   genes from the pool. A bee that answers a call needs to see the attacker,
   as in vanilla.
+- The goat: each death counts. A player cannot tame a goat. A bred baby
+  gets genes from the pool. A goat with genes has a target: the mob or the
+  player that it prepares to ram. It rams its target first, also a target
+  that a call gives it, and it forgets the target after the ram. A goat with
+  no genes rams as in vanilla. A higher `minecraft:jump_strength` also makes
+  a goat look farther for the place of its long jump, in the same ratio.
 
 ### Entity tags
 
@@ -1040,7 +1051,7 @@ species to them.
 | `#originofspawns:no_random_equipment` | The species spawns with no random weapon, no random armor, and no random enchantments. A natural weapon, such as the bow of a skeleton, stays |
 | `#originofspawns:no_item_pickup` | The species does not pick up items, unless a gene gives it pickup |
 | `#originofspawns:no_vanilla_babies` | The species spawns no babies in vanilla ways. Its babies come only from a gene |
-| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, and the bee |
+| `#originofspawns:neutral_fighters` | The species is a neutral mob that fights the player. The rules of these mobs apply to it. It holds the wolf, polar bear, bee, and the goat |
 | `#originofspawns:no_vanilla_jockeys` | The species spawns with no rider in vanilla ways, for example the spider that carries a skeleton. A rider comes only from a gene |
 
 These tags are for the fields of effects, such as the `targets` of
