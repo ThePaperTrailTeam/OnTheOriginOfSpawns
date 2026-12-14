@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thorn_heart_1.png",
-				"tint": "#5A0808"
+				"tint": "#6E1C1C"
 			}
 		}
 	]

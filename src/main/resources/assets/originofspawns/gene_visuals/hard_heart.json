@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_heart_1.png",
-				"tint": "#2A1E14"
+				"tint": "#3E3228"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/steep_lift_0.png",
-				"tint": "#9CE4FF"
+				"tint": "#9CE4F5"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hidden_heart_0.png",
-				"tint": "#3A2C22"
+				"tint": "#403228"
 			}
 		},
 		{

@@ -319,4 +319,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="shulker genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="shulker genes",
+              texture="assets/minecraft/textures/entity/shulker/shulker.png")

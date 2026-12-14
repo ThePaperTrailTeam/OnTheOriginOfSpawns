@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heir_shell_0.png",
-				"tint": "#FFF8E4"
+				"tint": "#F5F5E4"
 			}
 		},
 		{

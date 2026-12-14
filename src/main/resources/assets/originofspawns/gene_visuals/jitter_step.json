@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/jitter_step_0.png",
-				"tint": "#0C0A08"
+				"tint": "#363432"
 			}
 		},
 		{

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dusk_bark_0.png",
-				"tint": "#100C0A"
+				"tint": "#383432"
 			}
 		}
 	],

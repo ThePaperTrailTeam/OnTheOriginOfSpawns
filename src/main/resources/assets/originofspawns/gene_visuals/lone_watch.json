@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/lone_watch_1.png",
-				"tint": "#1A1410"
+				"tint": "#3A3430"
 			}
 		}
 	]

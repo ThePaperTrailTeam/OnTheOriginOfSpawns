@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_bark_1.png",
-				"tint": "#3A2E26"
+				"tint": "#3E322A"
 			}
 		}
 	]

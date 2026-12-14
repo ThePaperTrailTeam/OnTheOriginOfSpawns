@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_stare_1.png",
-				"tint": "#0C0808"
+				"tint": "#383434"
 			}
 		}
 	]

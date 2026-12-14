@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shadow_creep_0.png",
-				"tint": "#141010"
+				"tint": "#383434"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shadow_creep_1.png",
-				"tint": "#2E2620"
+				"tint": "#3B332D"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heart_twitch_0.png",
-				"tint": "#FFA030"
+				"tint": "#F5A030"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heart_twitch_1.png",
-				"tint": "#3A1A08"
+				"tint": "#4D2D1B"
 			}
 		}
 	]

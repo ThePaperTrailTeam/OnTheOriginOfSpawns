@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/flank_walk_0.png",
-				"tint": "#201814"
+				"tint": "#3B332F"
 			}
 		},
 		{
