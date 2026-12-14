@@ -140,6 +140,13 @@ The visual column gives the region and the mark.
 | Crag Foot | Flocker | `fall` | It takes no fall damage from 8 blocks or less | When it panics, it jumps over a fence with a 5% chance | Legs: pale bands on the knees |
 | Bellwether | Flocker, sub Cropper | `predator` | The sheep in 16 blocks follow it when it follows a player with wheat | 10% less maximum health | Body: a band of short, dark wool round the neck |
 
+## Display and parasite genes
+
+- Display genes: Piebald and Winter Fleece. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Roman Nose.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
