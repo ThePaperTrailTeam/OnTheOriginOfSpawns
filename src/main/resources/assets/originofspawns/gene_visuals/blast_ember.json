@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blast_ember_1.png",
-				"tint": "#1A0404"
+				"tint": "#281212"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blast_ember_2.png",
-				"tint": "#FF4020"
+				"tint": "#F54020"
 			}
 		}
 	]

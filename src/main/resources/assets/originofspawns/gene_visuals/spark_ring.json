@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spark_ring_1.png",
-				"tint": "#4A2004"
+				"tint": "#4A2008"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spark_ring_2.png",
-				"tint": "#FFFFFF"
+				"tint": "#F5F5F5"
 			}
 		}
 	]

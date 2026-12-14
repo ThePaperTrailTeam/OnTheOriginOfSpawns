@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rising_heat_0.png",
-				"tint": "#FFFFE0"
+				"tint": "#F5F5E0"
 			}
 		}
 	]

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/golem_melt_0.png",
-				"tint": "#FF6A00"
+				"tint": "#F56A08"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/golem_melt_1.png",
-				"tint": "#FFE090"
+				"tint": "#F5E090"
 			}
 		}
 	]

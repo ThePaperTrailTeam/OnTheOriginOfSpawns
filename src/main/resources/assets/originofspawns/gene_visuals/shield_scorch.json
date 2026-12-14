@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shield_scorch_1.png",
-				"tint": "#1A0806"
+				"tint": "#251311"
 			}
 		}
 	]

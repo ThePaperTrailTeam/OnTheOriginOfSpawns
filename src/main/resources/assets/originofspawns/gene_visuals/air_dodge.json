@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/air_dodge_0.png",
-				"tint": "#C8F0FF"
+				"tint": "#C8F0F5"
 			}
 		},
 		{

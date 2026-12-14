@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/burn_pain_0.png",
-				"tint": "#2A0604"
+				"tint": "#320E0C"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_trail_0.png",
-				"tint": "#141010"
+				"tint": "#1B1717"
 			}
 		},
 		{

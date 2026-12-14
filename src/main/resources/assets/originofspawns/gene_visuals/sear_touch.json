@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sear_touch_0.png",
-				"tint": "#2A0804"
+				"tint": "#300E0A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sear_touch_1.png",
-				"tint": "#FFF0A0"
+				"tint": "#F5F0A0"
 			}
 		}
 	]
