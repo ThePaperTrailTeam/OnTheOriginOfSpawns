@@ -591,6 +591,9 @@ public class CreeperEffectsTest {
 		player.setNoGravity(true);
 		player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
 		player.startUsingItem(InteractionHand.OFF_HAND);
+		// The player goes to its place first. All test players join at the spawn of the world and stay until the end of
+		// the run, so a tick there can give the damage of a crowd, and a later test then sees a hurt player.
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(5, 1, 1))));
 		// A shield blocks only after it is up for a short time. A mock player is not ticked by the server.
 		for (int i = 0; i < 10; i++) {
 			player.doTick();
@@ -599,6 +602,7 @@ public class CreeperEffectsTest {
 		player.setYRot(90.0F);
 		player.setYHeadRot(90.0F);
 		helper.assertTrue(player.isBlocking(), "the player holds the shield up");
+		helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "the player starts with full health");
 		return player;
 	}
 
