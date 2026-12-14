@@ -140,8 +140,19 @@ These features are for version 1.0.0. Some are not complete.
   `originofspawns:extinction` turns it off
 - Convergent evolution: a message when two species grow genes against the
   same pressure, and a Convergence page in the notebook
-- 30 player perks, each with a gain and a cost
+- A first start in the notebook: pick one of 5 inherited genes, which grows
+  from tier 1 to tier 3 as you use it, and pick the Lamarck or the Darwin
+  school
+- 5 evolution classes: the main family from your inherited gene, and a second
+  family from your play style
+- 30 player perks, each with a gain and a cost, and 5 pairs that cannot go
+  together
 - 1 to 7 perk slots, from the knowledge percentage of your notebook
+- Lamarck perks that cost no XP and grow with use, or Darwin perks that act
+  at once from 3 random offers
+- Epigenetics: 3 hours in one biome category gives you its buff
+- Mobs that evolve against the classes and the perks of the players
+- A Player tab in the notebook for your gene, your families, and your slots
 - A panel that shows the family and the genes of the mob that you look at
 - The Beagle Notebook, with a tab for each species, a page of genes, a page
   of the families that you found, and later charts, family trees, and
@@ -149,7 +160,8 @@ These features are for version 1.0.0. Some are not complete.
 - The Royal Society block and the Naturalist villager, to share notebook
   pages for XP
 - Gene pools that all players in a world share
-- Genes, families, perks, and pressures in data packs
+- Genes, families, perks, player families, inherited genes, and pressures in
+  data packs
 
 ## Build
 
