@@ -1,0 +1,15 @@
+{
+	"region_map": "originofspawns:textures/region/rabbit.png",
+	"layers": [
+		{
+			"regions": [
+				"arms"
+			],
+			"effect": {
+				"type": "erase",
+				"texture": "originofspawns:textures/gene_marks/lop_ears_mask.png"
+			}
+		}
+	],
+	"model": "originofspawns:lop_ears_ears"
+}

@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/rabbit.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fox_ears_0.png",
+				"tint": "#D8803A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fox_ears_1.png",
+				"tint": "#3F3739"
+			}
+		}
+	]
+}

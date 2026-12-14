@@ -2739,6 +2739,52 @@ for key, name in (("cat", "cat_tabby"), ("cat_black", "cat_black"), ("cat_white"
              CAT_CLOSEUP, CAT_FAMILIES, CAT_EXTRA, HORSE_VIEWS)
 
 
+# The rabbit, from AdultRabbitModel. The body turns 22.5 degrees down at the
+# front. The head, the ears, the tail, and the front legs hang from it. The
+# hind feet turn out by 22.5 degrees.
+RABBIT_FAMILIES = {
+    "kindlers": ["big_kindle", "quick_kits", "warren_digger"],
+    "bolters": ["long_bound", "jink", "hare_boxer"],
+    "shadecoats": ["snow_coat", "dust_coat", "still_freeze", "fox_ears"],
+    "peltbearers": ["plush_pelt", "plump_haunch", "lop_ears"],
+    "charmers": ["lucky_foot", "clover_charm", "moon_hare"],
+}
+RABBIT_EXTRA = bred_extra(RABBIT_FAMILIES, {
+    "kindlers": ["big_kindle", "quick_kits"], "bolters": ["long_bound", "jink"],
+    "shadecoats": ["snow_coat", "still_freeze"], "peltbearers": ["plush_pelt", "lop_ears"],
+    "charmers": ["clover_charm", "moon_hare"],
+}, "shadecoats")
+RABBIT_BODY = (0, 23, 4, -22.5, 0, 0)
+RABBIT_HEAD = child_pivot(RABBIT_BODY, (0, -5.2929, -8.1213), (22.5, 0, 0))
+RABBIT_FRONT = child_pivot(RABBIT_BODY, (0, -1.5349, -6.3108))
+RABBIT_PIVOTS = {
+    "body": RABBIT_BODY, "head": RABBIT_HEAD,
+    "tail": child_pivot(RABBIT_BODY, (0, -4.9916, 0.0125)),
+    "left_ear": child_pivot(RABBIT_HEAD, (1.5, -3.7071, -0.8787)),
+    "right_ear": child_pivot(RABBIT_HEAD, (-1.5, -3.7071, -0.8787)),
+    "right_front_leg": child_pivot(RABBIT_FRONT, (-2, 1.9239, 0.3827), (22.5, 0, 0)),
+    "left_front_leg": child_pivot(RABBIT_FRONT, (2, 1.9239, 0.4827), (22.5, 0, 0)),
+    "right_foot": child_pivot((-3, 23.5, 4), (0, -0.5, 0), (0, 22.5, 0)),
+    "left_foot": child_pivot((3, 23.5, 4), (0, -0.5, 0), (0, -22.5, 0)),
+}
+RABBIT_CUBES = [
+    ("body", (0, 0), (-4, -6, -9), (8, 6, 10), False),
+    ("tail", (20, 16), (-2, -3.0084, -1.0125), (4, 4, 4), False),
+    ("head", (0, 16), (-2.5, -3, -4), (5, 5, 5), False),
+    ("left_ear", (32, 0), (-1, -4.2929, -0.1213), (2, 5, 1), False),
+    ("right_ear", (26, 0), (-1, -4.2929, -0.1213), (2, 5, 1), False),
+    ("right_front_leg", (36, 18), (-0.9, -1, -0.9), (2, 4, 2), False),
+    ("left_front_leg", (44, 18), (-1, -1, -1), (2, 4, 2), False),
+    ("right_foot", (20, 24), (-1, 0, -5), (2, 1, 6), False),
+    ("left_foot", (36, 24), (-1, 0, -5), (2, 1, 6), False),
+]
+RABBIT_FRAME, RABBIT_CLOSEUP = (14, -6, 28, 22), ((30, 24), (0, 17))
+for key in ("brown", "white", "black", "gold", "salt", "white_splotched", "toast"):
+    add_bred("rabbit" if key == "brown" else "rabbit_" + key,
+             "assets/minecraft/textures/entity/rabbit/rabbit_" + key + ".png", RABBIT_CUBES, RABBIT_PIVOTS,
+             RABBIT_FRAME, RABBIT_CLOSEUP, RABBIT_FAMILIES, RABBIT_EXTRA, HORSE_VIEWS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")

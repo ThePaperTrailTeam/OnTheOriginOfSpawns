@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/rabbit.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hare_boxer_0.png",
+				"tint": "#3F3739"
+			}
+		}
+	]
+}

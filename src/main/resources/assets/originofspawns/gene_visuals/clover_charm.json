@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/rabbit.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/clover_charm_0.png",
+				"tint": "#D9D0C0"
+			}
+		}
+	]
+}

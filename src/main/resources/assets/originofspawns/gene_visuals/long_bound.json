@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/rabbit.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_bound_0.png",
+				"tint": "#3F3739"
+			},
+			"order": -1
+		}
+	]
+}
