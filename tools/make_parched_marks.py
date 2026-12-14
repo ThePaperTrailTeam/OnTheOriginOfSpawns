@@ -192,8 +192,8 @@ def exploit():
     # A thin, pale ring round each eye socket: pale bone pixels over and
     # under each socket (y 11 and 13) and beside it, and the sockets
     # themselves go dark, so the ring reads as a cold, watching eye.
-    ring = Mark("#F4F0E4")
-    dark = Mark("#141008")
+    ring = Mark("#E8DCBC")
+    dark = Mark("#2E2A1A")
     for outer, inner, side in ((9, 10, 8), (14, 13, 15)):
         dark.put((outer, 12)).put((inner, 12))
         for x in (outer, inner):
@@ -377,8 +377,8 @@ def quickwind():
     # Worn, polished finger tips: the fingers (arm rows 10 and 11) and the
     # bottom of both arms are worn smooth and bright, with a shine. They go
     # over the Fumble fingers (order 1).
-    tip = Mark("#FFF8E8", order=1)
-    shine = Mark("#FFFFFF", order=1)
+    tip = Mark("#EEDCB4", order=1)
+    shine = Mark("#F6E8C6", order=1)
     for face in SIDES:
         for col in (0, 1):
             for p in both_arms(face, col, 11) + both_arms(face, col, 10):
@@ -396,9 +396,9 @@ def carrion_eye():
     # Red rings round the eye sockets, as the eyes of a carrion bird: red
     # pixels over and under each socket (y 11 and 13) and beside it, and
     # dark sockets with a small red core.
-    ring = Mark("#B82020")
-    dark = Mark("#140A08")
-    core = Mark("#E04030")
+    ring = Mark("#9A2A26")
+    dark = Mark("#2E1A14")
+    core = Mark("#C44A34")
     for outer, inner, side in ((9, 10, 8), (14, 13, 15)):
         dark.put((outer, 12))
         core.put((inner, 12))
@@ -646,12 +646,12 @@ def sand_hide():
 
 
 def venom_sac():
-    # A swollen yellow sac at the front of the pelvis: a round, bright
+    # A swollen yellow sac at the front of the pelvis: a round, dull
     # yellow sac with a pale shine and a dark rim, on the pelvis (x 21 to
     # 26, y 29 to 31), on the front of the box of the pelvis, and on the
     # lower edge of the body wrap over it.
-    sac = Mark("#D8C030")
-    shine = Mark("#F8F0A0")
+    sac = Mark("#C4AA3A")
+    shine = Mark("#E6D890")
     rim = Mark("#6A5410")
     for x in range(21, 27):
         for y in (30, 31):
