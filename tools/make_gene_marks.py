@@ -27,7 +27,8 @@ the feet, so no other mark goes there.
 - Face, nose: Bloodscent has the nose bridge (y 12) and the nose (y 13).
 - Face, mouth: Rabid has the mouth corners (x 9 and 14) and the jaw edges
   (x 8 and 15, y 15). Hush has the lips (y 14, x 10 to 13). Packcaller has
-  the jaw (y 15, x 10 to 13). Leech has no face pixels yet.
+  the jaw (y 15, x 10 to 13) with fangs, and a gum on x 11 and 12 of y 14.
+  Leech has no face pixels yet.
 - Shirt and sleeves: Ironhide covers all the cloth at order -5, so the
   marks of other genes go on top of its plates.
 - Shirt: Frenzy tears the cloth away at the bottom, with a deep rip in the
@@ -545,12 +546,17 @@ def mender():
 
 
 def packcaller():
-    # The jaw hangs open: the jaw row of the face is the dark inside of the
-    # mouth. The lower jaw is the gene model packcaller_jaw.
-    mouth = Mark("#1A0F0C")
-    for x in range(10, 14):
-        mouth.put((x, 15), 255 if x in (11, 12) else 200)
-    return [mouth]
+    # The jaw hangs open, as if it howls: the mouth row of the face is the
+    # dark inside of the mouth, with a pale fang at each corner, and the
+    # middle of the lip row over it is a dark red gum. All of it is on the
+    # texture, so no model is in the mouth.
+    mouth = Mark("#2A1A16")
+    fang = Mark("#CFC6AE")
+    gum = Mark("#5A2422")
+    mouth.put((11, 15)).put((12, 15), 230)
+    fang.put((10, 15), 235).put((13, 15), 215)
+    gum.put((11, 14), 230).put((12, 14), 210)
+    return [mouth, fang, gum]
 
 
 def brood():
@@ -819,7 +825,6 @@ MODELS = {
     "nightborn": "originofspawns:nightborn_eyes",
     "thickskull": "originofspawns:thickskull_plate",
     "bloat": "originofspawns:bloat_body",
-    "packcaller": "originofspawns:packcaller_jaw",
     "sporebearer": "originofspawns:sporebearer_fungus",
     "stoneblood": "originofspawns:stoneblood_shell",
 }

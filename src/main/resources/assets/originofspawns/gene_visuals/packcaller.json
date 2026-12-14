@@ -4,9 +4,22 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/packcaller_0.png",
-				"tint": "#1A0F0C"
+				"tint": "#2A1A16"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/packcaller_1.png",
+				"tint": "#CFC6AE"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/packcaller_2.png",
+				"tint": "#5A2422"
 			}
 		}
-	],
-	"model": "originofspawns:packcaller_jaw"
+	]
 }
