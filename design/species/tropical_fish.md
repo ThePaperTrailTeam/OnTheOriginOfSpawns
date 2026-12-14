@@ -145,6 +145,13 @@ The visual column gives the region and the color or the mark.
 | Mixed Shoal | Reefschooler | `predator` | 30% less damage with 3 or more fish of any kind in 6 blocks | 10% less speed alone | Body: a pale band behind the head |
 | Coral Home | Reefschooler, sub Reefblender | `cold` | It stays in 16 blocks of coral, and it has 20% more speed there | It never swims farther than 16 blocks from the coral where it spawned | Fins: bright tips on the tail fin |
 
+## Display and parasite genes
+
+- Display genes: Cleaner Dance and Tail Eye. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Parasite Pick.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
