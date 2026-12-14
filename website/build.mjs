@@ -443,6 +443,49 @@ const evolution = {
     id, name: t(`biome_category.${NS}.${id}`),
   })),
 };
+// The world rules of milestone 2d: the speed of evolution, gene flow,
+// extinction, convergent evolution, and the gamerules. They come from the
+// section "World rules" of docs/data-packs.md and from DESIGN.md.
+const packMd = sections(read("docs/data-packs.md"));
+const worldStart = packMd.findIndex((x) => x.title === "World rules");
+const worldSection = (title) => {
+  const found = packMd.slice(worldStart + 1).find((x) => x.title === title);
+  if (!found) throw new Error(`docs/data-packs.md has no section "${title}" under "World rules"`);
+  return found.lines;
+};
+const speedText = paragraphs(worldSection("Speed of evolution")).join(" ");
+const flowLines = worldSection("Gene flow");
+const worldRules = {
+  milestone: milestoneOf("Milestone 2d"),
+  speed: {
+    text: speedText,
+    // "It is 0 on Peaceful, 0.5 on Easy, 1 on Normal, and 1.5 on Hard."
+    levels: [...speedText.matchAll(/(\d+(?:\.\d+)?) on (Peaceful|Easy|Normal|Hard)\b/g)]
+      .map((m) => ({ difficulty: m[2], value: Number(m[1]) })),
+  },
+  flow: {
+    text: paragraphs(flowLines).join(" "),
+    neighbors: tables(flowLines)[0].map((r) => ({
+      id: plain(r.Category),
+      neighbors: /^none$/i.test(r.Neighbors) ? [] : r.Neighbors.split(",").map((x) => plain(x).trim()),
+    })),
+  },
+  extinction: bullets(worldSection("Extinction")).map((b) => b.text),
+  convergence: paragraphs(worldSection("Convergent evolution")),
+  gamerules: tables(worldSection("Gamerules"))[0]
+    .map((r) => ({ name: plain(r.Gamerule), value: plain(r.Default), result: r.Result })),
+  design: {
+    pools: designBullets("Gene pools"),
+    balance: designBullets("Balance"),
+    extinction: designBullets("Extinction"),
+    species: designBullets("Species against species"),
+  },
+  messages: Object.fromEntries(["rare", "extinct", "back", "convergence"].map((k) => [k, t(`message.${NS}.${k}`)])),
+  places: Object.fromEntries(["hot", "cold", "wet", "temperate", "nether", "end"].map((id) => [id, t(`biome_category.${NS}.${id}.biomes`)])),
+  fireText: t(`pressure.${NS}.fire.text`),
+};
+if (worldRules.speed.levels.length !== 4) throw new Error("docs/data-packs.md: the speed of evolution does not give 4 difficulties");
+if (worldRules.flow.neighbors.length !== 6) throw new Error("docs/data-packs.md: the gene flow table does not have 6 categories");
 const notebook = {
   design: designBullets("Beagle Notebook"),
   mobInfo: designBullets("Mob info on hover"),
@@ -483,6 +526,7 @@ const out = {
   notebook: { ...plainDeep(notebook), lang: notebook.lang },
   perks: plainDeep(perks),
   dataPacks,
+  worldRules: plainDeep(worldRules),
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
