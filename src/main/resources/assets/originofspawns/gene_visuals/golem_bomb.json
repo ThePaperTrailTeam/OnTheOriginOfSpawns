@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/golem_bomb_1.png",
-				"tint": "#4A4E54"
+				"tint": "#70747A"
 			}
 		},
 		{

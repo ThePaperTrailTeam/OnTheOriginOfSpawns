@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kin_grief_0.png",
-				"tint": "#3A3440"
+				"tint": "#76707C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/kin_grief_1.png",
-				"tint": "#6A6470"
+				"tint": "#76707C"
 			}
 		},
 		{

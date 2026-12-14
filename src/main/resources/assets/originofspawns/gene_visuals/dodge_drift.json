@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dodge_drift_0.png",
-				"tint": "#E4ECF8"
+				"tint": "#E4ECF5"
 			}
 		},
 		{

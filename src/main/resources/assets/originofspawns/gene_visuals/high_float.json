@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/high_float_2.png",
-				"tint": "#4A4050"
+				"tint": "#786E7E"
 			}
 		}
 	]

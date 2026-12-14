@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_rain_0.png",
-				"tint": "#FF7A20"
+				"tint": "#F57A20"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_rain_1.png",
-				"tint": "#FFC040"
+				"tint": "#F5C040"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fire_rain_2.png",
-				"tint": "#2A1A10"
+				"tint": "#7F6F65"
 			}
 		}
 	]

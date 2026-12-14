@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/soul_tears_0.png",
-				"tint": "#A8E0FF"
+				"tint": "#A8E0F5"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/soul_tears_1.png",
-				"tint": "#D0ECFA"
+				"tint": "#D0ECF5"
 			}
 		}
 	]

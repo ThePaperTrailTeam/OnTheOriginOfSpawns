@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/return_ward_1.png",
-				"tint": "#C8E4FF"
+				"tint": "#C8E4F5"
 			}
 		}
 	]

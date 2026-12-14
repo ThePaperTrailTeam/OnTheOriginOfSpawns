@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sad_shell_1.png",
-				"tint": "#5A5860"
+				"tint": "#737179"
 			}
 		}
 	]

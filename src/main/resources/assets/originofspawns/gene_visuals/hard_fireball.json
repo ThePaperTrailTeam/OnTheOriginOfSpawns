@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_fireball_0.png",
-				"tint": "#3A3434"
+				"tint": "#777171"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_fireball_1.png",
-				"tint": "#1A1616"
+				"tint": "#767272"
 			}
 		}
 	]

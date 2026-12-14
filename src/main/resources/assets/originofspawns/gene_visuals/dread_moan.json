@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dread_moan_0.png",
-				"tint": "#0A0606"
+				"tint": "#767272"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dread_moan_1.png",
-				"tint": "#3A3034"
+				"tint": "#7A7074"
 			}
 		}
 	]

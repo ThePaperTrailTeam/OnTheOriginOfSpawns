@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/weak_wail_1.png",
-				"tint": "#4A4850"
+				"tint": "#737179"
 			}
 		},
 		{
