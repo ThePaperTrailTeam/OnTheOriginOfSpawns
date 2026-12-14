@@ -502,6 +502,12 @@ public final class ModAttachments {
 	public static final AttachmentType<java.util.Map<java.util.UUID, Long>> LOOK_TIMES =
 			AttachmentRegistry.create(OriginOfSpawns.id("look_times"));
 
+	/**
+	 * The game time when a player last milked the mob, for the milk cooldown. The game saves it.
+	 */
+	public static final AttachmentType<Long> MILKED_AT =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("milked_at"), com.mojang.serialization.Codec.LONG);
+
 	private ModAttachments() {
 	}
 

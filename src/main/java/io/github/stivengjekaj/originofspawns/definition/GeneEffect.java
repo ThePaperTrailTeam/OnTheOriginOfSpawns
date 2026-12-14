@@ -451,7 +451,10 @@ public sealed interface GeneEffect {
 			Map.entry("heal_drink_rate", HealDrinkRate.CODEC),
 			Map.entry("mimic_scent", MimicScent.CODEC),
 			Map.entry("trade_penalty", TradePenalty.CODEC),
-			Map.entry("golem_anger", GolemAnger.CODEC)
+			Map.entry("golem_anger", GolemAnger.CODEC),
+			Map.entry("extra_milk", ExtraMilk.CODEC),
+			Map.entry("milk_effect", MilkEffect.CODEC),
+			Map.entry("milk_cooldown", MilkCooldown.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7818,6 +7821,53 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "heal_drink_rate";
+		}
+	}
+
+	/**
+	 * When a player milks the mob with a bucket, or fills a bowl at a mooshroom, a second empty container from the stack in
+	 * the hand also fills, with this chance. With one container in the hand, nothing more happens. The largest chance
+	 * counts. Dairies: 0.2, 0.3, 0.5. Full Udder: 1.
+	 */
+	record ExtraMilk(float chance) implements GeneEffect {
+		public static final MapCodec<ExtraMilk> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(ExtraMilk::chance)
+		).apply(instance, ExtraMilk::new));
+
+		@Override
+		public String type() {
+			return "extra_milk";
+		}
+	}
+
+	/**
+	 * The milk bucket or the stew that a player gets from the mob also gives an effect. The milk keeps its vanilla
+	 * effect: it first removes all effects, and then it gives this effect. Cream Milk: Regeneration for 5 seconds.
+	 */
+	record MilkEffect(Holder<MobEffect> effect, float seconds, int amplifier) implements GeneEffect {
+		public static final MapCodec<MilkEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(MilkEffect::effect),
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(MilkEffect::seconds),
+				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(MilkEffect::amplifier)
+		).apply(instance, MilkEffect::new));
+
+		@Override
+		public String type() {
+			return "milk_effect";
+		}
+	}
+
+	/**
+	 * The mob gives milk, or stew, only one time in this many seconds. The largest time counts. Drovers: 30, 45, 60.
+	 */
+	record MilkCooldown(float seconds) implements GeneEffect {
+		public static final MapCodec<MilkCooldown> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(MilkCooldown::seconds)
+		).apply(instance, MilkCooldown::new));
+
+		@Override
+		public String type() {
+			return "milk_cooldown";
 		}
 	}
 }

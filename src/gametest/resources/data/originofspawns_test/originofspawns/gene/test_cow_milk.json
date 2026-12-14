@@ -1,0 +1,10 @@
+{
+	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "extra_milk", "chance": 1 },
+		{ "type": "milk_effect", "effect": "minecraft:regeneration", "seconds": 5 }
+	],
+	"mutation_rate": 0
+}
