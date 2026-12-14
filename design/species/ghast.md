@@ -98,7 +98,7 @@ The visual column gives the region and the mark.
 | Great Blast | Bomber | `crowd` | Its fireballs make a two times larger blast | 10% less maximum health | Face: a wide, black mouth |
 | Fire Rain | Bomber | `unreached` | Its blasts leave more fire | 10% less maximum health | Tentacles: orange, burnt tips |
 | Blast Shell | Bomber | `explosion` | Half the damage from explosions | 10% less flying speed | Body: gray soot on the body |
-| Shield Burst | Bomber | `shield` | Its blasts stop the shields in the blast for 5 seconds | 10% less maximum health | Face: red cracks round the mouth |
+| Shield Burst | Bomber | `shield` | Its blasts stop the shields in the blast for 5 seconds | 10% less maximum health | Face: thin, gray cracks that spread from the mouth |
 | Golem Bomb | Bomber | `golem` | Its blasts do two times the damage to golems | 10% less flying speed | Body: iron gray patches |
 | Twin Shot | Bomber, sub Barrager | `spotted` | It shoots two fireballs at once, a little apart | It shoots 10% less often | Face: two small, red mouths. This changes the model |
 
@@ -106,18 +106,18 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Quick Fire | Barrager | `spotted` | It shoots 30% more often | 10% less maximum health | Face: narrow, red eyes |
+| Quick Fire | Barrager | `spotted` | It shoots 30% more often | 10% less maximum health | Face: heavy lids over the eyes |
 | Far Sight | Barrager | `alone` | Two times the follow range | 10% less flying speed | Face: large, white eyes |
-| Spread Fire | Barrager | `crowd` | It shoots three small fireballs in a fan with each big one | It shoots 10% less often | Tentacles: three red rings |
+| Spread Fire | Barrager | `crowd` | It shoots three small fireballs in a fan with each big one | It shoots 10% less often | Tentacles: patches of soot |
 | Hard Fireball | Barrager | `melee` | A player cannot hit its fireballs back | 10% less maximum health | Body: dark, hard spots |
-| Steady Aim | Barrager | `unreached` | Its fireballs fly 50% faster | 10% less flying speed | Face: a red mark between the eyes |
-| Ember Spit | Barrager, sub Weeper | `projectile` | Its fireballs set the target on fire for 4 more seconds | 10% less maximum health | Face: red tear streaks |
+| Steady Aim | Barrager | `unreached` | Its fireballs fly 50% faster | 10% less flying speed | Face: a deep crease of skin between the eyes |
+| Ember Spit | Barrager, sub Weeper | `projectile` | Its fireballs set the target on fire for 4 more seconds | 10% less maximum health | Face: sooty tear stains that end in an ember drop |
 
 ### Weeper genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Healing Tears | Weeper | `critical` | One time in its life, it heals to full health at under 25% health | 4 less maximum health | Face: blue tear streaks |
+| Healing Tears | Weeper | `critical` | One time in its life, it heals to full health at under 25% health | 4 less maximum health | Face: wet, pale blue gray tear stains |
 | Soul Tears | Weeper | `alone` | It heals 1 health each 3 seconds out of combat | 10% less flying speed | Face: pale blue eyes |
 | Tear Rain | Weeper | `crowd` | The ghasts in 16 blocks get Regeneration | 10% less maximum health | Tentacles: drops at the tips. This changes the model |
 | Sad Shell | Weeper | `projectile` | 30% less damage from projectiles | 10% less flying speed | Body: a thick, gray shell |
@@ -132,7 +132,7 @@ The visual column gives the region and the mark.
 | Dodge Drift | Driftwing | `projectile` | It moves aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Body: light, thin skin |
 | High Float | Driftwing | `melee` | It keeps 4 more blocks of height above its target | 10% less damage | Tentacles: short, curled tentacles |
 | Haze Skin | Driftwing | `explosion` | It is near invisible in the dark | 10% less maximum health | Body: gray, smoky patches |
-| Return Ward | Driftwing | `golem` | A fireball that comes back does 50% less damage to it | 10% less flying speed | Body: a pale blue ward rune |
+| Return Ward | Driftwing | `golem` | A fireball that comes back does 50% less damage to it | 10% less flying speed | Body: a faint, cold blue gray sheen |
 | Ghost Glide | Driftwing, sub Bomber | `crowd` | It makes no sound before it shoots | 10% less maximum health | Face: closed, quiet eyes |
 
 ### Moaner genes
@@ -144,7 +144,7 @@ The visual column gives the region and the mark.
 | Echo Call | Moaner | `alone` | When something hurts it, it calls the ghasts in 48 blocks | Players hear it from two times farther | Tentacles: ripple lines |
 | Dark Cry | Moaner | `unreached` | Each 20 seconds, the players in 16 blocks get Darkness for 3 seconds | 10% less maximum health | Face: black, empty eyes |
 | Shrill Cry | Moaner | `player_death` | Each 20 seconds, the players in 16 blocks get Mining Fatigue for 6 seconds | 10% less flying speed | Face: a small, round mouth |
-| Blast Cry | Moaner, sub Driftwing | `explosion` | When it shoots, the players in 8 blocks of the blast get Slowness for 3 seconds | 10% less maximum health | Body: red rings on the body |
+| Blast Cry | Moaner, sub Driftwing | `explosion` | When it shoots, the players in 8 blocks of the blast get Slowness for 3 seconds | 10% less maximum health | Body: soot scorches on the body |
 
 ## Gene details
 
