@@ -1,25 +1,29 @@
 package io.github.stivengjekaj.originofspawns.player;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
-import io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
 import io.github.stivengjekaj.originofspawns.notebook.NotebookPages;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * The knowledge percentage of a player and the perk slots that it opens. The entries are the family names of each
- * species that carries genes, except the neutral family, and the genes. A known family or gene is one entry. A seen
- * family is half an entry.
+ * The knowledge percentage of a player and the perk slots that it opens. The entries are the 5 major families of each
+ * species that carries genes, and the genes. A major family is known when the player knows a family name that
+ * contains it: its pure name, a minor name, or a hybrid name. It is seen in the same way. A known family or gene is
+ * one entry. A seen family is half an entry.
  */
 public final class PlayerKnowledge {
 	/**
@@ -31,18 +35,42 @@ public final class PlayerKnowledge {
 	}
 
 	/**
-	 * Returns the family names that count as entries: the names of each species, except the neutral family.
+	 * One major family of one species, with the family names that contain it.
 	 */
-	public static Set<String> familyEntries(MinecraftServer server) {
-		Set<String> keys = new HashSet<>();
+	public record FamilyEntry(Identifier species, Identifier family, Set<String> names) {
+	}
+
+	/**
+	 * Returns the major families that count as entries, one for each family of each species.
+	 */
+	public static List<FamilyEntry> familyEntries(MinecraftServer server) {
+		List<FamilyEntry> entries = new ArrayList<>();
 		for (EntityType<?> type : NotebookPages.species(server)) {
-			for (FamilyCatalog.Entry entry : FamilyCatalog.of(server.registryAccess(), type)) {
-				if (entry.kind() != FamilyResult.Kind.NEUTRAL) {
-					keys.add(entry.key());
+			List<Identifier> families = new ArrayList<>();
+			server.registryAccess().lookupOrThrow(ModRegistries.FAMILY).entrySet().forEach(entry -> {
+				if (entry.getValue().species().stream().anyMatch(holder -> holder.value() == type)) {
+					families.add(entry.getKey().identifier());
 				}
+			});
+			families.sort(null);
+			Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+			for (Identifier family : families) {
+				Set<String> names = new HashSet<>();
+				names.add(new FamilyResult(FamilyResult.Kind.PURE, Optional.of(family), Optional.empty()).translationKey());
+				for (Identifier other : families) {
+					if (other.equals(family)) {
+						continue;
+					}
+					names.add(new FamilyResult(FamilyResult.Kind.MINOR, Optional.of(family), Optional.of(other)).translationKey());
+					names.add(new FamilyResult(FamilyResult.Kind.MINOR, Optional.of(other), Optional.of(family)).translationKey());
+					boolean first = family.compareTo(other) < 0;
+					names.add(new FamilyResult(FamilyResult.Kind.HYBRID, Optional.of(first ? family : other),
+							Optional.of(first ? other : family)).translationKey());
+				}
+				entries.add(new FamilyEntry(species, family, Set.copyOf(names)));
 			}
 		}
-		return keys;
+		return entries;
 	}
 
 	/**
@@ -56,18 +84,36 @@ public final class PlayerKnowledge {
 	}
 
 	/**
+	 * Returns how much the player knows of a major family: known if it knows one of its names, else seen if it saw
+	 * one of them.
+	 */
+	public static Knowledge knowledge(FamilyEntry entry, DiscoveredFamilies found) {
+		Knowledge best = Knowledge.NONE;
+		for (String name : entry.names()) {
+			Knowledge knowledge = found.knowledge(name);
+			if (knowledge == Knowledge.KNOWN) {
+				return Knowledge.KNOWN;
+			}
+			if (knowledge == Knowledge.SEEN) {
+				best = Knowledge.SEEN;
+			}
+		}
+		return best;
+	}
+
+	/**
 	 * Returns the knowledge percentage, rounded down.
 	 */
 	public static int percent(MinecraftServer server, DiscoveredFamilies found, Set<Identifier> knownGenes) {
-		Set<String> families = familyEntries(server);
+		List<FamilyEntry> families = familyEntries(server);
 		Set<Identifier> genes = geneEntries(server);
 		double total = families.size() + genes.size();
 		if (total == 0.0) {
 			return 0;
 		}
 		double sum = 0.0;
-		for (String key : families) {
-			Knowledge knowledge = found.knowledge(key);
+		for (FamilyEntry entry : families) {
+			Knowledge knowledge = knowledge(entry, found);
 			sum += knowledge == Knowledge.KNOWN ? 1.0 : knowledge == Knowledge.SEEN ? 0.5 : 0.0;
 		}
 		for (Identifier gene : knownGenes) {

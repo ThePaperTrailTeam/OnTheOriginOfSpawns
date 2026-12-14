@@ -90,18 +90,39 @@ public class PlayerEvolutionTest {
 	}
 
 	@GameTest
-	public void theKnowledgePercentageCountsFamiliesAndGenes(GameTestHelper helper) {
+	public void theKnowledgePercentageCountsMajorFamiliesAndGenes(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
-		var families = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.familyEntries(server).stream().sorted().toList();
+		var families = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.familyEntries(server);
 		var genes = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.geneEntries(server).stream().sorted().toList();
+		// The test data pack adds families of its own, so only the families of the mod count here.
+		var perSpecies = families.stream().filter(entry -> entry.family().getNamespace().equals("originofspawns"))
+				.collect(java.util.stream.Collectors.groupingBy(
+						io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.FamilyEntry::species,
+						java.util.stream.Collectors.counting()));
+		helper.assertTrue(perSpecies.size() >= 45 && perSpecies.values().stream().allMatch(count -> count == 5L),
+				"5 major families for each of the 45 species: " + perSpecies);
 		double total = families.size() + genes.size();
-		helper.assertFalse(families.contains("family.originofspawns.neutral"), "the neutral family is no entry");
+		// A known hybrid name makes its two families known. A seen minor name makes its two families seen.
 		var found = new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(
-				java.util.Set.copyOf(families.subList(0, 300)), java.util.Set.copyOf(families.subList(300, 400)));
-		var known = java.util.Set.copyOf(genes.subList(0, 200));
-		int expected = (int) Math.floor((300 + 100 * 0.5 + 200) / total * 100.0);
-		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server, found, known), expected,
-				"300 known families, 100 seen families, and 200 genes");
+				java.util.Set.of("family.originofspawns.zombie.horde.and.tank", "family.originofspawns.neutral"),
+				java.util.Set.of("family.originofspawns.zombie.stalker.predator"));
+		java.util.Map<String, io.github.stivengjekaj.originofspawns.notebook.Knowledge> zombie = new java.util.HashMap<>();
+		for (var entry : families) {
+			if (entry.species().getPath().equals("zombie")) {
+				String name = entry.family().getPath();
+				zombie.put(name.substring(name.lastIndexOf('/') + 1),
+						io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.knowledge(entry, found));
+			}
+		}
+		var known = io.github.stivengjekaj.originofspawns.notebook.Knowledge.KNOWN;
+		var seen = io.github.stivengjekaj.originofspawns.notebook.Knowledge.SEEN;
+		var none = io.github.stivengjekaj.originofspawns.notebook.Knowledge.NONE;
+		helper.assertValueEqual(zombie, java.util.Map.of("horde", known, "tank", known, "stalker", seen, "predator", seen,
+				"blight", none), "the zombie families");
+		var knownGenes = java.util.Set.copyOf(genes.subList(0, 200));
+		int expected = (int) Math.floor((2 + 2 * 0.5 + 200) / total * 100.0);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server, found, knownGenes),
+				expected, "2 known families, 2 seen families, and 200 genes");
 		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server,
 				io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies.NONE, java.util.Set.of(id("no_such_gene"))), 0,
 				"a gene that is not in the data does not count");
