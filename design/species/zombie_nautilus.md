@@ -148,6 +148,13 @@ The visual column gives the region and the mark.
 | Quick Ink | Inker | `alone` | It squirts its ink two times as often | 10% less maximum health | Tentacles: curved tentacles with purple rings. This changes the model |
 | Ink Rush | Inker, sub Jetter | `explosion` | After it squirts ink, it gets Speed for 4 seconds | 10% less maximum health | Tentacles: streaked, curved tentacles. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Trident Guard and Hull Ram. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Spiral Rest and Layered Shell.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
