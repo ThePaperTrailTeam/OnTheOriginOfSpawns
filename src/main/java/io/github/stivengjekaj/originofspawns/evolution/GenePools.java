@@ -79,8 +79,18 @@ public final class GenePools extends SavedData {
 	}
 
 	/**
-	 * Lowers each frequency for each day from the last decay to {@code day}.
-	 * The first call only records the day.
+	 * The part of the way to the frequency of a neighbor pool that each gene moves in one day.
+	 */
+	public static final float FLOW_RATE = 0.02F;
+
+	/**
+	 * The most days that the decay and the gene flow run one by one. More days decay at once, with no more flow.
+	 */
+	private static final int MAX_FLOW_DAYS = 365;
+
+	/**
+	 * Lowers each frequency, and lets the genes flow between neighbor pools, for each day from the last decay to
+	 * {@code day}. The first call only records the day.
 	 *
 	 * @param decayRate the decay rate of each gene
 	 */
@@ -94,6 +104,19 @@ public final class GenePools extends SavedData {
 		if (days <= 0L) {
 			return;
 		}
+		long steps = Math.min(days, MAX_FLOW_DAYS);
+		for (long i = 0; i < steps; i++) {
+			decay(decayRate, 1L);
+			flow();
+		}
+		if (days > steps) {
+			decay(decayRate, days - steps);
+		}
+		lastDecayDay = day;
+		setDirty();
+	}
+
+	private void decay(ToDoubleFunction<Identifier> decayRate, long days) {
 		for (Map<BiomeCategory, GenePool> pools : species.values()) {
 			for (GenePool pool : pools.values()) {
 				for (Map.Entry<Identifier, Float> entry : Map.copyOf(pool.frequencies()).entrySet()) {
@@ -102,7 +125,35 @@ public final class GenePools extends SavedData {
 				}
 			}
 		}
-		lastDecayDay = day;
+	}
+
+	/**
+	 * Moves each gene in each pool {@link #FLOW_RATE} of the way to its frequency in each neighbor pool of the same
+	 * species, for one day. All pools change from the values before the flow. A pool that does not exist takes no
+	 * part: the species has no population there yet.
+	 */
+	public void flow() {
+		for (Map<BiomeCategory, GenePool> pools : species.values()) {
+			Map<BiomeCategory, Map<Identifier, Float>> before = new EnumMap<>(BiomeCategory.class);
+			pools.forEach((category, pool) -> before.put(category, Map.copyOf(pool.frequencies())));
+			for (Map.Entry<BiomeCategory, GenePool> entry : pools.entrySet()) {
+				Map<Identifier, Float> own = before.get(entry.getKey());
+				Map<Identifier, Float> changed = new HashMap<>(own);
+				for (BiomeCategory neighbor : entry.getKey().neighbors()) {
+					Map<Identifier, Float> other = before.get(neighbor);
+					if (other == null) {
+						continue;
+					}
+					java.util.Set<Identifier> genes = new java.util.HashSet<>(own.keySet());
+					genes.addAll(other.keySet());
+					for (Identifier gene : genes) {
+						float gap = other.getOrDefault(gene, 0.0F) - own.getOrDefault(gene, 0.0F);
+						changed.merge(gene, FLOW_RATE * gap, Float::sum);
+					}
+				}
+				changed.forEach(entry.getValue()::setFrequency);
+			}
+		}
 		setDirty();
 	}
 

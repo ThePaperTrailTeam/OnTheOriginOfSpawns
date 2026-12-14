@@ -93,6 +93,46 @@ public class SelectionTest {
 	}
 
 	@GameTest
+	public void genesFlowBetweenNeighborPoolsEachDay(GameTestHelper helper) {
+		Identifier other = Identifier.fromNamespaceAndPath("originofspawns_test", "other_gene");
+		GenePools pools = new GenePools();
+		pools.setFrequency(SPECIES, BiomeCategory.HOT, GENE, 1.0F);
+		pools.setFrequency(SPECIES, BiomeCategory.TEMPERATE, other, 0.5F);
+		pools.setFrequency(SPECIES, BiomeCategory.NETHER, other, 0.0F);
+		pools.setFrequency(SPECIES, BiomeCategory.END, GENE, 0.25F);
+		pools.decayTo(1L, id -> 0.0);
+		pools.decayTo(2L, id -> 0.0);
+		// Hot has two neighbor pools here: temperate and nether. Cold and wet do not exist, so they take no part.
+		helper.assertTrue(Math.abs(pools.frequency(SPECIES, BiomeCategory.HOT, GENE) - 0.96F) < 0.0001F,
+				"the hot gene moves 2% to the 0 of each of its two neighbors");
+		helper.assertTrue(Math.abs(pools.frequency(SPECIES, BiomeCategory.TEMPERATE, GENE) - 0.02F) < 0.0001F,
+				"the temperate pool gets 2% of the hot gene");
+		helper.assertTrue(Math.abs(pools.frequency(SPECIES, BiomeCategory.NETHER, GENE) - 0.02F) < 0.0001F,
+				"the nether pool gets 2% of the hot gene");
+		helper.assertTrue(Math.abs(pools.frequency(SPECIES, BiomeCategory.HOT, other) - 0.01F) < 0.0001F,
+				"the hot pool gets 2% of the temperate gene");
+		helper.assertValueEqual(pools.frequency(SPECIES, BiomeCategory.END, GENE), 0.25F, "the End evolves alone");
+		helper.assertValueEqual(pools.frequency(SPECIES, BiomeCategory.TEMPERATE, other), 0.49F, "it moves 2% to 0 in the hot pool");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theNeighborTableIsTheTableOfTheDesign(GameTestHelper helper) {
+		helper.assertValueEqual(BiomeCategory.TEMPERATE.neighbors(), List.of(BiomeCategory.HOT, BiomeCategory.COLD, BiomeCategory.WET), "temperate");
+		helper.assertValueEqual(BiomeCategory.HOT.neighbors(), List.of(BiomeCategory.TEMPERATE, BiomeCategory.WET, BiomeCategory.NETHER), "hot");
+		helper.assertValueEqual(BiomeCategory.COLD.neighbors(), List.of(BiomeCategory.TEMPERATE, BiomeCategory.WET), "cold");
+		helper.assertValueEqual(BiomeCategory.WET.neighbors(), List.of(BiomeCategory.TEMPERATE, BiomeCategory.HOT, BiomeCategory.COLD), "wet");
+		helper.assertValueEqual(BiomeCategory.NETHER.neighbors(), List.of(BiomeCategory.HOT), "nether");
+		helper.assertValueEqual(BiomeCategory.END.neighbors(), List.of(), "end");
+		for (BiomeCategory category : BiomeCategory.values()) {
+			for (BiomeCategory neighbor : category.neighbors()) {
+				helper.assertTrue(neighbor.neighbors().contains(category), category + " and " + neighbor + " are neighbors both ways");
+			}
+		}
+		helper.succeed();
+	}
+
+	@GameTest
 	public void fireDeathRaisesTheFireGene(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 1, 1);
 		Zombie zombie = plainZombie(helper, pos);

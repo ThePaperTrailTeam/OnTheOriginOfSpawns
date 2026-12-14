@@ -54,6 +54,21 @@ public enum BiomeCategory implements StringRepresentable {
 		return TEMPERATE;
 	}
 
+	/**
+	 * Returns the neighbor categories. Genes flow between neighbors. The End has no neighbors: its pools evolve alone,
+	 * as on an island.
+	 */
+	public java.util.List<BiomeCategory> neighbors() {
+		return switch (this) {
+			case TEMPERATE -> java.util.List.of(HOT, COLD, WET);
+			case HOT -> java.util.List.of(TEMPERATE, WET, NETHER);
+			case COLD -> java.util.List.of(TEMPERATE, WET);
+			case WET -> java.util.List.of(TEMPERATE, HOT, COLD);
+			case NETHER -> java.util.List.of(HOT);
+			case END -> java.util.List.of();
+		};
+	}
+
 	public static Optional<BiomeCategory> byName(String name) {
 		for (BiomeCategory category : values()) {
 			if (category.serializedName.equals(name)) {
