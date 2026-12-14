@@ -2,14 +2,15 @@
 
 This document puts the features in DESIGN.md in order.
 Each milestone needs the milestones before it.
-Milestones 0 to 5 and the beta stage make version 1.0.0.
+Milestones 0 to 12 and the beta stage make version 1.0.0.
+Version 1.0.0 is the finished mod.
 
 ## Releases
 
-- Each finished milestone from 1 to 5 makes an alpha release.
+- Each finished milestone from 1 to 12 makes an alpha release.
   Each part of milestone 2 also makes an alpha release.
   An alpha release has the systems, but not all of the content.
-- After milestone 5, the beta stage starts.
+- After milestone 12, the beta stage starts.
   Beta releases add the content, the balance, and the fixes.
 - Version 1.0.0 comes when each vanilla hostile species has:
   - 30 genes.
@@ -164,7 +165,9 @@ The husk and the drowned come out together in one alpha release.
 - Add the Naturalist villager.
 - Add the village building that holds the block.
 
-### Beta stage: content and balance
+### Balance and art pass (done)
+
+This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 
 - Add the genes, the families, and the minor family names for each vanilla
   hostile species.
@@ -174,8 +177,6 @@ The husk and the drowned come out together in one alpha release.
   Remake each one that does not look good and polished.
   Use the checklist in [art-guidelines.md](art-guidelines.md).
 - Fix the problems that players report.
-
-## After version 1.0.0
 
 ### Milestone 6: Breeding, habitats, villages, and bosses
 
@@ -230,3 +231,12 @@ The husk and the drowned come out together in one alpha release.
 - Export the evolution of a world as an image or a web page.
 - Add pressure from seasonal mods.
 - Add the "global" pool scope option.
+
+### Beta stage: polish and fixes
+
+- The beta stage starts after milestone 12.
+- Review the art of each new gene, model, block, and structure from
+  milestones 6 to 12 with [art-guidelines.md](art-guidelines.md).
+- Run the balance simulation for all mobs that have genes, and tune.
+- Fix the problems that players report.
+- Version 1.0.0 comes at the end of the beta stage.
