@@ -29,13 +29,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Bee.class)
 public abstract class BeeMixin implements NeutralMob {
 	/**
-	 * The bee has its own sting in place of the melee attack of a mob, so the hit genes act here.
+	 * The bee has its own sting in place of the melee attack of a mob, so the hit genes act here. They act after a sting
+	 * that hurt the target, before the vanilla bee loses its stinger and its anger, so that a gain that acts on a player
+	 * still sees the anger of the bee.
 	 */
-	@Inject(method = "doHurtTarget", at = @At("RETURN"))
+	@Inject(method = "doHurtTarget", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/animal/bee/Bee;setHasStung(Z)V"))
 	private void originofspawns$stingHit(ServerLevel level, Entity target, CallbackInfoReturnable<Boolean> info) {
-		if (info.getReturnValueZ()) {
-			GeneCombat.onMeleeHit((Bee) (Object) this, target);
-		}
+		GeneCombat.onMeleeHit((Bee) (Object) this, target);
 	}
 
 	/**

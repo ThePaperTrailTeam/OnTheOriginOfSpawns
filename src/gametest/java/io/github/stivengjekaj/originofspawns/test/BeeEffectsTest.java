@@ -237,4 +237,16 @@ public class BeeEffectsTest {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void anAlarmScentSendsTheHiveAtAStungPlayer(GameTestHelper helper) {
+		var player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(3, 1, 1))));
+		Bee stinger = bee(helper, new BlockPos(1, 1, 1), "test_bee_alarm_scent");
+		Bee hivemate = bee(helper, new BlockPos(5, 1, 5));
+		anger(stinger, player);
+		helper.assertTrue(stinger.doHurtTarget(helper.getLevel(), player), "the bee stings the player");
+		helper.assertValueEqual(hivemate.getTarget(), player, "the other bee targets the player");
+		helper.succeed();
+	}
 }
