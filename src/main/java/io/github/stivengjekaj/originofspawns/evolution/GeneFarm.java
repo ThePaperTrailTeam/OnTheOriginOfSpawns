@@ -7,6 +7,7 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Mob;
@@ -219,5 +220,69 @@ public final class GeneFarm {
 		double multiplier = GeneEffects.of(baby).filter(GeneEffect.CalfGrowth.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.CalfGrowth) effect).foodMultiplier()).max().orElse(1.0);
 		return (int) Math.round(seconds * multiplier);
+	}
+
+	/**
+	 * A vanilla mob panics while its last hurt is this many ticks old or less.
+	 */
+	public static final int PANIC_TICKS = 40;
+	private static final Identifier PANIC_SPEED = Identifier.fromNamespaceAndPath("originofspawns", "panic_call");
+
+	/**
+	 * Changes the answer of the panic goal of a mob: a mob with a longer panic time panics longer after a hurt, and a mob
+	 * that a panic call reached panics until the call ends.
+	 *
+	 * @param panics the answer of the vanilla goal
+	 */
+	public static boolean shouldPanic(net.minecraft.world.entity.PathfinderMob mob, boolean panics) {
+		long time = mob.level().getGameTime();
+		Long until = mob.getAttached(ModAttachments.PANIC_UNTIL);
+		if (until != null && time >= until) {
+			mob.removeAttached(ModAttachments.PANIC_UNTIL);
+			var speed = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+			if (speed != null) {
+				speed.removeModifier(PANIC_SPEED);
+			}
+			until = null;
+		}
+		if (panics) {
+			mob.setAttached(ModAttachments.PANIC_AT, time);
+			return true;
+		}
+		if (until != null) {
+			return true;
+		}
+		Long at = mob.getAttached(ModAttachments.PANIC_AT);
+		if (at == null || !mob.hasAttached(ModAttachments.GENES)) {
+			return false;
+		}
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.PanicTime.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.PanicTime) effect).multiplier()).max().orElse(1.0);
+		return time - at <= PANIC_TICKS * multiplier;
+	}
+
+	/**
+	 * Runs the panic call of a mob that something hurt.
+	 */
+	public static void onHurt(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+		if (!(entity instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || !mob.hasAttached(ModAttachments.GENES)) {
+			return;
+		}
+		GeneEffects.of(mob).filter(GeneEffect.PanicCall.class::isInstance).map(GeneEffect.PanicCall.class::cast)
+				.findFirst().ifPresent(call -> panicCall(mob, level, call));
+	}
+
+	static void panicCall(Mob mob, ServerLevel level, GeneEffect.PanicCall call) {
+		long until = level.getGameTime() + Math.round(call.seconds() * 20.0F);
+		for (net.minecraft.world.entity.PathfinderMob other : level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class,
+				mob.getBoundingBox().inflate(call.radius()), other -> other.getType() == mob.getType()
+						&& other.distanceTo(mob) <= call.radius() && !NeutralMobs.isTame(other))) {
+			other.setAttached(ModAttachments.PANIC_UNTIL, until);
+			var speed = other.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+			if (speed != null && call.speed() > 0.0F) {
+				speed.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PANIC_SPEED,
+						call.speed(), net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			}
+		}
 	}
 }

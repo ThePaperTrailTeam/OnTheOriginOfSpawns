@@ -458,7 +458,9 @@ public sealed interface GeneEffect {
 			Map.entry("drops", Drops.CODEC),
 			Map.entry("shear_drops", ShearDrops.CODEC),
 			Map.entry("growth_aura", GrowthAura.CODEC),
-			Map.entry("calf_growth", CalfGrowth.CODEC)
+			Map.entry("calf_growth", CalfGrowth.CODEC),
+			Map.entry("panic_time", PanicTime.CODEC),
+			Map.entry("panic_call", PanicCall.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -7937,6 +7939,38 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "calf_growth";
+		}
+	}
+
+	/**
+	 * Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds
+	 * old. The largest multiplier counts. Hornbearers: 3, 2.5, 2.
+	 */
+	record PanicTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<PanicTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(PanicTime::multiplier)
+		).apply(instance, PanicTime::new));
+
+		@Override
+		public String type() {
+			return "panic_time";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, the mobs of its species in the radius panic with it for the seconds, and they run
+	 * faster by the speed part. Herd Panic: 12 blocks, 0.2.
+	 */
+	record PanicCall(float radius, float speed, float seconds) implements GeneEffect {
+		public static final MapCodec<PanicCall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 12.0F).forGetter(PanicCall::radius),
+				Codec.floatRange(0.0F, 2.0F).optionalFieldOf("speed", 0.0F).forGetter(PanicCall::speed),
+				Codec.floatRange(0.5F, 60.0F).optionalFieldOf("seconds", 4.0F).forGetter(PanicCall::seconds)
+		).apply(instance, PanicCall::new));
+
+		@Override
+		public String type() {
+			return "panic_call";
 		}
 	}
 }

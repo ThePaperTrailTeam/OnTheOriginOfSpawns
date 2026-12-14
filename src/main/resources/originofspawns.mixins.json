@@ -142,6 +142,7 @@
 		"AgeableMobMixin",
 		"AbstractVillagerMixin",
 		"MushroomCowMixin",
+		"PanicGoalMixin",
 		"ZombieVillagerMixin",
 		"RaidsMixin",
 		"SkeletonHorseMixin",

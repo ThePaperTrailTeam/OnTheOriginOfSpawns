@@ -519,6 +519,16 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> GROWTH_AURA_AT = AttachmentRegistry.create(OriginOfSpawns.id("growth_aura_at"));
 
+	/**
+	 * The game time when the panic goal of a mob last saw a hurt that makes it panic. The game does not save it.
+	 */
+	public static final AttachmentType<Long> PANIC_AT = AttachmentRegistry.create(OriginOfSpawns.id("panic_at"));
+
+	/**
+	 * The game time when the panic of a panic call ends. The game does not save it.
+	 */
+	public static final AttachmentType<Long> PANIC_UNTIL = AttachmentRegistry.create(OriginOfSpawns.id("panic_until"));
+
 	private ModAttachments() {
 	}
 

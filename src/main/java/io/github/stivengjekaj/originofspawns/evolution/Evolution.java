@@ -109,6 +109,7 @@ public final class Evolution {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Evolution::onDeath);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			GeneCombat.onHurt(entity, source);
+			GeneFarm.onHurt(entity, source);
 			if (!blocked && damageTaken > 0.0F && source.getEntity() instanceof ServerPlayer fighter && fighter != entity) {
 				io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(fighter,
 						io.github.stivengjekaj.originofspawns.definition.PlayerActivity.FIGHT, damageTaken,

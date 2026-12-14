@@ -204,4 +204,46 @@ public class CowEffectsTest {
 		helper.assertValueEqual(plain.getAge(), -19800, "a plain calf grows as in vanilla");
 		helper.succeed();
 	}
+
+	static net.minecraft.world.entity.ai.goal.PanicGoal panicGoal(Cow cow) {
+		return ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) cow).originofspawns$goalSelector().getAvailableGoals()
+				.stream().map(net.minecraft.world.entity.ai.goal.WrappedGoal::getGoal)
+				.filter(net.minecraft.world.entity.ai.goal.PanicGoal.class::isInstance)
+				.map(net.minecraft.world.entity.ai.goal.PanicGoal.class::cast).findFirst().orElseThrow();
+	}
+
+	@GameTest
+	public void aHornbearerPanicsThreeTimesAsLong(GameTestHelper helper) {
+		long now = helper.getLevel().getGameTime();
+		Cow slow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_panic");
+		Cow plain = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(4, 1, 2));
+		// The last hurt was 100 ticks ago: a vanilla cow panics for 40 ticks, this cow for 120.
+		slow.setAttached(ModAttachments.PANIC_AT, now - 100L);
+		plain.setAttached(ModAttachments.PANIC_AT, now - 100L);
+		helper.assertTrue(panicGoal(slow).canUse(), "the cow still panics after 100 ticks");
+		helper.assertFalse(panicGoal(plain).canUse(), "a plain cow does not panic after 100 ticks");
+		slow.setAttached(ModAttachments.PANIC_AT, now - 130L);
+		helper.assertFalse(panicGoal(slow).canUse(), "after 120 ticks the panic ends");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHerdPanicMakesTheCowsNearItPanicAndRunFaster(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cow caller = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(2, 1, 2), "test_cow_panic");
+		Cow near = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(5, 1, 2));
+		Cow far = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(5, 1, 5));
+		far.snapTo(caller.position().add(0.0, 0.0, 7.0));
+		double speed = near.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		caller.hurtServer(level, level.damageSources().playerAttack(PlayerPerksTest.player(helper)), 1.0F);
+		helper.assertTrue(panicGoal(near).canUse(), "the cow in 6 blocks panics with the caller");
+		helper.assertTrue(Math.abs(near.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+				- speed * 1.2) < 1.0E-4, "the cow runs 20% faster");
+		helper.assertFalse(panicGoal(far).canUse(), "a cow out of the radius does not panic");
+		near.setAttached(ModAttachments.PANIC_UNTIL, level.getGameTime());
+		panicGoal(near).canUse();
+		helper.assertTrue(Math.abs(near.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED)
+				- speed) < 1.0E-4, "the speed goes back when the call ends");
+		helper.succeed();
+	}
 }
