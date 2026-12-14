@@ -53,6 +53,19 @@ const DEEDS = {
 };
 export const deed = (p) => DEEDS[p.id] ?? p.when;
 
+// Each pressure as a short noun, for a list such as "arrows, falls, and fire".
+const CAUSES = {
+  alone: "lone deaths", bane: "Bane of Arthropods", boat: "kills from boats", cold: "the cold",
+  contact: "cactus and berry bushes", critical: "critical hits", crowd: "deaths in a crowd", day: "deaths in the day",
+  dry: "dry biomes", explosion: "explosions", fall: "falls", fire: "fire", fuse: "kills while the fuse burns",
+  golem: "iron golems", heart_far: "hearts broken from far away", heart_trail: "the trail to the heart",
+  in_water: "water", melee: "melee", night: "kills at night", on_land: "deaths on land", player_death: "kills of players",
+  projectile: "arrows", raid: "raids", shears: "shears", shield: "shields", smite: "Smite", snow: "snow",
+  spotted: "kills from far away", sunlight: "the sun", trident: "tridents", unreached: "kills before it can hit you",
+  warm: "warm biomes", wolf: "wolves",
+};
+export const cause = (p) => CAUSES[p.id] ?? p.id.replace(/_/g, " ");
+
 // The pressures that the genes of a species answer, each with its genes, in
 // the order of the most genes first.
 export function answersOf(sp) {

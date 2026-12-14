@@ -1,292 +1,160 @@
 ---
+// The home page: what the mod does to your world, one zombie before and
+// after, how to start, and the guides.
 import Layout from "../layouts/Layout.astro";
-import Icon from "../components/Icon.astro";
-import Status from "../components/Status.astro";
 import MobShot from "../components/MobShot.astro";
 import site from "../data/site.json";
-import { url, familiesOf, speciesStatus, an, geneCountText } from "../lib/site.js";
-import { brandIcon } from "../lib/icons.js";
+import { url, speciesById } from "../lib/site.js";
+import { cause } from "../lib/guide.js";
 
-const { links, version, minecraft, fabric, tagline, overview, features, roadmap } = site;
-const v1 = roadmap.filter((r) => !r.after1 && r.items.length);
-const v1Done = v1.filter((r) => r.done).length;
-const next = v1.find((r) => !r.done);
-
-const stats = [
-  [site.species.length, "Species", "neutral"],
-  [site.genes.length, "Genes", "blight"],
-  [site.families.length, "Major families", "predator"],
-  [site.minors.length, "Minor families", "stalker"],
-  [site.hybrids.length, "Hybrids", "horde"],
-  [site.pressures.length, "Pressures", "tank"],
-];
-// The hero shows the family pictures of each species in turn.
-const heroShots = site.families.filter((f) => f.shot).map((f) => ({
-  src: url(f.shot.front),
-  name: f.name,
-  species: site.species.find((s) => s.id === f.species)?.name,
-  genes: site.genes.filter((g) => g.family === f.id).map((g) => g.name),
-  color: `var(--${f.id})`,
-}));
-const first = heroShots[0];
-
-const loop = [
-  ["You kill a zombie", `The mod records the cause of the death. Fire, arrows, melee, and falls are some of the ${site.pressures.length} pressures.`],
-  ["The pool selects", "The gene that counters the cause gets stronger in the pool of that biome category."],
-  ["New zombies spawn", "Each new zombie gets genes from its pool. A zombie carries a maximum of 5 genes."],
-  ["You read the signs", "Each gene puts a mark on the body. The Beagle Notebook records the species."],
-];
-
-const explore = [
-  ["evolution/", "Evolution", "Gene pools, pressures, selection, and a pool simulator.", "temperate"],
-  ["world-rules/", "World rules", "Gene flow, the speed of evolution, extinction, and convergent evolution.", "end"],
-  ["families/", "Families", "The major families, minor families, and hybrids of each species.", "stalker"],
-  ["genes/", "Genes", `All ${site.genes.length} genes, with their gains, downsides, and marks.`, "blight"],
-  ["roadmap/", "Roadmap", "The milestones to version 1.0.0, and the state of each one.", "predator"],
-  ["player/", "Player evolution", `Your inherited gene, your class, the ${site.player.perks.length} perks, the two schools, and epigenetics.`, "brawler"],
-  ["notebook/", "Beagle Notebook", "The notebook, the mob info panel, and the perks.", "tank"],
-  ["royal-society/", "Royal Society", "Share notebooks at the desk, trade with the Naturalist, and find the study.", "villageward"],
-  ["data-packs/", "Data packs", "Add your own genes, families, and pressures.", "horde"],
-];
+const { links, version, minecraft, tagline, overview, start } = site;
+const zombie = speciesById.zombie;
+// The picture of the change: a plain zombie, and a zombie of the family in
+// slot 2 (the Tanks), with all the genes of that family.
+const tanks = site.families.find((f) => f.species === "zombie" && f.slot === 2);
+const tankGenes = site.genes.filter((g) => g.family === tanks.id);
+const answered = [...new Set(tankGenes.map((g) => g.counters))]
+  .map((id) => site.pressures.find((p) => p.id === id))
+  .filter(Boolean);
+const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`);
+const lowerFirst = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+// Three marks that are easy to see in the picture. The list falls back to
+// the first three genes if a gene changes its id.
+const seen = ["ironhide", "thickskull", "stoneblood"].map((id) => tankGenes.find((g) => g.id === id)).filter(Boolean);
+const looks = (seen.length === 3 ? seen : tankGenes.slice(0, 3)).map((g) => `${g.name} (${lowerFirst(g.look.replace(/\. This changes the model$/, ""))})`);
+// A strip of mobs, one from each group of the notebook.
+const strip = site.groups.map((g) => ({ group: g, sp: speciesById[g.species[0]] })).filter((x) => x.sp?.thumb);
+const recipe = start.notebookRecipe;
 ---
 <Layout description={`${tagline}. ${overview[0]}`}>
-  <section class="hero">
-    <canvas id="hero-particles" class="particles" aria-hidden="true"></canvas>
-    <div class="container hero-grid">
+  <div class="home">
+    <section class="hero container">
       <div class="copy">
-        <div class="eyebrow">A Fabric mod for Minecraft {minecraft}</div>
-        <h1>On the Origin <span>of Spawns</span></h1>
-        <p class="tagline">{tagline}.</p>
-        <p class="intro">{overview[0]}</p>
-        <div class="row actions">
-          <a class="mc-btn modrinth" href={links.modrinth}><Fragment set:html={brandIcon.modrinth} />Modrinth</a>
-          <a class="mc-btn curseforge" href={links.curseforge}><Fragment set:html={brandIcon.curseforge} />CurseForge</a>
-          <a class="btn hero-link" href={url("evolution/")}>How it works</a>
-        </div>
-        <div class="row meta">
-          <span class="badge ok"><span class="dot"></span>{version}</span>
-          <span class="badge">Minecraft {minecraft}</span>
-          <span class="badge">Fabric Loader {fabric}</span>
-        </div>
+        <div class="eyebrow">On the Origin of Spawns</div>
+        <h1>The mobs remember how they died.</h1>
+        <p class="lede">{overview[0]}</p>
+        <p class="actions">
+          <a class="btn primary" href={url("start/")}>Start here</a>
+          <a class="btn" href={links.modrinth}>Download</a>
+        </p>
+        <p class="facts">Version {version} for Minecraft {minecraft}, on Fabric.</p>
       </div>
-      <div class="stage">
-        <div class="glow" aria-hidden="true"></div>
-        <div class="hero-shots" id="hero-shots">
-          {first && <img class="show" src={first.src} alt={`${an(first.species)} ${first.species.toLowerCase()} of the ${first.name}`} height="380" />}
-          <img alt="" height="380" />
-        </div>
-        <div class="mob-info" id="hero-label" aria-live="polite">
-          {first && <><div class="n" style={`color:${first.color}`}>{first.name}</div><div class="k">{first.species}</div><div class="g">{first.genes.join(", ")}</div></>}
-        </div>
-        <script type="application/json" id="hero-data" set:html={JSON.stringify(heroShots)}></script>
+
+      <div class="change" aria-label="A zombie before and after evolution">
+        <figure class="plate">
+          <MobShot shot={zombie.shot} alt="A plain zombie" height={250} />
+          <figcaption><span class="no">Fig. 1.</span> A zombie on your first night.</figcaption>
+        </figure>
+        <span class="arrow" aria-hidden="true">&rarr;</span>
+        <figure class="plate">
+          <MobShot shot={tanks.shot} alt={`A zombie of the ${tanks.name}`} height={250} />
+          <figcaption><span class="no">Fig. 2.</span> A zombie of the {tanks.name}, many nights later.</figcaption>
+        </figure>
+        <p class="change-note">Fig. 2 comes from a pool that learned from {list(answered.map(cause))}. Read its body: {list(looks)}.</p>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <div class="page">
-    <div class="container">
-      <section class="stats" aria-label="The mod in numbers">
-        {stats.map(([n, name, ic]) => (
-          <div class="stat">
-            <span class="mc-slot sm"><Icon name={ic} /></span>
-            <div><b>{n}</b><span>{name}</span></div>
-          </div>
-        ))}
-      </section>
+    <section class="how container">
+      <h2>How it works</h2>
+      <ol class="three">
+        <li>
+          <h3>You kill a mob.</h3>
+          <p>The mod records what killed it: fire, arrows, a sword, a fall, the sun, and {site.pressures.length - 5} more causes. Each kind of mob keeps one gene pool for each kind of biome.</p>
+        </li>
+        <li>
+          <h3>The pool answers.</h3>
+          <p>The genes that resist your way of killing get more common. Burn zombies, and fire-proof zombies spawn. Each gene also has a cost, so each answer opens a new gap.</p>
+        </li>
+        <li>
+          <h3>You read the signs.</h3>
+          <p>Each gene marks the body. Enough genes of one kind make a family, with its own look. Your Beagle Notebook records it all, and your knowledge opens perks for you.</p>
+        </li>
+      </ol>
+    </section>
 
-      <section class="section">
-        <div class="section-head">
-          <div class="eyebrow">The loop</div>
-          <h2>Each kill changes the next generation</h2>
-          <p>{overview[1]}</p>
-        </div>
-        <ol class="loop">
-          {loop.map(([title, text], i) => (
-            <li class="card">
-              <span class="step">{i + 1}</span>
-              <h3>{title}</h3>
-              <p class="muted">{text}</p>
-            </li>
-          ))}
+    <section class="begin container">
+      <div class="begin-text">
+        <h2>Your first ten minutes</h2>
+        <ol class="steps">
+          <li>Install Fabric Loader, Fabric API, and the mod for Minecraft {minecraft}.</li>
+          <li>Craft the Beagle Notebook from a {list(recipe)}.</li>
+          <li>Open it. Pick the gene that your parents gave you, and pick your school.</li>
+          <li>Go out at night. Fight as you always do, and watch what comes back.</li>
         </ol>
-      </section>
+        <p><a class="btn primary" href={url("start/")}>Read the full guide</a></p>
+      </div>
+      <figure class="plate shot-plate">
+        <div class="plate-frame"><img src={url("shots/guide/first-start-gene.jpg")} alt="The notebook page where you pick your inherited gene" width="854" height="480" loading="lazy" /></div>
+        <figcaption><span class="no">Fig. 3.</span> The first pages of the notebook ask you to pick your inherited gene.</figcaption>
+      </figure>
+    </section>
 
-      <section class="section">
-        <div class="section-head">
-          <div class="eyebrow">Species</div>
-          <h2>Each species evolves its own way</h2>
-          <p>Each species has its own gene pools, genes, and 5 families. {geneCountText()} A husk and a zombie share nothing.</p>
-        </div>
-        <div class="grid grid-3">
-          {site.species.map((sp) => (
-            <div class="card species">
-              <MobShot shot={sp.shot} alt={`A plain ${sp.name.toLowerCase()}`} height={150} />
-              <div class="species-head">
-                <h3>{sp.name}</h3>
-                <Status status={sp.status} text={speciesStatus(sp)} />
-              </div>
-              <p class="muted small">{sp.intro || "The common zombie of the overworld. It is the first species of the mod."}</p>
-              {sp.jockeys.filter((x) => /^Only/.test(x)).map((x) => <p class="small muted">{x}</p>)}
-              <div class="row fams">{familiesOf(sp.id).map((f) => <span class="badge fam" style={`--fam:var(--${f.id})`}>{f.name}</span>)}</div>
-              {(() => {
-                const total = site.genes.filter((g) => g.species === sp.id).length;
-                return sp.art < total && <p class="small muted">{sp.art} of {total} genes have a picture. The other pictures come later.</p>;
-              })()}
-              <div class="row actions">
-                <a class="btn sm" href={url(`genes/${sp.id === site.species[0].id ? "" : `?species=${sp.id}`}`)}>Genes</a>
-                <a class="btn sm" href={url(`families/${sp.id === site.species[0].id ? "" : `?species=${sp.id}`}`)}>Families</a>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+    <section class="guides container">
+      <h2>The guides</h2>
+      <ul class="contents">
+        <li><a href={url("start/")}><span class="t">Getting started</span><span class="d">your first world, step by step</span></a></li>
+        <li><a href={url("mobs/")}><span class="t">The mobs</span><span class="d">{site.species.length} mobs, how each adapts, and how to read them</span></a></li>
+        <li><a href={url("player/")}><span class="t">Your evolution</span><span class="d">inherited genes, perks, classes, and schools</span></a></li>
+        <li><a href={url("notebook/")}><span class="t">The notebook</span><span class="d">each tab, and what it tells you</span></a></li>
+        <li><a href={url("royal-society/")}><span class="t">Multiplayer</span><span class="d">the Royal Society, the desk, and the Naturalist</span></a></li>
+        <li><a href={url("reference/")}><span class="t">Reference</span><span class="d">the full rules, for pack makers</span></a></li>
+      </ul>
+    </section>
 
-      <section class="section">
-        <div class="section-head">
-          <div class="eyebrow">Explore</div>
-          <h2>Read the wiki</h2>
-        </div>
-        <div class="grid grid-3">
-          {explore.map(([path, title, text, ic]) => (
-            <a class="card explore" href={url(path)}>
-              <span class="mc-slot"><Icon name={ic} /></span>
-              <div>
-                <h3>{title}</h3>
-                <p class="muted small">{text}</p>
-              </div>
-              <span class="arrow" aria-hidden="true">&rarr;</span>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      <section class="section grid grid-2">
-        <div class="card">
-          <h3>Features for version 1.0.0</h3>
-          <p class="muted small" style="margin-top:4px">The roadmap shows the state of each one.</p>
-          <ul class="features">{features.map((f) => <li>{f}</li>)}</ul>
-        </div>
-        <div class="stack">
-          <div class="card">
-            <h3>Progress to version 1.0.0</h3>
-            <div class="xp-row">
-              <div class="xp"><span style={`--w:${(v1Done / v1.length) * 100}%`}></span></div>
-              <span class="xp-level">{v1Done}/{v1.length}</span>
-            </div>
-            <p class="muted small">{v1Done} of {v1.length} milestones are done.{next && ` Next: ${next.key}, ${next.title.toLowerCase()}.`}</p>
-            <div class="actions"><a class="btn sm" href={url("roadmap/")}>See the roadmap</a></div>
-          </div>
-          <div class="card">
-            <h3>Players adapt too</h3>
-            <p class="muted">You inherit one strong gene, and you choose small adaptations, each with a trade-off. Then the mobs adapt to counter you.</p>
-            <div class="actions"><a class="btn sm" href={url("player/#perks")}>See the perks</a></div>
-          </div>
-          <div class="card notebook-card">
-            <span class="mc-slot"><img src={url("img/beagle_notebook.png")} alt="" width="30" height="30" /></span>
-            <div>
-              <h3>The Beagle Notebook</h3>
-              <p class="muted">The notebook records each species, its genes, and the families that you find.</p>
-              <div class="actions"><a class="btn sm" href={url("notebook/")}>Open the notebook</a></div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+    <section class="strip container" aria-label="Some mobs of the guide">
+      <ul>
+        {strip.map(({ group, sp }) => (
+          <li><a href={url(`mobs/${sp.id}/`)}><img src={url(sp.thumb)} alt="" height="110" loading="lazy" decoding="async" /><span>{group.name}</span></a></li>
+        ))}
+      </ul>
+      <p class="muted small">Each mob in the guide evolves on its own. <a href={url("mobs/")}>See all {site.species.length}.</a></p>
+    </section>
   </div>
 </Layout>
 
-<script>
-  import "../scripts/hero.js";
-</script>
-
 <style>
-  .hero {
-    position: relative;
-    overflow: hidden;
-    color: #fff;
-    background:
-      radial-gradient(50% 70% at 75% 45%, rgba(69, 211, 197, 0.16), transparent 70%),
-      radial-gradient(45% 60% at 15% 85%, rgba(139, 211, 70, 0.14), transparent 70%),
-      linear-gradient(180deg, #071013, #0b1a1e 60%, #0d2024);
-    border-bottom: 1px solid #1d2c33;
-  }
-  .particles { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  .hero-grid {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: var(--s-6);
-    align-items: center;
-    min-height: min(78vh, 680px);
-    padding-top: var(--s-7);
-    padding-bottom: var(--s-7);
-  }
+  .home section + section { margin-top: var(--s-9); }
+  .home h2 { margin-bottom: var(--s-5); }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: center; padding-top: var(--s-8); }
   .copy { display: grid; gap: var(--s-4); }
-  .hero .eyebrow { color: #8bd346; }
-  .hero h1 { color: #fff; font-size: var(--fs-hero); line-height: 0.98; text-shadow: 0 4px 0 #000; }
-  .hero h1 span { display: block; color: #8bd346; text-shadow: 0 4px 0 #1e420a, 0 7px 0 #000; }
-  .tagline { font-family: var(--font-display); font-size: var(--fs-lg); color: #45d3c5; }
-  .intro { color: #c7d6d1; font-size: var(--fs-md); max-width: 54ch; }
-  .actions { margin-top: var(--s-2); gap: var(--s-3); }
-  .hero-link { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.18); color: #fff; min-height: 48px; }
-  .hero-link:hover { background: rgba(255, 255, 255, 0.12); }
-  .meta .badge { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); color: #c7d6d1; }
-  .meta .badge.ok { color: #8bd346; }
-  .stage { position: relative; display: grid; justify-items: center; gap: var(--s-2); }
-  .hero-shots { display: grid; place-items: end center; height: 380px; width: 100%; }
-  .hero-shots img { grid-area: 1 / 1; height: 380px; width: auto; max-width: 100%; object-fit: contain; opacity: 0; transition: opacity 600ms ease; filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45)); }
-  .hero-shots img.show { opacity: 1; }
-  .glow {
-    position: absolute; bottom: 82px; width: 60%; height: 26px; border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(139, 211, 70, 0.45), transparent);
-    filter: blur(4px); animation: breathe 3.2s ease-in-out infinite;
-  }
-  @keyframes breathe { 50% { opacity: 0.55; transform: scaleX(0.9); } }
-  .stage .mob-info { min-height: 76px; }
-  @media (max-width: 860px) {
-    .hero-grid { grid-template-columns: 1fr; min-height: 0; gap: var(--s-4); }
-    .hero-shots, .hero-shots img { height: 260px; }
-    .glow { bottom: 78px; }
-  }
+  .hero h1 { font-size: clamp(2.6rem, 1.5rem + 3.6vw, 4.5rem); line-height: 1.02; max-width: 13ch; }
+  .lede { font-size: var(--fs-md); max-width: 52ch; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-2); }
+  .facts { font-style: italic; color: var(--text-muted); font-size: var(--fs-sm); }
 
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: var(--s-3);
-    margin-top: calc(var(--s-6) * -1);
-    position: relative;
-  }
-  .stat {
-    display: flex; align-items: center; gap: var(--s-3); padding: var(--s-3) var(--s-4);
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow);
-  }
-  .stat b { display: block; font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1; }
-  .stat span { font-size: var(--fs-xs); color: var(--text-muted); }
-  @media (max-width: 1000px) { .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: var(--s-5); } }
+  .change { display: grid; grid-template-columns: 1fr auto 1fr; gap: var(--s-3); align-items: center; }
+  .arrow { font-size: var(--fs-2xl); color: var(--text-faint); padding-bottom: var(--s-7); }
+  .change-note { grid-column: 1 / -1; font-size: var(--fs-sm); color: var(--text-muted); font-style: italic; text-align: center; max-width: 56ch; justify-self: center; }
 
-  .loop { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
-  .loop li { margin: 0; }
-  .step {
-    display: grid; place-items: center; width: 32px; height: 32px; margin-bottom: var(--s-3);
-    font-family: var(--font-display); font-weight: 600; color: var(--accent-ink); background: var(--accent); border-radius: 8px;
+  .three { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); counter-reset: n; }
+  .three li { margin: 0; counter-increment: n; border-top: 1px solid var(--line); padding-top: var(--s-4); }
+  .three h3 { font-size: var(--fs-xl); margin-bottom: var(--s-2); }
+  .three h3::before { content: counter(n, upper-roman) ". "; color: var(--accent); }
+
+  .begin { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: center; }
+  .steps { display: grid; gap: var(--s-2); margin-bottom: var(--s-5); font-size: var(--fs-md); }
+
+  .guides .contents { max-width: 900px; gap: var(--s-3); }
+
+  .strip ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--s-4); border-top: 3px double var(--line); border-bottom: 1px solid var(--line); padding: var(--s-5) 0; }
+  .strip li { margin: 0; }
+  .strip a { display: grid; justify-items: center; gap: var(--s-2); text-decoration: none; color: var(--text-muted); font-style: italic; font-size: var(--fs-sm); text-align: center; }
+  .strip img { height: 110px; width: auto; max-width: 100%; object-fit: contain; }
+  .strip a:hover { color: var(--accent); }
+  .strip p { margin-top: var(--s-3); }
+
+  @media (max-width: 900px) {
+    .hero, .begin { grid-template-columns: 1fr; gap: var(--s-6); }
+    .hero { padding-top: var(--s-6); }
+    .three { grid-template-columns: 1fr; gap: var(--s-4); }
   }
-  .loop h3 + p { margin-top: var(--s-2); }
-
-  .explore { display: grid; grid-template-columns: auto 1fr auto; gap: var(--s-4); align-items: center; text-decoration: none; color: inherit; transition: border-color 140ms ease, transform 140ms ease; }
-  .explore:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .explore p { margin-top: 2px; }
-  .arrow { color: var(--text-faint); font-size: var(--fs-lg); transition: transform 140ms ease, color 140ms ease; }
-  .explore:hover .arrow { color: var(--accent); transform: translateX(3px); }
-
-  .features { margin-top: var(--s-4); padding: 0; list-style: none; display: grid; gap: var(--s-2); }
-  .features li { display: flex; gap: var(--s-3); margin: 0; }
-  .features li::before { content: ""; flex: none; width: 8px; height: 8px; margin-top: 8px; background: var(--accent); }
-  .xp-row { display: grid; grid-template-columns: 1fr auto; gap: var(--s-3); align-items: center; margin: var(--s-4) 0 var(--s-2); }
-  .species { display: grid; gap: var(--s-3); align-content: start; }
-  .species-head { display: flex; gap: var(--s-3); align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .species-head h3 { font-family: var(--font-display); font-size: var(--fs-lg); font-weight: 600; }
-  .fams { gap: 6px; }
-  .species .actions { margin-top: auto; }
-  .notebook-card { display: flex; gap: var(--s-4); align-items: flex-start; }
+  @media (max-width: 480px) {
+    .change { grid-template-columns: 1fr 1fr; }
+    .arrow { display: none; }
+    .home section + section { margin-top: var(--s-8); }
+    .strip ul { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+    .strip img { height: 64px; }
+    .strip span { display: none; }
+  }
 </style>
