@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/totem_bearer_0.png",
-				"tint": "#E0B030"
+				"tint": "#C8A03A"
 			}
 		}
 	],

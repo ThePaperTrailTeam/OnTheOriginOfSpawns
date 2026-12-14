@@ -20,8 +20,8 @@ Pixel plan for the Fangcallers.
   lower robe, with pale teeth that hang from it.
 - Fang Ring has rings of teeth on the sleeves: two rings of pale teeth round
   each sleeve.
-- Barbed Fangs: hooked claws at the tips of the hands, the gene model
-  barbed_fangs_claws. They show while the arms are raised.
+- Barbed Fangs has barbed bone studs on the backs of the hands: pale points
+  on hand row 10 with dark tips on row 11.
 - Swift Cast has bright, glowing eyes: the gene model swift_cast_eyes, two
   white plates with full light on the eyes.
 - Golem Jaws: the iron jaw of a golem on the belt at the right hip, the gene
@@ -86,7 +86,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_pillager_marks import ARM, COAT, HEAD, LEG, SIDES, STEEL, pixels
 from make_stray_marks import changed_pixels
@@ -98,7 +98,7 @@ REGION_MAP = "originofspawns:textures/region/illager.png"
 ROBE_ROWS = range(0, 20)
 
 BONE = ("#E8E4D8", "#B8B0A0")
-GOLD = ("#E0B030", "#F8E080", "#8A6A10")
+GOLD = ("#C8A03A", "#E0CC80", "#7A5E1C")
 
 
 def robe_pixels(faces=SIDES):
@@ -153,35 +153,21 @@ def fang_ring():
 
 
 def barbed_fangs():
-    # The claws are the gene model barbed_fangs_claws.
-    return []
-
-
-def barbed_fangs_model():
-    # Hooked claws: three pale, hooked claws at the tip of each hand, each a
-    # short claw that bends in, with a dark point. They show while the arms
-    # are raised. On an arm bone, the hand ends at y 10. The right arm is from
-    # x -3 to 1, and the left arm from x -1 to 3.
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-
-    def claw(face, x, y):
-        return "#3A3028" if y == 1 else BONE[0] if face in ("front", "left") else BONE[1]
-
-    # A claw: 1x2x1 at uv (0, 0).
-    paint_box(im, 0, 0, 1, 2, 1, claw)
-    parts = []
-    for bone, x0 in (("right_arm", -3), ("left_arm", -1)):
-        for i, z in enumerate((-1.5, -0.5, 0.5)):
-            x = x0 + 0.5 + i * 1.2
-            parts.append({"bone": bone, "uv": [0, 0], "from": [x, 9.5, z], "size": [1, 2, 1], "inflate": -0.1,
-                          "pivot": [x + 0.5, 10, z + 0.5], "rotation": [25, 0, 0]})
-    save_model("barbed_fangs_claws", im, parts)
+    # Barbed bone studs on the backs of the hands: small pale bone points in
+    # a row on hand row 10, each with a dark tip under it on row 11. They
+    # are on the texture, and they are not claws.
+    stud = Mark(BONE[1])
+    tip = Mark("#4A3A30")
+    for x, y, face, col, row in hand_pixels():
+        if face in ("front", "right", "left") and col % 2 == 0:
+            (stud if row == 10 else tip).put((x, y), 235 if row == 10 else 225)
+    return [stud, tip]
 
 
 def swift_cast():
     # Bright, glowing eyes: the eye pixels are bright white, and the gene
     # model swift_cast_eyes puts plates with full light on them.
-    bright = Mark("#F0FFFF")
+    bright = Mark("#E2F2F2")
     bright.put([(9, 14), (10, 14), (13, 14), (14, 14)])
     return [bright]
 
@@ -274,7 +260,7 @@ def long_bond():
     # A pale thread at each wrist: a pale thread round the wrist (row 9 of
     # the arms), with a loose end that hangs onto the hand, and two threads
     # across the front of the crossed forearms, where the wrists are.
-    thread = Mark("#E8E8F0")
+    thread = Mark("#D4D4DA")
     for x, y, face, col, row in pixels(ARM, SIDES):
         if row == 9 or row == 10 and face == "front" and col == 1:
             thread.put((x, y))
@@ -332,7 +318,7 @@ def vengeful_vexes():
 def venom_vexes():
     # Green runes on the sleeves: on each face of the sleeves, two small
     # green signs, each an L of 3 pixels, on rows 2 and 3 and on rows 6 and 7.
-    rune = Mark("#5CD040")
+    rune = Mark("#5AAE40")
     for x, y, face, col, row in sleeve_pixels(0, 9):
         if (row, col) in ((2, 1), (3, 1), (3, 2), (6, 2), (7, 2), (7, 1)):
             rune.put((x, y))
@@ -342,7 +328,7 @@ def wither_hex():
     # Black runes on the face: a small black sign on the brow, and a short
     # black sign on each cheek, with gray edges. They keep off the eyes, and
     # no sign is a long line, so that none looks like a tear.
-    rune = Mark("#101010")
+    rune = Mark("#222024")
     edge = Mark("#4A4A4A")
     rune.put([(10, 9), (11, 10), (12, 10), (13, 9), (8, 15), (9, 16), (15, 15), (14, 16)])
     edge.put([(11, 9), (12, 9), (8, 16), (15, 16)])
@@ -404,7 +390,7 @@ def hunger_hex():
 def drain_hex():
     # Red runes on the robe: small red signs of 3 pixels on the lower robe,
     # on each face.
-    rune = Mark("#C02020")
+    rune = Mark("#9A2A2A")
     spots = {"front": ((1, 12), (5, 15), (1, 17)), "back": ((1, 11), (5, 13), (2, 16)), "right": ((2, 12), (1, 16)),
              "left": ((2, 13), (3, 17))}
     for face, places in spots.items():
@@ -419,7 +405,7 @@ def float_hex():
     # gray quill down column 1 from row 1 to row 8, and white vanes on each
     # side of it on every other row.
     quill = Mark("#9A9A9A")
-    vane = Mark("#F0F0F0")
+    vane = Mark("#DCDCD8")
     for x, y, face, col, row in sleeve_pixels(1, 8):
         if col == 1:
             quill.put((x, y))
@@ -463,7 +449,7 @@ def totem_bearer_model():
 def soul_mend():
     # Green, glowing eyes: the eye pixels are bright green, and the gene model
     # soul_mend_eyes puts green plates with full light on them.
-    green = Mark("#70FF98")
+    green = Mark("#68D48A")
     green.put([(9, 14), (10, 14), (13, 14), (14, 14)])
     return [green]
 
@@ -475,8 +461,8 @@ def soul_mend_model():
 def life_siphon():
     # A green glow on the hands: the hands are pale green, with bright points,
     # and a green cuff on the wrist (row 9 of the arms).
-    glow = Mark("#70E890")
-    bright = Mark("#D0FFE0")
+    glow = Mark("#62C482")
+    bright = Mark("#B8E2C4")
     for x, y, face, col, row in hand_pixels():
         (bright if (row + col) % 3 == 0 else glow).put((x, y))
     for x, y, face, col, row in pixels(ARM, SIDES):
@@ -526,7 +512,7 @@ def blast_ward():
     return [gold, pale]
 
 
-PURPLE = ("#7A3AA0", "#5A2A7A", "#C060F0")
+PURPLE = ("#6E3A8E", "#4E2A66", "#A262C8")
 
 
 def blink():
@@ -685,7 +671,6 @@ GENES = {
 }
 
 MODELS = {
-    "barbed_fangs": "originofspawns:barbed_fangs_claws",
     "swift_cast": "originofspawns:swift_cast_eyes",
     "golem_jaws": "originofspawns:golem_jaws_jaw",
     "vex_swarm": "originofspawns:vex_swarm_wings",
@@ -697,8 +682,17 @@ MODELS = {
     "mind_trick": "originofspawns:mind_trick_mask",
 }
 
-MODEL_MAKERS = [barbed_fangs_model, swift_cast_model, golem_jaws_model, vex_swarm_model, sharp_vexes_model,
+MODEL_MAKERS = [swift_cast_model, golem_jaws_model, vex_swarm_model, sharp_vexes_model,
                 blind_hex_model, totem_bearer_model, soul_mend_model, decoy_model, mind_trick_model]
+
+
+EVOKER = vanilla("assets/minecraft/textures/entity/illager/evoker.png")
+
+# The genes whose marks keep the noise of the robe, with the depth of the
+# noise. A flat mark on the robe looks pasted on.
+FOLLOW = {"arrow_ward": 0.6, "blast_ward": 0.6, "fire_ward": 0.6, "drain_hex": 0.6, "venom_vexes": 0.6,
+          "life_siphon": 0.5, "mind_trick": 0.6, "totem_bearer": 0.5, "upheaval": 0.7, "fleet": 0.7,
+          "weak_hex": 0.7, "smoke_veil": 0.6}
 
 
 def main():
@@ -706,7 +700,12 @@ def main():
     for make in MODEL_MAKERS:
         make()
     for gene, make in GENES.items():
-        write(gene, make(), MODELS, REGION_MAP)
+        marks = make()
+        if gene in FOLLOW:
+            for mark in marks:
+                if isinstance(mark, Mark):
+                    follow(mark, EVOKER, FOLLOW[gene])
+        write(gene, marks, MODELS, REGION_MAP)
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

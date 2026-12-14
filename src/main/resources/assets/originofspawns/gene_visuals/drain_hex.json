@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/drain_hex_0.png",
-				"tint": "#C02020"
+				"tint": "#9A2A2A"
 			}
 		}
 	]

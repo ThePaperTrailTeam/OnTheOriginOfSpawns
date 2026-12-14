@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/float_hex_1.png",
-				"tint": "#F0F0F0"
+				"tint": "#DCDCD8"
 			}
 		}
 	]
