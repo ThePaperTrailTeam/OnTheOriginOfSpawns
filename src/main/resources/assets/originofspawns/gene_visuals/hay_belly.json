@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/hay_belly_1.png",
 				"tint": "#E8DCC8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hay_belly_2.png",
+				"tint": "#6E5648"
+			}
 		}
 	]
 }

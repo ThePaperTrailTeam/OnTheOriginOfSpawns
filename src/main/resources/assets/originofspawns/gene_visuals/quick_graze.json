@@ -14,6 +14,14 @@
 				"texture": "originofspawns:textures/gene_marks/quick_graze_1.png",
 				"tint": "#4A6A2A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_graze_2.png",
+				"tint": "#3E5A22"
+			},
+			"target": "outer"
 		}
 	]
 }

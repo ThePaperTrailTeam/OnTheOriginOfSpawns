@@ -7,6 +7,14 @@
 				"texture": "originofspawns:textures/gene_marks/shepherd_bond_0.png",
 				"tint": "#4E3C36"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shepherd_bond_1.png",
+				"tint": "#4E3C36"
+			},
+			"target": "outer"
 		}
 	]
 }

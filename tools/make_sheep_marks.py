@@ -213,10 +213,16 @@ def quick_graze():
     for c in (0, 1, 4, 5):
         stain.put(face(c, 5))
         (deep if c in (0, 5) else stain).put(face(c, 4))
-    for c in (0, 1):
-        put(stain, HEAD.side(c, 5, "front"))
-    put(deep, HEAD.side(0, 4, "front"))
-    return [stain, deep]
+    # From the side, the stain is on the low front of the wool of the head,
+    # where the sheep pushes its face into the grass.
+    wool_stain = wool("#3E5A22", alpha=225)
+    for c in (0, 1, 2):
+        put(wool_stain, WOOL_HEAD.side(c, 4, "front"))
+    put(wool_stain, WOOL_HEAD.side(0, 3, "front"))
+    # On a sheared sheep, the stain shows on the skin under the wool.
+    for c in (2, 3):
+        put(deep, HEAD.side(c, 4, "front") + HEAD.side(c, 5, "front"))
+    return [stain, deep, wool_stain]
 
 
 def hay_belly():
@@ -233,7 +239,13 @@ def hay_belly():
         if 5 <= r <= 11:
             put(pale, flank(4, r))
     edge = soft(pale, [belly(c, r) for c in range(8) for r in range(2, 15)], 110)
-    return [pale, edge]
+    # A shade over the pale on the sides, where the round belly turns away,
+    # so that the bulge reads on the pale skin of a sheared sheep.
+    shade = Mark(SKIN_DEEP, alpha=190)
+    for r in range(5, 12):
+        put(shade, flank(3, r))
+    put(shade, flank(4, 4) + flank(4, 12))
+    return [pale, edge, shade]
 
 
 def shepherd_bond():
@@ -242,9 +254,13 @@ def shepherd_bond():
     band = Mark(SKIN_DARK, alpha=215)
     for c in (0, 1, 4, 5):
         band.put(face(c, 3))
-    for c in (0, 1):
+    for c in (0, 1, 2, 3):
         put(band, HEAD.side(c, 3, "front"))
-    return [band]
+    # From the side, the band goes on across the wool of the cheek.
+    wool_band = wool(SKIN_DARK, alpha=225)
+    for c in (1, 2):
+        put(wool_band, WOOL_HEAD.side(c, 2, "front") + WOOL_HEAD.side(c, 3, "front"))
+    return [band, wool_band]
 
 
 def fat_rump():
@@ -283,7 +299,12 @@ def early_lamb():
         pink.put(face(c, 4))
         pale.put(face(c, 5))
     put(pale, [HEAD.at("bottom", c, r) for c in (2, 3) for r in range(6, 8)])
-    return [pink, pale]
+    # From the side, the low front of the head is a deeper pink, so that it
+    # is darker than the pale face.
+    side = Mark("#D07884", alpha=235)
+    for c in (0, 1):
+        put(side, HEAD.side(c, 4, "front") + HEAD.side(c, 5, "front"))
+    return [pink, pale, side]
 
 
 # The legs.
