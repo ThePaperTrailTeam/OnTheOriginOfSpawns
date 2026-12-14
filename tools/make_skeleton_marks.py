@@ -139,8 +139,8 @@ def deadeye():
     # A crack over the right eye (x 9 and 10 of the face): a dark, jagged
     # line from the top of the head down to the brow, with a pale chipped
     # edge. It stops at y 10, over the Eagle Eye ring.
-    crack = Mark("#3A3834")
-    chip = Mark("#F6F2E8")
+    crack = Mark("#4C4852")
+    chip = Mark("#E0DCD0")
     for p in ((10, 7), (10, 8), (10, 9), (9, 10)):
         crack.put(p)
     crack.put((11, 6), 220)
@@ -214,8 +214,8 @@ def quickdraw_model():
 def shieldbreaker():
     # A notch cut in each rib: a dark V in the ribs at y 22 and y 24, on the
     # front, the sides, and the back (but the spine), with a light cut edge.
-    notch = Mark("#2E2C28")
-    cut = Mark("#F4F0E6")
+    notch = Mark("#4A4650")
+    cut = Mark("#E0DCD0")
     for x in (21, 26, 17, 30, 33, 38):
         notch.put((x, 22))
     for x in (20, 27, 18, 29, 34, 37):
@@ -284,8 +284,8 @@ def skitter():
     # slant, with pale chips beside them, on leg rows 1 to 8. The outer and
     # the inner faces of the legs are a little darker, so the legs look
     # thinner from the front.
-    crack = Mark("#3A3834")
-    chip = Mark("#F4F0E6")
+    crack = Mark("#4C4852")
+    chip = Mark("#E0DCD0")
     shade = Mark("#5A564C", alpha=90)
     for face in SIDES:
         for col, row in ((0, 1), (1, 2), (1, 3), (0, 6), (1, 7)):
@@ -337,7 +337,7 @@ def bonedash():
     # under it, and two dark feather lines that run back. Each wing is on
     # columns 1 to 7 of the side of the head (column 0 is next to the
     # face), rows 0 to 6. The marks are on the texture only.
-    feather = Mark("#FAF8F0")
+    feather = Mark("#E4E0D4")
     line = Mark("#5A564C")
     # The first and the last column of the wing in each row.
     # The back edge steps in and out, so the feather tips show.
@@ -362,8 +362,8 @@ def hollow_bones():
     # Small holes in the bones, as in bird bones: dark round holes with a
     # pale rim under each, on the arms (rows 1 to 4 and 7 and 8) and on the
     # back of the skull.
-    hole = Mark("#2A2824")
-    rim = Mark("#F0ECE2")
+    hole = Mark("#46424C")
+    rim = Mark("#E0DCD0")
     for face in SIDES:
         for col, row in ((0, 1), (1, 3), (0, 7)):
             c = (col + face // 2) % 2
@@ -415,8 +415,8 @@ def fleetbone():
     name = "fleetbone_mask"
     mask.save(os.path.join(MARK_DIR, name + ".png"))
     gone = {"order": 2, "effect": {"type": "erase", "texture": f"originofspawns:textures/gene_marks/{name}.png"}}
-    crack = Mark("#3A3834")
-    chip = Mark("#F4F0E6")
+    crack = Mark("#4C4852")
+    chip = Mark("#E0DCD0")
     for p in ((23, 22), (22, 24), (19, 24), (39, 22), (38, 24)):
         crack.put(p)
     chip.put((23, 24), 230).put((19, 22), 220)
@@ -484,7 +484,7 @@ def calcified():
     # A crust of chalk-white mineral on all the bone: rough white patches
     # with light gray specks. They go under the marks of other genes
     # (order -1).
-    crust = Mark("#FAF8F0", alpha=210, order=-1, materials=["bone"], size=16)
+    crust = Mark("#E6E2D6", alpha=210, order=-1, materials=["bone"], size=16)
     speck = Mark("#B8B4A8", alpha=180, order=-1, materials=["bone"], size=16)
     for y in range(16):
         for x in range(16):
@@ -500,8 +500,8 @@ def marrowmend():
     # Red marrow at each joint: dark red marrow and bright red drops at the
     # shoulders and the hips (row 0 and the top of each limb) and at the
     # elbows and the knees (row 5), on the front and the back faces.
-    marrow = Mark("#8A1E1E")
-    bright = Mark("#D2443A")
+    marrow = Mark("#7A2630")
+    bright = Mark("#B04038")
     for at in (arm, leg):
         for face in SIDES:
             marrow.put(at(face, 0, 0)).put(at(face, 1, 0), 230)
@@ -577,7 +577,7 @@ def holy_ward():
     # y 8 to 10), and a short line at the right temple (x 8). Bone shows
     # between the lines, so each glyph reads. The cuts keep away from the
     # Deadeye crack (x 9 to 11) and the Eagle Eye ring (y 11).
-    cut = Mark("#3E3A32")
+    cut = Mark("#4C4852")
     for p in ((12, 8), (12, 9), (12, 10), (13, 10), (15, 8), (14, 9), (15, 10), (8, 9), (8, 10)):
         cut.put(p)
     return [cut]
@@ -715,7 +715,7 @@ def muster():
     # A painted rank mark on the chest: two red chevrons, one over the
     # other, painted on the ribs in the middle of the chest. The paint is at
     # order 1, over the Shieldbreaker cut edges and the Fleetbone cracks.
-    paint = Mark("#B8322A", order=1)
+    paint = Mark("#A8322E", order=1)
     edge = Mark("#6E1A16", order=1)
     for p in ((21, 21), (22, 22), (23, 23), (24, 23), (25, 22), (26, 21)):
         paint.put(p)
@@ -733,7 +733,7 @@ def warcry():
     # paint is red and flat, so it does not look like the dark carved Holy
     # Ward runes or the Hexer runes.
     paint = Mark("#9A1E18")
-    bright = Mark("#C8342A")
+    bright = Mark("#B4382E")
     for y in (12, 13):
         for x in (8, 11, 12, 15):
             (bright if y == 12 else paint).put((x, y))
@@ -826,12 +826,12 @@ def frostnock():
 
 
 def witherhex():
-    # The tips of the bones are black, as if the Wither burns them: the
+    # The tips of the bones are a very dark gray, as if the Wither burns them: the
     # hands and the feet (rows 10 and 11 and the bottom of each limb) are
     # black, and row 9 has dark gray specks where the black ends. The black
     # goes under the marks of other genes (order -1), so the Venomtip stains
     # and the Lightfoot rags go on top.
-    black = Mark("#1C1A1A", order=-1)
+    black = Mark("#2C2A2E", order=-1)
     ash = Mark("#4A4444", order=-1)
     for at in (arm, leg):
         for face in SIDES:

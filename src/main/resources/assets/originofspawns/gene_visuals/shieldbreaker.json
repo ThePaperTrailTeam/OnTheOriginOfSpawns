@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shieldbreaker_0.png",
-				"tint": "#2E2C28"
+				"tint": "#4A4650"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shieldbreaker_1.png",
-				"tint": "#F4F0E6"
+				"tint": "#E0DCD0"
 			}
 		}
 	]

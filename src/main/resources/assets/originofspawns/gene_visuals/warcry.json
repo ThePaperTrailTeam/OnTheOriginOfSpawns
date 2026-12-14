@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/warcry_1.png",
-				"tint": "#C8342A"
+				"tint": "#B4382E"
 			}
 		}
 	]

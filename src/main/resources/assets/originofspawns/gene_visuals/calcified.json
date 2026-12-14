@@ -8,7 +8,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/calcified_0.png",
-				"tint": "#FAF8F0"
+				"tint": "#E6E2D6"
 			},
 			"order": -1
 		},

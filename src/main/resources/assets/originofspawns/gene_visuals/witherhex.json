@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/witherhex_0.png",
-				"tint": "#1C1A1A"
+				"tint": "#2C2A2E"
 			},
 			"order": -1
 		},

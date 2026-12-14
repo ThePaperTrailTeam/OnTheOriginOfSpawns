@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hollow_bones_0.png",
-				"tint": "#2A2824"
+				"tint": "#46424C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hollow_bones_1.png",
-				"tint": "#F0ECE2"
+				"tint": "#E0DCD0"
 			}
 		}
 	]

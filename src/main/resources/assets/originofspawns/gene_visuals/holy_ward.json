@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/holy_ward_0.png",
-				"tint": "#3E3A32"
+				"tint": "#4C4852"
 			}
 		}
 	]

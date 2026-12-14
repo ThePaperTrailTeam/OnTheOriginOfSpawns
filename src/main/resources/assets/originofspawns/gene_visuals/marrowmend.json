@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/marrowmend_0.png",
-				"tint": "#8A1E1E"
+				"tint": "#7A2630"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/marrowmend_1.png",
-				"tint": "#D2443A"
+				"tint": "#B04038"
 			}
 		}
 	]
