@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:pig/porker",
+	"sub_family": "originofspawns:pig/rooter",
+	"gains": [
+		{
+			"type": "fattening",
+			"item": "minecraft:porkchop",
+			"max": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

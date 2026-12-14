@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:pig/rooter",
+	"gains": [
+		{
+			"type": "glean",
+			"radius": 8,
+			"heal": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "trample_farmland"
+		}
+	]
+}

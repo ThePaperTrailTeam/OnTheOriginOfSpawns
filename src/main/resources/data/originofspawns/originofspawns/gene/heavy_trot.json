@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:pig/saddleback",
+	"sub_family": "originofspawns:pig/porker",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "ridden_by_player",
+			"attribute": "minecraft:safe_fall_distance",
+			"amount": 3,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

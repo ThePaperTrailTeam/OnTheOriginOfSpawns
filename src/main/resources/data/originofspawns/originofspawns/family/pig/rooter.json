@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:pig",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "dig_up",
+					"interval_seconds": 900
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dig_scar",
+					"strip": 2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dig_up",
+					"interval_seconds": 600
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dig_scar",
+					"strip": 1
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dig_up",
+					"interval_seconds": 300
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dig_scar",
+					"strip": 0
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pig/bristleback",
+	"sub_family": "originofspawns:pig/rooter",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 8,
+			"hostile": true,
+			"when": "forest"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

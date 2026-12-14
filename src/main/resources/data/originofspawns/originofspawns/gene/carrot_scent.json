@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pig/rooter",
+	"sub_family": "originofspawns:pig/saddleback",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:tempt_range",
+			"amount": 2,
+			"operation": "add_multiplied_total"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

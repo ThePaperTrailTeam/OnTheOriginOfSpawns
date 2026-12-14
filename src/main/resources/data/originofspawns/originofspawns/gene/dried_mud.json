@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:pig/wallower",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fire",
+			"multiplier": 0.5
+		},
+		{
+			"type": "burn_limit",
+			"seconds": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

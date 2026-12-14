@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pig/porker",
+	"gains": [
+		{
+			"type": "extra_litter",
+			"chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

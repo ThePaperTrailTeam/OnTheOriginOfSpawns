@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:pig/rooter",
+	"gains": [
+		{
+			"type": "dig_up",
+			"interval_seconds": 600
+		}
+	],
+	"downsides": [
+		{
+			"type": "dig_scar",
+			"strip": 0
+		}
+	]
+}

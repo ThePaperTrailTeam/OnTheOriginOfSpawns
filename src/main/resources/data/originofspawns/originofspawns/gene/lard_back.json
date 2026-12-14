@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:pig/porker",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:porkchop",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

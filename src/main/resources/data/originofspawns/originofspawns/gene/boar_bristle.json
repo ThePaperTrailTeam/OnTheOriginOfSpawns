@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pig/bristleback",
+	"gains": [
+		{
+			"type": "thorns",
+			"damage": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

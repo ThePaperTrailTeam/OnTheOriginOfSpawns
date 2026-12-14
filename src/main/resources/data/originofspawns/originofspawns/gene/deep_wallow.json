@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:pig",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:pig/wallower",
+	"sub_family": "originofspawns:pig/saddleback",
+	"gains": [
+		{
+			"type": "breath",
+			"multiplier": 2
+		},
+		{
+			"type": "swim_speed",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
