@@ -147,6 +147,13 @@ The visual column gives the region and the mark.
 | Weightless | Wraithrunner | `fall` | No fall damage | 10% less maximum health | Legs: light, thin hooves |
 | Rattle Flight | Wraithrunner, sub Tidestrider | `critical` | At under 30% health, it runs away from its target fast for 4 seconds | 10% less maximum health | Body: loose, rattling ribs. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Storm Herald and Last Ride. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Bone Mend.
+  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
