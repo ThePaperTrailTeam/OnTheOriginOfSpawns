@@ -1361,6 +1361,38 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/gene_pools.dat` | The gene pools, and the day of the last decay |
 | `data/originofspawns/extinctions.dat` | The kills of players of the last 3 days, the extinct species with the day when they come back, and the warnings that the players got |
 | `data/originofspawns/convergences.dat` | The matches of convergent evolution of now |
+| `data/originofspawns/pool_history.dat` | One sample of each pool for each of the last 60 in-game days, with the days when the species was extinct |
+| `data/originofspawns/split_days.dat` | The first day that a mob of each family spawned in each category |
+| `data/originofspawns/player_days.dat` | The day of now for the daily pressure of the players, and what each player did in it |
+
+### Advancements
+
+The tab "On the Origin of Spawns" has 12 advancements in
+`data/originofspawns/advancement/`. The trigger `originofspawns:record` fires
+when a player gets a record. A data pack can use it in its own advancements:
+
+    "criteria": {
+        "record": { "trigger": "originofspawns:record", "conditions": { "record": "natural_selection" } }
+    }
+
+The records are `variation_under_nature`, `struggle_for_existence`,
+`natural_selection`, `laws_of_variation`, `difficulties_on_theory`,
+`instinct`, `hybridism`, `geological_succession`,
+`geographical_distribution`, `mutual_affinities`, `extinction`, and
+`recapitulation_and_conclusion`.
+
+### Notebook texts
+
+- The family page of the notebook shows each effect of a tier as one line.
+  The key `gene_effect.<type>` in the language files gives the line, with
+  the main value of the effect as `%s`. With no key, the line is the type
+  and its value.
+- The notebook puts each species in a group of the Contents chapter. A data
+  pack species goes in the group "Other".
+- The face of a species is `assets/originofspawns/textures/gui/notebook/face/<path>.png`,
+  with the path of the entity type, and its silhouette is
+  `face/unknown/<path>.png`. Both are 16 by 16 pixels. A resource pack can
+  add them.
 
 ## Debug commands
 
