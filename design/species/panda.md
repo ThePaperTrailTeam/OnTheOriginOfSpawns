@@ -153,6 +153,13 @@ The visual column gives the region and the mark.
 | Glare | Grump | `alone` | A player that looks at it from 8 blocks or less gets Weakness for 2 seconds | 10% less maximum health | Head: red rims round the eye patches |
 | Sucker Punch | Grump, sub Grappler | `unreached` | Its hits give Weakness for 4 seconds | 10% less maximum health | Legs: scarred front paws |
 
+## Display and parasite genes
+
+- Display genes: Grumble Call and Glare. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Bamboo Feast and Thick Fluff.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
