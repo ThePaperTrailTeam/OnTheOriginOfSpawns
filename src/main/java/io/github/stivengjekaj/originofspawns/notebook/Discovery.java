@@ -90,6 +90,7 @@ public final class Discovery {
 			return false;
 		}
 		player.setAttached(ModAttachments.DISCOVERED, found.withSeen(key));
+		io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.update(player);
 		return true;
 	}
 
@@ -103,12 +104,15 @@ public final class Discovery {
 		if (genes == null) {
 			return false;
 		}
+		// A fight that ends in a death also teaches the genes of the mob.
+		io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.learnGenes(player, genes.genes());
 		String key = genes.family().translationKey();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		if (found.contains(key)) {
 			return false;
 		}
 		player.setAttached(ModAttachments.DISCOVERED, found.with(Set.of(key)));
+		io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.update(player);
 		return true;
 	}
 }

@@ -88,4 +88,50 @@ public class PlayerEvolutionTest {
 		helper.assertFalse(data.firstStartDone(), "no first start yet");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theKnowledgePercentageCountsFamiliesAndGenes(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		var families = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.familyEntries(server).stream().sorted().toList();
+		var genes = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.geneEntries(server).stream().sorted().toList();
+		double total = families.size() + genes.size();
+		helper.assertFalse(families.contains("family.originofspawns.neutral"), "the neutral family is no entry");
+		var found = new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(
+				java.util.Set.copyOf(families.subList(0, 300)), java.util.Set.copyOf(families.subList(300, 400)));
+		var known = java.util.Set.copyOf(genes.subList(0, 200));
+		int expected = (int) Math.floor((300 + 100 * 0.5 + 200) / total * 100.0);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server, found, known), expected,
+				"300 known families, 100 seen families, and 200 genes");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server,
+				io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies.NONE, java.util.Set.of(id("no_such_gene"))), 0,
+				"a gene that is not in the data does not count");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theKnowledgeOpensTheSlotsOfTheTable(GameTestHelper helper) {
+		int[] percents = {0, 14, 15, 29, 30, 45, 60, 75, 89, 90, 100};
+		int[] slots = {1, 1, 2, 2, 3, 4, 5, 6, 6, 7, 7};
+		for (int i = 0; i < percents.length; i++) {
+			helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.slotsFor(percents[i]), slots[i],
+					"the slots at " + percents[i] + "%");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aKillTeachesTheGenesAndAnOpenSlotStaysOpen(GameTestHelper helper) {
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		var zombie = MountEffectsTest.mob(helper, net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 1),
+				"test_heat_skin");
+		zombie.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1000.0F);
+		helper.assertTrue(PlayerEvolution.of(player).knownGenes.contains(Identifier.fromNamespaceAndPath("originofspawns_test",
+				"test_heat_skin")), "the kill teaches the gene of the zombie");
+		PlayerEvolution data = PlayerEvolution.of(player);
+		data.openSlots = 5;
+		data.save(player);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.update(player), 0, "no slot opens");
+		helper.assertValueEqual(PlayerEvolution.of(player).openSlots, 5, "the open slots stay open at a low percentage");
+		helper.succeed();
+	}
 }
