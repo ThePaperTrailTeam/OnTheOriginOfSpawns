@@ -209,8 +209,8 @@ def last_charge():
     # Red ribbons in the mane: three red ribbons are tied round the mane,
     # each with a dark knot. The loose ends of the ribbons are the gene model
     # last_charge_ribbons.
-    red = Mark("#C81818")
-    knot = Mark("#5A0808")
+    red = Mark("#962A28")
+    knot = Mark("#4A1A18")
     for r0 in (2, 7, 12):
         put(red, MANE, SIDES, rows=(r0, r0 + 1))
         put(knot, MANE, ("back",), rows=(r0 + 2,))
@@ -732,4 +732,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="zombie horse genes",
-              texture="assets/minecraft/textures/entity/horse/horse_zombie.png")
+              texture="assets/minecraft/textures/entity/horse/horse_zombie.png", fur=tuple(GENES))
