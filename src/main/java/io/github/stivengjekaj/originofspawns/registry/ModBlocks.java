@@ -1,0 +1,27 @@
+package io.github.stivengjekaj.originofspawns.registry;
+
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
+import io.github.stivengjekaj.originofspawns.player.GlowLightBlock;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+public final class ModBlocks {
+	public static final ResourceKey<Block> GLOW_LIGHT_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("glow_light"));
+	public static final Block GLOW_LIGHT = Registry.register(BuiltInRegistries.BLOCK, GLOW_LIGHT_KEY,
+			new GlowLightBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.LIGHT).setId(GLOW_LIGHT_KEY).noLootTable()));
+
+	private ModBlocks() {
+	}
+
+	/**
+	 * Loads the class, so that the blocks are in the registry.
+	 */
+	public static void register() {
+	}
+}

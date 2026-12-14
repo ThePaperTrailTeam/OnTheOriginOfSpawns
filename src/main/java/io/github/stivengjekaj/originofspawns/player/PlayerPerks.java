@@ -12,6 +12,7 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.definition.Perk;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
+import io.github.stivengjekaj.originofspawns.registry.ModBlocks;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
 import net.minecraft.core.BlockPos;
@@ -51,7 +52,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -629,19 +629,19 @@ public final class PlayerPerks {
 
 	private static void glowLight(ServerPlayer player, ServerLevel level, State state, int lightLevel) {
 		BlockPos pos = BlockPos.containing(player.getEyePosition());
-		if (pos.equals(state.light) && level.getBlockState(pos).is(Blocks.LIGHT)) {
+		if (pos.equals(state.light) && level.getBlockState(pos).is(ModBlocks.GLOW_LIGHT)) {
 			return;
 		}
 		removeLight(player, state);
 		if (player.isSpectator() || !level.getBlockState(pos).isAir()) {
 			return;
 		}
-		level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, lightLevel), Block.UPDATE_ALL);
+		GlowLightBlock.place(level, pos, lightLevel, ModBlocks.GLOW_LIGHT);
 		state.light = pos;
 	}
 
 	private static void removeLight(Player player, State state) {
-		if (state.light != null && player.level().getBlockState(state.light).is(Blocks.LIGHT)) {
+		if (state.light != null && player.level().getBlockState(state.light).is(ModBlocks.GLOW_LIGHT)) {
 			player.level().setBlock(state.light, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
 		}
 		state.light = null;

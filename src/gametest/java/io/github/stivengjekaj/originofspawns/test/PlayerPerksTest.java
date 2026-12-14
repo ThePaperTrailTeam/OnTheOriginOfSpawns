@@ -252,11 +252,26 @@ public class PlayerPerksTest {
 			data = give(player, "bioluminescence");
 			PlayerPerks.everySecond(player, data);
 			BlockPos eyes = BlockPos.containing(player.getEyePosition());
-			helper.assertTrue(helper.getLevel().getBlockState(eyes).is(Blocks.LIGHT), "a light block at the eyes");
+			helper.assertTrue(helper.getLevel().getBlockState(eyes).is(io.github.stivengjekaj.originofspawns.registry.ModBlocks.GLOW_LIGHT),
+					"a light block at the eyes");
 			PlayerPerks.remove(player, 0);
 			helper.assertTrue(helper.getLevel().getBlockState(eyes).isAir(), "the light goes with the perk");
 			helper.succeed();
 		});
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aGlowLightWithNoPlayerRemovesItself(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(2, 2, 2);
+		var block = io.github.stivengjekaj.originofspawns.registry.ModBlocks.GLOW_LIGHT;
+		io.github.stivengjekaj.originofspawns.player.GlowLightBlock.place(helper.getLevel(), helper.absolutePos(pos), 10, block);
+		helper.assertBlockPresent(block, pos);
+		// A light that a crash leaves has no player, so its scheduled check removes it.
+		helper.runAfterDelay(io.github.stivengjekaj.originofspawns.player.GlowLightBlock.CHECK_TICKS + 5,
+				() -> {
+					helper.assertBlockPresent(Blocks.AIR, pos);
+					helper.succeed();
+				});
 	}
 
 	@GameTest
