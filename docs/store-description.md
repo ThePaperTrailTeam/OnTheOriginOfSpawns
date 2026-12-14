@@ -166,8 +166,8 @@ Read the notebook of a friend, but you cannot write in it.
   It buys mob drops and sells notebooks, spyglasses, the desk, and field
   notes.
 - **Field notes:** read them to learn a family, a gene, or a full species.
-- **The study:** about 1 village in 3 has a small study with a desk, a
-  bookshelf, and a chest of paper, a book, and a spyglass.
+- **The study:** about 1 village in 3 has a small study with a desk, two
+  bookshelves, and a chest of paper, a book, and a spyglass.
 
 ## Multiplayer
 
