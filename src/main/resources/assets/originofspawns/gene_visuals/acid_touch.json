@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/acid_touch_0.png",
-				"tint": "#C8E040"
+				"tint": "#B4C84A"
 			}
 		}
 	]

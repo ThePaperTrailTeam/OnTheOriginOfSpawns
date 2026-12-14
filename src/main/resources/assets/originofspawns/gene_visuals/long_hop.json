@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/long_hop_0.png",
-				"tint": "#E0FFD0"
+				"tint": "#CCE8BC"
 			}
 		}
 	]

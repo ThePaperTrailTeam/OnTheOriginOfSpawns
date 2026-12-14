@@ -39,8 +39,8 @@ Pixel plan for the Gluers.
 - Sticky Hit has a shiny, wet gel: white shine on the gel.
 - Gel Trail: drips of gel under the bottom, the gene model gel_trail_drips.
 - Gum Skin has a yellow-green gum gel.
-- Glue Grip: a long, pink tongue from the mouth, the gene model
-  glue_grip_tongue.
+- Glue Grip has a pink tongue on the mouth pixel of the gel, with a drip of
+  glue under it, on the texture.
 - Sticky Pounce has a sticky bottom: the bottom and the low row of the gel are
   a dark, sticky green.
 - Cling has gel feet on the sides: pale lumps at the low corners of the gel.
@@ -71,7 +71,7 @@ import os
 
 from PIL import Image
 
-from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, noise100, write
+from make_gene_marks import MARK_DIR, VISUAL_DIR, Mark, follow, noise100, vanilla, write
 from make_husk_marks import paint_box, save_model
 from make_stray_marks import changed_pixels
 
@@ -94,7 +94,8 @@ ALL = ("top", "bottom") + SIDES
 GEL_EYES = [(9, 10), (10, 10), (9, 11), (10, 11), (13, 10), (14, 10), (13, 11), (14, 11)]
 GEL_MOUTH = (12, 13)
 
-ACID = ("#C8E040", "#E8F070")
+SLIME = vanilla("assets/minecraft/textures/entity/slime/slime.png")
+ACID = ("#B4C84A", "#D2DA7A")
 
 
 def pixels(part, faces):
@@ -107,10 +108,13 @@ def pixels(part, faces):
 
 
 def tint(part, color, faces=ALL):
-    """Return a mark that gives all the faces of a part one color."""
+    """Return a mark that gives all the faces of a part one color.
+
+    The mark keeps the light and dark noise of the vanilla gel.
+    """
     mark = Mark(color)
     mark.put([(x, y) for x, y, *_ in pixels(part, faces)])
-    return mark
+    return follow(mark, SLIME, 0.8)
 
 
 def great_blob():
@@ -133,7 +137,7 @@ def heavy_body():
 def thick_gel():
     # Thick, cloudy layers in the gel: pale, cloudy bands across the sides of
     # the gel, on rows 1, 2, 5, and 6, with soft edges.
-    cloud = Mark("#D8F0D0")
+    cloud = Mark("#C8E2C0")
     soft = Mark("#B8E0B0")
     for x, y, face, col, row in pixels(GEL, SIDES):
         n = noise100(x, y, 1901)
@@ -147,8 +151,8 @@ def thick_gel():
 def swell():
     # A swollen core: the core is a bright, pale lime, with stretched pale
     # lines across its faces.
-    pale = Mark("#D8FF70")
-    line = Mark("#FFFFE8")
+    pale = Mark("#C4DE76")
+    line = Mark("#E6EAC8")
     for x, y, face, col, row in pixels(CORE, ALL):
         (line if (col + row) % 3 == 0 else pale).put((x, y), 255)
     return [pale, line]
@@ -193,9 +197,9 @@ def many_pieces():
 
 def tiny_teeth():
     # Small teeth: a row of pale teeth on the front of the gel, round the
-    # mouth, with dark gaps between them.
-    tooth = Mark("#F4F4E8")
-    gap = Mark("#1A3A14")
+    # mouth, with dark green gaps between them.
+    tooth = Mark("#DCDCCC")
+    gap = Mark("#24421C")
     tooth.put([(10, 13), (11, 12), (13, 12), (14, 13), (11, 14), (13, 14)])
     gap.put([(11, 13), (13, 13), (12, 14)])
     return [tooth, gap]
@@ -233,7 +237,7 @@ def gel_trap_model():
     # low edges of the sides, each with a drop at its end. On the bone cube,
     # the gel is from y 16 to 24 and from x and z -4 to 4.
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 1, 4, 1, lambda face, x, y: "#F4FFE8" if y == 3 else "#4E9A3A")
+    paint_box(im, 0, 0, 1, 4, 1, lambda face, x, y: "#DCEAD0" if y == 3 else "#4E9A3A")
     parts = []
     for x, z in ((-4.6, -2), (-4.6, 1.5), (3.6, -1), (3.6, 2), (-1.5, -4.6), (1.8, -4.6), (0, 3.6)):
         parts.append({"bone": "cube", "uv": [0, 0], "from": [x, 20, z], "size": [1, 4, 1], "inflate": -0.2})
@@ -260,7 +264,7 @@ def bud_model():
 def sticky_hit():
     # A shiny, wet gel: white shine on the upper corners of the sides and on
     # the top of the gel.
-    shine = Mark("#FFFFFF")
+    shine = Mark("#E2EEDA")
     for x, y, face, col, row in pixels(GEL, ("top",) + SIDES):
         if face == "top" and (col + row) % 4 == 0 or face != "top" and (row == 0 and col in (1, 2) or
                                                                          row == 1 and col == 1):
@@ -299,22 +303,14 @@ def gum_skin():
 
 
 def glue_grip():
-    # The tongue is the gene model glue_grip_tongue.
-    return []
-
-
-def glue_grip_model():
-    # A long tongue: a long, pink tongue that comes out of the mouth, through
-    # the front of the gel, and curls down at its tip. On the bone mouth, the
-    # mouth is at x 0, y 21, z -3.5.
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 1, 1, 4, lambda face, x, y: "#E07090" if face == "top" else "#C05070")
-    paint_box(im, 0, 8, 1, 2, 1, lambda face, x, y: "#E07090")
-    parts = [
-        {"bone": "mouth", "uv": [0, 0], "from": [0, 21.5, -7.5], "size": [1, 1, 4], "inflate": -0.15},
-        {"bone": "mouth", "uv": [0, 8], "from": [0, 22.3, -7.8], "size": [1, 2, 1], "inflate": -0.15},
-    ]
-    save_model("glue_grip_tongue", im, parts)
+    # A sticky tongue that pokes out of the mouth, on the texture: a pink
+    # tongue on the mouth pixel of the gel, and a pale pink drip of glue
+    # under it. No model is in the mouth.
+    tongue = Mark("#B85A72")
+    drip = Mark("#D88A9C", alpha=200)
+    tongue.put(GEL_MOUTH)
+    drip.put((GEL_MOUTH[0], GEL_MOUTH[1] + 1)).put((GEL_MOUTH[0], GEL_MOUTH[1] + 2), 220)
+    return [tongue, drip]
 
 
 def sticky_pounce():
@@ -348,7 +344,7 @@ def high_hop():
 def long_hop():
     # Long, thin streaks: pale lines up the sides of the gel, on columns 1 and
     # 5, with gaps.
-    streak = Mark("#E0FFD0")
+    streak = Mark("#CCE8BC")
     for x, y, face, col, row in pixels(GEL, SIDES):
         if col in (1, 5) and row != 4:
             streak.put((x, y))
@@ -358,8 +354,8 @@ def long_hop():
 def quick_hop():
     # Wide eyes: the fronts of the eyes are white with black pupils, and white
     # rims go round the eyes on the front of the gel.
-    white = Mark("#FFFFFF")
-    black = Mark("#0A0A0A")
+    white = Mark("#E2EEDA")
+    black = Mark("#1A2A16")
     for part in (RIGHT_EYE, LEFT_EYE):
         for x, y, face, col, row in pixels(part, ("front",)):
             (black if (col, row) == (1, 1) else white).put((x, y))
@@ -385,7 +381,7 @@ def water_hop():
 def acid_landing():
     # A yellow bottom: the bottom of the gel and the low row of its sides are
     # yellow.
-    yellow = Mark("#E8D030")
+    yellow = Mark("#CCB43C")
     for x, y, face, col, row in pixels(GEL, ("bottom",) + SIDES):
         if face == "bottom" or row == 7:
             yellow.put((x, y))
@@ -400,7 +396,7 @@ def acid_touch():
 def shield_melt():
     # A yellow mouth: the mouth is yellow, and a wide band of yellow on the
     # gel goes round it, with a drip of acid under it.
-    yellow = Mark("#F0D020")
+    yellow = Mark("#CCB43C")
     yellow.put([(x, y) for x, y, *_ in pixels(MOUTH, ALL)])
     yellow.put([(x, 13) for x in range(10, 15)] + [(11, 14), (12, 14), (13, 14), (12, 15)])
     return [yellow]
@@ -414,8 +410,8 @@ def acid_blood():
 def burning_gel():
     # Orange spots in the gel: spots of orange, each with a pale middle, on the
     # top and the sides of the gel.
-    spot = Mark("#F08030")
-    pale = Mark("#FFC070")
+    spot = Mark("#D27A36")
+    pale = Mark("#E4B070")
     for x, y, face, col, row in pixels(GEL, ("top",) + SIDES):
         n = noise100(x // 2, y // 2, 1903)
         if n < 10:
@@ -499,7 +495,6 @@ MODEL_GENES = {
     "gel_trap": (gel_trap_model, "gel_trap_strings"),
     "bud": (bud_model, "bud_buds"),
     "gel_trail": (gel_trail_model, "gel_trail_drips"),
-    "glue_grip": (glue_grip_model, "glue_grip_tongue"),
     "acid_pool": (acid_pool_model, "acid_pool_bubbles"),
 }
 

@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swell_0.png",
-				"tint": "#D8FF70"
+				"tint": "#C4DE76"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/swell_1.png",
-				"tint": "#FFFFE8"
+				"tint": "#E6EAC8"
 			}
 		}
 	]
