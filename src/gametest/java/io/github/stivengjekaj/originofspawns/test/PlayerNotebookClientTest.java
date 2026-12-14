@@ -102,7 +102,9 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				PlayerEvolution data = PlayerEvolution.of(player);
 				data.school = Optional.of(PlayerEvolution.School.DARWIN);
-				PlayerPerks.ensureOffers(player, data);
+				// The offer is random. A fixed offer keeps the screenshot the same each time.
+				data.offers.put(PlayerPerks.offerKey(2), java.util.List.of(OriginOfSpawns.id("claws"),
+						OriginOfSpawns.id("night_eyes"), OriginOfSpawns.id("symbiosis")));
 				data.save(player);
 			});
 			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.SLOTS));

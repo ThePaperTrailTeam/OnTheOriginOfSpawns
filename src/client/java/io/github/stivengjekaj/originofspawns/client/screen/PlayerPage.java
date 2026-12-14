@@ -146,7 +146,8 @@ public class PlayerPage {
 				screen.add(Button.builder(Component.literal("x"), button -> send(PlayerActionPayload.Action.REMOVE, slot, ""))
 						.bounds(right - 12, y + 3, 12, 12).build());
 			} else if (darwin) {
-				List<Identifier> offer = data.offers.getOrDefault(PlayerPerks.offerKey(index), List.of());
+				List<Identifier> offer = data.offers.getOrDefault(PlayerPerks.offerKey(index), List.<Identifier>of()).stream()
+						.filter(PlayerPage::named).toList();
 				for (int i = 0; i < offer.size(); i++) {
 					Identifier id = offer.get(i);
 					Button pick = Button.builder(Component.empty(), button -> send(PlayerActionPayload.Action.PUT, slot,
@@ -198,10 +199,19 @@ public class PlayerPage {
 	}
 
 	/**
+	 * Returns true if the language files name the perk. A perk with no name, such as a perk of a test data pack, does
+	 * not show in the lists.
+	 */
+	static boolean named(Identifier id) {
+		return net.minecraft.locale.Language.getInstance().has(PlayerNames.perkKey(id));
+	}
+
+	/**
 	 * Returns the perks of the mod first, in the order of their names, then the perks of other data packs.
 	 */
 	private static List<Identifier> sortedPerks() {
 		List<Identifier> ids = new ArrayList<>(perks().keySet());
+		ids.removeIf(id -> !named(id));
 		ids.sort(java.util.Comparator.comparing((Identifier id) -> !id.getNamespace().equals("originofspawns"))
 				.thenComparing(id -> Component.translatable(PlayerNames.perkKey(id)).getString()));
 		return ids;
@@ -327,7 +337,8 @@ public class PlayerPage {
 				}
 				graphics.text(font, name, x + 20, y + 5, INK, false);
 			} else if (darwin) {
-				List<Identifier> offer = data.offers.getOrDefault(PlayerPerks.offerKey(index), List.of());
+				List<Identifier> offer = data.offers.getOrDefault(PlayerPerks.offerKey(index), List.<Identifier>of()).stream()
+						.filter(PlayerPage::named).toList();
 				for (int i = 0; i < offer.size(); i++) {
 					FirstStartScreen.icon(graphics, "perk", offer.get(i).getPath(), x + i * 20 + 1, y + 1);
 				}
