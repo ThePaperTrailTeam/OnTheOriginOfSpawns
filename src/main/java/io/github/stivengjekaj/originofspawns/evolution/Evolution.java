@@ -247,6 +247,11 @@ public final class Evolution {
 		CarriedGenes carried = carry(level, mob, rolled);
 		mob.setAttached(ModAttachments.GENES, carried);
 		GeneEffects.applyAttributes(mob, GeneEffects.sources(level.registryAccess(), carried));
+		// The first mob of a family in a category is the split of the family, for the tree of the notebook.
+		if (carried.family().kind() != FamilyResult.Kind.NEUTRAL) {
+			io.github.stivengjekaj.originofspawns.notebook.SplitDays.get(level.getServer()).record(species, category,
+					carried.family().translationKey(), level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
+		}
 	}
 
 	/**

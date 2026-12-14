@@ -47,4 +47,23 @@ public class NotebookHistoryTest {
 				"the extinct days survive a save");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aFamilySplitsOnTheFirstDayThatItsMobSpawnsInTheCategory(GameTestHelper helper) {
+		var splits = new io.github.stivengjekaj.originofspawns.notebook.SplitDays();
+		String predator = "family.originofspawns.zombie.predator";
+		helper.assertTrue(splits.record(ZOMBIE, BiomeCategory.HOT, predator, 4L), "the first mob of the family");
+		helper.assertTrue(!splits.record(ZOMBIE, BiomeCategory.HOT, predator, 9L), "a later mob does not change the day");
+		splits.record(ZOMBIE, BiomeCategory.COLD, predator, 7L);
+		splits.record(ZOMBIE, BiomeCategory.HOT, predator + ".and.tank", 12L);
+		helper.assertValueEqual(splits.days(ZOMBIE, BiomeCategory.HOT), Map.of(predator, 4L, predator + ".and.tank", 12L),
+				"each family has its own day in the category");
+		helper.assertValueEqual(splits.days(ZOMBIE, BiomeCategory.COLD), Map.of(predator, 7L), "each category has its own days");
+		var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+		var codec = io.github.stivengjekaj.originofspawns.notebook.SplitDays.CODEC;
+		var loaded = codec.parse(ops, codec.encodeStart(ops, splits).getOrThrow()).getOrThrow();
+		helper.assertValueEqual(loaded.days(ZOMBIE, BiomeCategory.HOT), splits.days(ZOMBIE, BiomeCategory.HOT),
+				"the days survive a save");
+		helper.succeed();
+	}
 }
