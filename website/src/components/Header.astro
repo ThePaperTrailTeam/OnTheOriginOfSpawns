@@ -90,7 +90,10 @@ const isCurrent = (page) => at(page.path) || (page.also || []).some(at);
     .nav a { padding: 10px 0; border-bottom: 1px solid var(--border); }
   }
   @media (max-width: 480px) {
-    .brand-tag { display: none; }
-    .brand-name { font-size: var(--fs-md); }
+    .bar { gap: var(--s-2); }
+    .brand { flex: 1 1 auto; min-width: 0; }
+    .brand-name { font-size: var(--fs-base); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tools { gap: var(--s-1); }
+    .text-btn { padding: 0 var(--s-2); font-size: var(--fs-sm); }
   }
 </style>
