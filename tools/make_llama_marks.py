@@ -568,4 +568,5 @@ MODEL_GENES = {
 
 
 if __name__ == "__main__":
-    write_all(GENES, MODEL_GENES, REGION_MAP, label="llama genes")
+    write_all(GENES, MODEL_GENES, REGION_MAP, label="llama genes",
+              texture="assets/minecraft/textures/entity/llama/llama_creamy.png")
