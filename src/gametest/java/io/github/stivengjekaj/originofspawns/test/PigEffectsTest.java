@@ -90,4 +90,25 @@ public class PigEffectsTest {
 		helper.assertBlockPresent(net.minecraft.world.level.block.Blocks.DIRT, new BlockPos(5, 0, 5));
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aLongBoostPigBoostsTwiceAsLong(GameTestHelper helper) {
+		var key = io.github.stivengjekaj.originofspawns.mixin.PigAccessor.originofspawns$boostTime();
+		int longest = 0;
+		int shortest = Integer.MAX_VALUE;
+		for (int i = 0; i < 20; i++) {
+			Pig pig = pig(helper, new BlockPos(2, 1, 2), "test_pig_boost");
+			pig.boost();
+			int time = pig.getEntityData().get(key);
+			longest = Math.max(longest, time);
+			shortest = Math.min(shortest, time);
+			pig.discard();
+		}
+		// The vanilla boost lasts 140 to 980 ticks, so two times as long is 280 to 1960 ticks.
+		helper.assertTrue(shortest >= 280 && longest <= 1960, "the boost lasts two times as long: " + shortest + " to " + longest);
+		Pig plain = pig(helper, new BlockPos(4, 1, 4));
+		plain.boost();
+		helper.assertTrue(plain.getEntityData().get(key) <= 980, "a plain pig keeps the vanilla boost");
+		helper.succeed();
+	}
 }

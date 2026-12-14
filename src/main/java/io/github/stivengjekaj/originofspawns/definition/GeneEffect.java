@@ -478,7 +478,8 @@ public sealed interface GeneEffect {
 			Map.entry("dig_scar", DigScar.CODEC),
 			Map.entry("fattening", Fattening.CODEC),
 			Map.entry("glean", Glean.CODEC),
-			Map.entry("trample_farmland", TrampleFarmland.CODEC)
+			Map.entry("trample_farmland", TrampleFarmland.CODEC),
+			Map.entry("boost_time", BoostTime.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8284,6 +8285,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "trample_farmland";
+		}
+	}
+
+	/**
+	 * Multiplies the time of the boost that a carrot on a stick gives the mob. The vanilla boost lasts 7 to 49 seconds.
+	 * More than one effect multiplies together. Long Boost: 2.
+	 */
+	record BoostTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<BoostTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(BoostTime::multiplier)
+		).apply(instance, BoostTime::new));
+
+		@Override
+		public String type() {
+			return "boost_time";
 		}
 	}
 }

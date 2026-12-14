@@ -16,6 +16,8 @@
 		"AnimalMixin",
 		"BeeAccessor",
 		"EatBlockGoalMixin",
+		"PigAccessor",
+		"PigMixin",
 		"SheepMixin",
 		"StructureTemplatePoolAccessor",
 		"BeeMixin",
