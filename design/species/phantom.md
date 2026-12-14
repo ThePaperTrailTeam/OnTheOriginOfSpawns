@@ -145,6 +145,13 @@ The visual column gives the region and the mark.
 | Flock Rally | Swarmwing | `spotted` | 5% more damage for each phantom in 8 blocks, up to 20% | 10% less maximum health | Wings: white wing tips |
 | Swarm Dive | Swarmwing, sub Swooper | `unreached` | When it swoops, the phantoms in 16 blocks swoop at the same target | 10% less maximum health | Tail: a forked, red tail. This changes the model |
 
+## Display and parasite genes
+
+- Display genes: Flock Cry and Swarm Dive. Mates prefer them, as
+  [milestone-8.md](../milestone-8.md) says in "Sexual selection".
+- Parasite counters: Dusk Mend and Ember Hide.
+  They counter the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+
 ## Gene details
 
 | Gene | Rules |
