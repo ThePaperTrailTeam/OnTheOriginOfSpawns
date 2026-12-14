@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotten_hide_1.png",
-				"tint": "#A8B860"
+				"tint": "#9FAE5B"
 			}
 		}
 	]

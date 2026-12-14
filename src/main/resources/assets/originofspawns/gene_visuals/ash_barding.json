@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ash_barding_2.png",
-				"tint": "#FF7A20"
+				"tint": "#F57A20"
 			}
 		}
 	]

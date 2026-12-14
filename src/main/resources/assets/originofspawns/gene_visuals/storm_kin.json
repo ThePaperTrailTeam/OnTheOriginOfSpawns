@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/storm_kin_1.png",
-				"tint": "#B8D8FF"
+				"tint": "#B8D8F5"
 			}
 		}
 	]

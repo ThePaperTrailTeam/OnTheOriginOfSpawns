@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/coral_bones_1.png",
-				"tint": "#FFC8DC"
+				"tint": "#F5C8DC"
 			}
 		}
 	]

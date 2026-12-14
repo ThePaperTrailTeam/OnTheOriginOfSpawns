@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/faithful_bones_1.png",
-				"tint": "#A8D0FF"
+				"tint": "#A8D0F5"
 			}
 		}
 	]
