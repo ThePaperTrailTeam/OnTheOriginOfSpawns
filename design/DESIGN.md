@@ -117,9 +117,14 @@ dolphin, the panda, the llama, and the iron golem.
   - A mob with a name tag never changes its genes.
   - This changes only the mob. It does not change the pool.
 - Random mutation makes small changes to the pool.
-- Each death raises the gene that counters its pressure by 2% of the
+- Each death raises the gene that counters its pressure by 0.1% of the
   distance to 100%.
-  For example, about 50 fire deaths take Cinder from 0% to about 60%.
+  A fire gene rises three times faster, by 0.3%, because each species has
+  few fire genes.
+  For example, about 50 fire deaths take Cinder from 0% to about 14%.
+- With 8 kills of a species each day, the mobs adapt to the player in 5 to
+  15 days of play. The balance simulation checks this: run
+  `ORIGINOFSPAWNS_BALANCE=1 ./gradlew runGameTest`.
 - Each Minecraft day, decay lowers each frequency by 1% of its value.
 - Mutation gives each gene a small chance to go to a new mob, also at 0%.
 - These values are first drafts.
@@ -309,7 +314,7 @@ Thus, the bones look worn, not undead.
 
 | Points of the genes | Result |
 |---|---|
-| One family has 6 or more points (3 genes), and no other family has points | Pure family: tier 3 effects from the major |
+| One family has 6 or more points (3 genes), and each other family has fewer than 4 points (1 gene or less) | Pure family: tier 3 effects from the major |
 | The major family has 4 or more points (2 genes), and a second family has 2 or more | Minor family: tier 2 effects from the major, tier 1 effects from the sub |
 | Two families have the same points, 4 or more each | Hybrid: tier 2 effects from each of the two |
 | The major family has 4 or more points, and no second family has 2 or more | Major family alone: tier 2 effects from the major |
