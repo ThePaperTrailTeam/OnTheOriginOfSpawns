@@ -160,4 +160,11 @@ public class FinchTest {
 		helper.assertValueEqual(copy.color(), FeatherColor.STREAKED, "the color");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aFinchIsNamedByItsBeak(GameTestHelper helper) {
+		Finch finch = finch(helper, new BlockPos(2, 1, 2), Beak.WARBLER);
+		helper.assertValueEqual(finch.getName().getString(), "Warbler Finch", "the name of the finch");
+		helper.succeed();
+	}
 }

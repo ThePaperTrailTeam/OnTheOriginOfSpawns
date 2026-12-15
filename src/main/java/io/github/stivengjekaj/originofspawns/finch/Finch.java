@@ -445,6 +445,14 @@ public class Finch extends Animal {
 		return true;
 	}
 
+	/**
+	 * Names the finch by its beak, for example "Cactus Finch".
+	 */
+	@Override
+	protected net.minecraft.network.chat.Component getTypeName() {
+		return net.minecraft.network.chat.Component.translatable("finch.originofspawns." + beak().getSerializedName());
+	}
+
 	@Override
 	public @Nullable SoundEvent getAmbientSound() {
 		return SoundEvents.PARROT_AMBIENT;
