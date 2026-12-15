@@ -247,19 +247,60 @@ public final class FinchFlock {
 		return best;
 	}
 
+	/** A hunter sees a finch with the ground beak from this many more blocks: it feeds on the open ground. */
+	public static final double OPEN_GROUND_EXTRA = 2.0;
+
 	/**
-	 * Lets cats, ocelots, and foxes hunt finches, as they hunt chickens and rabbits.
+	 * Returns true when the hunter targets the finch from its distance: in the follow range of the hunter, or 2
+	 * blocks more for a finch with the ground beak.
+	 */
+	public static boolean inHuntRange(Mob hunter, LivingEntity target) {
+		if (!(target instanceof Finch finch)) {
+			return false;
+		}
+		double range = hunter.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+		return finch.distanceTo(hunter) <= range + (finch.beak() == Beak.GROUND ? OPEN_GROUND_EXTRA : 0.0);
+	}
+
+	/**
+	 * The goal of an ocelot or a fox that hunts finches. It looks 2 blocks farther, for the ground beaks only.
+	 */
+	public static class HuntGoal extends NearestAttackableTargetGoal<Finch> {
+		public HuntGoal(Mob hunter) {
+			super(hunter, Finch.class, 10, false, false, (target, level) -> inHuntRange(hunter, target));
+		}
+
+		@Override
+		protected double getFollowDistance() {
+			return super.getFollowDistance() + OPEN_GROUND_EXTRA;
+		}
+	}
+
+	/**
+	 * The goal of a wild cat that hunts finches. It looks 2 blocks farther, for the ground beaks only.
+	 */
+	public static class CatHuntGoal extends NonTameRandomTargetGoal<Finch> {
+		public CatHuntGoal(Cat cat) {
+			super(cat, Finch.class, false, (target, level) -> inHuntRange(cat, target));
+		}
+
+		@Override
+		protected double getFollowDistance() {
+			return super.getFollowDistance() + OPEN_GROUND_EXTRA;
+		}
+	}
+
+	/**
+	 * Lets cats, ocelots, and foxes hunt finches, as they hunt chickens and rabbits. A finch with the ground beak
+	 * feeds on the open ground, so they target it from 2 more blocks.
 	 */
 	public static void addHunterGoals(Entity entity, ServerLevel level) {
 		if (entity instanceof Cat cat) {
-			((MobAccessor) cat).originofspawns$targetSelector().addGoal(1,
-					new NonTameRandomTargetGoal<>(cat, Finch.class, false, null));
+			((MobAccessor) cat).originofspawns$targetSelector().addGoal(1, new CatHuntGoal(cat));
 		} else if (entity instanceof Ocelot ocelot) {
-			((MobAccessor) ocelot).originofspawns$targetSelector().addGoal(1,
-					new NearestAttackableTargetGoal<>(ocelot, Finch.class, false));
+			((MobAccessor) ocelot).originofspawns$targetSelector().addGoal(1, new HuntGoal(ocelot));
 		} else if (entity instanceof Fox fox) {
-			((MobAccessor) fox).originofspawns$targetSelector().addGoal(4,
-					new NearestAttackableTargetGoal<>(fox, Finch.class, false));
+			((MobAccessor) fox).originofspawns$targetSelector().addGoal(4, new HuntGoal(fox));
 		}
 	}
 }

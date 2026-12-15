@@ -119,4 +119,27 @@ public class FinchFlockTest {
 		helper.getLevel().addFreshEntity(cat);
 		helper.succeedWhen(() -> helper.assertTrue(cat.getTarget() == finch, "the cat targets the finch"));
 	}
+
+	@GameTest
+	public void anOcelotTargetsAGroundBeakFromTwoMoreBlocks(GameTestHelper helper) {
+		var ocelot = WeakPressureEffectsTest.mobWith(helper, EntityTypes.OCELOT, new BlockPos(0, 1, 0));
+		double range = ocelot.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+		Finch ground = FinchTest.finch(helper, new BlockPos(1, 1, 1), Beak.GROUND);
+		Finch cactus = FinchTest.finch(helper, new BlockPos(1, 1, 1), Beak.CACTUS);
+		Vec3 far = ocelot.position().add(range + 1.0, 0.0, 0.0);
+		ground.snapTo(far.x, far.y, far.z, 0.0F, 0.0F);
+		cactus.snapTo(far.x, far.y, far.z + 0.2, 0.0F, 0.0F);
+		helper.assertTrue(FinchFlock.inHuntRange(ocelot, ground), "a ground beak 1 block past the range is in reach");
+		helper.assertFalse(FinchFlock.inHuntRange(ocelot, cactus), "a cactus beak 1 block past the range is not");
+		Vec3 near = ocelot.position().add(range - 1.0, 0.0, 0.0);
+		cactus.snapTo(near.x, near.y, near.z, 0.0F, 0.0F);
+		helper.assertTrue(FinchFlock.inHuntRange(ocelot, cactus), "a cactus beak in the range is in reach");
+		Vec3 beyond = ocelot.position().add(range + 3.0, 0.0, 0.0);
+		ground.snapTo(beyond.x, beyond.y, beyond.z, 0.0F, 0.0F);
+		helper.assertFalse(FinchFlock.inHuntRange(ocelot, ground), "a ground beak 3 blocks past the range is not");
+		helper.assertTrue(((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) ocelot).originofspawns$targetSelector()
+				.getAvailableGoals().stream().anyMatch(goal -> goal.getGoal() instanceof FinchFlock.HuntGoal),
+				"the ocelot has the hunt goal");
+		helper.succeed();
+	}
 }
