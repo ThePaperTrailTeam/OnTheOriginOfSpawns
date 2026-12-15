@@ -2,12 +2,14 @@ package io.github.stivengjekaj.originofspawns.test;
 
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GeneFarm;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityTypes;
@@ -15,11 +17,13 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.sensing.VillagerHostilesSensor;
+import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 
 /**
  * Tests the effects and the states of the villager genes.
@@ -75,5 +79,25 @@ public class VillagerEffectsTest {
 			sensor.tick(level, villager);
 		}
 		return villager.getBrain().hasMemoryValue(MemoryModuleType.NEAREST_HOSTILE);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aTillerGrowsCropsAndTheAnimalsAtItsWorkstation(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Villager villager = villager(helper, new BlockPos(1, 1, 1), "test_villager_tiller");
+		helper.setBlock(new BlockPos(2, 0, 1), Blocks.FARMLAND);
+		helper.setBlock(new BlockPos(2, 1, 1), Blocks.WHEAT);
+		// A crop needs light to grow.
+		helper.setBlock(new BlockPos(2, 2, 1), Blocks.LIGHT);
+		Cow calf = HabitatSocialTest.mob(helper, EntityTypes.COW, new BlockPos(6, 1, 6));
+		calf.setAge(-24000);
+		GeneFarm.growthAura(villager, level, new GeneEffect.GrowthAura(4.0F, 5.0F, true, true));
+		helper.assertValueEqual(calf.getAge(), -24000, "no workstation, no aura");
+		villager.getBrain().setMemory(MemoryModuleType.JOB_SITE,
+				GlobalPos.of(level.dimension(), helper.absolutePos(new BlockPos(6, 1, 5))));
+		GeneFarm.growthAura(villager, level, new GeneEffect.GrowthAura(4.0F, 5.0F, true, true));
+		helper.assertValueEqual(calf.getAge(), -24000 + 80, "a calf near the workstation grows 4 seconds more");
+		helper.succeedWhen(() -> helper.assertTrue(
+				helper.getBlockState(new BlockPos(2, 1, 1)).getValue(CropBlock.AGE) > 0, "the wheat grows"));
 	}
 }

@@ -7445,10 +7445,15 @@ public sealed interface GeneEffect {
 	 * The crops in the radius of the player grow faster. {@code 0.15} is 15% more growth. Green Thumb tier 1: 6
 	 * blocks, 0.15.
 	 */
-	record CropGrowth(int radius, float multiplier) implements GeneEffect {
+	record CropGrowth(int radius, float multiplier, When when) implements GeneEffect {
+		public CropGrowth(int radius, float multiplier) {
+			this(radius, multiplier, When.ALWAYS);
+		}
+
 		public static final MapCodec<CropGrowth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.intRange(1, 16).optionalFieldOf("radius", 6).forGetter(CropGrowth::radius),
-				Codec.floatRange(0.0F, 100.0F).fieldOf("multiplier").forGetter(CropGrowth::multiplier)
+				Codec.floatRange(0.0F, 100.0F).fieldOf("multiplier").forGetter(CropGrowth::multiplier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(CropGrowth::when)
 		).apply(instance, CropGrowth::new));
 
 		@Override
@@ -8250,10 +8255,16 @@ public sealed interface GeneEffect {
 	 * The babies of the same species in the radius grow up faster: the multiplier gives the speed of their growth. A
 	 * baby takes the aura one time each second, also near more than one mob with the aura. Wet Nurse: 2 in 8 blocks.
 	 */
-	record GrowthAura(float radius, float multiplier) implements GeneEffect {
+	record GrowthAura(float radius, float multiplier, boolean allAnimals, boolean atWorkstation) implements GeneEffect {
+		public GrowthAura(float radius, float multiplier) {
+			this(radius, multiplier, false, false);
+		}
+
 		public static final MapCodec<GrowthAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(GrowthAura::radius),
-				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(GrowthAura::multiplier)
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(GrowthAura::multiplier),
+				Codec.BOOL.optionalFieldOf("all_animals", false).forGetter(GrowthAura::allAnimals),
+				Codec.BOOL.optionalFieldOf("at_workstation", false).forGetter(GrowthAura::atWorkstation)
 		).apply(instance, GrowthAura::new));
 
 		@Override

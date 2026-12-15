@@ -190,9 +190,18 @@ public final class PlayerActivities {
 	 * @return the number of crops that got a random tick
 	 */
 	public static int growCrops(ServerPlayer player, ServerLevel level, GeneEffect.CropGrowth growth) {
+		return growCrops(player.blockPosition(), level, growth);
+	}
+
+	/**
+	 * Gives the crops in the radius round the center more random ticks, as many as the multiplier times their vanilla
+	 * random ticks.
+	 *
+	 * @return the number of crops that got a random tick
+	 */
+	public static int growCrops(BlockPos center, ServerLevel level, GeneEffect.CropGrowth growth) {
 		int grown = 0;
 		double chance = VANILLA_CROP_TICKS_PER_SECOND * growth.multiplier();
-		BlockPos center = player.blockPosition();
 		int r = growth.radius();
 		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-r, -r, -r), center.offset(r, r, r))) {
 			BlockState state = level.getBlockState(pos);

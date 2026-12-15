@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{
+			"type": "crop_growth",
+			"radius": 4,
+			"multiplier": 100
+		},
+		{
+			"type": "growth_aura",
+			"radius": 4,
+			"multiplier": 5,
+			"all_animals": true,
+			"at_workstation": true
+		}
+	]
+}

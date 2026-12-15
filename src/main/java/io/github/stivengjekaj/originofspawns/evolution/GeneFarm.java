@@ -396,6 +396,10 @@ public final class GeneFarm {
 			GeneEffects.of(mob).filter(GeneEffect.GrowthAura.class::isInstance).map(GeneEffect.GrowthAura.class::cast)
 					.max(java.util.Comparator.comparingDouble(GeneEffect.GrowthAura::multiplier))
 					.ifPresent(aura -> growthAura(mob, level, aura));
+			GeneEffects.of(mob).filter(GeneEffect.CropGrowth.class::isInstance).map(GeneEffect.CropGrowth.class::cast)
+					.filter(growth -> GeneCombat.test(mob, growth.when()))
+					.forEach(growth -> io.github.stivengjekaj.originofspawns.player.PlayerActivities.growCrops(
+							mob.blockPosition(), level, growth));
 		}
 	}
 
@@ -404,9 +408,24 @@ public final class GeneFarm {
 	 */
 	public static void growthAura(Mob mob, ServerLevel level, GeneEffect.GrowthAura aura) {
 		long second = level.getGameTime() / 20L;
+		net.minecraft.world.phys.Vec3 center = mob.position();
+		if (aura.atWorkstation()) {
+			var jobSite = net.minecraft.world.entity.ai.memory.MemoryModuleType.JOB_SITE;
+			if (!mob.getBrain().hasMemoryValue(jobSite)) {
+				return;
+			}
+			var site = mob.getBrain().getMemory(jobSite);
+			if (site.isEmpty() || site.get().dimension() != level.dimension()) {
+				return;
+			}
+			center = net.minecraft.world.phys.Vec3.atCenterOf(site.get().pos());
+		}
+		net.minecraft.world.phys.Vec3 from = center;
 		for (net.minecraft.world.entity.AgeableMob baby : level.getEntitiesOfClass(net.minecraft.world.entity.AgeableMob.class,
-				mob.getBoundingBox().inflate(aura.radius()), other -> other.getType() == mob.getType() && other.getAge() < 0
-						&& other.distanceTo(mob) <= aura.radius())) {
+				new net.minecraft.world.phys.AABB(center, center).inflate(aura.radius()),
+				other -> (aura.allAnimals() ? other instanceof net.minecraft.world.entity.animal.Animal
+						: other.getType() == mob.getType()) && other.getAge() < 0
+						&& other.position().distanceTo(from) <= aura.radius())) {
 			Long last = baby.getAttached(ModAttachments.GROWTH_AURA_AT);
 			if (last != null && last == second) {
 				continue;
