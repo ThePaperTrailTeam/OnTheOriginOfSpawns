@@ -44,8 +44,12 @@ public final class ArmsRaces extends SavedData {
 	public static final int KEPT_DAYS = 30;
 	/** The rise of each killer gene at a mob kill, as a part of the selection step. */
 	public static final float KILLER_STEP = 0.25F;
-	/** The rise of each killer gene at a mob kill of a pair in a race, as a part of the selection step. */
-	public static final float RACE_KILLER_STEP = 0.5F;
+	/**
+	 * The rise of each killer gene at a mob kill of a pair in a race, as a part of the selection step. A killer gene
+	 * rises only when the killer carries it, and a prey gene rises at each predator death. So the killer step is
+	 * larger, and the two sides adapt at about the same speed. The wolf and skeleton run swings at this value.
+	 */
+	public static final float RACE_KILLER_STEP = 3.0F;
 	/** The selection multiplier of a predator death of the prey in a race. */
 	public static final float RACE_PREY_MULTIPLIER = 2.0F;
 	/** The killer genes that the lead looks at. */

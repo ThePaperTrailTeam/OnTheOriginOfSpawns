@@ -84,6 +84,8 @@ public class BalanceTest {
 		var race = simulation.raceRun(EntityTypes.WOLF, EntityTypes.SKELETON, 1L);
 		helper.assertValueEqual(race.startDay(), 2, "10 kills each day start the race on day 2");
 		helper.assertValueEqual(race.leads().size(), BalanceSimulation.DAYS - 1, "one lead for each day of the race");
+		helper.assertTrue(race.swings() >= 1 || race.meanSize() <= 25.0,
+				"the race swings at least once or holds near even: " + race.swings() + " swings, mean size " + race.meanSize());
 		helper.assertTrue(new BalanceSimulation.RaceRun(java.util.Collections.nCopies(10, 100), 1).fails(),
 				"a lead of 100 for 10 days fails");
 		helper.assertFalse(new BalanceSimulation.RaceRun(java.util.Collections.nCopies(9, 100), 1).fails(), "9 days pass");
