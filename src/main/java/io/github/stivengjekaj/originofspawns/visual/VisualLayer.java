@@ -40,7 +40,8 @@ public record VisualLayer(List<BodyRegion> regions, List<BodyMaterial> materials
 	public enum Target implements StringRepresentable {
 		BODY("body"),
 		OUTER("outer"),
-		WIND("wind");
+		WIND("wind"),
+		INNER("inner");
 
 		public static final Codec<Target> CODEC = StringRepresentable.fromEnum(Target::values);
 		private final String name;
