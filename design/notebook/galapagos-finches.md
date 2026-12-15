@@ -8,7 +8,7 @@ of milestone 9: [galapagos.md](../structures/galapagos.md),
 
 - The Voyage ribbon shows when one of the two tabs opens.
 - The Galapagos tab opens when the player enters an isle of a Galapagos,
-  the same moment as the advancement "Geographical Distribution".
+  the same moment as the advancement "Galapagos Archipelago".
 - The Finches tab opens when the player sees the first finch: the finch is
   in 16 blocks and in view for 1 second.
 - Each beak place on the plate fills when the player sees a finch with that
