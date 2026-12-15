@@ -500,14 +500,22 @@ def coven_call():
     # A long, crooked nose: a dark line that bends down the front and the
     # sides of the nose, so that the nose looks bent, and a green wart near
     # its tip.
-    line = Mark("#5A3A2A")
+    # A display mark reads at 16 blocks: the line is a deep brown, it bends
+    # on both sides of the nose, and the low face of the nose is in its
+    # shadow.
+    line = Mark("#3A2418")
     wart = Mark("#5A7A3A")
+    shadow = Mark("#4A3024", alpha=200)
     x0, y0 = NOSE["front"][:2]
     line.put([(x0, y0), (x0, y0 + 1), (x0 + 1, y0 + 2), (x0 + 1, y0 + 3)])
     wart.put((x0, y0 + 3))
     x0, y0 = NOSE["right"][:2]
-    line.put([(x0 + 1, y0 + 1), (x0, y0 + 2)])
-    return [line, wart]
+    line.put([(x0 + 1, y0 + 1), (x0, y0 + 2), (x0, y0 + 3)])
+    x0, y0 = NOSE["left"][:2]
+    line.put([(x0, y0 + 1), (x0 + 1, y0 + 2), (x0 + 1, y0 + 3)])
+    x0, y0 = NOSE["bottom"][:2]
+    shadow.put([(x0, y0), (x0 + 1, y0 + 1)])
+    return [line, wart, shadow]
 
 
 def coven_ward():

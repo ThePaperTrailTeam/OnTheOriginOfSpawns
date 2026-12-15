@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/coven_call_0.png",
-				"tint": "#5A3A2A"
+				"tint": "#3A2418"
 			}
 		},
 		{
@@ -13,6 +13,13 @@
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/coven_call_1.png",
 				"tint": "#5A7A3A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/coven_call_2.png",
+				"tint": "#4A3024"
 			}
 		}
 	]
