@@ -64,6 +64,27 @@ BOOK = [
 ]
 # The poster of a real export, from the compatibility run with ORIGINOFSPAWNS_WIKI_M12.
 POSTER = SCENES / "export" / "poster.png"
+# The pictures of the notebook and the screens for the guides, from the client tests (NotebookClientTest,
+# PlayerNotebookClientTest, and others) at the default window size.
+GUIDE = [
+    ("first_start_1", "first-start-quote"),
+    ("first_start_2", "first-start-inheritance"),
+    ("first_start_3", "first-start-gene"),
+    ("first_start_4", "first-start-school"),
+    ("first_start_5", "first-start-lineage"),
+    ("notebook_in_hand", "notebook-in-hand"),
+    ("mob_info", "mob-info"),
+    ("book_contents", "notebook-contents"),
+    ("book_species_genes", "notebook-genes"),
+    ("book_species_families", "notebook-families"),
+    ("book_species_family_open", "notebook-family-open"),
+    ("book_species_history", "notebook-history"),
+    ("book_species_tree", "notebook-tree"),
+    ("player_tab", "notebook-player"),
+    ("player_perks", "notebook-perks"),
+    ("book_convergence", "notebook-convergence"),
+    ("book_records", "notebook-records"),
+]
 VOYAGE_TABS = [("book_voyage_galapagos", "book-galapagos"), ("book_voyage_finches", "book-finches")]
 
 
@@ -81,7 +102,8 @@ def save(image: Image.Image, folder: str, name: str) -> None:
 
 def screenshot(stem: str) -> Path:
     """Returns the screenshot of NotebookClientTest with this name. The counter prefix changes each run."""
-    found = sorted(p for p in SCREENSHOTS.glob(f"*_{stem}.png"))
+    # The counter prefix starts again in each run, so the newest file is the one with the latest time.
+    found = sorted(SCREENSHOTS.glob(f"*_{stem}.png"), key=lambda p: p.stat().st_mtime)
     if not found:
         raise SystemExit(f"No screenshot {stem} in {SCREENSHOTS}. Run the client gametests first.")
     return found[-1]
@@ -109,6 +131,9 @@ def main() -> None:
     if not ONLY or "sharing" in ONLY:
         with Image.open(POSTER) as image:
             save(image.resize((1280, 720), Image.LANCZOS), "sharing", "poster")
+    for stem, name in GUIDE if not ONLY or "guide" in ONLY else []:
+        with Image.open(screenshot(stem)) as image:
+            save(image, "guide", name)
     for stem, name in VOYAGE_TABS if not ONLY or "voyage" in ONLY else []:
         with Image.open(screenshot(stem)) as image:
             save(image, "voyage", name)
