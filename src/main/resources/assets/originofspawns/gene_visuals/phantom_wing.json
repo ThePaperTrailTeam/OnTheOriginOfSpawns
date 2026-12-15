@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/bat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/phantom_wing_0.png",
+				"tint": "#6A7890"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/phantom_wing_1.png",
+				"tint": "#C8D4E0"
+			}
+		}
+	]
+}

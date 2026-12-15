@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/bat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sonar_ping_0.png",
+				"tint": "#D8A8A8"
+			}
+		}
+	]
+}

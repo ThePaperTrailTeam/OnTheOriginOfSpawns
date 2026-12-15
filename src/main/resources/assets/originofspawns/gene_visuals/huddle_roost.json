@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/bat.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/huddle_roost_0.png",
+				"tint": "#E0D0C8"
+			}
+		}
+	]
+}
