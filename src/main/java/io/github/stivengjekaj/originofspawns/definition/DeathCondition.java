@@ -124,6 +124,10 @@ public enum DeathCondition implements StringRepresentable {
 	 */
 	KIN,
 	/**
+	 * The mob had a parasite when it died.
+	 */
+	PARASITE,
+	/**
 	 * Fire or lava killed the mob, or it died in a hot biome or in the Nether.
 	 */
 	HEAT,

@@ -111,6 +111,7 @@ public final class Evolution {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register(Evolution::onLoad);
+		Parasites.register();
 		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register(
 				(original, entity, origin, destination) -> Founders.onPortal(entity, destination));
 		GeneFarm.register();
@@ -408,6 +409,7 @@ public final class Evolution {
 			MassExtinctions.onWitherKilled(level, mob.blockPosition());
 		}
 		GeneCombat.onDeath(mob, level, source);
+		Parasites.onDeath(mob, level);
 		// The death of a tame mob does not count in the pool.
 		if (NeutralMobs.outsidePool(mob) || NeutralMobs.borrowsPool(mob)) {
 			return;
@@ -714,6 +716,9 @@ public final class Evolution {
 		}
 		if (KinGroups.diedHelping(mob, now)) {
 			facts.add(DeathCondition.KIN);
+		}
+		if (Parasites.has(mob)) {
+			facts.add(DeathCondition.PARASITE);
 		}
 		if (source.getEntity() instanceof Player || source.getEntity() instanceof Mob killer && playerControls(killer)) {
 			facts.add(DeathCondition.PLAYER);

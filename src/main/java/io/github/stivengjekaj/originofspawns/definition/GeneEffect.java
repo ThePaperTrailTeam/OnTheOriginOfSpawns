@@ -640,6 +640,7 @@ public sealed interface GeneEffect {
 			Map.entry("colony_alarm", ColonyAlarm.CODEC),
 			Map.entry("mimic_range", MimicRange.CODEC),
 			Map.entry("hiss_warning", HissWarning.CODEC),
+			Map.entry("cure_parasite", CureParasite.CODEC),
 			Map.entry("shoulder_guard", ShoulderGuard.CODEC),
 			Map.entry("shoulder_glow", ShoulderGlow.CODEC),
 			Map.entry("feather_fall", FeatherFall.CODEC),
@@ -11456,6 +11457,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "mimic_range";
+		}
+	}
+
+	/**
+	 * Each interval, the mob cures the parasite of one mob of another species in the radius. Parasite Pick of the
+	 * tropical fish: 4 blocks, each 60 seconds.
+	 */
+	record CureParasite(float radius, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<CureParasite> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 4.0F).forGetter(CureParasite::radius),
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 60.0F).forGetter(CureParasite::intervalSeconds)
+		).apply(instance, CureParasite::new));
+
+		@Override
+		public String type() {
+			return "cure_parasite";
 		}
 	}
 

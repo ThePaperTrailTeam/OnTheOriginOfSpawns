@@ -588,6 +588,8 @@ public final class GeneBehaviors {
 				case GeneEffect.Lure lure -> lure(mob, level, lure);
 				case GeneEffect.HarmWhen harm when now % Math.max(1, Math.round(harm.intervalSeconds() * 20.0F)) < TICK_INTERVAL
 						&& GeneCombat.test(mob, harm.when()) -> mob.hurtServer(level, level.damageSources().dryOut(), harm.amount());
+				case GeneEffect.CureParasite cure when now % Math.max(1, Math.round(cure.intervalSeconds() * 20.0F)) < TICK_INTERVAL ->
+						Parasites.cureNear(mob, level, cure.radius());
 				case GeneEffect.ScavengeTridents scavenge when mob.getMainHandItem().isEmpty() ->
 						scavengeTrident(mob, level, scavenge);
 				case GeneEffect.Glowing glowing when glowing.when() != GeneEffect.When.ALWAYS

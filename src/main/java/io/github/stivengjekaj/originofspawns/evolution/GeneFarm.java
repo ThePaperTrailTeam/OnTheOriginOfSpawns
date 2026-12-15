@@ -42,6 +42,15 @@ public final class GeneFarm {
 					keepGenes(previous, converted);
 				});
 		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+			// A parasite of a farm animal takes one item of its main drop, at a kill or a shear.
+			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob host && Parasites.takesMainDrop(host)
+					&& (context.hasParameter(LootContextParams.DAMAGE_SOURCE) || context.hasParameter(LootContextParams.TOOL))) {
+				long key = host.level().getGameTime();
+				if (!Long.valueOf(key).equals(host.getAttached(ModAttachments.PARASITE_LOOT_TICK))) {
+					host.setAttached(ModAttachments.PARASITE_LOOT_TICK, key);
+					Parasites.takeMainDrop(host, drops);
+				}
+			}
 			if (context.hasParameter(LootContextParams.DAMAGE_SOURCE)
 					&& context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof Mob killer) {
 				keepKillDrop(killer, drops);

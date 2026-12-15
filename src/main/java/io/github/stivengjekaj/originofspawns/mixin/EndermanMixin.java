@@ -35,6 +35,17 @@ public abstract class EndermanMixin {
 	}
 
 	/**
+	 * A Void Louse makes a teleport fail with a chance of 25%.
+	 */
+	@Inject(method = "teleport(DDD)Z", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$voidLouse(double x, double y, double z, CallbackInfoReturnable<Boolean> info) {
+		Enderman self = (Enderman) (Object) this;
+		if (!self.level().isClientSide() && io.github.stivengjekaj.originofspawns.evolution.Parasites.teleportFails(self)) {
+			info.setReturnValue(false);
+		}
+	}
+
+	/**
 	 * Each vanilla teleport of the enderman marks its time, for the first hit after a teleport.
 	 */
 	@Inject(method = "teleport(DDD)Z", at = @At("RETURN"))

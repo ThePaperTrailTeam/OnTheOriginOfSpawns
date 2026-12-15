@@ -49,6 +49,9 @@ public abstract class ChickenMixin {
 		if (chicken.eggTime > originofspawns$lastEggTime + 1 && chicken.hasAttached(ModAttachments.GENES)) {
 			chicken.eggTime = GeneFarm.eggTime(chicken, chicken.eggTime);
 		}
+		if (chicken.eggTime > originofspawns$lastEggTime + 1) {
+			chicken.eggTime = io.github.stivengjekaj.originofspawns.evolution.Parasites.eggTime(chicken, chicken.eggTime);
+		}
 		originofspawns$lastEggTime = chicken.eggTime;
 	}
 

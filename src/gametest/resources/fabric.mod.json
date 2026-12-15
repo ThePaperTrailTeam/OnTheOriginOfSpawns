@@ -103,6 +103,7 @@
 			"io.github.stivengjekaj.originofspawns.test.DisplayGeneTest",
 			"io.github.stivengjekaj.originofspawns.test.VestigialTest",
 			"io.github.stivengjekaj.originofspawns.test.MimicryTest",
+			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.InvasionTest",
 			"io.github.stivengjekaj.originofspawns.test.FounderTest",
 			"io.github.stivengjekaj.originofspawns.test.BottleneckTest",

@@ -27,6 +27,17 @@ public abstract class ShulkerMixin {
 	@Unique
 	private Shulker originofspawns$split;
 
+	/**
+	 * A Void Louse makes a teleport fail with a chance of 25%.
+	 */
+	@Inject(method = "teleportSomewhere", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$voidLouse(CallbackInfoReturnable<Boolean> info) {
+		Shulker self = (Shulker) (Object) this;
+		if (!self.level().isClientSide() && io.github.stivengjekaj.originofspawns.evolution.Parasites.teleportFails(self)) {
+			info.setReturnValue(false);
+		}
+	}
+
 	@Inject(method = "teleportSomewhere", at = @At("RETURN"))
 	private void originofspawns$afterTeleport(CallbackInfoReturnable<Boolean> info) {
 		Shulker self = (Shulker) (Object) this;

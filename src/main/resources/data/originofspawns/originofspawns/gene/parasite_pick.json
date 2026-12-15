@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:tropical_fish",
 	"counters": "originofspawns:heat",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:tropical_fish/cleaner",
 	"sub_family": "originofspawns:tropical_fish/reefschooler",
 	"gains": [
@@ -9,6 +10,11 @@
 			"effect": "minecraft:poison",
 			"radius": 3,
 			"interval_seconds": 5
+		},
+		{
+			"type": "cure_parasite",
+			"radius": 4,
+			"interval_seconds": 60
 		}
 	],
 	"downsides": [

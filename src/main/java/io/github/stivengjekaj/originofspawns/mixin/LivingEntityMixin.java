@@ -281,6 +281,9 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "baseTick", at = @At("TAIL"))
 	private void originofspawns$tickGenes(CallbackInfo info) {
 		LivingEntity self = (LivingEntity) (Object) this;
+		if (self.level() instanceof ServerLevel level && self instanceof Mob host && self.hasAttached(ModAttachments.PARASITE)) {
+			io.github.stivengjekaj.originofspawns.evolution.Parasites.tick(host, level);
+		}
 		if (self.level() instanceof ServerLevel level && self.hasAttached(ModAttachments.GENES)) {
 			GeneEffects.tick(self, level);
 			if (self instanceof Mob mob) {

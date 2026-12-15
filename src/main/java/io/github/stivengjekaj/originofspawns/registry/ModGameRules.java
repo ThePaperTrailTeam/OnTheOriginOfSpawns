@@ -35,6 +35,12 @@ public final class ModGameRules {
 	public static final GameRule<Boolean> MASS_EXTINCTION = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("mass_extinction"));
 
+	/**
+	 * When it is false, no mob catches a parasite. The mobs that have one keep it, and a cure still acts.
+	 */
+	public static final GameRule<Boolean> PARASITES = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("parasites"));
+
 	private ModGameRules() {
 	}
 

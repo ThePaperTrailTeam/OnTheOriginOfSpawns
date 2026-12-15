@@ -116,6 +116,7 @@ public abstract class VillagerMixin {
 
 	@ModifyConstant(method = {"allowedToRestock", "catchUpDemand"}, constant = @Constant(intValue = 2))
 	private int originofspawns$restocks(int vanilla) {
-		return GeneVillager.restocksPerDay((Villager) (Object) this, vanilla);
+		Villager self = (Villager) (Object) this;
+		return io.github.stivengjekaj.originofspawns.evolution.Parasites.restocks(self, GeneVillager.restocksPerDay(self, vanilla));
 	}
 }

@@ -16,6 +16,7 @@ public abstract class WaterAnimalMixin {
 	@ModifyArg(method = "handleAirSupply", at = @At(value = "INVOKE",
 			target = "Lnet/minecraft/world/entity/animal/fish/WaterAnimal;setAirSupply(I)V", ordinal = 0))
 	private int originofspawns$dryRate(int air) {
-		return GeneBehaviors.dryAir((WaterAnimal) (Object) this, air);
+		WaterAnimal self = (WaterAnimal) (Object) this;
+		return io.github.stivengjekaj.originofspawns.evolution.Parasites.dryAir(self, GeneBehaviors.dryAir(self, air));
 	}
 }

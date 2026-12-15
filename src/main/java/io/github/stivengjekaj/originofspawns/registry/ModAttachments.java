@@ -808,6 +808,21 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("kin_help"),
 					io.github.stivengjekaj.originofspawns.evolution.KinGroups.Help.CODEC);
 
+	/**
+	 * The parasite of the mob: its kind and the time when the mob caught it. The client draws its specks.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Parasites.State> PARASITE =
+			AttachmentRegistry.create(OriginOfSpawns.id("parasite"), builder -> builder
+					.persistent(io.github.stivengjekaj.originofspawns.evolution.Parasites.State.CODEC)
+					.syncWith(io.github.stivengjekaj.originofspawns.evolution.Parasites.State.STREAM_CODEC,
+							AttachmentSyncPredicate.all()));
+
+	/**
+	 * The game time of the last drop that a parasite made smaller, so that a loot table inside another one acts one
+	 * time. The game does not save it.
+	 */
+	public static final AttachmentType<Long> PARASITE_LOOT_TICK = AttachmentRegistry.create(OriginOfSpawns.id("parasite_loot_tick"));
+
 	private ModAttachments() {
 	}
 

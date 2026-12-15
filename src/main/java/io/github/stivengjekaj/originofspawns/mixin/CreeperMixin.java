@@ -77,7 +77,8 @@ public abstract class CreeperMixin {
 	@ModifyExpressionValue(method = {"tick", "getSwelling", "causeFallDamage"}, at = @At(value = "FIELD",
 			target = "Lnet/minecraft/world/entity/monster/Creeper;maxSwell:I", opcode = Opcodes.GETFIELD))
 	private int originofspawns$fuseTime(int ticks) {
-		return GeneBlasts.fuseTicks((Creeper) (Object) this, ticks);
+		Creeper self = (Creeper) (Object) this;
+		return io.github.stivengjekaj.originofspawns.evolution.Parasites.fuseTicks(self, GeneBlasts.fuseTicks(self, ticks));
 	}
 
 	/**
