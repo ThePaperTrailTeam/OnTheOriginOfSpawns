@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * egg, so a baby gets no gene marks and no gene models.
  */
 @Mixin(AbstractHorseRenderer.class)
-public abstract class UndeadHorseRendererMixin {
+public abstract class EquineRendererMixin {
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/animal/equine/AbstractHorse;Lnet/minecraft/client/renderer/entity/state/EquineRenderState;F)V",
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(AbstractHorse horse, EquineRenderState state, float partialTick, CallbackInfo info) {
