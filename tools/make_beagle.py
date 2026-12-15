@@ -142,6 +142,8 @@ class Beagle:
     def __init__(self):
         self.ship = Structure()
         self.rng = random.Random(SEED)
+        self.sail_rng = random.Random(SEED + 1)
+        self.moss_rng = random.Random(SEED + 2)
         self.keep = set()
         self.shell = set()
         self.rib = set()
@@ -317,17 +319,38 @@ class Beagle:
             self.ship.set(BOW_X - 1 - i, 5, 8 + i // 3, "stripped_spruce_log", axis="x")
 
     def sail(self, x, yard_h, depth, ymid=5):
-        """A torn sail that hangs from a yard toward the deck, with gaps."""
+        """A torn sail that hangs from a yard toward the deck, with gaps.
+
+        Each column of the sail has its own length, and the gaps grow toward
+        the free end, so that the sail is ragged and not a solid panel. The
+        sails use their own random numbers, so that the holes of the hull do
+        not change with them.
+        """
+        # Draw the numbers that the first sails drew from the shared random
+        # numbers, so that the rest of the wreck stays the same.
+        top_row = set()
         for h in range(yard_h - depth, yard_h):
             for dy in range(-4, 5):
                 y = ymid + dy
-                if y < 0 or self.rng.random() < 0.35:
+                if y >= 0 and self.rng.random() >= 0.35 and h == yard_h - 1:
+                    top_row.add(y)
+        for dy in range(-3, 4):
+            if ymid + dy in top_row:
+                self.rng.random()
+        rng = self.sail_rng
+        for dy in range(-4, 5):
+            y = ymid + dy
+            if y < 0:
+                continue
+            length = depth - rng.randint(0, max(1, depth // 2 + abs(dy) // 2))
+            for n, h in enumerate(range(yard_h - 1, yard_h - 1 - length, -1)):
+                if rng.random() < 0.15 + 0.5 * n / max(1, depth):
                     continue
                 self.ship.set(BOW_X + x + 1, y, h, "white_wool")
         for dy in range(-3, 4):
             y = ymid + dy
             if y >= 0 and self.ship.get(BOW_X + x + 1, y, yard_h - 1) == "minecraft:white_wool" \
-                    and self.rng.random() < 0.5:
+                    and rng.random() < 0.5:
                 self.ship.set(BOW_X + x + 2, y, yard_h - 1, "white_carpet")
 
     def rigging(self):
@@ -545,7 +568,9 @@ class Beagle:
             if name.endswith(("planks", "spruce_wood", "copper")) and y > WATER_Y:
                 tops[(x, z)] = max(tops.get((x, z), 0), y)
         for (x, z), y in tops.items():
-            if (x, y + 1, z) not in blocks and self.rng.random() < 0.35:
+            # The moss is in small patches, so that the hull does not read as
+            # grass from the beach. It uses its own random numbers.
+            if (x, y + 1, z) not in blocks and self.rng.random() < 0.35 and self.moss_rng.random() < 0.5:
                 self.ship.set(x, y + 1, z, "moss_carpet")
         # Kelp and seagrass round the ship, on the sea floor.
         for _ in range(60):
