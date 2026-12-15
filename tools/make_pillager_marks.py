@@ -290,11 +290,11 @@ def incendiary():
     # orange embers and gray ash, and a ragged upper edge.
     black = Mark("#2C201C")
     ember = Mark("#E86020")
-    ash = Mark("#6A6460")
+    ash = Mark("#8A827C")
     for x, y, face, col, row in pixels(ARM, SIDES):
         if 4 <= row <= 9 and not (row == 4 and (col + len(face)) % 2):
             n = noise100(x, y, 811)
-            (ember if n < 12 else ash if n < 26 else black).put((x, y))
+            (ember if n < 12 else ash if n < 42 else black).put((x, y))
     return [black, ember, ash]
 
 
