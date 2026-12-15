@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_feet_0.png",
-				"tint": "#C8B898"
+				"tint": "#DCCCAC"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_feet_1.png",
-				"tint": "#C8B898"
+				"tint": "#DCCCAC"
 			}
 		}
 	]

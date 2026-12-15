@@ -772,8 +772,8 @@ def trap_maker():
 def quick_feet():
     # Dusty legs: pale dust on the legs under the robe, thick at the feet
     # and thinner up the shins, in uneven specks.
-    dust = Mark("#C8B898", alpha=200)
-    thin = Mark("#C8B898", alpha=120)
+    dust = Mark("#DCCCAC", alpha=230)
+    thin = Mark("#DCCCAC", alpha=150)
     for x, y in LEG.cells(SIDES, rows=(8, 9, 10, 11)):
         r = y - 26
         n = noise100(x, y, 9501)
