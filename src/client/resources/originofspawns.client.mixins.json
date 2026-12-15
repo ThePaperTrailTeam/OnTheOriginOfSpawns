@@ -28,6 +28,7 @@
 		"DonkeyRendererMixin",
 		"DrownedOuterLayerMixin",
 		"ElderGuardianRendererMixin",
+		"EnderDragonRendererMixin",
 		"EndermanRendererMixin",
 		"EndermiteRendererMixin",
 		"CowRendererMixin",

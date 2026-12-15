@@ -310,6 +310,7 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			checkMarkAndModel(context, singleplayer, EntityTypes.WARDEN, "test_warden_mark",
 					Identifier.withDefaultNamespace("textures/entity/warden/warden.png"), "warden");
 			checkGlowMask(context);
+			checkDragon(context, singleplayer);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
@@ -1326,6 +1327,58 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 				return "Cannot read the spots: " + exception;
 			}
 		});
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that the ender dragon renderer draws the dragon with the gene marks and draws its gene model. The renderer
+	 * of the dragon is not a living entity renderer, so the check calls its submit with a collector that records.
+	 */
+	private static void checkDragon(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_dragon_mark");
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			spawn(player, EntityTypes.ENDER_DRAGON, player.position().add(0.0, 4.0, 12.0), List.of(mark));
+		});
+		context.waitTicks(20);
+		String failure = context.computeOnClient(client -> {
+			var dragon = client.level.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EnderDragon.class,
+					client.player.getBoundingBox().inflate(32.0)).stream().findFirst().orElse(null);
+			if (dragon == null) {
+				return "The client has no ender dragon";
+			}
+			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+			var state = (net.minecraft.client.renderer.entity.state.EnderDragonRenderState) dispatcher.extractEntity(dragon, 1.0F);
+			Identifier[] texture = {null};
+			int[] parts = {0};
+			SubmitNodeCollector collector = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
+					new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, args) -> {
+						if (method.getName().equals("submitModelPart")) {
+							parts[0]++;
+						} else if (method.getName().equals("submitModel") && args.length > 3 && args[3] instanceof Identifier id
+								&& texture[0] == null) {
+							texture[0] = id;
+						}
+						return method.getReturnType().isInstance(proxy) ? proxy : null;
+					});
+			@SuppressWarnings("unchecked")
+			var renderer = (net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.boss.enderdragon.EnderDragon,
+					net.minecraft.client.renderer.entity.state.EnderDragonRenderState>) dispatcher.getRenderer(dragon);
+			renderer.submit(state, new PoseStack(), collector, new net.minecraft.client.renderer.state.level.CameraRenderState());
+			Identifier base = Identifier.withDefaultNamespace("textures/entity/enderdragon/dragon.png");
+			if (texture[0] == null || texture[0].equals(base)) {
+				return "The dragon renderer draws the base texture, with no gene marks";
+			}
+			String region = checkRegionMark(client, base, texture[0], "ender_dragon");
+			if (region != null) {
+				return region;
+			}
+			return parts[0] > 0 ? null : "The dragon renderer draws no part of the gene model";
+		});
+		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.ENDER_DRAGON, dragon -> true)
+				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);
 		}
