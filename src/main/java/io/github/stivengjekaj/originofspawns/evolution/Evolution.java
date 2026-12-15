@@ -980,6 +980,7 @@ public final class Evolution {
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
 		io.github.stivengjekaj.originofspawns.finch.BeakPools.get(server).daily();
+		io.github.stivengjekaj.originofspawns.finch.Finch.dawn(server);
 		Convergence.check(server, pools, Convergences.get(server));
 		io.github.stivengjekaj.originofspawns.notebook.PoolHistory.get(server).record(pools, Extinctions.get(server), day);
 	}

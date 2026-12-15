@@ -106,6 +106,7 @@
 			"io.github.stivengjekaj.originofspawns.test.MimicryTest",
 			"io.github.stivengjekaj.originofspawns.test.HoundshotTest",
 			"io.github.stivengjekaj.originofspawns.test.BeakPoolTest",
+			"io.github.stivengjekaj.originofspawns.test.FinchTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",
