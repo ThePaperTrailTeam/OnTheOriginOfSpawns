@@ -9,5 +9,6 @@
 			}
 		}
 	],
-	"model": "originofspawns:wide_breath_glow"
+	"model": "originofspawns:wide_breath_glow",
+	"glow_layer": "originofspawns:textures/gene_marks/wide_breath_glow_layer.png"
 }

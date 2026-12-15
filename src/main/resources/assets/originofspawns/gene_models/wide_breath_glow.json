@@ -4,24 +4,6 @@
 	"texture_height": 32,
 	"parts": [
 		{
-			"bone": "jaw",
-			"uv": [
-				0,
-				0
-			],
-			"from": [
-				-5,
-				4.05,
-				-15
-			],
-			"size": [
-				10,
-				0,
-				14
-			],
-			"glow": true
-		},
-		{
 			"bone": "head",
 			"uv": [
 				0,

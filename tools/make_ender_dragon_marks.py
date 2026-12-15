@@ -21,8 +21,9 @@ draws over the marks, as in vanilla. The parts:
 Each gene keeps to its own zone:
 - The head. Ender Escort has the eyes and the skin round them. Breath Volley
   has the jaw and the low rows of the upper lip. Wide Breath has the
-  nostrils and the bottom of the jaw, and the gene model wide_breath_glow,
-  which glows. Lift Roar adds the gene model lift_roar_horns.
+  nostrils and the bottom of the jaw. Its throat glows as a texture glow,
+  gene_marks/wide_breath_glow_layer.png, and the gene model wide_breath_glow
+  glows at the nostrils and in the seams of the mouth, outside the mouth. Lift Roar adds the gene model lift_roar_horns.
 - The spine. Caged Crystals has the scales of the neck, the tail, and the
   back.
 - The body. Arrow Scales has the back, the top face of the body. Crystal
@@ -36,6 +37,9 @@ Only the crystal and the breath glow, as the design says: Crystal Regrowth
 and Wide Breath.
 This script needs Pillow.
 """
+import json
+import os
+
 from PIL import Image
 
 from bred_marks import Box, Mark, blob, noise100, put, vary, write_species
@@ -140,8 +144,9 @@ def crystal_regrowth_model():
 
 def wide_breath():
     # A purple glow in the throat and the nostrils: the nostrils and the low
-    # jaw are a hot purple. The light is the gene model wide_breath_glow,
-    # which glows.
+    # jaw are a hot purple. The throat glows as a texture glow: see
+    # write_glow_layer. The gene model wide_breath_glow glows at the
+    # nostrils and in the seams of the mouth.
     hot = Mark(PURPLE, alpha=240)
     put(hot, NOSTRIL.cells(("front", "top")))
     put(hot, JAW.cells("bottom"))
@@ -159,23 +164,18 @@ def wide_breath():
 
 
 def wide_breath_model():
-    # The light of the breath: a sheet of purple light under the jaw, and a
-    # glow in front of each nostril, at full light.
+    # The light of the breath: a glow in front of each nostril, and in the
+    # seam of the mouth on each side, at full light. No part is in the
+    # mouth: the throat glows as a texture glow.
     im = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
-
-    def throat(f, x, y):
-        n = noise100(x, y, 2303)
-        return "#F0A0FF" if n < 20 else PURPLE if n < 75 else None
-    paint_box(im, 0, 0, 10, 0, 14, throat)
     paint_box(im, 0, 20, 4, 3, 0, lambda f, x, y: "#F0A0FF" if 0 < x < 3 and y < 2 else PURPLE)
 
     def seam(f, x, y):
         return "#F0A0FF" if noise100(x, 0, 2304) < 30 else PURPLE if noise100(x, 1, 2305) < 80 else None
     paint_box(im, 0, 10, 0, 2, 16, seam)
-    # The light shows in the throat, at the nostrils, and in the seam of the
-    # mouth on each side, between the lip and the jaw.
+    # The light shows at the nostrils, and in the seam of the mouth on each
+    # side, between the lip and the jaw.
     parts = [
-        {"bone": "jaw", "uv": [0, 0], "from": [-5, 4.05, -15], "size": [10, 0, 14], "glow": True},
         {"bone": "head", "uv": [0, 20], "from": [-6, -3.5, -22.05], "size": [4, 3, 0], "glow": True},
         {"bone": "head", "uv": [0, 20], "from": [2, -3.5, -22.05], "size": [4, 3, 0], "glow": True},
         {"bone": "head", "uv": [0, 10], "from": [-6.05, 3, -24], "size": [0, 2, 16], "glow": True},
@@ -347,5 +347,36 @@ MODELS = {
 KEEP = (DARK, PALE, PURPLE, PINK, CRYSTAL, EMBER, "#3A6A88", "#5A1040", "#5A4E4A", "#8A7AA0", "#5A5860")
 
 
+GLOW_LAYER = "wide_breath_glow_layer"
+
+
+def write_glow_layer():
+    """Write the texture glow of the throat of Wide Breath.
+
+    The image is in the UV of the dragon texture, 256 x 256. Its pixels are
+    the hot purple of the low jaw and the nostrils, with the noise of the
+    mark, and the rest is clear. The gene visual names it in "glow_layer":
+    the game draws these pixels at full light, over the mob.
+    """
+    hot = wide_breath()[0]
+    image = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    purple, light = (int(PURPLE[1:3], 16), int(PURPLE[3:5], 16), int(PURPLE[5:7], 16)), (0xF0, 0xA0, 0xFF)
+    for (x, y), gray in hot.pixels.items():
+        k = gray / 255
+        base = light if noise100(x, y, 2303) < 20 else purple
+        image.putpixel((x, y), tuple(round(c * k) for c in base) + (255,))
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                          "../src/main/resources/assets/originofspawns/textures/gene_marks")
+    image.save(os.path.join(folder, GLOW_LAYER + ".png"))
+    path = os.path.join(folder, "../../gene_visuals/wide_breath.json")
+    with open(path) as f:
+        visual = json.load(f)
+    visual["glow_layer"] = "originofspawns:textures/gene_marks/" + GLOW_LAYER + ".png"
+    with open(path, "w") as f:
+        json.dump(visual, f, indent="\t")
+        f.write("\n")
+
+
 if __name__ == "__main__":
     write_species(GENES, MODELS, REGION_MAP, TEXTURES, "ender dragon genes", depth=0.5, keep=KEEP)
+    write_glow_layer()
