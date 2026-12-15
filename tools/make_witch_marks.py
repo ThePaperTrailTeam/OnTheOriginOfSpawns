@@ -505,7 +505,7 @@ def coven_call():
     # shadow.
     line = Mark("#3A2418")
     wart = Mark("#5A7A3A")
-    shadow = Mark("#4A3024", alpha=200)
+    shadow = Mark("#3E281C", alpha=235)
     x0, y0 = NOSE["front"][:2]
     line.put([(x0, y0), (x0, y0 + 1), (x0 + 1, y0 + 2), (x0 + 1, y0 + 3)])
     wart.put((x0, y0 + 3))
@@ -513,8 +513,14 @@ def coven_call():
     line.put([(x0 + 1, y0 + 1), (x0, y0 + 2), (x0, y0 + 3)])
     x0, y0 = NOSE["left"][:2]
     line.put([(x0, y0 + 1), (x0 + 1, y0 + 2), (x0 + 1, y0 + 3)])
-    x0, y0 = NOSE["bottom"][:2]
-    shadow.put([(x0, y0), (x0 + 1, y0 + 1)])
+    # The whole nose is in its own shadow, with the noise of the skin, so
+    # that the long nose reads at 16 blocks.
+    for face in ("right", "left", "front", "bottom", "top"):
+        x0, y0, w, h = NOSE[face]
+        for y in range(y0, y0 + h):
+            for x in range(x0, x0 + w):
+                if (x, y) not in line.pixels and (x, y) not in wart.pixels:
+                    shadow.put((x, y), 205 + noise100(x, y, 4991) * 50 // 100)
     return [line, wart, shadow]
 
 

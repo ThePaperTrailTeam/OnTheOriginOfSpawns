@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/coven_call_2.png",
-				"tint": "#4A3024"
+				"tint": "#3E281C"
 			}
 		}
 	]
