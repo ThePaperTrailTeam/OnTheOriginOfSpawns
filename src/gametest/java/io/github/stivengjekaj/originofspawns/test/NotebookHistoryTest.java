@@ -99,6 +99,12 @@ public class NotebookHistoryTest {
 				rising, true, true, pressure)), "message.originofspawns.extinct", "an extinct species");
 		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
 				java.util.List.of(), false, false, pressure)), "prediction.originofspawns.stable", "no history is stable");
+		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
+				stable, false, false, true, pressure)), "prediction.originofspawns.drifting",
+				"a pool that drifts with no rise of 1 point is drifting");
+		helper.assertValueEqual(text(io.github.stivengjekaj.originofspawns.notebook.Predictions.of(ZOMBIE, BiomeCategory.HOT,
+				rising, false, false, true, pressure)), "prediction.originofspawns.change",
+				"a rise of more than 1 point by selection is a change, also in a drift");
 		helper.succeed();
 	}
 

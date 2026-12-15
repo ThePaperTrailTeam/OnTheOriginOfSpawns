@@ -44,9 +44,28 @@ public final class Predictions {
 		Extinctions.Key key = new Extinctions.Key(species, category);
 		long day = server.overworld().getGameTime() / TICKS_PER_DAY;
 		var genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
-		return of(species, category, PoolHistory.get(server).samples(species, category), extinctions.isExtinct(key),
-				extinctions.kills(key, day) >= Extinction.WARNING_KILLS,
+		List<PoolHistory.Sample> samples = PoolHistory.get(server).samples(species, category);
+		boolean drifting = io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.get(server).drifting(
+				io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.PoolRef.of(species, category), day);
+		return of(species, category, samples, extinctions.isExtinct(key),
+				extinctions.kills(key, day) >= Extinction.WARNING_KILLS, drifting,
 				gene -> Optional.ofNullable(genes.getValue(gene)).map(found -> found.counters().identifier()));
+	}
+
+	/** A pool that drifts shows "drifting" when no gene rose by more than this by selection. */
+	public static final float DRIFT_RISE = 0.01F;
+
+	/**
+	 * Returns the prediction from the samples of the pool, the oldest first. A pool that drifted on 2 of the last 3
+	 * days, with no gene that rose by more than 1 point, is "drifting".
+	 */
+	public static Component of(Identifier species, BiomeCategory category, List<PoolHistory.Sample> samples,
+			boolean extinct, boolean rare, boolean drifting, Function<Identifier, Optional<Identifier>> pressure) {
+		if (!extinct && !rare && drifting && rising(samples, DRIFT_RISE).isEmpty()) {
+			return Component.translatable("prediction.originofspawns.drifting", Extinction.plural(species),
+					Extinction.biomes(category));
+		}
+		return of(species, category, samples, extinct, rare, pressure);
 	}
 
 	/**
