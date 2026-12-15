@@ -49,6 +49,10 @@ public abstract class AnimalMixin {
 	@org.spongepowered.asm.mixin.injection.Inject(method = "finalizeSpawnChildFromBreeding", at = @At("HEAD"))
 	private void originofspawns$recordParents(ServerLevel level, net.minecraft.world.entity.animal.Animal partner,
 			net.minecraft.world.entity.AgeableMob baby, org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+		// A sniffer lays an egg item, and it passes no baby.
+		if (baby == null) {
+			return;
+		}
 		io.github.stivengjekaj.originofspawns.evolution.Breeding.recordParents(baby,
 				(net.minecraft.world.entity.animal.Animal) (Object) this, partner);
 		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onBred((net.minecraft.world.entity.animal.Animal) (Object) this,
