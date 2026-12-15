@@ -140,6 +140,9 @@ public class SpeciesPages {
 		if (screen.speciesTab() == NotebookScreen.SpeciesTab.FAMILIES) {
 			initFamilies(page);
 		}
+		if (screen.speciesTab() == NotebookScreen.SpeciesTab.HISTORY) {
+			initFossilPoints(page);
+		}
 		if (screen.speciesTab() == NotebookScreen.SpeciesTab.HISTORY && screen.visible(NotebookScreen.Chapter.WORLD)) {
 			screen.add(Button.builder(Component.translatable(WorldPages.KEYS + "world_history.back_link"), ignored -> {
 				WorldHistoryPages.select(WorldHistoryPages.Filter.SPECIES, 0);
@@ -871,6 +874,7 @@ public class SpeciesPages {
 		Component last = Component.translatable("screen.originofspawns.notebook.history.day", history.firstDay() + days - 1);
 		graphics.text(font, first, left, bottom + 3, BookArt.FADED_INK, false);
 		graphics.text(font, last, right - font.width(last), bottom + 3, BookArt.FADED_INK, false);
+		drawFossilPoints(graphics, page, history, left, right, bottom);
 		// The lines, with a dot at the end of each. The legend under the chart gives the full names.
 		int legend = bottom + 16;
 		for (int gene = 0; gene < history.genes().size(); gene++) {
@@ -893,6 +897,60 @@ public class SpeciesPages {
 			Identifier id = history.genes().get(gene);
 			legend = BookArt.wrapped(graphics, font, geneName(id), x + 14, legend, screen.pageWidth() - 14,
 					knownGene(id) ? color : BookArt.PENCIL, 2) + 1;
+		}
+	}
+
+	// The fossil points: one bone mark on the chart for each fossil that the player found of the species in the category.
+
+	private static final int BONE_MARK = 0xFF6B5B45;
+
+	private List<io.github.stivengjekaj.originofspawns.fossil.FossilData> fossilPoints(NotebookPayload.Page page) {
+		var fossils = screen.fossils();
+		if (fossils == null) {
+			return List.of();
+		}
+		return fossils.fossils().stream().filter(fossil -> fossil.species().equals(page.species())
+				&& fossil.category().filter(screen.category()::equals).isPresent()).toList();
+	}
+
+	/**
+	 * Returns the x of the point of a fossil. A fossil from before the first day of the chart stands at its left edge.
+	 */
+	private static int fossilX(io.github.stivengjekaj.originofspawns.fossil.FossilData fossil, NotebookPayload.History history,
+			int left, int right) {
+		long day = fossil.day() - history.firstDay();
+		return dayX((int) Math.clamp(day, 0L, history.days() - 1L), history.days(), left, right);
+	}
+
+	private NotebookPayload.History history(NotebookPayload.Page page) {
+		return page.history().stream().filter(line -> line.category() == screen.category()).findFirst().orElse(null);
+	}
+
+	private void initFossilPoints(NotebookPayload.Page page) {
+		NotebookPayload.History history = history(page);
+		if (history == null || history.days() == 0 || history.genes().isEmpty()) {
+			return;
+		}
+		int left = screen.rightX() + 16;
+		int right = screen.rightX() + screen.pageWidth() - 3;
+		int bottom = screen.contentTop() + 4 + CHART_HEIGHT;
+		for (var fossil : fossilPoints(page)) {
+			int px = fossilX(fossil, history, left, right);
+			Component tip = Component.translatable(FossilBookPages.KEYS + "entry", fossil.day(),
+					Component.translatable(FossilBookPages.KEYS + "category." + screen.category().getSerializedName()),
+					Component.translatable(fossil.family().translationKey()));
+			screen.hit(px - 2, bottom - 7, 5, 5, tip, ignored -> {
+				FossilBookPages.select(page.species());
+				screen.show(NotebookScreen.Chapter.FOSSILS);
+			});
+		}
+	}
+
+	private void drawFossilPoints(GuiGraphicsExtractor graphics, NotebookPayload.Page page, NotebookPayload.History history,
+			int left, int right, int bottom) {
+		for (var fossil : fossilPoints(page)) {
+			int px = fossilX(fossil, history, left, right);
+			graphics.fill(px - 1, bottom - 6, px + 2, bottom - 3, fossil.lost() ? BookArt.GOLD_INK : BONE_MARK);
 		}
 	}
 

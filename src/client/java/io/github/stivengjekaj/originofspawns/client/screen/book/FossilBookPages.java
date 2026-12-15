@@ -36,6 +36,13 @@ public class FossilBookPages {
 	private static Identifier selected;
 	private final NotebookScreen screen;
 
+	/**
+	 * Selects the species to show, for a click on a fossil point of the species chart.
+	 */
+	public static void select(Identifier species) {
+		selected = species;
+	}
+
 	public FossilBookPages(NotebookScreen screen) {
 		this.screen = screen;
 	}
