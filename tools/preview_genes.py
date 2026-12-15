@@ -2279,6 +2279,9 @@ def cubes_of(tex, genes, baby=False):
                    "texture": MOB["collar"], "scale": 1.0} for b, uv, f, s, m in body]
     if MOB["grow"] != 1:
         cubes = [grow(c, MOB["grow"]) for c in cubes]
+    if MOB.get("nocull"):
+        for c in cubes:
+            c["nocull"] = True
     return cubes
 
 
@@ -3181,6 +3184,107 @@ add_bred("wandering_trader", "assets/minecraft/textures/entity/wandering_trader/
          WANDERING_TRADER_EXTRA, [(-35, 15), (145, 20), (-90, 5)], PILLAGER_COAT + VILLAGER_HAT)
 
 
+# The fish. Their textures are 32x32. The fins are flat: a box with a
+# size of 0 on one axis. The views of the fish look at them from the side
+# and from above.
+COD_FAMILIES = {
+    "schoolers": ["tight_school", "bait_ball"], "swiftfins": ["quick_fin", "flash_turn"],
+    "deepdwellers": ["cold_blood", "deep_diver"], "shadowbacks": ["countershade", "kelp_hide"],
+    "shorehuggers": ["gulp_air", "flop_back"],
+}
+COD_PIVOTS = {
+    "body": (0, 22, 0), "head": (0, 22, 0), "nose": (0, 22, -3),
+    "right_fin": (-1, 23, 0, 0, 0, -45), "left_fin": (1, 23, 0, 0, 0, 45),
+    "tail_fin": (0, 22, 7), "top_fin": (0, 20, 0),
+}
+COD_CUBES = [
+    ("body", (0, 0), (-1, -2, 0), (2, 4, 7), False),
+    ("head", (11, 0), (-1, -2, -3), (2, 4, 3), False),
+    ("nose", (0, 0), (-1, -2, -1), (2, 3, 1), False),
+    ("right_fin", (22, 1), (-2, 0, -1), (2, 0, 2), False),
+    ("left_fin", (22, 4), (0, 0, -1), (2, 0, 2), False),
+    ("tail_fin", (22, 3), (0, -2, 0), (0, 4, 4), False),
+    ("top_fin", (20, -6), (0, -1, -1), (0, 1, 6), False),
+]
+FISH_FRAME, FISH_CLOSEUP = (14, -10, 28, 22), ((30, 24), (0, 20))
+FISH_VIEWS = [(-35, 15), (145, 20), (-90, 5)]
+NOCULL = set()
+
+
+def wild_extra(families):
+    """The extra columns of the sheets of a wild species: its first gene of each family."""
+    return bred_extra(families, {k: v[:1] for k, v in families.items()}, next(iter(families)))
+
+
+NOCULL.update(("cod", "salmon", "tropical_fish", "tropical_fish_b"))
+add_bred("cod", "assets/minecraft/textures/entity/fish/cod.png", COD_CUBES, COD_PIVOTS, FISH_FRAME, FISH_CLOSEUP,
+         COD_FAMILIES, wild_extra(COD_FAMILIES), FISH_VIEWS)
+
+# The salmon, from SalmonModel: a body in two parts, a head, a tail fin on
+# the back part, two top fins, and two side fins.
+SALMON_FAMILIES = {
+    "upstreamers": ["current_rider", "river_homing"], "bulkfins": ["big_run", "thick_flesh"],
+    "skyleapers": ["high_breach", "rapids_leap"], "searunners": ["salt_tolerance", "deep_run"],
+    "silverskins": ["mirror_scales", "run_red"],
+}
+SALMON_PIVOTS = {
+    "body_front": (0, 20, -7.2), "body_back": (0, 20, 0.8), "head": (0, 20, -7.2), "back_fin": (0, 20, 8.8),
+    "top_front_fin": (0, 15.5, -2.2), "top_back_fin": (0, 15.5, -0.2),
+    "right_fin": (-1.5, 21.5, -7.2, 0, 0, -45), "left_fin": (1.5, 21.5, -7.2, 0, 0, 45),
+}
+SALMON_CUBES = [
+    ("body_front", (0, 0), (-1.5, -2.5, 0), (3, 5, 8), False),
+    ("body_back", (0, 13), (-1.5, -2.5, 0), (3, 5, 8), False),
+    ("head", (22, 0), (-1, -2, -3), (2, 4, 3), False),
+    ("back_fin", (20, 10), (0, -2.5, 0), (0, 5, 6), False),
+    ("top_front_fin", (2, 1), (0, 0, 0), (0, 2, 3), False),
+    ("top_back_fin", (0, 2), (0, 0, 0), (0, 2, 4), False),
+    ("right_fin", (-4, 0), (-2, 0, 0), (2, 0, 2), False),
+    ("left_fin", (0, 0), (0, 0, 0), (2, 0, 2), False),
+]
+add_bred("salmon", "assets/minecraft/textures/entity/fish/salmon.png", SALMON_CUBES, SALMON_PIVOTS,
+         (20, -3, 40, 34), ((42, 36), (0, 20)), SALMON_FAMILIES, wild_extra(SALMON_FAMILIES), FISH_VIEWS)
+
+# The tropical fish, from TropicalFishSmallModel (shape a) and
+# TropicalFishLargeModel (shape b). The texture is the base texture of the
+# shape, in the base color, with a pattern texture over it in the pattern
+# color. The previews of the tropical fish put these together.
+TROPICAL_FISH_FAMILIES = {
+    "reefblenders": ["coral_blend", "sand_blend"], "falseyes": ["tail_eye", "eye_bar"],
+    "bluffers": ["puffer_bluff", "fin_flare"], "cleaners": ["cleaner_dance", "parasite_pick"],
+    "reefschoolers": ["mixed_shoal", "coral_home"],
+}
+TROPICAL_A_PIVOTS = {
+    "body": (0, 22, 0), "tail": (0, 22, 3), "right_fin": (-1, 22.5, 0, 0, 45, 0),
+    "left_fin": (1, 22.5, 0, 0, -45, 0), "top_fin": (0, 20.5, -3),
+}
+TROPICAL_A_CUBES = [
+    ("body", (0, 0), (-1, -1.5, -3), (2, 3, 6), False),
+    ("tail", (22, -6), (0, -1.5, 0), (0, 3, 6), False),
+    ("right_fin", (2, 16), (-2, -1, 0), (2, 2, 0), False),
+    ("left_fin", (2, 12), (0, -1, 0), (2, 2, 0), False),
+    ("top_fin", (10, -5), (0, -3, 0), (0, 3, 6), False),
+]
+TROPICAL_B_PIVOTS = {
+    "body": (0, 19, 0), "tail": (0, 19, 3), "right_fin": (-1, 20, 0, 0, 45, 0),
+    "left_fin": (1, 20, 0, 0, -45, 0), "top_fin": (0, 16, -3), "bottom_fin": (0, 22, -3),
+}
+TROPICAL_B_CUBES = [
+    ("body", (0, 20), (-1, -3, -3), (2, 6, 6), False),
+    ("tail", (21, 16), (0, -3, 0), (0, 6, 5), False),
+    ("right_fin", (2, 16), (-2, 0, 0), (2, 2, 0), False),
+    ("left_fin", (2, 12), (0, 0, 0), (2, 2, 0), False),
+    ("top_fin", (20, 11), (0, -4, 0), (0, 4, 6), False),
+    ("bottom_fin", (20, 21), (0, 0, 0), (0, 4, 6), False),
+]
+add_bred("tropical_fish", "assets/minecraft/textures/entity/fish/tropical_a.png", TROPICAL_A_CUBES,
+         TROPICAL_A_PIVOTS, FISH_FRAME, FISH_CLOSEUP, TROPICAL_FISH_FAMILIES,
+         wild_extra(TROPICAL_FISH_FAMILIES), FISH_VIEWS)
+add_bred("tropical_fish_b", "assets/minecraft/textures/entity/fish/tropical_b.png", TROPICAL_B_CUBES,
+         TROPICAL_B_PIVOTS, FISH_FRAME, FISH_CLOSEUP, TROPICAL_FISH_FAMILIES,
+         wild_extra(TROPICAL_FISH_FAMILIES), FISH_VIEWS)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
@@ -3279,6 +3383,9 @@ def set_mob(species):
     MOB["background"] = (GRAY if species in ("skeleton_horse", "polar_bear", "goat", "iron_golem",
                                              "iron_golem_cracked") or species in LLAMA_TEXTURES
                          or species in BRED_VIEWS else WHITE)
+    # The fish draw with no cull, so that their flat fins show from both
+    # sides.
+    MOB["nocull"] = species in NOCULL
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.
