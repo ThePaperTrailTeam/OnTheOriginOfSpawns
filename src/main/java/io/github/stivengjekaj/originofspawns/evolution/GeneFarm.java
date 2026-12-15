@@ -218,6 +218,10 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 5 == 0 && mob.getControllingPassenger() instanceof Player) {
+			GeneEffects.of(mob).filter(GeneEffect.RamPath.class::isInstance).map(GeneEffect.RamPath.class::cast).findFirst()
+					.ifPresent(ram -> ramPath(mob, level, ram, mob.getDeltaMovement()));
+		}
 		if (mob.tickCount % 10 == 0) {
 			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 				if (effect instanceof GeneEffect.AlarmCall alarm) {
@@ -1023,5 +1027,36 @@ public final class GeneFarm {
 					dawn.radius() / 16.0F, 0.6F);
 		}
 		return true;
+	}
+
+	/**
+	 * Pushes the hostile mobs in the path of a fast mob aside and hurts them.
+	 *
+	 * @param motion the motion of the mob in this tick
+	 * @return the number of hostile mobs that the mob pushed
+	 */
+	public static int ramPath(Mob mob, ServerLevel level, GeneEffect.RamPath ram, net.minecraft.world.phys.Vec3 motion) {
+		net.minecraft.world.phys.Vec3 flat = motion.multiply(1.0, 0.0, 1.0);
+		if (flat.length() < ram.minSpeed()) {
+			return 0;
+		}
+		net.minecraft.world.phys.Vec3 forward = flat.normalize();
+		net.minecraft.world.phys.Vec3 front = mob.position().add(forward.scale(mob.getBbWidth() / 2.0 + 1.0));
+		int pushed = 0;
+		for (Mob enemy : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(front, front).inflate(1.2, 1.0, 1.2),
+				other -> other instanceof net.minecraft.world.entity.monster.Enemy && other.isAlive() && other != mob)) {
+			net.minecraft.world.phys.Vec3 side = new net.minecraft.world.phys.Vec3(-forward.z, 0.0, forward.x);
+			if (enemy.position().subtract(mob.position()).dot(side) < 0.0) {
+				side = side.scale(-1.0);
+			}
+			// A push of 0.5 moves a mob about 3 blocks, so the push for the blocks is a sixth of them.
+			double strength = ram.blocks() / 6.0;
+			// The hurt gives a knockback, so the push aside comes after it.
+			enemy.hurtServer(level, level.damageSources().mobAttack(mob), ram.damage());
+			enemy.setDeltaMovement(enemy.getDeltaMovement().add(side.scale(strength)).add(0.0, strength * 0.4, 0.0));
+			enemy.needsSync = true;
+			pushed++;
+		}
+		return pushed;
 	}
 }

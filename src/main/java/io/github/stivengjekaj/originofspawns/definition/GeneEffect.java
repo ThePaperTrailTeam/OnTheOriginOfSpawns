@@ -496,7 +496,8 @@ public sealed interface GeneEffect {
 			Map.entry("attribute_after", AttributeAfter.CODEC),
 			Map.entry("rear_chance", RearChance.CODEC),
 			Map.entry("rider_fall", RiderFall.CODEC),
-			Map.entry("air_speed", AirSpeed.CODEC)
+			Map.entry("air_speed", AirSpeed.CODEC),
+			Map.entry("ram_path", RamPath.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8607,6 +8608,23 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "air_speed";
+		}
+	}
+
+	/**
+	 * While a player rides the mob at the minimum speed or more, it pushes the hostile mobs in its path this many blocks
+	 * aside, and hurts them for the damage. Ram Charge: 2 blocks, 2 damage.
+	 */
+	record RamPath(float damage, float blocks, float minSpeed) implements GeneEffect {
+		public static final MapCodec<RamPath> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 40.0F).optionalFieldOf("damage", 2.0F).forGetter(RamPath::damage),
+				Codec.floatRange(0.5F, 8.0F).optionalFieldOf("blocks", 2.0F).forGetter(RamPath::blocks),
+				Codec.floatRange(0.0F, 2.0F).optionalFieldOf("min_speed", 0.2F).forGetter(RamPath::minSpeed)
+		).apply(instance, RamPath::new));
+
+		@Override
+		public String type() {
+			return "ram_path";
 		}
 	}
 }

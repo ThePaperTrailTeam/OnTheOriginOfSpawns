@@ -92,4 +92,22 @@ public class HorseEffectsTest {
 				"the push in the air is 2.6 times as strong: " + cleanAir + " to " + plainAir);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aRamChargeHorsePushesTheHostileMobsInItsPathAndHurtsThem(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Horse horse = horse(helper, new BlockPos(1, 1, 3));
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(3, 1, 3));
+		var cow = HabitatSocialTest.mob(helper, EntityTypes.COW, new BlockPos(3, 1, 4));
+		float health = zombie.getHealth();
+		var ram = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.RamPath(2.0F, 2.0F, 0.2F);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ramPath(horse, level, ram,
+				new net.minecraft.world.phys.Vec3(0.1, 0.0, 0.0)), 0, "too slow for a ram");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ramPath(horse, level, ram,
+				new net.minecraft.world.phys.Vec3(0.4, 0.0, 0.0)), 1, "the horse rams the zombie, not the cow");
+		helper.assertTrue(zombie.getHealth() < health, "the zombie takes damage");
+		helper.assertTrue(Math.abs(zombie.getDeltaMovement().z) > 0.2, "the zombie goes aside");
+		helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "the cow takes no damage");
+		helper.succeed();
+	}
 }
