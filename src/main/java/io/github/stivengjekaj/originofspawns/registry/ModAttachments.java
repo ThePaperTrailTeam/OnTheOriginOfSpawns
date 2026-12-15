@@ -702,6 +702,11 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Boolean> ROLL_EXTENDED = AttachmentRegistry.create(OriginOfSpawns.id("roll_extended"));
 
+	/**
+	 * The last game time when a strider was warm. The game does not save it.
+	 */
+	public static final AttachmentType<Long> WARM_AT = AttachmentRegistry.create(OriginOfSpawns.id("warm_at"));
+
 	private ModAttachments() {
 	}
 

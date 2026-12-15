@@ -3446,4 +3446,26 @@ public final class GeneBehaviors {
 		return (int) Math.round(GeneEffects.of(mob).filter(GeneEffect.RollDelay.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.RollDelay) effect).seconds()).sum() * 20.0);
 	}
+
+	/**
+	 * Returns the cold flag of a strider with its stay warm genes: it stays warm for their seconds after it was warm, and
+	 * while their state is true.
+	 *
+	 * @param cold the vanilla flag
+	 */
+	public static boolean strideCold(net.minecraft.world.entity.Mob strider, boolean cold) {
+		long now = strider.level().getGameTime();
+		if (!cold) {
+			strider.setAttached(ModAttachments.WARM_AT, now);
+			return false;
+		}
+		long warmAt = strider.getAttachedOrElse(ModAttachments.WARM_AT, Long.MIN_VALUE / 2);
+		for (GeneEffect effect : GeneEffects.of(strider).toList()) {
+			if (effect instanceof GeneEffect.StayWarm warm && (now - warmAt <= warm.seconds() * 20.0F
+					|| warm.when().map(when -> GeneCombat.test(strider, when)).orElse(false))) {
+				return false;
+			}
+		}
+		return true;
+	}
 }

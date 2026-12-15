@@ -154,6 +154,11 @@ public final class GeneCombat {
 				|| state.is(net.minecraft.world.level.block.Blocks.LARGE_FERN) || state.is(net.minecraft.world.level.block.Blocks.BUSH);
 	}
 
+	private static boolean onLava(LivingEntity entity) {
+		return entity.level().getFluidState(entity.blockPosition()).is(net.minecraft.tags.FluidTags.LAVA)
+				|| entity.level().getFluidState(entity.blockPosition().below()).is(net.minecraft.tags.FluidTags.LAVA);
+	}
+
 	private static boolean flatGround(LivingEntity entity) {
 		if (!entity.onGround()) {
 			return false;
@@ -324,6 +329,10 @@ public final class GeneCombat {
 			case ROLLED_UP -> entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo armadillo && armadillo.isScared();
 			case JUST_UNROLLED -> entity.level().getGameTime() - entity.getAttachedOrElse(ModAttachments.UNROLL_AT, -1000L) <= 60L;
 			case STILL_IN_DAY -> !entity.level().isDarkOutside() && entity.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
+			case ON_LAVA -> onLava(entity);
+			case OFF_LAVA -> !onLava(entity);
+			case RIDDEN_ON_LAVA -> onLava(entity) && entity.getControllingPassenger() instanceof Player;
+			case STILL -> entity.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
 			case SCRUBLAND -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case MOSSY_BIOME -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES)

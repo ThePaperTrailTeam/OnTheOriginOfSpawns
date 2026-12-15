@@ -566,7 +566,10 @@ public sealed interface GeneEffect {
 			Map.entry("roll_delay", RollDelay.CODEC),
 			Map.entry("bug_lick", BugLick.CODEC),
 			Map.entry("mob_aura", MobAura.CODEC),
-			Map.entry("den_run", DenRun.CODEC)
+			Map.entry("den_run", DenRun.CODEC),
+			Map.entry("stay_warm", StayWarm.CODEC),
+			Map.entry("rider_effect", RiderEffect.CODEC),
+			Map.entry("fever_run", FeverRun.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1116,7 +1119,23 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a savanna or a badlands biome.
 		 */
-		SCRUBLAND;
+		SCRUBLAND,
+		/**
+		 * The mob is on or in lava.
+		 */
+		ON_LAVA,
+		/**
+		 * The mob is not on or in lava.
+		 */
+		OFF_LAVA,
+		/**
+		 * A player rides the mob on lava.
+		 */
+		RIDDEN_ON_LAVA,
+		/**
+		 * The mob does not move.
+		 */
+		STILL;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -9946,6 +9965,55 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "den_run";
+		}
+	}
+
+	/**
+	 * Out of lava, a strider gets cold only after the seconds, and never while the state is true. Values from the strider
+	 * design: Emberbloods 4, 6, and 10 seconds. Warm Core: always. Soul Warmth: on soul ground.
+	 */
+	record StayWarm(float seconds, Optional<When> when) implements GeneEffect {
+		public static final MapCodec<StayWarm> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 3600.0F).optionalFieldOf("seconds", 0.0F).forGetter(StayWarm::seconds),
+				When.CODEC.optionalFieldOf("when").forGetter(StayWarm::when)
+		).apply(instance, StayWarm::new));
+
+		@Override
+		public String type() {
+			return "stay_warm";
+		}
+	}
+
+	/**
+	 * While the state is true, a player that rides the mob gets the effect, renewed each second for the seconds. Rider
+	 * Shelter of the strider design: Fire Resistance for 3 seconds on lava.
+	 */
+	record RiderEffect(Holder<MobEffect> effect, float seconds, When when) implements GeneEffect {
+		public static final MapCodec<RiderEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(RiderEffect::effect),
+				Codec.floatRange(0.05F, 600.0F).optionalFieldOf("seconds", 3.0F).forGetter(RiderEffect::seconds),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(RiderEffect::when)
+		).apply(instance, RiderEffect::new));
+
+		@Override
+		public String type() {
+			return "rider_effect";
+		}
+	}
+
+	/**
+	 * When water or rain hurts the mob, it gets Speed for the seconds and runs to lava in the radius. Fever Blood of the
+	 * strider design: 3 seconds, 16 blocks.
+	 */
+	record FeverRun(float radius, float seconds) implements GeneEffect {
+		public static final MapCodec<FeverRun> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 16.0F).forGetter(FeverRun::radius),
+				Codec.floatRange(0.05F, 600.0F).optionalFieldOf("seconds", 3.0F).forGetter(FeverRun::seconds)
+		).apply(instance, FeverRun::new));
+
+		@Override
+		public String type() {
+			return "fever_run";
 		}
 	}
 }

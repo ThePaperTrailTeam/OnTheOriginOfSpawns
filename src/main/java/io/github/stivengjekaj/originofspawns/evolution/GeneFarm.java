@@ -265,7 +265,13 @@ public final class GeneFarm {
 		}
 		if (mob.tickCount % 20 == 0) {
 			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
-				if (effect instanceof GeneEffect.BugLick lick) {
+				if (effect instanceof GeneEffect.RiderEffect rider && GeneCombat.test(mob, rider.when())) {
+					for (net.minecraft.world.entity.Entity passenger : mob.getPassengers()) {
+						if (passenger instanceof Player player) {
+							player.addEffect(new MobEffectInstance(rider.effect(), Math.round(rider.seconds() * 20.0F)), mob);
+						}
+					}
+				} else if (effect instanceof GeneEffect.BugLick lick) {
 					bugLick(mob, level, lick);
 				} else if (effect instanceof GeneEffect.MobAura aura) {
 					mobAura(mob, level, aura);
@@ -482,6 +488,11 @@ public final class GeneFarm {
 	 * Runs the panic call of a mob that something hurt.
 	 */
 	public static void onHurt(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+		if (entity instanceof Mob mob && source.is(net.minecraft.world.damagesource.DamageTypes.DROWN)
+				&& mob.level() instanceof ServerLevel feverLevel) {
+			GeneEffects.of(mob).filter(GeneEffect.FeverRun.class::isInstance).map(GeneEffect.FeverRun.class::cast)
+					.findFirst().ifPresent(fever -> feverRun(mob, feverLevel, fever));
+		}
 		if (source.getEntity() instanceof Mob attacker && !(entity instanceof Player)
 				&& entity.level() instanceof ServerLevel huntLevel) {
 			GeneEffects.of(attacker).filter(GeneEffect.PackHunt.class::isInstance).map(GeneEffect.PackHunt.class::cast)
@@ -2459,5 +2470,31 @@ public final class GeneFarm {
 		}
 		armadillo.getNavigation().moveTo(found.getX() + 0.5, found.getY() + 1.0, found.getZ() + 0.5, 1.5);
 		return false;
+	}
+
+	/**
+	 * Gives the mob Speed, and sends it to the nearest lava in the radius.
+	 *
+	 * @return the place of the lava, or null
+	 */
+	public static net.minecraft.core.BlockPos feverRun(Mob mob, ServerLevel level, GeneEffect.FeverRun fever) {
+		mob.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED, Math.round(fever.seconds() * 20.0F)));
+		int r = (int) Math.ceil(fever.radius());
+		net.minecraft.core.BlockPos found = null;
+		double best = Double.MAX_VALUE;
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+				mob.blockPosition().offset(-r, -3, -r), mob.blockPosition().offset(r, 3, r))) {
+			if (level.getFluidState(pos).is(net.minecraft.tags.FluidTags.LAVA)) {
+				double distance = pos.distToCenterSqr(mob.position());
+				if (distance < best && distance <= fever.radius() * fever.radius()) {
+					best = distance;
+					found = pos.immutable();
+				}
+			}
+		}
+		if (found != null) {
+			mob.getNavigation().moveTo(found.getX() + 0.5, found.getY(), found.getZ() + 0.5, 1.3);
+		}
+		return found;
 	}
 }
