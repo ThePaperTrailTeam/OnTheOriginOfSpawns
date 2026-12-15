@@ -373,5 +373,48 @@ MODEL_GENES = {
 }
 
 
+# The donkey and the mule have no mane on their texture, so the mane of Ram
+# Charge does not show on them. They get their own visual of the gene, in
+# gene_visuals/donkey/ and gene_visuals/mule/, as the zombie villager has.
+# The engine uses it in place of the visual of the horse.
+LONG_EARS = ("donkey",)
+
+
+def ram_charge_crest():
+    # A thick, dark mane on the crest of the neck: the back face of the neck
+    # and the back 2 columns of its sides are dark, with lighter strands that
+    # run down. The front edge of the mane on the sides is ragged.
+    dark = Mark(DARK, alpha=225)
+    strand = Mark("#8A7466", alpha=210)
+    x0, y0, w, h = NECK.faces["back"]
+    cells = [(x0 + c, y0 + r) for c in range(w) for r in range(h)]
+    for r in range(12):
+        for c in (0, 1, 2):
+            if c < 2 or noise100(c, r, 2331) < 45:
+                cells += NECK.side(c, r, "back")
+    for x, y in cells:
+        run = (y + noise100(x, 0, 2332) % 4) // 3
+        if noise100(x, run, 2333) < 30:
+            strand.put((x, y), 210 + noise100(x, y, 2334) * 45 // 100)
+        else:
+            dark.put((x, y), 225 + noise100(x, y, 2335) * 30 // 100)
+    return [dark, strand]
+
+
+def write_long_ears():
+    import os
+    from bred_marks import mean_texture
+    from make_gene_marks import MARK_DIR, VISUAL_DIR, follow, write
+    tex = mean_texture([t for t in TEXTURES if t.rsplit("/", 1)[1][:-4] in LONG_EARS])
+    for mob in LONG_EARS:
+        os.makedirs(os.path.join(MARK_DIR, mob), exist_ok=True)
+        os.makedirs(os.path.join(VISUAL_DIR, mob), exist_ok=True)
+        marks = ram_charge_crest()
+        for mark in marks:
+            follow(mark, tex, 0.5)
+        write(mob + "/ram_charge", marks, {}, REGION_MAP)
+
+
 if __name__ == "__main__":
     write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "horse genes", depth=0.5)
+    write_long_ears()
