@@ -1397,6 +1397,7 @@ A resource pack can change the look of any gene.
 | `layers` | | The changes to the texture, in order. A layer with no `regions` or no `materials` covers all of them. A layer can have an `order`, an integer with the default `0`. A layer can have a `target`: `body` (the default), `outer`, or `wind`. An `outer` layer goes on the outer layer of the mob, such as the cloth of the stray, and covers all of its pixels. A `wind` layer goes on the wind texture of a breeze in the same way |
 | `model` | none | A gene model that adds cubes to the mob, for example `originofspawns:bone_legs` |
 | `glow_mask` | none | A texture whose pixels with an alpha above 0 clear the vanilla glow of the mob at the same place. Only the pulsating spots of a warden use it now |
+| `glow_layer` | none | A texture of the size of the mob texture that draws on the model of the mob at full light, as the vanilla eyes of a spider do. Only the ender dragon uses it now, for the throat of Wide Breath |
 
 The layers of all the genes of a mob go on in sequence of their `order`.
 A layer with a lower order goes on first, so a higher order puts a mark on top
