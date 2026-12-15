@@ -271,6 +271,10 @@ The states for `when` are:
 | `just_unrolled` | An armadillo unrolled in the last 3 seconds |
 | `still_in_day` | It is day, and the mob does not move |
 | `scrubland` | The mob is in a savanna or a badlands biome |
+| `on_lava` | The mob is on or in lava |
+| `off_lava` | The mob is not on or in lava |
+| `ridden_on_lava` | A player rides the mob on lava |
+| `still` | The mob does not move |
 
 #### Hits
 
@@ -1005,6 +1009,12 @@ player).
 | `bug_lick` | `mobs`, `radius`, `damage` | The mob goes to the mobs in the radius and hits them, one time each second |
 | `mob_aura` | `mobs`, `effect`, `seconds`, `radius` | The mobs in the radius get the effect, each second |
 | `den_run` | `radius`, `seconds` (`10`), `blocks` (`#originofspawns:den_ground`) | Before an armadillo rolls up, it runs to a block of the tag in the radius. On such a block, it digs in |
+| `stay_warm` | `seconds` (`0`), `when` (none) | Out of lava, a strider gets cold only after the seconds, and never while the state is true |
+| `rider_effect` | `effect`, `seconds` (`3`), `when` (`always`) | While the state is true, a player that rides the mob gets the effect |
+| `fever_run` | `radius` (`16`), `seconds` (`3`) | When water or rain hurts the mob, it gets Speed and runs to lava in the radius |
+
+`boost_time` also acts on a strider. A gene visual layer can have the target
+`inner`, for the inner cube of a sulfur cube.
 
 Changed types: `thorns` takes `when`. `dig_in` takes `blocks`, with the
 default `#originofspawns:warren_ground`. The state `fleeing` also counts a
