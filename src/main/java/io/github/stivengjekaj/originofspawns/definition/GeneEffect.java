@@ -519,7 +519,8 @@ public sealed interface GeneEffect {
 			Map.entry("strike_from_above", StrikeFromAbove.CODEC),
 			Map.entry("rest_rate", RestRate.CODEC),
 			Map.entry("flee_range", FleeRange.CODEC),
-			Map.entry("crop_raid", CropRaid.CODEC)
+			Map.entry("crop_raid", CropRaid.CODEC),
+			Map.entry("conspicuous", Conspicuous.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9087,6 +9088,27 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "crop_raid";
+		}
+	}
+
+	/**
+	 * While the state is true, the hunters see the mob from the multiplier times their follow range. Each second, a hunter
+	 * with no target that sees the mob in that range, but out of its follow range, targets it with the chance. Shadecoats
+	 * of the rabbit design: 1.5, 1.4, and 1.25, out of a biome that fits the color.
+	 */
+	record Conspicuous(float multiplier, HolderSet<EntityType<?>> hunters, float chance, When when) implements GeneEffect {
+		public static final MapCodec<Conspicuous> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 4.0F).fieldOf("multiplier").forGetter(Conspicuous::multiplier),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("hunters",
+						HolderSet.direct(net.minecraft.world.entity.EntityTypes.WOLF.builtInRegistryHolder()))
+						.forGetter(Conspicuous::hunters),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 0.1F).forGetter(Conspicuous::chance),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Conspicuous::when)
+		).apply(instance, Conspicuous::new));
+
+		@Override
+		public String type() {
+			return "conspicuous";
 		}
 	}
 }

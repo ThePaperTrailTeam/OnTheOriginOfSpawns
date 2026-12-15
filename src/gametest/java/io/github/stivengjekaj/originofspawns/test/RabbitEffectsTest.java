@@ -148,4 +148,26 @@ public class RabbitEffectsTest {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void wolvesSeeABrightRabbitFromFarther(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Rabbit rabbit = rabbit(helper, new BlockPos(1, 1, 1), "test_rabbit_bright");
+		var effect = (GeneEffect.Conspicuous) io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(rabbit)
+				.filter(GeneEffect.Conspicuous.class::isInstance).findFirst().orElseThrow();
+		var wolf = MountEffectsTest.mob(helper, EntityTypes.WOLF, new BlockPos(5, 1, 5));
+		// A short follow range keeps the wolf in the test area.
+		wolf.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE).setBaseValue(3.0);
+		double range = 3.0;
+		var farther = rabbit.position().add(range * 1.75, 0.0, 0.0);
+		wolf.snapTo(farther.x, wolf.getY(), farther.z);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.conspicuous(rabbit, level, effect), 0,
+				"out of 1.5 times the follow range");
+		var nearer = rabbit.position().add(range * 1.25, 0.0, 0.0);
+		wolf.snapTo(nearer.x, wolf.getY(), nearer.z);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.conspicuous(rabbit, level, effect), 1,
+				"in 1.5 times the follow range");
+		helper.assertTrue(wolf.getTarget() == rabbit, "the wolf targets the rabbit");
+		helper.succeed();
+	}
 }

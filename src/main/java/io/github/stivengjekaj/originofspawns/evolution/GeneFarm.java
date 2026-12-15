@@ -225,6 +225,10 @@ public final class GeneFarm {
 		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
 			ownerTick(mob, level);
 		}
+		if (mob.tickCount % 20 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.Conspicuous.class::isInstance).map(GeneEffect.Conspicuous.class::cast)
+					.forEach(conspicuous -> conspicuous(mob, level, conspicuous));
+		}
 		if (mob.tickCount % 10 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.Scare.class::isInstance).map(GeneEffect.Scare.class::cast)
 					.forEach(scare -> scare(mob, level, scare));
@@ -1393,5 +1397,31 @@ public final class GeneFarm {
 				(server, stack) -> server.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(server,
 						owner.getX(), owner.getY(), owner.getZ(), stack)));
 		return true;
+	}
+
+	/**
+	 * Lets the hunters that see the mob out of their follow range, but in the multiplier times that range, target it
+	 * with the chance.
+	 *
+	 * @return the count of the hunters that target the mob now
+	 */
+	public static int conspicuous(Mob mob, ServerLevel level, GeneEffect.Conspicuous conspicuous) {
+		if (!GeneCombat.test(mob, conspicuous.when())) {
+			return 0;
+		}
+		int count = 0;
+		for (Mob hunter : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(48.0),
+				other -> other != mob && other.isAlive() && other.getTarget() == null
+						&& conspicuous.hunters().contains(other.getType().builtInRegistryHolder())
+						&& !(other instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()))) {
+			double range = hunter.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.FOLLOW_RANGE);
+			double distance = hunter.distanceTo(mob);
+			if (distance > range && distance <= range * conspicuous.multiplier() && hunter.hasLineOfSight(mob)
+					&& !GeneCombat.ignores(hunter, mob) && mob.getRandom().nextFloat() < conspicuous.chance()) {
+				hunter.setTarget(mob);
+				count++;
+			}
+		}
+		return count;
 	}
 }

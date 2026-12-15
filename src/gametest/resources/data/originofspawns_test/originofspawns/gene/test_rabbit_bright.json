@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "conspicuous", "multiplier": 1.5, "chance": 1 }],
+	"mutation_rate": 0
+}
