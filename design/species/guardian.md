@@ -12,7 +12,7 @@ a melee hit on it then does 2 damage to the attacker. It swims fast, and it
 flops on land. It attacks players, squids, and axolotls. Its genes fit the
 laser, the time of the charge, the spikes, the speed of its swim, and the
 school. It shares no genes and no families with the other species. The elder
-guardian is a boss, and it gets its genes in milestone 6.
+guardian is a boss. [elder_guardian.md](elder_guardian.md) gives its genes.
 
 ## Summary
 
