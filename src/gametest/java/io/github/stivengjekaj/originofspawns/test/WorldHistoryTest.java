@@ -43,16 +43,18 @@ public class WorldHistoryTest {
 		Identifier species = Identifier.fromNamespaceAndPath("originofspawns_test", "history_species");
 		Extinctions data = new Extinctions();
 		Extinctions.Key key = new Extinctions.Key(species, BiomeCategory.WET);
-		for (int i = 0; i < Extinction.EXTINCT_KILLS; i++) {
-			Extinction.count(server, data, key, 40L);
+		var events = new io.github.stivengjekaj.originofspawns.evolution.PopulationEvents();
+		// The first 225 kills start a bottleneck, and then 150 more kills make the species extinct.
+		while (Extinction.count(server, data, events, new io.github.stivengjekaj.originofspawns.evolution.GenePools(), key, 40L) != Extinction.Result.EXTINCT) {
 		}
-		Extinction.comeBack(server, data, new io.github.stivengjekaj.originofspawns.evolution.GenePools(), 50L);
+		Extinction.comeBack(server, data, new io.github.stivengjekaj.originofspawns.evolution.GenePools(), events, 50L);
 		var entries = WorldHistory.get(server).entries().stream()
 				.filter(entry -> entry.species().equals(Optional.of(species))).toList();
 		helper.assertValueEqual(entries.stream().map(WorldHistory.Entry::kind).toList(),
-				java.util.List.of("extinct", "back"), "the extinction and the return");
-		helper.assertValueEqual(entries.getFirst().day(), 40L, "the day of the extinction");
-		helper.assertValueEqual(entries.getLast().day(), 50L, "the day of the return");
+				java.util.List.of("bottleneck", "extinct", "back", "bottleneck"),
+				"the bottleneck, the extinction, the return, and the bottleneck of the few that come back");
+		helper.assertValueEqual(entries.get(1).day(), 40L, "the day of the extinction");
+		helper.assertValueEqual(entries.get(2).day(), 50L, "the day of the return");
 		helper.succeed();
 	}
 }

@@ -7194,5 +7194,8 @@
 	"screen.originofspawns.notebook.event.radiation.marker": "Radiation, %s days left",
 	"screen.originofspawns.notebook.world_history.entry.radiation": "Day %1$s: an adaptive radiation starts in %2$s.",
 	"screen.originofspawns.notebook.world_history.entry.radiation_end": "Day %1$s: the radiation of %2$s ends. %3$s families reach tier 3.",
-	"screen.originofspawns.notebook.world_history.note.radiation": "Every empty place fills, and each kind tries a new shape. I can hardly keep up."
+	"screen.originofspawns.notebook.world_history.note.radiation": "Every empty place fills, and each kind tries a new shape. I can hardly keep up.",
+	"screen.originofspawns.notebook.place.near": "the land near %s, %s, %s",
+	"screen.originofspawns.notebook.list.two": "%s and %s",
+	"screen.originofspawns.notebook.list.three": "%s, %s, and %s"
 }

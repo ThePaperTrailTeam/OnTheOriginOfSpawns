@@ -231,6 +231,7 @@ final class BalanceSimulation {
 			}
 		}
 		Extinctions extinctions = new Extinctions();
+		var events = new io.github.stivengjekaj.originofspawns.evolution.PopulationEvents();
 		Map<ResourceKey<Pressure>, Float> daily = new HashMap<>();
 		daily(profile).forEach((key, weight) -> daily.put(pressure(key), weight));
 		Map<Identifier, Float> highest = new HashMap<>();
@@ -247,9 +248,9 @@ final class BalanceSimulation {
 		int[] trendDays = new int[RISES.length];
 
 		for (int day = 1; day <= DAYS; day++) {
-			Extinction.comeBack(level.getServer(), extinctions, pools, day);
+			Extinction.comeBack(level.getServer(), extinctions, pools, events, day);
 			for (int kill = 0; kill < killsPerDay; kill++) {
-				Extinction.Result result = Extinction.count(level.getServer(), extinctions, key, day);
+				Extinction.Result result = Extinction.count(level.getServer(), extinctions, events, pools, key, day);
 				if (result == Extinction.Result.IGNORED) {
 					break;
 				}

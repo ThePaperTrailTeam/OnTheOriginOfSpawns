@@ -172,6 +172,13 @@ public final class LocalPool {
 	}
 
 	/**
+	 * Forgets all counts of the key, for example the player kills at the start of a bottleneck.
+	 */
+	public void reset(String key) {
+		days.forEach(day -> day.counts().remove(key));
+	}
+
+	/**
 	 * Returns the count of the key in the last days before and with the day.
 	 */
 	public int count(String key, long day, int lastDays) {

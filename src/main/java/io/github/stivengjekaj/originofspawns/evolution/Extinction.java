@@ -63,7 +63,7 @@ public final class Extinction {
 		}
 		Extinctions.Key key = new Extinctions.Key(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
 				BiomeCategory.of(level.getBiome(mob.blockPosition())));
-		return count(server, Extinctions.get(server), key, day);
+		return count(server, Extinctions.get(server), PopulationEvents.get(server), GenePools.get(server), key, day);
 	}
 
 	/**
@@ -83,6 +83,10 @@ public final class Extinction {
 		 */
 		EXTINCT,
 		/**
+		 * The kill started a bottleneck.
+		 */
+		BOTTLENECK,
+		/**
 		 * The species is extinct, so the kill does not count.
 		 */
 		IGNORED
@@ -91,12 +95,16 @@ public final class Extinction {
 	/**
 	 * Counts one kill of the species in the category on the day, and sends the messages.
 	 */
-	public static Result count(MinecraftServer server, Extinctions data, Extinctions.Key key, long day) {
+	public static Result count(MinecraftServer server, Extinctions data, PopulationEvents events, GenePools pools,
+			Extinctions.Key key, long day) {
 		if (data.isExtinct(key)) {
 			return Result.IGNORED;
 		}
 		int kills = data.addKill(key, day);
-		if (kills >= EXTINCT_KILLS) {
+		PopulationEvents.PoolRef ref = PopulationEvents.PoolRef.of(key.species(), key.category());
+		boolean bottleneck = events.bottleneck(ref, day).isPresent();
+		if (kills >= (bottleneck ? Bottlenecks.EXTINCT_KILLS : EXTINCT_KILLS)) {
+			events.endBottleneck(ref, day);
 			data.makeExtinct(key, day + EXTINCT_DAYS);
 			io.github.stivengjekaj.originofspawns.notebook.WorldHistory.get(server).add(day, "extinct", "extinct",
 					java.util.Optional.of(key.species()), java.util.Optional.of(key.category()), plural(key.species()),
@@ -104,6 +112,12 @@ public final class Extinction {
 			broadcast(server, Component.translatable("message.originofspawns.extinct", plural(key.species()),
 					biomes(key.category())));
 			return Result.EXTINCT;
+		}
+		// The bottleneck message replaces the warning. The kills count again from the start of the bottleneck.
+		if (!bottleneck && kills >= WARNING_KILLS && Bottlenecks.start(server, events, pools,
+				LocalPools.get(server), ref, day, false)) {
+			data.resetKills(key);
+			return Result.BOTTLENECK;
 		}
 		if (kills >= WARNING_KILLS && data.warn(key)) {
 			broadcast(server, Component.translatable("message.originofspawns.rare", plural(key.species()),
@@ -119,7 +133,7 @@ public final class Extinction {
 	 * genes. A species in the End, or with no neighbor pool, comes back with its own pool.
 	 */
 	public static void tick(MinecraftServer server, long day) {
-		comeBack(server, Extinctions.get(server), GenePools.get(server), day);
+		comeBack(server, Extinctions.get(server), GenePools.get(server), PopulationEvents.get(server), day);
 	}
 
 	/**
@@ -128,7 +142,7 @@ public final class Extinction {
 	 * @return the species that came back
 	 */
 	public static java.util.List<Extinctions.Key> comeBack(MinecraftServer server, Extinctions data, GenePools pools,
-			long day) {
+			PopulationEvents events, long day) {
 		java.util.List<Extinctions.Key> back = data.endBefore(day);
 		for (Extinctions.Key key : back) {
 			BiomeCategory founders = null;
@@ -147,6 +161,9 @@ public final class Extinction {
 					java.util.Optional.of(key.species()), java.util.Optional.of(key.category()), plural(key.species()),
 					biomes(key.category()));
 			io.github.stivengjekaj.originofspawns.notebook.Records.grantAll(server, io.github.stivengjekaj.originofspawns.notebook.Records.GEOLOGICAL_SUCCESSION);
+			// The few that come back are all alike: a bottleneck, also in its cooldown.
+			Bottlenecks.start(server, events, pools, LocalPools.get(server), PopulationEvents.PoolRef.of(key.species(),
+					key.category()), day, true);
 		}
 		return back;
 	}

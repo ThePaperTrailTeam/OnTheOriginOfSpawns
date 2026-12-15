@@ -24,6 +24,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class WorldHistory extends SavedData {
 	/** The prefix of the notebook keys of the history. */
 	public static final String KEYS = "screen.originofspawns.notebook.world_history.";
+	/** The key of the place of a local pool: "the land near %s, %s, %s". */
+	public static final String KEYS_PLACE_NEAR = "screen.originofspawns.notebook.place.near";
 
 	/**
 	 * One entry of the history.

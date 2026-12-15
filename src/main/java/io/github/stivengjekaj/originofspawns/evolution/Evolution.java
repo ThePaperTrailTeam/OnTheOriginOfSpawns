@@ -307,6 +307,9 @@ public final class Evolution {
 		GenePools pools = GenePools.get(level.getServer());
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), mob.blockPosition());
 
+		long day = level.getServer().overworld().getGameTime() / TICKS_PER_DAY;
+		float mutation = PopulationEvents.get(level.getServer()).mutationMultiplier(local.map(PopulationEvents.PoolRef::of)
+				.orElseGet(() -> PopulationEvents.PoolRef.of(species, category)), day);
 		List<GeneRoller.Candidate> candidates = new ArrayList<>();
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : registry.entrySet()) {
 			if (entry.getValue().carriedBy(mob.getType())) {
@@ -314,7 +317,7 @@ public final class Evolution {
 				float frequency = local.map(pool -> pool.genes().frequency(id))
 						.orElseGet(() -> pools.frequency(species, category, id));
 				candidates.add(new GeneRoller.Candidate(id, frequency,
-						entry.getValue().mutationRate()));
+						Math.min(1.0F, entry.getValue().mutationRate() * mutation)));
 			}
 		}
 		if (candidates.isEmpty()) {
@@ -470,7 +473,10 @@ public final class Evolution {
 	 * Raises each gene of the species that counters a pressure that the context matches.
 	 */
 	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context) {
-		select(GenePools.get(level.getServer()), level.registryAccess(), type, category, context, speed(level));
+		long day = level.getServer().overworld().getGameTime() / TICKS_PER_DAY;
+		float events = PopulationEvents.get(level.getServer()).selectionMultiplier(
+				PopulationEvents.PoolRef.of(BuiltInRegistries.ENTITY_TYPE.getKey(type), category), day);
+		select(GenePools.get(level.getServer()), level.registryAccess(), type, category, context, speed(level) * events);
 	}
 
 	/**
@@ -524,14 +530,21 @@ public final class Evolution {
 			return;
 		}
 		LocalPool pool = local.get();
-		List<String> keys = new ArrayList<>(select(level.registryAccess(), type, context, speed(level),
+		long day = level.getServer().overworld().getGameTime() / TICKS_PER_DAY;
+		PopulationEvents events = PopulationEvents.get(level.getServer());
+		float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(pool), day);
+		List<String> keys = new ArrayList<>(select(level.registryAccess(), type, context, speed(level) * multiplier,
 				(gene, rate) -> pool.genes().setFrequency(gene, pool.genes().frequency(gene)
 						+ Math.min(rate, 1.0F) * (1.0F - pool.genes().frequency(gene)))));
 		if (playerKill) {
 			keys.add("player");
 		}
-		pool.count(level.getServer().overworld().getGameTime() / TICKS_PER_DAY, keys);
+		pool.count(day, keys);
 		LocalPools.get(level.getServer()).changed();
+		if (playerKill) {
+			Bottlenecks.onLocalKill(level.getServer(), events, GenePools.get(level.getServer()), LocalPools.get(level.getServer()),
+					pool, day);
+		}
 	}
 
 	/**
@@ -796,6 +809,7 @@ public final class Evolution {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
+		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
 		LocalPools.get(server).daily(day, pools, id -> {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;

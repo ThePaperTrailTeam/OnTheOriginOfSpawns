@@ -130,6 +130,15 @@ public final class Extinctions extends SavedData {
 		return true;
 	}
 
+	/**
+	 * Forgets the kills of the species in the category, for example at the start of a bottleneck.
+	 */
+	public void resetKills(Key key) {
+		if (kills.removeIf(entry -> entry.key().equals(key))) {
+			setDirty();
+		}
+	}
+
 	public boolean isExtinct(Key key) {
 		return extinct.stream().anyMatch(entry -> entry.key().equals(key));
 	}

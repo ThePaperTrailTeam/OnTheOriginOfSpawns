@@ -1,0 +1,196 @@
+package io.github.stivengjekaj.originofspawns.evolution;
+
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
+
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
+
+/**
+ * The state of the population events of a world: bottlenecks, radiations, and the times of the mass extinctions. The
+ * world saves it in {@code data/originofspawns/population_events.dat}.
+ */
+public final class PopulationEvents extends SavedData {
+	/**
+	 * A pool: the pool of a species in a category, or a local pool when {@code local} is more than 0.
+	 */
+	public record PoolRef(Identifier species, BiomeCategory category, int local) {
+		public static final Codec<PoolRef> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Identifier.CODEC.fieldOf("species").forGetter(PoolRef::species),
+				BiomeCategory.CODEC.fieldOf("category").forGetter(PoolRef::category),
+				Codec.INT.optionalFieldOf("local", 0).forGetter(PoolRef::local)
+		).apply(instance, PoolRef::new));
+
+		public static PoolRef of(LocalPool pool) {
+			return new PoolRef(pool.species(), pool.category(), pool.id());
+		}
+
+		public static PoolRef of(Identifier species, BiomeCategory category) {
+			return new PoolRef(species, category, 0);
+		}
+	}
+
+	/**
+	 * A timer of an event in a pool. The event runs before {@code end}, and it cannot start again before
+	 * {@code cooldownEnd}.
+	 */
+	public record Timer(PoolRef pool, long end, long cooldownEnd) {
+		public static final Codec<Timer> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				PoolRef.CODEC.fieldOf("pool").forGetter(Timer::pool),
+				Codec.LONG.fieldOf("end").forGetter(Timer::end),
+				Codec.LONG.fieldOf("cooldown_end").forGetter(Timer::cooldownEnd)
+		).apply(instance, Timer::new));
+	}
+
+	public static final Codec<PopulationEvents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Timer.CODEC.listOf().optionalFieldOf("bottlenecks", List.of()).forGetter(events -> events.bottlenecks),
+			Codec.unboundedMap(BiomeCategory.CODEC, Codec.LONG).optionalFieldOf("radiations", Map.of())
+					.forGetter(events -> events.radiations),
+			Codec.LONG.optionalFieldOf("last_mass_extinction", -1L).forGetter(events -> events.lastMassExtinction),
+			Codec.LONG.optionalFieldOf("last_wither_extinction", -1L).forGetter(events -> events.lastWitherExtinction)
+	).apply(instance, PopulationEvents::new));
+
+	public static final SavedDataType<PopulationEvents> TYPE =
+			new SavedDataType<>(OriginOfSpawns.id("population_events"), PopulationEvents::new, CODEC, null);
+
+	/** The most that the events multiply selection. */
+	public static final float MAX_SELECTION = 3.0F;
+	/** The most that the events multiply mutation. */
+	public static final float MAX_MUTATION = 4.0F;
+
+	private final List<Timer> bottlenecks = new ArrayList<>();
+	private final Map<BiomeCategory, Long> radiations = new EnumMap<>(BiomeCategory.class);
+	private long lastMassExtinction = -1L;
+	private long lastWitherExtinction = -1L;
+
+	public PopulationEvents() {
+	}
+
+	private PopulationEvents(List<Timer> bottlenecks, Map<BiomeCategory, Long> radiations, long lastMassExtinction,
+			long lastWitherExtinction) {
+		this.bottlenecks.addAll(bottlenecks);
+		this.radiations.putAll(radiations);
+		this.lastMassExtinction = lastMassExtinction;
+		this.lastWitherExtinction = lastWitherExtinction;
+	}
+
+	public static PopulationEvents get(MinecraftServer server) {
+		return server.getDataStorage().computeIfAbsent(TYPE);
+	}
+
+	/**
+	 * Returns the timer of the bottleneck of the pool, while the bottleneck runs on the day.
+	 */
+	public Optional<Timer> bottleneck(PoolRef pool, long day) {
+		return bottlenecks.stream().filter(timer -> timer.pool().equals(pool) && timer.end() > day).findFirst();
+	}
+
+	/**
+	 * Starts a bottleneck in the pool, unless one runs or its cooldown runs.
+	 *
+	 * @return true if the bottleneck starts
+	 */
+	public boolean startBottleneck(PoolRef pool, long day, int days, int cooldownDays, boolean ignoreCooldown) {
+		Optional<Timer> old = bottlenecks.stream().filter(timer -> timer.pool().equals(pool)).findFirst();
+		if (old.isPresent() && (old.get().end() > day || !ignoreCooldown && old.get().cooldownEnd() > day)) {
+			return false;
+		}
+		old.ifPresent(bottlenecks::remove);
+		bottlenecks.add(new Timer(pool, day + days, day + days + cooldownDays));
+		setDirty();
+		return true;
+	}
+
+	/**
+	 * Ends the bottleneck of the pool now, for example at a mass extinction. Its cooldown stays.
+	 */
+	public void endBottleneck(PoolRef pool, long day) {
+		for (Timer timer : List.copyOf(bottlenecks)) {
+			if (timer.pool().equals(pool) && timer.end() > day) {
+				bottlenecks.set(bottlenecks.indexOf(timer), new Timer(pool, day, timer.cooldownEnd()));
+				setDirty();
+			}
+		}
+	}
+
+	/**
+	 * Returns the bottlenecks whose last day was the day before, so that their end message can go out. It also
+	 * forgets the timers whose cooldown is over.
+	 */
+	public List<PoolRef> bottlenecksEndingOn(long day) {
+		List<PoolRef> ended = bottlenecks.stream().filter(timer -> timer.end() == day).map(Timer::pool).toList();
+		if (bottlenecks.removeIf(timer -> timer.cooldownEnd() <= day && timer.end() <= day)) {
+			setDirty();
+		}
+		return ended;
+	}
+
+	public boolean radiating(BiomeCategory category, long day) {
+		return radiations.getOrDefault(category, -1L) > day;
+	}
+
+	public long radiationEnd(BiomeCategory category) {
+		return radiations.getOrDefault(category, -1L);
+	}
+
+	public void startRadiation(BiomeCategory category, long end) {
+		radiations.put(category, end);
+		setDirty();
+	}
+
+	public long lastMassExtinction() {
+		return lastMassExtinction;
+	}
+
+	public long lastWitherExtinction() {
+		return lastWitherExtinction;
+	}
+
+	public void markMassExtinction(long day, boolean wither) {
+		lastMassExtinction = day;
+		if (wither) {
+			lastWitherExtinction = day;
+		}
+		setDirty();
+	}
+
+	/**
+	 * Returns the multiplier of selection in the pool on the day: 2 in a bottleneck, 2 in a radiating category, and
+	 * {@link #MAX_SELECTION} at most.
+	 */
+	public float selectionMultiplier(PoolRef pool, long day) {
+		float result = 1.0F;
+		if (bottleneck(pool, day).isPresent()) {
+			result *= 2.0F;
+		}
+		if (radiating(pool.category(), day)) {
+			result *= 2.0F;
+		}
+		return Math.min(result, MAX_SELECTION);
+	}
+
+	/**
+	 * Returns the multiplier of mutation in the pool on the day: 0 in a bottleneck, 3 in a radiating category, and
+	 * {@link #MAX_MUTATION} at most.
+	 */
+	public float mutationMultiplier(PoolRef pool, long day) {
+		float result = 1.0F;
+		if (bottleneck(pool, day).isPresent()) {
+			result = 0.0F;
+		}
+		if (radiating(pool.category(), day)) {
+			result *= 3.0F;
+		}
+		return Math.min(result, MAX_MUTATION);
+	}
+}

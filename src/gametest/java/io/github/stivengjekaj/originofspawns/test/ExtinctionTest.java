@@ -4,6 +4,7 @@ import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.Extinction;
 import io.github.stivengjekaj.originofspawns.evolution.Extinctions;
 import io.github.stivengjekaj.originofspawns.evolution.GenePools;
+import io.github.stivengjekaj.originofspawns.evolution.PopulationEvents;
 import io.github.stivengjekaj.originofspawns.registry.ModGameRules;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -45,19 +46,22 @@ public class ExtinctionTest {
 		var server = helper.getLevel().getServer();
 		Extinctions data = new Extinctions();
 		Extinctions.Key key = new Extinctions.Key(SPECIES, BiomeCategory.HOT);
+		// A bottleneck in its cooldown cannot start, so the players get the warning.
+		PopulationEvents events = new PopulationEvents();
+		events.startBottleneck(PopulationEvents.PoolRef.of(SPECIES, BiomeCategory.HOT), 0L, 5, 100, false);
 		for (int i = 1; i < Extinction.WARNING_KILLS; i++) {
-			helper.assertValueEqual(Extinction.count(server, data, key, 20L), Extinction.Result.COUNTED, "kill " + i);
+			helper.assertValueEqual(Extinction.count(server, data, events, new GenePools(), key, 20L), Extinction.Result.COUNTED, "kill " + i);
 		}
-		helper.assertValueEqual(Extinction.count(server, data, key, 21L), Extinction.Result.WARNED, "the warning at 225 kills");
-		helper.assertValueEqual(Extinction.count(server, data, key, 21L), Extinction.Result.COUNTED, "one warning only");
+		helper.assertValueEqual(Extinction.count(server, data, events, new GenePools(), key, 21L), Extinction.Result.WARNED, "the warning at 225 kills");
+		helper.assertValueEqual(Extinction.count(server, data, events, new GenePools(), key, 21L), Extinction.Result.COUNTED, "one warning only");
 		for (int i = Extinction.WARNING_KILLS + 2; i < Extinction.EXTINCT_KILLS; i++) {
-			Extinction.count(server, data, key, 22L);
+			Extinction.count(server, data, events, new GenePools(), key, 22L);
 		}
 		helper.assertFalse(data.isExtinct(key), "299 kills do not make the species extinct");
-		helper.assertValueEqual(Extinction.count(server, data, key, 22L), Extinction.Result.EXTINCT, "extinct at 300 kills");
+		helper.assertValueEqual(Extinction.count(server, data, events, new GenePools(), key, 22L), Extinction.Result.EXTINCT, "extinct at 300 kills");
 		helper.assertTrue(data.isExtinct(key), "the species is extinct");
 		helper.assertValueEqual(data.extinct().getFirst().until(), 27L, "for 5 days");
-		helper.assertValueEqual(Extinction.count(server, data, key, 22L), Extinction.Result.IGNORED, "no count while extinct");
+		helper.assertValueEqual(Extinction.count(server, data, events, new GenePools(), key, 22L), Extinction.Result.IGNORED, "no count while extinct");
 		helper.assertValueEqual(data.kills(key, 22L), 0, "the kills go away");
 		helper.succeed();
 	}
@@ -70,9 +74,9 @@ public class ExtinctionTest {
 		Extinctions.Key key = new Extinctions.Key(SPECIES, BiomeCategory.COLD);
 		data.addKill(key, 10L);
 		helper.assertTrue(data.warn(key), "the first warning");
-		Extinction.comeBack(server, data, pools, 12L);
+		Extinction.comeBack(server, data, pools, new PopulationEvents(), 12L);
 		helper.assertFalse(data.warn(key), "no second warning while the kills count");
-		Extinction.comeBack(server, data, pools, 13L);
+		Extinction.comeBack(server, data, pools, new PopulationEvents(), 13L);
 		helper.assertTrue(data.warn(key), "the warning can come again after the kills go away");
 		helper.succeed();
 	}
@@ -92,11 +96,11 @@ public class ExtinctionTest {
 		Extinctions.Key end = new Extinctions.Key(SPECIES, BiomeCategory.END);
 		data.makeExtinct(temperate, 30L);
 		data.makeExtinct(end, 31L);
-		helper.assertValueEqual(Extinction.comeBack(server, data, pools, 29L).size(), 0, "no return before the day");
-		helper.assertValueEqual(Extinction.comeBack(server, data, pools, 30L), java.util.List.of(temperate), "the return on the day");
+		helper.assertValueEqual(Extinction.comeBack(server, data, pools, new PopulationEvents(), 29L).size(), 0, "no return before the day");
+		helper.assertValueEqual(Extinction.comeBack(server, data, pools, new PopulationEvents(), 30L), java.util.List.of(temperate), "the return on the day");
 		helper.assertValueEqual(pools.pool(SPECIES, BiomeCategory.TEMPERATE), pools.pool(SPECIES, BiomeCategory.COLD),
 				"the cold pool has two genes, the most of the neighbors, so the temperate pool is a copy of it");
-		helper.assertValueEqual(Extinction.comeBack(server, data, pools, 31L), java.util.List.of(end), "the End returns");
+		helper.assertValueEqual(Extinction.comeBack(server, data, pools, new PopulationEvents(), 31L), java.util.List.of(end), "the End returns");
 		helper.assertValueEqual(pools.frequency(SPECIES, BiomeCategory.END, WATER), 0.4F, "the End keeps its own pool");
 		helper.assertFalse(data.isExtinct(temperate), "the species is not extinct now");
 		helper.succeed();
