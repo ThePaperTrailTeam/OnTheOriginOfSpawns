@@ -14,7 +14,7 @@ one species gives an advancement and a master trade.
 
 | Item | Value |
 |---|---|
-| Size | The hall: 15 blocks wide, 14 blocks deep, 9 blocks high. The compact form of desert and snowy villages: 11 blocks wide, 12 blocks deep, 7 blocks high. See "Template size" |
+| Size | The hall: 15 blocks wide, 14 blocks deep, 10 blocks high. The compact form of desert and snowy villages: 11 blocks wide, 13 blocks deep, 8 blocks high. See "Template size" |
 | Rarity | About 1 village in 8 |
 | Forms | Plains, desert, savanna, snowy, and taiga |
 | Display cases | The hall: 10, 2 with fossils and 8 empty, and the empty curator's case. The compact form: 5, 2 with fossils and 3 empty, and the curator's case |
@@ -35,14 +35,16 @@ These are the sizes of the built templates
 
 | Form | Wide | Deep | High |
 |---|---|---|---|
-| Hall: plains, savanna, taiga | 15 | 14 | 9 |
-| Compact: desert, snowy | 11 | 12 | 7 |
+| Hall: plains, savanna, taiga | 15 | 14 | 10 |
+| Compact: desert, snowy | 11 | 13 | 8 |
 
 - "Deep" counts the walls, the stair row, and one path row at the street.
   The path row holds the jigsaw block that joins the street.
-- "High" counts the floor layer. The hall has 6 blocks of room, the roof,
-  and a layer of slabs on the roof. The compact form has 5 blocks of room
-  and a flat roof.
+- "High" counts the floor layer. The hall has 6 blocks of room, the flat
+  roof, and the 2 layers of the skylight lantern on the roof. The compact
+  form has 5 blocks of room, the flat roof, and 1 layer of its lantern.
+- The compact form is 1 block deeper than before, for the row of the door
+  pillars.
 
 ## Layout
 
@@ -75,11 +77,37 @@ These are the sizes of the built templates
 | s | Stone brick stairs to the street |
 | . | Polished andesite floor, or air above it |
 
-- The hall is one room, 13 x 11 blocks inside, with a roof of dark oak
-  stairs and slabs. The ceiling is 6 blocks high, with 4 lanterns that hang
-  from chains.
+- The hall is one room, 13 x 11 blocks inside, with a flat roof. The
+  ceiling is 6 blocks high, with 4 lanterns that hang from chains, and the
+  skylight in the middle.
 - Columns of stone bricks stand at the corners, 1 block wide.
-- The front has 3 windows of glass panes on each side of the door.
+- The front has 2 tall windows on each side of the door. Each side wall has
+  3 tall windows. The back wall has none.
+- See "The front and the roof" for the cornice, the door pillars, the
+  pediment, the windows, and the skylight.
+
+### The front and the roof
+
+The museum looks like a small public building of the 1800s: a flat roof
+with a cornice, a door between two pillars under a pediment, tall windows,
+and a lantern of glass on the roof. The materials of each form are in
+"Forms" and in the compact form "Materials".
+
+| Part | Hall | Compact form |
+|---|---|---|
+| Roof | Flat, of the roof material of the form | The same |
+| Cornice | One row of upside-down stairs of the trim material round the top of the walls, 1 block out from the wall face, under the roof edge. A row of slabs of the trim material on the roof edge above it | The same |
+| Door pillars | 2 columns, 1 x 1, 4 blocks high, one on each side of the stairs to the street, in the stair row. Each has a base block and a top block of the chiseled trim block | The same, 3 blocks high, on the new pillar row |
+| Pediment | Over the door, on the front wall face, from pillar to pillar: 5 blocks wide. A row of slabs of the trim material lies on the pillars. Over it, a triangle of trim stairs: 5, then 3, then 1 block wide, 3 rows high in all. The top of the triangle comes to the roof edge | 5 blocks wide, 2 rows: 5 stairs, then 3, with a slab at the tip |
+| Windows | Tall windows: glass panes, 1 block wide and 4 blocks high, from 1 block over the floor. A slab of the trim material is the sill, and a trim block is the lintel | Tall windows, 1 wide and 3 high |
+| Skylight | A lantern of glass in the middle of the roof, over the skeleton. The opening in the roof is 3 x 3 blocks. On it stands a ring of glass blocks 1 block high, 3 x 3 with no middle, and a cap of glass blocks 3 x 3 on top. Trim stairs frame the base of the ring | The opening is 1 x 1, with one glass block on it. No ring |
+
+- The trim material is the stone of the form: stone bricks in plains,
+  savanna, and snowy, cobblestone in taiga, and cut sandstone in the
+  desert. The chiseled trim block is chiseled stone bricks, mossy
+  cobblestone in taiga, and chiseled sandstone in the desert.
+- The skylight lets in the day light. At night the 4 lanterns light the
+  hall, as now.
 - The storage room is 2 x 2 blocks inside, at the back right corner.
 
 ### The skeleton in the middle
@@ -108,8 +136,9 @@ These are the sizes of the built templates
   The Engine placed the hall in 0 of 150 of these villages.
 - Desert and snowy villages use only the compact form. Plains, savanna, and
   taiga villages use only the hall.
-- The compact form is 11 x 11 blocks with the stair, and 12 blocks deep
-  with the path row at the street. It is 7 blocks high.
+- The compact form is 11 x 11 blocks with the stair, and 13 blocks deep
+  with the pillar row and the path row at the street. It is 8 blocks high
+  with its skylight.
 - It keeps the parts that the rules need: 5 display cases, the curator's
   case, the lectern, and the storage chest. It has no storage room and no
   skeleton.
@@ -145,9 +174,12 @@ These are the sizes of the built templates
 
 - The room is 9 x 8 blocks inside. The ceiling is 5 blocks high, with 2
   lanterns that hang from chains.
-- The front has 2 windows of glass panes on each side of the door. Each side
-  wall has 2 windows.
-- The roof is flat, with a border of slabs, so it does not add height.
+- The front has 1 tall window on each side of the door. Each side wall has
+  2 tall windows.
+- The roof is flat, with the cornice and the slab border of "The front and
+  the roof".
+- The door pillars stand in a new row in front of the wall, on each side of
+  the stair, with the pediment over the door.
 - Code makes the structure files from the same script as the hall.
 
 ### Materials
