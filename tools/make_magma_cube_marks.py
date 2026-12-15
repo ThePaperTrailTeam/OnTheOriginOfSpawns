@@ -595,19 +595,31 @@ def far_jump():
 
 def ground_pound():
     # A heavy, black bottom: a black band round layers 5 to 7, and the
-    # bottom is black. Cracks rise from it into layer 4. The face stays
-    # clear.
+    # bottom is black. Hot cracks rise from it into layers 3 and 4, and
+    # glow between the black pieces of the band, so that the band reads by
+    # value against the dark red cube. Each crack starts at an uneven column
+    # and wanders. The face stays clear.
     black = Mark("#140404")
-    crack = Mark("#C83A10")
-    for x, y, face, col, i in sides(layers=(4, 5, 6, 7)):
+    crack = Mark("#EE8A2A")
+    hot = Mark("#F4C860")
+    cracks = set()
+    for face in SIDES:
+        for n in range(2):
+            col = (3 * n + noise100(n, RING[face], 3271) % 3 + RING[face] // 8) % 8
+            top_layer = 3 + noise100(n, RING[face], 3272) % 2
+            for i in range(7, top_layer - 1, -1):
+                cracks.add((face, col, i))
+                turn = noise100(i, col + RING[face], 3273)
+                col = max(0, min(7, col + (-1 if turn < 30 else 1 if turn > 70 else 0)))
+    for x, y, face, col, i in sides(layers=(3, 4, 5, 6, 7)):
         if is_face(face, i):
             continue
-        if i >= 5:
+        if (face, col, i) in cracks:
+            (hot if i <= 4 and noise100(x, y, 3274) < 50 else crack).put((x, y))
+        elif i >= 5:
             black.put((x, y))
-        elif (col + RING[face]) % 4 == 1:
-            crack.put((x, y))
     black.put([bottom(c, r) for c in range(8) for r in range(8)])
-    return [black, crack]
+    return [black, crack, hot]
 
 
 def quick_jump():

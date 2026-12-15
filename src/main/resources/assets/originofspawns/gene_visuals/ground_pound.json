@@ -12,7 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ground_pound_1.png",
-				"tint": "#C83A10"
+				"tint": "#EE8A2A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ground_pound_2.png",
+				"tint": "#F4C860"
 			}
 		}
 	]
