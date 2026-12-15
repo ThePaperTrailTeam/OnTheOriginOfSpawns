@@ -60,16 +60,17 @@ const steps = [
         <h2><span class="n">0:02</span> Open the notebook</h2>
         <div class="body two">
           <div class="prose">
-            <p>The {start.notebookName} is your record of each mob, and the place of your perks. Craft it from a {list(recipe)}, in any order on the grid. Then use it.</p>
+            <p>The {start.notebookName} is your record of each mob, and the place of your perks. At your first join, you get one in the last slot of your hotbar. Use it. To make another, craft it from a {list(recipe)}, in any order on the grid.</p>
             <p>The first time, it shows the first start pages:</p>
             <ol>
-              <li>A quote of Charles Darwin.</li>
+              <li>What the mod does, and a quote of Charles Darwin.</li>
               <li>Your inheritance: your parents gave you one strong gene.</li>
               <li>The pick of that gene. There is one for each of the 5 player families: a builder takes Mason's Reach, a fighter takes Battle Blood, and a farmer takes Green Thumb.</li>
               <li>The pick of your school, Lamarck or Darwin. It decides how you get perks.</li>
-              <li>Only for the host of a new world: lineage mode, on or off.</li>
+              <li>Only for the host of a new world: lineage mode, on or off. Pick Off if this is your first world.</li>
             </ol>
             <p>You cannot change these picks later. If you press Escape, the notebook closes, and the pages come back the next time that you open it.</p>
+            <p>After the last page, the notebook opens on your first perk slot. It is open from the start. Pick your first perk now: see <a href="#you">0:45</a>.</p>
           </div>
           <div class="figs">
             <figure class="plate shot-plate">
@@ -94,7 +95,7 @@ const steps = [
             <p><strong>Fill the notebook.</strong></p>
             <ul>
               <li>Stay within 16 blocks of a mob for 8 seconds, and its family shows as seen.</li>
-              <li>Kill a mob of a family, or die to one, and the notebook records the family.</li>
+              <li>Kill a mob of a family, or die to one, and the notebook records the family and the genes of that mob. At your first such kill, the chat says, for example: "You learn 3 genes of the Zombie. See the notebook."</li>
               <li>The page of a species opens the first time that you meet one. The Contents page lists all the species, with "???" for each one that you have not met.</li>
             </ul>
           </div>
@@ -148,10 +149,10 @@ const steps = [
             <p>You evolve too. Open the Player chapter of the notebook.</p>
             <ul>
               <li><strong>Your inherited gene</strong> grows from tier 1 to tier 3 as you use it. Use it often in your first hour.</li>
-              <li><strong>Your knowledge</strong> is the part of the notebook that you filled. It opens the slots for perks: slot 2 at {slots[1].knowledge}, and one more slot each {parseInt(slots[2].knowledge) - parseInt(slots[1].knowledge)}%, up to slot {slots.length + 1} at {slots.at(-1).knowledge}.</li>
-              <li><strong>Each perk</strong> has a gain and a cost. Click an empty slot, then a perk. Your school decides if you pay XP.</li>
+              <li><strong>Your first perk slot</strong>, slot 2, is open from the start. Click it, then a perk. Each perk has a gain and a cost. With Lamarck, a perk costs no XP and grows to full strength with play. With Darwin, you pay its XP at once.</li>
+              <li><strong>Your knowledge</strong> is the part of the notebook that you filled. It opens more perk slots: slot 3 at {slots[1].knowledge}, and one more slot each {parseInt(slots[2].knowledge) - parseInt(slots[1].knowledge)}%, up to slot {slots.length + 1} at {slots.at(-1).knowledge}.</li>
             </ul>
-            <p>Your first perk slot opens after some play. Until then, meet as many kinds of mobs as you can: each new family and each new gene raises your knowledge.</p>
+            <p>Meet as many kinds of mobs as you can: each new family and each new gene raises your knowledge.</p>
             <p><a href={url("player/")}>See all {player.perks.length} perks, the classes, and the schools.</a></p>
           </div>
           <div class="figs">

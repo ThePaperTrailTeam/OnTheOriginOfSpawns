@@ -64,7 +64,7 @@ const chapters = [
     caption: "The Player chapter. The Slots tab is at the left, the Perks tab at the right edge.",
     text: [
       "This chapter is about you: your inherited gene and its tier, your main and second family, your knowledge, your school, and your epigenetic buff.",
-      `The Slots tab has ${slots.length + 1} gene slots. Your knowledge opens them, from ${slots[1].knowledge} to ${slots.at(-1).knowledge}. Click an empty slot, then click a perk on the Perks tab.`,
+      `The Slots tab has ${slots.length + 1} gene slots. Slot 2 is open from the start. Your knowledge opens the others, from ${slots[1].knowledge} for slot 3 to ${slots.at(-1).knowledge} for slot ${slots.length + 1}. Click an empty slot, then click a perk on the Perks tab.`,
     ],
     link: ["player/", "Read about the perks, the classes, and the schools"],
   },
@@ -84,7 +84,7 @@ const chapters = [
 ---
 <Layout title="The notebook" description="The Beagle Notebook of On the Origin of Spawns: how to make it, each chapter and tab, the mob info panel, knowledge, and the records.">
   <PageHeader eyebrow="The notebook" title="The Beagle Notebook">
-    Your record of each mob that you meet, and the place of your perks. Craft it from a {list(start.notebookRecipe)}, in any order on the grid.
+    Your record of each mob that you meet, and the place of your perks. You get one at your first join. To make another, craft it from a {list(start.notebookRecipe)}, in any order on the grid.
   </PageHeader>
 
   <div class="page container">
