@@ -119,6 +119,12 @@ kind("grave_worm", {"light": "#c5956a", "dark": "#6f4d1b"},
      ["zombie", "skeleton"])
 
 
+# Soft clusters of 3 to 5 pixels: a light pixel in a ring of mid pixels,
+# with a dark pixel at the low side.
+kind("spore_blight", {"light": "#8b7173", "mid": "#736162", "dark": "#5a5952"},
+     [[".M.", "MLM", ".D."], ["ML", "DM"], ["LM", "D."]], True,
+     ["bee", "cave_spider", "endermite", "silverfish", "spider"], ["spider", "bee"])
+
 
 
 

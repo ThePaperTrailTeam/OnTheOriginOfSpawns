@@ -1,0 +1,32 @@
+{
+	"palette": {
+		"light": "#8b7173",
+		"mid": "#736162",
+		"dark": "#5a5952"
+	},
+	"stamps": [
+		[
+			".M.",
+			"MLM",
+			".D."
+		],
+		[
+			"ML",
+			"DM"
+		],
+		[
+			"LM",
+			"D."
+		]
+	],
+	"turn": true,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"bee",
+		"cave_spider",
+		"endermite",
+		"silverfish",
+		"spider"
+	]
+}
