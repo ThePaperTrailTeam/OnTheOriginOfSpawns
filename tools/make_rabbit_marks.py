@@ -42,7 +42,7 @@ import os
 
 from PIL import Image
 
-from bred_marks import Box, Mark, noise100, put, soft, write_species
+from bred_marks import Box, Mark, noise100, put, soft, vary, write_species
 from make_gene_marks import MARK_DIR
 from make_husk_marks import MODEL_DIR, paint_box, save_model
 from make_zombified_piglin_marks import model_image
@@ -115,11 +115,17 @@ def long_bound():
 
 def jink():
     # A bright, pale tail: the tail is bright and pale, a flash of white when
-    # the rabbit hops.
+    # the rabbit hops. Its fur is uneven, and its low side is a soft, darker
+    # cream, so that the tail is round and not a flat square.
     pale = Mark("#F8F2E6", alpha=235)
-    for b in (TAIL,):
-        put(pale, b.cells())
-    return [pale]
+    under = Mark("#C8BCA8", alpha=180)
+    for p in TAIL.cells():
+        pale.put(p)
+    for p in TAIL.cells("bottom") + TAIL.cells(("right", "front", "left", "back"), rows=(3,)):
+        if noise100(*p, 4151) < 75:
+            under.put(p)
+    pale.pixels = {p: g for p, g in pale.pixels.items() if p not in under.pixels}
+    return [vary(pale, 0.2, 4152), vary(under, 0.2, 4153)]
 
 
 def hare_boxer():
@@ -151,7 +157,7 @@ def dust_coat():
     tip = Mark(GOLD, alpha=200, order=-1)
     cells = BODY.cells(("top", "right", "left", "back")) + HEAD.cells(("top", "right", "left", "back"))
     for x, y in cells:
-        if noise100(x, y, 4401) < 30:
+        if noise100(x, y, 4401) < 24:
             tip.put((x, y))
     return [tip]
 
@@ -184,22 +190,21 @@ def fox_ears():
 
 
 def plush_pelt():
-    # Dense, plush fur with soft, round tufts: small, round tufts cover the
-    # back and the high rows of the sides. Each tuft is a light pixel with a
-    # darker pixel under it.
-    light = Mark(PALE, alpha=170)
-    shade = Mark(DEEP, alpha=140)
-    for c in range(8):
-        for r in range(10):
-            if (c + 2 * r) % 4 == 0:
-                light.put(BODY.at("top", c, r))
-            elif (c + 2 * r) % 4 == 2 and noise100(c, r, 4501) < 60:
-                shade.put(BODY.at("top", c, r))
-    for c in range(10):
-        put(light if c % 2 else shade, flank(c, 0))
-        if c % 2 == 0:
-            put(light, flank(c, 1))
-    return [light, shade]
+    # Thick, plush fur on the back: soft, light tufts with a shade beside
+    # some of them lie unevenly over the back, denser in some places, and
+    # over the high rows of the sides. They make no grid.
+    light = Mark(PALE, alpha=160)
+    shade = Mark(DEEP, alpha=120)
+    cells = [(c, r, BODY.at("top", c, r)) for c in range(8) for r in range(10)]
+    cells += [(c, r, p) for c in range(10) for r in (0, 1) for p in [flank(c, r)[0], flank(c, r)[1]]]
+    for c, r, p in cells:
+        density = 20 + 25 * noise100(c // 3, r // 3, 4501) / 100
+        n = noise100(*p, 4502)
+        if n < density:
+            light.put(p)
+        elif n > 100 - density * 0.6:
+            shade.put(p)
+    return [vary(light, 0.3, 4503), vary(shade, 0.3, 4504)]
 
 
 def plump_haunch():
