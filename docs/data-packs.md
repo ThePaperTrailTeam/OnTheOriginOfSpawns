@@ -1017,6 +1017,19 @@ player).
 | `fever_run` | `radius` (`16`), `seconds` (`3`) | When water or rain hurts the mob, it gets Speed and runs to lava in the radius |
 | `dismount_effect` | `effect`, `seconds` | When a player gets off the mob, the player gets the effect |
 | `charge_swimmers` | `radius` | A wild nautilus gets angry at a player that swims in the radius |
+| `push_power` | `multiplier` | A push or a hit sends a sulfur cube this many times as far |
+| `block_power` | `multiplier` | The attribute changes of the block in a sulfur cube are this many times as strong |
+| `shear_cuts` | `cuts` | Shears need this many cuts to take the block out of a sulfur cube |
+| `seal_block` | none | An explosive sulfur cube drops its block when it explodes |
+| `buoyant` | none | A sulfur cube floats in water with any block |
+| `breed_cost` | `count` | A breed of the mob takes this many of its food |
+| `contact_burn` | `damage` | A sulfur cube with no block burns what touches it, each second |
+| `steady_fuse` | `multiplier` | The fuse of an explosive sulfur cube burns this many times as long, and fire does not prime it |
+
+Changed types: `scare` takes `hostile` (all hostile mobs flee), and its
+`mobs` is now optional. `split_count` takes a `chance`. The babies of a
+sulfur cube split take genes from the pool, unless the cube has
+`split_heir`. `item_search` also acts on a sulfur cube.
 
 `dash_length`, `dash_charge`, and `dash_hit` also act on the dash of a
 nautilus. `breath` also acts on a nautilus out of water, and `anger_time` on
