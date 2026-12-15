@@ -84,6 +84,20 @@ public class NotebookClientTest implements FabricClientGameTest {
 	 * the first start, known families and genes, observations, and some records.
 	 */
 	private static void prepare(MinecraftServer server) {
+		var worldHistory = io.github.stivengjekaj.originofspawns.notebook.WorldHistory.get(server);
+		if (worldHistory.entries().isEmpty()) {
+			worldHistory.add(30L, "extinct", "extinct", Optional.of(ZOMBIE), Optional.of(BiomeCategory.HOT),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.plural(ZOMBIE),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT));
+			worldHistory.add(34L, "bottleneck", "bottleneck", Optional.of(ZOMBIE), Optional.of(BiomeCategory.HOT),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.plural(ZOMBIE),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT),
+					net.minecraft.network.chat.Component.literal("Cinder, Fuse Hiss, and Plague Carrier"));
+			worldHistory.add(140L, "mass_extinction", "mass_extinction", Optional.empty(), Optional.of(BiomeCategory.HOT),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT), 31);
+			worldHistory.add(141L, "radiation", "radiation", Optional.empty(), Optional.of(BiomeCategory.HOT),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT));
+		}
 		GenePools pools = GenePools.get(server);
 		Extinctions extinctions = Extinctions.get(server);
 		PoolHistory history = PoolHistory.get(server);
@@ -202,6 +216,31 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book(client).rebuild();
 		});
 		shoot(context, "book_records_open" + suffix);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.select(
+					io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.Filter.ALL, 2);
+			book(client).show(NotebookScreen.Chapter.WORLD);
+		});
+		shoot(context, "book_world_history" + suffix);
+		String failure = context.computeOnClient(client -> {
+			NotebookScreen book = book(client);
+			if (!book.visible(NotebookScreen.Chapter.WORLD)) {
+				return "The World ribbon does not show with entries in the history";
+			}
+			io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.select(
+					io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.Filter.EVENTS, 0);
+			int events = book.worldHistory().entries().size();
+			io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.select(
+					io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.Filter.ALL, 0);
+			var all = book.worldHistory().entries();
+			if (all.size() < 4 || events >= all.size()) {
+				return "The Events filter must leave out the extinction: " + events + " of " + all.size();
+			}
+			return all.getFirst().day() >= all.getLast().day() ? null : "The newest entry must come first";
+		});
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
 	}
 
 	private static void shoot(ClientGameTestContext context, String name) {

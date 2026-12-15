@@ -52,6 +52,14 @@ public final class BookArt {
 	private BookArt() {
 	}
 
+	/**
+	 * Returns the texture of a ribbon. A chapter with no ribbon art yet uses the ribbon of the Records chapter.
+	 */
+	public static Identifier ribbon(String chapter, boolean open) {
+		Identifier texture = texture("ribbon_" + chapter + (open ? "_open" : ""));
+		return exists(texture) ? texture : texture("ribbon_records" + (open ? "_open" : ""));
+	}
+
 	public static Identifier texture(String name) {
 		return OriginOfSpawns.id("textures/gui/notebook/" + name + ".png");
 	}

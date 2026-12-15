@@ -21,7 +21,7 @@ import net.minecraft.resources.Identifier;
  * notebook.
  */
 public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today,
-		java.util.Optional<ReadOnly> readOnly)
+		java.util.Optional<ReadOnly> readOnly, WorldPages world)
 		implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
@@ -127,6 +127,7 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 			ByteBufCodecs.VAR_INT.cast(), NotebookPayload::knowledge,
 			ByteBufCodecs.VAR_LONG.cast(), NotebookPayload::today,
 			ByteBufCodecs.optional(ReadOnly.STREAM_CODEC), NotebookPayload::readOnly,
+			WorldPages.STREAM_CODEC, NotebookPayload::world,
 			NotebookPayload::new);
 
 	/**

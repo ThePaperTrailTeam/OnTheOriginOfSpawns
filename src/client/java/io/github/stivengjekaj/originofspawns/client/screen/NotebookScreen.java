@@ -63,7 +63,8 @@ public class NotebookScreen extends Screen {
 		SPECIES,
 		PLAYER,
 		CONVERGENCE,
-		RECORDS;
+		RECORDS,
+		WORLD;
 
 		public String key() {
 			return name().toLowerCase(Locale.ROOT);
@@ -100,6 +101,8 @@ public class NotebookScreen extends Screen {
 	private final ContentsPages contents;
 	private final SpeciesPages speciesPages;
 	private final RecordsPages records;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages worldHistory;
+	private final io.github.stivengjekaj.originofspawns.notebook.WorldPages world;
 	private int bookX;
 	private int bookY;
 	private int bookWidth = BOOK_WIDTH;
@@ -123,6 +126,11 @@ public class NotebookScreen extends Screen {
 		this.contents = new ContentsPages(this);
 		this.speciesPages = new SpeciesPages(this);
 		this.records = new RecordsPages(this);
+		this.world = payload.world();
+		this.worldHistory = new io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages(this);
+		if (!visible(chapter)) {
+			chapter = Chapter.CONTENTS;
+		}
 		if (species >= pages.size()) {
 			species = 0;
 		}
@@ -172,6 +180,13 @@ public class NotebookScreen extends Screen {
 
 	public long today() {
 		return today;
+	}
+
+	/**
+	 * Returns true if the notebook has a page for the species.
+	 */
+	public boolean hasSpecies(Identifier id) {
+		return pages.stream().anyMatch(page -> page.species().equals(id));
 	}
 
 	/**
@@ -317,7 +332,13 @@ public class NotebookScreen extends Screen {
 	 * Returns the x of the title of the left page, right of the ribbons.
 	 */
 	public int titleX() {
-		return bookX + RIBBON_X + RIBBON_STEP * Chapter.values().length + 4;
+		int last = 0;
+		for (Chapter one : Chapter.values()) {
+			if (visible(one)) {
+				last = one.ordinal();
+			}
+		}
+		return bookX + RIBBON_X + RIBBON_STEP * (last + 1) + 4;
 	}
 
 	public int contentTop() {
@@ -369,6 +390,9 @@ public class NotebookScreen extends Screen {
 		bookX = (width - bookWidth - tabsOut) / 2;
 		bookY = (height - bookHeight) / 2;
 		for (Chapter one : Chapter.values()) {
+			if (!visible(one)) {
+				continue;
+			}
 			int height = one == chapter ? BookArt.RIBBON_OPEN_HEIGHT : BookArt.RIBBON_HEIGHT;
 			hit(ribbonX(one), bookY - 2, BookArt.RIBBON_WIDTH, height,
 					Component.translatable("screen.originofspawns.notebook.chapter." + one.key()), button -> show(one));
@@ -385,7 +409,34 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> playerPage.init();
 			case CONVERGENCE -> initConvergence();
 			case RECORDS -> records.init();
+			case WORLD -> worldHistory.init();
 		}
+	}
+
+	/**
+	 * Returns true if the ribbon of the chapter shows: the chapter has at least one page that the player unlocked. A
+	 * ribbon that does not show keeps its place.
+	 */
+	public boolean visible(Chapter one) {
+		return switch (one) {
+			case WORLD -> world != null && !world.history().isEmpty();
+			default -> true;
+		};
+	}
+
+	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
+		return world;
+	}
+
+	public io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages worldHistory() {
+		return worldHistory;
+	}
+
+	/**
+	 * Selects a category with no rebuild, before the screen opens another page.
+	 */
+	public void selectCategoryQuietly(BiomeCategory next) {
+		category = next;
 	}
 
 	private int ribbonX(Chapter one) {
@@ -401,6 +452,7 @@ public class NotebookScreen extends Screen {
 					"screen.originofspawns.notebook.tab." + tab.name().toLowerCase(Locale.ROOT))).toList();
 			case PLAYER -> Arrays.stream(PlayerPage.Section.values()).map(tab -> (Component) Component.translatable(
 					"screen.originofspawns.notebook.player." + tab.name().toLowerCase(Locale.ROOT))).toList();
+			case WORLD -> List.of(Component.translatable("screen.originofspawns.notebook.tab.world_history"));
 			default -> List.of();
 		};
 	}
@@ -409,6 +461,7 @@ public class NotebookScreen extends Screen {
 		return switch (chapter) {
 			case SPECIES -> speciesTab.ordinal();
 			case PLAYER -> playerPage.section().ordinal();
+			case WORLD -> 0;
 			default -> -1;
 		};
 	}
@@ -448,9 +501,12 @@ public class NotebookScreen extends Screen {
 		BookArt.tile(graphics, BookArt.FOLD, BookArt.FOLD_WIDTH, BookArt.FOLD_HEIGHT, 0, 0, BookArt.FOLD_WIDTH,
 				BookArt.FOLD_HEIGHT, bookX + bookWidth / 2 - BookArt.FOLD_WIDTH / 2, bookY, BookArt.FOLD_WIDTH, bookHeight);
 		for (Chapter one : Chapter.values()) {
+			if (!visible(one)) {
+				continue;
+			}
 			boolean open = one == chapter;
 			int height = open ? BookArt.RIBBON_OPEN_HEIGHT : BookArt.RIBBON_HEIGHT;
-			BookArt.tile(graphics, BookArt.texture("ribbon_" + one.key() + (open ? "_open" : "")), BookArt.RIBBON_WIDTH,
+			BookArt.tile(graphics, BookArt.ribbon(one.key(), open), BookArt.RIBBON_WIDTH,
 					height, 0, 0, BookArt.RIBBON_WIDTH, height, ribbonX(one), bookY - 2, BookArt.RIBBON_WIDTH, height);
 		}
 		for (int i = 0; i < labels.size(); i++) {
@@ -469,6 +525,7 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> playerPage.draw(graphics);
 			case CONVERGENCE -> drawConvergence(graphics);
 			case RECORDS -> records.draw(graphics, mouseX, mouseY);
+			case WORLD -> worldHistory.draw(graphics, mouseX, mouseY);
 		}
 	}
 
@@ -476,7 +533,8 @@ public class NotebookScreen extends Screen {
 	 * Draws the title of the left page, right of the ribbons.
 	 */
 	public void title(GuiGraphicsExtractor graphics, Component title) {
-		graphics.text(font, BookArt.fit(font, title.getString(), leftX() + pageWidth() - titleX()), titleX(),
+		// The title may use the margin of the page, up to the fold.
+		graphics.text(font, BookArt.fit(font, title.getString(), leftX() + pageWidth() + MARGIN - titleX()), titleX(),
 				contentTop() + 4, BookArt.INK, false);
 	}
 

@@ -52,7 +52,8 @@ public final class NotebookPages {
 			pages.add(page(server, type, found));
 		}
 		return new NotebookPayload(pages, convergences(server, found), knowledge,
-				server.overworld().getGameTime() / TICKS_PER_DAY, readOnly);
+				server.overworld().getGameTime() / TICKS_PER_DAY, readOnly, WorldPages.of(server,
+						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())));
 	}
 
 	/**

@@ -35,13 +35,19 @@ public final class LocalPool {
 	 * @param founders the number of founders, or 0 for a pool that did not start from founders
 	 * @param invaderFrom the category of the pool of the founders, when the pool is an invasion
 	 * @param fullRadiusDays the days in a row with the largest radius, for an invasion
+	 * @param trend the last change of the radius of an invasion: 1 for growing, -1 for shrinking, 0 for none
 	 */
-	public record State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays) {
+	public record State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays, int trend) {
 		public static final Codec<State> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.INT.optionalFieldOf("founders", 0).forGetter(State::founders),
 				BiomeCategory.CODEC.optionalFieldOf("invader_from").forGetter(State::invaderFrom),
-				Codec.INT.optionalFieldOf("full_radius_days", 0).forGetter(State::fullRadiusDays)
+				Codec.INT.optionalFieldOf("full_radius_days", 0).forGetter(State::fullRadiusDays),
+				Codec.INT.optionalFieldOf("trend", 0).forGetter(State::trend)
 		).apply(instance, State::new));
+
+		public State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays) {
+			this(founders, invaderFrom, fullRadiusDays, 0);
+		}
 	}
 
 	public static final Codec<LocalPool> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -55,7 +61,7 @@ public final class LocalPool {
 			Codec.LONG.fieldOf("start_day").forGetter(LocalPool::startDay),
 			Codec.LONG.fieldOf("last_death_day").forGetter(LocalPool::lastDeathDay),
 			Day.CODEC.listOf().optionalFieldOf("days", List.of()).forGetter(pool -> pool.days),
-			State.CODEC.optionalFieldOf("state", new State(0, Optional.empty(), 0)).forGetter(LocalPool::state)
+			State.CODEC.optionalFieldOf("state", new State(0, Optional.empty(), 0, 0)).forGetter(LocalPool::state)
 	).apply(instance, LocalPool::new));
 
 	/** The radius of a new local pool, in blocks. */
