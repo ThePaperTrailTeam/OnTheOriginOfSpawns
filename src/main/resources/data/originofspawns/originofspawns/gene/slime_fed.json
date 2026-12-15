@@ -6,6 +6,7 @@
 	"gains": [
 		{
 			"type": "calf_growth",
+			"multiplier": 1.1,
 			"food_multiplier": 2
 		}
 	],
