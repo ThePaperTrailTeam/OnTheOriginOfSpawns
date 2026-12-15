@@ -30,10 +30,11 @@ public class FinchSpawnTest {
 
 	@GameTest
 	public void flocksSpawnInTheBiomesOfTheFinch(GameTestHelper helper) {
-		for (String biome : java.util.List.of("plains", "forest", "savanna", "jungle", "windswept_hills")) {
+		for (String biome : java.util.List.of("plains", "forest", "savanna", "jungle", "windswept_hills", "desert", "badlands",
+				"eroded_badlands", "wooded_badlands", "stony_peaks", "pale_garden")) {
 			helper.assertTrue(spawns(helper, biome), "finches spawn in " + biome);
 		}
-		for (String biome : java.util.List.of("desert", "deep_ocean", "snowy_plains")) {
+		for (String biome : java.util.List.of("deep_ocean", "snowy_plains")) {
 			helper.assertFalse(spawns(helper, biome), "finches do not spawn in " + biome);
 		}
 		helper.succeed();
