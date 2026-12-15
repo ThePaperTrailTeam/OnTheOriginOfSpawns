@@ -30,7 +30,7 @@ public abstract class GoatRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Goat goat, GoatRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = goat.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(goat).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

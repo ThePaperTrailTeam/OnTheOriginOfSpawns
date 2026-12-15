@@ -29,7 +29,7 @@ public abstract class ShulkerRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Shulker shulker, ShulkerRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = shulker.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(shulker).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

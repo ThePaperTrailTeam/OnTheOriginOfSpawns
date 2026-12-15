@@ -30,7 +30,7 @@ public abstract class LlamaRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Llama llama, LlamaRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = llama.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(llama).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

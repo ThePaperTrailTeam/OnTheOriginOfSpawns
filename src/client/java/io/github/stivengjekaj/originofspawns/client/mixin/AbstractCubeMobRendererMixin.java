@@ -26,7 +26,7 @@ public abstract class AbstractCubeMobRendererMixin {
 	private void originofspawns$extractGenes(AbstractCubeMob cube, SlimeRenderState state, float partialTick,
 			CallbackInfo info) {
 		CarriedGenes genes = cube.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(cube).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

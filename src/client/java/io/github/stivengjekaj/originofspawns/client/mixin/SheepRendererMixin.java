@@ -29,7 +29,7 @@ public abstract class SheepRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Sheep sheep, SheepRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = sheep.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(sheep).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

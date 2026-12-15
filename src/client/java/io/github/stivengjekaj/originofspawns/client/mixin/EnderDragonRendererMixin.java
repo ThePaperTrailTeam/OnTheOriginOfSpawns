@@ -45,7 +45,7 @@ public abstract class EnderDragonRendererMixin {
 	private void originofspawns$extractGenes(EnderDragon dragon, EnderDragonRenderState state, float partialTick,
 			CallbackInfo info) {
 		CarriedGenes genes = dragon.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 	}
 
 	@WrapOperation(method = "submit(Lnet/minecraft/client/renderer/entity/state/EnderDragonRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",

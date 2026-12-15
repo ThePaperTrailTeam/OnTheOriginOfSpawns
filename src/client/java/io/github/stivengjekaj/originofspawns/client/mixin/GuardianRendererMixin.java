@@ -29,7 +29,7 @@ public abstract class GuardianRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Guardian guardian, GuardianRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = guardian.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(guardian).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

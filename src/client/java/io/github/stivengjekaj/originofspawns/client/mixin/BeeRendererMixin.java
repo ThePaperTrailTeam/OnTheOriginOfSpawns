@@ -30,7 +30,7 @@ public abstract class BeeRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Bee bee, BeeRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = bee.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(bee).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

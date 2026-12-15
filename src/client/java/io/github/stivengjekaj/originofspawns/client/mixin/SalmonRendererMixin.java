@@ -32,7 +32,7 @@ public abstract class SalmonRendererMixin {
 	private void originofspawns$extractGenes(Salmon mob, SalmonRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = mob.getAttached(ModAttachments.GENES);
 		boolean ocean = mob.level().getBiome(mob.blockPosition()).is(BiomeTags.IS_OCEAN);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes().stream()
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals().stream()
 				.map(id -> ocean && id.equals(RUN_RED) ? RUN_RED_OCEAN : id).toList());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {

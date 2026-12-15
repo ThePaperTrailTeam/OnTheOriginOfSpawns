@@ -98,24 +98,67 @@ public final class GeneTextures {
 			return base;
 		}
 		List<Identifier> visible = new ArrayList<>();
+		List<Identifier> faded = new ArrayList<>();
 		for (Identifier id : genes) {
-			GeneVisual visual = GeneVisuals.get(id);
+			Identifier vestigial = io.github.stivengjekaj.originofspawns.evolution.CarriedGenes.vestigialOf(id);
+			Identifier gene = vestigial != null ? vestigial : id;
+			GeneVisual visual = GeneVisuals.get(gene);
 			if (visual != null && (target == VisualLayer.Target.BODY
 					|| visual.layers().stream().anyMatch(layer -> layer.target() == target))) {
-				visible.add(id);
+				(vestigial != null ? faded : visible).add(gene);
 			}
 		}
-		if (visible.isEmpty()) {
+		if (visible.isEmpty() && faded.isEmpty()) {
 			return base;
 		}
 		visible.sort(null);
-		String key = base + "|" + layout + "|" + target + "|" + visible;
+		faded.sort(null);
+		String key = base + "|" + layout + "|" + target + "|" + visible + (faded.isEmpty() ? "" : "|faded " + faded);
 		Identifier baked = BAKED.get(key);
 		if (baked == null) {
-			baked = bake(base, visible, layout, target);
+			baked = faded.isEmpty() ? bake(base, visible, layout, target) : bakeFaded(base, visible, faded, layout, target);
 			BAKED.put(key, baked);
 		}
 		return baked;
+	}
+
+	/**
+	 * Bakes the marks of the genes, then the marks of the vestigial genes at their strength: each faded pixel is the
+	 * pixel before the mark, moved to the pixel with the mark by the strength of the gene.
+	 */
+	private static Identifier bakeFaded(Identifier base, List<Identifier> genes, List<Identifier> faded, Layout layout,
+			VisualLayer.Target target) {
+		TextureBaker.Image source = image(base);
+		if (source == null) {
+			return base;
+		}
+		TextureBaker.Image texture = new TextureBaker.Image(source.width(), source.height(), source.pixels().clone());
+		bakeOnto(texture, genes, layout, target);
+		for (Identifier gene : faded) {
+			TextureBaker.Image marked = new TextureBaker.Image(texture.width(), texture.height(), texture.pixels().clone());
+			bakeOnto(marked, List.of(gene), layout, target);
+			float strength = VestigialStrength.of(gene);
+			int[] before = texture.pixels();
+			int[] after = marked.pixels();
+			for (int i = 0; i < before.length; i++) {
+				if (before[i] != after[i]) {
+					before[i] = net.minecraft.util.ARGB.srgbLerp(strength, before[i], after[i]);
+				}
+			}
+		}
+		return register(texture);
+	}
+
+	private static void bakeOnto(TextureBaker.Image texture, List<Identifier> genes, Layout layout, VisualLayer.Target target) {
+		List<TextureBaker.GeneLayers> layers = new ArrayList<>();
+		for (Identifier id : genes) {
+			GeneVisual visual = GeneVisuals.get(id);
+			TextureBaker.Image regionMap = layoutImage(visual.regionMap(), layout);
+			if (regionMap != null) {
+				layers.add(new TextureBaker.GeneLayers(regionMap, visual.layers(), id.hashCode()));
+			}
+		}
+		TextureBaker.bakeAll(texture, layers, id -> layoutPattern(id, layout), target);
 	}
 
 	/**
@@ -329,6 +372,7 @@ public final class GeneTextures {
 			ADULT_LAYOUT.values().forEach(minecraft.getTextureManager()::release);
 		}
 		BAKED.clear();
+		VestigialStrength.clear();
 		IMAGES.clear();
 		LAYOUT_IMAGES.clear();
 		BAKED_IMAGES.clear();

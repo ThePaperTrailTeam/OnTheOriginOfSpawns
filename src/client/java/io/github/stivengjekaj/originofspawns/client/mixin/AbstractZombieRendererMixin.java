@@ -25,7 +25,7 @@ public abstract class AbstractZombieRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Zombie zombie, ZombieRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = zombie.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		state.setData(GeneTextures.SPLIT_LIMBS, zombie instanceof Drowned);
 		if (genes != null) {

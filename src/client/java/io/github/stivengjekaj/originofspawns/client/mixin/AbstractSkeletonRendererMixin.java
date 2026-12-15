@@ -26,7 +26,7 @@ public abstract class AbstractSkeletonRendererMixin {
 	private void originofspawns$extractGenes(AbstractSkeleton skeleton, SkeletonRenderState state, float partialTick,
 			CallbackInfo info) {
 		CarriedGenes genes = skeleton.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(skeleton).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

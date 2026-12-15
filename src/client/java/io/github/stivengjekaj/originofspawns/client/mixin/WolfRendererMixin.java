@@ -30,7 +30,7 @@ public abstract class WolfRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Wolf wolf, WolfRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = wolf.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(wolf).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

@@ -29,7 +29,7 @@ public abstract class GhastRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Ghast ghast, GhastRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = ghast.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(ghast).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

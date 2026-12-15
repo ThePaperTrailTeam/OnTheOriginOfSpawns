@@ -29,7 +29,7 @@ public abstract class BreezeRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Breeze breeze, BreezeRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = breeze.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(breeze).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

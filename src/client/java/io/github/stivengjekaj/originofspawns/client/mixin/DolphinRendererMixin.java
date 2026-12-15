@@ -30,7 +30,7 @@ public abstract class DolphinRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Dolphin dolphin, DolphinRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = dolphin.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(dolphin).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

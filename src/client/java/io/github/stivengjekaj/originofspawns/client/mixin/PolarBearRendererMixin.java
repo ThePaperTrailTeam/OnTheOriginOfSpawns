@@ -30,7 +30,7 @@ public abstract class PolarBearRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(PolarBear bear, PolarBearRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = bear.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(bear).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

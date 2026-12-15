@@ -30,7 +30,7 @@ public abstract class SpiderRendererMixin {
 	private void originofspawns$extractGenes(Spider spider, LivingEntityRenderState state, float partialTick,
 			CallbackInfo info) {
 		CarriedGenes genes = spider.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(spider).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

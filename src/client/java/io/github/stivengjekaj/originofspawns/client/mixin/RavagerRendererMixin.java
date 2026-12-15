@@ -29,7 +29,7 @@ public abstract class RavagerRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Ravager ravager, RavagerRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = ravager.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(ravager).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

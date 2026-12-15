@@ -31,7 +31,7 @@ public abstract class CreakingRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Creaking creaking, CreakingRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = creaking.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(creaking).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

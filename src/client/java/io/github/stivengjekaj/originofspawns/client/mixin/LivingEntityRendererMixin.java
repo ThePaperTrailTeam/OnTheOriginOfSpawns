@@ -55,7 +55,7 @@ public abstract class LivingEntityRendererMixin {
 			return;
 		}
 		CarriedGenes genes = entity.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(entity).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));

@@ -45,11 +45,14 @@ public class GeneModelLayer<S extends LivingEntityRenderState, M extends EntityM
 			return;
 		}
 		int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0F);
-		for (Identifier gene : genes) {
-			GeneVisual visual = GeneVisuals.get(gene);
-			if (visual == null || visual.model().isEmpty()) {
+		for (Identifier id : genes) {
+			Identifier vestigial = io.github.stivengjekaj.originofspawns.evolution.CarriedGenes.vestigialOf(id);
+			GeneVisual visual = GeneVisuals.get(vestigial != null ? vestigial : id);
+			// A vestigial gene shows its model only when the model is its whole look. Then the model is smaller.
+			if (visual == null || visual.model().isEmpty() || vestigial != null && !visual.layers().isEmpty()) {
 				continue;
 			}
+			float scale = vestigial != null ? VestigialStrength.MODEL_SCALE : 1.0F;
 			GeneModels.Baked model = GeneModels.get(visual.model().get());
 			if (model == null) {
 				continue;
@@ -62,14 +65,15 @@ public class GeneModelLayer<S extends LivingEntityRenderState, M extends EntityM
 				continue;
 			}
 			Identifier drawn = texture;
-			model.parts().forEach((bone, part) -> submit(poseStack, collector, bone, part, drawn, light, overlay, state.isBaby));
-			model.glowing().forEach((bone, part) ->
-					submit(poseStack, collector, bone, part, drawn, LightCoordsUtil.FULL_BRIGHT, overlay, state.isBaby));
+			model.parts().forEach((bone, part) -> submit(poseStack, collector, bone, part, drawn, light, overlay, state.isBaby,
+					scale));
+			model.glowing().forEach((bone, part) -> submit(poseStack, collector, bone, part, drawn, LightCoordsUtil.FULL_BRIGHT,
+					overlay, state.isBaby, scale));
 		}
 	}
 
 	private void submit(PoseStack poseStack, SubmitNodeCollector collector, GeneModel.Bone bone, ModelPart part,
-			Identifier texture, int light, int overlay, boolean baby) {
+			Identifier texture, int light, int overlay, boolean baby, float scale) {
 		List<ModelPart> path = bonePath(bone);
 		// A bone that the pose hides, such as the arm of an illager with crossed arms, hides its gene models too.
 		if (path.isEmpty() || path.stream().anyMatch(each -> !each.visible)) {
@@ -87,6 +91,9 @@ public class GeneModelLayer<S extends LivingEntityRenderState, M extends EntityM
 			poseStack.translate(change[0] / 16.0F, change[1] / 16.0F, change[2] / 16.0F);
 			poseStack.scale(change[3], change[4], change[5]);
 			poseStack.translate(-change[6] / 16.0F, -change[7] / 16.0F, -change[8] / 16.0F);
+		}
+		if (scale != 1.0F) {
+			poseStack.scale(scale, scale, scale);
 		}
 		collector.submitModelPart(part, poseStack, RenderTypes.entityCutout(texture), light, overlay, null);
 		poseStack.popPose();

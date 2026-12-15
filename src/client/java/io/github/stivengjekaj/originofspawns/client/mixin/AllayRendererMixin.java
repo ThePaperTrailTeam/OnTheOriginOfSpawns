@@ -27,7 +27,7 @@ public abstract class AllayRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(Allay mob, AllayRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = mob.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.genes());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(mob).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));
