@@ -7,7 +7,7 @@
 			"effect": {
 				"type": "desaturate",
 				"amount": 0.4,
-				"darken": 0.15
+				"darken": 0.3
 			}
 		},
 		{
