@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:nautilus/pufferhunter",
+	"gains": [
+		{
+			"type": "anger_time",
+			"multiplier": 2
+		},
+		{
+			"type": "speed_when",
+			"when": "angry",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

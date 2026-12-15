@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:nautilus/siphoner",
+	"gains": [
+		{
+			"type": "dash_charge",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

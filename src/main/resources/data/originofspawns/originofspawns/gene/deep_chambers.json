@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:nautilus/chamberer",
+	"gains": [
+		{
+			"type": "breath",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

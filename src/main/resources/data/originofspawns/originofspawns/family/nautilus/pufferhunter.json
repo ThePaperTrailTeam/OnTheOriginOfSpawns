@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:nautilus",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": 0.15,
+					"operation": "add_multiplied_base"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "charge_swimmers",
+					"radius": 8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": 0.2,
+					"operation": "add_multiplied_base"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "charge_swimmers",
+					"radius": 6
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:attack_damage",
+					"amount": 0.3,
+					"operation": "add_multiplied_base"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "charge_swimmers",
+					"radius": 4
+				}
+			]
+		}
+	]
+}

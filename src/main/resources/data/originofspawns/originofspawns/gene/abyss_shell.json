@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:nautilus/chamberer",
+	"sub_family": "originofspawns:nautilus/nacreshell",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "cold_ocean",
+			"multiplier": 1.2
+		},
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "warm_ocean",
+			"multiplier": 0.9
+		}
+	]
+}

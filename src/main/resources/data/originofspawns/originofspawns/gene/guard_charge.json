@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:nautilus/pufferhunter",
+	"sub_family": "originofspawns:nautilus/breathgiver",
+	"gains": [
+		{
+			"type": "guard_players",
+			"radius": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:nautilus/nacreshell",
+	"sub_family": "originofspawns:nautilus/chamberer",
+	"gains": [
+		{
+			"type": "barding",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

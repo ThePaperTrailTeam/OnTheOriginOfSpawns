@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:nautilus/breathgiver",
+	"gains": [
+		{
+			"type": "aura",
+			"effect": "minecraft:breath_of_the_nautilus",
+			"radius": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

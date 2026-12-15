@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:nautilus/chamberer",
+	"gains": [
+		{
+			"type": "swim_vertical",
+			"up": 2
+		},
+		{
+			"type": "rider_fall",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

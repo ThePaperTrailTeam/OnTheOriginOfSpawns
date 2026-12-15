@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:nautilus/nacreshell",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:nautilus_shell",
+			"count": 1,
+			"chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

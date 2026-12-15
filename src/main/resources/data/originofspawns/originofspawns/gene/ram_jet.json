@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:nautilus/siphoner",
+	"sub_family": "originofspawns:nautilus/pufferhunter",
+	"gains": [
+		{
+			"type": "dash_hit",
+			"damage": 3,
+			"hostile_only": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

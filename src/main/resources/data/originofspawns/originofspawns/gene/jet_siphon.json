@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:nautilus/siphoner",
+	"gains": [
+		{
+			"type": "dash_length",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

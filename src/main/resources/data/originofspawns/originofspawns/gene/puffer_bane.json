@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:nautilus",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:nautilus/pufferhunter",
+	"gains": [
+		{
+			"type": "damage_to",
+			"targets": "#originofspawns:pufferfish",
+			"multiplier": 2
+		},
+		{
+			"type": "extra_prey",
+			"mobs": "minecraft:pufferfish",
+			"heal": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
