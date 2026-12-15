@@ -1,0 +1,13 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "shed_rate", "multiplier": 2 },
+		{ "type": "brush_drops", "count": 1 },
+		{ "type": "roll_time", "multiplier": 2 },
+		{ "type": "thorns", "damage": 2, "when": "rolled_up" }
+	],
+	"downsides": [{ "type": "roll_delay", "seconds": 1 }],
+	"mutation_rate": 0
+}

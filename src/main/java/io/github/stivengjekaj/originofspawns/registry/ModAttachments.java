@@ -692,6 +692,16 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> SHOVE_AT = AttachmentRegistry.create(OriginOfSpawns.id("shove_at"));
 
+	/**
+	 * The last game time when an armadillo unrolled. The game does not save it.
+	 */
+	public static final AttachmentType<Long> UNROLL_AT = AttachmentRegistry.create(OriginOfSpawns.id("unroll_at"));
+
+	/**
+	 * True when the engine made the roll of an armadillo longer, for its current roll. The game does not save it.
+	 */
+	public static final AttachmentType<Boolean> ROLL_EXTENDED = AttachmentRegistry.create(OriginOfSpawns.id("roll_extended"));
+
 	private ModAttachments() {
 	}
 

@@ -114,11 +114,16 @@ public final class GeneCombat {
 			net.minecraft.core.registries.Registries.BLOCK, OriginOfSpawns.id("camel_sand"));
 
 	/**
-	 * Returns true if the mob runs a panic goal or a goal that avoids a mob or a player.
+	 * Returns true if the mob runs a panic goal or a goal that avoids a mob or a player, panics in its brain, or is a
+	 * scared armadillo.
 	 */
 	public static boolean fleeing(LivingEntity entity) {
 		if (!(entity instanceof Mob mob)) {
 			return false;
+		}
+		if (entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo armadillo && armadillo.isScared()
+				|| mob.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PANICKING)) {
+			return true;
 		}
 		for (var goal : ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$goalSelector().getAvailableGoals()) {
 			if (goal.isRunning() && (goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.PanicGoal
@@ -316,6 +321,11 @@ public final class GeneCombat {
 			case WOKE_FROM_PLAY_DEAD -> entity instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl
 					&& !axolotl.isPlayingDead() && entity.level().getGameTime()
 							- entity.getAttachedOrElse(ModAttachments.PLAYED_DEAD_AT, -1000L) <= 200L;
+			case ROLLED_UP -> entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo armadillo && armadillo.isScared();
+			case JUST_UNROLLED -> entity.level().getGameTime() - entity.getAttachedOrElse(ModAttachments.UNROLL_AT, -1000L) <= 60L;
+			case STILL_IN_DAY -> !entity.level().isDarkOutside() && entity.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
+			case SCRUBLAND -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case MOSSY_BIOME -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_JUNGLE)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST);
@@ -1531,7 +1541,7 @@ public final class GeneCombat {
 				case GeneEffect.GraveCall call when mob.getRandom().nextFloat() < call.chance() -> graveCall(mob, level, call);
 				// The damage of thorns does not cause thorns, so that two mobs with thorns do not hurt each other forever.
 				case GeneEffect.Thorns thorns when source.getDirectEntity() == attacker && !source.is(DamageTypes.THORNS)
-						&& !NeutralMobs.friendly(mob, attacker) ->
+						&& !NeutralMobs.friendly(mob, attacker) && test(mob, thorns.when()) ->
 						attacker.hurtServer(level, level.damageSources().thorns(mob), thorns.damage());
 				case GeneEffect.EffectOnHurt onHurt when onHurt.hits().includes(source.getDirectEntity() != attacker)
 						&& test(mob, onHurt.when())

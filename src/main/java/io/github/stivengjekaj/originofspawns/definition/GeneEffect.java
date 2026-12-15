@@ -559,7 +559,11 @@ public sealed interface GeneEffect {
 			Map.entry("dig_blocks", DigBlocks.CODEC),
 			Map.entry("scent_find", ScentFind.CODEC),
 			Map.entry("moss_spread", MossSpread.CODEC),
-			Map.entry("shove", Shove.CODEC)
+			Map.entry("shove", Shove.CODEC),
+			Map.entry("shed_rate", ShedRate.CODEC),
+			Map.entry("brush_drops", BrushDrops.CODEC),
+			Map.entry("roll_time", RollTime.CODEC),
+			Map.entry("roll_delay", RollDelay.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1093,7 +1097,23 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a lush cave, a jungle, or a forest.
 		 */
-		MOSSY_BIOME;
+		MOSSY_BIOME,
+		/**
+		 * An armadillo is rolled up, or it rolls up or out.
+		 */
+		ROLLED_UP,
+		/**
+		 * An armadillo unrolled in the last 3 seconds.
+		 */
+		JUST_UNROLLED,
+		/**
+		 * It is day, and the mob does not move.
+		 */
+		STILL_IN_DAY,
+		/**
+		 * The mob is in a savanna or a badlands biome.
+		 */
+		SCRUBLAND;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -2263,11 +2283,13 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * An attacker that hits the mob in melee takes damage.
+	 * An attacker that hits the mob in melee takes damage, while the state is true. Bristle Bands of the armadillo: 2
+	 * while it is rolled up.
 	 */
-	record Thorns(float damage) implements GeneEffect {
+	record Thorns(float damage, When when) implements GeneEffect {
 		public static final MapCodec<Thorns> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.0F, 100.0F).fieldOf("damage").forGetter(Thorns::damage)
+				Codec.floatRange(0.0F, 100.0F).fieldOf("damage").forGetter(Thorns::damage),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Thorns::when)
 		).apply(instance, Thorns::new));
 
 		@Override
@@ -9802,6 +9824,64 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "shove";
+		}
+	}
+
+	/**
+	 * An armadillo drops a scute the multiplier times as often. Values from the armadillo design: Shedders 1.25, 1.5, and
+	 * 2. Quick Shed: 2. Scrubrunners 0.83, 0.87, and 0.91.
+	 */
+	record ShedRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<ShedRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 10.0F).fieldOf("multiplier").forGetter(ShedRate::multiplier)
+		).apply(instance, ShedRate::new));
+
+		@Override
+		public String type() {
+			return "shed_rate";
+		}
+	}
+
+	/**
+	 * A brush on an armadillo gives the count of scutes more. Thick Bands of the armadillo design: 1, so 2 scutes.
+	 */
+	record BrushDrops(int count) implements GeneEffect {
+		public static final MapCodec<BrushDrops> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).fieldOf("count").forGetter(BrushDrops::count)
+		).apply(instance, BrushDrops::new));
+
+		@Override
+		public String type() {
+			return "brush_drops";
+		}
+	}
+
+	/**
+	 * An armadillo stays rolled up the multiplier times as long after the danger goes. Values from the armadillo design:
+	 * Curlers 3, 2.5, and 2. Tight Curl: 2.
+	 */
+	record RollTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<RollTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(RollTime::multiplier)
+		).apply(instance, RollTime::new));
+
+		@Override
+		public String type() {
+			return "roll_time";
+		}
+	}
+
+	/**
+	 * An armadillo needs the seconds more to roll up. Values from the armadillo design: Grubbers 2, 1.5, and 1.
+	 */
+	record RollDelay(float seconds) implements GeneEffect {
+		public static final MapCodec<RollDelay> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 60.0F).fieldOf("seconds").forGetter(RollDelay::seconds)
+		).apply(instance, RollDelay::new));
+
+		@Override
+		public String type() {
+			return "roll_delay";
 		}
 	}
 }

@@ -3425,4 +3425,25 @@ public final class GeneBehaviors {
 	public static boolean digsIn(net.minecraft.world.entity.Mob sniffer, net.minecraft.world.level.block.state.BlockState state) {
 		return GeneEffects.of(sniffer).anyMatch(effect -> effect instanceof GeneEffect.DigBlocks dig && state.is(dig.blocks()));
 	}
+
+	/**
+	 * Returns the time until the next scute of an armadillo, divided by the product of its shed rates.
+	 */
+	public static int shedTime(net.minecraft.world.entity.Mob mob, int ticks) {
+		double rate = 1.0;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.ShedRate shed) {
+				rate *= shed.multiplier();
+			}
+		}
+		return (int) Math.max(1, Math.round(ticks / rate));
+	}
+
+	/**
+	 * Returns the extra ticks that an armadillo needs to roll up, from its roll delay genes.
+	 */
+	public static int rollDelayTicks(net.minecraft.world.entity.Mob mob) {
+		return (int) Math.round(GeneEffects.of(mob).filter(GeneEffect.RollDelay.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.RollDelay) effect).seconds()).sum() * 20.0);
+	}
 }

@@ -226,6 +226,9 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob instanceof net.minecraft.world.entity.animal.armadillo.Armadillo armadillo) {
+			armadilloTick(armadillo, level);
+		}
 		if (mob instanceof net.minecraft.world.entity.animal.sniffer.Sniffer sniffer) {
 			scaleDigWait(sniffer);
 		}
@@ -2328,5 +2331,49 @@ public final class GeneFarm {
 			sniffer.transitionTo(net.minecraft.world.entity.animal.sniffer.Sniffer.State.SNIFFING);
 		}
 		return found;
+	}
+
+	/**
+	 * Keeps the unroll time of an armadillo, and makes its roll longer with its roll time genes, one time for each roll,
+	 * when the danger goes.
+	 *
+	 * @return true if the roll got longer now
+	 */
+	public static boolean armadilloTick(net.minecraft.world.entity.animal.armadillo.Armadillo armadillo, ServerLevel level) {
+		var state = armadillo.getState();
+		if (state == net.minecraft.world.entity.animal.armadillo.Armadillo.ArmadilloState.UNROLLING) {
+			armadillo.setAttached(ModAttachments.UNROLL_AT, level.getGameTime());
+		}
+		if (state == net.minecraft.world.entity.animal.armadillo.Armadillo.ArmadilloState.IDLE) {
+			armadillo.removeAttached(ModAttachments.ROLL_EXTENDED);
+			return false;
+		}
+		var danger = net.minecraft.world.entity.ai.memory.MemoryModuleType.DANGER_DETECTED_RECENTLY;
+		double multiplier = GeneEffects.of(armadillo).filter(GeneEffect.RollTime.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.RollTime) effect).multiplier()).max().orElse(1.0);
+		if (multiplier <= 1.0 || state != net.minecraft.world.entity.animal.armadillo.Armadillo.ArmadilloState.SCARED
+				|| armadillo.getAttachedOrElse(ModAttachments.ROLL_EXTENDED, false)
+				|| !armadillo.getBrain().hasMemoryValue(danger)) {
+			return false;
+		}
+		long left = armadillo.getBrain().getTimeUntilExpiry(danger);
+		// The danger memory lasts 80 ticks after the last danger. The armadillo unrolls near its end.
+		if (left > net.minecraft.world.entity.animal.armadillo.Armadillo.ArmadilloState.UNROLLING.animationDuration() + 2) {
+			return false;
+		}
+		armadillo.setAttached(ModAttachments.ROLL_EXTENDED, true);
+		armadillo.getBrain().setMemoryWithExpiry(danger, true, left + Math.round(80.0 * (multiplier - 1.0)));
+		return true;
+	}
+
+	/**
+	 * Drops the brush drops of an armadillo after a brush gave its scute.
+	 */
+	public static void onBrushed(Mob armadillo) {
+		if (armadillo.level() instanceof ServerLevel level) {
+			GeneEffects.of(armadillo).filter(GeneEffect.BrushDrops.class::isInstance).map(GeneEffect.BrushDrops.class::cast)
+					.forEach(brush -> armadillo.spawnAtLocation(level,
+							new ItemStack(net.minecraft.world.item.Items.ARMADILLO_SCUTE, brush.count())));
+		}
 	}
 }
