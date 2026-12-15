@@ -15,9 +15,12 @@ The look keeps to the vanilla birds:
   places. The tail is the darkest part.
 - The eye is 1 black pixel in the middle row of each side of the head, one
   pixel back from the front.
-- The Streaked variant has 1-pixel dark streaks along the breast and the
-  back, with a gap of 1 pixel between them. The streaks break at uneven
-  places, so that they are not clean bars.
+- The Streaked variant has a paler ground than the Brown, and dark streaks
+  on each part that shows from the side: the crown, a line below the eye,
+  the flanks, and the wing, where each feather has a dark center and a pale
+  edge. The streaks run with the feathers: along the back and the flanks,
+  and down the breast. They break at uneven places, so that they are not
+  clean bars. The Streaked thus reads as a light and dark bird at 8 blocks.
 - The beaks have the same colors in each texture: the color comes from the
   beak, not from the variant.
 This script needs Pillow.
@@ -40,11 +43,11 @@ FACES = ("top", "bottom", "right", "front", "left", "back")
 VARIANTS = {
     "sooty": ("#2C2927", "#302C2A", "#4C4947", "#252220", "#45403B", "#1D1B1A"),
     "brown": ("#6C4E36", "#6A4B33", "#D2B98F", "#4C3625", "#8E6D4C", "#3C2B1D"),
-    "streaked": ("#6E5139", "#6C4E36", "#BC9F78", "#4E3827", "#91704F", "#3E2D1F"),
+    "streaked": ("#7A6249", "#7C6447", "#D6C29C", "#4A3626", "#B09170", "#3A2A1D"),
     "olive": ("#676D3E", "#656C3C", "#C9C59B", "#484E2F", "#878C5A", "#3C4027"),
     "pale": ("#B3ADA1", "#B8B2A6", "#EDE9E1", "#99938A", "#D3CCC0", "#87827A"),
 }
-STREAK = "#33241A"
+STREAK = "#2B1E15"
 LEGS = "#3E3634"
 EYE = "#0A0A0A"
 EYE_RING = "#A39C90"
@@ -126,27 +129,6 @@ def paint_bird(p, name):
         p.face(bb, "front", lambda c, r, w, h: mix(chin, belly, 0.5) if r == 0 else belly)
         for f in ("right", "left"):
             p.face(bb, f, side)
-        if streaked:
-            streak = rgb(STREAK)
-            # Along the back: columns 0 and 2 of the top, which runs from the
-            # back (row 0) to the front. Along the breast and the belly:
-            # columns 0 and 2 of the front and of the bottom. Each streak
-            # breaks at uneven places.
-            for f, cols in (("top", (0, 2)), ("bottom", (0, 2)), ("front", (0, 2))):
-                x0, y0, w, h = bb.faces[f]
-                for c in cols:
-                    for r in range(h):
-                        if f == "front" and r == 0:
-                            continue
-                        if noise100(x0 + c, y0 + r, 9101) < 72:
-                            p.put(x0 + c, y0 + r, mix(streak, back if f == "top" else belly, 0.15), 0.2)
-            # The flanks: short streaks on the low row of the sides.
-            for f in ("right", "left"):
-                x0, y0, w, h = bb.faces[f]
-                for c in range(0, w, 2):
-                    if noise100(x0 + c, y0, 9102) < 65:
-                        p.put(x0 + c, y0 + 2, mix(streak, belly, 0.25), 0.2)
-
     # The wings: the coverts in the top row, the flight feathers in the low
     # row. Pale edges sit on some flight feathers, at uneven places.
     wb = box(WING)
@@ -171,6 +153,85 @@ def paint_bird(p, name):
     lb = box(LEG)
     for f in FACES:
         p.face(lb, f, lambda c, r, w, h: rgb(LEGS))
+
+    if streaked:
+        paint_streaks(p, back, belly, edge)
+
+
+def paint_streaks(p, back, belly, edge):
+    """Paint the dark streaks of the Streaked finch over its base colors.
+
+    The streaks follow the feathers. On the back and the flanks they run
+    along the body. On the breast they run down. On the wing each feather
+    has a dark center and a pale edge. The noise sets the value of each
+    pixel and breaks the streaks, so that they are not clean bars.
+    """
+    streak = rgb(STREAK)
+
+    def dark(x, y, ground, t=0.1):
+        k = t + 0.25 * noise100(x, y, 9111) / 100
+        p.put(x, y, mix(streak, ground, k), 0.12)
+
+    def pale(x, y, ground):
+        p.put(x, y, mix(ground, rgb("#E6D9BC"), 0.35), 0.12)
+
+    hb = box(HEAD)
+    # The crown: dark streaks on the top, in two broken lines from the bill
+    # back. The head sides: a dark crown row, a pale line over the eye, and
+    # a dark streak below the eye that runs back from the bill.
+    x0, y0, w, h = hb.faces["top"]
+    for c, r in ((0, 0), (0, 1), (2, 1), (2, 2), (1, 2)):
+        if noise100(x0 + c, y0 + r, 9112) < 80:
+            dark(x0 + c, y0 + r, back, 0.2)
+    for x, y in hb.sides((1, 2), (0,)):
+        dark(x, y, back, 0.15)
+    for x, y in hb.sides((0, 2), (1,)):
+        pale(x, y, belly)
+    for x, y in hb.sides((1,), (2,)):
+        dark(x, y, belly, 0.2)
+
+    bb = box(BODY)
+    # The back: broken streaks along the body, on columns 0 and 2.
+    x0, y0, w, h = bb.faces["top"]
+    for c in (0, 2):
+        for r in range(h):
+            if noise100(x0 + c, y0 + r, 9101) < 70:
+                dark(x0 + c, y0 + r, back)
+            else:
+                pale(x0 + c, y0 + r, back)
+    # The breast and the belly: streaks that run down, on columns 0 and 2.
+    for f in ("front", "bottom"):
+        x0, y0, w, h = bb.faces[f]
+        for c in (0, 2):
+            for r in range(h):
+                if f == "front" and r == 0:
+                    continue
+                if noise100(x0 + c, y0 + r, 9103) < 75:
+                    dark(x0 + c, y0 + r, belly, 0.15)
+    # The flanks under the wing: dashes of 2 pixels along the body, which
+    # break at uneven places.
+    for c in range(5):
+        if (c % 3 != 2) and noise100(c, 2, 9102) < 80:
+            for x, y in bb.side(c, 2):
+                dark(x, y, belly, 0.2)
+        for x, y in bb.side(c, 1):
+            if noise100(x, y, 9104) < 45:
+                dark(x, y, mix(back, belly, 0.55), 0.25)
+
+    # The wing: the coverts in the top row have dark centers, and the
+    # flight feathers in the low row have pale edges. This gives a dark line
+    # over a pale line along the wing, as the feathers lie. The noise breaks
+    # both lines at uneven places.
+    wb = box(WING)
+    for c in range(4):
+        for x, y in wb.side(c, 0):
+            if noise100(c, 0, 9105) < 80:
+                dark(x, y, back, 0.12)
+        for x, y in wb.side(c, 1):
+            if noise100(c, 1, 9106) < 70:
+                p.put(x, y, mix(edge, rgb("#E6D9BC"), 0.3 * noise100(x, y, 9107) / 100), 0.12)
+            else:
+                dark(x, y, back, 0.3)
 
 
 def paint_beaks(p):
