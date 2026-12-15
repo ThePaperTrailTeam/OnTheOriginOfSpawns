@@ -1,0 +1,49 @@
+{
+	"variants": {
+		"facing=north,contents=empty": {
+			"model": "originofspawns:block/specimen_jar"
+		},
+		"facing=east,contents=empty": {
+			"model": "originofspawns:block/specimen_jar",
+			"y": 90
+		},
+		"facing=south,contents=empty": {
+			"model": "originofspawns:block/specimen_jar",
+			"y": 180
+		},
+		"facing=west,contents=empty": {
+			"model": "originofspawns:block/specimen_jar",
+			"y": 270
+		},
+		"facing=north,contents=mob": {
+			"model": "originofspawns:block/specimen_jar"
+		},
+		"facing=east,contents=mob": {
+			"model": "originofspawns:block/specimen_jar",
+			"y": 90
+		},
+		"facing=south,contents=mob": {
+			"model": "originofspawns:block/specimen_jar",
+			"y": 180
+		},
+		"facing=west,contents=mob": {
+			"model": "originofspawns:block/specimen_jar",
+			"y": 270
+		},
+		"facing=north,contents=water": {
+			"model": "originofspawns:block/specimen_jar_water"
+		},
+		"facing=east,contents=water": {
+			"model": "originofspawns:block/specimen_jar_water",
+			"y": 90
+		},
+		"facing=south,contents=water": {
+			"model": "originofspawns:block/specimen_jar_water",
+			"y": 180
+		},
+		"facing=west,contents=water": {
+			"model": "originofspawns:block/specimen_jar_water",
+			"y": 270
+		}
+	}
+}
