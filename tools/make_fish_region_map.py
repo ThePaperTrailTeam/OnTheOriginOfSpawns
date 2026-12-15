@@ -84,8 +84,12 @@ PUFFERFISH = ([((0, 0), (8, 8, 8), PUFFER_BODY), ((12, 22), (5, 5, 5), PUFFER_BO
                ((17, 19), (5, 1, 1), fixed(SPINES)), ((24, 6), (1, 1, 1), fixed(EYE)), ((28, 6), (1, 1, 1), fixed(EYE))],
               set())
 
+# The two shapes use apart parts of the texture, except the side fins, which
+# are at the same place. So one map, and one set of marks, serves both. The
+# gene visuals use it.
+TROPICAL = (TROPICAL_A[0] + TROPICAL_B[0], TROPICAL_A[1] | TROPICAL_B[1])
 MAPS = {"cod": COD, "salmon": SALMON, "tropical_fish_a": TROPICAL_A, "tropical_fish_b": TROPICAL_B,
-        "pufferfish": PUFFERFISH}
+        "tropical_fish": TROPICAL, "pufferfish": PUFFERFISH}
 
 
 def make(parts, eyes):
