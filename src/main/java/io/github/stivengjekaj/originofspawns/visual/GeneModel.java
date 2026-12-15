@@ -237,7 +237,25 @@ public record GeneModel(Optional<Identifier> texture, boolean mobTexture, int te
 		RIGHT_BOTTOM_BRISTLE,
 		LEFT_TOP_BRISTLE,
 		LEFT_MIDDLE_BRISTLE,
-		LEFT_BOTTOM_BRISTLE;
+		LEFT_BOTTOM_BRISTLE,
+		/**
+		 * The three heads, the shoulders, the ribcage, and the tail of a wither.
+		 */
+		CENTER_HEAD,
+		RIGHT_HEAD,
+		LEFT_HEAD,
+		SHOULDERS,
+		RIBCAGE,
+		/**
+		 * The two tendrils of a warden, parts of the head.
+		 */
+		RIGHT_TENDRIL,
+		LEFT_TENDRIL,
+		/**
+		 * The jaw of the ender dragon, a part of the head, and the last part of its tail.
+		 */
+		JAW,
+		TAIL11;
 
 		public static final Codec<Bone> CODEC = StringRepresentable.fromEnum(Bone::values);
 
