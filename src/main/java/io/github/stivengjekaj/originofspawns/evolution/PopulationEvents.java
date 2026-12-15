@@ -63,13 +63,25 @@ public final class PopulationEvents extends SavedData {
 		).apply(instance, FounderDay::new));
 	}
 
+	/**
+	 * The win of an invasion of a species in a category.
+	 */
+	public record Win(Identifier species, BiomeCategory category, long day) {
+		public static final Codec<Win> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Identifier.CODEC.fieldOf("species").forGetter(Win::species),
+				BiomeCategory.CODEC.fieldOf("category").forGetter(Win::category),
+				Codec.LONG.fieldOf("day").forGetter(Win::day)
+		).apply(instance, Win::new));
+	}
+
 	public static final Codec<PopulationEvents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Timer.CODEC.listOf().optionalFieldOf("bottlenecks", List.of()).forGetter(events -> events.bottlenecks),
 			Codec.unboundedMap(BiomeCategory.CODEC, Codec.LONG).optionalFieldOf("radiations", Map.of())
 					.forGetter(events -> events.radiations),
 			Codec.LONG.optionalFieldOf("last_mass_extinction", -1L).forGetter(events -> events.lastMassExtinction),
 			Codec.LONG.optionalFieldOf("last_wither_extinction", -1L).forGetter(events -> events.lastWitherExtinction),
-			FounderDay.CODEC.listOf().optionalFieldOf("founder_days", List.of()).forGetter(events -> events.founderDays)
+			FounderDay.CODEC.listOf().optionalFieldOf("founder_days", List.of()).forGetter(events -> events.founderDays),
+			Win.CODEC.listOf().optionalFieldOf("invasion_wins", List.of()).forGetter(events -> events.wins)
 	).apply(instance, PopulationEvents::new));
 
 	public static final SavedDataType<PopulationEvents> TYPE =
@@ -85,13 +97,15 @@ public final class PopulationEvents extends SavedData {
 	private long lastMassExtinction = -1L;
 	private long lastWitherExtinction = -1L;
 	private final List<FounderDay> founderDays = new ArrayList<>();
+	private final List<Win> wins = new ArrayList<>();
 
 	public PopulationEvents() {
 	}
 
 	private PopulationEvents(List<Timer> bottlenecks, Map<BiomeCategory, Long> radiations, long lastMassExtinction,
-			long lastWitherExtinction, List<FounderDay> founderDays) {
+			long lastWitherExtinction, List<FounderDay> founderDays, List<Win> wins) {
 		this.founderDays.addAll(founderDays);
+		this.wins.addAll(wins);
 		this.bottlenecks.addAll(bottlenecks);
 		this.radiations.putAll(radiations);
 		this.lastMassExtinction = lastMassExtinction;
@@ -164,6 +178,20 @@ public final class PopulationEvents extends SavedData {
 		int count = founders(species, day);
 		founderDays.removeIf(entry -> entry.day() < day || entry.species().equals(species));
 		founderDays.add(new FounderDay(species, day, count + 1));
+		setDirty();
+	}
+
+	/**
+	 * Returns true if an invasion of the species can win in the category: no win there in the last days.
+	 */
+	public boolean canWin(Identifier species, BiomeCategory category, long day, int cooldownDays) {
+		return wins.stream().noneMatch(win -> win.species().equals(species) && win.category() == category
+				&& day - win.day() < cooldownDays);
+	}
+
+	public void markWin(Identifier species, BiomeCategory category, long day) {
+		wins.removeIf(win -> win.species().equals(species) && win.category() == category);
+		wins.add(new Win(species, category, day));
 		setDirty();
 	}
 

@@ -813,6 +813,7 @@ public final class Evolution {
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
 		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
+		Invasions.daily(server, day);
 		LocalPools.get(server).daily(day, pools, id -> {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;

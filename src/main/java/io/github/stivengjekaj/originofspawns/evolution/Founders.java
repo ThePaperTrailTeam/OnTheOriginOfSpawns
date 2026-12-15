@@ -255,6 +255,7 @@ public final class Founders {
 		String place = center.getX() + ", " + center.getY() + ", " + center.getZ();
 		WorldHistory.get(server).add(day, "founder", "founder", Optional.of(species), Optional.of(category),
 				founders.size(), Extinction.plural(species), Extinction.biomes(home), place);
+		invader.ifPresent(from -> Invasions.announceStart(server, species, from, category, day));
 		return Optional.of(pool);
 	}
 }
