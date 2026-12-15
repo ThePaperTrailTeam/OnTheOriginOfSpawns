@@ -3,6 +3,7 @@ package io.github.stivengjekaj.originofspawns.test;
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneFarm;
+import io.github.stivengjekaj.originofspawns.evolution.GeneVillager;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -10,10 +11,13 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.gossip.GossipType;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.NearestVisibleLivingEntities;
 import net.minecraft.world.entity.ai.sensing.VillagerHostilesSensor;
@@ -22,6 +26,13 @@ import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.trading.ItemCost;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 
@@ -99,5 +110,48 @@ public class VillagerEffectsTest {
 		helper.assertValueEqual(calf.getAge(), -24000 + 80, "a calf near the workstation grows 4 seconds more");
 		helper.succeedWhen(() -> helper.assertTrue(
 				helper.getBlockState(new BlockPos(2, 1, 1)).getValue(CropBlock.AGE) > 0, "the wheat grows"));
+	}
+
+	@GameTest
+	public void aTraderChangesItsGoodsItsPricesAndItsRestocks(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Villager villager = villager(helper, new BlockPos(3, 1, 3), "test_villager_trader");
+		var unbreaking = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.UNBREAKING);
+		ItemStack book = new ItemStack(Items.ENCHANTED_BOOK);
+		book.enchant(unbreaking, 1);
+		MerchantOffers offers = villager.getOffers();
+		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 10), book, 12, 1, 0.2F));
+		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(Items.ARROW, 16), 12, 1, 0.05F));
+		offers.add(new MerchantOffer(new ItemCost(Items.EMERALD, 5), new ItemStack(Items.LEATHER_CHESTPLATE), 12, 1, 0.2F));
+		GeneVillager.onNewOffers(villager, level, 0, () -> {
+			MerchantOffers extra = new MerchantOffers();
+			extra.add(new MerchantOffer(new ItemCost(Items.EMERALD, 2), new ItemStack(Items.ARROW, 16), 12, 1, 0.05F));
+			extra.add(new MerchantOffer(new ItemCost(Items.WHEAT, 20), new ItemStack(Items.EMERALD), 12, 1, 0.05F));
+			return extra;
+		});
+		helper.assertValueEqual(offers.size(), 4, "one extra trade that the villager does not have");
+		helper.assertValueEqual(offers.get(3).getBaseCostA().getItem(), Items.WHEAT, "the extra trade");
+		helper.assertValueEqual(offers.get(1).getResult().getCount(), 20, "4 more arrows");
+		helper.assertValueEqual(offers.get(2).getResult().getEnchantments().getLevel(unbreaking), 1, "Unbreaking I");
+		helper.assertValueEqual(EnchantmentHelper.getEnchantmentsForCrafting(offers.get(0).getResult()).getLevel(unbreaking),
+				2, "the book is one level higher");
+
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		villager.getGossips().add(player.getUUID(), GossipType.MAJOR_POSITIVE, 10);
+		GeneVillager.onSpecialPrices(villager, player);
+		// The book costs half: -5. The cure gives a good name of 50, so 50 * 0.2 = 10 less, one time more.
+		helper.assertValueEqual(offers.get(0).getSpecialPriceDiff(), -15, "the book price");
+		helper.assertValueEqual(offers.get(1).getSpecialPriceDiff(), 1 - 2, "one more emerald, and the good name");
+		for (int i = 0; i < 13; i++) {
+			offers.get(1).increaseUses();
+		}
+		offers.get(1).updateDemand();
+		offers.get(1).resetSpecialPriceDiff();
+		GeneVillager.onSpecialPrices(villager, player);
+		// Demand 13 - (12 - 13) = 14: the vanilla rise is floor(2 * 14 * 0.05) = 1, and the gene adds it one time more.
+		helper.assertValueEqual(offers.get(1).getSpecialPriceDiff(), 1 - 2 + 1, "the demand rises two times as fast");
+		helper.assertValueEqual(GeneVillager.restocksPerDay(villager, GeneVillager.VANILLA_RESTOCKS), 3,
+				"one more restock");
+		helper.succeed();
 	}
 }

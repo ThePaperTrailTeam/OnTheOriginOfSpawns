@@ -167,6 +167,7 @@
 		"AbstractCowMixin",
 		"AgeableMobMixin",
 		"AbstractVillagerMixin",
+		"AbstractVillagerInvoker",
 		"MoveToBlockGoalMixin",
 		"MushroomCowMixin",
 		"PanicGoalInvoker",

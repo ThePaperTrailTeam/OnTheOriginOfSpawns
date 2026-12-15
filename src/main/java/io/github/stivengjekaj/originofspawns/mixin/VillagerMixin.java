@@ -1,6 +1,7 @@
 package io.github.stivengjekaj.originofspawns.mixin;
 
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
+import io.github.stivengjekaj.originofspawns.evolution.GeneVillager;
 import io.github.stivengjekaj.originofspawns.evolution.LivingEvolution;
 import io.github.stivengjekaj.originofspawns.player.PlayerPerks;
 
@@ -9,10 +10,13 @@ import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.item.trading.MerchantOffers;
 
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Constant;
+import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -64,5 +68,38 @@ public abstract class VillagerMixin {
 		for (MerchantOffer offer : ((Villager) (Object) this).getOffers()) {
 			offer.addToSpecialPriceDiff((int) Math.ceil(offer.getBaseCostA().getCount() * (multiplier - 1.0)));
 		}
+	}
+
+	@Inject(method = "updateSpecialPrices", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/npc/villager/Villager;getTradingPlayer()Lnet/minecraft/world/entity/player/Player;"))
+	private void originofspawns$genePrices(Player player, CallbackInfo info) {
+		GeneVillager.onSpecialPrices((Villager) (Object) this, player);
+	}
+
+	@Unique
+	private int originofspawns$offersBefore;
+
+	@Inject(method = "updateTrades", at = @At("HEAD"))
+	private void originofspawns$countOffers(ServerLevel level, CallbackInfo info) {
+		originofspawns$offersBefore = ((Villager) (Object) this).getOffers().size();
+	}
+
+	@Inject(method = "updateTrades", at = @At("TAIL"))
+	private void originofspawns$geneOffers(ServerLevel level, CallbackInfo info) {
+		Villager villager = (Villager) (Object) this;
+		var trades = villager.getVillagerData().profession().value().getTrades(villager.getVillagerData().level());
+		if (trades == null) {
+			return;
+		}
+		GeneVillager.onNewOffers(villager, level, originofspawns$offersBefore, () -> {
+			MerchantOffers extra = new MerchantOffers();
+			((AbstractVillagerInvoker) villager).originofspawns$addOffersFromTradeSet(level, extra, trades);
+			return extra;
+		});
+	}
+
+	@ModifyConstant(method = {"allowedToRestock", "catchUpDemand"}, constant = @Constant(intValue = 2))
+	private int originofspawns$restocks(int vanilla) {
+		return GeneVillager.restocksPerDay((Villager) (Object) this, vanilla);
 	}
 }

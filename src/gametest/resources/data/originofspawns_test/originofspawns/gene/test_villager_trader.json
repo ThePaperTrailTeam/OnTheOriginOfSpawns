@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "trade_price", "items": "minecraft:enchanted_book", "multiplier": 0.5 },
+		{ "type": "trade_price", "items": "minecraft:enchanted_book", "others": true, "extra": 1 },
+		{ "type": "trade_goods", "items": "minecraft:arrow", "extra_result": 4 },
+		{ "type": "trade_goods", "items": "minecraft:leather_chestplate", "enchantment": "minecraft:unbreaking" },
+		{ "type": "trade_goods", "items": "minecraft:enchanted_book", "upgrade_chance": 1 },
+		{ "type": "extra_trade" },
+		{ "type": "restocks", "extra": 1 },
+		{ "type": "demand_rate", "multiplier": 2 },
+		{ "type": "reputation_rate", "multiplier": 2, "cure_only": true }
+	]
+}

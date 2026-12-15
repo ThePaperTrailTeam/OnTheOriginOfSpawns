@@ -18,6 +18,7 @@ import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
@@ -579,7 +580,13 @@ public sealed interface GeneEffect {
 			Map.entry("buoyant", Buoyant.CODEC),
 			Map.entry("breed_cost", BreedCost.CODEC),
 			Map.entry("contact_burn", ContactBurn.CODEC),
-			Map.entry("steady_fuse", SteadyFuse.CODEC)
+			Map.entry("steady_fuse", SteadyFuse.CODEC),
+			Map.entry("trade_price", TradePrice.CODEC),
+			Map.entry("trade_goods", TradeGoods.CODEC),
+			Map.entry("extra_trade", ExtraTrade.CODEC),
+			Map.entry("restocks", Restocks.CODEC),
+			Map.entry("demand_rate", DemandRate.CODEC),
+			Map.entry("reputation_rate", ReputationRate.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -10224,6 +10231,127 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "steady_fuse";
+		}
+	}
+
+	/**
+	 * Changes the price of the trades of a villager, each time a player starts to trade. With {@code items}, it acts on
+	 * the trades whose first cost or result is in the list. With {@code others}, it acts on the other trades. The
+	 * multiplier changes the count of the first cost, and {@code extra} adds to it when the first cost is emeralds.
+	 * Values from the villager design: Scholars 0.9, 0.85, and 0.75 on books, maps, and potions. Bulk Buyer 0.75 on
+	 * crops, fish, wool, and meat. Tempered Steel extra 1.
+	 */
+	record TradePrice(Optional<HolderSet<Item>> items, boolean others, float multiplier, int extra)
+			implements GeneEffect {
+		public static final MapCodec<TradePrice> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ITEM).optionalFieldOf("items").forGetter(TradePrice::items),
+				Codec.BOOL.optionalFieldOf("others", false).forGetter(TradePrice::others),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("multiplier", 1.0F).forGetter(TradePrice::multiplier),
+				Codec.intRange(-64, 64).optionalFieldOf("extra", 0).forGetter(TradePrice::extra)
+		).apply(instance, TradePrice::new));
+
+		/**
+		 * Returns true if the effect acts on a trade with this first cost and this result.
+		 */
+		public boolean actsOn(ItemStack cost, ItemStack result) {
+			boolean listed = items.map(set -> cost.is(set) || result.is(set)).orElse(!others);
+			return others != listed;
+		}
+
+		@Override
+		public String type() {
+			return "trade_price";
+		}
+	}
+
+	/**
+	 * Changes the goods of a new trade of a villager, when the villager gets the trade. The filter is as in
+	 * {@code trade_price}. {@code extra_result} adds to the count of the result. {@code enchant_levels} enchants an
+	 * enchanted result again with this many more levels. {@code enchantment} adds an enchantment at {@code level}.
+	 * {@code upgrade_chance} is the chance that each enchantment of an enchanted book is one level higher.
+	 */
+	record TradeGoods(Optional<HolderSet<Item>> items, boolean others, int extraResult, int enchantLevels,
+			Optional<Holder<Enchantment>> enchantment, int level, float upgradeChance) implements GeneEffect {
+		public static final MapCodec<TradeGoods> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ITEM).optionalFieldOf("items").forGetter(TradeGoods::items),
+				Codec.BOOL.optionalFieldOf("others", false).forGetter(TradeGoods::others),
+				Codec.intRange(0, 64).optionalFieldOf("extra_result", 0).forGetter(TradeGoods::extraResult),
+				Codec.intRange(0, 30).optionalFieldOf("enchant_levels", 0).forGetter(TradeGoods::enchantLevels),
+				Enchantment.CODEC.optionalFieldOf("enchantment").forGetter(TradeGoods::enchantment),
+				Codec.intRange(1, 10).optionalFieldOf("level", 1).forGetter(TradeGoods::level),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("upgrade_chance", 0.0F).forGetter(TradeGoods::upgradeChance)
+		).apply(instance, TradeGoods::new));
+
+		public boolean actsOn(ItemStack cost, ItemStack result) {
+			boolean listed = items.map(set -> cost.is(set) || result.is(set)).orElse(!others);
+			return others != listed;
+		}
+
+		@Override
+		public String type() {
+			return "trade_goods";
+		}
+	}
+
+	/**
+	 * Gives a villager this many more trades at each level, from the vanilla trade list of its profession.
+	 * Values from the villager design: Peddler 1.
+	 */
+	record ExtraTrade(int count) implements GeneEffect {
+		public static final MapCodec<ExtraTrade> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 8).optionalFieldOf("count", 1).forGetter(ExtraTrade::count)
+		).apply(instance, ExtraTrade::new));
+
+		@Override
+		public String type() {
+			return "extra_trade";
+		}
+	}
+
+	/**
+	 * Changes the count of restocks of a villager each day. Vanilla allows 2. The extra restock comes on a day with the
+	 * chance. Values from the villager design: Crafters 1 at 0.5, 1, and 2. Wanderers -1. Market Day 1.
+	 */
+	record Restocks(int extra, float chance) implements GeneEffect {
+		public static final MapCodec<Restocks> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(-2, 10).fieldOf("extra").forGetter(Restocks::extra),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(Restocks::chance)
+		).apply(instance, Restocks::new));
+
+		@Override
+		public String type() {
+			return "restocks";
+		}
+	}
+
+	/**
+	 * Multiplies the price rise of the trades of a villager from demand. Values from the villager design: Crafters 1.2,
+	 * 1.15, and 1.1. Haggler 2.
+	 */
+	record DemandRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<DemandRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(DemandRate::multiplier)
+		).apply(instance, DemandRate::new));
+
+		@Override
+		public String type() {
+			return "demand_rate";
+		}
+	}
+
+	/**
+	 * Multiplies the price fall of the trades of a villager from a good name with the player. With {@code cure_only},
+	 * only the good name from a cure counts. Values from the villager design: Haggler 2. Second Chance 2, cure only.
+	 */
+	record ReputationRate(float multiplier, boolean cureOnly) implements GeneEffect {
+		public static final MapCodec<ReputationRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(ReputationRate::multiplier),
+				Codec.BOOL.optionalFieldOf("cure_only", false).forGetter(ReputationRate::cureOnly)
+		).apply(instance, ReputationRate::new));
+
+		@Override
+		public String type() {
+			return "reputation_rate";
 		}
 	}
 }
