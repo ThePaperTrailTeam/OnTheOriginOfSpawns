@@ -4,28 +4,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fuse_hiss_0.png",
-				"tint": "#82D077"
+				"tint": "#7CC46F"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fuse_hiss_1.png",
-				"tint": "#4A8745"
+				"tint": "#2F6A2A"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fuse_hiss_2.png",
-				"tint": "#255522"
+				"tint": "#183F15"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/fuse_hiss_3.png",
-				"tint": "#142A10"
+				"tint": "#0E1F0B"
 			}
 		}
 	]
