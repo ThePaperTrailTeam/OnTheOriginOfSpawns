@@ -86,13 +86,18 @@ and the total mutation multiplier is at most 4.
 
 ### Who leads
 
-- Each day of a race, the mod finds two values in the category of the race:
-  - K: the mean frequency of the 3 killer genes with the most rise since the
-    race started.
-  - P: the mean frequency of the prey genes that counter `predator`.
+- At the start of a race, the mod saves the frequencies of the killer genes
+  and of the prey genes that counter `predator`, in the category of the race.
+- Each day of a race, the mod finds two values in that category. Each value
+  is a rise in points since the start. A gene that fell counts as 0.
+  - K: the mean rise of the 3 killer genes with the most rise.
+  - P: the mean rise of the prey genes that counter `predator`.
     If the prey has no such gene, P is 0.
 - The lead is 100 x (K - P) / (K + P), from -100 to +100.
   If K + P is 0, the lead is 0.
+- Reason: the lead compares how fast each side answers the other in this
+  race. A prey gene that was common before the race does not make the prey
+  lead on the first day.
 - A positive lead means that the killer leads. A negative lead means that the
   prey leads.
 
