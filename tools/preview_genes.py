@@ -3554,6 +3554,70 @@ add_bred("warden", "assets/minecraft/textures/entity/warden/warden.png", WARDEN_
 NOCULL.add("warden")
 
 
+# The ender dragon, from EnderDragonModel, at rest: the wings are flat and
+# open, the neck and the tail are straight. The texture is 256x256. The game
+# draws the dragon at the size of its model. The glow layer of the eyes is
+# not in the previews.
+ENDER_DRAGON_FAMILIES = {
+    "crystalwardens": ["caged_crystals", "crystal_regrowth"], "breathbearers": ["wide_breath", "breath_volley"],
+    "wingstorms": ["gale_wings", "dive_strike"], "voidcallers": ["ender_escort", "mite_brood"],
+    "scaleguards": ["arrow_scales", "lift_roar"],
+}
+DRAGON_BODY = (0, 20, 8)
+DRAGON_HEAD = (0, 20, -62)
+ENDER_DRAGON_PIVOTS = {"body": DRAGON_BODY, "head": DRAGON_HEAD, "jaw": child_pivot(DRAGON_HEAD, (0, 4, -8))}
+ENDER_DRAGON_CUBES = [
+    ("head", (176, 44), (-6, -1, -24), (12, 5, 16), False),
+    ("head", (112, 30), (-8, -8, -10), (16, 16, 16), False),
+    ("head", (0, 0), (-5, -12, -4), (2, 4, 6), True),
+    ("head", (112, 0), (-5, -3, -22), (2, 2, 4), True),
+    ("head", (0, 0), (3, -12, -4), (2, 4, 6), False),
+    ("head", (112, 0), (3, -3, -22), (2, 2, 4), False),
+    ("jaw", (176, 65), (-6, 0, -16), (12, 4, 16), False),
+    ("body", (0, 0), (-12, -16, -16), (24, 24, 64), False),
+] + [("body", (220, 53), (-1, -22, z), (2, 6, 12), False) for z in (-10, 10, 30)]
+for i in range(5):
+    ENDER_DRAGON_PIVOTS["neck" + str(i)] = (0, 20, -12 - i * 10)
+for i in range(12):
+    ENDER_DRAGON_PIVOTS["tail" + str(i)] = (0, 10, 60 + i * 10)
+for bone in ["neck" + str(i) for i in range(5)] + ["tail" + str(i) for i in range(12)]:
+    ENDER_DRAGON_CUBES += [(bone, (192, 104), (-5, -5, -5), (10, 10, 10), False),
+                           (bone, (48, 0), (-1, -9, -3), (2, 4, 6), False)]
+for side, k in (("left", 1), ("right", -1)):
+    wing = child_pivot(DRAGON_BODY, (12 * k, -15, -6))
+    ENDER_DRAGON_PIVOTS[side + "_wing"] = wing
+    ENDER_DRAGON_PIVOTS[side + "_wing_tip"] = child_pivot(wing, (56 * k, 0, 0))
+    x0 = 0 if k > 0 else -56
+    ENDER_DRAGON_CUBES += [
+        (side + "_wing", (112, 88), (x0, -4, -4), (56, 8, 8), k > 0),
+        (side + "_wing", (-56, 88), (x0, 0, 2), (56, 0, 56), k > 0),
+        (side + "_wing_tip", (112, 136), (x0, -2, -2), (56, 4, 4), k > 0),
+        (side + "_wing_tip", (-56, 144), (x0, 0, 2), (56, 0, 56), k > 0),
+    ]
+    front = child_pivot(DRAGON_BODY, (12 * k, 0, -6), (74.5, 0, 0))
+    front_tip = child_pivot(front, (0, 20, -1), (-28.6, 0, 0))
+    rear = child_pivot(DRAGON_BODY, (16 * k, -4, 34), (57.3, 0, 0))
+    rear_tip = child_pivot(rear, (0, 32, -4), (28.6, 0, 0))
+    ENDER_DRAGON_PIVOTS.update({
+        side + "_front_leg": front, side + "_front_leg_tip": front_tip,
+        side + "_front_foot": child_pivot(front_tip, (0, 23, 0), (43, 0, 0)),
+        side + "_hind_leg": rear, side + "_hind_leg_tip": rear_tip,
+        side + "_hind_foot": child_pivot(rear_tip, (0, 31, 4), (43, 0, 0)),
+    })
+    ENDER_DRAGON_CUBES += [
+        (side + "_front_leg", (112, 104), (-4, -4, -4), (8, 24, 8), False),
+        (side + "_front_leg_tip", (226, 138), (-3, -1, -3), (6, 24, 6), False),
+        (side + "_front_foot", (144, 104), (-4, 0, -12), (8, 4, 16), False),
+        (side + "_hind_leg", (0, 0), (-8, -4, -8), (16, 32, 16), False),
+        (side + "_hind_leg_tip", (196, 0), (-6, -2, 0), (12, 32, 12), False),
+        (side + "_hind_foot", (112, 0), (-9, 0, -20), (18, 6, 24), False),
+    ]
+add_bred("ender_dragon", "assets/minecraft/textures/entity/enderdragon/dragon.png", ENDER_DRAGON_CUBES,
+         ENDER_DRAGON_PIVOTS, (130, 50, 260, 120), ((262, 122), (0, 20)), ENDER_DRAGON_FAMILIES,
+         wild_extra(ENDER_DRAGON_FAMILIES), [(-30, 15), (150, 20), (-90, 5)])
+NOCULL.add("ender_dragon")
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
