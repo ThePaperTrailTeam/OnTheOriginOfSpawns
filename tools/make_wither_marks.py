@@ -130,7 +130,10 @@ def early_armor_model():
         n = noise100(x + 13 * len(f), y, 3302)
         return "#4A4846" if n < 15 else "#B8B4AC" if n > 85 else "#8A8682" if n % 2 else "#7A7672"
     paint_box(im, 0, 0, 12, 3, 3, ash)
-    parts = [{"bone": "ribcage", "uv": [0, 0], "from": [-4.5, y, 0], "size": [12, 3, 3]} for y in (1, 3.5, 6)]
+    # Each plate is in two halves, one on each side of the spine, so that the
+    # spine and its marks still show between them.
+    parts = [{"bone": "ribcage", "uv": [0, 0], "from": [x, y, 0], "size": [4.4, 3, 3]}
+             for y in (1, 3.5, 6) for x in (-4.5, 3.1)]
     save_model("early_armor_shell", im, parts)
 
 
@@ -167,9 +170,12 @@ def withering_curse():
                 put(stain, [(x0 + c, y0)])
     for f in SIDES:
         for c in range(3):
-            length = 2 + noise100(c, len(f), 3502) % 4
+            length = 4 + noise100(c, len(f), 3502) % 5
             for r in range(10 - length, 10):
                 put(stain, [SPINE.at(f, c, r)])
+            for r in range(0, 1 + noise100(c, len(f), 3504) % 4):
+                put(stain, [TAIL.at(f, c, r)])
+    put(stain, TAIL.cells("top"))
     return [vary(stain, 0.2, 3503)]
 
 
