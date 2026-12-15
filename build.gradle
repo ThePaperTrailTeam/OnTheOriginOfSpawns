@@ -102,6 +102,12 @@ dependencies {
 	compileOnly "maven.modrinth:architectury-api:${project.architectury_version}"
 	compileOnly "maven.modrinth:cloth-config:${project.cloth_config_version}"
 
+	// The compatibility test reads the APIs of REI and AppleSkin when they are present.
+	gametestCompileOnly "maven.modrinth:rei:${project.rei_version}"
+	gametestCompileOnly "maven.modrinth:architectury-api:${project.architectury_version}"
+	gametestCompileOnly files(layout.buildDirectory.file('nested/basic-math-0.6.1.jar')).builtBy(nestedJars)
+	gametestCompileOnly "maven.modrinth:appleskin:${project.appleskin_version}"
+
 	// The compatibility runs: gradlew runClientGameTest -Pcompat adds the most used mods of the Fabric packs.
 	if (project.hasProperty("compat")) {
 		gametestRuntimeOnly "maven.modrinth:jade:${project.jade_version}"

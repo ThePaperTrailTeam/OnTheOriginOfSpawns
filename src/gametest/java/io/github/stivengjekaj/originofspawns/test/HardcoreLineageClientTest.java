@@ -101,6 +101,13 @@ public class HardcoreLineageClientTest implements FabricClientGameTest {
 		});
 		context.waitFor(client -> client.player != null && client.player.isDeadOrDying());
 		context.waitTicks(10);
+		// The items drop at the place of death, near the respawn point. The test takes them away, so the offspring
+		// cannot pick them up again.
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = player(server);
+			player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+					player.getBoundingBox().inflate(16.0)).forEach(net.minecraft.world.entity.Entity::discard);
+		});
 		context.runOnClient(client -> client.player.respawn());
 		context.waitFor(client -> client.player != null && client.player.isAlive());
 		context.waitTicks(20);
