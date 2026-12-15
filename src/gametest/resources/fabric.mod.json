@@ -135,6 +135,7 @@
 			"io.github.stivengjekaj.originofspawns.test.LastTierTest",
 			"io.github.stivengjekaj.originofspawns.test.RedQueenTest",
 			"io.github.stivengjekaj.originofspawns.test.LineageModeTest",
+			"io.github.stivengjekaj.originofspawns.test.LangKeysTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",
@@ -185,6 +186,9 @@
 			"io.github.stivengjekaj.originofspawns.test.WikiShotsClientTest"
 		]
 	},
+	"mixins": [
+		"originofspawns-test.mixins.json"
+	],
 	"depends": {
 		"originofspawns": "*"
 	}

@@ -134,6 +134,10 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			if (failure != null) {
 				throw new AssertionError(failure);
 			}
+			var missing = MissingKeys.take();
+			if (!missing.isEmpty()) {
+				throw new AssertionError("These keys have no en_us text: " + missing);
+			}
 		}
 	}
 

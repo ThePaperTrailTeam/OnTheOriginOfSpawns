@@ -149,6 +149,10 @@ public class NotebookClientTest implements FabricClientGameTest {
 			context.setScreen(() -> null);
 			context.waitTicks(5);
 			context.takeScreenshot("notebook_in_hand");
+			var missingKeys = MissingKeys.take();
+			if (!missingKeys.isEmpty()) {
+				throw new AssertionError("These keys have no en_us text: " + missingKeys);
+			}
 		}
 	}
 
