@@ -5,6 +5,7 @@ import java.util.Optional;
 import io.github.stivengjekaj.originofspawns.client.MobInfoOptions;
 import io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.DisplayGenes;
 import io.github.stivengjekaj.originofspawns.evolution.MobInfo;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
@@ -19,9 +20,14 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Shows a small panel at the top of the screen for the mob under the crosshair: its family and its genes. The
+ * Shows a small panel at the top of the screen for the mob under the crosshair: its family and its genes. A mob with a
+ * display gene shows from {@link DisplayGenes#INFO_RANGE} blocks. The
  * option in {@link MobInfoOptions} turns the panel off, or shows it only with the notebook in the hand.
  */
 public class MobInfoHud implements HudElement {
@@ -37,8 +43,11 @@ public class MobInfoHud implements HudElement {
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
 		Minecraft minecraft = Minecraft.getInstance();
-		if (minecraft.level == null || minecraft.player == null || !(minecraft.crosshairPickEntity instanceof Mob mob)
-				|| !MobInfo.shows(mob, minecraft.player) || !MobInfoOptions.visible(minecraft)) {
+		if (minecraft.level == null || minecraft.player == null || !MobInfoOptions.visible(minecraft)) {
+			return;
+		}
+		Mob mob = minecraft.crosshairPickEntity instanceof Mob picked ? picked : farDisplayMob(minecraft);
+		if (mob == null || !MobInfo.shows(mob, minecraft.player)) {
 			return;
 		}
 		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
@@ -52,6 +61,21 @@ public class MobInfoHud implements HudElement {
 		MobInfo info = MobInfo.of(carried, id -> genes.flatMap(registry -> registry.getOptional(id)), knowledge,
 				knownGenes::contains);
 		draw(graphics, minecraft.font, info);
+	}
+
+	/**
+	 * Returns the mob with a display gene under the crosshair in {@link DisplayGenes#INFO_RANGE} blocks, or null. A
+	 * block in the way hides the mob.
+	 */
+	private static Mob farDisplayMob(Minecraft minecraft) {
+		var player = minecraft.player;
+		Vec3 eye = player.getEyePosition();
+		Vec3 end = eye.add(player.getViewVector(1.0F).scale(DisplayGenes.INFO_RANGE));
+		var block = minecraft.level.clip(new ClipContext(eye, end, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player));
+		Vec3 stop = block.getType() == HitResult.Type.MISS ? end : block.getLocation();
+		var hit = ProjectileUtil.getEntityHitResult(player, eye, stop, player.getBoundingBox().expandTowards(stop.subtract(eye))
+				.inflate(1.0), entity -> entity instanceof Mob other && DisplayGenes.hasDisplay(other), eye.distanceToSqr(stop));
+		return hit != null && hit.getEntity() instanceof Mob found ? found : null;
 	}
 
 	private static void draw(GuiGraphicsExtractor graphics, Font font, MobInfo info) {

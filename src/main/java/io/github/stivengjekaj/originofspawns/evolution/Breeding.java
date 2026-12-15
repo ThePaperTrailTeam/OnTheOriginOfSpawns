@@ -124,7 +124,8 @@ public final class Breeding {
 	 * Returns the genes of a baby from the genes of its parents.
 	 * <ul>
 	 * <li>Each gene of both parents goes to the baby.</li>
-	 * <li>Each gene of one parent goes to the baby with a chance of {@link #ONE_PARENT_CHANCE}.</li>
+	 * <li>Each gene of one parent goes to the baby with a chance of {@link #ONE_PARENT_CHANCE}, or
+	 * {@link DisplayGenes#ONE_PARENT_CHANCE} for a display gene.</li>
 	 * <li>With more than {@link GeneRoller#MAX_GENES} genes, the genes of the family with the most points stay
 	 * first, and then random genes.</li>
 	 * <li>With a chance of {@link #MUTATION_CHANCE}, the baby swaps one gene for a random gene of the pool. A baby
@@ -145,12 +146,12 @@ public final class Breeding {
 			Registry<Gene> registry, RandomSource random, float mutationChance) {
 		Set<Identifier> passed = new LinkedHashSet<>();
 		for (Identifier gene : first) {
-			if (second.contains(gene) || random.nextFloat() < ONE_PARENT_CHANCE) {
+			if (second.contains(gene) || random.nextFloat() < oneParentChance(gene, registry)) {
 				passed.add(gene);
 			}
 		}
 		for (Identifier gene : second) {
-			if (!first.contains(gene) && random.nextFloat() < ONE_PARENT_CHANCE) {
+			if (!first.contains(gene) && random.nextFloat() < oneParentChance(gene, registry)) {
 				passed.add(gene);
 			}
 		}
@@ -161,6 +162,15 @@ public final class Breeding {
 			mutate(genes, pool, random);
 		}
 		return genes;
+	}
+
+	/**
+	 * Returns the chance that a gene of one parent goes to the baby: {@link DisplayGenes#ONE_PARENT_CHANCE} for a display
+	 * gene, and {@link #ONE_PARENT_CHANCE} for another gene.
+	 */
+	public static float oneParentChance(Identifier id, Registry<Gene> registry) {
+		Gene gene = registry.getValue(id);
+		return gene != null && gene.display() ? DisplayGenes.ONE_PARENT_CHANCE : ONE_PARENT_CHANCE;
 	}
 
 	private static List<Identifier> cap(List<Identifier> genes, Registry<Gene> registry, RandomSource random) {
@@ -177,11 +187,16 @@ public final class Breeding {
 		Optional<Identifier> best = points.keySet().stream().sorted()
 				.reduce((a, b) -> points.get(b) > points.get(a) ? b : a);
 		List<Identifier> kept = new ArrayList<>();
+		List<Identifier> display = new ArrayList<>();
 		List<Identifier> others = new ArrayList<>();
 		for (Identifier id : genes) {
-			(best.isPresent() && registry.getValue(id).family().equals(best.get()) ? kept : others).add(id);
+			Gene gene = registry.getValue(id);
+			(best.isPresent() && gene.family().equals(best.get()) ? kept : gene.display() ? display : others).add(id);
 		}
+		// The display genes stay after the genes of the main family, and before the random genes.
+		net.minecraft.util.Util.shuffle(display, random);
 		net.minecraft.util.Util.shuffle(others, random);
+		kept.addAll(display);
 		kept.addAll(others);
 		return new ArrayList<>(kept.subList(0, GeneRoller.MAX_GENES));
 	}

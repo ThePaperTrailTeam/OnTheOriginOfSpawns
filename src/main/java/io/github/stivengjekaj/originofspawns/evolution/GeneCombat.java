@@ -922,6 +922,8 @@ public final class GeneCombat {
 			result = GeneWild.shoulderDamage(player, source, result);
 		}
 		result = GeneBoss.allyShield(victim, result);
+		// A display gene makes the mob easy to see, so projectiles hit it harder.
+		result *= DisplayGenes.damageMultiplier(victim, source);
 		List<GeneEffect> victimEffects = GeneEffects.of(victim).toList();
 		for (GeneEffect effect : victimEffects) {
 			switch (effect) {

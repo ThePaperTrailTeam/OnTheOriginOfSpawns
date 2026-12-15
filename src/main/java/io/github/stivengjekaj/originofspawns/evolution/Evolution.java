@@ -944,6 +944,8 @@ public final class Evolution {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
+		// The display genes rise after the decay, so that the decay alone does not cancel the rise.
+		DisplayGenes.daily(genes, pools);
 		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
 		Drift.daily(server, pools, LocalPools.get(server), PopulationEvents.get(server), day);
 		Invasions.daily(server, day);

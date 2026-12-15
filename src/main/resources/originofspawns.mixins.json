@@ -15,6 +15,7 @@
 		"AbstractNautilusMixin",
 		"AbstractWindChargeMixin",
 		"AnimalMixin",
+		"BreedGoalMixin",
 		"ArmadilloMixin",
 		"AvoidEntityGoalMixin",
 		"AxolotlMixin",
