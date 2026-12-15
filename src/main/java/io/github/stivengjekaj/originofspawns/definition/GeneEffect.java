@@ -489,7 +489,10 @@ public sealed interface GeneEffect {
 			Map.entry("no_flap", NoFlap.CODEC),
 			Map.entry("glide", Glide.CODEC),
 			Map.entry("roost", Roost.CODEC),
-			Map.entry("peck_back", PeckBack.CODEC)
+			Map.entry("peck_back", PeckBack.CODEC),
+			Map.entry("alarm_call", AlarmCall.CODEC),
+			Map.entry("predator_sight", PredatorSight.CODEC),
+			Map.entry("dawn_call", DawnCall.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8471,6 +8474,53 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "peck_back";
+		}
+	}
+
+	/**
+	 * When a threat comes in the radius, the mob calls, and the mobs of its species in the call radius panic for the
+	 * seconds. Dawn Crow: a fox in 8 blocks, the chickens in 16 blocks.
+	 */
+	record AlarmCall(HolderSet<EntityType<?>> threats, float radius, float callRadius, float seconds) implements GeneEffect {
+		public static final MapCodec<AlarmCall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("threats", HolderSet.direct(
+						net.minecraft.world.entity.EntityTypes.FOX.builtInRegistryHolder())).forGetter(AlarmCall::threats),
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(AlarmCall::radius),
+				Codec.floatRange(0.5F, 48.0F).optionalFieldOf("call_radius", 16.0F).forGetter(AlarmCall::callRadius),
+				Codec.floatRange(0.5F, 60.0F).optionalFieldOf("seconds", 4.0F).forGetter(AlarmCall::seconds)
+		).apply(instance, AlarmCall::new));
+
+		@Override
+		public String type() {
+			return "alarm_call";
+		}
+	}
+
+	/**
+	 * The mob sees a predator only in this many blocks. It acts on the alarm call. The smallest range counts. Topknot: 4.
+	 */
+	record PredatorSight(float blocks) implements GeneEffect {
+		public static final MapCodec<PredatorSight> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 64.0F).fieldOf("blocks").forGetter(PredatorSight::blocks)
+		).apply(instance, PredatorSight::new));
+
+		@Override
+		public String type() {
+			return "predator_sight";
+		}
+	}
+
+	/**
+	 * The mob calls loudly at each dawn, and players hear it in the radius. Dawn Crow: 48 blocks.
+	 */
+	record DawnCall(float radius) implements GeneEffect {
+		public static final MapCodec<DawnCall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(16.0F, 128.0F).optionalFieldOf("radius", 48.0F).forGetter(DawnCall::radius)
+		).apply(instance, DawnCall::new));
+
+		@Override
+		public String type() {
+			return "dawn_call";
 		}
 	}
 }

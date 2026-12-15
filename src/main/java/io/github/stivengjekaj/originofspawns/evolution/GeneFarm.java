@@ -218,6 +218,15 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 10 == 0) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.AlarmCall alarm) {
+					alarmCall(mob, level, alarm);
+				} else if (effect instanceof GeneEffect.DawnCall dawn) {
+					dawnCall(mob, level, dawn, level.getOverworldClockTime());
+				}
+			}
+		}
 		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
 			GeneEffects.of(mob).filter(GeneEffect.Roost.class::isInstance).map(GeneEffect.Roost.class::cast).findFirst()
 					.ifPresent(roost -> roost(mob, level, roost, GeneCombat.test(mob, GeneEffect.When.NIGHT)));
@@ -952,5 +961,62 @@ public final class GeneFarm {
 		} else if (mob instanceof net.minecraft.world.entity.PathfinderMob walker && !mob.isNoAi()) {
 			walker.getNavigation().moveTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, 1.0);
 		}
+	}
+
+	/**
+	 * The ticks between two alarm calls of one mob.
+	 */
+	public static final long ALARM_TICKS = 60L;
+
+	/**
+	 * Lets the mob call when a threat is in its sight. The mobs of its species in the call radius panic.
+	 *
+	 * @return true if the mob called
+	 */
+	public static boolean alarmCall(Mob mob, ServerLevel level, GeneEffect.AlarmCall alarm) {
+		long time = level.getGameTime();
+		Long last = mob.getAttached(ModAttachments.ALARM_AT);
+		if (last != null && time - last < ALARM_TICKS) {
+			return false;
+		}
+		double sight = GeneEffects.of(mob).filter(GeneEffect.PredatorSight.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.PredatorSight) effect).blocks()).min().orElse(Double.MAX_VALUE);
+		double radius = Math.min(alarm.radius(), sight);
+		boolean threat = !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, mob.getBoundingBox().inflate(radius),
+				other -> other.isAlive() && alarm.threats().contains(other.getType().builtInRegistryHolder())
+						&& other.distanceTo(mob) <= radius).isEmpty();
+		if (!threat) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.ALARM_AT, time);
+		mob.playAmbientSound();
+		long until = time + Math.round(alarm.seconds() * 20.0F);
+		for (net.minecraft.world.entity.PathfinderMob other : level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class,
+				mob.getBoundingBox().inflate(alarm.callRadius()), other -> other.getType() == mob.getType()
+						&& other.distanceTo(mob) <= alarm.callRadius())) {
+			other.setAttached(ModAttachments.PANIC_UNTIL, until);
+		}
+		return true;
+	}
+
+	/**
+	 * Lets the mob call one time at the dawn of each day. Players in the radius hear it.
+	 *
+	 * @param dayTime the time of the day of the level
+	 * @return true if the mob called
+	 */
+	public static boolean dawnCall(Mob mob, ServerLevel level, GeneEffect.DawnCall dawn, long dayTime) {
+		long day = dayTime / 24000L;
+		if (dayTime % 24000L >= 200L || mob.getAttachedOrElse(ModAttachments.DAWN_DAY, -1L) == day) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.DAWN_DAY, day);
+		// A sound with the volume v reaches 16 times v blocks.
+		net.minecraft.sounds.SoundEvent sound = ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$ambientSound();
+		if (sound != null) {
+			level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), sound, net.minecraft.sounds.SoundSource.NEUTRAL,
+					dawn.radius() / 16.0F, 0.6F);
+		}
+		return true;
 	}
 }

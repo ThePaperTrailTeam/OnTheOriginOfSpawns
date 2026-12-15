@@ -151,4 +151,25 @@ public class ChickenEffectsTest {
 		helper.assertValueEqual(zombie.getHealth(), zombieHealth, "the zombie takes no peck");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDawnCrowCallsTheFlockWhenAFoxComesAndATopknotSeesItOnlyNear(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var alarm = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.AlarmCall(net.minecraft.core.HolderSet.direct(
+				EntityTypes.FOX.builtInRegistryHolder()), 8.0F, 8.0F, 4.0F);
+		Chicken crow = chicken(helper, new BlockPos(1, 1, 1));
+		Chicken flock = chicken(helper, new BlockPos(3, 1, 1));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.alarmCall(crow, level, alarm), "no fox, no call");
+		HabitatSocialTest.mob(helper, EntityTypes.FOX, new BlockPos(7, 1, 1));
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.alarmCall(crow, level, alarm), "the fox in 6 blocks");
+		helper.assertTrue(flock.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PANIC_UNTIL), "the flock panics");
+		Chicken topknot = chicken(helper, new BlockPos(1, 1, 5), "test_chicken_topknot");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.alarmCall(topknot, level, alarm),
+				"a topknot does not see the fox 6 blocks away");
+		var dawn = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.DawnCall(48.0F);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.dawnCall(crow, level, dawn, 24000L * 5L + 10L), "a call at dawn");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.dawnCall(crow, level, dawn, 24000L * 5L + 50L), "one call each dawn");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.dawnCall(crow, level, dawn, 24000L * 5L + 6000L), "no call at noon");
+		helper.succeed();
+	}
 }

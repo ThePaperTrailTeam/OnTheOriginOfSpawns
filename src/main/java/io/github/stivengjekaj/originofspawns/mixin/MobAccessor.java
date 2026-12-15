@@ -28,4 +28,10 @@ public interface MobAccessor {
 	 */
 	@Invoker("customServerAiStep")
 	void originofspawns$customServerAiStep(ServerLevel level);
+
+	/**
+	 * Returns the ambient sound of the mob, for example the cluck of a chicken.
+	 */
+	@Invoker("getAmbientSound")
+	net.minecraft.sounds.SoundEvent originofspawns$ambientSound();
 }

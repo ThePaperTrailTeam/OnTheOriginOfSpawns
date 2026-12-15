@@ -581,6 +581,17 @@ public final class ModAttachments {
 	public static final AttachmentType<Long> DROPPED_AT =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("dropped_at"), com.mojang.serialization.Codec.LONG);
 
+	/**
+	 * The game time of the last alarm call of a mob. The game does not save it.
+	 */
+	public static final AttachmentType<Long> ALARM_AT = AttachmentRegistry.create(OriginOfSpawns.id("alarm_at"));
+
+	/**
+	 * The day of the last dawn call of a mob. The game saves it.
+	 */
+	public static final AttachmentType<Long> DAWN_DAY =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("dawn_day"), com.mojang.serialization.Codec.LONG);
+
 	private ModAttachments() {
 	}
 
