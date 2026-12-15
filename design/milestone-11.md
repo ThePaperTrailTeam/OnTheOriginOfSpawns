@@ -12,8 +12,8 @@ The end game asks one question: who wins the race, the players or the mobs?
 - When the wither or the ender dragon spawns, it reads the pools of the
   whole world. It takes the gene of its own list that counters the strongest
   pressure of all pools, on top of its lineage genes.
-  For example, in a world where the players fight with fire, the dragon
-  spawns with its fire gene.
+  For example, in a world where the players fight with bows, the dragon
+  spawns with Arrow Scales.
 - The boss bar shows the name of each gene of the boss, so the player knows
   the threat.
 
