@@ -541,6 +541,10 @@ def save_mob_model(name, parts):
 
 # The legs.
 
+# The pale of Lope keeps its tint: it must stay lighter than each coat.
+LOPE_PALE = "#F2EEE4"
+
+
 def leg_put(mark, faces, rows, test=None):
     for x, y, f, col, row in pixels(LEG, faces, rows=rows):
         if test is None or test(f, col, row):
@@ -550,10 +554,20 @@ def leg_put(mark, faces, rows, test=None):
 
 def lope():
     # Long, pale stripes: a long, pale stripe runs down the outer side of each
-    # leg, rows 1 to 4.
-    pale = Mark("#FCFAF4")
-    leg_put(pale, ("left",), range(1, 5), lambda f, c, r: c == 1)
-    return [pale]
+    # leg, rows 1 to 6, with a soft dark shade beside it. The snowy wolf is
+    # pale, so the shade gives the stripe its value there. The stripe is on
+    # the two sides of the leg texture, because the legs of the two sides of
+    # the body show different sides of it.
+    pale = Mark(LOPE_PALE)
+    shade = Mark("#4E4640", alpha=170)
+    for x, y, f, col, row in pixels(LEG, ("left", "right"), rows=range(1, 7)):
+        outer = col == (1 if f == "left" else 0)
+        if outer:
+            if row < 6 or noise100(x, y, 6201) < 50:
+                pale.put((x, y), 235 + noise100(x, y, 6202) * 20 // 100)
+        elif noise100(x, y, 6203) < 75:
+            shade.put((x, y), 200 + noise100(x, y, 6204) * 55 // 100)
+    return [pale, shade]
 
 
 def spring_leap():
@@ -620,4 +634,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="wolf genes",
-              texture="assets/minecraft/textures/entity/wolf/wolf.png", fur=tuple(GENES))
+              texture="assets/minecraft/textures/entity/wolf/wolf.png", fur=tuple(GENES), keep=(LOPE_PALE,))
