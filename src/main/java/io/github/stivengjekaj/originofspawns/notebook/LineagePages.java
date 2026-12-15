@@ -30,16 +30,18 @@ public record LineagePages(List<Line> lines) {
 	 * One fight of a boss.
 	 *
 	 * @param worldCause the pressure that chose the world gene, if the boss had one
+	 * @param won true when the boss won the fight
 	 */
 	public record FightPage(long day, int level, List<Identifier> genes, Optional<Identifier> world,
-			Optional<Identifier> worldCause, Optional<String> family) {
+			Optional<Identifier> worldCause, Optional<String> family, boolean won) {
 		public static final Codec<FightPage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.LONG.fieldOf("day").forGetter(FightPage::day),
 				Codec.INT.fieldOf("level").forGetter(FightPage::level),
 				Identifier.CODEC.listOf().fieldOf("genes").forGetter(FightPage::genes),
 				Identifier.CODEC.optionalFieldOf("world").forGetter(FightPage::world),
 				Identifier.CODEC.optionalFieldOf("world_cause").forGetter(FightPage::worldCause),
-				Codec.STRING.optionalFieldOf("family").forGetter(FightPage::family)
+				Codec.STRING.optionalFieldOf("family").forGetter(FightPage::family),
+				Codec.BOOL.fieldOf("won").forGetter(FightPage::won)
 		).apply(instance, FightPage::new));
 	}
 
@@ -79,7 +81,7 @@ public record LineagePages(List<Line> lines) {
 			}
 			List<FightPage> fights = lineage.fights(type.get()).stream().map(fight -> new FightPage(fight.day(),
 					fight.level(), fight.genes(), fight.world(), fight.world().map(genes::getValue)
-							.map(Gene::counters).map(key -> key.identifier()), fight.family())).toList();
+							.map(Gene::counters).map(key -> key.identifier()), fight.family(), fight.won())).toList();
 			lines.add(new Line(id, lineage.level(type.get()), boss.get().maxLevel(), Lineage.enabled(server), fights));
 		}
 		return new LineagePages(List.copyOf(lines));

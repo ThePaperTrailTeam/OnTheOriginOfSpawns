@@ -124,7 +124,7 @@ public class LineageBookPages {
 			}
 			int color = i == selected ? BookArt.INK : BookArt.FADED_INK;
 			graphics.text(font, Component.translatable(KEYS + "fight", i + 1, one.day()), x, row + 2, color, false);
-			Component result = Component.translatable(KEYS + "result.fell");
+			Component result = Component.translatable(KEYS + "result." + (one.won() ? "won" : "fell"));
 			int resultX = x + width - 8 - font.width(result);
 			graphics.text(font, result, resultX, row + 2, color, false);
 			if (i == selected) {
@@ -183,7 +183,7 @@ public class LineageBookPages {
 			y = BookArt.wrapped(graphics, font, Component.translatable(KEYS + "world_cause",
 					io.github.stivengjekaj.originofspawns.evolution.WorldGenes.cause(cause)), x, y, width, BookArt.INK, 2) + 3;
 		}
-		String note = one.world().isPresent() ? "world" : one.level() == 0 ? "first" : "more";
+		String note = one.won() ? "won" : one.world().isPresent() ? "world" : one.level() == 0 ? "first" : "more";
 		int lines = Math.clamp((screen.contentBottom() - y + 1) / (font.lineHeight + 1), 0, 3);
 		BookArt.wrapped(graphics, font, Component.translatable(KEYS + "note." + note), x, y, width, BookArt.PENCIL, lines);
 	}

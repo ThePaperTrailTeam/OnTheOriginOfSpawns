@@ -35,21 +35,23 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  */
 public final class Lineage extends SavedData {
 	/**
-	 * One fight that the boss lost.
+	 * One fight of a boss.
 	 *
 	 * @param level the lineage level of the boss in the fight
 	 * @param world the world gene of the boss in the fight, if it had one
 	 * @param family the lang key of the family of the boss, if it had a family
+	 * @param won true when the boss won the fight, false when it fell
 	 */
 	public record Fight(Identifier boss, long day, int level, List<Identifier> genes, Optional<Identifier> world,
-			Optional<String> family) {
+			Optional<String> family, boolean won) {
 		public static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Identifier.CODEC.fieldOf("boss").forGetter(Fight::boss),
 				Codec.LONG.fieldOf("day").forGetter(Fight::day),
 				Codec.INT.fieldOf("level").forGetter(Fight::level),
 				Identifier.CODEC.listOf().fieldOf("genes").forGetter(Fight::genes),
 				Identifier.CODEC.optionalFieldOf("world").forGetter(Fight::world),
-				Codec.STRING.optionalFieldOf("family").forGetter(Fight::family)
+				Codec.STRING.optionalFieldOf("family").forGetter(Fight::family),
+				Codec.BOOL.optionalFieldOf("won", false).forGetter(Fight::won)
 		).apply(instance, Fight::new));
 	}
 
@@ -109,7 +111,7 @@ public final class Lineage extends SavedData {
 	}
 
 	/**
-	 * Returns the fights that the boss lost, the oldest first.
+	 * Returns the fights of the boss, the oldest first.
 	 */
 	public List<Fight> fights(EntityType<?> boss) {
 		Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(boss);
@@ -149,32 +151,50 @@ public final class Lineage extends SavedData {
 	}
 
 	/**
-	 * Records the defeat of a boss and the players that took part in it: the players in 64 blocks and the player that
-	 * hurt it last. The level rises only when lineage is on.
+	 * Records the defeat of a boss and the players that took part in it: the players in 64 blocks, and each player
+	 * that hurt it in the fight. The level rises only when lineage is on.
 	 */
 	public static void onDefeat(Mob mob, ServerLevel level, Boss boss) {
 		MinecraftServer server = level.getServer();
 		Lineage lineage = get(server);
-		Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.entity());
-		int now = lineage.level(boss.entity());
-		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
-		Optional<String> family = carried == null || carried.family().kind() == FamilyResult.Kind.NEUTRAL
-				? Optional.empty() : Optional.of(carried.family().translationKey());
-		lineage.fights.add(new Fight(id, Evolution.today(server), now,
-				carried == null ? List.of() : List.copyOf(carried.genes()),
-				Optional.ofNullable(mob.getAttached(WorldGenes.WORLD_GENE)), family));
-		lineage.setDirty();
+		Identifier id = lineage.record(mob, server, boss, false);
 		for (var player : level.players()) {
 			if (player.distanceToSqr(mob) <= WITNESS_RANGE * WITNESS_RANGE) {
 				lineage.addWitness(player.getUUID(), id);
 			}
 		}
+		for (java.util.UUID player : BossFights.endByDefeat(mob)) {
+			lineage.addWitness(player, id);
+		}
 		if (mob.getLastHurtByPlayer() != null) {
 			lineage.addWitness(mob.getLastHurtByPlayer().getUUID(), id);
 		}
 		if (enabled(server)) {
-			lineage.setLevel(boss.entity(), Math.min(boss.maxLevel(), now + 1));
+			lineage.setLevel(boss.entity(), Math.min(boss.maxLevel(), lineage.level(boss.entity()) + 1));
 		}
+	}
+
+	/**
+	 * Records a fight that the boss won. The level does not change. Each player that hurt the boss took part.
+	 */
+	public static void onWon(Mob mob, ServerLevel level, Boss boss, java.util.Collection<java.util.UUID> players) {
+		Lineage lineage = get(level.getServer());
+		Identifier id = lineage.record(mob, level.getServer(), boss, true);
+		for (java.util.UUID player : players) {
+			lineage.addWitness(player, id);
+		}
+	}
+
+	private Identifier record(Mob mob, MinecraftServer server, Boss boss, boolean won) {
+		Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.entity());
+		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
+		Optional<String> family = carried == null || carried.family().kind() == FamilyResult.Kind.NEUTRAL
+				? Optional.empty() : Optional.of(carried.family().translationKey());
+		fights.add(new Fight(id, Evolution.today(server), level(boss.entity()),
+				carried == null ? List.of() : List.copyOf(carried.genes()),
+				Optional.ofNullable(mob.getAttached(WorldGenes.WORLD_GENE)), family, won));
+		setDirty();
+		return id;
 	}
 
 	/**

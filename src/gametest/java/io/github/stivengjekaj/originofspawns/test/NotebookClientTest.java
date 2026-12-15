@@ -193,6 +193,12 @@ public class NotebookClientTest implements FabricClientGameTest {
 				io.github.stivengjekaj.originofspawns.evolution.Lineage.onDefeat(wither, server.overworld(), boss);
 				wither.discard();
 			}
+			// A fourth fight that the wither won.
+			var winner = witherType.create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+			winner.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+					new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(genes));
+			io.github.stivengjekaj.originofspawns.evolution.Lineage.onWon(winner, server.overworld(), boss, List.of());
+			winner.discard();
 			lineage.addWitness(server.getPlayerList().getPlayers().getFirst().getUUID(),
 					net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(witherType));
 		}
@@ -409,8 +415,8 @@ public class NotebookClientTest implements FabricClientGameTest {
 		shoot(context, "book_world_red_queen" + suffix);
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
-			if (!book.visible(NotebookScreen.Chapter.LINEAGE) || book.lineage().lines().getFirst().fights().size() < 3) {
-				throw new AssertionError("the Lineage chapter does not show the 3 fights of the wither");
+			if (!book.visible(NotebookScreen.Chapter.LINEAGE) || book.lineage().lines().getFirst().fights().size() < 4) {
+				throw new AssertionError("the Lineage chapter does not show the 4 fights of the wither");
 			}
 			book.show(NotebookScreen.Chapter.LINEAGE);
 		});

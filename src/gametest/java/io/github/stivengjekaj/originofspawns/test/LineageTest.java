@@ -192,6 +192,51 @@ public class LineageTest {
 	}
 
 	@GameTest
+	public void theBossWinsWhenItsFightersAreAwayForOneMinute(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		Lineage lineage = Lineage.get(server);
+		int before = lineage.level(EntityTypes.WITHER);
+		var player = PlayerPerksTest.player(helper);
+		WitherBoss wither = spawnWither(helper);
+		wither.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.BossFights.fighters(wither)
+				.contains(player.getUUID()), "a hit of a player starts the fight");
+		int fights = lineage.fights(EntityTypes.WITHER).size();
+		io.github.stivengjekaj.originofspawns.evolution.BossFights.check(server,
+				io.github.stivengjekaj.originofspawns.evolution.BossFights.AWAY_TICKS);
+		helper.assertValueEqual(lineage.fights(EntityTypes.WITHER).size(), fights,
+				"the fight goes on while the player is near and alive");
+		player.discard();
+		io.github.stivengjekaj.originofspawns.evolution.BossFights.check(server,
+				io.github.stivengjekaj.originofspawns.evolution.BossFights.AWAY_TICKS - 20);
+		helper.assertValueEqual(lineage.fights(EntityTypes.WITHER).size(), fights, "59 seconds are not enough");
+		io.github.stivengjekaj.originofspawns.evolution.BossFights.check(server, 20);
+		List<Lineage.Fight> after = lineage.fights(EntityTypes.WITHER);
+		helper.assertValueEqual(after.size(), fights + 1, "after 60 seconds with no fighter near, the boss won");
+		helper.assertTrue(after.stream().anyMatch(Lineage.Fight::won), "the fight is Won");
+		helper.assertValueEqual(lineage.level(EntityTypes.WITHER), before, "a won fight does not raise the level");
+		helper.assertTrue(lineage.bossesOf(player.getUUID()).contains(Identifier.withDefaultNamespace("wither")),
+				"the player that hurt the boss took part");
+		wither.discard();
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theBossWinsWhenItDespawns(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Lineage lineage = Lineage.get(level.getServer());
+		var player = PlayerPerksTest.player(helper);
+		WitherBoss wither = spawnWither(helper);
+		wither.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		long won = lineage.fights(EntityTypes.WITHER).stream().filter(Lineage.Fight::won).count();
+		wither.discard();
+		// The world unloads a removed entity at the end of the tick.
+		helper.succeedWhen(() -> helper.assertTrue(lineage.fights(EntityTypes.WITHER).stream().filter(Lineage.Fight::won)
+				.count() > won, "a boss that despawns in a fight won it"));
+	}
+
+	@GameTest
 	public void aGeneAgainstTheStrongestPressureOfTheFeedersIsTheMostLikely(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
 		var registry = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
