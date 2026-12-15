@@ -1596,8 +1596,16 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
 - A mob of another mod gets no genes, no parasite, and no kin group.
 - A data pack can give it genes: a gene that names its entity type in
   `species` makes a pool for it. Then the mob also joins kin groups.
-- A parasite kind is only for the species of the game. A data pack cannot
-  give a parasite kind to a mob of another mod.
+- A data pack gives a parasite kind to a mob of another mod with the entity
+  type tag `originofspawns:parasite/<kind>`. The kinds are `warble_fly`,
+  `feather_louse`, `gill_fluke`, `grave_worm`, `spore_blight`, `ember_tick`,
+  `void_louse`, `ague`, `rot_mold`, and `rust_bloom`. A species of the game
+  keeps its own kind. When a species is in more tags, the first kind in this
+  list wins.
+
+      // data/originofspawns/tags/entity_type/parasite/warble_fly.json
+      { "values": ["othermod:deer"] }
+
 - The export and the poster show such a species with a gray face.
 
 ### Neutral mobs that fight the player
