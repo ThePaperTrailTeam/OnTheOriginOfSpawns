@@ -116,9 +116,9 @@ public final class PopulationEvents extends SavedData {
 	/** The selection multiplier in a bottleneck. */
 	public static final float BOTTLENECK_SELECTION = 2.0F;
 	/** The selection multiplier in a radiating category. */
-	public static final float RADIATION_SELECTION = 2.0F;
+	public static final float RADIATION_SELECTION = 3.0F;
 	/** The mutation multiplier in a radiating category. */
-	public static final float RADIATION_MUTATION = 3.0F;
+	public static final float RADIATION_MUTATION = 4.0F;
 
 	private final List<Timer> bottlenecks = new ArrayList<>();
 	private final Map<BiomeCategory, Long> radiations = new EnumMap<>(BiomeCategory.class);
@@ -369,7 +369,7 @@ public final class PopulationEvents extends SavedData {
 	}
 
 	/**
-	 * Returns the multiplier of selection in the pool on the day: 2 in a bottleneck, 2 in a radiating category, and
+	 * Returns the multiplier of selection in the pool on the day: 2 in a bottleneck, 3 in a radiating category, and
 	 * {@link #MAX_SELECTION} at most.
 	 */
 	public float selectionMultiplier(PoolRef pool, long day) {
@@ -384,7 +384,7 @@ public final class PopulationEvents extends SavedData {
 	}
 
 	/**
-	 * Returns the multiplier of mutation in the pool on the day: 0 in a bottleneck, 3 in a radiating category, and
+	 * Returns the multiplier of mutation in the pool on the day: 0 in a bottleneck, 4 in a radiating category, and
 	 * {@link #MAX_MUTATION} at most.
 	 */
 	public float mutationMultiplier(PoolRef pool, long day) {

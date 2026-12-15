@@ -17,7 +17,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * The mass extinction, and the adaptive radiation after it. A mass extinction resets all pools of one category to
- * their base genes. For 10 days after it, the category radiates: selection and mutation are stronger, and founder
+ * their base genes. For 15 days after it, the category radiates: selection and mutation are stronger, and founder
  * groups are smaller.
  */
 public final class MassExtinctions {
@@ -32,7 +32,7 @@ public final class MassExtinctions {
 	/** The days after a wither mass extinction before the next one. */
 	public static final long WITHER_COOLDOWN_DAYS = 20L;
 	/** The days of the radiation. */
-	public static final long RADIATION_DAYS = 10L;
+	public static final long RADIATION_DAYS = 15L;
 	/** The days of the half spawn rate. */
 	public static final long HALF_SPAWN_DAYS = 1L;
 	/** The categories of the random trigger. */

@@ -66,7 +66,7 @@ public class BottleneckTest {
 		events.startRadiation(BiomeCategory.COLD, 20L);
 		helper.assertValueEqual(events.selectionMultiplier(ref, 5L), 3.0F, "with a radiation, selection is 3 times at most");
 		helper.assertValueEqual(events.mutationMultiplier(ref, 5L), 0.0F, "mutation still stops");
-		helper.assertValueEqual(events.mutationMultiplier(ref, 12L), 3.0F, "after the bottleneck, the radiation triples mutation");
+		helper.assertValueEqual(events.mutationMultiplier(ref, 12L), 4.0F, "after the bottleneck, the radiation makes mutation 4 times stronger");
 		helper.succeed();
 	}
 

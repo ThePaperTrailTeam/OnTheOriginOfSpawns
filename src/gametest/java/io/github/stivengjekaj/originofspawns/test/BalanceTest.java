@@ -187,7 +187,9 @@ public class BalanceTest {
 				.append(BalanceSimulation.FOUNDER_KILLS_PER_DAY).append(" kills in its radius each day. The run fails when it ")
 				.append("wins in fewer than ").append(BalanceSimulation.FOUNDER_MIN_WIN_DAYS).append(" days. A mass extinction ")
 				.append("strikes the temperate category of a run with a melee player on day ").append(BalanceSimulation.MASS_EXTINCTION_DAY)
-				.append(". The run fails when no family reaches tier 3 in the 10 days of the radiation.\n\n")
+				.append(". The run fails when no family reaches tier 3 in the ")
+				.append(io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.RADIATION_DAYS)
+				.append(" days of the radiation.\n\n")
 				.append("| Species | Founder radius, days 5, 10, 15, 20, 30 | Founder end | Tier 3 after the mass extinction | Result |\n")
 				.append("|---|---|---|---|---|\n");
 		for (String name : EVENT_SPECIES) {
