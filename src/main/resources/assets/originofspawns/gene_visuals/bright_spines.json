@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/pufferfish.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bright_spines_0.png",
+				"tint": "#F07020"
+			}
+		}
+	]
+}
