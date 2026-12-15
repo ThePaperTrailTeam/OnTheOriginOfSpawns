@@ -63,6 +63,23 @@ public class NotebookClientTest implements FabricClientGameTest {
 				notes = notes.withIsle("galapagos/250,-55/main/1", new io.github.stivengjekaj.originofspawns.galapagos.VoyageNotes.Isle(
 						io.github.stivengjekaj.originofspawns.galapagos.IsleKind.MAIN, 1, 4008, -872, 4008, -872, 22, 16, 3, 5L, Float.NaN));
 				player.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.VOYAGE, notes);
+				// The player found 3 zombie fossils, one of them lost and sequenced, and a Boundary skeleton fossil.
+				var zombie = net.minecraft.resources.Identifier.withDefaultNamespace("zombie");
+				var family = new io.github.stivengjekaj.originofspawns.evolution.FamilyResult(
+						io.github.stivengjekaj.originofspawns.evolution.FamilyResult.Kind.MAJOR,
+						java.util.Optional.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("zombie/horde")), java.util.Optional.empty());
+				player.setAttached(io.github.stivengjekaj.originofspawns.fossil.FoundFossils.FOUND, java.util.List.of(
+						new io.github.stivengjekaj.originofspawns.fossil.FossilData(zombie, "hot", 0L,
+								io.github.stivengjekaj.originofspawns.fossil.FossilKind.COMMON, java.util.List.of(), family,
+								java.util.Optional.empty(), java.util.Optional.empty(), false, false),
+						new io.github.stivengjekaj.originofspawns.fossil.FossilData(zombie, "cold", 3L,
+								io.github.stivengjekaj.originofspawns.fossil.FossilKind.LAST, java.util.List.of(), family,
+								java.util.Optional.empty(), java.util.Optional.empty(), true, false),
+						new io.github.stivengjekaj.originofspawns.fossil.FossilData(
+								net.minecraft.resources.Identifier.withDefaultNamespace("skeleton"), "wet", 4L,
+								io.github.stivengjekaj.originofspawns.fossil.FossilKind.BOUNDARY, java.util.List.of(),
+								io.github.stivengjekaj.originofspawns.evolution.FamilyResult.NEUTRAL,
+								java.util.Optional.empty(), java.util.Optional.empty(), false, false)));
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BEAGLE_NOTEBOOK));
 				player.getItemInHand(InteractionHand.MAIN_HAND).use(player.level(), player, InteractionHand.MAIN_HAND);
 			});
@@ -246,6 +263,13 @@ public class NotebookClientTest implements FabricClientGameTest {
 		shoot(context, "book_voyage_galapagos" + suffix);
 		context.runOnClient(client -> book(client).showVoyage(NotebookScreen.VoyageTab.FINCHES));
 		shoot(context, "book_voyage_finches" + suffix);
+		String fossils = context.computeOnClient(client -> book(client).visible(NotebookScreen.Chapter.FOSSILS) ? null
+				: "The Fossils chapter does not show");
+		if (fossils != null) {
+			throw new AssertionError(fossils);
+		}
+		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.FOSSILS));
+		shoot(context, "book_fossils" + suffix);
 		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.CONTENTS));
 		shoot(context, "book_contents" + suffix);
 		context.runOnClient(client -> book(client).showContentsSpread(1));

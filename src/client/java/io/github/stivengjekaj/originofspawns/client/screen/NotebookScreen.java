@@ -66,7 +66,8 @@ public class NotebookScreen extends Screen {
 		RECORDS,
 		WORLD,
 		BREEDING,
-		VOYAGE;
+		VOYAGE,
+		FOSSILS;
 
 		public String key() {
 			return name().toLowerCase(Locale.ROOT);
@@ -107,6 +108,8 @@ public class NotebookScreen extends Screen {
 	}
 
 	private static VoyageTab voyageTab = VoyageTab.GALAPAGOS;
+	private final io.github.stivengjekaj.originofspawns.notebook.FossilPages fossils;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages fossilPages;
 	private static BiomeCategory category = BiomeCategory.TEMPERATE;
 	private static int contentsSpread;
 	private static int convergenceSpread;
@@ -162,6 +165,8 @@ public class NotebookScreen extends Screen {
 		this.armsRaces = new io.github.stivengjekaj.originofspawns.client.screen.book.ArmsRacePages(this);
 		this.parasitePages = new io.github.stivengjekaj.originofspawns.client.screen.book.ParasitePages(this);
 		this.voyage = payload.voyage();
+		this.fossils = payload.fossils();
+		this.fossilPages = new io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages(this);
 		this.voyagePages = new io.github.stivengjekaj.originofspawns.client.screen.book.VoyageBookPages(this);
 		if (!visible(chapter)) {
 			chapter = Chapter.CONTENTS;
@@ -459,6 +464,7 @@ public class NotebookScreen extends Screen {
 					voyagePages.initFinches();
 				}
 			}
+			case FOSSILS -> fossilPages.init();
 		}
 	}
 
@@ -471,6 +477,7 @@ public class NotebookScreen extends Screen {
 			case WORLD -> !worldTabs().isEmpty();
 			case BREEDING -> pedigree != null && !pedigree.lines().isEmpty();
 			case VOYAGE -> voyage != null && voyage.any();
+			case FOSSILS -> fossils != null && fossils.any();
 			default -> true;
 		};
 	}
@@ -481,6 +488,10 @@ public class NotebookScreen extends Screen {
 
 	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
 		return world;
+	}
+
+	public io.github.stivengjekaj.originofspawns.notebook.FossilPages fossils() {
+		return fossils;
 	}
 
 	public io.github.stivengjekaj.originofspawns.notebook.VoyagePages voyage() {
@@ -685,6 +696,7 @@ public class NotebookScreen extends Screen {
 					voyagePages.drawFinches(graphics, mouseX, mouseY);
 				}
 			}
+			case FOSSILS -> fossilPages.draw(graphics, mouseX, mouseY);
 		}
 	}
 

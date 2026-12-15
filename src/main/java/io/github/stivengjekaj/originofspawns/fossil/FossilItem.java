@@ -114,6 +114,9 @@ public class FossilItem extends Item {
 	public void inventoryTick(ItemStack stack, ServerLevel level, Entity owner, @Nullable EquipmentSlot slot) {
 		if (level.getGameTime() % CHECK_TICKS == 0) {
 			checkLost(level.getServer(), stack);
+			if (owner instanceof net.minecraft.server.level.ServerPlayer player) {
+				FoundFossils.pickUp(player, stack);
+			}
 		}
 	}
 
