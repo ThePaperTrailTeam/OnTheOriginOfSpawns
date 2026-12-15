@@ -569,7 +569,9 @@ public sealed interface GeneEffect {
 			Map.entry("den_run", DenRun.CODEC),
 			Map.entry("stay_warm", StayWarm.CODEC),
 			Map.entry("rider_effect", RiderEffect.CODEC),
-			Map.entry("fever_run", FeverRun.CODEC)
+			Map.entry("fever_run", FeverRun.CODEC),
+			Map.entry("dismount_effect", DismountEffect.CODEC),
+			Map.entry("charge_swimmers", ChargeSwimmers.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1135,7 +1137,19 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob does not move.
 		 */
-		STILL;
+		STILL,
+		/**
+		 * The mob is angry: it has a target, or it is angry at a mob in its brain.
+		 */
+		ANGRY,
+		/**
+		 * The mob is in a cold, a frozen, or a deep ocean.
+		 */
+		COLD_OCEAN,
+		/**
+		 * The mob is in a warm or a lukewarm ocean.
+		 */
+		WARM_OCEAN;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -4589,8 +4603,8 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Multiplies the time that a zombified piglin stays angry. Vanilla is 20 to 39 seconds. More than one effect
-	 * multiplies together.
+	 * Multiplies the time that a zombified piglin or a nautilus stays angry. Vanilla is 20 to 39 seconds for the piglin,
+	 * and 20 seconds for the nautilus. More than one effect multiplies together.
 	 */
 	record AngerTime(float multiplier) implements GeneEffect {
 		public static final MapCodec<AngerTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -5827,7 +5841,7 @@ public sealed interface GeneEffect {
 
 	/**
 	 * Each dash goes farther while the state is true: its push along the ground is multiplied. It acts on the dash of a
-	 * player that rides the camel too. Long Dash: 2. Far Dash: 1.3. Dune Stride: 1.5 on sand.
+	 * player that rides the camel too, and on the dash of a nautilus. Siphoners of the nautilus: 1.15, 1.2, and 1.3. Long Dash: 2. Far Dash: 1.3. Dune Stride: 1.5 on sand.
 	 */
 	record DashLength(float multiplier, When when) implements GeneEffect {
 		public static final MapCodec<DashLength> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -8821,7 +8835,8 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Multiplies the fall damage of the riders of a horse when the horse lands. More than one effect multiplies together.
+	 * Multiplies the fall damage of the riders of a horse when the horse lands, and the fall damage of a rider of another
+	 * mob. More than one effect multiplies together. Float Shell of the nautilus: 0.
 	 * Light Landing: 0.5.
 	 */
 	record RiderFall(float multiplier) implements GeneEffect {
@@ -8913,8 +8928,8 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * The dash of a camel charges this many times as fast: the multiplier divides the wait after a dash before the next
-	 * dash. More than one effect multiplies together. Lopers: 1.25, 1.5, 2. Quick Recovery: 2.
+	 * The dash of a camel or a nautilus charges this many times as fast: the multiplier divides the wait after a dash
+	 * before the next dash. Quick Jet of the nautilus: 2. More than one effect multiplies together. Lopers: 1.25, 1.5, 2. Quick Recovery: 2.
 	 */
 	record DashCharge(float multiplier) implements GeneEffect {
 		public static final MapCodec<DashCharge> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -10014,6 +10029,37 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "fever_run";
+		}
+	}
+
+	/**
+	 * When a player gets off the mob, the player gets the effect for the seconds. Values from the nautilus design:
+	 * Breathgivers Breath of the Nautilus for 15, 20, and 30 seconds. Lingering Breath: 30 seconds.
+	 */
+	record DismountEffect(Holder<MobEffect> effect, float seconds) implements GeneEffect {
+		public static final MapCodec<DismountEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(DismountEffect::effect),
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(DismountEffect::seconds)
+		).apply(instance, DismountEffect::new));
+
+		@Override
+		public String type() {
+			return "dismount_effect";
+		}
+	}
+
+	/**
+	 * A wild nautilus gets angry at a player that swims in the radius. Pufferhunters of the nautilus design: 8, 6, and 4
+	 * blocks.
+	 */
+	record ChargeSwimmers(float radius) implements GeneEffect {
+		public static final MapCodec<ChargeSwimmers> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(ChargeSwimmers::radius)
+		).apply(instance, ChargeSwimmers::new));
+
+		@Override
+		public String type() {
+			return "charge_swimmers";
 		}
 	}
 }

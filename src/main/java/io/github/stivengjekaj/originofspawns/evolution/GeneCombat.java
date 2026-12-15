@@ -329,6 +329,13 @@ public final class GeneCombat {
 			case ROLLED_UP -> entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo armadillo && armadillo.isScared();
 			case JUST_UNROLLED -> entity.level().getGameTime() - entity.getAttachedOrElse(ModAttachments.UNROLL_AT, -1000L) <= 60L;
 			case STILL_IN_DAY -> !entity.level().isDarkOutside() && entity.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
+			case ANGRY -> entity instanceof Mob angry && (angry.getTarget() != null
+					|| angry.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.ANGRY_AT));
+			case COLD_OCEAN -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_DEEP_OCEAN)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.COLD_OCEAN)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.FROZEN_OCEAN);
+			case WARM_OCEAN -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.WARM_OCEAN)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.LUKEWARM_OCEAN);
 			case ON_LAVA -> onLava(entity);
 			case OFF_LAVA -> !onLava(entity);
 			case RIDDEN_ON_LAVA -> onLava(entity) && entity.getControllingPassenger() instanceof Player;
@@ -960,6 +967,14 @@ public final class GeneCombat {
 		}
 		if (victim.isOnFire()) {
 			result *= burnPain(victim);
+		}
+		if (victim.getVehicle() instanceof Mob ridden && !(ridden instanceof net.minecraft.world.entity.animal.equine.AbstractHorse)
+				&& source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+			for (GeneEffect effect : GeneEffects.of(ridden).toList()) {
+				if (effect instanceof GeneEffect.RiderFall fall) {
+					result *= fall.multiplier();
+				}
+			}
 		}
 		if (victim.getVehicle() instanceof Mob mount && source.getEntity() instanceof Mob) {
 			for (GeneEffect effect : GeneEffects.of(mount).toList()) {

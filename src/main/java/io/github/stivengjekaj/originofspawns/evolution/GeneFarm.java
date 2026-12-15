@@ -264,6 +264,11 @@ public final class GeneFarm {
 					.ifPresent(dig -> digIn(mob, level, dig));
 		}
 		if (mob.tickCount % 20 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.ChargeSwimmers.class::isInstance).map(GeneEffect.ChargeSwimmers.class::cast)
+					.max(java.util.Comparator.comparingDouble(GeneEffect.ChargeSwimmers::radius))
+					.ifPresent(charge -> chargeSwimmers(mob, level, charge));
+		}
+		if (mob.tickCount % 20 == 0) {
 			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 				if (effect instanceof GeneEffect.RiderEffect rider && GeneCombat.test(mob, rider.when())) {
 					for (net.minecraft.world.entity.Entity passenger : mob.getPassengers()) {
@@ -2496,5 +2501,34 @@ public final class GeneFarm {
 			mob.getNavigation().moveTo(found.getX() + 0.5, found.getY(), found.getZ() + 0.5, 1.3);
 		}
 		return found;
+	}
+
+	/**
+	 * Makes a wild mob angry at the nearest player that swims in the radius.
+	 *
+	 * @return the player, or null
+	 */
+	public static Player chargeSwimmers(Mob mob, ServerLevel level, GeneEffect.ChargeSwimmers charge) {
+		if (mob instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame()) {
+			return null;
+		}
+		Player swimmer = level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), charge.radius(),
+				player -> player instanceof Player other && other.isInWater() && !other.isCreative() && !other.isSpectator());
+		if (swimmer != null) {
+			mob.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.ANGRY_AT,
+					swimmer.getUUID(), 400L);
+		}
+		return swimmer;
+	}
+
+	/**
+	 * Gives the player that got off the mob the dismount effects of the mob.
+	 */
+	public static void onDismount(net.minecraft.world.entity.Entity vehicle, net.minecraft.world.entity.Entity passenger) {
+		if (vehicle instanceof Mob mob && passenger instanceof Player player && !mob.level().isClientSide()) {
+			GeneEffects.of(mob).filter(GeneEffect.DismountEffect.class::isInstance).map(GeneEffect.DismountEffect.class::cast)
+					.forEach(dismount -> player.addEffect(new MobEffectInstance(dismount.effect(),
+							Math.round(dismount.seconds() * 20.0F)), mob));
+		}
 	}
 }

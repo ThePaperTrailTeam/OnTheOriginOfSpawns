@@ -3468,4 +3468,46 @@ public final class GeneBehaviors {
 		}
 		return true;
 	}
+
+	/**
+	 * Returns the air of a mob that loses its air this tick, with its breath genes: it keeps its air on some ticks.
+	 *
+	 * @param air the air after the vanilla loss of 1
+	 */
+	public static int breathAir(net.minecraft.world.entity.Mob mob, int air) {
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.Breath.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.Breath) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return multiplier > 1.0 && mob.getRandom().nextDouble() >= 1.0 / multiplier ? air + 1 : air;
+	}
+
+	/**
+	 * Returns the dash push of the mob, times its dash length genes.
+	 */
+	public static Vec3 dashPush(net.minecraft.world.entity.Mob mob, Vec3 push) {
+		double multiplier = 1.0;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.DashLength length && GeneCombat.test(mob, length.when())) {
+				multiplier *= length.multiplier();
+			}
+		}
+		return push.scale(multiplier);
+	}
+
+	/**
+	 * Returns the wait after a dash of the mob, divided by its dash charge genes.
+	 */
+	public static int dashWait(net.minecraft.world.entity.Mob mob, int ticks) {
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.DashCharge.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.DashCharge) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return (int) Math.max(1, Math.round(ticks / multiplier));
+	}
+
+	/**
+	 * Returns the anger time of the mob, times its anger time genes.
+	 */
+	public static long angerTicks(net.minecraft.world.entity.Mob mob, long ticks) {
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.AngerTime.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.AngerTime) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return Math.round(ticks * multiplier);
+	}
 }
