@@ -338,13 +338,21 @@ def herd_pride():
 
 
 def big_frame():
-    # A broad, dark back: the outer edges of the back and the top edge of
-    # each side are dark gray brown.
-    dark = Mark("#8A7258")
+    # A broad, dark back: the outer edges of the back and the top rows of
+    # each side are a dark gray brown, darker than each coat. The band is 2
+    # pixels wide on the back and 2 rows deep on the sides, with a ragged
+    # inner and lower edge. The noise sets the gray of each pixel.
+    dark = Mark("#4A382B", alpha=200)
     for r in range(18):
         for c in (0, 11):
-            dark.put(back(c, r)[0])
-        put(dark, body_side(0, r))
+            dark.put(back(c, r)[0], 215 + noise100(c, r, 8101) * 40 // 100)
+        for c in (1, 10):
+            if noise100(c, r, 8102) < 60:
+                dark.put(back(c, r)[0], 200 + noise100(c, r, 8103) * 40 // 100)
+        for row in (0, 1, 2):
+            if row < 2 or noise100(r, row, 8104) < 40:
+                for p in body_side(row, r):
+                    dark.put(p, (225 if row == 0 else 205) + noise100(p[0], p[1], 8105) * 30 // 100)
     return [dark]
 
 
