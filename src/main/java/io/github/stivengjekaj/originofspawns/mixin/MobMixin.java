@@ -162,4 +162,10 @@ public abstract class MobMixin {
 				.mapToDouble(effect -> ((io.github.stivengjekaj.originofspawns.definition.GeneEffect.AttackReach) effect).blocks())
 				.sum();
 	}
+
+	@Inject(method = "usePlayerItem", at = @At("HEAD"))
+	private void originofspawns$feedEffect(Player player, net.minecraft.world.InteractionHand hand,
+			net.minecraft.world.item.ItemStack stack, CallbackInfo info) {
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onFed((Mob) (Object) this, player, stack);
+	}
 }

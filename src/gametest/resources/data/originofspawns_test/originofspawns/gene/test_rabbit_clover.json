@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "feed_effect", "item": "minecraft:golden_carrot", "effect": "minecraft:luck", "seconds": 300 }],
+	"mutation_rate": 0
+}

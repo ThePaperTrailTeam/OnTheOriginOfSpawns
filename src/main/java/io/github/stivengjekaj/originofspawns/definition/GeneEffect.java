@@ -521,7 +521,8 @@ public sealed interface GeneEffect {
 			Map.entry("flee_range", FleeRange.CODEC),
 			Map.entry("crop_raid", CropRaid.CODEC),
 			Map.entry("conspicuous", Conspicuous.CODEC),
-			Map.entry("dig_in", DigIn.CODEC)
+			Map.entry("dig_in", DigIn.CODEC),
+			Map.entry("feed_effect", FeedEffect.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9126,6 +9127,24 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "dig_in";
+		}
+	}
+
+	/**
+	 * When a player feeds the item to the mob, the player gets the effect. The food still acts as in vanilla. Clover
+	 * Charm of the rabbit design: a golden carrot gives Luck for 300 seconds.
+	 */
+	record FeedEffect(Holder<Item> item, Holder<MobEffect> effect, float seconds, int amplifier) implements GeneEffect {
+		public static final MapCodec<FeedEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Item.CODEC.fieldOf("item").forGetter(FeedEffect::item),
+				MobEffect.CODEC.fieldOf("effect").forGetter(FeedEffect::effect),
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(FeedEffect::seconds),
+				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(FeedEffect::amplifier)
+		).apply(instance, FeedEffect::new));
+
+		@Override
+		public String type() {
+			return "feed_effect";
 		}
 	}
 }

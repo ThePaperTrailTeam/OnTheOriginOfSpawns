@@ -187,4 +187,26 @@ public class RabbitEffectsTest {
 			helper.assertTrue(GeneCombat.ignores(wolf, rabbit), "and does not target it again for 5 seconds");
 		});
 	}
+
+	@GameTest
+	public void aGoldenCarrotForACloverRabbitGivesLuck(GameTestHelper helper) {
+		var player = PlayerPerksTest.player(helper);
+		Rabbit rabbit = rabbit(helper, new BlockPos(3, 1, 4), "test_rabbit_clover");
+		Rabbit plain = rabbit(helper, new BlockPos(4, 1, 3));
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.CARROT, 4));
+		rabbit.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, rabbit.position());
+		helper.assertFalse(player.hasEffect(net.minecraft.world.effect.MobEffects.LUCK), "a carrot gives no Luck");
+		player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GOLDEN_CARROT, 4));
+		plain.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, plain.position());
+		helper.assertFalse(player.hasEffect(net.minecraft.world.effect.MobEffects.LUCK), "a plain rabbit gives no Luck");
+		rabbit.resetLove();
+		rabbit.setAge(0);
+		// The carrot made the rabbit ready to breed, so the test waits until it can eat again.
+		rabbit.interact(player, net.minecraft.world.InteractionHand.MAIN_HAND, rabbit.position());
+		helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.LUCK), "a golden carrot gives Luck");
+		helper.assertTrue(rabbit.isInLove(), "and it still makes the rabbit ready to breed");
+		helper.succeed();
+	}
 }

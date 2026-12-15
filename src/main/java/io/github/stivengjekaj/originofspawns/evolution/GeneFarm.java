@@ -1466,4 +1466,24 @@ public final class GeneFarm {
 		level.levelEvent(2001, below, net.minecraft.world.level.block.Block.getId(level.getBlockState(below)));
 		return hunters.size();
 	}
+
+	/**
+	 * Gives the player the feed effects of the mob for the item that the player feeds to it.
+	 *
+	 * @return the count of the effects that the player gets
+	 */
+	public static int onFed(Mob mob, Player player, ItemStack stack) {
+		if (mob.level().isClientSide()) {
+			return 0;
+		}
+		int count = 0;
+		for (GeneEffect.FeedEffect feed : GeneEffects.of(mob).filter(GeneEffect.FeedEffect.class::isInstance)
+				.map(GeneEffect.FeedEffect.class::cast).toList()) {
+			if (stack.is(feed.item())) {
+				player.addEffect(new MobEffectInstance(feed.effect(), Math.round(feed.seconds() * 20.0F), feed.amplifier()));
+				count++;
+			}
+		}
+		return count;
+	}
 }
