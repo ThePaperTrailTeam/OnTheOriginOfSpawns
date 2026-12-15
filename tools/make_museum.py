@@ -37,7 +37,7 @@ LOOT_TABLE = "originofspawns:chests/museum_storage"
 CASE = "originofspawns:display_case"
 TYPES = ("plains", "desert", "savanna", "snowy", "taiga")
 
-SIZE = (14, 9, 15)
+SIZE = (14, 10, 15)
 FRONT, BACK = 2, 13
 LEFT, RIGHT = 0, 14
 CEILING = 6
@@ -69,6 +69,17 @@ STYLES = {
                 "column": "stone_bricks", "stairs": "stone_brick_stairs"},
     "taiga": {"base": "cobblestone", "upper": "spruce_planks", "floor": "spruce_planks", "wood": "spruce",
               "column": "cobblestone", "stairs": "cobblestone_stairs"},
+}
+
+# The trim of each form, from the stone of the form: the block, its stairs,
+# its slab, and the chiseled block for the bases and the tops of the door
+# pillars.
+TRIM = {
+    "plains": ("stone_bricks", "stone_brick_stairs", "stone_brick_slab", "chiseled_stone_bricks"),
+    "savanna": ("stone_bricks", "stone_brick_stairs", "stone_brick_slab", "chiseled_stone_bricks"),
+    "snowy": ("stone_bricks", "stone_brick_stairs", "stone_brick_slab", "chiseled_stone_bricks"),
+    "taiga": ("cobblestone", "cobblestone_stairs", "cobblestone_slab", "mossy_cobblestone"),
+    "desert": ("cut_sandstone", "sandstone_stairs", "cut_sandstone_slab", "chiseled_sandstone"),
 }
 
 
@@ -139,36 +150,103 @@ def shell(house, style):
     for z in DOOR_Z:
         for y in (1, 2, 3):
             house.set(FRONT, y, z, "air")
-    # A row of glass panes in the side walls and the back wall, and 3 windows on each side of the door.
+
+
+def stair(house, x, y, z, block, facing, half="bottom"):
+    house.set(x, y, z, block, facing=facing, half=half, shape="straight", waterlogged="false")
+
+
+def slab(house, x, y, z, block, kind="bottom"):
+    house.set(x, y, z, block, type=kind, waterlogged="false")
+
+
+def tall_window(house, x, z, low, high, trim, across):
+    """A tall window of glass panes from y low to y high, with a sill slab
+    under it and a trim block over it. across is "x" when the wall runs along
+    x, else "z"."""
+    block, _, slab_block, _ = trim
+    panes = ({"east": "true", "west": "true", "north": "false", "south": "false"} if across == "x"
+             else {"north": "true", "south": "true", "east": "false", "west": "false"})
+    slab(house, x, low - 1, z, slab_block, "top")
+    for y in range(low, high + 1):
+        house.set(x, y, z, "glass_pane", waterlogged="false", **panes)
+    house.set(x, high + 1, z, block)
+
+
+def front_and_roof(house, kind, style):
+    """The cornice, the flat roof, the door pillars, the pediment, the tall
+    windows, and the skylight of the hall, from design/structures/museum.md."""
+    trim = TRIM[kind]
+    block, stairs, slab_block, chiseled = trim
+    wood = style["wood"]
+    roof = CEILING + 1
+    # The tall windows: 2 on each side of the door, 3 in each side wall, 4
+    # blocks high from 1 block over the floor.
+    for z in (2, 4, 10, 12):
+        tall_window(house, FRONT, z, 2, 5, trim, "z")
+    for x in (4, 7, 10):
+        for z in (LEFT, RIGHT):
+            tall_window(house, x, z, 2, 5, trim, "x")
+    # The cornice: upside-down trim stairs round the top of the walls. On the
+    # front it stands 1 block out from the wall face. The side walls and the
+    # back wall are at the edge of the template, so there the stairs are the
+    # top row of the wall.
+    for z in range(LEFT, RIGHT + 1):
+        if not 5 <= z <= 9:
+            stair(house, FRONT - 1, CEILING, z, stairs, "east", "top")
     for x in range(FRONT + 1, BACK):
-        if x % 2 == 0:
-            for z in (LEFT, RIGHT):
-                house.set(x, 4, z, "glass_pane", east="true", west="true", north="false", south="false",
-                          waterlogged="false")
-    for z in range(LEFT + 2, RIGHT - 1, 2):
-        house.set(BACK, 4, z, "glass_pane", north="true", south="true", east="false", west="false", waterlogged="false")
-    for z in (1, 3, 5, 9, 11, 13):
-        for y in (3, 4):
-            house.set(FRONT, y, z, "glass_pane", north="true", south="true", east="false", west="false",
-                      waterlogged="false")
-    # The roof: a layer over the walls, stairs at the eaves, and slabs on top.
-    roof_stairs = style.get("roof_stairs", f"{wood}_stairs")
-    roof_slab = style.get("roof_slab", f"{wood}_slab")
-    roof_block = style.get("roof_block", f"{wood}_planks")
-    y = CEILING + 1
-    for x in range(FRONT - 1, BACK + 2):
-        for z in range(LEFT - 1, RIGHT + 2):
-            if not (0 <= x < SIZE[0] and 0 <= z < SIZE[2]):
-                continue
-            edge_x = x in (FRONT - 1, BACK + 1)
-            edge_z = z in (LEFT - 1, RIGHT + 1)
-            if edge_x or edge_z:
-                facing = "east" if x == FRONT - 1 else "west" if x == BACK + 1 else "south" if z == LEFT - 1 else "north"
-                house.set(x, y, z, roof_stairs, facing=facing, half="bottom", shape="straight", waterlogged="false")
+        if x not in (4, 7, 10):  # the lintels of the side windows stay
+            stair(house, x, CEILING, LEFT, stairs, "south", "top")
+            stair(house, x, CEILING, RIGHT, stairs, "north", "top")
+    for z in range(LEFT + 1, RIGHT):
+        stair(house, BACK, CEILING, z, stairs, "west", "top")
+    # The flat roof, with a row of trim slabs on its edge.
+    for x in range(FRONT, BACK + 1):
+        for z in range(LEFT, RIGHT + 1):
+            house.set(x, roof, z, f"{wood}_planks")
+            if x in (FRONT, BACK) or z in (LEFT, RIGHT):
+                slab(house, x, roof + 1, z, slab_block)
+    for z in range(LEFT, RIGHT + 1):
+        if not 5 <= z <= 9:
+            slab(house, FRONT - 1, roof, z, slab_block)
+    # The door pillars: 4 blocks high on each side of the stair, with a
+    # chiseled base and top.
+    for z in (5, 9):
+        house.set(FRONT - 1, 0, z, block)
+        house.set(FRONT - 1, 1, z, chiseled)
+        house.set(FRONT - 1, 2, z, block)
+        house.set(FRONT - 1, 3, z, block)
+        house.set(FRONT - 1, 4, z, chiseled)
+    # The pediment, from pillar to pillar: a row of slabs on the pillars, then
+    # a triangle of trim stairs 5, 3, and 1 block wide, up to the roof edge.
+    for z in range(5, 10):
+        slab(house, FRONT - 1, 5, z, slab_block)
+    for y, (z0, z1) in ((6, (5, 9)), (7, (6, 8)), (8, (7, 7))):
+        for z in range(z0, z1 + 1):
+            if z0 == z1:
+                stair(house, FRONT - 1, y, z, stairs, "east")
+            elif z == z0:
+                stair(house, FRONT - 1, y, z, stairs, "south")
+            elif z == z1:
+                stair(house, FRONT - 1, y, z, stairs, "north")
             else:
-                house.set(x, y, z, roof_block)
-                if FRONT < x < BACK and LEFT < z < RIGHT:
-                    house.set(x, y + 1, z, roof_slab, type="bottom", waterlogged="false")
+                house.set(FRONT - 1, y, z, block)
+    # The skylight: a lantern of glass in the middle of the roof, over the
+    # bones. The opening is 3 x 3. A ring of glass blocks stands on it, with a
+    # cap of glass on top, and trim stairs frame the base of the ring.
+    bx, bz = next((x, z) for x in range(FRONT, BACK + 1) for z in range(LEFT, RIGHT + 1) if cell(x, z) == "X")
+    for x in range(bx - 1, bx + 2):
+        for z in range(bz - 1, bz + 2):
+            house.set(x, roof, z, "air")
+            if (x, z) != (bx, bz):
+                house.set(x, roof + 1, z, "glass")
+            house.set(x, roof + 2, z, "glass")
+    for x in range(bx - 2, bx + 3):
+        for z in range(bz - 2, bz + 3):
+            if max(abs(x - bx), abs(z - bz)) == 2:
+                facing = ("north" if z < bz - 1 else "south" if z > bz + 1 else "west" if x < bx else "east")
+                facing = {"north": "south", "south": "north", "west": "east", "east": "west"}[facing]
+                stair(house, x, roof + 1, z, stairs, facing)
 
 
 def storage(house, style):
@@ -237,10 +315,11 @@ def street(house, style):
         "final_state": "minecraft:structure_void"})
 
 
-# The compact form of desert and snowy villages: 11 x 11 blocks with the stair, 7 high. A row of the design is an x,
-# from the back wall at x 11 to the front wall at x 2. The stair is at x 1, and the jigsaw at x 0.
-COMPACT_SIZE = (12, 7, 11)
-COMPACT_FRONT, COMPACT_BACK = 2, 11
+# The compact form of desert and snowy villages: 11 x 11 blocks with the stair, 8 high with the skylight. A row of
+# the design is an x, from the back wall at x 12 to the front wall at x 3. The row of the door pillars is at x 2, the
+# stair is at x 1, and the jigsaw at x 0.
+COMPACT_SIZE = (13, 8, 11)
+COMPACT_FRONT, COMPACT_BACK = 3, 12
 COMPACT_CEILING = 5
 COMPACT_PLAN = [
     "SSSSSSSSSSS",
@@ -267,6 +346,65 @@ COMPACT_STYLES = {
 }
 
 
+def compact_front_and_roof(house, kind, style):
+    """The cornice, the roof edge, the door pillars, the pediment, the tall
+    windows, and the skylight of the compact form."""
+    trim = TRIM[kind]
+    block, stairs, slab_block, chiseled = trim
+    front, back, top = COMPACT_FRONT, COMPACT_BACK, COMPACT_CEILING
+    width = len(COMPACT_PLAN[0])
+    z0, z1 = COMPACT_DOOR_Z - 2, COMPACT_DOOR_Z + 2
+    # The tall windows: 1 on each side of the door, 2 in each side wall, 3
+    # blocks high from 1 block over the floor.
+    for z in (2, 8):
+        tall_window(house, front, z, 2, 4, trim, "z")
+    side_windows = (back - 3, back - 6)
+    for x in side_windows:
+        for z in (0, width - 1):
+            tall_window(house, x, z, 2, 4, trim, "x")
+    # The cornice: upside-down trim stairs, 1 block out on the front, and the
+    # top row of the side walls and the back wall.
+    for z in range(width):
+        if not z0 <= z <= z1:
+            stair(house, front - 1, top, z, stairs, "east", "top")
+            slab(house, front - 1, top + 1, z, slab_block)
+    for x in range(front + 1, back):
+        if x not in side_windows:
+            stair(house, x, top, 0, stairs, "south", "top")
+            stair(house, x, top, width - 1, stairs, "north", "top")
+    for z in range(1, width - 1):
+        stair(house, back, top, z, stairs, "west", "top")
+    # A row of trim slabs on the roof edge.
+    for x in range(front, back + 1):
+        for z in range(width):
+            if x in (front, back) or z in (0, width - 1):
+                slab(house, x, top + 2, z, slab_block)
+    # The door pillars, 3 blocks high, in the row in front of the wall.
+    for z in (z0, z1):
+        house.set(front - 1, 0, z, block)
+        house.set(front - 1, 1, z, chiseled)
+        house.set(front - 1, 2, z, block)
+        house.set(front - 1, 3, z, chiseled)
+    # The pediment: a row of slabs on the pillars, then 5 stairs, then 3,
+    # with a slab at the tip.
+    for z in range(z0, z1 + 1):
+        slab(house, front - 1, 4, z, slab_block)
+    for y, (a, b) in ((5, (z0, z1)), (6, (z0 + 1, z1 - 1))):
+        for z in range(a, b + 1):
+            if z == a:
+                stair(house, front - 1, y, z, stairs, "south")
+            elif z == b:
+                stair(house, front - 1, y, z, stairs, "north")
+            else:
+                house.set(front - 1, y, z, block)
+    slab(house, front - 1, 7, COMPACT_DOOR_Z, slab_block)
+    # The skylight: an opening of 1 x 1 in the middle of the roof, with one
+    # glass block on it.
+    mx = back - (back - front) // 2
+    house.set(mx, top + 1, COMPACT_DOOR_Z, "air")
+    house.set(mx, top + 2, COMPACT_DOOR_Z, "glass")
+
+
 def compact(kind):
     style = COMPACT_STYLES[kind]
     house = House(COMPACT_SIZE)
@@ -286,12 +424,9 @@ def compact(kind):
                         house.set(x, y, z, style["base"] if y <= style["base_rows"] else style["upper"])
                 else:
                     house.set(x, y, z, "air")
-            # The flat roof, with a border of slabs on the walls.
-            edge = row in (0, depth - 1) or z in (0, width - 1)
-            if edge:
-                house.set(x, COMPACT_CEILING + 1, z, style["border"], type="bottom", waterlogged="false")
-            else:
-                house.set(x, COMPACT_CEILING + 1, z, style["roof"])
+            # The flat roof. The trim slabs of its edge come in
+            # compact_front_and_roof.
+            house.set(x, COMPACT_CEILING + 1, z, style["roof"])
             if mark in ("D", "k"):
                 nbt = {"id": CASE}
                 if (row, z) in COMPACT_FILLED:
@@ -315,23 +450,16 @@ def compact(kind):
                   powered="false")
         house.set(front, 2, COMPACT_DOOR_Z, style["door"], facing="east", half="upper", hinge="left", open="false",
                   powered="false")
-    # 2 windows on each side of the door, and 2 in each side wall.
-    for z in (2, 3, 7, 8):
-        for y in (2, 3):
-            house.set(front, y, z, "glass_pane", north="true", south="true", east="false", west="false",
-                      waterlogged="false")
-    for x in (COMPACT_BACK - 3, COMPACT_BACK - 6):
-        for z in (0, width - 1):
-            for y in (2, 3):
-                house.set(x, y, z, "glass_pane", east="true", west="true", north="false", south="false",
-                          waterlogged="false")
     # 2 lanterns that hang from chains.
     for x, z in ((COMPACT_BACK - 3, 4), (COMPACT_BACK - 6, 6)):
         house.set(x, COMPACT_CEILING, z, "iron_chain", axis="y", waterlogged="false")
         house.set(x, COMPACT_CEILING - 1, z, "lantern", hanging="true", waterlogged="false")
-    # The stair to the street, and the jigsaw.
+    compact_front_and_roof(house, kind, style)
+    # The stair to the street, a step in the row of the pillars, and the
+    # jigsaw.
     house.set(0, 0, COMPACT_DOOR_Z, style["path"])
     house.set(1, 0, COMPACT_DOOR_Z, style["stairs"], facing="east", half="bottom", shape="straight", waterlogged="false")
+    house.set(2, 0, COMPACT_DOOR_Z, style["floor"])
     house.set(0, 1, COMPACT_DOOR_Z, "jigsaw", orientation="west_up", nbt={
         "id": "minecraft:jigsaw", "joint": "aligned", "name": "minecraft:building_entrance",
         "pool": "minecraft:empty", "target": "minecraft:building_entrance",
@@ -343,6 +471,7 @@ def museum(kind):
     style = STYLES[kind]
     house = House()
     shell(house, style)
+    front_and_roof(house, kind, style)
     storage(house, style)
     exhibits(house)
     street(house, style)
