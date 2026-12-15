@@ -223,8 +223,9 @@ public class PlayerPerksTest {
 		give(player, "claws");
 		helper.assertTrue(Math.abs(player.getDestroySpeed(Blocks.STONE.defaultBlockState()) - stone) < 1e-4,
 				"stone does not change");
-		helper.assertTrue(Math.abs(player.getDestroySpeed(Blocks.DIRT.defaultBlockState()) - hand * 4.0F) < 1e-4,
-				"an empty hand digs dirt as fast as a stone shovel");
+		float claws = player.getDestroySpeed(Blocks.DIRT.defaultBlockState());
+		helper.assertTrue(Math.abs(claws - hand * 4.0F) < 1e-4,
+				"an empty hand digs dirt as fast as a stone shovel: " + hand + " x 4, not " + claws);
 		player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
 		helper.assertValueEqual(PlayerPerks.toolWear(player, player.getMainHandItem(), 4), 5, "25% more wear");
 		helper.succeed();
