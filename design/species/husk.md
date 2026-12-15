@@ -204,7 +204,6 @@ These genes work in a simpler way than the table says, for now.
 | Duststorm | Its downside is the Glowing effect, so players see it through walls |
 | Signal Fire | The husks in 32 blocks attack the attacker. They do not walk to the smoke first |
 | Nomad | The group spawns, but it does not walk in a line yet |
-| Mirage Water | It is 50% translucent at all times. The false pool of water is not in the mod yet |
 | Kilnskin | Water and rain do 1 damage each second |
 
 ## Baby husks
