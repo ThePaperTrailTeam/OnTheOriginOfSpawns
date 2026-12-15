@@ -175,7 +175,8 @@ def build(sp, design, docs, types, skip=()):
     gene_doc = {r[0]: r for r in rows(docs, "Gene | Gains")}
     assert set(fam_doc) == set(fam_plural), set(fam_doc) ^ set(fam_plural)
     assert set(gene_doc) == {g[0] for g in gene_rows}, set(gene_doc) ^ {g[0] for g in gene_rows}
-    assert 15 <= len(gene_rows) <= 30 and len(fam_plural) == 5
+    # A rare species has 10 genes, 2 in each family. The others have 15 to 30.
+    assert (len(gene_rows) == 10 or 15 <= len(gene_rows) <= 30) and len(fam_plural) == 5
     # Each family has the same count of genes, or one family has more. The rabbit has 4 Shadecoat genes.
     per = len(gene_rows) // len(fam_plural)
 
