@@ -98,8 +98,8 @@ public record IsleShape(IsleKind kind, int centerX, int centerZ, int radius, int
 		}
 		if (land > 1.0F) {
 			// Small bumps on the slopes, so they are not smooth cones.
-			// No bump on the top, so the top keeps the height of the isle.
-			float room = Mth.clamp((height - land) / 2.0F, 0.0F, 1.0F);
+			// No bump in the top blocks, so the top keeps the height of the isle at each place in the world.
+			float room = Mth.clamp((height - 1.0F - land) / 3.0F, 0.0F, 1.0F);
 			land += (float) 0.5 * noise.get(x * 0.15, z * 0.15) * 1.2F * room;
 			land = Math.max(1.0F, land);
 		}

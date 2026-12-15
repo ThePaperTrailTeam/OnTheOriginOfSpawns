@@ -203,7 +203,9 @@ public class GalapagosTest {
 			BlockPos top = new BlockPos(rock.shape().centerX(), IslePiece.topY(sea, rock.shape().heightAt(rock.shape().centerX(),
 					rock.shape().centerZ())), rock.shape().centerZ());
 			helper.assertFalse(level.getBlockState(top).isAir(), "the top of the rock isle is ground");
-			helper.assertTrue(top.getY() >= sea + 6, "the rock isle stands high over the sea: " + (top.getY() - sea));
+			helper.assertTrue(top.getY() >= sea + 6, "the rock isle stands high over the sea: " + (top.getY() - sea)
+					+ ", height " + rock.shape().height() + ", land " + rock.shape().heightAt(rock.shape().centerX(),
+					rock.shape().centerZ()) + ", radius " + rock.shape().radius() + ", cliff " + rock.shape().cliffAngle());
 		} finally {
 			finches.forEach(net.minecraft.world.entity.Entity::discard);
 		}
