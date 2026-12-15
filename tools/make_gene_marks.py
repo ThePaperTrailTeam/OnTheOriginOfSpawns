@@ -708,9 +708,9 @@ def rotgut():
     # (order -6), under the Ironhide plates (order -5), so the plates stay
     # readable and the marks of other genes go on top.
     cloth = {"regions": ["torso", "arms"], "materials": ["cloth"]}
-    stain = Mark("#5E7A2A", alpha=200, order=-6, **cloth)
+    stain = Mark("#3E5A1E", alpha=215, order=-6, **cloth)
     wet = Mark("#2E3A1A", alpha=190, order=-6, **cloth)
-    edge = Mark("#5E7A2A", alpha=90, order=-6, **cloth)
+    edge = Mark("#3E5A1E", alpha=110, order=-6, **cloth)
     tex = vanilla()
     for y in range(16, 48):
         for x in range(16, 56):
@@ -823,7 +823,7 @@ def frostbitten():
     # Frostbitten skin on the hands and the edges of the face: the skin is a
     # cold blue gray, darker at the fingertips, with a few pale specks of
     # frost. It goes under the marks of other genes (order -1).
-    cold = Mark("#6E8C94", alpha=170, order=-1)
+    cold = Mark("#9AB4BC", alpha=185, order=-1)
     deep = Mark("#4E6A74", alpha=170, order=-1)
     frost = Mark("#D8E6EA", alpha=200, order=-1)
     pixels = []

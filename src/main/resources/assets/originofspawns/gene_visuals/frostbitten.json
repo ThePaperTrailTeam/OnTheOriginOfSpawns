@@ -4,7 +4,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frostbitten_0.png",
-				"tint": "#6E8C94"
+				"tint": "#9AB4BC"
 			},
 			"order": -1
 		},

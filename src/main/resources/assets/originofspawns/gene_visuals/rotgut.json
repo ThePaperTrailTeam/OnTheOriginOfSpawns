@@ -11,7 +11,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotgut_0.png",
-				"tint": "#5E7A2A"
+				"tint": "#3E5A1E"
 			},
 			"order": -6
 		},
@@ -41,7 +41,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotgut_2.png",
-				"tint": "#5E7A2A"
+				"tint": "#3E5A1E"
 			},
 			"order": -6
 		}
