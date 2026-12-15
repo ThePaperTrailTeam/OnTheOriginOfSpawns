@@ -147,8 +147,13 @@ public final class Curators {
 		if (desk.isEmpty() || desk.get().dimension() != level.dimension()) {
 			return;
 		}
-		Optional<BlockPos> taken = level.getPoiManager().take(poi -> poi.is(CASE_POI),
-				(poi, pos) -> !level.getBlockState(pos).getValue(DisplayCaseBlock.FILLED), desk.get().pos(), SEARCH_RANGE);
+		// The nearest empty case that no other curator has.
+		var poi = level.getPoiManager();
+		Optional<BlockPos> nearest = poi.findClosest(type -> type.is(CASE_POI),
+				pos -> !level.getBlockState(pos).getValue(DisplayCaseBlock.FILLED), desk.get().pos(), SEARCH_RANGE,
+				net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.HAS_SPACE);
+		Optional<BlockPos> taken = nearest.flatMap(found -> poi.take(type -> type.is(CASE_POI),
+				(type, pos) -> pos.equals(found), found, 1));
 		taken.ifPresent(pos -> {
 			boolean first = !hasCuratorOffers(villager);
 			villager.setAttached(CASE, pos);
