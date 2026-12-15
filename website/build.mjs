@@ -927,6 +927,57 @@ const voyage = {
   })),
 };
 
+// Milestone 10, fossils and the museum. The numbers come from the Java
+// constants, the recipes and the curator trades from the data files.
+// A fraction as 1.0F / 8.0F gives "1 in 8". javaNumber reads the other numbers.
+const javaOneIn = (file, name) => {
+  const m = new RegExp(`\\b${name}\\s*=\\s*1(?:\\.0F?)?\\s*/\\s*([\\d.]+)F?;`).exec(read(`${JAVA}/${file}`));
+  if (!m) throw new Error(`${file} has no constant ${name} of the form 1 / n`);
+  return Number(m[1]);
+};
+const recipeItem = (id) => {
+  if (id.startsWith("#")) return "any " + id.replace(/^#[a-z_]+:/, "").replace(/s$/, "").replace(/_/g, " ");
+  const name = itemName(id);
+  return name.charAt(0).toUpperCase() + name.slice(1);
+};
+const recipeOf = (id) => {
+  const r = readJson(path.join(DATA, "../recipe", id + ".json"));
+  return { id, name: t(`block.${NS}.${id}`), pattern: r.pattern, key: Object.fromEntries(Object.entries(r.key).map(([k, v]) => [k, recipeItem(v)])) };
+};
+const curatorTrades = [1, 2, 3].map((level) => ({
+  level,
+  trades: fs.readdirSync(path.join(DATA, "../villager_trade/curator", String(level))).sort().map((f) => {
+    const j = readJson(path.join(DATA, "../villager_trade/curator", String(level), f));
+    const grade = j.wants.components?.[`${NS}:fossil_grade`];
+    const count = (stack, extra = "") => {
+      const n = stack.count ?? 1;
+      return `${n} ${extra}${itemName(stack.id).toLowerCase()}${n > 1 ? "s" : ""}`;
+    };
+    return { wants: count(j.wants, grade ? grade + " " : ""), gives: count(j.gives) };
+  }),
+}));
+const museum = {
+  milestone: milestoneOf("Milestone 10"),
+  vanillaOneIn: javaOneIn("fossil/FossilLoot.java", "VANILLA_CHANCE"),
+  commonDays: javaNumber("fossil/FossilRecords.java", "COMMON_DAYS"),
+  lostFrequency: javaNumber("fossil/FossilItem.java", "LOST_FREQUENCY"),
+  dropChance: javaNumber("museum/DropGenes.java", "CHANCE"),
+  jarSize: javaNumber("museum/SpecimenJars.java", "MAX_SIZE"),
+  curatorRange: javaNumber("museum/Curators.java", "SEARCH_RANGE"),
+  galleryRange: javaNumber("museum/Galleries.java", "GALLERY_RANGE"),
+  setFamilies: javaNumber("museum/Galleries.java", "SET_FAMILIES"),
+  masterSpecies: javaNumber("museum/Galleries.java", "MASTER_SPECIES"),
+  readSeconds: javaNumber("museum/SequencerBlockEntity.java", "READ_TICKS") / 20,
+  labMinutes: javaNumber("museum/Labs.java", "RUN_TICKS") / 20 / 60,
+  labEmeralds: javaNumber("museum/Labs.java", "EMERALDS"),
+  restoreLevel: javaNumber("museum/Labs.java", "RESTORE_LEVEL"),
+  recipes: ["display_case", "specimen_jar", "sequencer", "lab"].map(recipeOf),
+  curatorTrades,
+  advancement: { title: t(`advancements.${NS}.imperfection_of_the_geological_record.title`), description: t(`advancements.${NS}.imperfection_of_the_geological_record.description`) },
+  fossilNames: ["common", "last", "boundary", "lost"].map((kind) => ({ kind, name: t(`item.${NS}.fossil.${kind}`).replace("%s", "Zombie") })),
+};
+if (museum.curatorTrades.some((l) => l.trades.length !== 2)) throw new Error("The curator trades of levels 1 to 3 changed. Check the museum page.");
+
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   repo: REPO,
@@ -960,6 +1011,7 @@ const out = {
   breeding,
   rivals,
   voyage,
+  museum,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
