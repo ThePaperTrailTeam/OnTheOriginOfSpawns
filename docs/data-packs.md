@@ -287,6 +287,10 @@ The states for `when` are:
 | `not_in_sea_plant` | The mob is not in kelp or seagrass |
 | `near_surface` | The mob is in water, and the water surface is 3 or fewer blocks above it |
 | `warm_day` | It is day, and the mob is in a warm or a hot biome |
+| `in_river` | The mob is in a river biome |
+| `in_ocean` | The mob is in an ocean biome |
+| `still_water` | The mob is in water that does not flow |
+| `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
 
@@ -1110,9 +1114,14 @@ follows a player with its food.
 |---|---|---|
 | `dart_on_hurt` | `distance`, `cooldown_seconds` (`2`) | When something hurts the mob, it darts this many blocks to the side, one time each cooldown |
 | `seek_depth` | `blocks`, `when` (`always`), `hunters` (none) | While the state is true, and a hunter of the list is in 8 blocks when the list is set, the mob in water swims this many blocks deeper |
+| `current_push` | `multiplier` | Multiplies the push of flowing water on the mob. The multipliers multiply |
+| `climb_water` | `blocks` | Each second, the mob in water swims up the column of water above it, as far as this many blocks |
+| `breach` | `height`, `distance`, `cooldown_seconds` (`4`) | When a mob that targets it is in 16 blocks, the mob in water leaps out of the water, `height` blocks up and `distance` blocks ahead, one time each cooldown |
+| `big_spawn` | `chance` | A salmon that spawns in a natural way is large with the chance |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
-A fish in a bucket keeps its genes. The entity tag `#originofspawns:fish_hunters`
+A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
+shows the visual `originofspawns:run_red_ocean` in place of it in an ocean. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
