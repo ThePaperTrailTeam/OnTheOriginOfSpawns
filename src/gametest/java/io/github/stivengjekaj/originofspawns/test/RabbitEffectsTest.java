@@ -117,4 +117,35 @@ public class RabbitEffectsTest {
 				net.minecraft.world.entity.animal.wolf.Wolf.class, 10.0F, wolf), "it does not hear a wolf 6 blocks away");
 		helper.succeed();
 	}
+
+	/**
+	 * Starts the carrot raid goal of the rabbit one time and returns the wait that the goal sets.
+	 */
+	static int raidWait(Rabbit rabbit) {
+		for (var wrapped : ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) rabbit).originofspawns$goalSelector()
+				.getAvailableGoals()) {
+			if (wrapped.getGoal() instanceof net.minecraft.world.entity.ai.goal.MoveToBlockGoal raid) {
+				raid.canUse();
+				try {
+					var field = net.minecraft.world.entity.ai.goal.MoveToBlockGoal.class.getDeclaredField("nextStartTick");
+					field.setAccessible(true);
+					return field.getInt(raid);
+				} catch (ReflectiveOperationException exception) {
+					throw new AssertionError(exception);
+				}
+			}
+		}
+		throw new AssertionError("the rabbit has no raid goal");
+	}
+
+	@GameTest
+	public void aRaiderRaidsCarrotsTwoTimesAsOften(GameTestHelper helper) {
+		// The vanilla wait is 100 to 200 ticks.
+		for (int i = 0; i < 10; i++) {
+			helper.assertTrue(raidWait(rabbit(helper, new BlockPos(1, 1, 1))) >= 100, "a plain rabbit waits 100 ticks or more");
+			helper.assertTrue(raidWait(rabbit(helper, new BlockPos(3, 1, 3), "test_rabbit_raider")) <= 100,
+					"a raider waits 100 ticks or less");
+		}
+		helper.succeed();
+	}
 }

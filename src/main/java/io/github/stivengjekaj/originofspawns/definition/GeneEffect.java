@@ -518,7 +518,8 @@ public sealed interface GeneEffect {
 			Map.entry("kill_gift", KillGift.CODEC),
 			Map.entry("strike_from_above", StrikeFromAbove.CODEC),
 			Map.entry("rest_rate", RestRate.CODEC),
-			Map.entry("flee_range", FleeRange.CODEC)
+			Map.entry("flee_range", FleeRange.CODEC),
+			Map.entry("crop_raid", CropRaid.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9070,6 +9071,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "flee_range";
+		}
+	}
+
+	/**
+	 * Divides the wait of a rabbit between two raids on carrot crops by the multiplier. A rabbit with the multiplier 2 eats
+	 * carrot crops two times as often. Values from the rabbit design: Bolters 3, 2.5, and 2. Warren Digger and Clover
+	 * Charm: 2.
+	 */
+	record CropRaid(float multiplier) implements GeneEffect {
+		public static final MapCodec<CropRaid> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 20.0F).fieldOf("multiplier").forGetter(CropRaid::multiplier)
+		).apply(instance, CropRaid::new));
+
+		@Override
+		public String type() {
+			return "crop_raid";
 		}
 	}
 }

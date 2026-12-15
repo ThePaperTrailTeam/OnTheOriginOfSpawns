@@ -3266,4 +3266,16 @@ public final class GeneBehaviors {
 		}
 		return other.distanceTo(mob) <= distance;
 	}
+
+	/**
+	 * Returns the wait of the mob before its next raid on carrot crops, divided by its crop raid multipliers.
+	 */
+	public static int raidDelay(net.minecraft.world.entity.Mob mob, int ticks) {
+		double result = ticks;
+		for (GeneEffect.CropRaid raid : GeneEffects.of(mob).filter(GeneEffect.CropRaid.class::isInstance)
+				.map(GeneEffect.CropRaid.class::cast).toList()) {
+			result /= raid.multiplier();
+		}
+		return Math.max(1, (int) Math.round(result));
+	}
 }
