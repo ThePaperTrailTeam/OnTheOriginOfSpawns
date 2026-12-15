@@ -690,13 +690,20 @@ def snow_crust():
 
 
 def sun_basker():
-    # A sun-warmed head: the top of the head is a warm, yellow green, as
-    # leaves in the sun, with the noise of the skin. It goes under the marks
-    # of other genes (order -1).
-    warm = Mark("#B8D850", alpha=150, order=-1)
+    # A sun-warmed head: the top of the head is a pale, warm yellow green, as
+    # leaves in the sun. It is lighter than the skin, so it reads by value.
+    # The light runs down onto the top row of each side of the head, at
+    # uneven places, and is paler in the middle of the top. The mark keeps
+    # the noise of the skin. It goes under the marks of other genes (order -1).
+    warm = Mark("#E2EC98", alpha=225, order=-1)
     for x in range(8, 16):
         for y in range(0, 8):
-            warm.put((x, y), 225 + noise100(x, y, 333) * 30 // 100)
+            middle = 2 <= x - 8 <= 5 and 2 <= y <= 5
+            warm.put((x, y), (235 if middle else 215) + noise100(x, y, 333) * 20 // 100)
+    # The top row of the sides, the front, and the back of the head: x 0 to 31, y 8.
+    for x in range(0, 32):
+        if noise100(x, 8, 334) < 70:
+            warm.put((x, 8), 200 + noise100(x, 8, 335) * 30 // 100)
     return [warm]
 
 
