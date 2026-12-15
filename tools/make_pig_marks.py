@@ -268,7 +268,7 @@ def quick_trot():
     # rows, and the dark fades up the leg. The noise of the leg stays.
     hoof = Mark("#D8C8B0", alpha=225)
     marks = []
-    for rows, alpha in (((3, 4), 170), ((2,), 120), ((1,), 70)):
+    for rows, alpha in (((3, 4), 215), ((2,), 160), ((1,), 100)):
         dark = Mark(DARK, alpha=alpha, order=-1)
         put(dark, legs(rows))
         marks.append(vary(dark, 0.2, 9701 + alpha))
