@@ -59,13 +59,16 @@ def deep_hearing():
     groove = Mark(DARK, alpha=220)
     for f in ("right", "left"):
         x0, y0, w, h = HEAD.faces[f]
-        for r0, c0, length in ((1, 0, 10), (4, 1, 8), (7, 3, 6)):
+        for r0, c0, length in ((0, 0, 10), (3, 0, 10), (6, 1, 9), (9, 3, 7)):
             for k in range(length):
                 c = c0 + k
                 r = r0 + (k * k) // 18
-                if c < w and noise100(c, r0 + len(f), 7103) < 90:
+                if c < w and noise100(c, r0 + len(f), 7103) < 92:
                     put(ridge, [(x0 + c, y0 + r)])
-                    put(groove, [(x0 + c, y0 + r + 1)])
+                    if noise100(c, r0, 7104) < 55:
+                        put(ridge, [(x0 + c, y0 + r + 1)])
+                    else:
+                        put(groove, [(x0 + c, y0 + r + 1)])
     for c in range(16):
         for f in ("front", "back"):
             if c < 2 or c > 13:
@@ -84,9 +87,8 @@ def keen_scent():
             put(hole, [HEAD.at("front", c, 11), HEAD.at("front", c, 12), HEAD.at("front", c, 13)])
             if c not in (c0, c1 - 1):
                 put(hole, [HEAD.at("front", c, 14)])
-            if noise100(c, 10, 7201) < 85:
-                put(rim, [HEAD.at("front", c, 10)])
-            if noise100(c, 15, 7203) < 70:
+            put(rim, [HEAD.at("front", c, 10)])
+            if noise100(c, 15, 7203) < 85:
                 put(rim, [HEAD.at("front", c, 15)])
         for r in (11, 12):
             put(rim, [HEAD.at("front", c0 - 1, r), HEAD.at("front", c1, r)])
@@ -163,17 +165,17 @@ def double_boom_model():
     im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
 
     def soul(f, x, y):
-        d = ((x - 3.5) ** 2 + (y - 4) ** 2) ** 0.5
-        if d < 1.8:
+        d = ((x - 4.5) ** 2 + (y - 5) ** 2) ** 0.5
+        if d < 2.2:
             return "#E8FFFF"
-        if d < 3.2:
+        if d < 3.9:
             return CYAN
-        if d < 4.3 and noise100(x, y, 7403) < 70:
+        if d < 5.2 and noise100(x, y, 7403) < 70:
             return "#1EA8C0"
         return None
-    paint_box(im, 0, 0, 8, 9, 0, soul)
+    paint_box(im, 0, 0, 10, 11, 0, soul)
     # The soul is in front of the rib cages, so the ribs do not hide it.
-    parts = [{"bone": "body", "uv": [0, 0], "from": [1, -7, -4.3], "size": [8, 9, 0], "glow": True,
+    parts = [{"bone": "body", "uv": [0, 0], "from": [0, -8, -4.3], "size": [10, 11, 0], "glow": True,
               "inflate": 0.0}]
     save_model("double_boom_soul", im, parts)
 
@@ -276,9 +278,9 @@ def bulwark_breaker():
                 for r in range(22, 28):
                     put(fist, [(x0 + c, y0 + r)])
             # Each knuckle is a worn bump of 1 to 3 pixels, at its own height.
-            for c in range(0, w, 3):
+            for c in range(0, w, 2):
                 r = 22 + noise100(c, len(f), 7804) % 3
-                shape = [(0, 0), (1, 0), (0, 1)][:1 + noise100(c, len(f), 7801) % 3]
+                shape = [(0, 0), (1, 0), (0, 1), (1, 1)][:2 + noise100(c, len(f), 7801) % 3]
                 put(knuckle, [(x0 + c + dc, y0 + r + dr) for dc, dr in shape if c + dc < w])
         put(fist, arm.cells("bottom"))
     fist.pixels = {p: g for p, g in fist.pixels.items() if p not in knuckle.pixels}
