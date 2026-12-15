@@ -635,6 +635,58 @@ def day_hunter():
     return [yellow, pale]
 
 
+# The eye colors of the vanilla enderman, from enderman_eyes.png.
+ENDER_EYE, ENDER_EYE_LIGHT = "#CC00FA", "#E079FA"
+
+
+def eye_shine():
+    # A mimic of the enderman: purple eyes. The eye pixels take the 2 purples
+    # of the enderman eyes: the light purple on the top of the 2 middle eyes,
+    # as their shine, and the deep purple on the others. A faint purple sheen lies on the hide next
+    # to the eyes, as the glow of the eyes on the hairs. The red glow of the
+    # vanilla eyes would draw over the eyes, so the visual also has a glow
+    # mask that clears it, and a glow layer that draws the purple eyes at
+    # full light: see eye_shine_glow.
+    deep = Mark(ENDER_EYE)
+    light = Mark(ENDER_EYE_LIGHT)
+    sheen = Mark("#5A2470", alpha=120)
+    middle = {(43, 15), (44, 15)}
+    for p in sorted(EYES):
+        (light if p in middle else deep).put(p)
+    for x, y, face, col, row in pixels(HEAD, ("right", "front", "left")):
+        if (x, y) in EYES or (x, y) in FANGS:
+            continue
+        if any((x + dx, y + dy) in EYES for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            sheen.put((x, y))
+    return [deep, light, sheen]
+
+
+def eye_shine_glow():
+    """Write the glow mask and the glow layer of Eye Shine, and name them in its visual.
+
+    Both images are in the UV of the spider, 64 x 32. The mask has the eye
+    pixels, so the game clears the red eye glow there. The layer has the
+    purple eyes, so the game draws them at full light.
+    """
+    middle = {(43, 15), (44, 15)}
+    mask = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    layer = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
+    for x, y in EYES:
+        mask.putpixel((x, y), (255, 255, 255, 255))
+        color = ENDER_EYE_LIGHT if (x, y) in middle else ENDER_EYE
+        layer.putpixel((x, y), tuple(int(color[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+    mask.save(os.path.join(MARK_DIR, "eye_shine_glow_mask.png"))
+    layer.save(os.path.join(MARK_DIR, "eye_shine_glow_layer.png"))
+    path = os.path.join(VISUAL_DIR, "eye_shine.json")
+    with open(path) as fh:
+        visual = json.load(fh)
+    visual["glow_mask"] = "originofspawns:textures/gene_marks/eye_shine_glow_mask.png"
+    visual["glow_layer"] = "originofspawns:textures/gene_marks/eye_shine_glow_layer.png"
+    with open(path, "w") as fh:
+        json.dump(visual, fh, indent="\t")
+        fh.write("\n")
+
+
 def shadow_skin():
     # Black hairs on the body: the body is black, with strokes of dark gray
     # hair. Black hair also reaches onto the front of the abdomen and the
@@ -740,6 +792,7 @@ GENES = {
     "digger": digger,
     "lurking_fangs": lurking_fangs,
     "day_hunter": day_hunter,
+    "eye_shine": eye_shine,
     "shadow_skin": shadow_skin,
     "ceiling_drop": ceiling_drop,
     "silent_steps": silent_steps,
@@ -776,6 +829,7 @@ def main():
                 if isinstance(mark, Mark):
                     follow(mark, SPIDER, FOLLOW[gene])
         write(gene, marks, MODELS, REGION_MAP)
+    eye_shine_glow()
     owners = {}
     for gene in GENES:
         with open(os.path.join(VISUAL_DIR, gene + ".json")) as fh:

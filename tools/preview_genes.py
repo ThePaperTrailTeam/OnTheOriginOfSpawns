@@ -339,7 +339,8 @@ SPIDER_FAMILIES = {
     "jumpers": ["pounce", "springlegs", "big_eyes", "dart", "quickbite", "bound", "frost_hair"],
     "fangs": ["venom_bite", "necrotic", "paralyze", "hunger_venom", "venom_blood", "spit"],
     "swarms": ["clutch", "nest_call", "hive_mind", "mother", "pack_hunter", "silk_signal"],
-    "trapdoors": ["digger", "lurking_fangs", "day_hunter", "shadow_skin", "ceiling_drop", "silent_steps"],
+    "trapdoors": ["digger", "lurking_fangs", "day_hunter", "shadow_skin", "ceiling_drop", "silent_steps",
+                  "eye_shine"],
 }
 
 SPIDER_EXTRA = {
@@ -2307,10 +2308,25 @@ def cubes_of(tex, genes, baby=False):
     cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": 0.0, "mirror": m, "texture": tex,
                "scale": 1.0, "translucent": True} for b, uv, f, s, m in MOB["gel"]]
     # The glowing eyes of the spider draw over the marks, with full light.
+    # The glow mask of a gene clears the glow, and the glow layer of a gene
+    # draws on top of it, as GeneTextures.maskedGlowFor and the glow layers
+    # do in the game.
     if MOB["eyes"]:
+        eyes = MOB["eyes"].copy()
+        for gene in genes:
+            vis = visual(gene) or {}
+            if "glow_mask" in vis:
+                mask = image(vis["glow_mask"])
+                for y in range(eyes.height):
+                    for x in range(eyes.width):
+                        if mask.getpixel((x * mask.width // eyes.width, y * mask.height // eyes.height))[3]:
+                            eyes.putpixel((x, y), (0, 0, 0, 0))
+            if "glow_layer" in vis:
+                layer = image(vis["glow_layer"]).resize(eyes.size, Image.NEAREST)
+                eyes.alpha_composite(layer)
         head = next(c for c in MOB["cubes"] if c[0] == "head")
         cubes += [{"bone": "head", "uv": head[1], "from": head[2], "size": head[3], "inflate": 0.01,
-                   "mirror": False, "texture": MOB["eyes"], "scale": 1.0, "glow": True}]
+                   "mirror": False, "texture": eyes, "scale": 1.0, "glow": True}]
     cubes += [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": inflate, "mirror": m, "texture": tex,
                "scale": 1.0} for b, uv, f, s, m, inflate in MOB["wraps"]]
     for gene in genes:

@@ -1,0 +1,28 @@
+{
+	"region_map": "originofspawns:textures/region/spider.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/eye_shine_0.png",
+				"tint": "#CC00FA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/eye_shine_1.png",
+				"tint": "#E079FA"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/eye_shine_2.png",
+				"tint": "#5A2470"
+			}
+		}
+	],
+	"glow_mask": "originofspawns:textures/gene_marks/eye_shine_glow_mask.png",
+	"glow_layer": "originofspawns:textures/gene_marks/eye_shine_glow_layer.png"
+}
