@@ -275,6 +275,9 @@ The states for `when` are:
 | `off_lava` | The mob is not on or in lava |
 | `ridden_on_lava` | A player rides the mob on lava |
 | `still` | The mob does not move |
+| `angry` | The mob has a target, or it is angry at a mob in its brain |
+| `cold_ocean` | The mob is in a cold, a frozen, or a deep ocean |
+| `warm_ocean` | The mob is in a warm or a lukewarm ocean |
 
 #### Hits
 
@@ -1012,6 +1015,12 @@ player).
 | `stay_warm` | `seconds` (`0`), `when` (none) | Out of lava, a strider gets cold only after the seconds, and never while the state is true |
 | `rider_effect` | `effect`, `seconds` (`3`), `when` (`always`) | While the state is true, a player that rides the mob gets the effect |
 | `fever_run` | `radius` (`16`), `seconds` (`3`) | When water or rain hurts the mob, it gets Speed and runs to lava in the radius |
+| `dismount_effect` | `effect`, `seconds` | When a player gets off the mob, the player gets the effect |
+| `charge_swimmers` | `radius` | A wild nautilus gets angry at a player that swims in the radius |
+
+`dash_length`, `dash_charge`, and `dash_hit` also act on the dash of a
+nautilus. `breath` also acts on a nautilus out of water, and `anger_time` on
+its anger. `rider_fall` also acts on the rider of a mob that is not a horse.
 
 `boost_time` also acts on a strider. A gene visual layer can have the target
 `inner`, for the inner cube of a sulfur cube.
