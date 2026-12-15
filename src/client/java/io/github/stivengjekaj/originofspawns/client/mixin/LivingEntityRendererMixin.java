@@ -43,14 +43,15 @@ public abstract class LivingEntityRendererMixin {
 	}
 
 	/**
-	 * Puts the genes of an endermite, a silverfish, or a blaze in its render state. Their renderers have no render state
+	 * Puts the genes of an endermite, a silverfish, a blaze, or a cod in its render state. Their renderers have no render state
 	 * method of their own, so the genes come from here.
 	 */
 	@Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;F)V",
 			at = @At("TAIL"))
 	private void originofspawns$extractPlainStateGenes(LivingEntity entity, LivingEntityRenderState state, float partialTick,
 			CallbackInfo info) {
-		if (!(entity instanceof Endermite) && !(entity instanceof Silverfish) && !(entity instanceof Blaze)) {
+		if (!(entity instanceof Endermite) && !(entity instanceof Silverfish) && !(entity instanceof Blaze)
+				&& !(entity instanceof net.minecraft.world.entity.animal.fish.Cod)) {
 			return;
 		}
 		CarriedGenes genes = entity.getAttached(ModAttachments.GENES);

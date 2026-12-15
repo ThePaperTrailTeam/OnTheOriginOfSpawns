@@ -19,6 +19,7 @@
 		"CatRendererMixin",
 		"CaveSpiderRendererMixin",
 		"ChickenRendererMixin",
+		"CodRendererMixin",
 		"CreakingRendererMixin",
 		"CreeperRendererMixin",
 		"DolphinRendererMixin",
