@@ -843,7 +843,7 @@ public final class GeneCombat {
 							&& fang.targets().map(tag -> victim.getType().builtInRegistryHolder().is(tag)).orElse(true) ->
 							result *= fang.multiplier();
 					case GeneEffect.DamageTo damageTo when victim.getType().builtInRegistryHolder().is(damageTo.targets()) -> {
-						result *= damageTo.multiplier();
+						result = (result + damageTo.extra()) * damageTo.multiplier();
 						if (damageTo.fireSeconds() > 0.0F) {
 							victim.igniteForSeconds(damageTo.fireSeconds());
 						}
@@ -2088,16 +2088,27 @@ public final class GeneCombat {
 	 * @return true if the mob survives
 	 */
 	public static boolean undying(LivingEntity entity) {
-		if (entity.getAttachedOrElse(ModAttachments.UNDYING_USED, false)) {
-			return false;
-		}
 		var undying = GeneEffects.of(entity).filter(GeneEffect.Undying.class::isInstance)
 				.map(GeneEffect.Undying.class::cast).findFirst();
 		if (undying.isEmpty()) {
 			return false;
 		}
+		long time = entity.level().getGameTime();
+		if (undying.get().cooldownSeconds() > 0.0F) {
+			Long last = entity.getAttached(ModAttachments.UNDYING_AT);
+			if (last != null && time - last < undying.get().cooldownSeconds() * 20.0F) {
+				return false;
+			}
+			entity.setAttached(ModAttachments.UNDYING_AT, time);
+		} else if (entity.getAttachedOrElse(ModAttachments.UNDYING_USED, false)) {
+			return false;
+		}
 		entity.setHealth(Math.min(undying.get().health(), entity.getMaxHealth()));
 		entity.setAttached(ModAttachments.UNDYING_USED, true);
+		if (undying.get().regenerationSeconds() > 0.0F) {
+			entity.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.REGENERATION,
+					Math.round(undying.get().regenerationSeconds() * 20.0F)));
+		}
 		if (entity.level() instanceof ServerLevel level) {
 			level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.SAND.defaultBlockState()),
 					entity.getX(), entity.getY(0.5), entity.getZ(), 30, 0.3, 0.5, 0.3, 0.05);

@@ -1742,12 +1742,20 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * One time in its life, a hit that kills the mob leaves it with this much health.
+	 * One time in its life, a hit that kills the mob leaves it with this much health. With a cooldown, it acts again
+	 * after the cooldown. With regeneration seconds, the mob also gets Regeneration. It does not act against the void
+	 * or a kill command. Nine Lives: 1 health, one time each day, 5 seconds of Regeneration.
 	 */
-	record Undying(float health) implements GeneEffect {
+	record Undying(float health, float cooldownSeconds, float regenerationSeconds) implements GeneEffect {
 		public static final MapCodec<Undying> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(1.0F, 1000.0F).optionalFieldOf("health", 4.0F).forGetter(Undying::health)
+				Codec.floatRange(1.0F, 1000.0F).optionalFieldOf("health", 4.0F).forGetter(Undying::health),
+				Codec.floatRange(0.0F, 36000.0F).optionalFieldOf("cooldown_seconds", 0.0F).forGetter(Undying::cooldownSeconds),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("regeneration_seconds", 0.0F).forGetter(Undying::regenerationSeconds)
 		).apply(instance, Undying::new));
+
+		public Undying(float health) {
+			this(health, 0.0F, 0.0F);
+		}
 
 		@Override
 		public String type() {
@@ -2765,14 +2773,20 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * The hits of the mob do more damage to entities of the tag, and set them on fire for the seconds.
+	 * The hits of the mob do more damage to entities of the tag, and set them on fire for the seconds. The extra damage
+	 * comes before the multiplier. Mousers: 1, 2, 3 extra to silverfish and endermites.
 	 */
-	record DamageTo(TagKey<EntityType<?>> targets, float multiplier, float fireSeconds) implements GeneEffect {
+	record DamageTo(TagKey<EntityType<?>> targets, float multiplier, float fireSeconds, float extra) implements GeneEffect {
 		public static final MapCodec<DamageTo> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				TagKey.hashedCodec(Registries.ENTITY_TYPE).fieldOf("targets").forGetter(DamageTo::targets),
 				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("multiplier", 1.0F).forGetter(DamageTo::multiplier),
-				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("fire_seconds", 0.0F).forGetter(DamageTo::fireSeconds)
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("fire_seconds", 0.0F).forGetter(DamageTo::fireSeconds),
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("extra", 0.0F).forGetter(DamageTo::extra)
 		).apply(instance, DamageTo::new));
+
+		public DamageTo(TagKey<EntityType<?>> targets, float multiplier, float fireSeconds) {
+			this(targets, multiplier, fireSeconds, 0.0F);
+		}
 
 		@Override
 		public String type() {
@@ -4632,13 +4646,19 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * While the mob has no target, it attacks the nearest mob of the list that it sees in its follow range. Steady
-	 * Nerves: {@code minecraft:piglin}. Creeper Hunter: {@code minecraft:creeper}.
+	 * While the mob has no target, it attacks the nearest mob of the list that it sees in its follow range, or in the
+	 * range. A tame mob that sits does not hunt. Steady Nerves: {@code minecraft:piglin}. Creeper Hunter:
+	 * {@code minecraft:creeper}. Mousers: silverfish and endermites in 6, 8, 12 blocks.
 	 */
-	record HuntMobs(HolderSet<EntityType<?>> mobs) implements GeneEffect {
+	record HuntMobs(HolderSet<EntityType<?>> mobs, Optional<Float> range) implements GeneEffect {
 		public static final MapCodec<HuntMobs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(HuntMobs::mobs)
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(HuntMobs::mobs),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("range").forGetter(HuntMobs::range)
 		).apply(instance, HuntMobs::new));
+
+		public HuntMobs(HolderSet<EntityType<?>> mobs) {
+			this(mobs, Optional.empty());
+		}
 
 		@Override
 		public String type() {

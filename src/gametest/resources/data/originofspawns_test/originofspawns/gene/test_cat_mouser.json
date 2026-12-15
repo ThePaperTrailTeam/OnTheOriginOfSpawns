@@ -1,0 +1,11 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "hunt_mobs", "mobs": ["minecraft:silverfish", "minecraft:endermite"], "range": 6 },
+		{ "type": "damage_to", "targets": "#originofspawns:vermin", "extra": 2 },
+		{ "type": "undying", "health": 1, "cooldown_seconds": 1200, "regeneration_seconds": 5 }
+	],
+	"mutation_rate": 0
+}

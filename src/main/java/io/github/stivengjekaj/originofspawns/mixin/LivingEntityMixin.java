@@ -83,7 +83,9 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "checkTotemDeathProtection", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$undying(DamageSource source, CallbackInfoReturnable<Boolean> info) {
 		LivingEntity self = (LivingEntity) (Object) this;
-		if (self.hasAttached(ModAttachments.GENES) && (GeneCombat.undying(self) || GeneCombat.reassemble(self, source))) {
+		// The undying genes do not save a mob from the void or a kill command, as a totem does not.
+		if (self.hasAttached(ModAttachments.GENES) && (!source.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)
+				&& GeneCombat.undying(self) || GeneCombat.reassemble(self, source))) {
 			info.setReturnValue(true);
 		}
 	}

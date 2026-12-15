@@ -608,6 +608,12 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> HURT_AT = AttachmentRegistry.create(OriginOfSpawns.id("hurt_at"));
 
+	/**
+	 * The game time of the last save of an undying effect with a cooldown. The game saves it.
+	 */
+	public static final AttachmentType<Long> UNDYING_AT =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("undying_at"), com.mojang.serialization.Codec.LONG);
+
 	private ModAttachments() {
 	}
 

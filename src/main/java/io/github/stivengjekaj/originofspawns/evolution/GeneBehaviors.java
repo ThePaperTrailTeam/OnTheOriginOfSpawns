@@ -2219,7 +2219,10 @@ public final class GeneBehaviors {
 	 * @return true if the mob found a target
 	 */
 	public static boolean huntMobs(Mob mob, ServerLevel level, GeneEffect.HuntMobs hunt) {
-		double range = mob.getAttributeValue(Attributes.FOLLOW_RANGE);
+		if (mob instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isOrderedToSit()) {
+			return false;
+		}
+		double range = hunt.range().map(Float::doubleValue).orElse(mob.getAttributeValue(Attributes.FOLLOW_RANGE));
 		var prey = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(range), other -> other != mob
 				&& other.isAlive() && hunt.mobs().contains(other.getType().builtInRegistryHolder())
 				&& mob.hasLineOfSight(other) && mob.canAttack(other))
