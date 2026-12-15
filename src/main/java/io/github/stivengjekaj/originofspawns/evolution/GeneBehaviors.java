@@ -137,7 +137,8 @@ public final class GeneBehaviors {
 					goals.addGoal(1, new SiegeDoorGoal(mob, Math.round(siege.doorSeconds() * 20.0F)));
 					goals.addGoal(1, new SiegeGoal(mob, siege));
 				}
-				case GeneEffect.Glowing glowing when glowing.when() == GeneEffect.When.ALWAYS -> mob.setGlowingTag(true);
+				case GeneEffect.Glowing glowing when glowing.when() == GeneEffect.When.ALWAYS
+						&& glowing.playerRadius() <= 0.0F -> mob.setGlowingTag(true);
 				case GeneEffect.NoWeaponDrop noDrop -> mob.setDropChance(EquipmentSlot.MAINHAND, 0.0F);
 				default -> {
 				}
@@ -587,8 +588,10 @@ public final class GeneBehaviors {
 						&& GeneCombat.test(mob, harm.when()) -> mob.hurtServer(level, level.damageSources().dryOut(), harm.amount());
 				case GeneEffect.ScavengeTridents scavenge when mob.getMainHandItem().isEmpty() ->
 						scavengeTrident(mob, level, scavenge);
-				case GeneEffect.Glowing glowing when glowing.when() != GeneEffect.When.ALWAYS ->
-						mob.setGlowingTag(GeneCombat.test(mob, glowing.when()));
+				case GeneEffect.Glowing glowing when glowing.when() != GeneEffect.When.ALWAYS
+						|| glowing.playerRadius() > 0.0F -> mob.setGlowingTag(GeneCombat.test(mob, glowing.when())
+								&& (glowing.playerRadius() <= 0.0F || level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(),
+										glowing.playerRadius(), player -> !player.isSpectator()) != null));
 				case GeneEffect.ChargeWhen charge when mob instanceof Creeper creeper && !creeper.isPowered()
 						&& GeneCombat.test(mob, charge.when()) -> GeneBlasts.charge(creeper);
 				default -> {

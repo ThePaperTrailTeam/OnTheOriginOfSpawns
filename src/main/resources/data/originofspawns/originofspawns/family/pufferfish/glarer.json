@@ -11,9 +11,9 @@
 			],
 			"debuffs": [
 				{
-					"type": "conspicuous",
-					"multiplier": 1.5,
-					"hunters": "#originofspawns:puffer_hunters"
+					"type": "glowing",
+					"when": "in_water",
+					"player_radius": 36
 				}
 			]
 		},
@@ -27,9 +27,9 @@
 			],
 			"debuffs": [
 				{
-					"type": "conspicuous",
-					"multiplier": 1.4,
-					"hunters": "#originofspawns:puffer_hunters"
+					"type": "glowing",
+					"when": "in_water",
+					"player_radius": 31
 				}
 			]
 		},
@@ -43,9 +43,9 @@
 			],
 			"debuffs": [
 				{
-					"type": "conspicuous",
-					"multiplier": 1.25,
-					"hunters": "#originofspawns:puffer_hunters"
+					"type": "glowing",
+					"when": "in_water",
+					"player_radius": 26
 				}
 			]
 		}

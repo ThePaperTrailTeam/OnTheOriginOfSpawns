@@ -2098,12 +2098,19 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * The mob glows while the state is true, so that players see it through walls.
+	 * The mob glows while the state is true, so that players see it through walls. With {@code player_radius} above
+	 * 0, it glows only while a player is in that radius. Warning Yellow of the pufferfish design: in water, so that
+	 * players see it 10 blocks farther than the 16 blocks of the water fog, a radius of 26.
 	 */
-	record Glowing(When when) implements GeneEffect {
+	record Glowing(When when, float playerRadius) implements GeneEffect {
 		public static final MapCodec<Glowing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Glowing::when)
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Glowing::when),
+				Codec.floatRange(0.0F, 128.0F).optionalFieldOf("player_radius", 0.0F).forGetter(Glowing::playerRadius)
 		).apply(instance, Glowing::new));
+
+		public Glowing(When when) {
+			this(when, 0.0F);
+		}
 
 		@Override
 		public String type() {

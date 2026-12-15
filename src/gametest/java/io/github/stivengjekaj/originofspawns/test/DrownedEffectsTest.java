@@ -136,6 +136,21 @@ public class DrownedEffectsTest {
 		});
 	}
 
+	@GameTest(maxTicks = 80)
+	public void glowingCanNeedAPlayerInItsRadius(GameTestHelper helper) {
+		Drowned near = drownedWith(helper, new BlockPos(1, 1, 1), "test_near_glow");
+		Drowned far = drownedWith(helper, new BlockPos(6, 1, 6), "test_near_glow");
+		// The player must be in the level, so that the search for the nearest player finds it.
+		ServerPlayer player = helper.makeMockServerPlayerInLevel();
+		player.setPos(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(1, 1, 3))));
+		helper.assertFalse(near.hasGlowingTag(), "a glow with a player radius does not start at spawn");
+		helper.runAfterDelay(45, () -> {
+			helper.assertTrue(near.hasGlowingTag(), "a player is in 3 blocks");
+			helper.assertFalse(far.hasGlowingTag(), "no player is in 3 blocks");
+			helper.succeed();
+		});
+	}
+
 	@GameTest
 	public void translucentCanNeedItsBlocks(GameTestHelper helper) {
 		BlockPos hidden = new BlockPos(1, 1, 1);

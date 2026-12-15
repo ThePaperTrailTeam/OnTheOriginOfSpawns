@@ -11,9 +11,9 @@
 	],
 	"downsides": [
 		{
-			"type": "conspicuous",
-			"multiplier": 1.25,
-			"hunters": "#originofspawns:puffer_hunters"
+			"type": "glowing",
+			"when": "in_water",
+			"player_radius": 26
 		}
 	]
 }
