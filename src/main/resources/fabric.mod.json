@@ -24,6 +24,9 @@
 		],
 		"jade": [
 			"io.github.stivengjekaj.originofspawns.client.compat.JadePlugin"
+		],
+		"modmenu": [
+			"io.github.stivengjekaj.originofspawns.client.compat.ModMenuPlugin"
 		]
 	},
 	"mixins": [
