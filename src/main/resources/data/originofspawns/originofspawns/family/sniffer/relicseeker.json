@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:sniffer",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "dig_loot",
+					"sherd_chance": 0.02
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dig_wait",
+					"multiplier": 1.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dig_loot",
+					"sherd_chance": 0.03
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dig_wait",
+					"multiplier": 1.375
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dig_loot",
+					"sherd_chance": 0.05
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dig_wait",
+					"multiplier": 1.25
+				}
+			]
+		}
+	]
+}

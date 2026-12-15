@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:sniffer/seedfinder",
+	"gains": [
+		{
+			"type": "dig_wait",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

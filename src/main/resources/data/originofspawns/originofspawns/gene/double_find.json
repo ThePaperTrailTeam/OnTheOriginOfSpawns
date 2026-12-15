@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:sniffer/seedfinder",
+	"sub_family": "originofspawns:sniffer/relicseeker",
+	"gains": [
+		{
+			"type": "dig_loot",
+			"double_chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

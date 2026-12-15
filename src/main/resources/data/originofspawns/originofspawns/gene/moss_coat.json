@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sniffer/mossback",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 8,
+			"hostile": true,
+			"when": "mossy_biome",
+			"hunters": []
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:sniffer/relicseeker",
+	"gains": [
+		{
+			"type": "dig_loot",
+			"sherd_chance": 0.05
+		}
+	],
+	"downsides": [
+		{
+			"type": "dig_wait",
+			"multiplier": 1.33
+		}
+	]
+}

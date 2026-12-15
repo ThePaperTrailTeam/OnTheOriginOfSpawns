@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sniffer/relicseeker",
+	"sub_family": "originofspawns:sniffer/seedfinder",
+	"gains": [
+		{
+			"type": "scent_find",
+			"radius": 16
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

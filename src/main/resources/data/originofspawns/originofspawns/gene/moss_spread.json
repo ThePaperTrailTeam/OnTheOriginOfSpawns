@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:sniffer/mossback",
+	"gains": [
+		{
+			"type": "moss_spread",
+			"interval_seconds": 300
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

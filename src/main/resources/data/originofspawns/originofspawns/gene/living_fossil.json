@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:sniffer/mossback",
+	"sub_family": "originofspawns:sniffer/lumberer",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "walk_on_powder_snow"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "hot_biome",
+			"multiplier": 0.9
+		}
+	]
+}

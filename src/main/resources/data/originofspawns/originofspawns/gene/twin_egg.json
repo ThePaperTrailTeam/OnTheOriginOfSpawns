@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sniffer/broodsitter",
+	"gains": [
+		{
+			"type": "extra_eggs",
+			"count": 1,
+			"chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:sniffer/broodsitter",
+	"sub_family": "originofspawns:sniffer/seedfinder",
+	"gains": [
+		{
+			"type": "growth_aura",
+			"radius": 8,
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
