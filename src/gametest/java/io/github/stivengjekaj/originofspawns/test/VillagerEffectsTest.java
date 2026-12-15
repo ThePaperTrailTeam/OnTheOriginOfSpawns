@@ -4,6 +4,7 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
 import io.github.stivengjekaj.originofspawns.evolution.GeneFarm;
 import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.evolution.GeneVillager;
@@ -306,6 +307,17 @@ public class VillagerEffectsTest {
 				"its death does not count");
 		helper.assertValueEqual(pools.frequency(Identifier.withDefaultNamespace("zombie_villager"), category, gene), 0.0F,
 				"it has no pool of its own");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aZombieVillagerUsesOnlyItsArmorHealthAndCureGains(GameTestHelper helper) {
+		ZombieVillager zombie = MountEffectsTest.mob(helper, EntityTypes.ZOMBIE_VILLAGER, new BlockPos(3, 1, 3),
+				"test_villager_guard");
+		helper.assertValueEqual(GeneEffects.of(zombie).map(GeneEffect::type).toList(), List.of("cure_reward"),
+				"only the cure reward of the guard acts on a zombie");
+		Villager villager = villager(helper, new BlockPos(5, 1, 3), "test_villager_guard");
+		helper.assertTrue(GeneEffects.of(villager).count() > 1, "all gains act on a villager");
 		helper.succeed();
 	}
 }

@@ -29,6 +29,13 @@ public final class GeneVillager {
 	 */
 	public static final int VANILLA_RESTOCKS = 2;
 
+	/**
+	 * The effect types of the villager genes that act while the villager is a zombie: armor, health, damage taken,
+	 * and the reward of a cure. The other gains need a trade, work, or a flight, so they wait for a cure.
+	 */
+	public static final java.util.Set<String> ZOMBIE_EFFECTS = java.util.Set.of("attribute", "damage_taken",
+			"damage_taken_when", "cure_reward");
+
 	private GeneVillager() {
 	}
 

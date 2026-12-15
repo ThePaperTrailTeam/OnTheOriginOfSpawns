@@ -95,7 +95,12 @@ public final class GeneEffects {
 		if (carried == null) {
 			return Stream.empty();
 		}
-		return sources(entity.level().registryAccess(), carried).stream().flatMap(source -> source.effects().stream());
+		Stream<GeneEffect> effects = sources(entity.level().registryAccess(), carried).stream()
+				.flatMap(source -> source.effects().stream());
+		if (entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager) {
+			return effects.filter(effect -> GeneVillager.ZOMBIE_EFFECTS.contains(effect.type()));
+		}
+		return effects;
 	}
 
 	/**
