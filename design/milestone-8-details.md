@@ -70,11 +70,16 @@ and the total mutation multiplier is at most 4.
 
 ### Effects
 
-- In a race, the killer genes rise by 0.5 of the selection step at each
-  kill of that pair, in place of 0.25.
+- In a race, the killer genes rise by 3 selection steps at each kill of
+  that pair, in place of 0.25 of a step. This is 12 times the normal step of
+  a mob kill.
 - In a race, each `predator` death of the prey counts 2 times for the prey
   genes that counter `predator`.
-- The two multipliers count in the cap of 3.
+- The prey multiplier counts in the cap of 3.
+- Reason: a killer gene rises only when the killer that kills carries it, so
+  the killer side rises far more slowly than the prey side. With 3 steps,
+  the balance run shows a race that swings and ends near even. The normal
+  step of 0.25 stays, so the balance outside races does not change.
 
 ### Messages
 
@@ -89,9 +94,11 @@ and the total mutation multiplier is at most 4.
 - At the start of a race, the mod saves the frequencies of the killer genes
   and of the prey genes that counter `predator`, in the category of the race.
 - Each day of a race, the mod finds two values in that category. Each value
-  is a rise in points since the start. A gene that fell counts as 0.
-  - K: the mean rise of the 3 killer genes with the most rise.
-  - P: the mean rise of the prey genes that counter `predator`.
+  is a relative rise since the start: (today - start) / start. The start
+  share has a floor of 1%, so a gene that started near 0 does not divide by
+  0. A gene that fell counts as 0.
+  - K: the mean relative rise of the 3 killer genes with the most rise.
+  - P: the mean relative rise of the prey genes that counter `predator`.
     If the prey has no such gene, P is 0.
 - The lead is 100 x (K - P) / (K + P), from -100 to +100.
   If K + P is 0, the lead is 0.
@@ -431,8 +438,12 @@ The counter genes come from the species designs.
   - A display gene with no pressure, and a display gene under a bow pressure
     of 20 deaths each day.
 - The run fails in these cases:
-  - The farm shows no parasite after 3 days.
-  - Each mob of the farm has a parasite after 10 days, with a counter gene
-    at 30% or more.
+  - The farm with no counter gene is not full by day 7. Full means 90% or
+    more of the cows. The balance run fills it on day 6.
+  - With a counter gene at 60%, the median share of the farm after day 10
+    is over 40%. The balance run gives a median of 28% to 33%.
+  - Single days may reach about 50% with a counter gene at 60%. This does
+    not fail the run: the cows with no counter gene keep the parasite until
+    they die, and only the cows with the gene get the immunity.
   - A display gene with no pressure rises over 30%.
   - An arms race lead stays at +100 or -100 for 10 days.
