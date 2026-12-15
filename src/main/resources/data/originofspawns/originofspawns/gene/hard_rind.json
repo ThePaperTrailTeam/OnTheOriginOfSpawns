@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sulfur_cube/cruster",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 4,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "push_power",
+			"multiplier": 0.8
+		}
+	]
+}

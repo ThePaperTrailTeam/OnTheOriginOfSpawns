@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:sulfur_cube/cruster",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fire",
+			"multiplier": 0
+		},
+		{
+			"type": "damage_taken",
+			"damage_types": "#originofspawns:hot_blocks",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

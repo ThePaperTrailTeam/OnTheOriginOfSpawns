@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:sulfur_cube/rebounder",
+	"gains": [
+		{
+			"type": "push_power",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

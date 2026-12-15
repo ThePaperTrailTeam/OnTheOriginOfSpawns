@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:sulfur_cube/gulper",
+	"sub_family": "originofspawns:sulfur_cube/cruster",
+	"gains": [
+		{
+			"type": "seal_block"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

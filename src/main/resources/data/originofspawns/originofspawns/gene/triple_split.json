@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sulfur_cube/fissioner",
+	"gains": [
+		{
+			"type": "split_count",
+			"count": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute_when",
+			"when": "baby",
+			"attribute": "minecraft:max_health",
+			"amount": -1,
+			"operation": "add_value"
+		}
+	]
+}

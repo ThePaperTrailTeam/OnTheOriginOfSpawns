@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:sulfur_cube/gulper",
+	"gains": [
+		{
+			"type": "block_power",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "shear_cuts",
+			"cuts": 3
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:sulfur_cube/cruster",
+	"sub_family": "originofspawns:sulfur_cube/rebounder",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:knockback_resistance",
+			"amount": 0.5,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:bounciness",
+			"amount": -0.3,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

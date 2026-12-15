@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "block_power",
+					"multiplier": 1.2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "shear_cuts",
+					"cuts": 5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "block_power",
+					"multiplier": 1.3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "shear_cuts",
+					"cuts": 4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "block_power",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "shear_cuts",
+					"cuts": 3
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "scare",
+					"radius": 3,
+					"hostile": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#minecraft:is_fire",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "scare",
+					"radius": 4,
+					"hostile": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#minecraft:is_fire",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "scare",
+					"radius": 6,
+					"hostile": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#minecraft:is_fire",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}

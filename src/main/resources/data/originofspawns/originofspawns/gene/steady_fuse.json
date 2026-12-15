@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:sulfur_cube/brimstoner",
+	"gains": [
+		{
+			"type": "steady_fuse",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

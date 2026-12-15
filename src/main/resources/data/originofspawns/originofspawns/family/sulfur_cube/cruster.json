@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 1,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "push_power",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 2,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "push_power",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 4,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "push_power",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

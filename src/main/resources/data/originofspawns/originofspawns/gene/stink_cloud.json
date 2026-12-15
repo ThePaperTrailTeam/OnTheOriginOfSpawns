@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:sulfur_cube/brimstoner",
+	"sub_family": "originofspawns:sulfur_cube/cruster",
+	"gains": [
+		{
+			"type": "scare",
+			"radius": 6,
+			"hostile": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

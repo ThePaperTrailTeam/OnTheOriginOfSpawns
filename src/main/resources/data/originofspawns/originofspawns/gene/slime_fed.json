@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:sulfur_cube/fissioner",
+	"sub_family": "originofspawns:sulfur_cube/gulper",
+	"gains": [
+		{
+			"type": "calf_growth",
+			"food_multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "breed_cost",
+			"count": 2
+		}
+	]
+}

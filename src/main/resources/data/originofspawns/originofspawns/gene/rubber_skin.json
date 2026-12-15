@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:sulfur_cube/rebounder",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:bounciness",
+			"amount": 0.3,
+			"operation": "add_multiplied_total"
+		},
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fall",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_taken_when",
+			"when": "always",
+			"multiplier": 1.1
+		}
+	]
+}

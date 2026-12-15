@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:sulfur_cube/rebounder",
+	"sub_family": "originofspawns:sulfur_cube/gulper",
+	"gains": [
+		{
+			"type": "buoyant"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,71 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "split_count",
+					"extra": 1,
+					"chance": 0.3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "baby",
+					"attribute": "minecraft:max_health",
+					"amount": -1,
+					"operation": "add_value"
+				},
+				{
+					"type": "calf_growth",
+					"multiplier": 0.83
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "split_count",
+					"extra": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "baby",
+					"attribute": "minecraft:max_health",
+					"amount": -1,
+					"operation": "add_value"
+				},
+				{
+					"type": "calf_growth",
+					"multiplier": 0.91
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "split_count",
+					"extra": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "baby",
+					"attribute": "minecraft:max_health",
+					"amount": -1,
+					"operation": "add_value"
+				},
+				{
+					"type": "calf_growth",
+					"multiplier": 1
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:sulfur_cube/gulper",
+	"gains": [
+		{
+			"type": "item_search",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "steal_drops",
+			"radius": 4
+		}
+	]
+}
