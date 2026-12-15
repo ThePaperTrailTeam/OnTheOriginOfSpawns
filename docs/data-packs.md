@@ -1761,6 +1761,11 @@ A perk is a player adaptation. It takes one of the perk slots 2 to 8.
 | `pressure_weight` | number, 0 to 10 | `1` | Multiplies the daily pressure of the perk. A pressure with few counter genes needs a higher weight |
 | `gains` | list of effects | `[]` | The effects that help the player |
 | `costs` | list of effects | `[]` | The effects that hurt the player |
+| `last_tier` | boolean | `false` | A perk of the last tier. It opens when the player completes a species in the notebook, and it is never in a Darwin offer |
+
+In lineage mode, a perk in `incompatible_with` is also the pair of the perk.
+A kept perk of an offspring turns into the first perk of this list with a
+chance of 10%.
 
 The language files name a perk with `perk.<namespace>.<path>`, and its texts
 with `.gain` and `.cost` after the key. The icon is
@@ -1839,6 +1844,15 @@ mostly gets the genes that counter what its feeders fight most.
 
 The mod has these bosses: `wither`, `ender_dragon`, `warden`, and
 `elder_guardian`.
+
+A wither or an ender dragon can also get one world gene: the boss gene that
+counters the pressure that killed the most mobs of the world in the last 7
+days. The world needs 50 weighted deaths first, and the first dragon gets no
+gene.
+
+A player takes part in the defeat of a boss when the player is in 64 blocks
+at the defeat, or hurt the boss last. The notebook then has a Lineage tab
+for that boss, with all fights of the boss in the world.
 
 ## Kin
 
@@ -1934,7 +1948,8 @@ known or a seen family, other than the neutral family.
 |---|---|---|
 | `originofspawns:evolution_speed` | `-1` | The speed of evolution in percent. 100 is the speed on Normal. The default, -1, follows the difficulty. For example, 200 makes evolution two times as fast as on Normal, and 0 stops it |
 | `originofspawns:extinction` | `true` | With `false`, no kill counts, no species goes extinct, and an extinct species spawns again |
-| `originofspawns:boss_lineage` | `true` | With `false`, a boss spawns with no genes, and a defeat does not raise its level |
+| `originofspawns:boss_lineage` | `true` | With `false`, a boss spawns with no genes, and a defeat does not raise its level. The world still keeps each fight |
+| `originofspawns:boss_world_gene` | `true` | With `false`, a wither or an ender dragon gets no world gene |
 | `originofspawns:mass_extinction` | `true` | With `false`, no mass extinction strikes: neither the random one nor the one after a wither |
 
 ### World data
@@ -1947,7 +1962,10 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/pool_history.dat` | One sample of each pool for each of the last 60 in-game days, with the days when the species was extinct |
 | `data/originofspawns/split_days.dat` | The first day that a mob of each family spawned in each category |
 | `data/originofspawns/player_days.dat` | The day of now for the daily pressure of the players, and what each player did in it |
-| `data/originofspawns/lineage.dat` | The lineage level of each boss, and each fight that a boss lost, with its day, its level, and its genes |
+| `data/originofspawns/lineage.dat` | The lineage level of each boss, each fight that a boss lost, with its day, its level, its genes, its world gene, and its family, and the bosses in whose defeat each player took part |
+| `data/originofspawns/boss_death_log.dat` | The mob deaths of each day by pressure, for the world gene of a boss |
+| `data/originofspawns/red_queen.dat` | The Red Queen meter: the counts of each day, the filled perk slots of each player, the meter, its history and the state of each dawn for 30 days, and the state now |
+| `data/originofspawns/player_lineages.dat` | Lineage mode of the world, and the lineages of each player with each generation: the days, the inherited gene, the perks, the mutations, the perks that went on, and the cause of death |
 | `data/originofspawns/breeding_lines.dat` | The named lines of each breeder, with each bred mob of a line: its parents, its generation, its genes, and its day. It also keeps each bred mob and each parent of a bred mob for 40 days, and longer when the mob is in the tree of a line |
 | `data/originofspawns/local_pools.dat` | The local pools: the species, the category, the dimension, the center, the radius, the genes, the deaths of the last 10 days, and the founders and the invasion of each pool |
 | `data/originofspawns/population_events.dat` | The bottlenecks with their cooldowns, the radiations, the days of the last mass extinctions, the founder pools of each day, the invasion wins, the deaths and the drift days of the last 3 days, the base genes, and the days of half spawns |
