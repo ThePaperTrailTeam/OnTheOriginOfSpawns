@@ -1,0 +1,142 @@
+---
+// The export of a world, as a player meets it: the notebook button and the
+// command, the web page and the poster, the export history, and the
+// names_in_export game rule. The numbers come from the Java constants and the
+// language file through site.json. The pictures come from a real export.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const s = site.sharing;
+const ms = s.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const shot = (f) => url(`shots/sharing/${f}.jpg`);
+---
+<Layout title="Export your world" description="Export the evolution of your world in On the Origin of Spawns as a web page and a poster: the button, the command, the history, and the player names.">
+  <PageHeader eyebrow="Sharing" title="Export your world">
+    Turn the evolution of your world into a web page and a poster. Show your friends which mobs changed the most, and how.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <section class="part" id="start">
+      <h2>Start an export</h2>
+      <div class="two">
+        <div class="prose">
+          <p>There are 2 ways:</p>
+          <ul>
+            <li>Open the notebook. Click <strong>{s.exportButton}</strong> on the Contents page, under the title.</li>
+            <li>Type the command <code>/originofspawns export</code>.</li>
+          </ul>
+          <p>The game goes on while the export runs. The chat tells you when it starts and when it is ready, with a link to the folder.</p>
+          <ul>
+            <li>In a single player world, you can export.</li>
+            <li>On a server, an operator with permission level 2 can export. Other players get the message: "{s.exportMessages[3]}"</li>
+            <li>A world can export 1 time each {s.cooldownSeconds} seconds.</li>
+          </ul>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-contents-export")} alt="The Contents page of the notebook with the button Export the world under the title" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 1.</span> The button on the Contents page.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="files">
+      <h2>What you get</h2>
+      <div class="prose wide">
+        <p>The files go to <code>{s.exportFolder}/&lt;world name&gt;/</code> in your game folder, next to <code>saves</code>.</p>
+        <table class="files">
+          <thead><tr><th>File</th><th>What it is</th></tr></thead>
+          <tbody>
+            <tr><td><code>index.html</code></td><td>The web page. Open it in a browser. It needs no server and no internet.</td></tr>
+            <tr><td><code>poster.png</code></td><td>A poster of {s.posterWidth} by {s.posterHeight} pixels.</td></tr>
+            <tr><td><code>data.js</code></td><td>The data of the world: the species, the pools and their history, the families, the arms races, and the bosses.</td></tr>
+            <tr><td><code>style.css</code>, <code>export.js</code></td><td>The style and the code of the page.</td></tr>
+            <tr><td><code>faces/</code></td><td>The face of each species.</td></tr>
+          </tbody>
+        </table>
+        <p>The export does not hold the seed of your world. You can share it and keep your world a secret.</p>
+      </div>
+    </section>
+
+    <section class="part" id="poster">
+      <h2>The poster</h2>
+      <div class="prose wide">
+        <p>The poster looks like a plate of an old natural history book. It shows the {s.posterSpecies} species that changed the most since the export history started.</p>
+        <ul>
+          <li>Each species has its face, its name, the gene that changed the most, and the share of that gene now.</li>
+          <li>Under it are its main family and the group of biomes of the pool that changed the most.</li>
+          <li>The <strong>change score</strong> of a pool is how far its gene shares moved: half the sum of the changes of all its genes, as a percent. 0% is no change. The score of a species is the score of its pool that changed the most.</li>
+          <li>A mob of another mod that has genes from a data pack shows with a gray face.</li>
+        </ul>
+      </div>
+      <figure class="plate full">
+        <img src={shot("poster")} alt="The poster of an export: the title On the Origin of Spawns, and 10 framed plates with the face, the name, the main gene, and the change score of each species" width="1280" height="720" loading="lazy" />
+        <figcaption><span class="no">Fig. 2.</span> A real poster of a test world with 40 days of history.</figcaption>
+      </figure>
+    </section>
+
+    <section class="part" id="page">
+      <h2>The web page</h2>
+      <div class="two">
+        <div class="prose">
+          <p>The page lets you look at the whole history of the world:</p>
+          <ul>
+            <li>each species and each of its pools, with the share of each gene over the days,</li>
+            <li>the family tree of each species, and the history of the world,</li>
+            <li>the arms races and the Red Queen meter,</li>
+            <li>the bosses and their fights.</li>
+          </ul>
+          <p>Send the whole folder to a friend. They open <code>index.html</code>, and the page works with no install.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("export-page")} alt="The zombies on the web page of an export: the main family, the main gene, the change score, and a chart of the gene shares over 40 days" width="800" height="450" loading="lazy" />
+          <figcaption><span class="no">Fig. 3.</span> The zombies on the web page of the same export. Blastproof went from 8% to 88% in 40 days.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="history">
+      <h2>The export history</h2>
+      <div class="prose wide">
+        <p>The world keeps an <strong>export history</strong> in <code>data/originofspawns/export_history.dat</code> of the world folder. The history starts on the day that this version first loads the world, so an old world shows its changes from that day.</p>
+        <ul>
+          <li>For the last {s.historyDays} days, it keeps one sample of each pool for each day.</li>
+          <li>For older days, it keeps one sample each {s.historyStep} days, and the first sample of each pool.</li>
+          <li>It also keeps the Red Queen meter and the lead of each arms race.</li>
+          <li>A local pool keeps its samples after it ends.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="part" id="names">
+      <h2>Player names</h2>
+      <div class="prose wide">
+        <p>By default, the export shows no player names. Each name is "a player".</p>
+        <p>To show them, set the game rule:</p>
+        <pre><code>/gamerule originofspawns:names_in_export true</code></pre>
+        <p>Then the export shows the names of the players that are online at the time of the export. The names of the other players stay "a player".</p>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .prose.wide { max-width: var(--measure); }
+  .prose li + li { margin-top: var(--s-2); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .plate.full { margin-top: var(--s-6); }
+  .files { border-collapse: collapse; margin: var(--s-4) 0 var(--s-2); width: 100%; }
+  .files th, .files td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  }
+</style>
