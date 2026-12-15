@@ -74,6 +74,7 @@
 		"VillagerProfessionLayerMixin",
 		"VillagerRendererMixin",
 		"VindicatorRendererMixin",
+		"WanderingTraderRendererMixin",
 		"WitchRendererMixin",
 		"WolfRendererMixin",
 		"ZoglinRendererMixin",

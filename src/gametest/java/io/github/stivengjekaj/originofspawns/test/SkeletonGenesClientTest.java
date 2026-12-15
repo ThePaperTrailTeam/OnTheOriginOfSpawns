@@ -252,6 +252,10 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			if (zombieTypeFailure != null) {
 				throw new AssertionError("The zombie villager type texture: " + zombieTypeFailure);
 			}
+			// The marks of a wandering trader cover its hood too. It has no baby.
+			checkMark(context, singleplayer, EntityTypes.WANDERING_TRADER, "test_wandering_trader_mark",
+					Identifier.withDefaultNamespace("textures/entity/wandering_trader/wandering_trader.png"),
+					"wandering_trader", false);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
