@@ -9,11 +9,11 @@ can read the evolution of your world on the bodies of its mobs.
   illagers, the endermen, the slimes, the Nether mobs, the flyers, the
   guardian, the undead mounts, the silverfish, the shulker, the ravager, the
   creaking, and eight neutral mobs that fight back
-- **1,353** genes, each with a gain, a downside, and a look
+- **1,769** genes, each with a gain, a downside, and a look
 - **225** families, and **1,350** named family mixes
 - **33** causes of death that drive the selection
 - **6** biome pools for each species
-- **8,272,989** possible gene mixes
+- **8,741,466** possible gene mixes
 
 ![The 15 families of the zombie, the husk, and the drowned, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/all_families.png)
 ![The 25 families of the five skeleton species, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/skeleton_families.png)
@@ -169,6 +169,29 @@ Read the notebook of a friend, but you cannot write in it.
 - **The study:** about 1 village in 3 has a small study with a desk, two
   bookshelves, and a chest of paper, a book, and a spyglass.
 
+## Every mob evolves
+
+Farm animals get genes, and you become the selection.
+A bred baby takes its genes from its two parents, not from the pool.
+A gene that both parents carry always goes to the baby.
+Pick the parents well, and you breed a pure line in a few generations.
+Each bred mob keeps its parents, its generation, and the name of its line.
+
+Fish, squid, bats, parrots, and allays evolve too, also when you never touch
+them. Predators, drowning, cold, heat, and hunger do the selection.
+
+Villagers get genes from the life of their village: raids, zombies, your
+trades, and the safety of iron golems and beds. The profession of a villager
+gives points to one family, so most farmers grow up as Tillers. A zombie
+villager carries villager genes, and a cure lets all of them act again.
+
+Each boss that you defeat comes back stronger, with genes from the pools of
+its kin. Two kin species that meet at the border of their biomes can make a
+hybrid.
+
+A panel shows the genes and the family of the mob that you look
+at. Press I to change when it shows.
+
 ## Multiplayer
 
 All players in a world share the same gene pools.
@@ -177,7 +200,7 @@ Your fire build on a server forces your friends to adapt too.
 
 ## Coming later
 
-- Breeding: select the parents of cows, sheep, wolves, and horses.
+- The Pedigree and Family Tree chapters of the notebook.
 - Hybrids, bottlenecks, founder effects, invasive species, and genetic drift.
 - Arms races between mobs, such as wolves against skeletons.
 - Finches, the Galapagos islands, and the wreck of the HMS Beagle.
