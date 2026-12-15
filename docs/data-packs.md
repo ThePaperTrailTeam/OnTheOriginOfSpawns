@@ -282,6 +282,11 @@ The states for `when` are:
 | `near_raid` | An active raid is at the position of the mob |
 | `no_raid_near` | No active raid is at the position of the mob |
 | `under_roof` | A block above the mob hides the sky |
+| `school` | 3 or more other mobs of the same species are in the radius of the effect |
+| `in_sea_plant` | The mob is in kelp or seagrass |
+| `not_in_sea_plant` | The mob is not in kelp or seagrass |
+| `near_surface` | The mob is in water, and the water surface is 3 or fewer blocks above it |
+| `warm_day` | It is day, and the mob is in a warm or a hot biome |
 
 #### Hits
 
@@ -910,7 +915,7 @@ and `throw_range` change the time and the range of the spit.
 | `feed_regrow` | none | Food from a player makes the wool of a sheared sheep grow back at once |
 | `graze_rate` | `multiplier` | The mob starts to eat grass this many times as often |
 | `graze_strip` | `chance` (`1`), `radius` (`1`) | When the mob eats a grass block, each grass block in the radius also turns to dirt, with the chance |
-| `hidden_from_hunters` | `blocks`, `hunters` (wolves), `hostile` (`false`), `when` (`always`) | The hunters, and with `hostile` the hostile mobs, target the mob only in this many blocks while the state is true |
+| `hidden_from_hunters` | `blocks`, `hunters` (wolves), `hostile` (`false`), `when` (`always`), `vertical` (`0`) | The hunters, and with `hostile` the hostile mobs, target the mob only in this many blocks while the state is true. With `vertical`, only a hunter this many blocks or more above or below the mob counts |
 | `calm_near_tempter` | `radius` (`8`) | The mob does not panic while a player that holds its food is in the radius |
 | `tempt_call` | `radius` (`16`) | While the mob follows a player with its food, the mobs of its species in the radius walk to that player too |
 | `panic_jump` | `chance`, `blocks` (`1.5`) | When the mob starts to panic, it gets one jump with the chance: when it runs into a block on the ground, it jumps this high |
@@ -994,7 +999,7 @@ player).
 | `play_dead_time` | `multiplier` | An axolotl plays dead this many times as long |
 | `support_regen` | `multiplier` (`1`), `amplifier` (`0`) | The Regeneration that an axolotl gives to a player lasts this many times as long, with the amplifier |
 | `support_effect` | `effect`, `seconds` | When an axolotl gives Regeneration to a player, the player also gets the effect |
-| `dry_rate` | `multiplier` | An axolotl out of water dries out this many times as slowly |
+| `dry_rate` | `multiplier` | An axolotl, a fish, or a squid out of water dries out this many times as slowly. Below 1, it dries out faster. The dry rates multiply |
 | `pack_hunt` | `radius` | When the mob hurts a mob, the mobs of its species in the radius attack that mob |
 | `guard_players` | `radius` | When a mob hurts a player in the radius, the mob attacks that mob |
 | `tongue_reach` | `blocks` | The tongue of a frog reaches this many blocks farther than 1.75 |
@@ -1098,6 +1103,18 @@ hot blocks. The tag `#originofspawns:scorch` holds fire and hot blocks. The bloc
 rooted dirt. The item tag `#originofspawns:gleanable` holds carrots,
 potatoes, beetroots, and apples. The vanilla attribute `minecraft:tempt_range` sets how far a mob
 follows a player with its food.
+
+#### Wild mobs
+
+| Type | Fields (default) | Effect |
+|---|---|---|
+| `dart_on_hurt` | `distance`, `cooldown_seconds` (`2`) | When something hurts the mob, it darts this many blocks to the side, one time each cooldown |
+| `seek_depth` | `blocks`, `when` (`always`), `hunters` (none) | While the state is true, and a hunter of the list is in 8 blocks when the list is set, the mob in water swims this many blocks deeper |
+| `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
+
+A fish in a bucket keeps its genes. The entity tag `#originofspawns:fish_hunters`
+holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
+salmon, the tropical fish, and the pufferfish.
 
 #### Villagers
 
