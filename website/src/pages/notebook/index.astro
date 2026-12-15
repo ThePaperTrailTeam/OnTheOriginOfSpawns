@@ -90,6 +90,7 @@ const chapters = [
   <div class="page container">
     <nav class="toc" aria-label="Chapters">
       {chapters.map((c) => <a href={`#${c.id}`}>{c.title}</a>)}
+      <a href="#more">More chapters</a>
       <a href="#panel">The info panel</a>
       <a href="#knowledge">Knowledge</a>
       <a href="#owners">Owners</a>
@@ -123,12 +124,30 @@ const chapters = [
       </section>
     ))}
 
+    <section class="chapter" id="more">
+      <div class="text">
+        <h2>More chapters</h2>
+        <div class="prose">
+          <p>More chapters open as you play. A chapter shows its ribbon when it has something to show.</p>
+          <ul>
+            <li><strong>World</strong>: the history of the world, the <a href={url("rivals/")}>arms races</a>, the <a href={url("end-game/#red-queen")}>Red Queen meter</a>, and the <a href={url("rivals/#parasites")}>parasites</a>.</li>
+            <li><strong>Breeding</strong>: the <a href={url("breeding/")}>pedigree</a> of your bred animals, and the <a href={url("end-game/#family-tree")}>Family Tree</a> in lineage mode.</li>
+            <li><strong>Lineage</strong>: the <a href={url("end-game/#lineage-chapter")}>boss fights</a> that you took part in.</li>
+            <li><strong>Voyage</strong>: the <a href={url("voyage/")}>Galapagos</a> and the finches.</li>
+            <li><strong>Fossils</strong>: the <a href={url("fossils/")}>fossils</a> that you found, and the lost families.</li>
+          </ul>
+          <p>The Contents page also has the button "Export the world". See <a href={url("export/")}>the export</a>.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="chapter" id="panel">
       <div class="text">
         <h2>The mob info panel</h2>
         <div class="prose">
-          <p>You do not need the notebook in your hand for this. Put your crosshair on a mob, and a small panel at the top of the screen gives its family and its genes.</p>
-          <p>The genes in gold belong to the family of the mob. The gray ones are extra genes. The panel shows only what you know: an unknown family shows "???", and a family that you have only seen hides its genes. A mob that is almost invisible hides its panel until it is near you.</p>
+          <p>Put your crosshair on a mob, and a small panel at the top of the screen gives its family and its genes.</p>
+          <p>The genes in gold belong to the family of the mob. The gray ones are extra genes. The panel shows only what you know: an unknown family shows "???", and an unknown gene shows "Unknown gene". A mob that is almost invisible hides its panel until it is near you.</p>
+          <p>The panel has 3 modes: always on (the default), only with the notebook in your hand, and off. Press <kbd>I</kbd> to change the mode. With Iris, the key is <kbd>J</kbd>. With Jade, the same lines show in the Jade panel. See <a href={url("compatibility/")}>compatibility</a>.</p>
         </div>
       </div>
       <div class="panel-demo">
