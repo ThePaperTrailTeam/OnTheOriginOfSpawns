@@ -60,11 +60,11 @@ def trim(image, base, rows, seed):
     for x in range(16):
         drop = rng.random() < 0.25
         for y in rows + ([rows[-1] + 1] if drop else []):
-            color = shift(TRIM, 10) if y == rows[0] else TRIM
+            color = shift(TRIM, 26) if y == rows[0] else shift(TRIM, 8)
             opaque(image, x, y, relight(base.getpixel((x, y)), color, mean))
         # A dark line under the trim: its shadow on the stone.
         y = rows[-1] + (2 if drop else 1)
-        opaque(image, x, y, shift(base.getpixel((x, y)), -10))
+        opaque(image, x, y, shift(base.getpixel((x, y)), -26))
 
 
 def side_texture(deepslate):
@@ -114,15 +114,18 @@ def front_texture(deepslate, palette):
 
 
 def top_texture(deepslate):
+    """The top: the same trim of iron round its 4 edges, over the noise of the
+    top under it. It steps one pixel in, in places."""
     image = deepslate.copy()
-    side = side_texture(deepslate)
-    # The trim goes round the top edge: copy the trim rows of the side to
-    # the 4 edges of the top.
+    rng = random.Random(4750)
+    mean = mean_luma(deepslate)
+    edges = []
     for i in range(16):
-        opaque(image, i, 0, side.getpixel((i, 0)))
-        opaque(image, i, 15, side.getpixel((15 - i, 1)))
-        opaque(image, 0, i, side.getpixel((i, 1)))
-        opaque(image, 15, i, side.getpixel((15 - i, 0)))
+        edges += [((i, 0), (0, 1)), ((i, 15), (0, -1)), ((0, i), (1, 0)), ((15, i), (-1, 0))]
+    for (x, y), (dx, dy) in edges:
+        opaque(image, x, y, relight(deepslate.getpixel((x, y)), shift(TRIM, 6), mean))
+        if rng.random() < 0.25 and 0 < x + dx < 15 and 0 < y + dy < 15:
+            opaque(image, x + dx, y + dy, relight(deepslate.getpixel((x + dx, y + dy)), TRIM, mean))
     return image
 
 
