@@ -633,6 +633,13 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
 
 	/**
+	 * The jukebox that a mob flies to, and the game time when it stops.
+	 */
+	public static final AttachmentType<net.minecraft.core.BlockPos> JUKEBOX_TARGET =
+			AttachmentRegistry.create(OriginOfSpawns.id("jukebox_target"));
+	public static final AttachmentType<Long> JUKEBOX_UNTIL = AttachmentRegistry.create(OriginOfSpawns.id("jukebox_until"));
+
+	/**
 	 * The coral near the spawn of a fish with the coral home effect.
 	 */
 	public static final AttachmentType<net.minecraft.core.BlockPos> CORAL_HOME =

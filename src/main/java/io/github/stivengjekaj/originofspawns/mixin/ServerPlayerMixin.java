@@ -30,4 +30,16 @@ public abstract class ServerPlayerMixin {
 	private void originofspawns$immuneMemory(Collection<MobEffectInstance> effects, CallbackInfo info) {
 		PlayerPerks.onEffectsRemoved((ServerPlayer) (Object) this, effects);
 	}
+
+	/**
+	 * The feather fall gene of a parrot on the shoulder keeps the parrot there in a fall.
+	 */
+	@com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(method = "handleShoulderEntities", at = @At(
+			value = "INVOKE", target = "Lnet/minecraft/server/level/ServerPlayer;removeEntitiesOnShoulder()V"))
+	private void originofspawns$featherFall(ServerPlayer player,
+			com.llamalad7.mixinextras.injector.wrapoperation.Operation<Void> original) {
+		if (!io.github.stivengjekaj.originofspawns.evolution.GeneWild.staysInFall(player)) {
+			original.call(player);
+		}
+	}
 }

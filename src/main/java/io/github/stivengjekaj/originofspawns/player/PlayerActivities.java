@@ -98,6 +98,7 @@ public final class PlayerActivities {
 				growCrops(player, player.level(), growth);
 			}
 		});
+		io.github.stivengjekaj.originofspawns.evolution.GeneWild.shoulderSecond(player);
 		PlayerClasses.everySecond(player, data);
 		PlayerPerks.everySecond(player, data);
 		Epigenetics.everySecond(player, data);

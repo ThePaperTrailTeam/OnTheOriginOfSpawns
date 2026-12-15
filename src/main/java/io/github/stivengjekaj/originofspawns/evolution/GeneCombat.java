@@ -360,6 +360,11 @@ public final class GeneCombat {
 					.getFlow(entity.level(), entity.blockPosition()).dot(entity.getDeltaMovement()) < -1.0E-4;
 			case DARK_WATER -> entity.isInWater() && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) <= 7;
 			case BRIGHT_WATER -> entity.isInWater() && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) > 7;
+			case DANCING -> entity instanceof net.minecraft.world.entity.animal.parrot.Parrot && GeneWild.nearPlayingJukebox(entity, 4);
+			case FLYING -> (entity instanceof net.minecraft.world.entity.animal.parrot.Parrot
+					|| entity instanceof net.minecraft.world.entity.animal.allay.Allay) && !entity.onGround();
+			case IN_JUNGLE -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_JUNGLE);
+			case NOT_IN_JUNGLE -> !entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_JUNGLE);
 			case RESTING -> entity instanceof net.minecraft.world.entity.ambient.Bat bat && bat.isResting();
 			case NEAR_CORAL -> nearCoral(entity, 8);
 			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);
@@ -903,6 +908,9 @@ public final class GeneCombat {
 		}
 		if (LASER.get()) {
 			result *= LASER_FRACTION.get();
+		}
+		if (victim instanceof net.minecraft.server.level.ServerPlayer player) {
+			result = GeneWild.shoulderDamage(player, source, result);
 		}
 		List<GeneEffect> victimEffects = GeneEffects.of(victim).toList();
 		for (GeneEffect effect : victimEffects) {

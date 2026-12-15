@@ -32,10 +32,14 @@ public final class GeneWild {
 	 * Runs the wild mob effects that act each second.
 	 */
 	public static void everySecond(Mob mob, ServerLevel level) {
+		flyToJukebox(mob, level);
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			switch (effect) {
 				case GeneEffect.SeekDepth depth -> seekDepth(mob, depth);
 				case GeneEffect.FinFlare flare -> finFlare(mob, level, flare);
+				case GeneEffect.HissWarning hiss when GeneCombat.ready(mob, hiss, hiss.cooldownSeconds())
+						&& hissWarning(mob, level, hiss) -> GeneCombat.startCooldown(mob, hiss);
+				case GeneEffect.DanceCall call when GeneCombat.test(mob, GeneEffect.When.DANCING) -> danceCall(mob, level, call);
 				case GeneEffect.RoostMushroom bed when level.getGameTime() % Math.max(20, Math.round(bed.intervalSeconds()
 						* 20.0F)) < 20L -> roostMushroom(mob, level, bed);
 				case GeneEffect.SpineScare scare -> spineScare(mob, level, scare);
@@ -680,5 +684,198 @@ public final class GeneWild {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Returns true if a jukebox plays in the radius of the entity.
+	 */
+	public static boolean nearPlayingJukebox(net.minecraft.world.entity.Entity entity, int radius) {
+		BlockPos center = entity.blockPosition();
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
+			if (entity.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox
+					&& jukebox.getSongPlayer().isPlaying()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns the effects of the genes of the parrots on the shoulders of the player.
+	 */
+	public static List<GeneEffect> shoulderEffects(net.minecraft.server.level.ServerPlayer player) {
+		List<GeneEffect> effects = new java.util.ArrayList<>();
+		for (CompoundTag tag : List.of(player.getShoulderEntityLeft(), player.getShoulderEntityRight())) {
+			CompoundTag attachments = tag.getCompoundOrEmpty("fabric:attachments");
+			var genes = attachments.get(ModAttachments.GENES.identifier().toString());
+			if (genes == null) {
+				continue;
+			}
+			CarriedGenes.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, genes).result().ifPresent(carried ->
+					GeneEffects.sources(player.level().registryAccess(), carried)
+							.forEach(source -> effects.addAll(source.effects())));
+		}
+		return effects;
+	}
+
+	/**
+	 * Returns the damage that the player takes, by the genes of the parrots on its shoulders.
+	 */
+	public static float shoulderDamage(net.minecraft.server.level.ServerPlayer player, DamageSource source, float amount) {
+		if (player.getShoulderEntityLeft().isEmpty() && player.getShoulderEntityRight().isEmpty()) {
+			return amount;
+		}
+		float result = amount;
+		for (GeneEffect effect : shoulderEffects(player)) {
+			if (effect instanceof GeneEffect.ShoulderGuard guard) {
+				result *= guard.multiplier();
+			} else if (effect instanceof GeneEffect.FeatherFall feather
+					&& source.is(net.minecraft.tags.DamageTypeTags.IS_FALL)) {
+				result *= feather.multiplier();
+			}
+		}
+		return result;
+	}
+
+	/**
+	 * Returns true if the parrots stay on the shoulders of the player in a fall, by their feather fall genes. A parrot
+	 * leaves in water, in powder snow, in a flight, and in a sleep as in vanilla.
+	 */
+	public static boolean staysInFall(net.minecraft.server.level.ServerPlayer player) {
+		return !player.isInWater() && !player.getAbilities().flying && !player.isSleeping() && !player.isInPowderSnow
+				&& shoulderEffects(player).stream().anyMatch(GeneEffect.FeatherFall.class::isInstance);
+	}
+
+	/**
+	 * Runs the effects of the parrots on the shoulders of the player, each second.
+	 */
+	public static void shoulderSecond(net.minecraft.server.level.ServerPlayer player) {
+		if (player.getShoulderEntityLeft().isEmpty() && player.getShoulderEntityRight().isEmpty()) {
+			return;
+		}
+		ServerLevel level = player.level();
+		long time = level.getGameTime();
+		for (GeneEffect effect : shoulderEffects(player)) {
+			if (effect instanceof GeneEffect.ShoulderGlow glow
+					&& time % Math.max(20, Math.round(glow.intervalSeconds() * 20.0F)) < 20L) {
+				for (Mob hostile : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(glow.radius()),
+						mob -> mob instanceof net.minecraft.world.entity.monster.Enemy && mob.distanceTo(player) <= glow.radius())) {
+					hostile.addEffect(new net.minecraft.world.effect.MobEffectInstance(
+							net.minecraft.world.effect.MobEffects.GLOWING, Math.round(glow.seconds() * 20.0F)));
+				}
+			} else if (effect instanceof GeneEffect.ShoulderMimic) {
+				shoulderMimic(player, level);
+			} else if (effect instanceof GeneEffect.TimedDrop drop
+					&& time % Math.max(20, Math.round(drop.intervalSeconds() * 20.0F)) < 20L) {
+				net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(drop.item());
+				if (!player.getInventory().add(stack)) {
+					player.spawnAtLocation(level, stack);
+				}
+			}
+		}
+	}
+
+	/**
+	 * The hostile mobs that each player with a mimic parrot on its shoulder has heard.
+	 */
+	private static final java.util.Map<net.minecraft.world.entity.player.Player, java.util.Set<java.util.UUID>> MIMICKED =
+			new java.util.WeakHashMap<>();
+
+	private static void shoulderMimic(net.minecraft.server.level.ServerPlayer player, ServerLevel level) {
+		var heard = MIMICKED.computeIfAbsent(player, key -> new java.util.HashSet<>());
+		for (Mob hostile : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(40.0),
+				mob -> mob.getTarget() == player && !mob.isSilent())) {
+			if (heard.add(hostile.getUUID())) {
+				level.playSound(null, player.getX(), player.getY(), player.getZ(),
+						io.github.stivengjekaj.originofspawns.mixin.ParrotInvoker.originofspawns$imitatedSound(hostile.getType()),
+						player.getSoundSource(), 0.7F, 1.0F);
+			}
+		}
+		heard.removeIf(id -> level.getEntity(id) instanceof Mob mob && mob.getTarget() != player || level.getEntity(id) == null);
+	}
+
+	/**
+	 * Returns the mimic range of the entity, a parrot or a player with a parrot on its shoulder.
+	 */
+	public static double mimicRange(net.minecraft.world.entity.Entity entity, double vanilla) {
+		List<GeneEffect> effects = entity instanceof net.minecraft.server.level.ServerPlayer player ? shoulderEffects(player)
+				: GeneEffects.of(entity).toList();
+		return effects.stream().filter(GeneEffect.MimicRange.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.MimicRange) effect).blocks()).max().orElse(vanilla);
+	}
+
+	/**
+	 * Plays the hiss of a creeper when a player that is not the owner of the mob is in the radius. A wild mob flies
+	 * away.
+	 *
+	 * @return true if the mob hissed
+	 */
+	public static boolean hissWarning(Mob mob, ServerLevel level, GeneEffect.HissWarning hiss) {
+		var stranger = level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), hiss.radius(), player -> !player.isSpectator()
+				&& !(mob instanceof net.minecraft.world.entity.TamableAnimal tame
+						&& player instanceof net.minecraft.world.entity.LivingEntity living && tame.isOwnedBy(living)));
+		if (stranger == null) {
+			return false;
+		}
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), net.minecraft.sounds.SoundEvents.CREEPER_PRIMED,
+				mob.getSoundSource(), 1.0F, 0.5F);
+		if (!(mob instanceof net.minecraft.world.entity.TamableAnimal tame) || !tame.isTame()) {
+			Vec3 away = mob.position().subtract(stranger.position()).normalize().scale(8.0);
+			mob.getNavigation().moveTo(mob.getX() + away.x, mob.getY() + 2.0, mob.getZ() + away.z, 1.2);
+		}
+		return true;
+	}
+
+	/**
+	 * Lets the parrots near a playing jukebox that seek jukeboxes fly to it. The game calls it each second while the
+	 * jukebox plays.
+	 *
+	 * @return the number of parrots that fly to it
+	 */
+	public static int onJukeboxPlaying(ServerLevel level, BlockPos jukebox) {
+		int called = 0;
+		for (Mob mob : level.getEntitiesOfClass(Mob.class, new net.minecraft.world.phys.AABB(jukebox).inflate(128.0),
+				Mob::isAlive)) {
+			double radius = GeneEffects.of(mob).filter(GeneEffect.SeekJukebox.class::isInstance)
+					.mapToDouble(effect -> ((GeneEffect.SeekJukebox) effect).radius()).max().orElse(0.0);
+			if (radius > 0.0 && jukebox.closerToCenterThan(mob.position(), radius)) {
+				mob.setAttached(ModAttachments.JUKEBOX_TARGET, jukebox);
+				mob.setAttached(ModAttachments.JUKEBOX_UNTIL, level.getGameTime() + 100L);
+				called++;
+			}
+		}
+		return called;
+	}
+
+	/**
+	 * Moves a mob with a jukebox target to the jukebox until it is in 3 blocks of it.
+	 */
+	private static void flyToJukebox(Mob mob, ServerLevel level) {
+		BlockPos target = mob.getAttached(ModAttachments.JUKEBOX_TARGET);
+		if (target == null) {
+			return;
+		}
+		if (level.getGameTime() > mob.getAttachedOrElse(ModAttachments.JUKEBOX_UNTIL, 0L)
+				|| target.closerToCenterThan(mob.position(), 3.0)) {
+			mob.removeAttached(ModAttachments.JUKEBOX_TARGET);
+			return;
+		}
+		mob.getNavigation().moveTo(target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5, 1.0);
+	}
+
+	/**
+	 * Calls the parrots in the radius to the dancing mob.
+	 *
+	 * @return the number of parrots that come
+	 */
+	public static int danceCall(Mob mob, ServerLevel level, GeneEffect.DanceCall call) {
+		int called = 0;
+		for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(call.radius()),
+				other -> other != mob && other.getType() == mob.getType() && other.distanceTo(mob) <= call.radius())) {
+			other.setAttached(ModAttachments.JUKEBOX_TARGET, mob.blockPosition());
+			other.setAttached(ModAttachments.JUKEBOX_UNTIL, level.getGameTime() + 100L);
+			called++;
+		}
+		return called;
 	}
 }

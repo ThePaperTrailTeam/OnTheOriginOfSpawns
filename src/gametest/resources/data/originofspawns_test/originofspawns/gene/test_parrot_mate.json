@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:player",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "mimic_range", "blocks": 40 },
+		{ "type": "hiss_warning", "radius": 4 },
+		{ "type": "shoulder_guard", "multiplier": 0.85 },
+		{ "type": "shoulder_glow", "radius": 16, "seconds": 2, "interval_seconds": 10 },
+		{ "type": "feather_fall", "multiplier": 0.7 },
+		{ "type": "shoulder_mimic" },
+		{ "type": "seek_jukebox", "radius": 32 },
+		{ "type": "dance_call", "radius": 24 },
+		{ "type": "cookie_safe" },
+		{ "type": "heal_aura", "mobs": "minecraft:player", "amount": 1, "interval_seconds": 4, "radius": 8, "when": "dancing" }
+	]
+}

@@ -296,7 +296,7 @@ public final class GeneFarm {
 						&& GeneCombat.test(mob, aura.when())) {
 					mobAura(mob, level, aura);
 				} else if (effect instanceof GeneEffect.HealAura aura && mob.tickCount % Math.max(20,
-						Math.round(aura.intervalSeconds() * 20.0F)) == 0) {
+						Math.round(aura.intervalSeconds() * 20.0F)) == 0 && GeneCombat.test(mob, aura.when())) {
 					GeneVillager.healAura(mob, level, aura);
 				}
 			}

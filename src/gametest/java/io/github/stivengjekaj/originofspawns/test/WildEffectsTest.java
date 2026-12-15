@@ -11,7 +11,9 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.parrot.Parrot;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -54,6 +56,37 @@ public class WildEffectsTest {
 		helper.assertFalse(bat.isResting(), "it flies");
 		helper.assertTrue(bat.getAttachedOrElse(ModAttachments.ACTION_TIMES, java.util.Map.of())
 				.containsKey(GeneEffect.Action.WAKE), "the wake counts for its speed after wake");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aShoulderParrotGuardsItsOwnerAndAWildParrotSeeksMusic(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Parrot parrot = MountEffectsTest.mob(helper, EntityTypes.PARROT, new BlockPos(3, 1, 3), "test_parrot_mate");
+		helper.assertValueEqual(GeneWild.mimicRange(parrot, 20.0), 40.0, "it mimics from 40 blocks");
+		helper.assertFalse(GeneEffects.of(parrot).count() == 0, "it has its effects");
+
+		helper.setBlock(new BlockPos(6, 1, 6), Blocks.JUKEBOX);
+		BlockPos jukebox = helper.absolutePos(new BlockPos(6, 1, 6));
+		helper.assertTrue(GeneWild.onJukeboxPlaying(level, jukebox) >= 1, "the parrot hears the jukebox");
+		helper.assertValueEqual(parrot.getAttached(ModAttachments.JUKEBOX_TARGET), jukebox, "it flies to the jukebox");
+		Parrot friend = MountEffectsTest.mob(helper, EntityTypes.PARROT, new BlockPos(1, 1, 1));
+		helper.assertTrue(GeneWild.danceCall(parrot, level, new GeneEffect.DanceCall(24.0F)) >= 1, "the call");
+		helper.assertTrue(friend.hasAttached(ModAttachments.JUKEBOX_TARGET), "the friend comes to dance");
+
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		parrot.tame(player);
+		// A player takes a parrot on the shoulder only on the ground.
+		player.setOnGround(true);
+		helper.assertTrue(parrot.setEntityOnShoulder(player), "the parrot sits on the shoulder");
+		var effects = GeneWild.shoulderEffects(player);
+		helper.assertTrue(effects.stream().anyMatch(GeneEffect.ShoulderGuard.class::isInstance), "the shoulder genes");
+		helper.assertValueEqual(GeneWild.shoulderDamage(player, level.damageSources().generic(), 10.0F), 8.5F,
+				"15% less damage");
+		helper.assertTrue(Math.abs(GeneWild.shoulderDamage(player, level.damageSources().fall(), 10.0F) - 5.95F) < 1.0E-4,
+				"30% less fall damage on top");
+		helper.assertTrue(GeneWild.staysInFall(player), "the parrot stays in a fall");
+		helper.assertValueEqual(GeneWild.mimicRange(player, 20.0), 40.0, "the shoulder parrot mimics from 40 blocks");
 		helper.succeed();
 	}
 }

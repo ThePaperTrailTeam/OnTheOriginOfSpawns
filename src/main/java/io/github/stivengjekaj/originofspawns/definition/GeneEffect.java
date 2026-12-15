@@ -637,7 +637,16 @@ public sealed interface GeneEffect {
 			Map.entry("roost_wake", RoostWake.CODEC),
 			Map.entry("dark_roost", DarkRoost.CODEC),
 			Map.entry("roost_mushroom", RoostMushroom.CODEC),
-			Map.entry("colony_alarm", ColonyAlarm.CODEC)
+			Map.entry("colony_alarm", ColonyAlarm.CODEC),
+			Map.entry("mimic_range", MimicRange.CODEC),
+			Map.entry("hiss_warning", HissWarning.CODEC),
+			Map.entry("shoulder_guard", ShoulderGuard.CODEC),
+			Map.entry("shoulder_glow", ShoulderGlow.CODEC),
+			Map.entry("feather_fall", FeatherFall.CODEC),
+			Map.entry("shoulder_mimic", ShoulderMimic.CODEC),
+			Map.entry("seek_jukebox", SeekJukebox.CODEC),
+			Map.entry("dance_call", DanceCall.CODEC),
+			Map.entry("cookie_safe", CookieSafe.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1307,7 +1316,23 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is a bat that hangs and rests.
 		 */
-		RESTING;
+		RESTING,
+		/**
+		 * The mob is a parrot that dances: a jukebox plays in 4 blocks of it.
+		 */
+		DANCING,
+		/**
+		 * The mob flies: it is a parrot or an allay that is not on the ground.
+		 */
+		FLYING,
+		/**
+		 * The mob is in a jungle biome.
+		 */
+		IN_JUNGLE,
+		/**
+		 * The mob is not in a jungle biome. This is the opposite of {@code in_jungle}.
+		 */
+		NOT_IN_JUNGLE;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -10527,13 +10552,18 @@ public sealed interface GeneEffect {
 	 * Heals the mobs of the list in the radius each interval. Values from the villager design: Herb Healer 1 health
 	 * each 4 seconds for the villagers in 8 blocks.
 	 */
-	record HealAura(HolderSet<EntityType<?>> mobs, float amount, float intervalSeconds, float radius)
+	record HealAura(HolderSet<EntityType<?>> mobs, float amount, float intervalSeconds, float radius, When when)
 			implements GeneEffect {
+		public HealAura(HolderSet<EntityType<?>> mobs, float amount, float intervalSeconds, float radius) {
+			this(mobs, amount, intervalSeconds, radius, When.ALWAYS);
+		}
+
 		public static final MapCodec<HealAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(HealAura::mobs),
 				Codec.floatRange(0.0F, 100.0F).fieldOf("amount").forGetter(HealAura::amount),
 				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 4.0F).forGetter(HealAura::intervalSeconds),
-				Codec.floatRange(0.5F, 64.0F).optionalFieldOf("radius", 8.0F).forGetter(HealAura::radius)
+				Codec.floatRange(0.5F, 64.0F).optionalFieldOf("radius", 8.0F).forGetter(HealAura::radius),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HealAura::when)
 		).apply(instance, HealAura::new));
 
 		@Override
@@ -11333,6 +11363,139 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "colony_alarm";
+		}
+	}
+
+	/**
+	 * A parrot mimics the hostile mobs in this many blocks. Vanilla mimics in 20 blocks. Values from the parrot design:
+	 * Mimers 25, 30, and 40. Far Mimic 40.
+	 */
+	record MimicRange(float blocks) implements GeneEffect {
+		public static final MapCodec<MimicRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 128.0F).fieldOf("blocks").forGetter(MimicRange::blocks)
+		).apply(instance, MimicRange::new));
+
+		@Override
+		public String type() {
+			return "mimic_range";
+		}
+	}
+
+	/**
+	 * When a player that is not its owner comes in the radius, the mob plays the hiss of a creeper, one time each
+	 * cooldown, and a wild mob flies away. Values from the parrot design: Creeper Hiss 4.
+	 */
+	record HissWarning(float radius, float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<HissWarning> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 4.0F).forGetter(HissWarning::radius),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 5.0F).forGetter(HissWarning::cooldownSeconds)
+		).apply(instance, HissWarning::new));
+
+		@Override
+		public String type() {
+			return "hiss_warning";
+		}
+	}
+
+	/**
+	 * While the parrot sits on the shoulder of a player, the player takes this many times the damage. Values from the
+	 * parrot design: Shouldermates 0.95, 0.9, and 0.85.
+	 */
+	record ShoulderGuard(float multiplier) implements GeneEffect {
+		public static final MapCodec<ShoulderGuard> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(ShoulderGuard::multiplier)
+		).apply(instance, ShoulderGuard::new));
+
+		@Override
+		public String type() {
+			return "shoulder_guard";
+		}
+	}
+
+	/**
+	 * While the parrot sits on the shoulder of a player, the hostile mobs in the radius glow for the seconds, one time
+	 * each interval. Values from the parrot design: Lookout 16, 2, and 10.
+	 */
+	record ShoulderGlow(float radius, float seconds, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<ShoulderGlow> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 16.0F).forGetter(ShoulderGlow::radius),
+				Codec.floatRange(0.5F, 60.0F).optionalFieldOf("seconds", 2.0F).forGetter(ShoulderGlow::seconds),
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 10.0F).forGetter(ShoulderGlow::intervalSeconds)
+		).apply(instance, ShoulderGlow::new));
+
+		@Override
+		public String type() {
+			return "shoulder_glow";
+		}
+	}
+
+	/**
+	 * While the parrot sits on the shoulder of a player, the player takes this many times the fall damage, and the
+	 * parrot stays on the shoulder in a fall. Values from the parrot design: Feather Fall 0.7.
+	 */
+	record FeatherFall(float multiplier) implements GeneEffect {
+		public static final MapCodec<FeatherFall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(FeatherFall::multiplier)
+		).apply(instance, FeatherFall::new));
+
+		@Override
+		public String type() {
+			return "feather_fall";
+		}
+	}
+
+	/**
+	 * While the parrot sits on the shoulder of a player, it mimics each hostile mob that starts to target the player.
+	 * Values from the parrot design: Far Mimic.
+	 */
+	record ShoulderMimic() implements GeneEffect {
+		public static final MapCodec<ShoulderMimic> CODEC = MapCodec.unit(new ShoulderMimic());
+
+		@Override
+		public String type() {
+			return "shoulder_mimic";
+		}
+	}
+
+	/**
+	 * The parrot flies to a jukebox that plays in the radius. Values from the parrot design: Dancers 64, 48, and 32.
+	 * Party Wing 32.
+	 */
+	record SeekJukebox(float radius) implements GeneEffect {
+		public static final MapCodec<SeekJukebox> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(4.0F, 128.0F).fieldOf("radius").forGetter(SeekJukebox::radius)
+		).apply(instance, SeekJukebox::new));
+
+		@Override
+		public String type() {
+			return "seek_jukebox";
+		}
+	}
+
+	/**
+	 * While the parrot dances, the parrots in the radius fly to it and dance too. Values from the parrot design: Dance
+	 * Call 24.
+	 */
+	record DanceCall(float radius) implements GeneEffect {
+		public static final MapCodec<DanceCall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 24.0F).forGetter(DanceCall::radius)
+		).apply(instance, DanceCall::new));
+
+		@Override
+		public String type() {
+			return "dance_call";
+		}
+	}
+
+	/**
+	 * The parrot does not eat a cookie, and a cookie does not hurt it. Values from the parrot design: Cookie Wise.
+	 */
+	record CookieSafe() implements GeneEffect {
+		public static final MapCodec<CookieSafe> CODEC = MapCodec.unit(new CookieSafe());
+
+		@Override
+		public String type() {
+			return "cookie_safe";
 		}
 	}
 }
