@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/large_clutch_1.png",
-				"tint": "#A89868"
+				"tint": "#5E5430"
 			}
 		}
 	]

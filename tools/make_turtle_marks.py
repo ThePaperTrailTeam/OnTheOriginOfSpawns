@@ -24,8 +24,9 @@ Each gene keeps to its own zone, so that the marks stack:
   of the plates, and Thick Scute the middles.
 - The rim. Sun Clutch has the high half, columns 0 to 2, and Serrated Rim
   the low half, columns 3 to 5.
-- The belly. Large Clutch has the middle of the plastron, and Wave Dive the
-  sides of the belly and the outer columns of the plastron.
+- The belly. Large Clutch has the middle of the plastron and rows 5 to 12
+  of the sides of the plastron, and Wave Dive the other rows of those sides
+  and the outer columns of the plastron.
 - The head. True Home has a line behind each eye. Hatchling Dash has spots
   on the top. Kelp Grazer has the beak.
 - The flippers. Long Flipper has the outer edge of the front flippers, and
@@ -88,7 +89,7 @@ def large_clutch():
     # A pale, round belly: a pale oval fills the middle of the plastron, with
     # a darker rim that shows its round edge.
     pale = Mark("#F0EAC8", alpha=220)
-    rim_mark = Mark("#A89868", alpha=150)
+    rim_mark = Mark("#5E5430", alpha=190)
     for c in range(1, 10):
         for r in range(18):
             d = ((c - 5) / 4.2) ** 2 + ((r - 8.5) / 8.0) ** 2
@@ -96,6 +97,13 @@ def large_clutch():
                 pale.put(BELLY.at("front", c, r))
             elif d <= 1.0:
                 rim_mark.put(BELLY.at("front", c, r))
+    # From the side, the round belly shows on the middle rows of the sides
+    # of the plastron: pale, with a dark rim at each end.
+    for r in range(6, 12):
+        for c in range(3):
+            put(pale, BELLY.side(c, r, "front"))
+    for c in range(3):
+        put(rim_mark, BELLY.side(c, 5, "front") + BELLY.side(c, 12, "front"))
     return [pale, rim_mark]
 
 
@@ -177,7 +185,10 @@ def wave_dive():
     # columns of the plastron.
     wet = Mark("#24403C", alpha=150)
     glint = Mark("#A8C8C0", alpha=130)
-    cells = BELLY.cells(("right", "left")) + [BELLY.at("front", c, r) for c in (0, 10) for r in range(18)]
+    # The middle rows of the sides of the plastron are the belly of Large
+    # Clutch.
+    sides = [p for r in range(18) if not 5 <= r <= 12 for c in range(3) for p in BELLY.side(c, r, "front")]
+    cells = sides + [BELLY.at("front", c, r) for c in (0, 10) for r in range(18)]
     for x, y in cells:
         (glint if noise100(x, y, 6301) < 12 else wet).put((x, y))
     return [wet, glint]
@@ -248,9 +259,11 @@ def true_home():
     # A pale line behind each eye: a pale line runs back from each eye along
     # row 2 of the sides of the head.
     line = Mark(PALE, alpha=215)
+    shade = Mark(DARK, alpha=170)
     for c in (3, 4, 5):
         put(line, HEAD.side(c, 2, "front"))
-    return [line]
+        put(shade, HEAD.side(c, 3, "front"))
+    return [line, shade]
 
 
 def hatchling_dash():
@@ -258,6 +271,9 @@ def hatchling_dash():
     spot = Mark(PALE, alpha=215)
     for c, r in ((1, 1), (4, 1), (2, 3), (0, 4), (5, 4), (3, 5)):
         spot.put(HEAD.at("top", c, r))
+    # Some spots lie on the high rows of the sides of the head.
+    for c, r in ((0, 0), (2, 0), (4, 0), (1, 1), (5, 1)):
+        put(spot, HEAD.side(c, r, "front"))
     return [spot]
 
 
@@ -267,7 +283,8 @@ def beach_choice():
     spot = Mark(PALE, alpha=215)
     for b in FRONT:
         for c in (2, 5, 8, 11):
-            spot.put(b.at("top", c, 2 if c % 2 else 1))
+            for dc, dr in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                spot.put(b.at("top", c - 1 + dc, 1 + dr))
             spot.put(b.at("bottom", c, 2))
     return [spot]
 

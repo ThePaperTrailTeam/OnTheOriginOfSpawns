@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/true_home_0.png",
 				"tint": "#D8D0A0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/true_home_1.png",
+				"tint": "#203C28"
+			}
 		}
 	]
 }
