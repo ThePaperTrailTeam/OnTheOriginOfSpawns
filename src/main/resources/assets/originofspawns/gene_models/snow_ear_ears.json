@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/snow_ear_ears.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-3.5,
+				-4.9,
+				-4.15
+			],
+			"size": [
+				3,
+				3,
+				1
+			]
+		},
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				2.5,
+				-4.9,
+				-4.15
+			],
+			"size": [
+				3,
+				3,
+				1
+			]
+		}
+	]
+}

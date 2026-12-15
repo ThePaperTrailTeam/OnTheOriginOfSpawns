@@ -17,6 +17,13 @@
 				"texture": "originofspawns:textures/gene_marks/magpie_eye_1.png",
 				"tint": "#2E2228"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/magpie_eye_2.png",
+				"tint": "#F4EADA"
+			}
 		}
 	]
 }

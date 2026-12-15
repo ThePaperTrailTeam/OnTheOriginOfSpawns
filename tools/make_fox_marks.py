@@ -36,9 +36,15 @@ Each gene keeps to its own zone, so that the marks stack:
 Soft Mouth, Silver Coat, and Bramble Hide change the color of a whole part.
 They go under the marks of the other genes (order -1): the nose, the coat,
 and the legs.
+From the side, the face genes also put their mark on the front of the side
+of the head, and the fixed marks have a light and a dark part, so that they
+read on a red and on a white fox. Snow Ear (large, dark ears) and Light
+Sleeper (tall, pale ears) are gene models over the vanilla ears.
 This script needs Pillow.
 """
 from bred_marks import Box, Mark, noise100, put, write_species
+from make_husk_marks import paint_box, save_model
+from make_zombified_piglin_marks import model_image
 
 REGION_MAP = "originofspawns:textures/region/fox.png"
 TEXTURES = ["assets/minecraft/textures/entity/fox/" + n + ".png"
@@ -80,7 +86,15 @@ def high_pounce():
     # the top to the paw.
     pale = Mark(PALE, alpha=215)
     put(pale, legs(range(5), ("back",)))
-    return [pale]
+    # From the side, the line is on the back column of each side of the
+    # leg, with a shade on the front column, so that it reads on a dark and
+    # on a white fox.
+    shade = Mark(DEEP, alpha=170)
+    for b in LEGS:
+        for r in range(1, 5):
+            put(pale, [b.at("right", 0, r), b.at("left", 1, r)])
+            put(shade, [b.at("right", 1, r), b.at("left", 0, r)])
+    return [pale, shade]
 
 
 def snow_ear():
@@ -118,7 +132,12 @@ def magpie_eye():
     ring = Mark(DARK, alpha=215)
     put(eye, [face(1, 3), face(6, 3)])
     put(ring, [face(c, 2) for c in (0, 1, 6, 7)] + [face(2, 3), face(5, 3)])
-    return [eye, ring]
+    # The eye and its ring wrap round onto the front of the side of the
+    # head, so that they show from the side.
+    side_eye = Mark(PALE, alpha=230)
+    put(ring, HEAD.side(0, 2, "front") + HEAD.side(1, 2, "front"))
+    put(side_eye, HEAD.side(0, 3, "front") + HEAD.side(1, 3, "front"))
+    return [eye, ring, side_eye]
 
 
 def den_cache():
@@ -126,7 +145,10 @@ def den_cache():
     # pale all round.
     pale = Mark(PALE, alpha=210)
     put(pale, TAIL.cells(SIDES, rows=(1, 2)))
-    return [pale]
+    # Dark edges round the band, so that it also reads on a white fox.
+    edge = Mark(DEEP, alpha=160)
+    put(edge, TAIL.cells(SIDES, rows=(0,)) + TAIL.cells(("front", "back"), rows=(3,)))
+    return [pale, edge]
 
 
 # The Berrypicker genes.
@@ -171,6 +193,10 @@ def night_sight():
     band = Mark(DARK, alpha=210)
     put(band, [face(1, 4), face(2, 4), face(5, 4), face(6, 4)])
     put(band, [NOSE.at("top", c, r) for c in (0, 3) for r in range(3)])
+    # From the side, the band runs from under the eye down to the front of
+    # the head.
+    put(band, HEAD.side(0, 4, "front") + HEAD.side(1, 4, "front") + HEAD.side(0, 5, "front")
+        + HEAD.side(1, 5, "front"))
     return [band]
 
 
@@ -187,6 +213,10 @@ def moon_trot():
     # dark from the shoulders to the tail.
     stripe = Mark(DARK, alpha=210)
     put(stripe, [back(c, r) for c in (2, 3) for r in range(11)])
+    # From the side, the stripe shows on the high row of the sides, in front
+    # of and behind the dark of Coop Raider.
+    for r in (0, 1, 2, 9, 10):
+        put(stripe, flank(0, r))
     return [stripe]
 
 
@@ -219,12 +249,46 @@ def silver_coat():
 def tail_wrap():
     # A soft, pale ruff on the cheeks: pale, soft fur covers the cheeks, on
     # the front columns of the low rows of the sides of the head.
-    ruff = Mark(PALE, alpha=210)
-    for c in (0, 1, 2):
+    # The ruff is on the back of the cheeks, with a shade over it, so that
+    # it also reads on a white fox.
+    ruff = Mark(PALE, alpha=215)
+    shade = Mark(DEEP, alpha=180)
+    put(shade, HEAD.side(2, 3, "front") + HEAD.side(2, 4, "front"))
+    for c in (2, 3, 4, 5):
         for r in (3, 4, 5):
-            if c < 2 or r == 5:
+            if c > 2 or r == 5:
                 put(ruff, HEAD.side(c, r, "front"))
-    return [ruff]
+        if c > 2:
+            put(shade, HEAD.side(c, 2, "front"))
+    return [ruff, shade]
+
+
+# The ear models. On the bone head, -y is up. The vanilla ears are 2x2x1,
+# from y -4 to -2 and z -4 to -3, at x -3 to -1 and 3 to 5. A gene ear sits
+# over each vanilla ear and sinks 0.1 pixel into the head.
+
+def snow_ear_model():
+    # Large ears with dark backs: each ear is 3x3x1, dark on the back, the
+    # sides, and the top, and a deep brown inside.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 3, 3, 1, lambda f, x, y: DEEP if f == "front" else DARK)
+    save_model("snow_ear_ears", im, [
+        {"bone": "head", "uv": [0, 0], "from": [x, -4.9, -4.15], "size": [3, 3, 1]} for x in (-3.5, 2.5)])
+
+
+def light_sleeper_model():
+    # Tall, pale ears: each ear is 2x4x1, 2 pixels taller than the vanilla
+    # ear.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 2, 4, 1, lambda f, x, y: "#E6DCCA" if f in ("right", "left") else PALE)
+    save_model("light_sleeper_ears", im, [
+        {"bone": "head", "uv": [0, 0], "from": [x, -5.9, -4.15], "size": [2, 4, 1]} for x in (-3, 3)])
+
+
+MODEL_GENES = {
+    "snow_ear": (snow_ear_model, "snow_ear_ears"),
+    "light_sleeper": (light_sleeper_model, "light_sleeper_ears"),
+}
 
 
 GENES = {
@@ -237,5 +301,5 @@ GENES = {
 
 
 if __name__ == "__main__":
-    write_species(GENES, {}, REGION_MAP, TEXTURES, "fox genes", depth=0.5,
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "fox genes", depth=0.5,
                   keep=("#E8E4C8", "#A8283A", "#6E1828"))

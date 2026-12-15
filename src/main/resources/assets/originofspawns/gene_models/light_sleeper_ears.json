@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/light_sleeper_ears.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-3,
+				-5.9,
+				-4.15
+			],
+			"size": [
+				2,
+				4,
+				1
+			]
+		},
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				3,
+				-5.9,
+				-4.15
+			],
+			"size": [
+				2,
+				4,
+				1
+			]
+		}
+	]
+}
