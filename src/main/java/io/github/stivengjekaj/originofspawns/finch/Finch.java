@@ -78,6 +78,12 @@ public class Finch extends Animal {
 	private int seedsEaten;
 	private int seedsNeeded;
 	private boolean bred;
+	private @Nullable Finch leader;
+	private @Nullable Vec3 fleeFrom;
+	private long fleeUntil;
+	private boolean settled;
+	/** A flock flees for this many ticks after an alarm. */
+	public static final int FLEE_TICKS = 60;
 
 	public Finch(EntityType<? extends Finch> type, Level level) {
 		super(type, level);
@@ -94,8 +100,10 @@ public class Finch extends Animal {
 		this.goalSelector.addGoal(2, new net.minecraft.world.entity.ai.goal.BreedGoal(this, 1.0));
 		this.goalSelector.addGoal(3, new net.minecraft.world.entity.ai.goal.TemptGoal(this, 1.0,
 				stack -> stack.is(SEEDS), false, 2.0));
+		this.goalSelector.addGoal(1, new FinchGoals.Flee(this));
 		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.FollowParentGoal(this, 1.1));
-		this.goalSelector.addGoal(6, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal(this, 1.0));
+		this.goalSelector.addGoal(5, new FinchGoals.FollowLeader(this));
+		this.goalSelector.addGoal(6, new FinchGoals.Perch(this));
 		this.goalSelector.addGoal(7, new net.minecraft.world.entity.ai.goal.LookAtPlayerGoal(this, Player.class, 6.0F));
 		this.goalSelector.addGoal(8, new net.minecraft.world.entity.ai.goal.RandomLookAroundGoal(this));
 	}
@@ -151,6 +159,55 @@ public class Finch extends Animal {
 	}
 
 	/**
+	 * Returns the finch that this finch follows, or null for a leader or a finch alone.
+	 */
+	public @Nullable Finch leader() {
+		return leader;
+	}
+
+	public void setLeader(@Nullable Finch leader) {
+		this.leader = leader == this ? null : leader;
+	}
+
+	/**
+	 * Returns the leader of the flock: the leader of this finch, or this finch when it leads.
+	 */
+	public Finch flockLeader() {
+		Finch current = this;
+		for (int step = 0; step < 8 && current.leader != null; step++) {
+			current = current.leader;
+		}
+		return current;
+	}
+
+	/**
+	 * Makes the finch flee from the place for {@link #FLEE_TICKS}.
+	 */
+	public void alarm(Vec3 from) {
+		fleeFrom = from;
+		fleeUntil = level().getGameTime() + FLEE_TICKS;
+	}
+
+	public @Nullable Vec3 fleeFrom() {
+		return fleeFrom;
+	}
+
+	/**
+	 * Returns true at night: the flock perches close together and does not move.
+	 */
+	public boolean perching() {
+		return level().isDarkOutside();
+	}
+
+	public boolean settled() {
+		return settled;
+	}
+
+	public void setSettled(boolean settled) {
+		this.settled = settled;
+	}
+
+	/**
 	 * Returns true while a seed from a player feeds the finch.
 	 */
 	public boolean fedBySeed() {
@@ -187,8 +244,10 @@ public class Finch extends Animal {
 		}
 		setBeak(beak);
 		setColor(FeatherColor.pick(getRandom()));
-		if (groupData == null) {
-			groupData = new AgeableMob.AgeableMobGroupData(false);
+		if (groupData instanceof FlockData flock) {
+			setLeader(flock.leader);
+		} else if (groupData == null) {
+			groupData = new FlockData(this);
 		}
 		return super.finalizeSpawn(level, difficulty, spawnReason, groupData);
 	}
@@ -299,6 +358,17 @@ public class Finch extends Animal {
 	@Override
 	public void aiStep() {
 		super.aiStep();
+		if (!level().isClientSide()) {
+			if (fleeFrom != null && level().getGameTime() >= fleeUntil) {
+				fleeFrom = null;
+			}
+			if (!perching()) {
+				settled = false;
+			}
+			if ((tickCount + getId()) % 20 == 0) {
+				FinchFlock.join(this);
+			}
+		}
 		oFlap = flap;
 		oFlapSpeed = flapSpeed;
 		flapSpeed = Mth.clamp(flapSpeed + (!onGround() && !isPassenger() ? 4 : -1) * 0.3F, 0.0F, 1.0F);
@@ -362,5 +432,17 @@ public class Finch extends Animal {
 		setColor(input.read("Color", FeatherColor.CODEC).orElse(FeatherColor.BROWN));
 		fedUntil = input.getLongOr("FedUntil", Long.MIN_VALUE);
 		bred = input.getBooleanOr("Bred", false);
+	}
+
+	/**
+	 * The spawn data of a flock: the first finch of a spawn group leads the others.
+	 */
+	public static class FlockData extends AgeableMob.AgeableMobGroupData {
+		public final Finch leader;
+
+		public FlockData(Finch leader) {
+			super(false);
+			this.leader = leader;
+		}
 	}
 }
