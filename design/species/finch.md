@@ -8,8 +8,9 @@ All values are first drafts. The beta stage balances them.
 
 The finch is a new small bird. It is a passive mob, a little smaller than a
 parrot. It has 4 health. It does not attack, except with the vampire beak.
-It lives in flocks of 3 to 6 in forests, plains, savannas, jungles, windswept
-hills, and on the Galapagos island. It flies short hops, sits on leaves and
+It lives in flocks of 3 to 6 in forests, the pale garden, plains, savannas,
+jungles, deserts, badlands, windswept hills, stony shores, stony peaks, and on
+the Galapagos island. It flies short hops, sits on leaves and
 fences, and eats from the ground. It flees from players that run. It comes
 near to players that hold seeds. A player cannot tame it. A player breeds it
 with seeds. It drops 0 to 1 feather.
@@ -213,8 +214,11 @@ It needs no new pressure.
 ## Spawning
 
 - A flock spawns on grass blocks, sand, red sand, and leaves, at light 9 or
-  more, in the biomes of the first paragraph. The spawn weight is 10, the same
-  as the parrot.
+  more. The spawn weight is 10, the same as the parrot.
+- The flock spawns in each biome of the table "Biomes of each beak", out of
+  the Galapagos: 24 biomes. These include the desert, the 3 badlands, the
+  stony peaks, and the pale garden. Without them, the Cactus Beak gets no
+  death in a desert and cannot rise by selection.
 - The flock takes its beaks from the pool of the biome category, or from the
   local pool on the Galapagos. Each finch takes its own beak.
 - A finch does not spawn in a biome where no beak of its pool fits. The
