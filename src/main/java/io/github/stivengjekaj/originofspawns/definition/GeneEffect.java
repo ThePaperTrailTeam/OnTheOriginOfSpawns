@@ -493,7 +493,9 @@ public sealed interface GeneEffect {
 			Map.entry("alarm_call", AlarmCall.CODEC),
 			Map.entry("predator_sight", PredatorSight.CODEC),
 			Map.entry("dawn_call", DawnCall.CODEC),
-			Map.entry("attribute_after", AttributeAfter.CODEC)
+			Map.entry("attribute_after", AttributeAfter.CODEC),
+			Map.entry("rear_chance", RearChance.CODEC),
+			Map.entry("rider_fall", RiderFall.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8559,6 +8561,36 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "attribute_after";
+		}
+	}
+
+	/**
+	 * Multiplies the chance that a horse rears when something hurts it. The vanilla chance is 1 in 3. A multiplier of 0
+	 * stops the rear. More than one effect multiplies together. Warhorses: 0.5, 0, 0. Cool Head: 0.
+	 */
+	record RearChance(float multiplier) implements GeneEffect {
+		public static final MapCodec<RearChance> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 3.0F).fieldOf("multiplier").forGetter(RearChance::multiplier)
+		).apply(instance, RearChance::new));
+
+		@Override
+		public String type() {
+			return "rear_chance";
+		}
+	}
+
+	/**
+	 * Multiplies the fall damage of the riders of a horse when the horse lands. More than one effect multiplies together.
+	 * Light Landing: 0.5.
+	 */
+	record RiderFall(float multiplier) implements GeneEffect {
+		public static final MapCodec<RiderFall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(RiderFall::multiplier)
+		).apply(instance, RiderFall::new));
+
+		@Override
+		public String type() {
+			return "rider_fall";
 		}
 	}
 }

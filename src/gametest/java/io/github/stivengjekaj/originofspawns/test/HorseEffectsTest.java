@@ -44,4 +44,41 @@ public class HorseEffectsTest {
 		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(donkey, chest), "a chest");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aCoolHeadHorseDoesNotRearAndALightLandingSavesItsRider(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = PlayerPerksTest.player(helper);
+		int rears = 0;
+		for (int i = 0; i < 30; i++) {
+			Horse calm = horse(helper, new BlockPos(2, 1, 2), "test_horse_steady");
+			calm.hurtServer(level, level.damageSources().playerAttack(player), 0.5F);
+			if (calm.isStanding()) {
+				rears++;
+			}
+			calm.discard();
+		}
+		helper.assertValueEqual(rears, 0, "the horse never rears");
+		int plainRears = 0;
+		for (int i = 0; i < 30; i++) {
+			Horse plain = horse(helper, new BlockPos(2, 1, 4));
+			plain.hurtServer(level, level.damageSources().playerAttack(player), 0.5F);
+			if (plain.isStanding()) {
+				plainRears++;
+			}
+			plain.discard();
+		}
+		helper.assertTrue(plainRears > 0, "a plain horse rears one time in 3");
+		Horse lander = horse(helper, new BlockPos(5, 1, 5), "test_horse_steady");
+		var rider = PlayerPerksTest.player(helper);
+		helper.assertTrue(rider.startRiding(lander, true, false), "the player rides the horse");
+		lander.causeFallDamage(12.0, 1.0F, level.damageSources().fall());
+		helper.assertValueEqual(rider.getHealth(), rider.getMaxHealth(), "the rider takes no fall damage");
+		Horse plainLander = horse(helper, new BlockPos(1, 1, 5));
+		var plainRider = PlayerPerksTest.player(helper);
+		helper.assertTrue(plainRider.startRiding(plainLander, true, false), "the player rides the plain horse");
+		plainLander.causeFallDamage(12.0, 1.0F, level.damageSources().fall());
+		helper.assertTrue(plainRider.getHealth() < plainRider.getMaxHealth(), "the rider of a plain horse takes fall damage");
+		helper.succeed();
+	}
 }
