@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:axolotl/swimmate",
+	"gains": [
+		{
+			"type": "support_effect",
+			"effect": "minecraft:dolphins_grace",
+			"seconds": 10
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

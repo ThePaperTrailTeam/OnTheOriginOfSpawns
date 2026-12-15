@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:axolotl/swimmate",
+	"gains": [
+		{
+			"type": "support_regen",
+			"amplifier": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

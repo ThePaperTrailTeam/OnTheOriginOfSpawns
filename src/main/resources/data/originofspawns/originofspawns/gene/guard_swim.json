@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:axolotl/swimmate",
+	"sub_family": "originofspawns:axolotl/gillhunter",
+	"gains": [
+		{
+			"type": "guard_players",
+			"radius": 16
+		}
+	],
+	"downsides": [
+		{
+			"type": "play_dead_rate",
+			"multiplier": 0.5
+		}
+	]
+}

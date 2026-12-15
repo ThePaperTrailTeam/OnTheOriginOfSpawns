@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:axolotl/feigner",
+	"sub_family": "originofspawns:axolotl/gillhunter",
+	"gains": [
+		{
+			"type": "first_strike",
+			"extra": 4,
+			"any_target": true,
+			"when": "woke_from_play_dead"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

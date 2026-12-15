@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:axolotl/feigner",
+	"gains": [
+		{
+			"type": "play_dead_rate",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"multiplier": 0.9
+		}
+	]
+}

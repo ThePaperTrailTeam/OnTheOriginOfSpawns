@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:axolotl/regrower",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": 6,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "calf_growth",
+			"multiplier": 0.5
+		}
+	]
+}

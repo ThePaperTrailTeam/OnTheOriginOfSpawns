@@ -1,0 +1,27 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:axolotl/mudwalker",
+	"sub_family": "originofspawns:axolotl/regrower",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 5,
+			"idle_seconds": 0,
+			"when": "cold_biome"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "hot_biome",
+			"multiplier": 0.9
+		}
+	]
+}

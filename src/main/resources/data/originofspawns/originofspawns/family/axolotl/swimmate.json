@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:axolotl",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "support_regen",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "play_dead_rate",
+					"multiplier": 0.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "support_regen",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "play_dead_rate",
+					"multiplier": 0.6
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "support_regen",
+					"multiplier": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "play_dead_rate",
+					"multiplier": 0.75
+				}
+			]
+		}
+	]
+}

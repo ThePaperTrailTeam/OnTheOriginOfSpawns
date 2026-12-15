@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:axolotl",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "dry_rate",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "in_water",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dry_rate",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "in_water",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dry_rate",
+					"multiplier": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "in_water",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

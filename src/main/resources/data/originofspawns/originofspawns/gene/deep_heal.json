@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:axolotl/regrower",
+	"sub_family": "originofspawns:axolotl/feigner",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 1.25,
+			"idle_seconds": 0,
+			"when": "playing_dead"
+		}
+	],
+	"downsides": [
+		{
+			"type": "play_dead_time",
+			"multiplier": 1.5
+		}
+	]
+}

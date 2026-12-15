@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:axolotl/gillhunter",
+	"sub_family": "originofspawns:axolotl/swimmate",
+	"gains": [
+		{
+			"type": "pack_hunt",
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
