@@ -97,6 +97,11 @@ kind("warble_fly", {"light": "#9c795a", "dark": "#523c18"},
       "rabbit", "ravager", "sheep", "sniffer", "wolf"], ["cow", "polar_bear"])
 
 
+# Single pale pixels in short rows of 2 or 3, along the lie of the feathers.
+kind("feather_louse", {"light": "#d3d3d3", "mid": "#bebebe", "dark": "#969696"},
+     [["LM"], ["LMD"], ["L.M"]], False,
+     ["allay", "bat", "chicken", "parrot"], ["chicken", "bat"])
+
 
 
 
