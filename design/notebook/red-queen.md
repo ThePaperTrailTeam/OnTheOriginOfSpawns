@@ -32,7 +32,7 @@ also shows a small scale.
 16 Pencil note, 3 lines.    || 16 Arms races: 2 now         |
 17                          || 17 [See the arms races]      |
 18                          || 18                           |
-19 Day 214                  || 19                           |
+19                          || 19                   Day 214 |
 ```
 
 - The scale is a drawing in ink: a beam on a post, with a pan at each end.
