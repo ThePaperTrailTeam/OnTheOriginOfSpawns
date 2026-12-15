@@ -117,6 +117,10 @@ public final class BookArt {
 
 	/** The plate frame of the charts and the sketches: 24 x 24, a 9-slice with a border of 4. */
 	public static final Identifier PLATE = texture("plate");
+	/** The gold frame of a complete species, a 9-slice as the plate. */
+	public static final Identifier COMPLETE_FRAME = texture("complete/frame");
+	public static final Identifier COMPLETE_SEAL = texture("complete/seal");
+	public static final int SEAL_SIZE = 11;
 	public static final int PLATE_SIZE = 24;
 	public static final int PLATE_BORDER = 4;
 	/** The "v" between the 2 faces of the right page of an arms race: 17 x 9. */

@@ -330,12 +330,24 @@ public class SpeciesPages {
 		int y = sketchTop();
 		int width = screen.pageWidth();
 		boolean complete = complete(page);
-		// A complete species has a gold frame and the word "Complete".
-		BookArt.frame(graphics, x, y, width, SKETCH_HEIGHT, complete ? BookArt.GOLD_INK : BookArt.FADED_INK);
+		// A complete species has the gold frame, and the seal and the word "Complete" at the right end of the title
+		// line, where the model of the mob does not cover them.
 		if (complete) {
-			BookArt.frame(graphics, x + 1, y + 1, width - 2, SKETCH_HEIGHT - 2, BookArt.GOLD_INK);
+			BookArt.nineSlice(graphics, BookArt.COMPLETE_FRAME, BookArt.PLATE_SIZE, BookArt.PLATE_SIZE,
+					BookArt.PLATE_BORDER, x, y, width, SKETCH_HEIGHT);
 			Component word = Component.translatable("screen.originofspawns.notebook.complete");
-			graphics.text(font, word, x + width - font.width(word) - 3, y + 3, BookArt.GOLD_INK, false);
+			int titleY = screen.titleY();
+			int titleEnd = x + font.width(NotebookScreen.lastTitle) + 4;
+			int wordX = x + width - font.width(word);
+			// A long name leaves room for the seal only.
+			boolean withWord = wordX - BookArt.SEAL_SIZE - 2 >= titleEnd;
+			int sealX = withWord ? wordX - BookArt.SEAL_SIZE - 2 : x + width - BookArt.SEAL_SIZE;
+			BookArt.picture(graphics, BookArt.COMPLETE_SEAL, sealX, titleY - 2, BookArt.SEAL_SIZE, BookArt.SEAL_SIZE);
+			if (withWord) {
+				graphics.text(font, word, wordX, titleY, BookArt.GOLD_INK, false);
+			}
+		} else {
+			BookArt.frame(graphics, x, y, width, SKETCH_HEIGHT, BookArt.FADED_INK);
 		}
 		LivingEntity entity = sketch(page);
 		if (entity != null) {

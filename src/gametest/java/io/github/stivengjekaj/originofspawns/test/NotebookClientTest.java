@@ -276,12 +276,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 		Convergences.get(server).update(List.of(new Convergences.Match(BiomeCategory.HOT, OriginOfSpawns.id("fire"),
 				Identifier.withDefaultNamespace("spider"), OriginOfSpawns.id("bound"), ZOMBIE, OriginOfSpawns.id("cinder"))));
 		ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-		player.setAttached(ModAttachments.DISCOVERED, new DiscoveredFamilies(Set.of(
-				"family.originofspawns.zombie.predator", "family.originofspawns.zombie.predator.stalker",
-				"family.originofspawns.zombie.horde.and.tank", io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog.of(
-						server.registryAccess(), net.minecraft.world.entity.EntityTypes.SPIDER).getFirst().key()),
+		// The spider is complete: the player knows each family and each gene of it.
+		Set<String> known = new java.util.HashSet<>(Set.of("family.originofspawns.zombie.predator",
+				"family.originofspawns.zombie.predator.stalker", "family.originofspawns.zombie.horde.and.tank"));
+		io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog.of(server.registryAccess(),
+				net.minecraft.world.entity.EntityTypes.SPIDER).forEach(entry -> known.add(entry.key()));
+		player.setAttached(ModAttachments.DISCOVERED, new DiscoveredFamilies(known,
 				Set.of("family.originofspawns.zombie.tank", "family.originofspawns.zombie.horde")));
 		PlayerEvolution data = PlayerEvolution.of(player);
+		io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE),
+				net.minecraft.world.entity.EntityTypes.SPIDER).forEach(entry -> data.knownGenes.add(entry.getKey().identifier()));
 		data.inherited = Optional.of(OriginOfSpawns.id("stone_sense"));
 		data.school = Optional.of(PlayerEvolution.School.LAMARCK);
 		data.knownGenes.addAll(zombieGenes.subList(0, 5));
@@ -443,6 +447,11 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.GENES);
 		});
 		shoot(context, "book_species_genes_marker" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			book.showSpecies(book.speciesIndex(Identifier.withDefaultNamespace("spider")), NotebookScreen.SpeciesTab.GENES);
+		});
+		shoot(context, "book_species_complete" + suffix);
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
 			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(book.world().locals().getFirst().id());
