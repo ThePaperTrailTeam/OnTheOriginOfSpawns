@@ -108,7 +108,8 @@ public final class RedQueen extends SavedData {
 			Codec.FLOAT.listOf().optionalFieldOf("history", List.of()).forGetter(data -> data.history),
 			Codec.INT.optionalFieldOf("low_streak", 0).forGetter(data -> data.lowStreak),
 			Codec.INT.optionalFieldOf("high_streak", 0).forGetter(data -> data.highStreak),
-			State.CODEC.optionalFieldOf("state", State.EVEN).forGetter(data -> data.state)
+			State.CODEC.optionalFieldOf("state", State.EVEN).forGetter(data -> data.state),
+			State.CODEC.listOf().optionalFieldOf("state_history", List.of()).forGetter(data -> data.stateHistory)
 	).apply(instance, RedQueen::new));
 
 	public static final SavedDataType<RedQueen> TYPE =
@@ -122,13 +123,15 @@ public final class RedQueen extends SavedData {
 	private int lowStreak;
 	private int highStreak;
 	private State state = State.EVEN;
+	/** The state after each value of the history. */
+	private final List<State> stateHistory = new ArrayList<>();
 	private Inputs last = new Inputs(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0, "");
 
 	public RedQueen() {
 	}
 
 	private RedQueen(Map<String, Day> days, Map<UUID, Integer> perkSlots, float meter, List<Float> history, int lowStreak,
-			int highStreak, State state) {
+			int highStreak, State state, List<State> stateHistory) {
 		this.days.putAll(days);
 		this.perkSlots.putAll(perkSlots);
 		this.meter = meter;
@@ -136,6 +139,7 @@ public final class RedQueen extends SavedData {
 		this.lowStreak = lowStreak;
 		this.highStreak = highStreak;
 		this.state = state;
+		this.stateHistory.addAll(stateHistory);
 	}
 
 	public static RedQueen get(MinecraftServer server) {
@@ -159,6 +163,14 @@ public final class RedQueen extends SavedData {
 
 	public List<Float> history() {
 		return List.copyOf(history);
+	}
+
+	/**
+	 * Returns the state after each value of the history. An old world has no states for its first values, so the list
+	 * can be shorter than the history. Its last entry is the state of the last value.
+	 */
+	public List<State> stateHistory() {
+		return List.copyOf(stateHistory);
 	}
 
 	public Inputs lastInputs() {
@@ -359,6 +371,10 @@ public final class RedQueen extends SavedData {
 			state = State.MOBS_LEAD;
 		} else if (state == State.EVEN && highStreak >= STREAK) {
 			state = State.PLAYERS_LEAD;
+		}
+		stateHistory.add(state);
+		while (stateHistory.size() > HISTORY_DAYS) {
+			stateHistory.removeFirst();
 		}
 		setDirty();
 	}

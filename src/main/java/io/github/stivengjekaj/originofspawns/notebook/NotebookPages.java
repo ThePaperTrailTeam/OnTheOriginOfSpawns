@@ -39,7 +39,7 @@ public final class NotebookPages {
 		return new NotebookPayload(payload.pages(), payload.convergences(), payload.knowledge(), payload.today(),
 				payload.readOnly(), payload.world().withPlayer(player.level().getServer(), player), PedigreePages.of(player.level().getServer(), player.getUUID(),
 						player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of())), VoyagePages.of(player),
-				FossilPages.of(player));
+				FossilPages.of(player), payload.redQueen());
 	}
 
 	/**
@@ -59,7 +59,7 @@ public final class NotebookPages {
 		return new NotebookPayload(pages, convergences(server, found), knowledge,
 				Evolution.today(server), readOnly, WorldPages.of(server,
 						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())), PedigreePages.NONE,
-				VoyagePages.EMPTY, FossilPages.EMPTY);
+				VoyagePages.EMPTY, FossilPages.EMPTY, RedQueenPage.of(server));
 	}
 
 	/**

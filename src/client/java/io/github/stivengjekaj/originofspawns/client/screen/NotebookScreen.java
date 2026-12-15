@@ -94,6 +94,7 @@ public class NotebookScreen extends Screen {
 	public enum WorldTab {
 		HISTORY,
 		ARMS_RACES,
+		RED_QUEEN,
 		PARASITES
 	}
 
@@ -109,6 +110,8 @@ public class NotebookScreen extends Screen {
 
 	private static VoyageTab voyageTab = VoyageTab.GALAPAGOS;
 	private final io.github.stivengjekaj.originofspawns.notebook.FossilPages fossils;
+	private final io.github.stivengjekaj.originofspawns.notebook.RedQueenPage redQueen;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.RedQueenPages redQueenPages;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages fossilPages;
 	private static BiomeCategory category = BiomeCategory.TEMPERATE;
 	private static int contentsSpread;
@@ -166,6 +169,8 @@ public class NotebookScreen extends Screen {
 		this.parasitePages = new io.github.stivengjekaj.originofspawns.client.screen.book.ParasitePages(this);
 		this.voyage = payload.voyage();
 		this.fossils = payload.fossils();
+		this.redQueen = payload.redQueen();
+		this.redQueenPages = new io.github.stivengjekaj.originofspawns.client.screen.book.RedQueenPages(this);
 		this.fossilPages = new io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages(this);
 		this.voyagePages = new io.github.stivengjekaj.originofspawns.client.screen.book.VoyageBookPages(this);
 		if (!visible(chapter)) {
@@ -453,6 +458,7 @@ public class NotebookScreen extends Screen {
 				switch (shownWorldTab()) {
 					case HISTORY -> worldHistory.init();
 					case ARMS_RACES -> armsRaces.init();
+					case RED_QUEEN -> redQueenPages.init();
 					case PARASITES -> parasitePages.init();
 				}
 			}
@@ -488,6 +494,10 @@ public class NotebookScreen extends Screen {
 
 	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
 		return world;
+	}
+
+	public io.github.stivengjekaj.originofspawns.notebook.RedQueenPage redQueen() {
+		return redQueen;
 	}
 
 	public io.github.stivengjekaj.originofspawns.notebook.FossilPages fossils() {
@@ -535,7 +545,8 @@ public class NotebookScreen extends Screen {
 
 	/**
 	 * Returns the World tabs that have a page now: the history with at least one entry, the arms races when the player
-	 * saw a race or the history is open, and the parasites after the first parasite that the player saw.
+	 * saw a race or the history is open, the Red Queen from day 3, and the parasites after the first parasite that the
+	 * player saw.
 	 */
 	public List<WorldTab> worldTabs() {
 		List<WorldTab> tabs = new java.util.ArrayList<>();
@@ -547,6 +558,9 @@ public class NotebookScreen extends Screen {
 		}
 		if (!world.races().isEmpty() || world.unseenRaces() > 0 || !world.history().isEmpty()) {
 			tabs.add(WorldTab.ARMS_RACES);
+		}
+		if (redQueen != null && redQueen.open()) {
+			tabs.add(WorldTab.RED_QUEEN);
 		}
 		if (!world.parasites().isEmpty()) {
 			tabs.add(WorldTab.PARASITES);
@@ -685,6 +699,7 @@ public class NotebookScreen extends Screen {
 				switch (shownWorldTab()) {
 					case HISTORY -> worldHistory.draw(graphics, mouseX, mouseY);
 					case ARMS_RACES -> armsRaces.draw(graphics, mouseX, mouseY);
+					case RED_QUEEN -> redQueenPages.draw(graphics, mouseX, mouseY);
 					case PARASITES -> parasitePages.draw(graphics, mouseX, mouseY);
 				}
 			}

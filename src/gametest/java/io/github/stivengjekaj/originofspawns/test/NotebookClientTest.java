@@ -171,6 +171,13 @@ public class NotebookClientTest implements FabricClientGameTest {
 			worldHistory.add(141L, "radiation", "radiation", Optional.empty(), Optional.of(BiomeCategory.HOT),
 					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT));
 		}
+		var queen = io.github.stivengjekaj.originofspawns.evolution.RedQueen.get(server);
+		if (queen.history().size() < 20) {
+			// A dawn of the world can come first. 12 dawns toward the players, then 8 toward the mobs: a state of the players, and its end.
+			for (int i = 0; i < 20; i++) {
+				queen.step(i < 12 ? 90.0F : -30.0F);
+			}
+		}
 		GenePools pools = GenePools.get(server);
 		var breeding = io.github.stivengjekaj.originofspawns.evolution.BreedingLines.get(server);
 		java.util.UUID breeder = server.getPlayerList().getPlayers().getFirst().getUUID();
@@ -349,6 +356,15 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book(client).show(NotebookScreen.Chapter.WORLD);
 		});
 		shoot(context, "book_world_history" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			book.showWorld(NotebookScreen.WorldTab.RED_QUEEN);
+			if (book.shownWorldTab() != NotebookScreen.WorldTab.RED_QUEEN || book.redQueen().history().size() < 20) {
+				throw new AssertionError("the Red Queen tab does not show the 20 days of the meter: tab "
+						+ book.shownWorldTab() + ", " + book.redQueen().history().size() + " days, " + book.worldTabs());
+			}
+		});
+		shoot(context, "book_world_red_queen" + suffix);
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
 			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0);

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import io.github.stivengjekaj.originofspawns.evolution.RedQueen;
+import io.github.stivengjekaj.originofspawns.notebook.RedQueenPage;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -62,6 +63,45 @@ public class RedQueenTest {
 			queen.step(0.0F);
 		}
 		helper.assertValueEqual(queen.state(), RedQueen.State.EVEN, "the state ends over -40");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theHistoryKeepsTheStateOfEachDawn(GameTestHelper helper) {
+		RedQueen queen = new RedQueen();
+		for (int i = 0; i < 40; i++) {
+			queen.step(-100.0F);
+		}
+		helper.assertValueEqual(queen.history().size(), RedQueen.HISTORY_DAYS, "the history keeps 30 days");
+		helper.assertValueEqual(queen.stateHistory().size(), RedQueen.HISTORY_DAYS, "a state for each value");
+		helper.assertValueEqual(queen.stateHistory().getLast(), queen.state(), "the last state is the state now");
+		RedQueen fresh = new RedQueen();
+		List<RedQueen.State> states = new java.util.ArrayList<>();
+		for (int i = 0; i < 6; i++) {
+			fresh.step(-100.0F);
+			states.add(fresh.state());
+		}
+		helper.assertValueEqual(fresh.stateHistory(), states, "the states in the order of the dawns");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void thePageNamesTheBandOfTheValue(GameTestHelper helper) {
+		helper.assertValueEqual(RedQueenPage.signed(24.2F), "+24", "a plus sign");
+		helper.assertValueEqual(RedQueenPage.signed(-61.0F), "-61", "a minus sign");
+		helper.assertValueEqual(RedQueenPage.signed(0.3F), "0", "no sign at 0");
+		helper.assertValueEqual(RedQueenPage.band(60.0F), "players", "+60 leads");
+		helper.assertValueEqual(RedQueenPage.band(59.0F), "players_little", "+59 leads a little");
+		helper.assertValueEqual(RedQueenPage.band(20.0F), "players_little", "+20 leads a little");
+		helper.assertValueEqual(RedQueenPage.band(19.0F), "even", "+19 is even");
+		helper.assertValueEqual(RedQueenPage.band(-19.0F), "even", "-19 is even");
+		helper.assertValueEqual(RedQueenPage.band(-20.0F), "mobs_little", "-20 leads a little");
+		helper.assertValueEqual(RedQueenPage.band(-60.0F), "mobs", "-60 leads");
+		RedQueenPage empty = new RedQueenPage(0.0F, RedQueen.State.EVEN, List.of(), List.of(), 0.0F, 0.0F, 0.0F, 0.0F, "",
+				2L);
+		helper.assertFalse(empty.open(), "the tab is closed on day 2 with no value");
+		helper.assertTrue(new RedQueenPage(0.0F, RedQueen.State.EVEN, List.of(), List.of(), 0.0F, 0.0F, 0.0F, 0.0F, "",
+				3L).open(), "the tab opens on day 3");
 		helper.succeed();
 	}
 }

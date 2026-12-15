@@ -26,6 +26,8 @@ public class ContentsPages {
 	private static final int ENTRY_HEIGHT = 18;
 	private static final int HEADER_HEIGHT = 13;
 	private static final int KNOWLEDGE_HEIGHT = 24;
+	/** The small scale of the Red Queen with its value under it. */
+	private static final int SCALE_BOX = 26;
 
 	/**
 	 * The groups of the species, in the order of the book.
@@ -151,6 +153,10 @@ public class ContentsPages {
 	public void init() {
 		List<Page> pages = layout();
 		int spread = Math.clamp(screen.contentsSpread(), 0, spreads(pages) - 1);
+		if (spread == 0 && scaleShows()) {
+			screen.hit(scaleX(), scaleY(), RedQueenPages.SMALL_WIDTH, SCALE_BOX, null,
+					button -> screen.showWorld(NotebookScreen.WorldTab.RED_QUEEN));
+		}
 		screen.pageArrows(spread, spreads(pages), screen::showContentsSpread);
 		for (int side = 0; side < 2; side++) {
 			Page page = pages.get(spread * 2 + side);
@@ -165,6 +171,39 @@ public class ContentsPages {
 				y += item.header() ? HEADER_HEIGHT : ENTRY_HEIGHT;
 			}
 		}
+	}
+
+	/**
+	 * Returns true when the small scale of the Red Queen shows: in the notebook of the player, when the Red Queen tab
+	 * is open.
+	 */
+	private boolean scaleShows() {
+		return NotebookScreen.readOnly() == null && screen.redQueen() != null && screen.redQueen().open();
+	}
+
+	private int scaleY() {
+		return screen.leftBodyTop() - 10;
+	}
+
+	private int scaleX() {
+		return screen.leftX() + screen.pageWidth() - RedQueenPages.SMALL_WIDTH;
+	}
+
+	/**
+	 * Draws the small scale of the Red Queen at the right of the knowledge text, with the value under it.
+	 */
+	private void drawScale(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
+		int x = scaleX();
+		int y = scaleY();
+		if (mouseX >= x && mouseX < x + RedQueenPages.SMALL_WIDTH && mouseY >= y && mouseY < y + SCALE_BOX) {
+			graphics.fill(x - 1, y - 1, x + RedQueenPages.SMALL_WIDTH + 1, y + SCALE_BOX, BookArt.HIGHLIGHT);
+		}
+		float meter = screen.redQueen().history().isEmpty() ? 0.0F : screen.redQueen().meter();
+		RedQueenPages.drawSmall(graphics, x, y, meter);
+		String value = screen.redQueen().history().isEmpty() ? "?"
+				: io.github.stivengjekaj.originofspawns.notebook.RedQueenPage.signed(meter);
+		graphics.text(font, value, x + (RedQueenPages.SMALL_WIDTH - font.width(value)) / 2, y + RedQueenPages.SMALL_HEIGHT + 1,
+				BookArt.FADED_INK, false);
 	}
 
 	private int pageTop(Page page, int spread) {
@@ -205,9 +244,13 @@ public class ContentsPages {
 					? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
 					: Component.translatable("screen.originofspawns.notebook.player.knowledge", knowledge,
 							PlayerKnowledge.percentFor(next));
-			BookArt.wrapped(graphics, font, text, screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), BookArt.INK, 2);
+			int textWidth = scaleShows() ? screen.pageWidth() - RedQueenPages.SMALL_WIDTH - 4 : screen.pageWidth();
+			BookArt.wrapped(graphics, font, text, screen.leftX(), screen.leftBodyTop(), textWidth, BookArt.INK, 2);
 			BookArt.line(graphics, screen.leftX(), screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5,
-					screen.leftX() + screen.pageWidth() - 1, screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5, BookArt.PENCIL);
+					screen.leftX() + textWidth - 1, screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5, BookArt.PENCIL);
+			if (scaleShows()) {
+				drawScale(graphics, font, mouseX, mouseY);
+			}
 		}
 		for (int side = 0; side < 2; side++) {
 			Page page = pages.get(spread * 2 + side);
