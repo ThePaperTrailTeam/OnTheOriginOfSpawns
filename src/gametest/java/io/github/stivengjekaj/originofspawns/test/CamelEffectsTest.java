@@ -101,4 +101,24 @@ public class CamelEffectsTest {
 		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.mountLocked(camel), "after 5 seconds the lock ends");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHindKickHitsOnlyAMobFromBehind(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Camel camel = camel(helper, new BlockPos(3, 1, 3), "test_camel_kick");
+		camel.setYRot(0.0F);
+		camel.setYBodyRot(0.0F);
+		// A body rotation of 0 faces south (+z), so a mob at a smaller z is behind the camel.
+		var behind = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(3, 1, 1));
+		var front = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(3, 1, 5));
+		var player = PlayerPerksTest.player(helper);
+		player.snapTo(camel.position().add(0.0, 0.0, -2.0));
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.kick(camel, level, behind,
+				level.damageSources().mobAttack(behind)), 1, "a kick at the zombie behind");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.kick(camel, level, front,
+				level.damageSources().mobAttack(front)), 0, "no kick at the zombie in front");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.kick(camel, level, player,
+				level.damageSources().playerAttack(player)), 0, "no kick at a player");
+		helper.succeed();
+	}
 }

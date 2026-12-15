@@ -1450,7 +1450,7 @@ public final class GeneCombat {
 			}
 		}
 		if (source.getDirectEntity() == attacker && !mob.hasPassenger(attacker) && !KICKING.get()) {
-			kick(mob, level, attacker);
+			kick(mob, level, attacker, source);
 		}
 	}
 
@@ -1501,12 +1501,25 @@ public final class GeneCombat {
 	 * @return the number of targets that the kick hit
 	 */
 	public static int kick(Mob mob, ServerLevel level, LivingEntity attacker) {
+		return kick(mob, level, attacker, null);
+	}
+
+	/**
+	 * Makes the mob kick the attacker, with the kicks that the hit allows: a kick from behind needs a hit from behind,
+	 * and a kick at mobs only does not kick a player.
+	 *
+	 * @param source the hit, or null for a kick with no hit
+	 * @return the number of targets that the kick hit
+	 */
+	public static int kick(Mob mob, ServerLevel level, LivingEntity attacker, DamageSource source) {
 		List<GeneEffect> effects = GeneEffects.of(mob).toList();
 		float base = -1.0F;
 		float push = 0.0F;
 		float radius = 0.0F;
 		for (GeneEffect effect : effects) {
-			if (effect instanceof GeneEffect.Kick kick && kick.damage() > base) {
+			if (effect instanceof GeneEffect.Kick kick && kick.damage() > base
+					&& (!kick.behind() || source != null && isBehind(mob, source))
+					&& (!kick.mobsOnly() || !(attacker instanceof Player))) {
 				base = kick.damage();
 				push = kick.push();
 			} else if (effect instanceof GeneEffect.KickArea area) {

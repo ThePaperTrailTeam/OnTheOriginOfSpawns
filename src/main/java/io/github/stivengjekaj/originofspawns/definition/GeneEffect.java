@@ -5492,13 +5492,21 @@ public sealed interface GeneEffect {
 	/**
 	 * When a melee hit hurts the mob, the mob kicks the attacker: the attacker takes the damage and moves back. The
 	 * kick is a hit of the mob. It also acts when no mob rides the mob. With more than one kick, the largest damage
-	 * counts. The other kick effects change the kick, and without a kick they do nothing.
+	 * counts. The other kick effects change the kick, and without a kick they do nothing. With {@code behind}, the kick
+	 * acts only on a hit from behind. With {@code mobs_only}, it does not kick a player. Kickers: 2, 3, 4 at mobs. Hind
+	 * Kick: 4 from behind.
 	 */
-	record Kick(float damage, float push) implements GeneEffect {
+	record Kick(float damage, float push, boolean behind, boolean mobsOnly) implements GeneEffect {
 		public static final MapCodec<Kick> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("damage", 4.0F).forGetter(Kick::damage),
-				Codec.floatRange(0.0F, 4.0F).optionalFieldOf("push", 0.6F).forGetter(Kick::push)
+				Codec.floatRange(0.0F, 4.0F).optionalFieldOf("push", 0.6F).forGetter(Kick::push),
+				Codec.BOOL.optionalFieldOf("behind", false).forGetter(Kick::behind),
+				Codec.BOOL.optionalFieldOf("mobs_only", false).forGetter(Kick::mobsOnly)
 		).apply(instance, Kick::new));
+
+		public Kick(float damage, float push) {
+			this(damage, push, false, false);
+		}
 
 		@Override
 		public String type() {

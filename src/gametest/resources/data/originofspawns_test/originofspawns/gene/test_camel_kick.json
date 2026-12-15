@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "kick", "damage": 4, "push": 0.6, "behind": true, "mobs_only": true }],
+	"mutation_rate": 0
+}
