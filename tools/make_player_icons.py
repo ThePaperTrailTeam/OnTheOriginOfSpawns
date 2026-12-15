@@ -531,6 +531,52 @@ PERKS = {
         "zzzzzzzzzz...",
         "ZZZZZZZZZZ...",
     ],
+    # The last tier, from design/milestone-11-details.md.
+    # An open notebook and a hand lens over its page: the frequencies.
+    "natural_philosopher": [
+        "..........MMM.",
+        ".........MaaaM",
+        "NNNNN.NNNMaWaM",
+        "NWWWWNWWWMaaaM",
+        "NWKKWNWKWWMMMD",
+        "NWWWWNWWWWW.D.",
+        "NWKKWNWKKWWD..",
+        "NWWWWNWWWWDN..",
+        "NWKWWNWKKWWN..",
+        "NWWWWNWWWWWN..",
+        "NNNNNNNNNNNN..",
+        ".NNNNNNNNNN...",
+    ],
+    # The tree of life: one line that branches, with green new shoots.
+    "descent_with_modification": [
+        "..l.....g.....",
+        "..N....lN..g..",
+        "...N..N.N..N..",
+        "...N.N..N.N...",
+        "g...NN...NN...",
+        "N....N...N....",
+        ".N...N..N.....",
+        "..N..N.N......",
+        "...NNNN.......",
+        ".....N........",
+        ".....N........",
+        "....NNN.......",
+    ],
+    # A heart with a gold crown: the strong live on.
+    "survival_of_the_fittest": [
+        "..o..o..o.....",
+        "..oyoyoyo.....",
+        "..ooooooo.....",
+        ".rr.....rr....",
+        "rRRr...rRRr...",
+        "rRpRr.rRRRr...",
+        "rRRRRrRRRRr...",
+        ".rRRRRRRRr....",
+        "..rRRRRRr.....",
+        "...rRRRr......",
+        "....rRr.......",
+        ".....r........",
+    ],
 }
 
 # The player families.
@@ -719,6 +765,8 @@ NAMES = {
     "masons_reach": "Mason's Reach", "battle_blood": "Battle Blood",
     "long_stride": "Long Stride", "stone_sense": "Stone Sense",
     "green_thumb": "Green Thumb",
+    "natural_philosopher": "Natural Philosopher", "descent_with_modification": "Descent w. Mod.",
+    "survival_of_the_fittest": "Survival",
 }
 
 
