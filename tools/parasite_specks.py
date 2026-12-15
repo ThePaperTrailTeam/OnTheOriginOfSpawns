@@ -151,6 +151,11 @@ kind("rot_mold", {"light": "#647233", "dark": "#495e27"},
      ["creaking", "creeper", "slime", "sulfur_cube"], ["creeper", "creaking"])
 
 
+# Streaks of 1 x 3 pixels that run down, as rust runs.
+kind("rust_bloom", {"light": "#ac6520", "dark": "#6a4418"},
+     [["L", "D", "D"], ["L", "L", "D"]], False,
+     ["breeze", "iron_golem"], ["iron_golem", "breeze"])
+
 
 def luma(color):
     r, g, b = color[:3]

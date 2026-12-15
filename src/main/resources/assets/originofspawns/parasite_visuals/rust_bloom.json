@@ -1,0 +1,25 @@
+{
+	"palette": {
+		"light": "#ac6520",
+		"dark": "#6a4418"
+	},
+	"stamps": [
+		[
+			"L",
+			"D",
+			"D"
+		],
+		[
+			"L",
+			"L",
+			"D"
+		]
+	],
+	"turn": false,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"breeze",
+		"iron_golem"
+	]
+}
