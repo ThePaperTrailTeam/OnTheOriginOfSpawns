@@ -34,6 +34,7 @@ public class OriginOfSpawns implements ModInitializer {
 		ModBlocks.register();
 		io.github.stivengjekaj.originofspawns.registry.ModEntities.register();
 		io.github.stivengjekaj.originofspawns.galapagos.ModStructures.register();
+		io.github.stivengjekaj.originofspawns.galapagos.Galapagos.register();
 		io.github.stivengjekaj.originofspawns.registry.ModComponents.register();
 		io.github.stivengjekaj.originofspawns.society.Naturalist.register();
 		io.github.stivengjekaj.originofspawns.society.Studies.register();

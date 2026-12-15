@@ -115,7 +115,7 @@ public final class Invasions {
 		}
 		int full = pool.radius() >= LocalPool.MAX_RADIUS ? pool.state().fullRadiusDays() + 1 : 0;
 		int trend = result == Result.GROW ? 1 : result == Result.SHRINK ? -1 : pool.state().trend();
-		pool.setState(new LocalPool.State(pool.state().founders(), pool.state().invaderFrom(), full, trend));
+		pool.setState(new LocalPool.State(pool.state().founders(), pool.state().invaderFrom(), full, trend, pool.state().isle()));
 		locals.changed();
 		if (full >= WIN_DAYS && events.canWin(pool.species(), pool.category(), day, WIN_COOLDOWN_DAYS)) {
 			win(server, locals, pools, events, pool, from, day);

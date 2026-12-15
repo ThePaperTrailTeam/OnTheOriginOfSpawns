@@ -108,7 +108,7 @@ public final class Drift {
 		}
 		for (LocalPool pool : locals.pools()) {
 			PopulationEvents.PoolRef ref = PopulationEvents.PoolRef.of(pool);
-			float step = LOCAL_STEP * (events.bottleneck(ref, day).isPresent() ? 2.0F : 1.0F);
+			float step = LOCAL_STEP * pool.speed() * (events.bottleneck(ref, day).isPresent() ? 2.0F : 1.0F);
 			List<Identifier> common = drift(Map.copyOf(pool.genes().frequencies()), speciesGenes(registry, pool.species()),
 					step, random(seed, ref, day), pool.genes()::setFrequency);
 			events.markDrift(ref, day);

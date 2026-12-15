@@ -37,17 +37,48 @@ public final class LocalPool {
 	 * @param fullRadiusDays the days in a row with the largest radius, for an invasion
 	 * @param trend the last change of the radius of an invasion: 1 for growing, -1 for shrinking, 0 for none
 	 */
-	public record State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays, int trend) {
+	public record State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays, int trend,
+			Optional<String> isle) {
 		public static final Codec<State> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Codec.INT.optionalFieldOf("founders", 0).forGetter(State::founders),
 				BiomeCategory.CODEC.optionalFieldOf("invader_from").forGetter(State::invaderFrom),
 				Codec.INT.optionalFieldOf("full_radius_days", 0).forGetter(State::fullRadiusDays),
-				Codec.INT.optionalFieldOf("trend", 0).forGetter(State::trend)
+				Codec.INT.optionalFieldOf("trend", 0).forGetter(State::trend),
+				Codec.STRING.optionalFieldOf("isle").forGetter(State::isle)
 		).apply(instance, State::new));
+
+		public State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays, int trend) {
+			this(founders, invaderFrom, fullRadiusDays, trend, Optional.empty());
+		}
 
 		public State(int founders, Optional<BiomeCategory> invaderFrom, int fullRadiusDays) {
 			this(founders, invaderFrom, fullRadiusDays, 0);
 		}
+
+		/**
+		 * Returns the state of the local pool of an isle of a Galapagos.
+		 */
+		public static State isle(String isle) {
+			return new State(0, Optional.empty(), 0, 0, Optional.of(isle));
+		}
+	}
+
+	/** The local pool of an isle of a Galapagos evolves this many times faster. */
+	public static final float ISLE_SPEED = 3.0F;
+
+	/**
+	 * Returns true for the local pool of an isle of a Galapagos. It evolves 3 times faster, it does not end, and it
+	 * does not count against the most pools of a species.
+	 */
+	public boolean isle() {
+		return state.isle().isPresent();
+	}
+
+	/**
+	 * Returns the speed of the pool: 3 for an isle of a Galapagos, 1 for the other pools.
+	 */
+	public float speed() {
+		return isle() ? ISLE_SPEED : 1.0F;
 	}
 
 	public static final Codec<LocalPool> CODEC = RecordCodecBuilder.create(instance -> instance.group(

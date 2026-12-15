@@ -318,6 +318,7 @@ public final class Evolution {
 		Identifier species = NeutralMobs.poolSpecies(mob.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
 		GenePools pools = GenePools.get(level.getServer());
+		io.github.stivengjekaj.originofspawns.galapagos.IslePools.ensure(level, species, mob.getType(), mob.blockPosition());
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), mob.blockPosition());
 
 		long day = today(level.getServer());
@@ -622,6 +623,7 @@ public final class Evolution {
 	public static void selectAt(ServerLevel level, EntityType<?> type, net.minecraft.core.BlockPos pos, DeathContext context,
 			boolean playerKill, boolean death) {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		io.github.stivengjekaj.originofspawns.galapagos.IslePools.ensure(level, species, type, pos);
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), pos);
 		if (local.isEmpty()) {
 			BiomeCategory category = BiomeCategory.of(level.getBiome(pos));
@@ -635,7 +637,7 @@ public final class Evolution {
 		LocalPool pool = local.get();
 		long day = today(level.getServer());
 		PopulationEvents events = PopulationEvents.get(level.getServer());
-		float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(pool), day);
+		float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(pool), day) * pool.speed();
 		List<String> keys = new ArrayList<>(select(level.registryAccess(), type, context, speed(level) * multiplier,
 				(gene, rate) -> pool.genes().setFrequency(gene, pool.genes().frequency(gene)
 						+ Math.min(rate, 1.0F) * (1.0F - pool.genes().frequency(gene)))));

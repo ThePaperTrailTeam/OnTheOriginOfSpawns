@@ -79,8 +79,9 @@ public final class LocalPools extends SavedData {
 	 */
 	public LocalPool start(Identifier species, BiomeCategory category, ResourceKey<Level> dimension, BlockPos center,
 			Map<Identifier, Float> genes, long day, LocalPool.State state, GenePools categoryPools) {
-		List<LocalPool> own = pools(species);
-		if (own.size() >= MAX_POOLS) {
+		// The pools of the Galapagos do not count against the most pools of a species.
+		List<LocalPool> own = pools(species).stream().filter(pool -> !pool.isle()).toList();
+		if (state.isle().isEmpty() && own.size() >= MAX_POOLS) {
 			own.stream().min(Comparator.comparingInt(pool -> pool.count("all", day, LocalPool.KEPT_DAYS)))
 					.ifPresent(pool -> end(pool, categoryPools, true));
 		}
@@ -115,25 +116,33 @@ public final class LocalPools extends SavedData {
 
 	/**
 	 * Runs the daily work of the local pools: each pool decays, and a pool with no deaths for {@link #IDLE_DAYS} days
-	 * ends.
+	 * ends. A pool of a Galapagos decays 3 times as strongly, and it does not end.
 	 *
 	 * @return the pools that ended
 	 */
 	public List<LocalPool> daily(long day, GenePools categoryPools, ToDoubleFunction<Identifier> decayRate) {
 		List<LocalPool> ended = new ArrayList<>();
 		for (LocalPool pool : List.copyOf(pools)) {
-			if (day - pool.lastDeathDay() >= IDLE_DAYS) {
+			if (!pool.isle() && day - pool.lastDeathDay() >= IDLE_DAYS) {
 				end(pool, categoryPools, true);
 				ended.add(pool);
 				continue;
 			}
 			for (Map.Entry<Identifier, Float> entry : Map.copyOf(pool.genes().frequencies()).entrySet()) {
 				pool.genes().setFrequency(entry.getKey(),
-						(float) (entry.getValue() * (1.0 - decayRate.applyAsDouble(entry.getKey()))));
+						(float) (entry.getValue() * Math.max(0.0, 1.0 - decayRate.applyAsDouble(entry.getKey()) * pool.speed())));
 			}
 		}
 		setDirty();
 		return ended;
+	}
+
+	/**
+	 * Returns the local pool of the species on the isle of a Galapagos.
+	 */
+	public Optional<LocalPool> isle(Identifier species, String isle) {
+		return pools.stream().filter(pool -> pool.species().equals(species) && pool.state().isle().filter(isle::equals)
+				.isPresent()).findFirst();
 	}
 
 	/**
