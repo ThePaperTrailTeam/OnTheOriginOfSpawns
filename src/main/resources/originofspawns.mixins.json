@@ -15,6 +15,7 @@
 		"AbstractWindChargeMixin",
 		"AnimalMixin",
 		"AvoidEntityGoalMixin",
+		"AxolotlMixin",
 		"BeeAccessor",
 		"CatRelaxOnOwnerGoalMixin",
 		"ChickenMixin",

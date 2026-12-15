@@ -3315,4 +3315,34 @@ public final class GeneBehaviors {
 		sorted.sort(java.util.Comparator.comparingInt(item -> tags.stream().anyMatch(item.getItem()::is) ? 0 : 1));
 		return sorted;
 	}
+
+	/**
+	 * Returns the first play dead roll of an axolotl: 0 lets it play dead. With play dead rate genes, the chance of 0 is
+	 * the product of their multipliers divided by 3, and not more than 1.
+	 */
+	public static int playDeadRoll(net.minecraft.world.entity.Mob mob, int roll) {
+		List<GeneEffect.PlayDeadRate> rates = GeneEffects.of(mob).filter(GeneEffect.PlayDeadRate.class::isInstance)
+				.map(GeneEffect.PlayDeadRate.class::cast).toList();
+		if (rates.isEmpty()) {
+			return roll;
+		}
+		double chance = 1.0 / 3.0;
+		for (GeneEffect.PlayDeadRate rate : rates) {
+			chance *= rate.multiplier();
+		}
+		return mob.getRandom().nextDouble() < Math.min(1.0, chance) ? 0 : 1;
+	}
+
+	/**
+	 * Returns the play dead time of an axolotl, times its play dead time multipliers.
+	 */
+	public static int playDeadTicks(net.minecraft.world.entity.Mob mob, int ticks) {
+		double result = ticks;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.PlayDeadTime time) {
+				result *= time.multiplier();
+			}
+		}
+		return (int) Math.round(result);
+	}
 }

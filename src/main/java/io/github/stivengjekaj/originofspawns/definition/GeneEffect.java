@@ -540,7 +540,9 @@ public sealed interface GeneEffect {
 			Map.entry("grow_drops", GrowDrops.CODEC),
 			Map.entry("water_graze", WaterGraze.CODEC),
 			Map.entry("dive_on_hurt", DiveOnHurt.CODEC),
-			Map.entry("breed_home", BreedHome.CODEC)
+			Map.entry("breed_home", BreedHome.CODEC),
+			Map.entry("play_dead_rate", PlayDeadRate.CODEC),
+			Map.entry("play_dead_time", PlayDeadTime.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9471,6 +9473,36 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "breed_home";
+		}
+	}
+
+	/**
+	 * An axolotl plays dead the multiplier times as often. The vanilla chance is 1 in 3 for each hit that passes the other
+	 * vanilla rules. Values from the axolotl design: Feigners 1.25, 1.5, and 2. Swimmates 0.5, 0.6, and 0.75.
+	 */
+	record PlayDeadRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<PlayDeadRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(PlayDeadRate::multiplier)
+		).apply(instance, PlayDeadRate::new));
+
+		@Override
+		public String type() {
+			return "play_dead_rate";
+		}
+	}
+
+	/**
+	 * An axolotl plays dead the multiplier times as long. The vanilla time is 10 seconds. Deep Heal of the axolotl
+	 * design: 1.5.
+	 */
+	record PlayDeadTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<PlayDeadTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(PlayDeadTime::multiplier)
+		).apply(instance, PlayDeadTime::new));
+
+		@Override
+		public String type() {
+			return "play_dead_time";
 		}
 	}
 }

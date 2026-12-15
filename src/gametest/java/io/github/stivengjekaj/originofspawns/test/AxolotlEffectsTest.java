@@ -43,4 +43,20 @@ public class AxolotlEffectsTest {
 				"the target goes in the brain");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aFeignerPlaysDeadEachTimeAndLonger(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.WATER);
+		Axolotl axolotl = axolotl(helper, new BlockPos(3, 1, 3), "test_axolotl_feigner");
+		axolotl.setNoAi(false);
+		var drowned = HabitatSocialTest.mob(helper, EntityTypes.DROWNED, new BlockPos(5, 1, 5));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(axolotl.isInWater(), "the axolotl is in water");
+			// The vanilla chance needs a hit of 3 or more, or less than half health, and the gene makes the first roll sure.
+			axolotl.hurtServer(level, level.damageSources().mobAttack(drowned), 3.0F);
+			helper.assertValueEqual(axolotl.getBrain().getMemory(MemoryModuleType.PLAY_DEAD_TICKS).orElse(0), 400,
+					"it plays dead for 20 seconds");
+		});
+	}
 }
