@@ -4,14 +4,14 @@
 		{
 			"effect": {
 				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/fox_ears_0.png",
+				"texture": "originofspawns:textures/gene_marks/cat_ears_0.png",
 				"tint": "#F09848"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/fox_ears_1.png",
+				"texture": "originofspawns:textures/gene_marks/cat_ears_1.png",
 				"tint": "#3F3739"
 			}
 		}
