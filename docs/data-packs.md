@@ -1107,7 +1107,7 @@ These types act on a villager. Some also act on other mobs.
 |---|---|---|
 | `trade_price` | `items` (all), `others` (`false`), `multiplier` (`1`), `extra` (`0`) | Changes the price of the trades each time a player starts to trade. It acts on the trades whose first cost or result is in `items`, or with `others` on the other trades. The multiplier changes the count of the first cost. `extra` adds to the first cost when it is emeralds |
 | `trade_goods` | `items` (all), `others` (`false`), `extra_result` (`0`), `enchant_levels` (`0`), `enchantment` (none), `level` (`1`), `upgrade_chance` (`0`), `second_map_target` (`false`) | Changes the goods of a new trade when the villager gets it. The filter is as in `trade_price`. `extra_result` adds to the count of the result. `enchant_levels` enchants an enchanted result again with this many more levels. `enchantment` adds an enchantment at `level`. `upgrade_chance` is the chance that each enchantment of an enchanted book is one level higher. With `second_map_target`, an explorer map also shows the next structure of the same kind |
-| `extra_trade` | `count` (`1`) | The villager gets this many more trades at each level, from the vanilla trade list of its profession |
+| `extra_trade` | `count` (`1`), `chance` (`1`) | The villager gets this many more trades at each level, from the vanilla trade list of its profession. A wandering trader gets them from its own trade lists. Each extra trade comes with the chance |
 | `restocks` | `extra`, `chance` (`1`) | Changes the count of restocks each day. Vanilla allows 2. The extra restocks come on a day with the chance. The minimum is 1 |
 | `demand_rate` | `multiplier` | Multiplies the price rise of the trades from demand |
 | `reputation_rate` | `multiplier`, `cure_only` (`false`) | Multiplies the price fall of the trades from a good name with the player. With `cure_only`, only the good name from a cure counts |
@@ -1126,6 +1126,29 @@ These types act on a villager. Some also act on other mobs.
 | `share_food` | `interval_seconds` (`30`) | Each interval, a villager with too much food throws half of a food stack to a villager in 8 blocks that wants food. This comes in addition to the vanilla food share |
 | `morning_drop` | `items`, `chance` | Each morning, the mob drops one random item of the list with the chance |
 | `point_structure` | `structures`, `radius` (`256`), `seconds` (`10`) | One time each day, when a player talks to the villager, it points with particles to the nearest structure of the tag in the radius |
+
+These types act on a wandering trader. A trader keeps its prices, so
+`trade_price` acts on it one time, when it gets its trades.
+
+| Type | Fields (default) | Effect |
+|---|---|---|
+| `extra_buy` | `count` (`2`), `extra_pay` (`1`) | The trader buys this many more kinds of goods, from the vanilla list of goods that a trader buys, and it pays `extra_pay` more emeralds for each good that it buys |
+| `rare_trade` | `items`, `price` (`8`) | The trader gets one more trade that sells one random item of the list for the price in emeralds |
+| `biome_map_trade` | `biomes`, `price` (`12`) | The trader gets one more trade that sells a map to the nearest biome of the tag in 3200 blocks, for the price in emeralds and a compass |
+| `leave_sooner` | `seconds` | The trader leaves this many seconds sooner |
+| `pack_health` | `multiplier` | The trader llamas on the leads of the mob have this many times their maximum health |
+| `llama_guard` | `rate` (`2`), `damage` (`2`) | The trader llamas on the leads of the mob spit this many times as often, and their spit does `damage` more damage |
+| `extra_llama` | `count` (`1`), `goods` (`4`) | The trader comes with this many more trader llamas. Each one carries a chest with `goods` random results of the trades of the trader |
+| `shared_veil` | none | While the mob is invisible, the trader llamas on its leads are invisible too |
+| `drop_lead` | `chance` | When the mob starts to flee, it drops the lead of one llama with the chance |
+| `veil` | `radius`, `speed` (`false`), `seconds` (`180`) | When a hostile mob comes in the radius, the mob drinks Invisibility, also in the day. With `speed`, it also gets Speed |
+| `veil_on_hurt` | `cooldown_seconds` (`120`) | When something hurts the mob, it drinks Invisibility at once, one time each cooldown. The effect lasts until the mob drinks milk |
+
+A wandering trader that stays its full time in a village with an iron golem
+in 32 blocks counts as `protected`. The item tag
+`#originofspawns:trader_rare_goods` and the biome tag
+`#originofspawns:rare_map_biomes` hold the rare goods and the map biomes of
+the trader genes.
 
 A zombie villager carries the villager genes. It takes its genes from the
 villager pool, and it has no pool of its own: its death and its kills do
