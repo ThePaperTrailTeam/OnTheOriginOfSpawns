@@ -60,7 +60,13 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 			EntityTypes.ZOMBIE_NAUTILUS, EntityTypes.ZOMBIE_HORSE, EntityTypes.SKELETON_HORSE, EntityTypes.SILVERFISH,
 			EntityTypes.SHULKER, EntityTypes.RAVAGER, EntityTypes.CREAKING, EntityTypes.WOLF,
 			EntityTypes.POLAR_BEAR, EntityTypes.BEE, EntityTypes.GOAT, EntityTypes.DOLPHIN, EntityTypes.PANDA,
-			EntityTypes.LLAMA, EntityTypes.IRON_GOLEM);
+			EntityTypes.LLAMA, EntityTypes.IRON_GOLEM, EntityTypes.COW, EntityTypes.SHEEP, EntityTypes.PIG,
+			EntityTypes.CHICKEN, EntityTypes.HORSE, EntityTypes.CAMEL, EntityTypes.CAT, EntityTypes.RABBIT, EntityTypes.FOX,
+			EntityTypes.TURTLE, EntityTypes.AXOLOTL, EntityTypes.FROG, EntityTypes.SNIFFER, EntityTypes.ARMADILLO,
+			EntityTypes.STRIDER, EntityTypes.NAUTILUS, EntityTypes.SULFUR_CUBE, EntityTypes.ALLAY, EntityTypes.BAT,
+			EntityTypes.COD, EntityTypes.PARROT, EntityTypes.PUFFERFISH, EntityTypes.SALMON, EntityTypes.SQUID,
+			EntityTypes.TROPICAL_FISH, EntityTypes.VILLAGER, EntityTypes.WANDERING_TRADER, EntityTypes.ELDER_GUARDIAN,
+			EntityTypes.ENDER_DRAGON, EntityTypes.WARDEN, EntityTypes.WITHER);
 	private static final int SHOT_ID = -424242;
 	private static final int WIDTH = 720;
 	private static final int HEIGHT = 960;
@@ -193,6 +199,13 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 		client.level.removeEntity(SHOT_ID, Entity.RemovalReason.DISCARDED);
 		Mob mob = type.create(client.level, EntitySpawnReason.COMMAND);
 		mob.setId(SHOT_ID);
+		// The parts of the ender dragon need their own ids, as the client gives them, or the client cannot remove them.
+		if (mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon) {
+			var parts = dragon.getSubEntities();
+			for (int i = 0; i < parts.length; i++) {
+				parts[i].setId(SHOT_ID + i + 1);
+			}
+		}
 		// The natural weapons: the stone sword of the wither skeleton, the bow of the other skeleton species, the crossbow
 		// of the pillager, the gold sword of the piglin, and the gold axe of the brute. The vindicator and the zombified
 		// piglin hold nothing, because their raised weapon covers the face.
@@ -228,12 +241,53 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 			depth = 12.0;
 			height = -0.5;
 		}
+		// The ender dragon is about 16 blocks long, so it flies far away and low in the big room.
+		// A long mob moves to the side, so that its tail stays in the picture.
+		double side = 0.0;
+		if (mob.getType() == EntityTypes.ENDER_DRAGON) {
+			depth = 25.0;
+			height = -3.5;
+			side = 2.5;
+		}
+		// The warden and the elder guardian are big, and the antlers of the warden stand high above its head.
+		if (mob.getType() == EntityTypes.WARDEN) {
+			depth = 7.5;
+			height = -0.5;
+		}
+		if (mob.getType() == EntityTypes.ELDER_GUARDIAN) {
+			depth = 11.0;
+			height = -1.0;
+			side = 0.5;
+		}
+		// These mobs are wide or long, or a gene gives them long parts, so they stand farther away.
+		if (mob.getType() == EntityTypes.NAUTILUS || mob.getType() == EntityTypes.TURTLE
+				|| mob.getType() == EntityTypes.SULFUR_CUBE || mob.getType() == EntityTypes.SQUID) {
+			depth = 6.0;
+		}
+		if (mob.getType() == EntityTypes.SNIFFER || mob.getType() == EntityTypes.STRIDER) {
+			depth = 7.0;
+		}
+		if (mob.getType() == EntityTypes.WITHER) {
+			depth = 7.5;
+			height = -1.0;
+		}
+		// A fish is small, so it swims near the camera and higher, at the middle of the picture. Out of water, it lies on
+		// its side, as in the game, and the camera sees its flank.
+		if (mob.getType() == EntityTypes.COD || mob.getType() == EntityTypes.SALMON
+				|| mob.getType() == EntityTypes.PUFFERFISH || mob.getType() == EntityTypes.TROPICAL_FISH) {
+			depth = 2.2;
+			height = 1.0;
+		}
+		// A salmon is longer than the other fish.
+		if (mob.getType() == EntityTypes.SALMON) {
+			depth = 3.2;
+		}
 		// A phantom is flat, so it flies lower, and the camera sees its back and its wings from above.
 		if (mob.getType() == EntityTypes.PHANTOM) {
 			depth = 6.0;
 			height = -1.0;
 		}
-		mob.snapTo(base.getX() + 0.5, base.getY() + height, base.getZ() + depth, yaw, 0.0F);
+		mob.snapTo(base.getX() + 0.5 + side, base.getY() + height, base.getZ() + depth, yaw, 0.0F);
 		mob.setYHeadRot(yaw);
 		mob.yHeadRotO = yaw;
 		mob.setYBodyRot(yaw);
@@ -242,19 +296,21 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 		client.level.addEntity(mob);
 	}
 
+
 	/**
 	 * Builds a closed room of one block around the camera and the mob, with full light inside.
 	 */
 	private static void room(ServerLevel level, BlockPos base, Block wall) {
-		BlockPos from = base.offset(-10, -6, -3);
-		BlockPos to = base.offset(10, 10, 16);
+		// The room is deep enough for the ender dragon.
+		BlockPos from = base.offset(-16, -8, -3);
+		BlockPos to = base.offset(16, 12, 32);
 		for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
 			boolean edge = pos.getX() == from.getX() || pos.getX() == to.getX() || pos.getY() == from.getY()
 					|| pos.getY() == to.getY() || pos.getZ() == from.getZ() || pos.getZ() == to.getZ();
 			level.setBlock(pos, edge ? wall.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
 		}
 		// Light blocks give full light and cannot be seen.
-		for (BlockPos pos : BlockPos.betweenClosed(base.offset(-8, -5, -1), base.offset(8, 9, 15))) {
+		for (BlockPos pos : BlockPos.betweenClosed(base.offset(-14, -7, -1), base.offset(14, 11, 31))) {
 			if ((pos.getX() + pos.getY() + pos.getZ()) % 3 == 0 && !pos.equals(base) && !pos.equals(base.above())) {
 				level.setBlock(pos, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), 2);
 			}
