@@ -11,8 +11,9 @@ there.
 
 - The finch is a new small bird. It is a passive mob, a little smaller than
   a parrot.
-- It lives in flocks of 3 to 6 in forests, plains, savannas, jungles, and
-  on the Galapagos island.
+- It lives in flocks of 3 to 6 in forests, the pale garden, plains,
+  savannas, jungles, deserts, badlands, windswept hills, stony shores, stony
+  peaks, and on the Galapagos island.
 - It flies short hops, sits on leaves and fences, and eats seeds from the
   ground. It flees from players that run, and comes near to players that
   hold seeds.
