@@ -1,0 +1,16 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "skull_volley", "rate": 1.5, "extra": 1 },
+		{ "type": "skulls", "damage": 0.8, "blast": 1.5, "wither_duration": 2, "extra_amplifier": 1 },
+		{ "type": "armor_threshold", "threshold": 0.75 },
+		{ "type": "quake", "spawn_power": 10, "armor_power": 7 },
+		{ "type": "summon_at_health", "steps": 3, "count": 3, "mob": "minecraft:wither_skeleton" },
+		{ "type": "bone_command", "radius": 32, "mobs": "minecraft:skeleton" },
+		{ "type": "heal_interval", "seconds": 2 },
+		{ "type": "rending_charge", "interval_seconds": 10, "damage": 15 }
+	]
+}

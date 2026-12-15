@@ -661,7 +661,14 @@ public sealed interface GeneEffect {
 			Map.entry("spike_volley", SpikeVolley.CODEC),
 			Map.entry("bubble_snare", BubbleSnare.CODEC),
 			Map.entry("ally_shield", AllyShield.CODEC),
-			Map.entry("call_at_health", CallAtHealth.CODEC)
+			Map.entry("call_at_health", CallAtHealth.CODEC),
+			Map.entry("skull_volley", SkullVolley.CODEC),
+			Map.entry("skulls", Skulls.CODEC),
+			Map.entry("armor_threshold", ArmorThreshold.CODEC),
+			Map.entry("rending_charge", RendingCharge.CODEC),
+			Map.entry("quake", Quake.CODEC),
+			Map.entry("summon_at_health", SummonAtHealth.CODEC),
+			Map.entry("bone_command", BoneCommand.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1359,7 +1366,11 @@ public sealed interface GeneEffect {
 		/**
 		 * No jukebox plays in 16 blocks of the mob. This is the opposite of {@code music_near}.
 		 */
-		NO_MUSIC;
+		NO_MUSIC,
+		/**
+		 * The mob is a wither with its wither armor.
+		 */
+		WITHER_ARMOR;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -11764,6 +11775,124 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "call_at_health";
+		}
+	}
+
+	/**
+	 * The heads of a wither shoot this many times as often, and each head shoots {@code extra} more skulls in each
+	 * volley. Values from the wither design: Skullcasters 1.2, 1.3, and 1.5. Triple Volley extra 1.
+	 */
+	record SkullVolley(float rate, int extra) implements GeneEffect {
+		public static final MapCodec<SkullVolley> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("rate", 1.0F).forGetter(SkullVolley::rate),
+				Codec.intRange(0, 8).optionalFieldOf("extra", 0).forGetter(SkullVolley::extra)
+		).apply(instance, SkullVolley::new));
+
+		@Override
+		public String type() {
+			return "skull_volley";
+		}
+	}
+
+	/**
+	 * Changes the skulls of a wither while the state is true. The damage and the blast power multiply, and the Wither
+	 * effect lasts this many times as long, at {@code extra_amplifier} more levels. Values from the wither design:
+	 * Skullcasters damage 0.8, 0.85, and 0.9. Soulburners duration 1.25, 1.5, and 2. Ruiners blast 1.2, 1.3, and 1.5.
+	 */
+	record Skulls(float damage, float blast, float witherDuration, int extraAmplifier, When when) implements GeneEffect {
+		public static final MapCodec<Skulls> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("damage", 1.0F).forGetter(Skulls::damage),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("blast", 1.0F).forGetter(Skulls::blast),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("wither_duration", 1.0F).forGetter(Skulls::witherDuration),
+				Codec.intRange(0, 4).optionalFieldOf("extra_amplifier", 0).forGetter(Skulls::extraAmplifier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Skulls::when)
+		).apply(instance, Skulls::new));
+
+		@Override
+		public String type() {
+			return "skulls";
+		}
+	}
+
+	/**
+	 * A wither gets its wither armor below this part of its maximum health. Vanilla is 0.5. The largest threshold
+	 * counts. Values from the wither design: Ashshields 0.6, 0.65, and 0.75. Early Armor 0.75.
+	 */
+	record ArmorThreshold(float threshold) implements GeneEffect {
+		public static final MapCodec<ArmorThreshold> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("threshold").forGetter(ArmorThreshold::threshold)
+		).apply(instance, ArmorThreshold::new));
+
+		@Override
+		public String type() {
+			return "armor_threshold";
+		}
+	}
+
+	/**
+	 * With its wither armor, the wither charges at its target one time each interval, breaks the blocks in its path,
+	 * and does the damage on a hit. Values from the wither design: Rending Charge 10 seconds and 15 damage.
+	 */
+	record RendingCharge(float intervalSeconds, float damage) implements GeneEffect {
+		public static final MapCodec<RendingCharge> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 10.0F).forGetter(RendingCharge::intervalSeconds),
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("damage", 15.0F).forGetter(RendingCharge::damage)
+		).apply(instance, RendingCharge::new));
+
+		@Override
+		public String type() {
+			return "rending_charge";
+		}
+	}
+
+	/**
+	 * The spawn explosion of a wither has this power, and it explodes again with {@code armor_power} when it gets its
+	 * wither armor. Vanilla spawn power is 7. Values from the wither design: Quake Birth 10 and 7.
+	 */
+	record Quake(float spawnPower, float armorPower) implements GeneEffect {
+		public static final MapCodec<Quake> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 20.0F).optionalFieldOf("spawn_power", 7.0F).forGetter(Quake::spawnPower),
+				Codec.floatRange(0.0F, 20.0F).optionalFieldOf("armor_power", 0.0F).forGetter(Quake::armorPower)
+		).apply(instance, Quake::new));
+
+		@Override
+		public String type() {
+			return "quake";
+		}
+	}
+
+	/**
+	 * At each health step, the mob summons this many mobs of the type. One step is 50% health, two steps are 50% and
+	 * 25%, and three steps are 75%, 50%, and 25%. The mobs take the genes of their own pool. Values from the wither
+	 * design: Legionlords 1, 2, and 3 steps of 3 wither skeletons. Skeleton Host 2 steps of 4.
+	 */
+	record SummonAtHealth(int steps, int count, Holder<EntityType<?>> mob) implements GeneEffect {
+		public static final MapCodec<SummonAtHealth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 3).fieldOf("steps").forGetter(SummonAtHealth::steps),
+				Codec.intRange(1, 16).optionalFieldOf("count", 3).forGetter(SummonAtHealth::count),
+				net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.holderByNameCodec().fieldOf("mob")
+						.forGetter(SummonAtHealth::mob)
+		).apply(instance, SummonAtHealth::new));
+
+		@Override
+		public String type() {
+			return "summon_at_health";
+		}
+	}
+
+	/**
+	 * Each second, the mobs of the list in the radius get Strength and Resistance for 3 seconds, and they attack the
+	 * target of the mob. Values from the wither design: Bone Command 32 with skeletons and wither skeletons.
+	 */
+	record BoneCommand(float radius, HolderSet<EntityType<?>> mobs) implements GeneEffect {
+		public static final MapCodec<BoneCommand> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 32.0F).forGetter(BoneCommand::radius),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(BoneCommand::mobs)
+		).apply(instance, BoneCommand::new));
+
+		@Override
+		public String type() {
+			return "bone_command";
 		}
 	}
 }

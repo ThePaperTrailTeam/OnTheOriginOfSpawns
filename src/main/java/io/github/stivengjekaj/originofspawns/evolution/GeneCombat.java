@@ -368,6 +368,7 @@ public final class GeneCombat {
 			case HOLDING_ITEM -> !entity.getMainHandItem().isEmpty();
 			case MUSIC_NEAR -> GeneWild.nearPlayingJukebox(entity, 16);
 			case NO_MUSIC -> !GeneWild.nearPlayingJukebox(entity, 16);
+			case WITHER_ARMOR -> entity instanceof net.minecraft.world.entity.boss.wither.WitherBoss wither && wither.isPowered();
 			case RESTING -> entity instanceof net.minecraft.world.entity.ambient.Bat bat && bat.isResting();
 			case NEAR_CORAL -> nearCoral(entity, 8);
 			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);
@@ -1616,6 +1617,7 @@ public final class GeneCombat {
 			GeneSilverfish.hideWhenWounded(wounded, woundedLevel);
 			GeneWild.onHurt(wounded, source);
 			GeneBoss.callAtHealth(wounded, woundedLevel, source);
+			GeneBoss.summonAtHealth(wounded, woundedLevel, source);
 		}
 		if (entity instanceof Mob wounded) {
 			for (GeneEffect effect : GeneEffects.of(wounded).toList()) {

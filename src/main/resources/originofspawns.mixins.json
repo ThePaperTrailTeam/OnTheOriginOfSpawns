@@ -230,6 +230,8 @@
 		"HarvestFarmlandMixin",
 		"WitchAccessor",
 		"WitchMixin",
+		"WitherBossMixin",
+		"WitherSkullMixin",
 		"WolfAccessor",
 		"WolfMixin",
 		"ZoglinAccessor",

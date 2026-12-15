@@ -640,6 +640,12 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("health_called"), com.mojang.serialization.Codec.BOOL);
 
 	/**
+	 * The health steps at which a boss already summoned its mobs, as bits: 1 for 75%, 2 for 50%, and 4 for 25%.
+	 */
+	public static final AttachmentType<Integer> SUMMON_STEPS =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("summon_steps"), com.mojang.serialization.Codec.INT);
+
+	/**
 	 * The jukebox that a mob flies to, and the game time when it stops.
 	 */
 	public static final AttachmentType<net.minecraft.core.BlockPos> JUKEBOX_TARGET =

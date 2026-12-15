@@ -1971,6 +1971,8 @@ public final class GeneBehaviors {
 				rate *= throwRate.multiplier();
 			} else if (effect instanceof GeneEffect.SpinUp spin) {
 				rate *= 1.0F + spinBonus(mob, spin);
+			} else if (effect instanceof GeneEffect.SkullVolley volley) {
+				rate *= volley.rate();
 			}
 		}
 		return rate == 1.0F ? ticks : Math.max(1, Math.round(ticks / rate));
