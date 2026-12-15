@@ -23,7 +23,14 @@ All values are first drafts. The balance simulation checks them.
 - It counts only the pressures of the boss gene list. The wither list and
   the dragon list are in [species/wither.md](species/wither.md) and
   [species/ender_dragon.md](species/ender_dragon.md): 10 pressures each.
-- Each death counts with the weight of its pressure.
+- Each death counts with the weight of its pressure for the species that
+  died: the `species_weights` entry of the pressure file, or else its
+  `weight`, 1 by default. This is the same weight that selection uses.
+- One death that matches 2 listed pressures counts for each of them.
+- The mod keeps a death log for this count: the weighted deaths of each
+  pressure of the 2 boss lists, one sum for each day, for the last 7 days.
+  The log is in the world data. It counts the deaths of all pools, also the
+  local pools and the Galapagos pools.
 - The strongest pressure is the one with the most weighted deaths.
   A tie takes the pressure that comes first in the gene table of the boss.
 - The boss takes the gene of its list that counters the strongest pressure.
@@ -93,7 +100,10 @@ All values are first drafts. The balance simulation checks them.
 - A complete species gets a gold frame on its notebook page, and the text
   "Complete".
 - The first complete species opens the last perk tier for that player.
-  It also gives the advancement "Recapitulation".
+  It also gives the advancement "Morphology", id `morphology`, with the
+  trigger `originofspawns:record`. Its parent is
+  `originofspawns:recapitulation_and_conclusion`. Its frame is
+  `challenge`.
 - The tier stays open. A data pack that adds genes to a complete species
   does not close it. The species page loses its gold frame until the player
   records the new genes.
@@ -156,7 +166,9 @@ The mod finds 4 values at each dawn, from the last 3 days.
 - G, the gene share: the main damage of the players is the pressure with the
   most player kills in the 3 days. G is the mean, over all pools that had
   a death in the 3 days, of the sum of the frequencies of the genes that
-  counter that pressure, at most 1.
+  counter that pressure, at most 1. A gene counters a pressure when its gene
+  file lists that pressure. A player kill counts for each pressure that it
+  matches. A tie takes the pressure id that comes first in alphabet order.
 - D, the death share: D = d / (d + 3 x a), where d is the deaths of players
   to mobs and a is the active players. At one death for each player each
   day, D is 0.5.
@@ -174,7 +186,7 @@ The mod finds 4 values at each dawn, from the last 3 days.
 
 - With no active player in the 3 days, T is 0. Thus, the meter falls back
   toward 0 by 25% of its value each day.
-- With no kill by players in the 3 days, K is 0.
+- With no kill by players in the 3 days, K is 0 and G is 0.
 - With no pool death in the 3 days, G is 0.
 
 ### States
