@@ -158,8 +158,8 @@ background (#f4eedc) and dark brown text (#3b2a1a).
   each isle: "Isle 1, cactus". The tab shows a line chart of the beak
   shares, with the same rules as a gene chart. The category beak pools show
   in the tabs of their categories, under the gene chart.
-- The beak lines use the colors of the beaks in the notebook, darker for
-  contrast as the gene lines.
+- The beak lines use the beak colors of [family-colors.md](family-colors.md).
+  The notebook has no beak colors.
 - The change score of the finch also counts its beak pools, with the same
   formula. A beak pool can be the main pool of the finch.
 - On the poster, the beak shows only if the room allows it. The finch plate
