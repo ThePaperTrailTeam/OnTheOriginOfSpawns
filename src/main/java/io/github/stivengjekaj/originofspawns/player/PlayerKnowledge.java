@@ -155,6 +155,7 @@ public final class PlayerKnowledge {
 		if (percent >= io.github.stivengjekaj.originofspawns.notebook.Records.FULL_KNOWLEDGE) {
 			io.github.stivengjekaj.originofspawns.notebook.Records.grant(player, io.github.stivengjekaj.originofspawns.notebook.Records.RECAPITULATION);
 		}
+		SpeciesCompletion.check(player);
 		int slots = slotsFor(percent);
 		if (slots <= data.openSlots) {
 			return 0;

@@ -33,7 +33,7 @@ public class RecordsTest {
 	}
 
 	@GameTest
-	public void theTabHasItsRootAndTwelveRecords(GameTestHelper helper) {
+	public void theTabHasItsRootAndThirteenRecords(GameTestHelper helper) {
 		var advancements = helper.getLevel().getServer().getAdvancements();
 		helper.assertTrue(advancements.get(PlayerPerksTest.id("root")) != null, "the root loads");
 		for (String name : Records.ALL) {
@@ -41,7 +41,7 @@ public class RecordsTest {
 			helper.assertTrue(holder != null, "the advancement " + name + " loads");
 			helper.assertTrue(holder.value().display().isPresent(), name + " shows in the tab");
 		}
-		helper.assertValueEqual(Records.ALL.size(), 12, "12 records");
+		helper.assertValueEqual(Records.ALL.size(), 13, "13 records, with Morphology");
 		helper.succeed();
 	}
 

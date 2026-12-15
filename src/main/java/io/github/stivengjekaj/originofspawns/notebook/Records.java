@@ -37,6 +37,7 @@ public final class Records {
 	public static final String GEOLOGICAL_SUCCESSION = "geological_succession";
 	public static final String GEOGRAPHICAL_DISTRIBUTION = "geographical_distribution";
 	public static final String MUTUAL_AFFINITIES = "mutual_affinities";
+	public static final String MORPHOLOGY = "morphology";
 	public static final String EXTINCTION = "extinction";
 	public static final String RECAPITULATION = "recapitulation_and_conclusion";
 	/**
@@ -50,7 +51,7 @@ public final class Records {
 	 */
 	public static final List<String> ALL = List.of(VARIATION_UNDER_NATURE, STRUGGLE_FOR_EXISTENCE, NATURAL_SELECTION,
 			LAWS_OF_VARIATION, DIFFICULTIES_ON_THEORY, INSTINCT, HYBRIDISM, GEOLOGICAL_SUCCESSION,
-			GEOGRAPHICAL_DISTRIBUTION, MUTUAL_AFFINITIES, EXTINCTION, RECAPITULATION);
+			GEOGRAPHICAL_DISTRIBUTION, MUTUAL_AFFINITIES, MORPHOLOGY, EXTINCTION, RECAPITULATION);
 
 	/**
 	 * The frequency of a gene in a pool where the player plays that gives Natural Selection.

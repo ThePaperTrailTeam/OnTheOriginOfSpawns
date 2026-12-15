@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:recapitulation_and_conclusion",
+	"display": {
+		"icon": {
+			"id": "minecraft:book"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.morphology.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.morphology.description"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "morphology"
+			}
+		}
+	}
+}
