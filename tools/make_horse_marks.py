@@ -377,7 +377,7 @@ MODEL_GENES = {
 # Charge does not show on them. They get their own visual of the gene, in
 # gene_visuals/donkey/ and gene_visuals/mule/, as the zombie villager has.
 # The engine uses it in place of the visual of the horse.
-LONG_EARS = ("donkey",)
+LONG_EARS = ("donkey", "mule")
 
 
 def ram_charge_crest():
