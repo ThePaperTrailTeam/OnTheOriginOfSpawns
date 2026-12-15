@@ -360,19 +360,23 @@ def wake():
 
 
 def play_fight():
-    # Rake marks on the back: thin, pale tooth rakes from play run along row
-    # 1 of the two sides of the body, in short, broken lines, with a soft
-    # shade beside them.
-    pale = Mark("#C8D4E0")
-    shade = Mark("#7A8698")
-    for c in range(13):
-        x, y = body_side(c, 1)[0]
-        n = noise100(x, y, 5102)
-        if n < 45:
-            pale.put(body_side(c, 1))
-        elif n < 60:
-            shade.put(body_side(c, 1))
-    return [pale, shade]
+    # Rake marks on the back: thin, pale tooth rakes from play, on the upper
+    # rows of the two sides of the body. Each rake is a short pale line that
+    # slopes down to the tail, with a dark groove under it. The dolphin skin
+    # is pale, so the groove gives the value of the mark. The rakes come in
+    # a group of 3, at uneven places and lengths.
+    pale = Mark("#DCE4EC")
+    groove = Mark("#6E7A8E")
+    for start, length in ((2, 4), (5, 3), (8, 4)):
+        c0 = start + noise100(start, 0, 5103) // 50
+        for i in range(length):
+            c = c0 + i
+            r = 1 if i == length - 1 else 0
+            if c > 12 or noise100(c, r, 5102) < 12:
+                continue
+            pale.put(body_side(c, r), 225 + noise100(c, r, 5104) * 30 // 100)
+            groove.put(body_side(c, r + 1), 200 + noise100(c, r, 5105) * 55 // 100)
+    return [pale, groove]
 
 
 def barnacles():
