@@ -789,18 +789,25 @@ def hide_away():
     # A pale, worried face: the face and the cheeks of the head go pale, and
     # two faint lines of worry cross the forehead.
     pale = Mark("#E8D0BC", alpha=150, order=-1)
+    fade = Mark("#E8D0BC", alpha=80, order=-1)
     line = Mark("#7A5444", alpha=150)
+    # The pale is strong in the middle of the face, and it fades out at the
+    # edges of the face and back along the temples, so that it has no hard
+    # edge.
     for c in range(8):
-        for r in range(10):
-            if (c, r) not in ((1, 6), (2, 6), (5, 6), (6, 6)):
-                put(pale, face(c, r))
+        for r in range(1, 10):
+            if (c, r) in ((1, 6), (2, 6), (5, 6), (6, 6)):
+                continue
+            edge = c in (0, 7) or r in (1, 2)
+            put(fade if edge and noise100(c, r, 9602) < 80 else pale, [HEAD.at("front", c, r)])
     for c in range(4):
-        for r in range(5, 10):
-            put(pale, temple(c, r))
+        for r in range(4, 10):
+            if c < 2 or noise100(c, r, 9603) < 50:
+                put(fade, HEAD.side(c, r))
     put(pale, NOSE.cells())
     for c, r in ((1, 3), (2, 3), (3, 2), (4, 2), (5, 3), (6, 3), (2, 4), (5, 4)):
         put(line, face(c, r))
-    return [vary(pale, 0.1, 9601), line]
+    return [vary(pale, 0.1, 9601), fade, line]
 
 
 def lucky_find():

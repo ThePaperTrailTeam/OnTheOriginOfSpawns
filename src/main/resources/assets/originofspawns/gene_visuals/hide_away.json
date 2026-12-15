@@ -13,6 +13,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hide_away_1.png",
+				"tint": "#E8D0BC"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hide_away_2.png",
 				"tint": "#7A5444"
 			}
 		}
