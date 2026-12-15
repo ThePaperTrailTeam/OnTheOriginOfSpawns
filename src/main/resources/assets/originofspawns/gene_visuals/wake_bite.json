@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wake_bite_0.png",
-				"tint": "#A9A49E"
+				"tint": "#DCD6CE"
 			}
 		}
 	]

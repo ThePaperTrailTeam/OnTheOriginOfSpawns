@@ -58,7 +58,7 @@ This script needs Pillow.
 import json
 import os
 
-from make_gene_marks import Mark as TextureMark
+from make_gene_marks import Mark as TextureMark, noise100
 from make_husk_marks import MODEL_DIR, paint_box, save_model
 from make_zombified_piglin_marks import box_faces, model_image, write_all
 
@@ -123,6 +123,12 @@ LAYERS = {"layer0": LAYER0, "layer1": LAYER1, "layer2": LAYER2}
 def bristles(layer, face, test=lambda col, row: True):
     return [at(LAYERS[layer], face, c, r) for c, r in BRISTLES[(layer, face)] if test(c, r)]
 
+
+# The pale tints that stay lighter than the gray skin. The lightest skin is
+# a luma of 165, and a pale mark must be lighter than it to read by value.
+EGG_PALE = "#F0E8D4"
+EGG_SHINE = "#FAF6EE"
+FRINGE = "#DCD6CE"
 
 # The head.
 
@@ -273,20 +279,24 @@ def deep_lodge():
 
 def wake_bite():
     # A white fringe on the back: the high bristles of the front of layer0
-    # are a very light warm gray. Pure white looks like holes on a white
-    # background, and the cream of Stone Seed and Egg Lodge is for eggs.
-    pale = Mark("#D8D2CA")
-    pale.put(bristles("layer0", "front", lambda c, r: r <= 3))
+    # are a very light warm gray, lighter than the skin. Pure white looks
+    # like holes on a white background, and the cream of Stone Seed and Egg
+    # Lodge is for eggs.
+    pale = Mark(FRINGE)
+    for p in bristles("layer0", "front", lambda c, r: r <= 3):
+        pale.put(p, 225 + noise100(p[0], p[1], 9204) * 30 // 100)
     return [pale]
 
 
 def stone_seed():
     # Small white eggs on the back: the bristles of layer1 are small, cream
-    # eggs.
-    egg = Mark("#F4ECD0")
+    # eggs, lighter than the gray skin.
+    egg = Mark(EGG_PALE)
     shade = Mark("#D8CCA4")
-    egg.put(bristles("layer1", "back"))
-    shade.put(bristles("layer1", "front"))
+    for p in bristles("layer1", "back"):
+        egg.put(p, 225 + noise100(p[0], p[1], 9202) * 30 // 100)
+    for p in bristles("layer1", "front"):
+        shade.put(p, 225 + noise100(p[0], p[1], 9203) * 30 // 100)
     return [egg, shade]
 
 
@@ -336,13 +346,19 @@ def nest_alarm():
 
 def egg_sac():
     # Pale, swollen sides: the middle of the sides of segment2 is pale, with a
-    # bright shine, so that the sides look swollen.
-    pale = Mark("#E8E0D0")
-    shine = Mark("#FFFFFF")
-    pale.put(sides(S2, (1, 2), (2,)))
-    pale.put(side(S2, 1, 1))
+    # bright shine, so that the sides look swollen. The pale is lighter than
+    # the gray skin, and a dark crease under it marks the swell.
+    pale = Mark(EGG_PALE)
+    shine = Mark(EGG_SHINE)
+    crease = Mark("#3E3C40", alpha=200)
+    pale.put(sides(S2, (1, 2), (2,)), 230)
+    pale.put(side(S2, 1, 1), 245)
     shine.put(side(S2, 2, 1))
-    return [pale, shine]
+    x0, y0, w, h = S2["right"]
+    if h > 3:
+        crease.put(sides(S2, (1,), (3,)), 220)
+        crease.put(side(S2, 2, 3)[:1], 190)
+    return [pale, shine, crease]
 
 
 def cobble_skin():
@@ -391,9 +407,11 @@ def shell_slip():
 
 
 def rust_bite():
-    # Orange flecks: the low bristles of the front of layer0 are orange.
-    fleck = Mark("#A87050")
-    fleck.put(bristles("layer0", "front", lambda c, r: r >= 4))
+    # Orange flecks: the low bristles of the front of layer0 are a dark rust
+    # orange, darker than the gray bristles, so that they read by value.
+    fleck = Mark("#8A4424")
+    for p in bristles("layer0", "front", lambda c, r: r >= 4):
+        fleck.put(p, 215 + noise100(p[0], p[1], 9201) * 40 // 100)
     return [fleck]
 
 
@@ -512,4 +530,5 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="silverfish genes",
-              texture="assets/minecraft/textures/entity/silverfish/silverfish.png")
+              texture="assets/minecraft/textures/entity/silverfish/silverfish.png",
+              keep=(EGG_PALE, EGG_SHINE, "#D8CCA4", FRINGE))
