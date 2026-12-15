@@ -5,13 +5,22 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
+import io.github.stivengjekaj.originofspawns.client.screen.LabScreen;
 import io.github.stivengjekaj.originofspawns.client.screen.NotebookScreen;
+import io.github.stivengjekaj.originofspawns.client.screen.SequencerScreen;
 import io.github.stivengjekaj.originofspawns.evolution.ArmsRaces;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.evolution.Parasites;
 import io.github.stivengjekaj.originofspawns.finch.Beak;
+import io.github.stivengjekaj.originofspawns.fossil.FossilData;
+import io.github.stivengjekaj.originofspawns.fossil.FossilItem;
+import io.github.stivengjekaj.originofspawns.fossil.FossilKind;
+import io.github.stivengjekaj.originofspawns.fossil.FoundFossils;
 import io.github.stivengjekaj.originofspawns.finch.FeatherColor;
 import io.github.stivengjekaj.originofspawns.finch.Finch;
 import io.github.stivengjekaj.originofspawns.galapagos.BeagleStructure;
@@ -19,15 +28,26 @@ import io.github.stivengjekaj.originofspawns.galapagos.GalapagosLayout;
 import io.github.stivengjekaj.originofspawns.galapagos.GalapagosTemplatePiece;
 import io.github.stivengjekaj.originofspawns.galapagos.IsleKind;
 import io.github.stivengjekaj.originofspawns.galapagos.IslePiece;
+import io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.LabBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.Museums;
+import io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenData;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlock;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenJars;
 import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
+import io.github.stivengjekaj.originofspawns.registry.ModBlocks;
 import io.github.stivengjekaj.originofspawns.registry.ModEntities;
 import io.github.stivengjekaj.originofspawns.registry.ModItems;
+import io.github.stivengjekaj.originofspawns.society.Naturalist;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -35,9 +55,12 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -45,15 +68,18 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Takes the pictures of the wiki pages "Mobs against mobs" and "The voyage". It runs only when the environment
+ * Takes the pictures of the wiki pages "Mobs against mobs", "The voyage", and "Fossils and the museum". It runs only
+ * when the environment
  * variable ORIGINOFSPAWNS_WIKI_SCENES is set, and writes the pictures to build/wiki_scenes.
  *
  * <p>It builds a sea on the flat test world, places a Galapagos and the wreck of the Beagle in it, and poses a finch
- * of each beak and a cow with a parasite. Then it gives the world an arms race of wolves against skeletons and opens
- * the Arms races and Parasites tabs of the notebook.
+ * of each beak and a cow with a parasite. It places a museum with full cases and a curator, and a bench with a
+ * sequencer, a lab, and jars. Then it gives the world an arms race of wolves against skeletons and opens the Arms
+ * races, Parasites, and Fossils pages of the notebook, the sequencer, and the lab.
  */
 final class WikiScenes {
 	private static final Path OUTPUT = projectRoot().resolve("build/wiki_scenes");
@@ -116,8 +142,11 @@ final class WikiScenes {
 			}
 			finches(context, singleplayer, center.offset(SEA_REACH + 40, 0, 0));
 			parasite(context, singleplayer, center.offset(SEA_REACH + 90, 0, 30));
+			museum(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 0));
+			bench(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 40));
 			setHud(context, false);
 			notebook(context, singleplayer);
+			machines(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 40));
 		}
 	}
 
@@ -280,6 +309,9 @@ final class WikiScenes {
 			context.waitTicks(5);
 			shoot(context, "book_world_" + tab.name().toLowerCase(java.util.Locale.ROOT), false);
 		}
+		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).show(NotebookScreen.Chapter.FOSSILS));
+		context.waitTicks(5);
+		shoot(context, "book_fossils", false);
 		context.setScreen(() -> null);
 	}
 
@@ -324,8 +356,214 @@ final class WikiScenes {
 			Parasites.see(player, mob);
 			mob.discard();
 		}
+		zombiePool(server);
+		player.setAttached(FoundFossils.FOUND, List.of(
+				fossilData("zombie", "temperate", 5L, FossilKind.COMMON, "horde", true, false),
+				fossilData("zombie", "temperate", 25L, FossilKind.COMMON, "tank", false, false),
+				fossilData("zombie", "temperate", 40L, FossilKind.LAST, "stalker", true, true),
+				fossilData("skeleton", "cold", 15L, FossilKind.BOUNDARY, null, false, false)));
 		// A change inside the attachment does not sync. A new attachment syncs, so the client knows the first start.
 		player.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PLAYER, PlayerEvolution.of(player).copy());
+	}
+
+	/** The genes of the zombie fossils of the scenes, by family. The horde and the tank live on, the stalker is lost. */
+	private static final Map<String, List<String>> ZOMBIE_GENES = Map.of(
+			"horde", List.of("packcaller", "rally", "grave_call"),
+			"tank", List.of("ironhide", "stoneblood", "thickskull"),
+			"stalker", List.of("nightborn", "lurker", "hush"));
+
+	private static FossilData fossilData(String species, String place, long day, FossilKind kind, String family,
+			boolean sequenced, boolean lost) {
+		FamilyResult result = family == null ? FamilyResult.NEUTRAL : new FamilyResult(FamilyResult.Kind.MAJOR,
+				Optional.of(OriginOfSpawns.id(species + "/" + family)), Optional.empty());
+		List<Identifier> genes = species.equals("zombie") && family != null
+				? ZOMBIE_GENES.get(family).stream().map(OriginOfSpawns::id).toList() : List.of();
+		return new FossilData(Identifier.withDefaultNamespace(species), place, day, kind, genes, result, Optional.empty(),
+				Optional.empty(), sequenced, lost);
+	}
+
+	private static ItemStack fossil(String species, String place, long day, FossilKind kind, String family, boolean lost) {
+		return FossilItem.of(fossilData(species, place, day, kind, family, lost, lost));
+	}
+
+	/**
+	 * Makes the horde and the tank genes common in the zombies of the temperate biomes, and the stalker genes rare, so
+	 * that only the stalker fossils are lost.
+	 */
+	private static void zombiePool(MinecraftServer server) {
+		GenePools pools = GenePools.get(server);
+		Identifier zombie = Identifier.withDefaultNamespace("zombie");
+		ZOMBIE_GENES.forEach((family, genes) -> genes.forEach(gene -> pools.setFrequency(zombie, BiomeCategory.TEMPERATE,
+				OriginOfSpawns.id(gene), family.equals("stalker") ? 0.01F : 0.3F)));
+	}
+
+	private static ItemStack jar(ServerLevel level, EntityType<? extends Mob> type, BlockPos at) {
+		Mob mob = type.create(level, EntitySpawnReason.COMMAND);
+		mob.snapTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+		level.addFreshEntity(mob);
+		return SpecimenJars.with(new ItemStack(ModItems.SPECIMEN_JAR), SpecimenJars.catchMob(level, mob, SpecimenData.EMPTY));
+	}
+
+	/**
+	 * Places the plains museum on the flat ground, fills its cases with fossils and jars, and puts a curator at the
+	 * lectern. Then it takes the museum from the street, the hall from the door, and the label of a case.
+	 */
+	private static void museum(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos origin) {
+		singleplayer.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			zombiePool(s);
+			var template = level.getStructureTemplateManager().getOrCreate(Museums.template("plains"));
+			for (int x = -6; x < template.getSize().getX() + 6; x++) {
+				for (int z = -6; z < template.getSize().getZ() + 6; z++) {
+					level.getChunk(origin.offset(x, 0, z));
+				}
+			}
+			template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.getRandom(), FLAGS);
+			// A village turns its jigsaw blocks into their final state. Here the jigsaw stays, so the ground takes its place.
+			for (BlockPos pos : BlockPos.betweenClosed(origin, origin.offset(template.getSize()).offset(-1, -1, -1))) {
+				if (level.getBlockState(pos).is(Blocks.JIGSAW)) {
+					level.setBlock(pos, pos.getY() <= origin.getY() ? Blocks.GRASS_BLOCK.defaultBlockState()
+							: Blocks.AIR.defaultBlockState(), FLAGS);
+				}
+			}
+			// The cases, from the front of the hall to the back. A set of 3 zombie families stands in the front row.
+			List<ItemStack> items = new ArrayList<>(List.of(
+					fossil("zombie", "temperate", 5L, FossilKind.COMMON, "horde", false),
+					fossil("zombie", "temperate", 25L, FossilKind.COMMON, "tank", false),
+					fossil("zombie", "temperate", 40L, FossilKind.LAST, "stalker", true),
+					fossil("skeleton", "cold", 15L, FossilKind.BOUNDARY, "marksman", false),
+					jar(level, EntityTypes.CHICKEN, origin.above(20)),
+					fossil("spider", "hot", 10L, FossilKind.COMMON, "weaver", false),
+					jar(level, EntityTypes.RABBIT, origin.above(20)),
+					fossil("creeper", "wet", 30L, FossilKind.COMMON, null, false),
+					fossil("cow", "temperate", 20L, FossilKind.COMMON, null, false),
+					jar(level, EntityTypes.FROG, origin.above(20))));
+			List<DisplayCaseBlockEntity> cases = new ArrayList<>();
+			for (BlockPos pos : BlockPos.betweenClosed(origin, origin.offset(template.getSize()).offset(-1, -1, -1))) {
+				if (level.getBlockEntity(pos) instanceof DisplayCaseBlockEntity display) {
+					cases.add(display);
+				}
+			}
+			// The front row has the low x. The case of the curator is at the back, at x 12.
+			cases.sort(java.util.Comparator.comparingInt((DisplayCaseBlockEntity c) -> c.getBlockPos().getX())
+					.thenComparingInt(c -> c.getBlockPos().getZ()));
+			for (DisplayCaseBlockEntity display : cases) {
+				display.clearFillFromRecord();
+				if (display.getBlockPos().getX() - origin.getX() < 12 && !items.isEmpty()) {
+					display.setItem(items.removeFirst());
+				}
+			}
+			Villager curator = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+			var professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
+			curator.setVillagerData(curator.getVillagerData().withProfession(professions.getOrThrow(Naturalist.KEY)).withLevel(3));
+			curator.setNoAi(true);
+			curator.snapTo(origin.getX() + 9.5, origin.getY() + 1.0, origin.getZ() + 12.5, 180.0F, 0.0F);
+			curator.setYHeadRot(200.0F);
+			curator.setYBodyRot(200.0F);
+			level.addFreshEntity(curator);
+		});
+		Vec3 door = new Vec3(origin.getX() + 2.0, origin.getY() + 2.5, origin.getZ() + 7.5);
+		look(context, singleplayer, door.add(-11.0, 4.5, -7.0), door.add(4.0, 0.0, 0.0), 300);
+		shoot(context, "museum_outside", true);
+		context.runOnClient(client -> client.options.fov().set(85));
+		Vec3 hall = new Vec3(origin.getX() + 9.0, origin.getY() + 1.2, origin.getZ() + 7.5);
+		look(context, singleplayer, new Vec3(origin.getX() + 3.5, origin.getY() + 4.2, origin.getZ() + 1.5), hall);
+		shoot(context, "museum_hall", true);
+		context.runOnClient(client -> client.options.fov().set(50));
+		Vec3 front = new Vec3(origin.getX() + 6.5, origin.getY() + 1.5, origin.getZ() + 4.5);
+		look(context, singleplayer, front.add(-2.6, 0.9, 0.0), front);
+		shoot(context, "museum_case", true);
+		// A spectator does not aim at blocks, so the label needs a player in creative mode that flies.
+		singleplayer.getServer().runOnServer(s -> {
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.setGameMode(GameType.CREATIVE);
+			player.getAbilities().flying = true;
+			player.onUpdateAbilities();
+			// The mob info panel shows while the player holds the notebook.
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BEAGLE_NOTEBOOK));
+		});
+		setHud(context, false);
+		look(context, singleplayer, front.add(-2.6, 0.9, 0.0), front, 40);
+		shoot(context, "museum_case_label", true);
+		setHud(context, true);
+		singleplayer.getServer().runOnServer(s -> s.getPlayerList().getPlayers().getFirst().setGameMode(GameType.SPECTATOR));
+		context.runOnClient(client -> client.options.fov().set(70));
+	}
+
+	/**
+	 * Places a sequencer, a lab, and 3 jars on a bench, and takes a picture of them.
+	 */
+	private static void bench(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos at) {
+		singleplayer.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			for (int x = -3; x <= 3; x++) {
+				for (int z = -2; z <= 2; z++) {
+					level.setBlock(at.offset(x, 0, z), Blocks.POLISHED_ANDESITE.defaultBlockState(), FLAGS);
+				}
+			}
+			level.setBlock(at.offset(-1, 1, 0), ModBlocks.SEQUENCER.defaultBlockState(), FLAGS);
+			level.setBlock(at.offset(1, 1, 0), ModBlocks.LAB.defaultBlockState(), FLAGS);
+			level.setBlock(at.offset(0, 1, 1), ModBlocks.DISPLAY_CASE.defaultBlockState(), FLAGS);
+			if (level.getBlockEntity(at.offset(0, 1, 1)) instanceof DisplayCaseBlockEntity display) {
+				display.setItem(fossil("zombie", "temperate", 40L, FossilKind.LAST, "stalker", true));
+			}
+			int each = 0;
+			for (var type : List.of(EntityTypes.CHICKEN, EntityTypes.RABBIT, EntityTypes.BEE)) {
+				BlockPos pos = at.offset(-2 + each * 2, 1, 2);
+				ItemStack stack = jar(level, type, pos.above(20));
+				SpecimenData data = SpecimenJars.data(stack);
+				level.setBlock(pos, ModBlocks.SPECIMEN_JAR.defaultBlockState().setValue(SpecimenJarBlock.CONTENTS, data.contents()),
+						FLAGS);
+				if (level.getBlockEntity(pos) instanceof SpecimenJarBlockEntity placed) {
+					placed.setData(data);
+				}
+				each++;
+			}
+		});
+		context.runOnClient(client -> client.options.fov().set(50));
+		Vec3 target = new Vec3(at.getX() + 0.5, at.getY() + 1.4, at.getZ() + 1.0);
+		look(context, singleplayer, target.add(0.0, 2.4, 5.2), target);
+		shoot(context, "museum_bench", true);
+		context.runOnClient(client -> client.options.fov().set(70));
+	}
+
+	/**
+	 * Opens the sequencer with a fossil and the lab with a fossil and emeralds, and takes a picture of each screen
+	 * while it works.
+	 */
+	private static void machines(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos at) {
+		BlockPos sequencer = at.offset(-1, 1, 0);
+		BlockPos lab = at.offset(1, 1, 0);
+		singleplayer.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			player.setGameMode(GameType.CREATIVE);
+			player.connection.teleport(at.getX() + 0.5, at.getY() + 1.0, at.getZ() - 2.5, 0.0F, 30.0F);
+			if (level.getBlockEntity(sequencer) instanceof SequencerBlockEntity machine) {
+				machine.setItem(SequencerBlockEntity.IN, fossil("zombie", "temperate", 40L, FossilKind.LAST, "stalker", true));
+				machine.setItem(SequencerBlockEntity.DUST, new ItemStack(Items.REDSTONE, 12));
+				machine.setReader(player.getUUID());
+				player.openMenu(machine);
+			}
+		});
+		context.waitForScreen(SequencerScreen.class);
+		context.waitTicks(200);
+		shoot(context, "screen_sequencer", false);
+		context.setScreen(() -> null);
+		singleplayer.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
+			if (level.getBlockEntity(lab) instanceof LabBlockEntity machine) {
+				machine.setItem(LabBlockEntity.FOSSIL, fossil("zombie", "temperate", 40L, FossilKind.LAST, "stalker", true));
+				machine.setItem(LabBlockEntity.EMERALDS, new ItemStack(Items.EMERALD, 16));
+				machine.setItem(LabBlockEntity.STAR, new ItemStack(Items.NETHER_STAR));
+				player.openMenu(machine);
+			}
+		});
+		context.waitForScreen(LabScreen.class);
+		context.waitTicks(1200);
+		shoot(context, "screen_lab", false);
+		context.setScreen(() -> null);
 	}
 
 	private static void look(ClientGameTestContext context, TestSingleplayerContext singleplayer, Vec3 eye, Vec3 at) {
