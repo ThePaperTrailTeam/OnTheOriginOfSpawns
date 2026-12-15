@@ -23,6 +23,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -31,6 +32,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -116,9 +118,11 @@ public final class Parasites {
 		}
 
 		private final List<String> hosts;
+		private final TagKey<EntityType<?>> tag;
 
 		Kind(String... hosts) {
 			this.hosts = List.of(hosts);
+			this.tag = TagKey.create(Registries.ENTITY_TYPE, OriginOfSpawns.id("parasite/" + name().toLowerCase(Locale.ROOT)));
 		}
 
 		public List<String> hosts() {
@@ -131,11 +135,29 @@ public final class Parasites {
 		}
 
 		/**
-		 * Returns the kind of parasite of a species, if it has one.
+		 * Returns the entity type tag that gives this kind to more species, such as the mobs of another mod:
+		 * {@code originofspawns:parasite/<kind>}.
+		 */
+		public TagKey<EntityType<?>> tag() {
+			return tag;
+		}
+
+		/**
+		 * Returns the kind of parasite of a species, if it has one. A species of the game has its kind in the code. A
+		 * data pack gives a kind to another species with the tag of the kind. The first tag in the order of the kinds
+		 * wins.
 		 */
 		public static Optional<Kind> of(EntityType<?> type) {
 			Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-			return id.getNamespace().equals("minecraft") ? Optional.ofNullable(BY_HOST.get(id.getPath())) : Optional.empty();
+			if (id.getNamespace().equals("minecraft") && BY_HOST.containsKey(id.getPath())) {
+				return Optional.of(BY_HOST.get(id.getPath()));
+			}
+			for (Kind kind : values()) {
+				if (type.builtInRegistryHolder().is(kind.tag)) {
+					return Optional.of(kind);
+				}
+			}
+			return Optional.empty();
 		}
 	}
 

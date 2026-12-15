@@ -64,4 +64,22 @@ public class ParasiteKindsTest {
 		helper.assertTrue(bat.getDeltaMovement().x > 0.0, "the bat moves away from the cat: " + bat.getDeltaMovement());
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aTagOfADataPackGivesAKindToAnotherSpecies(GameTestHelper helper) {
+		// The test data pack puts the snow golem, a species with no kind in the code, in the tag of Void Louse. It
+		// stands in for a mob of another mod.
+		helper.assertValueEqual(Parasites.Kind.VOID_LOUSE.tag().location().toString(), "originofspawns:parasite/void_louse",
+				"the id of the tag");
+		helper.assertValueEqual(Parasites.Kind.of(EntityTypes.SNOW_GOLEM), java.util.Optional.of(Parasites.Kind.VOID_LOUSE),
+				"the tag gives the snow golem Void Louse");
+		helper.assertValueEqual(Parasites.Kind.of(EntityTypes.MOOSHROOM), java.util.Optional.empty(),
+				"a species with no kind and no tag has no parasite");
+		helper.assertValueEqual(Parasites.Kind.of(EntityTypes.COW), java.util.Optional.of(Parasites.Kind.WARBLE_FLY),
+				"a species of the game keeps its kind");
+		var golem = mob(helper, EntityTypes.SNOW_GOLEM, new Vec3(1.5, 1.0, 1.5));
+		Parasites.infect(golem, helper.getLevel());
+		helper.assertTrue(golem.getAttachedOrElse(ModAttachments.PARASITE, null) != null, "the snow golem catches it");
+		helper.succeed();
+	}
 }
