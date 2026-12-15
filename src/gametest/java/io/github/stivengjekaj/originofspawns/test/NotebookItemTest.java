@@ -82,4 +82,17 @@ public class NotebookItemTest {
 				.getOrThrow(), merged, "the copy survives a save");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aShareGivesTheNamedLinesOfTheOtherBreeders(GameTestHelper helper) {
+		var line = new NotebookCopy.SharedLine(java.util.UUID.randomUUID(), "Oakmane", "Alex");
+		NotebookCopy a = new NotebookCopy(DiscoveredFamilies.NONE, Set.of(), Map.of());
+		NotebookCopy b = new NotebookCopy(DiscoveredFamilies.NONE, Set.of(), Map.of(), Set.of(line));
+		helper.assertValueEqual(a.newPages(b), 1, "a line of another breeder is a new page");
+		helper.assertValueEqual(a.merge(b).lines(), Set.of(line), "the share gives the line, with its breeder");
+		var ops = net.minecraft.nbt.NbtOps.INSTANCE;
+		helper.assertValueEqual(NotebookCopy.CODEC.parse(ops, NotebookCopy.CODEC.encodeStart(ops, b).getOrThrow())
+				.getOrThrow().lines(), Set.of(line), "the line survives a save");
+		helper.succeed();
+	}
 }

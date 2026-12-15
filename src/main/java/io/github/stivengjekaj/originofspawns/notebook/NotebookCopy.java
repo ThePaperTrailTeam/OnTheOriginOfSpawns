@@ -23,29 +23,56 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 /**
- * The pages that a Beagle Notebook item carries: the known and the seen families, the known genes, and the
- * observed species with their biome categories.
+ * The pages that a Beagle Notebook item carries: the known and the seen families, the known genes, the
+ * observed species with their biome categories, and the named lines of breeders.
  */
-public record NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, Map<Identifier, Set<String>> observed) {
+public record NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, Map<Identifier, Set<String>> observed,
+		Set<SharedLine> lines) {
 	public static final NotebookCopy EMPTY = new NotebookCopy(DiscoveredFamilies.NONE, Set.of(), Map.of());
+
+	/**
+	 * A named line of a breeder, as the Royal Society shares it.
+	 */
+	public record SharedLine(UUID breeder, String name, String breederName) {
+		public static final Codec<SharedLine> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				UUIDUtil.CODEC.fieldOf("breeder").forGetter(SharedLine::breeder),
+				Codec.STRING.fieldOf("name").forGetter(SharedLine::name),
+				Codec.STRING.fieldOf("breeder_name").forGetter(SharedLine::breederName)
+		).apply(instance, SharedLine::new));
+
+		public static final StreamCodec<RegistryFriendlyByteBuf, SharedLine> STREAM_CODEC = StreamCodec.composite(
+				UUIDUtil.STREAM_CODEC.cast(), SharedLine::breeder,
+				ByteBufCodecs.STRING_UTF8.cast(), SharedLine::name,
+				ByteBufCodecs.STRING_UTF8.cast(), SharedLine::breederName,
+				SharedLine::new);
+	}
+
+	public NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, Map<Identifier, Set<String>> observed) {
+		this(families, genes, observed, Set.of());
+	}
 
 	public static final Codec<NotebookCopy> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			DiscoveredFamilies.CODEC.optionalFieldOf("families", DiscoveredFamilies.NONE).forGetter(NotebookCopy::families),
 			Identifier.CODEC.listOf().optionalFieldOf("genes", List.of()).forGetter(copy -> sorted(copy.genes())),
 			Codec.unboundedMap(Identifier.CODEC, Codec.STRING.listOf()).optionalFieldOf("observed", Map.of())
-					.forGetter(copy -> lists(copy.observed()))
-	).apply(instance, (families, genes, observed) -> new NotebookCopy(families, Set.copyOf(genes), sets(observed))));
+					.forGetter(copy -> lists(copy.observed())),
+			SharedLine.CODEC.listOf().optionalFieldOf("lines", List.of()).forGetter(copy -> List.copyOf(copy.lines()))
+	).apply(instance, (families, genes, observed, lines) -> new NotebookCopy(families, Set.copyOf(genes), sets(observed),
+			Set.copyOf(lines))));
 
 	public static final StreamCodec<RegistryFriendlyByteBuf, NotebookCopy> STREAM_CODEC = StreamCodec.composite(
 			DiscoveredFamilies.STREAM_CODEC, NotebookCopy::families,
 			Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).cast(), copy -> sorted(copy.genes()),
 			ByteBufCodecs.map(HashMap::new, Identifier.STREAM_CODEC.cast(),
 					ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()).cast()).cast(), copy -> new HashMap<>(lists(copy.observed())),
-			(families, genes, observed) -> new NotebookCopy(families, Set.copyOf(genes), sets(observed)));
+			SharedLine.STREAM_CODEC.apply(ByteBufCodecs.list()), copy -> List.copyOf(copy.lines()),
+			(families, genes, observed, lines) -> new NotebookCopy(families, Set.copyOf(genes), sets(observed),
+					Set.copyOf(lines)));
 
 	public NotebookCopy {
 		genes = Set.copyOf(genes);
 		observed = Map.copyOf(observed);
+		lines = Set.copyOf(lines);
 	}
 
 	private static List<Identifier> sorted(Set<Identifier> ids) {
@@ -71,8 +98,13 @@ public record NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, M
 		PlayerEvolution data = PlayerEvolution.of(player);
 		Map<Identifier, Set<String>> observed = new HashMap<>();
 		data.notes.observed().forEach((species, categories) -> observed.put(species, Set.copyOf(categories)));
+		Set<SharedLine> lines = new HashSet<>(player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of()));
+		for (String name : io.github.stivengjekaj.originofspawns.evolution.BreedingLines.get(player.level().getServer())
+				.lines(player.getUUID())) {
+			lines.add(new SharedLine(player.getUUID(), name, player.getGameProfile().name()));
+		}
 		return new NotebookCopy(player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE),
-				data.knownGenes, observed);
+				data.knownGenes, observed, lines);
 	}
 
 	/**
@@ -89,7 +121,9 @@ public record NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, M
 		observed.forEach((species, categories) -> allObserved.put(species, new HashSet<>(categories)));
 		other.observed.forEach((species, categories) -> allObserved.computeIfAbsent(species, key -> new HashSet<>())
 				.addAll(categories));
-		return new NotebookCopy(new DiscoveredFamilies(known, seen), allGenes, allObserved);
+		Set<SharedLine> allLines = new HashSet<>(lines);
+		allLines.addAll(other.lines);
+		return new NotebookCopy(new DiscoveredFamilies(known, seen), allGenes, allObserved, allLines);
 	}
 
 	/**
@@ -110,6 +144,11 @@ public record NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, M
 		}
 		for (Identifier gene : other.genes) {
 			if (!genes.contains(gene)) {
+				count++;
+			}
+		}
+		for (SharedLine line : other.lines) {
+			if (!lines.contains(line)) {
 				count++;
 			}
 		}
@@ -143,6 +182,8 @@ public record NotebookCopy(DiscoveredFamilies families, Set<Identifier> genes, M
 		merged.observed().forEach((species, categories) -> observed.put(species, new ArrayList<>(categories.stream().sorted().toList())));
 		data.notes = new PlayerEvolution.Notes(data.notes.records(), observed);
 		data.save(player);
+		player.setAttached(ModAttachments.SHARED_LINES, merged.lines().stream()
+				.filter(line -> !line.breeder().equals(player.getUUID())).toList());
 		PlayerKnowledge.update(player);
 		Records.checkHybrids(player);
 		return count;

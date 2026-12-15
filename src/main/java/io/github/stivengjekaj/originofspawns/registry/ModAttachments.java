@@ -670,6 +670,13 @@ public final class ModAttachments {
 	public static final AttachmentType<Long> FOUNDER_RELEASED = AttachmentRegistry.create(OriginOfSpawns.id("founder_released"));
 
 	/**
+	 * The named lines of other breeders that the player got from a share at the Royal Society desk.
+	 */
+	public static final AttachmentType<java.util.List<io.github.stivengjekaj.originofspawns.notebook.NotebookCopy.SharedLine>>
+			SHARED_LINES = AttachmentRegistry.createPersistent(OriginOfSpawns.id("shared_lines"),
+					io.github.stivengjekaj.originofspawns.notebook.NotebookCopy.SharedLine.CODEC.listOf());
+
+	/**
 	 * The jukebox that a mob flies to, and the game time when it stops.
 	 */
 	public static final AttachmentType<net.minecraft.core.BlockPos> JUKEBOX_TARGET =

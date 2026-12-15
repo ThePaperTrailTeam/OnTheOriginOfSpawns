@@ -56,6 +56,22 @@ public class PedigreeView {
 		return screen.pedigree().lines();
 	}
 
+	/**
+	 * Returns the y of an entry of the list. The shared lines come under the header "From the Royal Society".
+	 */
+	private int entryY(int index) {
+		List<PedigreePages.Line> lines = lines();
+		int y = screen.leftBodyTop() + index * ENTRY_HEIGHT;
+		for (int i = 0; i <= index && i < lines.size(); i++) {
+			if (lines.get(i).breeder().isPresent()) {
+				return y + SHARED_HEADER;
+			}
+		}
+		return y;
+	}
+
+	private static final int SHARED_HEADER = 12;
+
 	private Optional<PedigreePages.Line> line() {
 		List<PedigreePages.Line> lines = lines();
 		return lines.isEmpty() ? Optional.empty() : Optional.of(lines.get(Math.clamp(selected, 0, lines.size() - 1)));
@@ -121,10 +137,9 @@ public class PedigreeView {
 
 	public void init() {
 		List<PedigreePages.Line> lines = lines();
-		int y = screen.leftBodyTop();
 		for (int i = 0; i < lines.size(); i++) {
 			int index = i;
-			screen.hit(screen.leftX(), y + i * ENTRY_HEIGHT, screen.pageWidth(), ENTRY_HEIGHT - 1, null, ignored -> {
+			screen.hit(screen.leftX(), entryY(i), screen.pageWidth(), ENTRY_HEIGHT - 1, null, ignored -> {
 				if (index != selected) {
 					screen.turnPage();
 				}
@@ -179,10 +194,18 @@ public class PedigreeView {
 		}
 		for (int i = 0; i < lines.size(); i++) {
 			PedigreePages.Line line = lines.get(i);
-			int rowY = y + i * ENTRY_HEIGHT;
+			int rowY = entryY(i);
+			if (line.breeder().isPresent() && (i == 0 || lines.get(i - 1).breeder().isEmpty())) {
+				BookArt.line(graphics, x, rowY - SHARED_HEADER - 1, x + screen.pageWidth(), rowY - SHARED_HEADER - 1,
+						BookArt.FADED_INK);
+				graphics.text(font, Component.translatable(KEYS + "shared"), x, rowY - SHARED_HEADER + 1, BookArt.FADED_INK,
+						false);
+			}
 			face(graphics, line.species(), x, rowY, false, false);
 			int color = i == selected ? BookArt.INK : BookArt.FADED_INK;
-			graphics.text(font, BookArt.fit(font, line.name(), screen.pageWidth() - 30), x + 20, rowY, color, false);
+			String title = line.breeder().map(breeder -> Component.translatable(KEYS + "by", line.name(), breeder).getString())
+					.orElse(line.name());
+			graphics.text(font, BookArt.fit(font, title, screen.pageWidth() - 30), x + 20, rowY, color, false);
 			graphics.text(font, Component.translatable(KEYS + "entry", speciesName(line.species()), line.generation()), x + 20,
 					rowY + 9, BookArt.FADED_INK, false);
 			if (i == selected) {
