@@ -72,19 +72,21 @@ $("sim-cats").addEventListener("click", (e) => {
   document.querySelectorAll("#sim-cats [data-cat]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   render();
 });
+const KILLS = 100;
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".sim-pressures [data-pressure]");
   if (!b) return;
   const p = pool();
   const hit = new Set();
-  for (let i = 0; i < 5; i++) {
+  // One click is 100 deaths: with the default rate of 0.001, 5 deaths barely move a gene.
+  for (let i = 0; i < KILLS; i++) {
     for (const g of mine()) {
       if (g.counters !== b.dataset.pressure) continue;
       p[g.id] += g.rates.selection * (1 - p[g.id]);
       hit.add(g.id);
     }
   }
-  state.deaths[key()] = (state.deaths[key()] || 0) + 5;
+  state.deaths[key()] = (state.deaths[key()] || 0) + KILLS;
   render(hit);
 });
 $("sim-day").addEventListener("click", () => {

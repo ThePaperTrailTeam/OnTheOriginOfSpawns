@@ -15,6 +15,10 @@ const m2d = site.worldRules.milestone;
 const m5 = site.roadmap.find((r) => r.key === "Milestone 5");
 const w2d = m2d.done ? { status: "released", text: undefined } : { status: "development", text: `${m2d.key}, in development` };
 const genesFor = (p) => site.genes.filter((g) => g.counters === p);
+const rates = site.geneDefaults;
+const toSixty = (rate) => Math.round(Math.log(0.4) / Math.log(1 - rate) / 100) * 100;
+const fast = site.genes.filter((g) => g.rates.selection > rates.selection);
+const fastExample = fast.find((g) => g.id === "cinder") || fast[0];
 ---
 <Layout title="Evolution" description="How the gene pools of On the Origin of Spawns change from the causes of death.">
   <PageHeader eyebrow="How evolution works" title="Natural selection, one kill at a time">
@@ -74,19 +78,19 @@ const genesFor = (p) => site.genes.filter((g) => g.counters === p);
       <div class="grid grid-4">
         <div class="card">
           <h3>Selection</h3>
-          <p class="muted">Each death raises the gene that counters its pressure by 2% of the distance to 100%.</p>
-          <code class="formula">f = f + 0.02 &times; (1 &minus; f)</code>
-          <p class="muted small">About 50 fire deaths take Cinder from 0% to about 60%.</p>
+          <p class="muted">Each death raises the gene that counters its pressure by {pct(rates.selection)} of the distance to 100%, on Normal. Easy is half as fast, Hard is 1.5 times as fast, and Peaceful stops it. See <a href={url("world-rules/")}>the speed of evolution</a>.</p>
+          <code class="formula">f = f + {rates.selection} &times; speed &times; (1 &minus; f)</code>
+          <p class="muted small">On Normal, about {toSixty(rates.selection)} deaths take a gene from 0% to 60%.{fastExample && ` ${fast.length} genes, as ${fastExample.name}, rise ${Math.round(fastExample.rates.selection / rates.selection)} times as fast: about ${toSixty(fastExample.rates.selection)} deaths.`}</p>
         </div>
         <div class="card">
           <h3>Mutation</h3>
-          <p class="muted">Each gene has a small chance to go to a new mob, also at 0%. The default chance is {pct(0.003)}.</p>
+          <p class="muted">Each gene has a small chance to go to a new mob, also at 0%. The default chance is {pct(rates.mutation)}.</p>
           <code class="formula">chance = max(f, mutation rate)</code>
         </div>
         <div class="card">
           <h3>Decay</h3>
-          <p class="muted">Each Minecraft day, decay lowers each frequency by 1% of its value. When players stop a cause of death, its gene fades slowly.</p>
-          <code class="formula">f = f &times; (1 &minus; 0.01)</code>
+          <p class="muted">Each Minecraft day, decay lowers each frequency by {pct(rates.decay)} of its value. When players stop a cause of death, its gene fades slowly.</p>
+          <code class="formula">f = f &times; (1 &minus; {rates.decay})</code>
         </div>
         <div class="card">
           <h3>The 5-gene limit</h3>
@@ -111,7 +115,7 @@ const genesFor = (p) => site.genes.filter((g) => g.counters === p);
             </div>
           </div>
           <div class="control">
-            <div class="control-label">Kill 5 mobs by</div>
+            <div class="control-label">Kill 100 mobs by</div>
             {site.species.map((sp, i) => (
               <div class="row sim-pressures" data-species-panel={sp.id} hidden={i !== 0}>
                 {site.pressures.filter((p) => p.species.includes(sp.id)).map((p) => (

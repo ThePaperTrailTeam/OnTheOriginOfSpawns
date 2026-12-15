@@ -270,6 +270,19 @@ function shotOf(sp, kind, name) {
   return { front: base + "-front.png", back: back ? base + "-back.png" : null, wide };
 }
 
+// The default rates of a gene file come from the code of the game.
+const geneJava = read("src/main/java/io/github/stivengjekaj/originofspawns/definition/Gene.java");
+const codecDefault = (field) => {
+  const m = new RegExp(`optionalFieldOf\\("${field}", ([\\d.]+)F\\)`).exec(geneJava);
+  if (!m) throw new Error(`Gene.java has no default for ${field}`);
+  return Number(m[1]);
+};
+const geneDefaults = {
+  selection: Number(/DEFAULT_SELECTION_RATE = ([\d.]+)F;/.exec(geneJava)?.[1]),
+  mutation: codecDefault("mutation_rate"),
+  decay: codecDefault("decay_rate"),
+};
+if (!geneDefaults.selection) throw new Error("Gene.java has no DEFAULT_SELECTION_RATE");
 const geneJson = jsonDir(path.join(DATA, "gene"));
 const pressureJson = jsonDir(path.join(DATA, "pressure"));
 const species = [];
@@ -383,9 +396,9 @@ for (const sp of speciesIds) {
       limit: limits[name] || "",
       effects: { gains: json.gains || [], downsides: json.downsides || [] },
       rates: {
-        selection: json.selection_rate ?? 0.02,
-        mutation: json.mutation_rate ?? 0.003,
-        decay: json.decay_rate ?? 0.01,
+        selection: json.selection_rate ?? geneDefaults.selection,
+        mutation: json.mutation_rate ?? geneDefaults.mutation,
+        decay: json.decay_rate ?? geneDefaults.decay,
       },
       status: named || released ? "released" : "development",
       shot: shotOf(sp, "gene", id),
@@ -1107,6 +1120,7 @@ const out = {
   voyage,
   museum,
   endGame,
+  geneDefaults,
   sharing,
 };
 
