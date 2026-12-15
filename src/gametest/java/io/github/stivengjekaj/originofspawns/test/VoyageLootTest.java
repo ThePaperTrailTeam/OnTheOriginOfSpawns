@@ -59,4 +59,16 @@ public class VoyageLootTest {
 		}
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theBeagleCompassPointsToItsTarget(GameTestHelper helper) {
+		var target = helper.absolutePos(net.minecraft.core.BlockPos.ZERO).offset(4000, 0, 0);
+		ItemStack compass = io.github.stivengjekaj.originofspawns.galapagos.BeagleCompassFunction.point(
+				new ItemStack(Items.COMPASS), helper.getLevel(), target);
+		var tracker = compass.get(net.minecraft.core.component.DataComponents.LODESTONE_TRACKER);
+		helper.assertTrue(tracker != null && tracker.target().orElseThrow().pos().equals(target), "it points to the Galapagos");
+		helper.assertFalse(tracker.tracked(), "it needs no lodestone");
+		helper.assertValueEqual(compass.getHoverName().getString(), "Beagle Compass", "its name");
+		helper.succeed();
+	}
 }
