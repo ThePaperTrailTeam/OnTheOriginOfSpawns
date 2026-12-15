@@ -589,6 +589,7 @@ public final class GeneBehaviors {
 				case GeneEffect.HarmWhen harm when now % Math.max(1, Math.round(harm.intervalSeconds() * 20.0F)) < TICK_INTERVAL
 						&& GeneCombat.test(mob, harm.when()) -> mob.hurtServer(level, level.damageSources().dryOut(), harm.amount());
 				case GeneEffect.FleeFrom flee -> fleeFrom(mob, level, flee);
+				case GeneEffect.TurnOnHunters turn -> turnOnHunters(mob, level, turn);
 				case GeneEffect.CureParasite cure when now % Math.max(1, Math.round(cure.intervalSeconds() * 20.0F)) < TICK_INTERVAL ->
 						Parasites.cureNear(mob, level, cure.radius());
 				case GeneEffect.ScavengeTridents scavenge when mob.getMainHandItem().isEmpty() ->
@@ -3562,5 +3563,26 @@ public final class GeneBehaviors {
 			mob.needsSync = true;
 		}
 		return threat;
+	}
+
+	/**
+	 * Lets the mob target the nearest mob of the list in the range that targets it. A mob that already targets one of
+	 * them keeps that target.
+	 *
+	 * @return the hunter that the mob targets, or null
+	 */
+	public static Mob turnOnHunters(Mob mob, ServerLevel level, GeneEffect.TurnOnHunters turn) {
+		if (mob.getTarget() != null && mob.getTarget().isAlive()
+				&& turn.mobs().contains(mob.getTarget().getType().builtInRegistryHolder())) {
+			return mob.getTarget() instanceof Mob current ? current : null;
+		}
+		Mob hunter = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(turn.range()),
+				other -> other.isAlive() && other.getTarget() == mob
+						&& turn.mobs().contains(other.getType().builtInRegistryHolder())).stream()
+				.min(java.util.Comparator.comparingDouble(other -> other.distanceToSqr(mob))).orElse(null);
+		if (hunter != null) {
+			mob.setTarget(hunter);
+		}
+		return hunter;
 	}
 }

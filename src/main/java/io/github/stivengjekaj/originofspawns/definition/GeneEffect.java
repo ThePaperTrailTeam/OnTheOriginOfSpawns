@@ -642,6 +642,7 @@ public sealed interface GeneEffect {
 			Map.entry("hiss_warning", HissWarning.CODEC),
 			Map.entry("cure_parasite", CureParasite.CODEC),
 			Map.entry("flee_from", FleeFrom.CODEC),
+			Map.entry("turn_on_hunters", TurnOnHunters.CODEC),
 			Map.entry("shoulder_guard", ShoulderGuard.CODEC),
 			Map.entry("shoulder_glow", ShoulderGlow.CODEC),
 			Map.entry("feather_fall", FeatherFall.CODEC),
@@ -11475,6 +11476,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "flee_from";
+		}
+	}
+
+	/**
+	 * A mob of the list in the range that targets this mob becomes its target, also when this mob has another target.
+	 * Houndshot of the skeleton: wolves in 16 blocks.
+	 */
+	record TurnOnHunters(HolderSet<EntityType<?>> mobs, float range) implements GeneEffect {
+		public static final MapCodec<TurnOnHunters> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(TurnOnHunters::mobs),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("range", 16.0F).forGetter(TurnOnHunters::range)
+		).apply(instance, TurnOnHunters::new));
+
+		@Override
+		public String type() {
+			return "turn_on_hunters";
 		}
 	}
 

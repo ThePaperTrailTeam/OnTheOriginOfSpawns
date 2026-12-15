@@ -1,0 +1,30 @@
+{
+	"species": "minecraft:skeleton",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:skeleton/marksman",
+	"gains": [
+		{
+			"type": "flee_range",
+			"max": 0,
+			"mobs": "minecraft:wolf"
+		},
+		{
+			"type": "turn_on_hunters",
+			"mobs": "minecraft:wolf",
+			"range": 16
+		},
+		{
+			"type": "damage_to",
+			"targets": "#originofspawns:wolves",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "always",
+			"multiplier": 0.9,
+			"players_only": true
+		}
+	]
+}
