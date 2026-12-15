@@ -250,6 +250,17 @@ Your world keeps a record of its own past.
 - **The lab:** read the genes of a fossil, revive it as a spawn egg, or bring
   a lost variant back into the world.
 
+## The end game
+
+- **Bosses that read your world:** the wither and the ender dragon come with
+  the gene that counters how you killed mobs this week.
+- **The complete notebook:** record every family and gene of a species to
+  open the last perk tier.
+- **The Red Queen meter:** one scale for the world shows who leads the race,
+  the players or the mobs. When one side leads, the race turns.
+- **Lineage mode:** when you die, you go on as your own offspring, with half
+  of your perks. In hardcore, your world goes on while your line lives.
+
 ## Multiplayer
 
 All players in a world share the same gene pools.
@@ -258,9 +269,9 @@ Your fire build on a server forces your friends to adapt too.
 
 ## Coming later
 
-- The Family Tree chapter of the notebook.
-- Bosses that inherit the strongest genes in your world.
-- Lineage mode: when you die, you continue as your own offspring.
+- Export the evolution of your world as a poster or a web page.
+- Seasons from seasonal mods change the pressure on mobs.
+- A "global" option: one gene pool for each species in the whole world.
 
 ## Requirements
 
