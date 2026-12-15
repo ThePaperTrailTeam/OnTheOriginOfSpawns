@@ -106,6 +106,9 @@ public class CompatClientTest implements FabricClientGameTest {
 				context.takeScreenshot("compat_options");
 				context.setScreen(() -> null);
 			}
+			if (WikiM12Scenes.wanted()) {
+				WikiM12Scenes.run(context, singleplayer);
+			}
 		}
 	}
 }

@@ -57,7 +57,13 @@ BOOK = [
     (SCENES / "book_family_tree_generation.png", "endgame", "book-family-tree-generation"),
     (SCENES / "book_species_complete.png", "endgame", "book-species-complete"),
     (SCENES / "book_player_perks.png", "endgame", "book-player-perks"),
+    (SCENES / "book_contents_export.png", "sharing", "book-contents-export"),
+    (SCENES / "compat_jade.png", "sharing", "compat-jade"),
+    (SCENES / "compat_options.png", "sharing", "compat-options"),
+    (SCENES / "compat_rei.png", "sharing", "compat-rei"),
 ]
+# The poster of a real export, from the compatibility run with ORIGINOFSPAWNS_WIKI_M12.
+POSTER = SCENES / "export" / "poster.png"
 VOYAGE_TABS = [("book_voyage_galapagos", "book-galapagos"), ("book_voyage_finches", "book-finches")]
 
 
@@ -83,6 +89,8 @@ def screenshot(stem: str) -> Path:
 
 def main() -> None:
     for raw, folder, name in WIDE:
+        if ONLY and folder not in ONLY:
+            continue
         with Image.open(SCENES / f"{raw}.png") as image:
             save(image.resize((1280, 720), Image.LANCZOS), folder, name)
     for beak in BEAKS if not ONLY or "voyage" in ONLY else []:
@@ -94,8 +102,13 @@ def main() -> None:
             square = image.crop((middle_x - side // 2, middle_y - side // 2, middle_x + side // 2, middle_y + side // 2))
             save(square.resize((480, 480), Image.LANCZOS), "voyage", f"finch-{beak.replace('_', '-')}")
     for path, folder, name in BOOK:
+        if ONLY and folder not in ONLY:
+            continue
         with Image.open(path) as image:
             save(image, folder, name)
+    if not ONLY or "sharing" in ONLY:
+        with Image.open(POSTER) as image:
+            save(image.resize((1280, 720), Image.LANCZOS), "sharing", "poster")
     for stem, name in VOYAGE_TABS if not ONLY or "voyage" in ONLY else []:
         with Image.open(screenshot(stem)) as image:
             save(image, "voyage", name)
