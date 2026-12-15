@@ -1017,5 +1017,6 @@ public final class Evolution {
 		io.github.stivengjekaj.originofspawns.finch.Finch.dawn(server);
 		Convergence.check(server, pools, Convergences.get(server));
 		io.github.stivengjekaj.originofspawns.notebook.PoolHistory.get(server).record(pools, Extinctions.get(server), day);
+		io.github.stivengjekaj.originofspawns.export.ExportHistory.get(server).record(server, day);
 	}
 }
