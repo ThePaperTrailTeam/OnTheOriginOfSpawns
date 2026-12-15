@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/charred_marrow_1.png",
-				"tint": "#4A3A32"
+				"tint": "#7E746C"
 			},
 			"order": -1
 		}

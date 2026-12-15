@@ -834,7 +834,7 @@ def charred_marrow():
     # cracks have no glow. They go under the marks of other genes (order
     # -1).
     crack = Mark("#16141A", order=-1, materials=["bone"], size=16)
-    char = Mark("#4A3A32", alpha=200, order=-1, materials=["bone"], size=16)
+    char = Mark("#7E746C", alpha=190, order=-1, materials=["bone"], size=16)
     cracks = set()
     for y in range(16):
         for x in range(16):
