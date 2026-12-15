@@ -30,6 +30,9 @@
 		],
 		"rei_client": [
 			"io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin"
+		],
+		"appleskin": [
+			"io.github.stivengjekaj.originofspawns.client.compat.AppleSkinPlugin"
 		]
 	},
 	"mixins": [
