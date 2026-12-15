@@ -22,6 +22,7 @@
 		"FoxInvoker",
 		"FoxMixin",
 		"FoxPounceGoalMixin",
+		"FoxSearchForItemsGoalMixin",
 		"FoxStalkPreyGoalMixin",
 		"OcelotInvoker",
 		"PigAccessor",

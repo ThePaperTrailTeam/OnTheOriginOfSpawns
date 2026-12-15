@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "item_search", "multiplier": 2, "prefer": "#minecraft:beacon_payment_items" }],
+	"downsides": [{ "type": "steal_drops", "radius": 6 }],
+	"mutation_rate": 0
+}

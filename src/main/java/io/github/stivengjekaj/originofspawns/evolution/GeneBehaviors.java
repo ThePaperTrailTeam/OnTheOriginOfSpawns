@@ -3291,4 +3291,28 @@ public final class GeneBehaviors {
 		return VANILLA_POUNCE + GeneEffects.of(fox).filter(GeneEffect.Pounce.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.Pounce) effect).range()).sum();
 	}
+
+	/**
+	 * Returns the product of the item search multipliers of the mob.
+	 */
+	public static double itemSearchMultiplier(net.minecraft.world.entity.Mob mob) {
+		return GeneEffects.of(mob).filter(GeneEffect.ItemSearch.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.ItemSearch) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
+	 * Puts the items of the preferred tags of the mob first in the list. The order stays the same in each part.
+	 */
+	public static <T extends net.minecraft.world.entity.item.ItemEntity> List<T> preferItems(
+			net.minecraft.world.entity.Mob mob, List<T> items) {
+		List<net.minecraft.tags.TagKey<net.minecraft.world.item.Item>> tags = GeneEffects.of(mob)
+				.filter(GeneEffect.ItemSearch.class::isInstance)
+				.flatMap(effect -> ((GeneEffect.ItemSearch) effect).prefer().stream()).toList();
+		if (tags.isEmpty() || items.size() < 2) {
+			return items;
+		}
+		List<T> sorted = new java.util.ArrayList<>(items);
+		sorted.sort(java.util.Comparator.comparingInt(item -> tags.stream().anyMatch(item.getItem()::is) ? 0 : 1));
+		return sorted;
+	}
 }

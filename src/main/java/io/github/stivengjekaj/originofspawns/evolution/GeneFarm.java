@@ -226,6 +226,11 @@ public final class GeneFarm {
 		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
 			ownerTick(mob, level);
 		}
+		if (mob.tickCount % 10 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.StealDrops.class::isInstance).map(GeneEffect.StealDrops.class::cast)
+					.max(java.util.Comparator.comparingDouble(GeneEffect.StealDrops::radius))
+					.ifPresent(steal -> stealDrops(mob, level, steal));
+		}
 		if (mob.tickCount % 10 == 0 && mob.getAttachedOrElse(ModAttachments.FETCHING, false)) {
 			fetchTick(mob, level);
 		}
@@ -1559,5 +1564,26 @@ public final class GeneFarm {
 				player.getX(), player.getY(), player.getZ(), stack);
 		item.setTarget(player.getUUID());
 		level.addFreshEntity(item);
+	}
+
+	/**
+	 * Moves the mob to the nearest item that a player dropped in the radius, while its mouth is empty.
+	 *
+	 * @return the item that the mob goes to, or null
+	 */
+	public static net.minecraft.world.entity.item.ItemEntity stealDrops(Mob mob, ServerLevel level,
+			GeneEffect.StealDrops steal) {
+		if (!mob.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND).isEmpty() || mob.isSleeping()
+				|| mob.getTarget() != null) {
+			return null;
+		}
+		net.minecraft.world.entity.item.ItemEntity item = level.getEntitiesOfClass(
+				net.minecraft.world.entity.item.ItemEntity.class, mob.getBoundingBox().inflate(steal.radius()),
+				other -> other.isAlive() && other.getOwner() instanceof Player && other.distanceTo(mob) <= steal.radius())
+				.stream().min(java.util.Comparator.comparingDouble(other -> other.distanceTo(mob))).orElse(null);
+		if (item != null) {
+			mob.getNavigation().moveTo(item, 1.2);
+		}
+		return item;
 	}
 }

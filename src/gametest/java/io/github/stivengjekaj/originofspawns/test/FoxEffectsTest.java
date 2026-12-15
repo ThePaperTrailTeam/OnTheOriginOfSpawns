@@ -84,4 +84,28 @@ public class FoxEffectsTest {
 		helper.assertValueEqual(meat.size(), 1, "the raw chicken goes to the player");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aMagpieSearchesFartherTakesGemsFirstAndStealsDrops(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = PlayerPerksTest.player(helper);
+		Fox fox = fox(helper, new BlockPos(1, 1, 1), "test_fox_magpie");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.itemSearchMultiplier(fox), 2.0,
+				"two times the range");
+		var bone = new net.minecraft.world.entity.item.ItemEntity(level, fox.getX(), fox.getY(), fox.getZ() + 3.0,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE));
+		var emerald = new net.minecraft.world.entity.item.ItemEntity(level, fox.getX() + 3.0, fox.getY(), fox.getZ(),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.EMERALD));
+		var sorted = io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.preferItems(fox, java.util.List.of(bone, emerald));
+		helper.assertTrue(sorted.get(0) == emerald, "the emerald comes first");
+		level.addFreshEntity(bone);
+		level.addFreshEntity(emerald);
+		var steal = new GeneEffect.StealDrops(6.0F);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.stealDrops(fox, level, steal) == null,
+				"no player dropped these items");
+		emerald.setThrower(player);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.stealDrops(fox, level, steal) == emerald,
+				"the fox goes to the emerald that the player dropped");
+		helper.succeed();
+	}
 }

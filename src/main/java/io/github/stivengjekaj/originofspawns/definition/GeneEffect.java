@@ -525,7 +525,9 @@ public sealed interface GeneEffect {
 			Map.entry("feed_effect", FeedEffect.CODEC),
 			Map.entry("pounce", Pounce.CODEC),
 			Map.entry("fetch", Fetch.CODEC),
-			Map.entry("fetch_kills", FetchKills.CODEC)
+			Map.entry("fetch_kills", FetchKills.CODEC),
+			Map.entry("item_search", ItemSearch.CODEC),
+			Map.entry("steal_drops", StealDrops.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9204,6 +9206,37 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "fetch_kills";
+		}
+	}
+
+	/**
+	 * A fox looks for items in the multiplier times the vanilla 8 blocks, and it takes the items of the tag first.
+	 * Magpie Eye of the fox design: 2, gold, emeralds, and diamonds first.
+	 */
+	record ItemSearch(float multiplier, Optional<TagKey<Item>> prefer) implements GeneEffect {
+		public static final MapCodec<ItemSearch> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 8.0F).optionalFieldOf("multiplier", 1.0F).forGetter(ItemSearch::multiplier),
+				TagKey.hashedCodec(Registries.ITEM).optionalFieldOf("prefer").forGetter(ItemSearch::prefer)
+		).apply(instance, ItemSearch::new));
+
+		@Override
+		public String type() {
+			return "item_search";
+		}
+	}
+
+	/**
+	 * When a player drops an item in the radius, the mob goes to take it at once, while its mouth is empty. Values from
+	 * the fox design: Fetchers 8, 6, and 4. Magpie Eye: 12.
+	 */
+	record StealDrops(float radius) implements GeneEffect {
+		public static final MapCodec<StealDrops> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(StealDrops::radius)
+		).apply(instance, StealDrops::new));
+
+		@Override
+		public String type() {
+			return "steal_drops";
 		}
 	}
 }
