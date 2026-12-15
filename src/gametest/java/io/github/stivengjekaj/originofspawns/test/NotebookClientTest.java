@@ -171,6 +171,27 @@ public class NotebookClientTest implements FabricClientGameTest {
 			worldHistory.add(141L, "radiation", "radiation", Optional.empty(), Optional.of(BiomeCategory.HOT),
 					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT));
 		}
+		var lineage = io.github.stivengjekaj.originofspawns.evolution.Lineage.get(server);
+		var witherType = net.minecraft.world.entity.EntityTypes.WITHER;
+		if (lineage.fights(witherType).size() < 3 && !server.getPlayerList().getPlayers().isEmpty()) {
+			// 3 lost fights of the wither: no gene, 1 gene, and 2 genes with a world gene.
+			var registry = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+			List<net.minecraft.resources.Identifier> genes = io.github.stivengjekaj.originofspawns.evolution.Evolution
+					.genesOf(registry, witherType).stream().map(entry -> entry.getKey().identifier()).limit(2).toList();
+			var boss = io.github.stivengjekaj.originofspawns.evolution.Lineage.bossOf(server, witherType).orElseThrow();
+			for (int i = 0; i < 3; i++) {
+				var wither = witherType.create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+				wither.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+						new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(genes.subList(0, Math.min(i, genes.size()))));
+				if (i == 2 && genes.size() == 2) {
+					wither.setAttached(io.github.stivengjekaj.originofspawns.evolution.WorldGenes.WORLD_GENE, genes.get(1));
+				}
+				io.github.stivengjekaj.originofspawns.evolution.Lineage.onDefeat(wither, server.overworld(), boss);
+				wither.discard();
+			}
+			lineage.addWitness(server.getPlayerList().getPlayers().getFirst().getUUID(),
+					net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(witherType));
+		}
 		var queen = io.github.stivengjekaj.originofspawns.evolution.RedQueen.get(server);
 		if (queen.history().size() < 20) {
 			// A dawn of the world can come first. 12 dawns toward the players, then 8 toward the mobs: a state of the players, and its end.
@@ -365,6 +386,14 @@ public class NotebookClientTest implements FabricClientGameTest {
 			}
 		});
 		shoot(context, "book_world_red_queen" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			if (!book.visible(NotebookScreen.Chapter.LINEAGE) || book.lineage().lines().getFirst().fights().size() < 3) {
+				throw new AssertionError("the Lineage chapter does not show the 3 fights of the wither");
+			}
+			book.show(NotebookScreen.Chapter.LINEAGE);
+		});
+		shoot(context, "book_lineage" + suffix);
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
 			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0);

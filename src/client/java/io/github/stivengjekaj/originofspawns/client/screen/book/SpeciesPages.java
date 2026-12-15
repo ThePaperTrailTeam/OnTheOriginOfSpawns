@@ -339,7 +339,7 @@ public class SpeciesPages {
 		}
 		LivingEntity entity = sketch(page);
 		if (entity != null) {
-			drawEntity(graphics, entity, x + 1, y + 1, x + width - 1, y + SKETCH_HEIGHT - 1);
+			drawEntity(graphics, entity, yaw, x + 1, y + 1, x + width - 1, y + SKETCH_HEIGHT - 1);
 		}
 		int below = y + SKETCH_HEIGHT + 32 + (locals(page).isEmpty() ? 0 : 13);
 		CarriedGenes genes = entity != null ? entity.getAttached(ModAttachments.GENES) : null;
@@ -358,9 +358,10 @@ public class SpeciesPages {
 	}
 
 	/**
-	 * Draws the mob in the box, turned by the yaw of the sketch.
+	 * Draws the mob in the box, turned by the yaw.
 	 */
-	private void drawEntity(GuiGraphicsExtractor graphics, LivingEntity entity, int x0, int y0, int x1, int y1) {
+	public static void drawEntity(GuiGraphicsExtractor graphics, LivingEntity entity, float yaw, int x0, int y0, int x1,
+			int y1) {
 		EntityRenderer<? super LivingEntity, ?> renderer = Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(entity);
 		EntityRenderState state = renderer.createRenderState(entity, 1.0F);
 		state.shadowPieces.clear();

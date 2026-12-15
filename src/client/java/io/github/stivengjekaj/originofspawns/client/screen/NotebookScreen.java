@@ -66,6 +66,7 @@ public class NotebookScreen extends Screen {
 		RECORDS,
 		WORLD,
 		BREEDING,
+		LINEAGE,
 		VOYAGE,
 		FOSSILS;
 
@@ -111,6 +112,8 @@ public class NotebookScreen extends Screen {
 	private static VoyageTab voyageTab = VoyageTab.GALAPAGOS;
 	private final io.github.stivengjekaj.originofspawns.notebook.FossilPages fossils;
 	private final io.github.stivengjekaj.originofspawns.notebook.RedQueenPage redQueen;
+	private final io.github.stivengjekaj.originofspawns.notebook.LineagePages lineage;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.LineageBookPages lineagePages;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.RedQueenPages redQueenPages;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages fossilPages;
 	private static BiomeCategory category = BiomeCategory.TEMPERATE;
@@ -170,6 +173,8 @@ public class NotebookScreen extends Screen {
 		this.voyage = payload.voyage();
 		this.fossils = payload.fossils();
 		this.redQueen = payload.redQueen();
+		this.lineage = payload.lineage();
+		this.lineagePages = new io.github.stivengjekaj.originofspawns.client.screen.book.LineageBookPages(this);
 		this.redQueenPages = new io.github.stivengjekaj.originofspawns.client.screen.book.RedQueenPages(this);
 		this.fossilPages = new io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages(this);
 		this.voyagePages = new io.github.stivengjekaj.originofspawns.client.screen.book.VoyageBookPages(this);
@@ -463,6 +468,7 @@ public class NotebookScreen extends Screen {
 				}
 			}
 			case BREEDING -> pedigreeView.init();
+			case LINEAGE -> lineagePages.init();
 			case VOYAGE -> {
 				if (shownVoyageTab() == VoyageTab.GALAPAGOS) {
 					voyagePages.initGalapagos();
@@ -484,6 +490,7 @@ public class NotebookScreen extends Screen {
 			case BREEDING -> pedigree != null && !pedigree.lines().isEmpty();
 			case VOYAGE -> voyage != null && voyage.any();
 			case FOSSILS -> fossils != null && fossils.any();
+			case LINEAGE -> lineage != null && !lineage.lines().isEmpty();
 			default -> true;
 		};
 	}
@@ -494,6 +501,10 @@ public class NotebookScreen extends Screen {
 
 	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
 		return world;
+	}
+
+	public io.github.stivengjekaj.originofspawns.notebook.LineagePages lineage() {
+		return lineage;
 	}
 
 	public io.github.stivengjekaj.originofspawns.notebook.RedQueenPage redQueen() {
@@ -615,6 +626,8 @@ public class NotebookScreen extends Screen {
 			case WORLD -> worldTabs().stream().map(tab -> (Component) Component.translatable("screen.originofspawns.notebook.tab."
 					+ (tab == WorldTab.HISTORY ? "world_history" : tab.name().toLowerCase(Locale.ROOT)))).toList();
 			case BREEDING -> List.of(Component.translatable("screen.originofspawns.notebook.tab.pedigree"));
+			case LINEAGE -> lineage.lines().stream().map(line -> (Component) Component.translatable(
+					"screen.originofspawns.notebook.tab.lineage." + line.boss().getPath())).toList();
 			case VOYAGE -> voyageTabs().stream().map(tab -> (Component) Component.translatable("screen.originofspawns.notebook.tab."
 					+ tab.name().toLowerCase(Locale.ROOT))).toList();
 			default -> List.of();
@@ -627,6 +640,7 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> playerPage.section().ordinal();
 			case WORLD -> Math.max(0, worldTabs().indexOf(shownWorldTab()));
 			case BREEDING -> 0;
+			case LINEAGE -> lineagePages.boss();
 			case VOYAGE -> Math.max(0, voyageTabs().indexOf(shownVoyageTab()));
 			default -> -1;
 		};
@@ -639,6 +653,8 @@ public class NotebookScreen extends Screen {
 			playerPage.show(PlayerPage.Section.values()[index]);
 		} else if (chapter == Chapter.WORLD && index < worldTabs().size()) {
 			showWorld(worldTabs().get(index));
+		} else if (chapter == Chapter.LINEAGE) {
+			lineagePages.showBoss(index);
 		} else if (chapter == Chapter.VOYAGE && index < voyageTabs().size()) {
 			showVoyage(voyageTabs().get(index));
 		}
@@ -704,6 +720,7 @@ public class NotebookScreen extends Screen {
 				}
 			}
 			case BREEDING -> pedigreeView.draw(graphics, mouseX, mouseY);
+			case LINEAGE -> lineagePages.draw(graphics, mouseX, mouseY);
 			case VOYAGE -> {
 				if (shownVoyageTab() == VoyageTab.GALAPAGOS) {
 					voyagePages.drawGalapagos(graphics, mouseX, mouseY);

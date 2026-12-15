@@ -39,20 +39,28 @@ public final class Lineage extends SavedData {
 	 *
 	 * @param level the lineage level of the boss in the fight
 	 * @param world the world gene of the boss in the fight, if it had one
+	 * @param family the lang key of the family of the boss, if it had a family
 	 */
-	public record Fight(Identifier boss, long day, int level, List<Identifier> genes, Optional<Identifier> world) {
+	public record Fight(Identifier boss, long day, int level, List<Identifier> genes, Optional<Identifier> world,
+			Optional<String> family) {
 		public static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Identifier.CODEC.fieldOf("boss").forGetter(Fight::boss),
 				Codec.LONG.fieldOf("day").forGetter(Fight::day),
 				Codec.INT.fieldOf("level").forGetter(Fight::level),
 				Identifier.CODEC.listOf().fieldOf("genes").forGetter(Fight::genes),
-				Identifier.CODEC.optionalFieldOf("world").forGetter(Fight::world)
+				Identifier.CODEC.optionalFieldOf("world").forGetter(Fight::world),
+				Codec.STRING.optionalFieldOf("family").forGetter(Fight::family)
 		).apply(instance, Fight::new));
 	}
 
+	/** A player in this many blocks of a boss at its defeat takes part in the fight. */
+	public static final double WITNESS_RANGE = 64.0;
+
 	public static final Codec<Lineage> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.unboundedMap(Identifier.CODEC, Codec.INT).optionalFieldOf("levels", Map.of()).forGetter(data -> data.levels),
-			Fight.CODEC.listOf().optionalFieldOf("fights", List.of()).forGetter(data -> data.fights)
+			Fight.CODEC.listOf().optionalFieldOf("fights", List.of()).forGetter(data -> data.fights),
+			Codec.unboundedMap(net.minecraft.core.UUIDUtil.STRING_CODEC, Identifier.CODEC.listOf())
+					.optionalFieldOf("witnesses", Map.of()).forGetter(data -> data.witnesses)
 	).apply(instance, Lineage::new));
 
 	public static final SavedDataType<Lineage> TYPE =
@@ -63,13 +71,16 @@ public final class Lineage extends SavedData {
 
 	private final Map<Identifier, Integer> levels = new HashMap<>();
 	private final List<Fight> fights = new ArrayList<>();
+	/** The bosses in whose defeat each player took part. */
+	private final Map<java.util.UUID, List<Identifier>> witnesses = new HashMap<>();
 
 	public Lineage() {
 	}
 
-	private Lineage(Map<Identifier, Integer> levels, List<Fight> fights) {
+	private Lineage(Map<Identifier, Integer> levels, List<Fight> fights, Map<java.util.UUID, List<Identifier>> witnesses) {
 		this.levels.putAll(levels);
 		this.fights.addAll(fights);
+		this.witnesses.putAll(witnesses);
 	}
 
 	public static Lineage get(MinecraftServer server) {
@@ -106,6 +117,25 @@ public final class Lineage extends SavedData {
 	}
 
 	/**
+	 * Returns the bosses in whose defeat the player took part, in the order of the first defeat.
+	 */
+	public List<Identifier> bossesOf(java.util.UUID player) {
+		return witnesses.getOrDefault(player, List.of());
+	}
+
+	/**
+	 * Records that the player took part in the defeat of the boss.
+	 */
+	public void addWitness(java.util.UUID player, Identifier boss) {
+		List<Identifier> bosses = new ArrayList<>(witnesses.getOrDefault(player, List.of()));
+		if (!bosses.contains(boss)) {
+			bosses.add(boss);
+			witnesses.put(player, List.copyOf(bosses));
+			setDirty();
+		}
+	}
+
+	/**
 	 * Gives a new boss its genes: as many as its lineage level, or none when lineage is off. A wither or a dragon also
 	 * takes its world gene.
 	 */
@@ -119,21 +149,32 @@ public final class Lineage extends SavedData {
 	}
 
 	/**
-	 * Records the defeat of a boss and raises its level, when lineage is on.
+	 * Records the defeat of a boss and the players that took part in it: the players in 64 blocks and the player that
+	 * hurt it last. The level rises only when lineage is on.
 	 */
 	public static void onDefeat(Mob mob, ServerLevel level, Boss boss) {
 		MinecraftServer server = level.getServer();
-		if (!enabled(server)) {
-			return;
-		}
 		Lineage lineage = get(server);
+		Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(boss.entity());
 		int now = lineage.level(boss.entity());
 		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
-		lineage.fights.add(new Fight(BuiltInRegistries.ENTITY_TYPE.getKey(boss.entity()),
-				Evolution.today(server), now,
+		Optional<String> family = carried == null || carried.family().kind() == FamilyResult.Kind.NEUTRAL
+				? Optional.empty() : Optional.of(carried.family().translationKey());
+		lineage.fights.add(new Fight(id, Evolution.today(server), now,
 				carried == null ? List.of() : List.copyOf(carried.genes()),
-				Optional.ofNullable(mob.getAttached(WorldGenes.WORLD_GENE))));
-		lineage.setLevel(boss.entity(), Math.min(boss.maxLevel(), now + 1));
+				Optional.ofNullable(mob.getAttached(WorldGenes.WORLD_GENE)), family));
+		lineage.setDirty();
+		for (var player : level.players()) {
+			if (player.distanceToSqr(mob) <= WITNESS_RANGE * WITNESS_RANGE) {
+				lineage.addWitness(player.getUUID(), id);
+			}
+		}
+		if (mob.getLastHurtByPlayer() != null) {
+			lineage.addWitness(mob.getLastHurtByPlayer().getUUID(), id);
+		}
+		if (enabled(server)) {
+			lineage.setLevel(boss.entity(), Math.min(boss.maxLevel(), now + 1));
+		}
 	}
 
 	/**

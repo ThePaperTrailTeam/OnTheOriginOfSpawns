@@ -146,10 +146,46 @@ public class LineageTest {
 			WitherBoss wither = spawnWither(helper);
 			helper.assertValueEqual(lineageGenes(wither).size(), 0, "with lineage off, no gene");
 			Lineage.onDefeat(wither, level, wither(helper));
-			helper.assertValueEqual(lineage.level(EntityTypes.WITHER), 3, "with lineage off, a defeat changes nothing");
+			helper.assertValueEqual(lineage.level(EntityTypes.WITHER), 3, "with lineage off, a defeat keeps the level");
 			wither.discard();
 		} finally {
 			rules.set(ModGameRules.BOSS_LINEAGE, true, server);
+			lineage.setLevel(EntityTypes.WITHER, before);
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aDefeatOpensTheTabOfTheBossWithAllItsFights(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		Lineage lineage = Lineage.get(server);
+		var player = PlayerPerksTest.player(helper);
+		int before = lineage.level(EntityTypes.WITHER);
+		try {
+			helper.assertFalse(lineage.bossesOf(player.getUUID()).contains(Identifier.withDefaultNamespace("wither")),
+					"a new player has no tab of the wither");
+			WitherBoss wither = spawnWither(helper);
+			wither.setAttached(ModAttachments.GENES, new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(
+					List.of(FIRE)));
+			wither.setAttached(io.github.stivengjekaj.originofspawns.evolution.WorldGenes.WORLD_GENE, FIRE);
+			int fights = lineage.fights(EntityTypes.WITHER).size();
+			Lineage.onDefeat(wither, level, wither(helper));
+			helper.assertValueEqual(lineage.fights(EntityTypes.WITHER).size(), fights + 1, "the world keeps the fight");
+			helper.assertTrue(lineage.bossesOf(player.getUUID()).contains(Identifier.withDefaultNamespace("wither")),
+					"a player in 64 blocks takes part in the defeat");
+			var pages = io.github.stivengjekaj.originofspawns.notebook.LineagePages.of(player);
+			var line = pages.lines().stream().filter(one -> one.boss().getPath().equals("wither")).findFirst()
+					.orElseThrow();
+			helper.assertValueEqual(line.enabled(), Lineage.enabled(server), "the line shows if lineage is on");
+			helper.assertValueEqual(line.fights().size(), fights + 1, "the tab shows all fights of the wither");
+			var last = line.fights().getLast();
+			helper.assertValueEqual(last.world(), java.util.Optional.of(FIRE), "the fight keeps its world gene");
+			var counters = server.registryAccess().lookupOrThrow(ModRegistries.GENE).getValue(FIRE).counters().identifier();
+			helper.assertValueEqual(last.worldCause(), java.util.Optional.of(counters),
+					"the page names the pressure that chose the world gene");
+			wither.discard();
+		} finally {
 			lineage.setLevel(EntityTypes.WITHER, before);
 		}
 		helper.succeed();
