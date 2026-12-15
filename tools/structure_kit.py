@@ -189,8 +189,8 @@ def sheet(path, title, items, scale=0.5):
                  ("3/4", render_block.render(faces, 215, 35, scale))]
         rows.append((label, views))
     pad = 20
-    width = max(sum(v.width + pad for _, v in views) for _, views in rows) + pad
-    height = sum(max(v.height for _, v in views) + 50 for _, views in rows) + 40
+    width = max(sum(max(v.width, 110) + pad for _, v in views) for _, views in rows) + pad
+    height = sum(max(v.height for _, v in views) + 70 for _, views in rows) + 40
     out = Image.new("RGBA", (width, height), (122, 160, 196, 255))
     draw = ImageDraw.Draw(out)
     draw.text((pad, 10), title, fill=(16, 20, 28), font=font)
@@ -198,11 +198,12 @@ def sheet(path, title, items, scale=0.5):
     for label, views in rows:
         x = pad
         h = max(v.height for _, v in views)
+        draw.text((x, y), label, fill=(16, 20, 28), font=font)
         for name, view in views:
-            out.alpha_composite(view, (x, y))
-            draw.text((x, y + h + 4), f"{label}: {name}", fill=(16, 20, 28), font=font)
-            x += view.width + pad
-        y += h + 50
+            out.alpha_composite(view, (x, y + 20))
+            draw.text((x, y + h + 24), name, fill=(16, 20, 28), font=font)
+            x += max(view.width, 110) + pad
+        y += h + 70
     os.makedirs(os.path.dirname(path), exist_ok=True)
     out.convert("RGB").save(path)
     return path
