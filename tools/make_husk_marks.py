@@ -156,9 +156,9 @@ def sunstroke():
     # noise of the skin. Its soft edge fades into the skin. The lids are at
     # order 1, so that they go over the Mirage eyes.
     tex = vanilla(HUSK)
-    flush = Mark("#B8402E", alpha=130)
+    flush = Mark("#D86048", alpha=175)
     grain(flush, [(8, 13), (9, 13), (14, 13), (15, 13), (11, 13), (12, 13)], 245, tex=tex)
-    soft = Mark("#B8402E", alpha=65)
+    soft = Mark("#D86048", alpha=90)
     grain(soft, [(8, 12), (15, 12), (11, 12), (12, 12), (10, 13), (13, 13), (8, 14), (9, 14),
                  (14, 14), (15, 14)], 245, tex=tex)
     lid = Mark("#3A2C20", order=1)
