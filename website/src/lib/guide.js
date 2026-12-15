@@ -6,7 +6,7 @@ import site from "../data/site.json";
 // The plural of the name of a mob, as "zombies" or "wolves".
 export function plural(name) {
   const n = name.toLowerCase();
-  if (/(fish|sheep)$/.test(n)) return n;
+  if (/(fish|sheep|cod|salmon|squid)$/.test(n)) return n;
   if (/man$/.test(n)) return n.replace(/man$/, "men");
   if (/wolf$/.test(n)) return n.replace(/wolf$/, "wolves");
   if (/(ch|sh|s|x)$/.test(n)) return n + "es";
