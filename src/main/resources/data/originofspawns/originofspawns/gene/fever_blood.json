@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:strider/raincloak",
+	"sub_family": "originofspawns:strider/emberblood",
+	"gains": [
+		{
+			"type": "fever_run",
+			"radius": 16,
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

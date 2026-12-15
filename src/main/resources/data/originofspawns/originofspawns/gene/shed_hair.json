@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:strider/stringer",
+	"gains": [
+		{
+			"type": "timed_drop",
+			"item": "minecraft:string",
+			"interval_seconds": 600
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

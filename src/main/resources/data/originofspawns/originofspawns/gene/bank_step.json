@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:strider/lavaskater",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "on_lava",
+			"attribute": "minecraft:step_height",
+			"amount": 1.4,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

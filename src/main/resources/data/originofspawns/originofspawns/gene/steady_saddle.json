@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:strider/ferrier",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "ridden_by_player",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

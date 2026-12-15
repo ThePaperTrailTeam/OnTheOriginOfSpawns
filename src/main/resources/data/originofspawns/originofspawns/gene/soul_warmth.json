@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:strider/emberblood",
+	"gains": [
+		{
+			"type": "stay_warm",
+			"when": "on_soul_ground"
+		},
+		{
+			"type": "speed_when",
+			"when": "on_soul_ground",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "off_soul_ground",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:strider/ferrier",
+	"sub_family": "originofspawns:strider/emberblood",
+	"gains": [
+		{
+			"type": "rider_effect",
+			"effect": "minecraft:fire_resistance",
+			"seconds": 3,
+			"when": "on_lava"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

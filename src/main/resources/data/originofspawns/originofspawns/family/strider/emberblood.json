@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:strider",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "stay_warm",
+					"seconds": 4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#originofspawns:water_damage",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "stay_warm",
+					"seconds": 6
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#originofspawns:water_damage",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "stay_warm",
+					"seconds": 10
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#originofspawns:water_damage",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}

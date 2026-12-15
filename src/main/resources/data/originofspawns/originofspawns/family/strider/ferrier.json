@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:strider",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "speed_when",
+					"when": "ridden_by_player",
+					"multiplier": 1.1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "speed_when",
+					"when": "ridden_by_player",
+					"multiplier": 1.15
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "speed_when",
+					"when": "ridden_by_player",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

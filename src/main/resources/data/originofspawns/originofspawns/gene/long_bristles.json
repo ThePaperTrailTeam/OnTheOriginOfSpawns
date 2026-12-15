@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:strider/stringer",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:string",
+			"count": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

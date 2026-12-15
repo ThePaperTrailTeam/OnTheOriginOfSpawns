@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:strider",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:strider/emberblood",
+	"sub_family": "originofspawns:strider/lavaskater",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 3,
+			"idle_seconds": 0,
+			"when": "in_lava"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "off_lava",
+			"multiplier": 0.9
+		}
+	]
+}
