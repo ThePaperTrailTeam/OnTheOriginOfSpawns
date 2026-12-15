@@ -169,7 +169,7 @@ def snap_lid():
     for f in SIDES:
         for c in list(range(4)) + list(range(12, 16)):
             for r in range(8, 12):
-                (groove if c in (1, 14) or (c in (2, 13) and r == 11) else ridge).put(at(LID, f, c, r))
+                (groove if c in (1, 14) or (c in (2, 13) and r >= 10) or (c in (0, 15) and r == 8) else ridge).put(at(LID, f, c, r))
     return [ridge, groove]
 
 
