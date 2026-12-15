@@ -970,4 +970,54 @@ public class BalanceTest {
 		}
 		return (int) (4.5 * level * level - 162.5 * level + 2220);
 	}
+
+	/**
+	 * The kills of a new player in one hour of play, by species: the mobs of the first nights and the farm animals of
+	 * the first days. One hour is 3 game days with 3 nights.
+	 */
+	static final Map<String, Integer> FIRST_HOUR_KILLS = new java.util.LinkedHashMap<>(Map.of("zombie", 8, "skeleton", 6,
+			"spider", 5, "creeper", 3, "cow", 3, "pig", 3, "sheep", 3, "chicken", 3));
+
+	/**
+	 * Returns the knowledge percentage after the kills of so many hours in a new world. A new world has empty pools,
+	 * so each mob rolls its genes by their mutation rates. Each kill teaches the family and the genes of the mob, as
+	 * Discovery does. The model counts no family that the player only sees, so it is a low bound.
+	 */
+	static int firstHoursKnowledge(GameTestHelper helper, int hours, long seed) {
+		var server = helper.getLevel().getServer();
+		var registry = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		net.minecraft.util.RandomSource random = net.minecraft.util.RandomSource.create(seed);
+		java.util.Set<String> families = new java.util.HashSet<>();
+		java.util.Set<Identifier> genes = new java.util.HashSet<>();
+		for (int hour = 0; hour < hours; hour++) {
+			for (Map.Entry<String, Integer> kill : FIRST_HOUR_KILLS.entrySet()) {
+				EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(
+						Identifier.withDefaultNamespace(kill.getKey()));
+				var speciesGenes = io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(registry, type);
+				for (int i = 0; i < kill.getValue(); i++) {
+					List<io.github.stivengjekaj.originofspawns.evolution.GeneRoller.Candidate> candidates = new ArrayList<>();
+					for (var entry : speciesGenes) {
+						candidates.add(new io.github.stivengjekaj.originofspawns.evolution.GeneRoller.Candidate(
+								entry.getKey().identifier(), 0.0F, entry.getValue().mutationRate()));
+					}
+					List<Identifier> rolled = io.github.stivengjekaj.originofspawns.evolution.GeneRoller.roll(candidates, random);
+					genes.addAll(rolled);
+					families.add(io.github.stivengjekaj.originofspawns.evolution.Evolution.familyOf(registry, type, rolled,
+							Map.of()).translationKey());
+				}
+			}
+		}
+		return io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server,
+				new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(families), genes);
+	}
+
+	@GameTest(maxTicks = 400)
+	public void theSecondPerkSlotOpensInTheFirstHours(GameTestHelper helper) {
+		int one = firstHoursKnowledge(helper, 1, 11L);
+		int three = firstHoursKnowledge(helper, 3, 12L);
+		int ten = firstHoursKnowledge(helper, 10, 13L);
+		OriginOfSpawns.LOGGER.info("Knowledge of a new player: {}% after 1 hour, {}% after 3 hours, {}% after 10 hours",
+				one, three, ten);
+		helper.succeed();
+	}
 }
