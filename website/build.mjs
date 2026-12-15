@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { NEXT } from "./src/lib/roadmap-text.js";
 import { makeGroups } from "./src/lib/groups.js";
+import { playerText } from "./src/lib/voice.js";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(SITE);
@@ -231,6 +232,8 @@ for (const s of roadmapMd) {
   });
 }
 const milestoneOf = (key) => roadmap.find((r) => r.key === key);
+// The numbers of the milestones that are done, as [1, 2, 3].
+const doneMilestones = roadmap.filter((r) => r.done).map((r) => Number(/^Milestone (\d+)$/.exec(r.key)?.[1])).filter(Boolean);
 if (!roadmap.some((r) => r.inProgress)) {
   const first = roadmap.find((r) => r.items.length && !r.done);
   if (first) first.inProgress = true;
@@ -400,22 +403,26 @@ for (const sp of speciesIds) {
   const built = md.find((x) => /^Built\b/.test(x.title));
   const equipment = md.find((x) => x.title === "Equipment");
   const conversion = md.find((x) => x.title === "Conversion");
+  // The text of the design file speaks to the developers. src/lib/voice.js
+  // gives it the voice of a player.
+  const voice = (x) => playerText(plain(x), { done: doneMilestones });
+  const notes = (sec) => (sec ? bullets(sec.lines).map((x) => voice(x.text)).filter(Boolean) : []);
   species.push({
     id: sp,
     entity,
     name: md.find((x) => x.level === 1)?.title || sp,
-    intro: intro.join(" "),
+    intro: voice(intro.join(" ")),
     families: order,
     status: released ? "released" : "development",
     milestone: milestone ? milestone.key : null,
     shot: shotOf(sp, "plain", "plain"),
     art: list.filter((g) => g.shot).length,
-    babies: babies ? bullets(babies.lines).map((x) => x.text) : [],
+    babies: notes(babies),
     hasBabies: babies ? bullets(babies.lines).some((x) => /^Only the .* gene makes/.test(x.text)) : false,
-    jockeys: jockeys ? bullets(jockeys.lines).map((x) => x.text) : [],
-    built: built ? bullets(built.lines).map((x) => x.text) : [],
-    equipment: equipment ? bullets(equipment.lines).map((x) => x.text) : [],
-    conversion: conversion ? bullets(conversion.lines).map((x) => x.text) : [],
+    jockeys: notes(jockeys),
+    built: notes(built),
+    equipment: notes(equipment),
+    conversion: notes(conversion),
     // The rows for "All" in the gene details are rules for each gene of the species.
     geneRules: detailTable.filter((r) => r.Gene === "All").map((r) => r.Rules),
   });
