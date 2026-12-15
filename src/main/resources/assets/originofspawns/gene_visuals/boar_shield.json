@@ -5,21 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/boar_shield_0.png",
-				"tint": "#6A6466"
+				"tint": "#6A5A5C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/boar_shield_1.png",
-				"tint": "#C8C0C0"
+				"tint": "#6A5A5C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/boar_shield_2.png",
-				"tint": "#6A6466"
+				"tint": "#D8C4C0"
 			}
 		}
 	]

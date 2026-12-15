@@ -7,6 +7,20 @@
 				"texture": "originofspawns:textures/gene_marks/long_boost_0.png",
 				"tint": "#F4DCC4"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_boost_1.png",
+				"tint": "#F4DCC4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_boost_2.png",
+				"tint": "#6E4A44"
+			}
 		}
 	]
 }

@@ -13,6 +13,22 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/quick_trot_1.png",
+				"tint": "#4A2E30"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_trot_2.png",
+				"tint": "#4A2E30"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_trot_3.png",
 				"tint": "#D8C8B0"
 			}
 		}

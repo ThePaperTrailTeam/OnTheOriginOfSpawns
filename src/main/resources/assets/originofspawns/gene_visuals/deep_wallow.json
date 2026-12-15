@@ -13,7 +13,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_wallow_1.png",
-				"tint": "#C8C0C4"
+				"tint": "#B8A890"
 			},
 			"order": -1
 		}

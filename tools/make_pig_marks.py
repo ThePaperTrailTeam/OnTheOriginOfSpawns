@@ -40,7 +40,7 @@ Curly Coat, the dark legs of Quick Trot, and Deep Wallow change the color of
 a whole part. They go under the marks of the other genes (order -1).
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, write_species
+from bred_marks import Box, Mark, blob, noise100, put, ragged, scatter, soft, vary, write_species
 
 REGION_MAP = "originofspawns:textures/region/pig.png"
 TEXTURES = ["assets/minecraft/textures/entity/pig/" + n + ".png"
@@ -136,18 +136,41 @@ def twin_litter():
 
 
 def mast_fattening():
-    # A broad, dark rump: the rump is dark, and the dark goes forward over
-    # the last two rows of the back and of the sides, with a ragged edge.
-    dark = Mark(DARK, alpha=160)
-    edge = Mark(DEEP, alpha=120)
-    put(dark, [p for b in BODIES for p in b.cells("bottom")])
-    for c in range(10):
-        put(dark, back(c, 15))
-        put(dark if noise100(c, 14, 9301) < 70 else edge, back(c, 14))
+    # A round, heavy rump, made by shade: on the rump end and on the back
+    # rows of the sides, the low, back curve is dark, and the top of the
+    # rump is light. The shade grows darker toward the low back corner, in
+    # uneven steps, and keeps the noise of the skin.
+    dark = Mark(DARK, alpha=140)
+    shade = Mark(DEEP, alpha=110)
+    lit = Mark(PALE, alpha=120)
     for c in range(8):
-        put(dark, flank(c, 15))
-        put(dark if noise100(c, 14, 9302) < 70 else edge, flank(c, 14))
-    return [dark, edge]
+        for r in (13, 14, 15):
+            if r == 13 and c < 7:
+                continue
+            heavy = 0.8 * (c - 2) / 5 + 0.4 * (r - 13) / 2
+            n = noise100(c, r, 9301) / 100
+            if heavy + 0.3 * n > 1.0:
+                put(dark, flank(c, r))
+            elif heavy + 0.3 * n > 0.6:
+                put(shade, flank(c, r))
+            elif c < 3 and r > 13 and n < 0.7:
+                put(lit, flank(c, r))
+    for b in BODIES:
+        x0, y0, w, h = b.faces["bottom"]
+        for c in range(w):
+            for r in range(h):
+                low = r / (h - 1)
+                n = noise100(x0 + c, y0 + r, 9302) / 100
+                if low + 0.3 * n > 1.05:
+                    dark.put((x0 + c, y0 + r))
+                elif low + 0.3 * n > 0.65:
+                    shade.put((x0 + c, y0 + r))
+                elif low < 0.3 and n < 0.6:
+                    lit.put((x0 + c, y0 + r))
+    for c in range(10):
+        if noise100(c, 15, 9303) < 60:
+            put(lit, back(c, 15))
+    return [vary(dark, 0.3, 9304), vary(shade, 0.3, 9305), vary(lit, 0.3, 9306)]
 
 
 # The Rooter genes.
@@ -215,23 +238,42 @@ def carrot_scent():
 # The Saddleback genes.
 
 def long_boost():
-    # A pale band over the shoulders and the front legs: rows 0 and 1 of the
-    # body are pale all round, and the pale goes on over the high rows of
-    # the legs.
-    band = Mark(PALE, alpha=200)
-    put(band, around([0, 1]))
-    put(band, legs((0, 1)) + LEG.cells("top"))
-    put(band, [p for b in BODIES for p in b.cells("top")])
-    return [band]
+    # A pale sheen over the shoulders and the tops of the legs: rows 0 to 2
+    # of the body are paler, most on the top of the shoulders, and the pale
+    # thins out down the sides and back along the body, unevenly. Under it,
+    # on the high columns of the sides, a soft shade shows where the
+    # shoulder turns, so that it reads on a light pig too. The pale goes on,
+    # thinner, over the high row of the legs.
+    band = Mark(PALE, alpha=190)
+    thin = Mark(PALE, alpha=110)
+    shade = Mark(DEEP, alpha=130)
+    for r, share in ((0, 90), (1, 65), (2, 30)):
+        for c in range(10):
+            if noise100(c, r, 9601) < share:
+                put(band, back(c, r))
+        for c in range(8):
+            n = noise100(c, r, 9602)
+            if r < 2 and n < share - 12 * c:
+                put(band if c < 3 else thin, flank(c, r))
+    for c in range(6):
+        if noise100(c, 2, 9607) < 85:
+            put(shade, flank(c, 2))
+    put(band, [p for b in BODIES for p in b.cells("top") if noise100(*p, 9603) < 70])
+    put(thin, [p for p in legs((0,)) + LEG.cells("top") if noise100(*p, 9604) < 60])
+    return [vary(band, 0.2, 9605), vary(thin, 0.2, 9606), vary(shade, 0.3, 9608)]
 
 
 def quick_trot():
-    # Dark legs with pale hooves: the legs are dark, and the hooves are pale.
-    dark = Mark(DARK, alpha=170, order=-1)
+    # Dark legs with pale hooves: the legs are darker, most at the low
+    # rows, and the dark fades up the leg. The noise of the leg stays.
     hoof = Mark("#D8C8B0", alpha=225)
-    put(dark, legs(range(5)))
+    marks = []
+    for rows, alpha in (((3, 4), 170), ((2,), 120), ((1,), 70)):
+        dark = Mark(DARK, alpha=alpha, order=-1)
+        put(dark, legs(rows))
+        marks.append(vary(dark, 0.2, 9701 + alpha))
     put(hoof, legs((5,)) + LEG.cells("bottom"))
-    return [dark, hoof]
+    return marks + [vary(hoof, 0.15, 9704)]
 
 
 def heavy_trot():
@@ -270,35 +312,39 @@ def dried_mud():
 
 
 def curly_coat():
-    # Long, curly bristles on the back and the flanks: small hooks of light
-    # bristle, each with a dark pixel at its end, lie at uneven places over
-    # the back and the high half of the sides.
-    curl = Mark(PALE, alpha=205, order=-1)
-    shade = Mark(DEEP, alpha=185, order=-1)
-    faces = [[back(c, r) for c in range(10)] for r in range(16)]
-    sides = [[flank(c, r) for c in range(5)] for r in range(16)]
-    for grid, w, step in ((faces, 10, 3), (sides, 5, 2)):
-        for r0 in range(0, 15, step):
-            for c0 in range(0, w - 1, step):
-                if noise100(c0, r0, 9801 + w) >= 75:
-                    continue
-                c = c0 + noise100(c0, r0, 9803) % 2
-                r = r0 + noise100(c0, r0, 9804) % 2
-                if c + 1 < w and r + 1 < 16:
-                    put(curl, grid[r][c] + grid[r][c + 1])
-                    put(shade, grid[r + 1][c + 1])
-    return [curl, shade]
+    # Small curls over the back: each curl is a soft pair, a light pixel and
+    # a darker one under it, at a slant. The curls are spread unevenly,
+    # densest on the top of the back and thinner down the high columns of
+    # the sides.
+    curl = Mark(PALE, alpha=190, order=-1)
+    shade = Mark(DEEP, alpha=160, order=-1)
+    spots = [((c, r), p, 0) for c in range(10) for r in range(16) for p in back(c, r)]
+    spots += [((c, r), p, c + 1) for c in range(5) for r in range(16) for p in flank(c, r)]
+    inside = {p for _, p, _ in spots}
+    for (c, r), p, depth in spots:
+        share = 34 - 6 * depth + 12 * noise100(c // 3, r // 3, 9802) / 100
+        if noise100(p[0], p[1], 9801) < share:
+            curl.put(p)
+            q = (p[0] + (1 if noise100(*p, 9803) < 50 else -1), p[1] + 1)
+            if q in inside and noise100(*q, 9804) < 75:
+                shade.put(q)
+    shade.pixels = {p: g for p, g in shade.pixels.items() if p not in curl.pixels}
+    return [vary(curl, 0.25, 9805), vary(shade, 0.25, 9806)]
 
 
 def deep_wallow():
-    # Wet, dark legs to the knees: the low rows of the legs are dark and wet,
-    # with a few light glints of water.
+    # Mud from deep wallowing up the legs: dark, wet mud covers the low rows
+    # of the legs, and it splashes up in uneven drops. Dry, pale flecks lie
+    # in the mud.
     wet = Mark("#3E3036", alpha=190, order=-1)
-    glint = Mark("#C8C0C4", alpha=150, order=-1)
-    cells = legs((2, 3, 4, 5)) + LEG.cells("bottom")
-    for x, y in cells:
-        (glint if noise100(x, y, 9901) < 10 else wet).put((x, y))
-    return [wet, glint]
+    dry = Mark("#B8A890", alpha=170, order=-1)
+    for rows, share in (((4, 5), 95), ((3,), 60), ((2,), 25)):
+        for p in legs(rows):
+            n = noise100(*p, 9901)
+            if n < share:
+                (dry if noise100(*p, 9902) < 18 else wet).put(p)
+    put(wet, LEG.cells("bottom"))
+    return [vary(wet, 0.25, 9903), dry]
 
 
 # The Bristleback genes.
@@ -318,40 +364,48 @@ def boar_bristle():
 
 
 def boar_shield():
-    # A gray shield of thick skin on the shoulders: a gray, thick plate of
-    # skin covers the shoulders. Its edge is ragged and soft, and two dark
-    # creases cross it.
-    shield = Mark("#6A6466", alpha=210)
-    crease = Mark("#C8C0C0", alpha=200)
-    cells = []
-    for r in range(2, 7):
-        for c in range(1, 7):
-            edge = r in (2, 6) or c in (1, 6)
-            if edge and noise100(c, r, 9951) < 35:
-                continue
-            cells += flank(c, r)
-        for c in (0, 1, 8, 9):
-            cells += back(c, r)
-    for c in (2, 3, 4):
-        put(crease, flank(c, 4 if c != 3 else 3))
-    put(shield, [p for p in cells if p not in crease.pixels])
-    near = [p for r in range(2, 7) for c in range(7) for p in flank(c, r)]
-    return [shield, crease, soft(shield, near, 100, 9952, 60)]
+    # A shield of thick, scarred skin on the shoulders: a round, darker plate
+    # of skin lies on the shoulder, with a ragged, soft edge. Two short,
+    # pale scars cross it.
+    shield = Mark("#6A5A5C", alpha=195)
+    edge = Mark("#6A5A5C", alpha=110)
+    scar = Mark("#D8C4C0", alpha=190)
+    core = blob(3.6, 4.6, 2.3, 2.1, 9951, 0.4)
+    near = blob(3.6, 4.6, 3.1, 2.8, 9952, 0.4)
+
+    def ok(c, r):
+        return 1 <= c < 6 and 3 <= r < 7
+
+    for c, r in core:
+        if ok(c, r):
+            put(shield, flank(c, r))
+    for c, r in near:
+        if ok(c, r) and (c, r) not in core and noise100(c, r, 9953) < 70:
+            put(edge, flank(c, r))
+    for c, r in ((2, 4), (3, 5), (4, 3)):
+        put(scar, flank(c, r))
+    shield.pixels = {p: g for p, g in shield.pixels.items() if p not in scar.pixels}
+    edge.pixels = {p: g for p, g in edge.pixels.items() if p not in scar.pixels}
+    put(edge, [b for c in (0, 1, 8, 9) for r in range(3, 7) for b in back(c, r) if noise100(c, r, 9954) < 60])
+    return [vary(shield, 0.25, 9955), vary(edge, 0.25, 9956), scar]
 
 
 def wild_stripes():
-    # Pale, long stripes along the sides: two long, pale stripes run along
-    # each flank, from behind the shoulder to the rump. Their ends thin out.
+    # Pale, long stripes along the sides: two pale stripes wander along each
+    # flank, from behind the shoulder toward the rump, each with a shade
+    # under it. They start and end at uneven rows, and their ends thin out.
     stripe = Mark(PALE, alpha=210)
-    thin = Mark(PALE, alpha=120)
-    # A shade under each stripe, so that it reads on a light pig too.
-    shade = Mark(DEEP, alpha=160)
-    for c in (1, 3):
-        for r in range(7, 14):
-            put(stripe if 8 <= r <= 12 else thin, flank(c, r))
-            if 8 <= r <= 12:
+    thin = Mark(PALE, alpha=110)
+    shade = Mark(DEEP, alpha=150)
+    for base, start, end in ((1, 7, 13), (3, 8, 12)):
+        for r in range(start, end + 1):
+            c = base + (1 if noise100(base, r, 9851) < 30 else 0)
+            tip = r in (start, end)
+            put(thin if tip else stripe, flank(c, r))
+            if not tip and c < 4 and noise100(c, r, 9853) < 80:
                 put(shade, flank(c + 1, r))
-    return [stripe, thin, shade]
+    shade.pixels = {p: g for p, g in shade.pixels.items() if p not in stripe.pixels and p not in thin.pixels}
+    return [vary(stripe, 0.15, 9854), thin, vary(shade, 0.25, 9855)]
 
 
 GENES = {
