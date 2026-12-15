@@ -20,7 +20,7 @@ spider, and finch. A Naturalist's camp is on the main island.
 | Area of the group | At most 160 x 160 blocks |
 | Height | The main island rises 14 to 20 blocks above the sea |
 | Camp | On the main island, near the beach |
-| Advancement | "Geographical Distribution", at the first visit |
+| Advancement | "Galapagos Archipelago", at the first visit |
 
 ## Placement
 
@@ -29,9 +29,10 @@ spider, and finch. A Naturalist's camp is on the main island.
 - The center of the group must be in a deep ocean or a deep lukewarm ocean.
   Each isle must be in an ocean biome. The structure does not change the
   biome.
-- The center must be 1,000 blocks or more from the world spawn. Thus, a new
-  player finds the Beagle first, and the Beagle compass leads to the
-  Galapagos.
+- The center must be 1,000 blocks or more from the origin of the world
+  (x 0, z 0). Structure generation cannot read the world spawn, and the
+  world spawn is near the origin. Thus, a new player finds the Beagle first,
+  and the Beagle compass leads to the Galapagos.
 - The isles do not cover an ocean monument. When a monument is in 80 blocks
   of the center, the structure moves to the next start.
 
@@ -53,15 +54,16 @@ Code makes the shape of each isle from noise, so no two isles are the same.
 
 | Isle | Number | Width | Height above the sea | Distance from the center |
 |---|---|---|---|---|
-| Main island | 1 | 40 to 50 blocks | 14 to 20 blocks | 0 |
+| Main island | 1 | 40 to 48 blocks | 14 to 20 blocks | 0 |
 | Rock isle | 1 to 2 | 16 to 24 blocks | 8 to 14 blocks | 45 to 70 blocks |
-| Cactus isle | 0 to 2 | 18 to 28 blocks | 3 to 6 blocks | 40 to 70 blocks |
+| Cactus isle | 0 to 2 | 18 to 26 blocks | 3 to 6 blocks | 40 to 70 blocks |
 | Scrub isle | 0 to 2 | 18 to 26 blocks | 5 to 9 blocks | 40 to 70 blocks |
 
 - Each group has the main island and one rock isle. The other 1 to 3 isles
   are cactus, scrub, or rock isles, at random. Thus, each Galapagos has the
   Vampire Finch.
-- 12 blocks or more of water are between two isles. Finches do not fly over
+- 12 blocks or more of water are between two isles. The widths in the
+  table keep this gap inside 160 x 160 blocks. Finches do not fly over
   the sea, so each isle keeps its own finches.
 - The isles are at different angles round the center, with 60 degrees or
   more between two isles.
@@ -226,10 +228,13 @@ The barrel `originofspawns:chests/galapagos_supplies`, 2 to 4 rolls:
 
 ## Advancement
 
-- "Geographical Distribution": the player enters a piece of the Galapagos
-  for the first time. Each isle is a piece, so a player in a boat near an isle
-  does not get it. The player must stand on an isle.
-- The name is a chapter of Darwin's book.
+- "Galapagos Archipelago", with the id `galapagos_archipelago`: the player
+  enters a piece of the Galapagos for the first time. Each isle is a piece,
+  so a player in a boat near an isle does not get it. The player must stand
+  on an isle.
+- The name is the title of chapter 17 of "The Voyage of the Beagle".
+  "Geographical Distribution" is already the name of an advancement of
+  milestone 5, so the Galapagos does not use it.
 
 ## New engine work
 
