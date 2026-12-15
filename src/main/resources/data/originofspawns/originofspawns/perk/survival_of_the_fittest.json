@@ -1,0 +1,13 @@
+{
+	"xp_cost": 20,
+	"last_tier": true,
+	"pressure": "originofspawns:critical",
+	"costs": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -2,
+			"operation": "add_value"
+		}
+	]
+}

@@ -144,7 +144,53 @@ public final class PlayerPerks {
 		ALREADY_IN_SLOT,
 		FORBIDDEN_PAIR,
 		NOT_ENOUGH_XP,
-		NOT_OFFERED
+		NOT_OFFERED,
+		/** A perk of the last tier, and the player has no complete species yet. */
+		LOCKED
+	}
+
+	public static final Identifier NATURAL_PHILOSOPHER = OriginOfSpawns.id("natural_philosopher");
+	public static final Identifier DESCENT_WITH_MODIFICATION = OriginOfSpawns.id("descent_with_modification");
+	public static final Identifier SURVIVAL_OF_THE_FITTEST = OriginOfSpawns.id("survival_of_the_fittest");
+	/** Descent with Modification makes each number of the gain of each other perk this much larger. */
+	public static final double DESCENT_GAIN = 0.1;
+	/** Descent with Modification makes each bad effect on the player this much longer. */
+	public static final double DESCENT_COST = 0.1;
+	/** Survival of the Fittest heals this much after a kill of a mob with a tier 3 family. */
+	public static final float FITTEST_HEAL = 2.0F;
+	/** Survival of the Fittest heals one time in this many ticks at most. */
+	public static final long FITTEST_TICKS = 40L;
+
+	/**
+	 * Returns the strength of the perk in a slot of the player, or 0 when no slot holds it.
+	 */
+	public static double perkStrength(PlayerEvolution data, Identifier perk) {
+		for (PlayerEvolution.Slot slot : data.slots) {
+			if (slot.perk().filter(perk::equals).isPresent()) {
+				return strength(data, slot);
+			}
+		}
+		return 0.0;
+	}
+
+	/**
+	 * Heals a player with Survival of the Fittest after a kill of a mob with a tier 3 family, one time each 2 seconds.
+	 */
+	public static void onKill(ServerPlayer player, LivingEntity victim) {
+		if (perkStrength(PlayerEvolution.of(player), SURVIVAL_OF_THE_FITTEST) <= 0.0) {
+			return;
+		}
+		var carried = victim.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES);
+		if (carried == null || carried.family().kind().firstTier() < 3) {
+			return;
+		}
+		State state = state(player);
+		long now = player.level().getGameTime();
+		if (now - state.fittestHeal < FITTEST_TICKS) {
+			return;
+		}
+		state.fittestHeal = now;
+		player.heal((float) (FITTEST_HEAL * perkStrength(PlayerEvolution.of(player), SURVIVAL_OF_THE_FITTEST)));
 	}
 
 	/**
@@ -160,6 +206,7 @@ public final class PlayerPerks {
 		BlockPos light;
 		long mimicProvoked = NEVER;
 		int symbiosisSeconds;
+		long fittestHeal = NEVER;
 	}
 
 	private static State state(Player player) {
@@ -181,8 +228,12 @@ public final class PlayerPerks {
 				continue;
 			}
 			double strength = strength(data, slot);
+			// Descent with Modification makes the gain of each other perk 10% larger, after the Lamarck growth.
+			double gain = slot.perk().get().equals(DESCENT_WITH_MODIFICATION) ? strength
+					: strength * (1.0 + DESCENT_GAIN * perkStrength(data, DESCENT_WITH_MODIFICATION));
 			List<GeneEffect> effects = new ArrayList<>();
-			perk.effects().forEach(effect -> effects.add(strength >= 1.0 ? effect : effect.scaled(strength)));
+			perk.gains().forEach(effect -> effects.add(gain == 1.0 ? effect : effect.scaled(gain)));
+			perk.costs().forEach(effect -> effects.add(strength >= 1.0 ? effect : effect.scaled(strength)));
 			sources.add(new GeneEffects.Source("player/perk/" + index, effects));
 		}
 	}
@@ -229,11 +280,15 @@ public final class PlayerPerks {
 		if (!isOpen(data, index)) {
 			return Result.SLOT_CLOSED;
 		}
+		if (perk.lastTier() && !SpeciesCompletion.lastTierOpen(data)) {
+			return Result.LOCKED;
+		}
 		Result check = check(player, data, index, id, perk);
 		if (check != Result.DONE) {
 			return check;
 		}
-		if (darwin(data) && !data.offers.getOrDefault(offerKey(index), List.of()).contains(id)) {
+		// The Darwin offers never hold a perk of the last tier. The player picks it from the list of the last tier.
+		if (darwin(data) && !perk.lastTier() && !data.offers.getOrDefault(offerKey(index), List.of()).contains(id)) {
 			return Result.NOT_OFFERED;
 		}
 		int cost = xpCost(player, data, perk);
@@ -367,7 +422,7 @@ public final class PlayerPerks {
 		List<Identifier> candidates = new ArrayList<>();
 		perks.listElements().forEach(holder -> {
 			Identifier id = holder.key().identifier();
-			if (check(player, data, index, id, holder.value()) == Result.DONE) {
+			if (!holder.value().lastTier() && check(player, data, index, id, holder.value()) == Result.DONE) {
 				candidates.add(id);
 			}
 		});
@@ -819,6 +874,10 @@ public final class PlayerPerks {
 				default -> {
 				}
 			}
+		}
+		if (category == MobEffectCategory.HARMFUL && perkStrength(PlayerEvolution.of(player), DESCENT_WITH_MODIFICATION) > 0.0) {
+			// The cost of Descent with Modification acts after Immune memory.
+			multiplier *= 1.0 + DESCENT_COST;
 		}
 		if (multiplier == 1.0) {
 			return instance;
