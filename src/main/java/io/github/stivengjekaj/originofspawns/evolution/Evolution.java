@@ -316,7 +316,9 @@ public final class Evolution {
 	 * another mod joins only when a gene names its species.
 	 */
 	public static boolean joinsKinGroups(Registry<Gene> genes, EntityType<?> type) {
-		return joinsKinGroups(EntityType.getKey(type), genes.stream().anyMatch(gene -> gene.carriedBy(type)));
+		Identifier id = EntityType.getKey(type);
+		// The namespace check comes first, so that a mob of the game does not read the gene registry at each spawn.
+		return joinsKinGroups(id, false) || genes.stream().anyMatch(gene -> gene.carriedBy(type));
 	}
 
 	/**
