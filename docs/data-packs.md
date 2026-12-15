@@ -247,6 +247,9 @@ The states for `when` are:
 | `forest` | The mob is in a forest or a taiga biome |
 | `on_road` | The mob stands on a block of the tag `#originofspawns:horse_roads`: a dirt path, gravel, or a road of stone |
 | `has_chest` | The mob carries a chest, as a donkey, a mule, or a llama can |
+| `on_camel_sand` | The mob stands on a block of the tag `#originofspawns:camel_sand`: sand, red sand, or sandstone |
+| `off_camel_sand` | The mob does not stand on a block of the tag `#originofspawns:camel_sand` |
+| `desert` | The mob is in a desert or a badlands biome |
 
 #### Hits
 
@@ -907,6 +910,17 @@ and `throw_range` change the time and the range of the spit.
 | `barding` | `multiplier` | Multiplies the armor that horse armor gives |
 | `acceleration` | `seconds` | A ridden mob starts at 40% of its speed and needs this many seconds to reach its full speed |
 | `homing` | `blocks` (`64`) | A tame mob farther than the blocks from the fence where it last stood on a lead walks back to it |
+| `dash_charge` | `multiplier` | The dash of a camel charges this many times as fast |
+| `stand_time` | `multiplier` | A camel needs this many times as long to stand up |
+| `sit_rate` | `multiplier` | A camel sits down this many times as often |
+| `rider_protection` | `multiplier`, `melee_only` (`false`) | The riders take this part of the damage from mobs |
+| `rider_guard` | `damage`, `push` (`0.5`) | When a mob hurts a rider, the mount kicks that mob |
+| `mount_lock` | `seconds` | After something hurts the mount, a player cannot get on it for the seconds |
+
+Changed types: `dash_length` takes a `when` state and acts on the dash of a
+player that rides the camel. `dash_hit` takes `hostile_only` and `push`.
+`kick` takes `behind` (only a hit from behind) and `mobs_only` (no kick at a
+player).
 
 The action `hurt` counts each time something hurts the mob, for
 `speed_after`, `attribute_after`, and `self_effect_after`.
