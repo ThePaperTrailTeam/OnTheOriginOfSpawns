@@ -121,4 +121,30 @@ public class CamelEffectsTest {
 				level.damageSources().playerAttack(player)), 0, "no kick at a player");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theSandStatesCountSandstoneAndTheDesertStateFollowsTheBiome(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var on = io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.ON_CAMEL_SAND;
+		var off = io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.OFF_CAMEL_SAND;
+		var desert = io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.DESERT;
+		helper.setBlock(new BlockPos(2, 0, 2), net.minecraft.world.level.block.Blocks.SANDSTONE);
+		helper.setBlock(new BlockPos(5, 0, 5), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+		Camel onStone = camel(helper, new BlockPos(2, 1, 2));
+		Camel onGrass = camel(helper, new BlockPos(5, 1, 5));
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(onStone, on), "sandstone is camel sand");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(onGrass, off), "grass is not");
+		var before = level.getBiome(onGrass.blockPosition());
+		var sand = level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.BIOME)
+				.getOrThrow(net.minecraft.world.level.biome.Biomes.DESERT);
+		BlockPos from = onGrass.blockPosition().offset(-2, -2, -2);
+		BlockPos to = onGrass.blockPosition().offset(2, 2, 2);
+		try {
+			net.minecraft.server.commands.FillBiomeCommand.fill(level, from, to, sand);
+			helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(onGrass, desert), "in a desert");
+		} finally {
+			net.minecraft.server.commands.FillBiomeCommand.fill(level, from, to, before);
+		}
+		helper.succeed();
+	}
 }

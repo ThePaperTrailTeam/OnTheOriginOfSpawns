@@ -107,6 +107,16 @@ public final class GeneCombat {
 	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> HORSE_ROADS = net.minecraft.tags.TagKey.create(
 			net.minecraft.core.registries.Registries.BLOCK, OriginOfSpawns.id("horse_roads"));
 
+	/**
+	 * The blocks of the states {@code on_camel_sand} and {@code off_camel_sand}.
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CAMEL_SAND = net.minecraft.tags.TagKey.create(
+			net.minecraft.core.registries.Registries.BLOCK, OriginOfSpawns.id("camel_sand"));
+
+	private static boolean onCamelSand(LivingEntity entity) {
+		return entity.level().getBlockState(entity.getBlockPosBelowThatAffectsMyMovement()).is(CAMEL_SAND);
+	}
+
 	public static boolean test(LivingEntity entity, When when) {
 		return test(entity, when, ALONE_RADIUS);
 	}
@@ -237,6 +247,10 @@ public final class GeneCombat {
 					entity.getZ())).is(HORSE_ROADS);
 			case HAS_CHEST -> entity instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse chested
 					&& chested.hasChest();
+			case ON_CAMEL_SAND -> onCamelSand(entity);
+			case OFF_CAMEL_SAND -> !onCamelSand(entity);
+			case DESERT -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.DESERT)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_TAIGA);
 		};

@@ -957,7 +957,19 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob carries a chest, as a donkey, a mule, or a llama can.
 		 */
-		HAS_CHEST;
+		HAS_CHEST,
+		/**
+		 * The mob stands on a block of the tag {@code originofspawns:camel_sand}: sand, red sand, or sandstone.
+		 */
+		ON_CAMEL_SAND,
+		/**
+		 * The mob does not stand on a block of the tag {@code originofspawns:camel_sand}.
+		 */
+		OFF_CAMEL_SAND,
+		/**
+		 * The mob is in a desert or a badlands biome.
+		 */
+		DESERT;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
