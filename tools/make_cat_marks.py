@@ -150,7 +150,14 @@ def rich_gift():
     # the head.
     put(bib, HEAD.side(3, 3, "front") + HEAD.side(4, 3, "front"))
     put(bib, [belly(c, r) for c in range(4) for r in (0, 1)])
-    return [bib]
+    # The bib wraps round the low front of the flanks, so that it reads from
+    # the side. A soft, darker edge of fur above it keeps the read on a
+    # white cat. The edge breaks at uneven places.
+    put(bib, BODY.sides((0, 1), (0, 1, 2, 3, 4)) + BODY.sides((2,), (0, 1)) + BODY.sides((0,), (5,)))
+    edge = Mark("#8C8074", alpha=170)
+    put(edge, [p for p in BODY.sides((3,), (0, 1)) + BODY.sides((2,), (2, 3, 4)) + BODY.sides((1,), (5,))
+               if noise100(*p, 1441) < 80])
+    return [vary(bib, 0.12, 1442), vary(edge, 0.3, 1443)]
 
 
 def daily_gift():
@@ -353,15 +360,6 @@ def purr_model():
         {"bone": "body", "uv": [20, 6], "from": [-2.5, 2.1, -7.5], "size": [5, 2, 4]}])
 
 
-def rich_gift_model():
-    # A pale bib on the chest: a flat plate, 3x1x4, on the low front of the
-    # chest, under the head.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 3, 1, 4, lambda f, x, y: PALE)
-    save_model("rich_gift_bib", im, [
-        {"bone": "body", "uv": [0, 0], "from": [-1.5, 1.9, -7.9], "size": [3, 1, 4]}])
-
-
 def save_model_mob(name, parts):
     model = {"mob_texture": True, "texture_width": 64, "texture_height": 32, "parts": parts}
     with open(os.path.join(MODEL_DIR, name + ".json"), "w") as fh:
@@ -375,7 +373,6 @@ MODEL_GENES = {
     "spit_hiss": (spit_hiss_model, "spit_hiss_brush"),
     "nine_lives": (nine_lives_model, "nine_lives_tip"),
     "purr": (purr_model, "purr_ruff"),
-    "rich_gift": (rich_gift_model, "rich_gift_bib"),
 }
 
 

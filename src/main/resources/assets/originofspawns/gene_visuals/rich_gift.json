@@ -7,7 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/rich_gift_0.png",
 				"tint": "#DED5C4"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rich_gift_1.png",
+				"tint": "#8C8074"
+			}
 		}
-	],
-	"model": "originofspawns:rich_gift_bib"
+	]
 }
