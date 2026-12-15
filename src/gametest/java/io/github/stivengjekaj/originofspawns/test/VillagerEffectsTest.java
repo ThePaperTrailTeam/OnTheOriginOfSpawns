@@ -39,7 +39,9 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
 /**
  * Tests the effects and the states of the villager genes.
@@ -203,6 +205,45 @@ public class VillagerEffectsTest {
 				"test_villager_guard");
 		GeneVillager.onCured(cured, level, player.getUUID());
 		helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 3, "3 emeralds for the cure");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aDefenderWarnsTheVillageBarsDoorsAndPlantsAgain(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Villager defender = villager(helper, new BlockPos(2, 1, 2), "test_villager_raid");
+		Villager plain = villager(helper, new BlockPos(2, 1, 5));
+		Vindicator vindicator = HabitatSocialTest.mob(helper, EntityTypes.VINDICATOR, new BlockPos(6, 1, 2));
+		// Villagers of other tests can be in 32 blocks too.
+		helper.assertTrue(GeneVillager.raidAlarm(defender, level, new GeneEffect.RaidAlarm(32.0F)) >= 2,
+				"both villagers go inside");
+		helper.assertTrue(plain.getBrain().hasMemoryValue(MemoryModuleType.HEARD_BELL_TIME), "the plain villager hides");
+
+		helper.setBlock(new BlockPos(1, 1, 2), Blocks.BELL);
+		helper.assertTrue(GeneVillager.ringBell(defender, level, new GeneEffect.RingBell(32.0F)),
+				"it rings the bell when it sees a raider");
+
+		BlockPos door = new BlockPos(3, 1, 4);
+		helper.setBlock(door, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.OPEN, true));
+		helper.setBlock(door.above(), Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.OPEN, true)
+				.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+		helper.assertValueEqual(GeneVillager.closeDoors(defender, level, new GeneEffect.DoorBar(8.0F, 2.0F)), 1,
+				"one door closes");
+		helper.assertFalse(helper.getBlockState(door).getValue(DoorBlock.OPEN), "the door is closed");
+		helper.assertValueEqual(GeneVillager.doorBreakTime(vindicator, helper.absolutePos(door), 240), 480,
+				"a raider needs two times as long");
+
+		helper.setBlock(new BlockPos(4, 0, 2), Blocks.FARMLAND);
+		helper.setBlock(new BlockPos(4, 1, 2), Blocks.CARROTS);
+		GeneVillager.saveCrops(defender, level, 16);
+		helper.setBlock(new BlockPos(4, 1, 2), Blocks.AIR);
+		helper.assertValueEqual(GeneVillager.plantSavedCrops(defender, level), 1, "one crop again");
+		helper.assertTrue(helper.getBlockState(new BlockPos(4, 1, 2)).is(Blocks.CARROTS), "carrots again");
+
+		// The test area has a ceiling, so each mob in it is under a roof.
+		helper.assertFalse(GeneCombat.ignores(vindicator, plain), "a raider sees a plain villager");
+		helper.setBlock(new BlockPos(2, 4, 2), Blocks.STONE);
+		helper.assertTrue(GeneCombat.ignores(vindicator, defender), "a raider ignores it under a roof");
 		helper.succeed();
 	}
 }

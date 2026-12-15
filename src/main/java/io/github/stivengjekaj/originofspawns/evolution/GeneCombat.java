@@ -344,6 +344,8 @@ public final class GeneCombat {
 			case IN_VILLAGE -> entity.level() instanceof ServerLevel level && level.isVillage(entity.blockPosition());
 			case NEAR_RAID -> nearRaid(entity);
 			case NO_RAID_NEAR -> !nearRaid(entity);
+			case UNDER_ROOF -> entity.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
+					entity.getBlockX(), entity.getBlockZ()) > entity.getBlockY() + 1;
 			case SCRUBLAND -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case MOSSY_BIOME -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES)
@@ -1775,7 +1777,7 @@ public final class GeneCombat {
 			return true;
 		}
 		return GeneEffects.of(target).anyMatch(effect -> effect instanceof GeneEffect.IgnoredBy ignored
-				&& ignored.mobs().contains(mob.getType().builtInRegistryHolder())
+				&& ignored.mobs().contains(mob.getType().builtInRegistryHolder()) && test(target, ignored.when())
 				|| effect instanceof GeneEffect.HiddenFromHunters hidden && hiddenFrom(mob, target, hidden));
 	}
 

@@ -2,5 +2,13 @@
 	"species": "minecraft:villager",
 	"counters": "originofspawns:raid",
 	"family": "originofspawns_test:test",
-	"mutation_rate": 0
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "raid_alarm", "radius": 32 },
+		{ "type": "ring_bell", "radius": 32 },
+		{ "type": "hide_in_raid" },
+		{ "type": "door_bar", "radius": 8, "multiplier": 2 },
+		{ "type": "replant", "radius": 16 },
+		{ "type": "ignored_by", "mobs": "#minecraft:raiders", "when": "under_roof" }
+	]
 }

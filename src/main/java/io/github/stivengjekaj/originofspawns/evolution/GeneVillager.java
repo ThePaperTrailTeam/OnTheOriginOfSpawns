@@ -242,4 +242,179 @@ public final class GeneVillager {
 				&& !now.is(net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT) && !villager.isBaby()
 				&& GeneEffects.of(villager).anyMatch(GeneEffect.KeepProfession.class::isInstance);
 	}
+
+	/**
+	 * The crops that each villager with the replant effect saw during a raid.
+	 */
+	private static final java.util.Map<net.minecraft.world.entity.Mob, java.util.Map<net.minecraft.core.BlockPos,
+			net.minecraft.world.level.block.state.BlockState>> SAVED_CROPS = new java.util.WeakHashMap<>();
+
+	/**
+	 * Runs the villager effects that act each second.
+	 */
+	public static void everySecond(net.minecraft.world.entity.Mob mob, ServerLevel level) {
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			switch (effect) {
+				case GeneEffect.RaidAlarm alarm -> raidAlarm(mob, level, alarm);
+				case GeneEffect.RingBell ring -> ringBell(mob, level, ring);
+				case GeneEffect.HideInRaid hide when GeneCombat.nearRaid(mob) -> hearBell(mob, level);
+				case GeneEffect.DoorBar bar when GeneCombat.nearRaid(mob) -> closeDoors(mob, level, bar);
+				case GeneEffect.Replant replant -> replant(mob, level, replant);
+				default -> {
+				}
+			}
+		}
+	}
+
+	/**
+	 * Makes the mob go inside, as when it hears a bell.
+	 */
+	private static void hearBell(net.minecraft.world.entity.LivingEntity mob, ServerLevel level) {
+		var memory = net.minecraft.world.entity.ai.memory.MemoryModuleType.HEARD_BELL_TIME;
+		if (mob.getBrain().checkMemory(memory, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
+			mob.getBrain().setMemory(memory, level.getGameTime());
+		}
+	}
+
+	private static List<net.minecraft.world.entity.raid.Raider> raiders(net.minecraft.world.entity.Mob mob,
+			ServerLevel level, double radius) {
+		return level.getEntitiesOfClass(net.minecraft.world.entity.raid.Raider.class, mob.getBoundingBox().inflate(radius),
+				raider -> raider.isAlive() && raider.distanceTo(mob) <= radius);
+	}
+
+	/**
+	 * Sends the villagers in the radius inside when a raider is in the radius.
+	 *
+	 * @return the number of villagers that go inside
+	 */
+	public static int raidAlarm(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.RaidAlarm alarm) {
+		if (raiders(mob, level, alarm.radius()).isEmpty()) {
+			return 0;
+		}
+		List<Villager> villagers = level.getEntitiesOfClass(Villager.class, mob.getBoundingBox().inflate(alarm.radius()),
+				villager -> villager.distanceTo(mob) <= alarm.radius());
+		villagers.forEach(villager -> hearBell(villager, level));
+		return villagers.size();
+	}
+
+	/**
+	 * Walks the mob to the nearest bell when it sees a raider, and rings the bell when it is near.
+	 *
+	 * @return true if the mob rang the bell
+	 */
+	public static boolean ringBell(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.RingBell ring) {
+		boolean seesRaider = raiders(mob, level, 16.0).stream().anyMatch(mob::hasLineOfSight);
+		if (!seesRaider) {
+			return false;
+		}
+		var bell = level.getPoiManager().findClosest(type -> type.is(net.minecraft.world.entity.ai.village.poi.PoiTypes.MEETING),
+				mob.blockPosition(), Math.round(ring.radius()), net.minecraft.world.entity.ai.village.poi.PoiManager.Occupancy.ANY);
+		if (bell.isEmpty()) {
+			return false;
+		}
+		net.minecraft.core.BlockPos pos = bell.get();
+		if (pos.closerToCenterThan(mob.position(), 3.0)) {
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+			if (state.getBlock() instanceof net.minecraft.world.level.block.BellBlock block) {
+				return block.attemptToRing(mob, level, pos, null);
+			}
+			return false;
+		}
+		var walk = net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET;
+		if (mob.getBrain().checkMemory(walk, net.minecraft.world.entity.ai.memory.MemoryStatus.REGISTERED)) {
+			mob.getBrain().setMemory(walk, new net.minecraft.world.entity.ai.memory.WalkTarget(pos, 0.7F, 2));
+		}
+		return false;
+	}
+
+	/**
+	 * Closes the open wooden doors in the radius.
+	 *
+	 * @return the number of doors that the mob closed
+	 */
+	public static int closeDoors(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.DoorBar bar) {
+		int closed = 0;
+		int r = (int) Math.ceil(bar.radius());
+		net.minecraft.core.BlockPos center = mob.blockPosition();
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-r, -r, -r),
+				center.offset(r, r, r))) {
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+			if (state.getBlock() instanceof net.minecraft.world.level.block.DoorBlock door
+					&& net.minecraft.world.level.block.DoorBlock.isWoodenDoor(state) && door.isOpen(state)
+					&& state.getValue(net.minecraft.world.level.block.DoorBlock.HALF)
+							== net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER
+					&& pos.closerToCenterThan(mob.position(), bar.radius())) {
+				door.setOpen(mob, level, state, pos.immutable(), false);
+				closed++;
+			}
+		}
+		return closed;
+	}
+
+	/**
+	 * Returns the time that a raider needs to break the door, multiplied by the door bar genes of the mobs near the
+	 * door.
+	 */
+	public static int doorBreakTime(net.minecraft.world.entity.Mob raider, net.minecraft.core.BlockPos door, int vanilla) {
+		float multiplier = 1.0F;
+		for (net.minecraft.world.entity.Mob mob : raider.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+				new net.minecraft.world.phys.AABB(door).inflate(32.0), other -> other != raider && other.isAlive())) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.DoorBar bar && door.closerToCenterThan(mob.position(), bar.radius())) {
+					multiplier = Math.max(multiplier, bar.multiplier());
+				}
+			}
+		}
+		return Math.round(vanilla * multiplier);
+	}
+
+	/**
+	 * Remembers the crops on the farmland in the radius while a raid is near, and plants them again after the raid.
+	 *
+	 * @return the number of crops that the mob planted
+	 */
+	public static int replant(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.Replant replant) {
+		if (GeneCombat.nearRaid(mob)) {
+			saveCrops(mob, level, replant.radius());
+			return 0;
+		}
+		return plantSavedCrops(mob, level);
+	}
+
+	/**
+	 * Remembers the crops on the farmland in the radius.
+	 */
+	public static void saveCrops(net.minecraft.world.entity.Mob mob, ServerLevel level, int r) {
+		net.minecraft.core.BlockPos center = mob.blockPosition();
+		var saved = SAVED_CROPS.computeIfAbsent(mob, key -> new java.util.HashMap<>());
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-r, -4, -r),
+				center.offset(r, 4, r))) {
+			net.minecraft.world.level.block.state.BlockState state = level.getBlockState(pos);
+			if (state.getBlock() instanceof net.minecraft.world.level.block.CropBlock
+					&& level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
+				saved.put(pos.immutable(), state.getBlock().defaultBlockState());
+			}
+		}
+	}
+
+	/**
+	 * Plants the remembered crops again where they are gone, and forgets them.
+	 *
+	 * @return the number of crops that the mob planted
+	 */
+	public static int plantSavedCrops(net.minecraft.world.entity.Mob mob, ServerLevel level) {
+		var saved = SAVED_CROPS.remove(mob);
+		if (saved == null) {
+			return 0;
+		}
+		int planted = 0;
+		for (var entry : saved.entrySet()) {
+			if (level.getBlockState(entry.getKey()).isAir()
+					&& level.getBlockState(entry.getKey().below()).is(net.minecraft.world.level.block.Blocks.FARMLAND)) {
+				level.setBlockAndUpdate(entry.getKey(), entry.getValue());
+				planted++;
+			}
+		}
+		return planted;
+	}
 }

@@ -592,7 +592,12 @@ public sealed interface GeneEffect {
 			Map.entry("cure_aid", CureAid.CODEC),
 			Map.entry("turn_chance", TurnChance.CODEC),
 			Map.entry("cure_reward", CureReward.CODEC),
-			Map.entry("keep_profession", KeepProfession.CODEC)
+			Map.entry("keep_profession", KeepProfession.CODEC),
+			Map.entry("raid_alarm", RaidAlarm.CODEC),
+			Map.entry("ring_bell", RingBell.CODEC),
+			Map.entry("hide_in_raid", HideInRaid.CODEC),
+			Map.entry("door_bar", DoorBar.CODEC),
+			Map.entry("replant", Replant.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1182,7 +1187,11 @@ public sealed interface GeneEffect {
 		/**
 		 * No active raid is at the position of the mob. This is the opposite of {@code near_raid}.
 		 */
-		NO_RAID_NEAR;
+		NO_RAID_NEAR,
+		/**
+		 * A block above the mob hides the sky.
+		 */
+		UNDER_ROOF;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -2582,9 +2591,14 @@ public sealed interface GeneEffect {
 	/**
 	 * Mobs of these types do not target the mob.
 	 */
-	record IgnoredBy(HolderSet<EntityType<?>> mobs) implements GeneEffect {
+	record IgnoredBy(HolderSet<EntityType<?>> mobs, When when) implements GeneEffect {
+		public IgnoredBy(HolderSet<EntityType<?>> mobs) {
+			this(mobs, When.ALWAYS);
+		}
+
 		public static final MapCodec<IgnoredBy> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(IgnoredBy::mobs)
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(IgnoredBy::mobs),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(IgnoredBy::when)
 		).apply(instance, IgnoredBy::new));
 
 		@Override
@@ -10465,6 +10479,80 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "keep_profession";
+		}
+	}
+
+	/**
+	 * When a raider is in the radius, the villagers in the radius go inside, as when a bell rings. Values from the
+	 * villager design: Star Chart 32.
+	 */
+	record RaidAlarm(float radius) implements GeneEffect {
+		public static final MapCodec<RaidAlarm> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 32.0F).forGetter(RaidAlarm::radius)
+		).apply(instance, RaidAlarm::new));
+
+		@Override
+		public String type() {
+			return "raid_alarm";
+		}
+	}
+
+	/**
+	 * When the villager sees a raider, it walks to the nearest bell in the radius and rings it. Values from the
+	 * villager design: Bell Ringer 32.
+	 */
+	record RingBell(float radius) implements GeneEffect {
+		public static final MapCodec<RingBell> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 32.0F).forGetter(RingBell::radius)
+		).apply(instance, RingBell::new));
+
+		@Override
+		public String type() {
+			return "ring_bell";
+		}
+	}
+
+	/**
+	 * While a raid is near, the villager hides in a house, as when a bell rings. Values from the villager design: Hide
+	 * Away.
+	 */
+	record HideInRaid() implements GeneEffect {
+		public static final MapCodec<HideInRaid> CODEC = MapCodec.unit(new HideInRaid());
+
+		@Override
+		public String type() {
+			return "hide_in_raid";
+		}
+	}
+
+	/**
+	 * While a raid is near, the villager closes the wooden doors in the radius, and a raider needs this many times as
+	 * long to break a door in the radius. Values from the villager design: Door Bar 8 and 2.
+	 */
+	record DoorBar(float radius, float multiplier) implements GeneEffect {
+		public static final MapCodec<DoorBar> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(DoorBar::radius),
+				Codec.floatRange(1.0F, 10.0F).optionalFieldOf("multiplier", 2.0F).forGetter(DoorBar::multiplier)
+		).apply(instance, DoorBar::new));
+
+		@Override
+		public String type() {
+			return "door_bar";
+		}
+	}
+
+	/**
+	 * While a raid is near, the villager remembers the crops on the farmland in the radius. After the raid, it plants
+	 * them again where they are gone. Values from the villager design: Seed Saver 16.
+	 */
+	record Replant(int radius) implements GeneEffect {
+		public static final MapCodec<Replant> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 32).optionalFieldOf("radius", 16).forGetter(Replant::radius)
+		).apply(instance, Replant::new));
+
+		@Override
+		public String type() {
+			return "replant";
 		}
 	}
 }

@@ -209,6 +209,8 @@
 		"VillagerMixin",
 		"VillagerHostilesSensorMixin",
 		"VillagerPanicTriggerMixin",
+		"DoorInteractGoalAccessor",
+		"BreakDoorGoalMixin",
 		"WitchAccessor",
 		"WitchMixin",
 		"WolfAccessor",
