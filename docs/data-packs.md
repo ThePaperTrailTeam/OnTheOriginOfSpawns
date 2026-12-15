@@ -1190,6 +1190,17 @@ player. A shoulder parrot shows no gene marks. The entity tag
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
+#### Bosses
+
+| Type | Fields (default) | Effect |
+|---|---|---|
+| `curse` | `interval_seconds` (`0`), `radius` (`0`), `effect` (none), `seconds` (`60`) | Changes the curse of an elder guardian. It comes each interval, and it reaches the radius; 0 keeps the vanilla 60 seconds and 50 blocks. The shortest interval and the largest radius count. The curse also gives the effect for the seconds |
+| `spike_reach` | `radius` | Each second, the spikes of a guardian hurt the players in the radius, with the damage of the spikes |
+| `spike_volley` | `count` (`5`), `damage` (`3`), `interval_seconds` (`8`), `range` (`12`) | When a player is in the range, the mob shoots this many spikes at the player each interval, each with the damage |
+| `bubble_snare` | `interval_seconds` (`15`), `seconds` (`3`) | Each interval, a column of bubbles pulls the target of the mob down for the seconds, while the target is in water |
+| `ally_shield` | `mobs`, `multiplier`, `radius` (`16`) | The mobs of the list in the radius take this many times the damage |
+| `call_at_health` | `threshold` (`0.5`), `count` (`3`), `mob` | One time, when the health of the mob falls under the threshold, the mobs of the type in 32 blocks come to its side and attack its attacker. New ones spawn for the rest of the count |
+
 #### Villagers
 
 These types act on a villager. Some also act on other mobs.
