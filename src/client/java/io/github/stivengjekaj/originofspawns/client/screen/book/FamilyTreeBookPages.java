@@ -26,7 +26,7 @@ import net.minecraft.resources.Identifier;
  */
 public class FamilyTreeBookPages {
 	private static final String KEYS = WorldPages.KEYS + "family_tree.";
-	private static final int ROW_HEIGHT = 24;
+	private static final int LINE = 10;
 	private static final int FACE = 16;
 
 	private static int lineIndex = -1;
@@ -70,14 +70,73 @@ public class FamilyTreeBookPages {
 		return screen.leftBodyTop() + 16;
 	}
 
-	private int rows() {
-		return Math.max(1, (screen.contentBottom() - 14 - listTop()) / ROW_HEIGHT);
+	private int listBottom() {
+		return screen.contentBottom() - 12;
 	}
 
+	/**
+	 * Returns the lines under the name of a generation: one for each perk that went on, or one for "living" or "No
+	 * perks".
+	 */
+	private static List<String> under(PlayerLineages.Line line, int index) {
+		PlayerLineages.Generation one = line.generations().get(index);
+		if (one.living()) {
+			return List.of(Component.translatable(KEYS + "living").getString());
+		}
+		if (one.passed().isEmpty()) {
+			return List.of(Component.translatable(KEYS + "no_perks").getString());
+		}
+		List<Identifier> mutations = nextMutations(line, index);
+		return one.passed().stream().map(perk -> Component.translatable(PlayerNames.perkKey(perk)).getString()
+				+ (mutations.contains(perk) ? " *" : "")).toList();
+	}
+
+	/**
+	 * Returns the height of the row of a generation: the name, one line for each perk under it, and a gap. A row is
+	 * never lower than the face.
+	 */
+	private static int rowHeight(PlayerLineages.Line line, int index) {
+		return Math.max(FACE + 2, LINE * (1 + under(line, index).size())) + 4;
+	}
+
+	/**
+	 * Returns the index of the first shown generation: the last generations that fit, and always the selected one.
+	 */
 	private int firstShown(PlayerLineages.Line line) {
 		int selected = generation(line);
-		int first = Math.max(0, line.generations().size() - rows());
-		return Math.min(first, selected);
+		int space = listBottom() - listTop();
+		int first = line.generations().size();
+		int used = 0;
+		while (first > 0 && used + rowHeight(line, first - 1) <= space) {
+			first--;
+			used += rowHeight(line, first);
+		}
+		first = Math.min(first, line.generations().size() - 1);
+		if (selected < first) {
+			first = selected;
+		}
+		return Math.max(0, first);
+	}
+
+	/**
+	 * Returns the index after the last shown generation.
+	 */
+	private int lastShown(PlayerLineages.Line line, int first) {
+		int y = listTop();
+		int last = first;
+		while (last < line.generations().size() && (last == first || y + rowHeight(line, last) <= listBottom())) {
+			y += rowHeight(line, last);
+			last++;
+		}
+		return last;
+	}
+
+	private int rowTop(PlayerLineages.Line line, int first, int index) {
+		int y = listTop();
+		for (int i = first; i < index; i++) {
+			y += rowHeight(line, i);
+		}
+		return y;
 	}
 
 	public void init() {
@@ -86,10 +145,10 @@ public class FamilyTreeBookPages {
 		}
 		PlayerLineages.Line line = line();
 		int first = firstShown(line);
-		int last = Math.min(line.generations().size(), first + rows());
+		int last = lastShown(line, first);
 		for (int i = first; i < last; i++) {
 			int index = i;
-			screen.hit(screen.leftX(), listTop() + (i - first) * ROW_HEIGHT, screen.pageWidth(), ROW_HEIGHT - 2, null,
+			screen.hit(screen.leftX(), rowTop(line, first, i), screen.pageWidth(), rowHeight(line, i) - 2, null,
 					ignored -> {
 						if (index != generation(line)) {
 							screen.turnPage();
@@ -135,17 +194,18 @@ public class FamilyTreeBookPages {
 		graphics.text(font, Component.translatable(KEYS + "lineage", line.number()), x, y, BookArt.INK, false);
 		BookArt.line(graphics, x, y + 11, x + width - 1, y + 11, BookArt.PENCIL);
 		int first = firstShown(line);
-		int last = Math.min(line.generations().size(), first + rows());
+		int last = lastShown(line, first);
 		int selected = generation(line);
 		for (int i = first; i < last; i++) {
 			PlayerLineages.Generation one = line.generations().get(i);
-			int row = listTop() + (i - first) * ROW_HEIGHT;
-			if (mouseX >= x && mouseX < x + width && mouseY >= row && mouseY < row + ROW_HEIGHT - 2) {
-				graphics.fill(x - 2, row - 1, x + width, row + ROW_HEIGHT - 3, BookArt.HIGHLIGHT);
+			int row = rowTop(line, first, i);
+			int height = rowHeight(line, i);
+			if (mouseX >= x && mouseX < x + width && mouseY >= row && mouseY < row + height - 2) {
+				graphics.fill(x - 2, row - 1, x + width, row + height - 3, BookArt.HIGHLIGHT);
 			}
 			// The ink line joins this generation to the next.
 			if (i + 1 < last) {
-				BookArt.line(graphics, x + FACE / 2, row + FACE + 1, x + FACE / 2, row + ROW_HEIGHT - 1, BookArt.INK);
+				BookArt.line(graphics, x + FACE / 2, row + FACE + 1, x + FACE / 2, row + height - 1, BookArt.INK);
 			}
 			BookArt.frame(graphics, x, row, FACE, FACE, BookArt.INK);
 			var player = Minecraft.getInstance().player;
@@ -155,10 +215,11 @@ public class FamilyTreeBookPages {
 			int color = i == selected ? BookArt.INK : BookArt.FADED_INK;
 			graphics.text(font, BookArt.fit(font, name(line, one).getString(), width - FACE - 12), x + FACE + 4, row,
 					color, false);
-			Component under = one.living() ? Component.translatable(KEYS + "living")
-					: Component.literal(perkList(one.passed(), nextMutations(line, i)));
-			graphics.text(font, BookArt.fit(font, under.getString(), width - FACE - 4), x + FACE + 4, row + 10,
-					BookArt.PENCIL, false);
+			int lineY = row + LINE;
+			for (String text : under(line, i)) {
+				graphics.text(font, BookArt.fit(font, text, width - FACE - 4), x + FACE + 4, lineY, BookArt.PENCIL, false);
+				lineY += LINE;
+			}
 			if (i == selected) {
 				graphics.text(font, ">", x + width - 6, row, BookArt.INK, false);
 			}
@@ -176,17 +237,6 @@ public class FamilyTreeBookPages {
 
 	private static List<Identifier> nextMutations(PlayerLineages.Line line, int index) {
 		return index + 1 < line.generations().size() ? line.generations().get(index + 1).mutations() : List.of();
-	}
-
-	/**
-	 * Returns the names of the perks, with a star after each perk that came from a mutation.
-	 */
-	private static String perkList(List<Identifier> perks, List<Identifier> mutations) {
-		if (perks.isEmpty()) {
-			return Component.translatable(KEYS + "no_perks").getString();
-		}
-		return String.join(", ", perks.stream().map(perk -> Component.translatable(PlayerNames.perkKey(perk)).getString()
-				+ (mutations.contains(perk) ? " *" : "")).toList());
 	}
 
 	private void drawGeneration(GuiGraphicsExtractor graphics, Font font, PlayerLineages.Line line, int index) {

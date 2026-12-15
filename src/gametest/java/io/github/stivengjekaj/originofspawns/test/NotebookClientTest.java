@@ -488,11 +488,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 	}
 
 	private static void shoot(ClientGameTestContext context, String name) {
+		io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts();
 		context.waitTicks(3);
 		String failure = context.computeOnClient(client -> {
 			NotebookScreen screen = book(client);
 			if (!screen.titleFits(NotebookScreen.lastTitle)) {
 				return name + ": the title \"" + NotebookScreen.lastTitle.getString() + "\" does not fit on its line";
+			}
+			var cuts = io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts();
+			if (!cuts.isEmpty()) {
+				return name + ": these texts do not fit and are cut: " + cuts;
 			}
 			for (var child : screen.children()) {
 				if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget

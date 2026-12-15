@@ -241,12 +241,27 @@ public final class BookArt {
 		return y;
 	}
 
+	/** The texts that {@link #fit} cut since a test last took them. */
+	private static final java.util.Set<String> CUTS = new java.util.TreeSet<>();
+
+	/**
+	 * Returns the texts that were cut, and forgets them. A test uses it.
+	 */
+	public static synchronized java.util.Set<String> takeCuts() {
+		java.util.Set<String> cuts = new java.util.TreeSet<>(CUTS);
+		CUTS.clear();
+		return cuts;
+	}
+
 	/**
 	 * Returns the text cut to the width, with a dot at the end when it is cut.
 	 */
 	public static String fit(Font font, String text, int width) {
 		if (font.width(text) <= width) {
 			return text;
+		}
+		synchronized (BookArt.class) {
+			CUTS.add(text);
 		}
 		return font.plainSubstrByWidth(text, width - font.width(".")) + ".";
 	}
