@@ -25,7 +25,9 @@ Each gene keeps to its own zone, so that the marks stack:
 - The soft body. Lantern Eye has the ring next to the eye, Grudge Charge the
   next ring, Bubble Ring spots on the next ring, and Puffer Bane bands
   farther out. Jet Siphon has the low rows of the sides. Quick Jet has bands
-  across the top.
+  across the top, and on row 0 of the sides.
+- From the side, Ram Jet also has the front column of the sides of the high
+  cube, where it does not cross the lines of Deep Chambers.
 Float Shell, Abyss Shell, and Lingering Breath change the color of a whole
 part. They go under the marks of the other genes (order -1): the top of the
 shell, the bands of the shell, and the soft body.
@@ -46,6 +48,8 @@ SIDES = ("right", "left")
 
 DARK = "#3A1E1A"
 PALE = "#F4ECDC"
+BRIGHT = "#FFF8EC"
+DEEP_RED = "#6A1018"
 
 
 def opaque(cells):
@@ -91,6 +95,9 @@ def quick_jet():
     band_mark = Mark(DARK, alpha=190)
     x0, y0, w, h = BODY.faces["top"]
     put(band_mark, opaque([(x0 + c, y0 + r) for c in range(w) for r in (2, 5, 8, 11)]))
+    # The bands go on down the high row of the sides of the body.
+    rim = set(ring(2, 2))
+    put(band_mark, opaque([p for c in (2, 5, 8, 11) for p in BODY.side(c, 0, "back") if p not in rim]))
     return [band_mark]
 
 
@@ -100,6 +107,11 @@ def ram_jet():
     dark = Mark(DARK, alpha=190)
     x0, y0, w, h = HIGH.faces["back"]
     put(dark, opaque([(x0 + c, y0 + r) for c in range(w) for r in range(h) if r < 2 or c in (0, w - 1)]))
+    # From the side, the dark edge shows on the front column of the sides of
+    # the shell, over the soft body.
+    # The lines of Deep Chambers and the low row of Armor Fit stay theirs.
+    taken = {p for m in deep_chambers() + armor_fit() for p in m.pixels}
+    put(dark, opaque([p for r in range(9) for p in HIGH.side(0, r, "back") if p not in taken]))
     return [dark]
 
 
@@ -146,8 +158,8 @@ def lingering_breath():
 def bubble_ring():
     # Pale spots round the eye: small, pale spots lie round each eye, a
     # little out from it.
-    spot = Mark(PALE, alpha=220)
-    put(spot, [p for p in ring(3, 3) if noise100(p[0], p[1], 3101) < 55])
+    spot = Mark(BRIGHT, alpha=235)
+    put(spot, [p for p in ring(3, 3) if noise100(p[0], p[1], 3101) < 85])
     return [spot]
 
 
@@ -172,7 +184,8 @@ def puffer_bane():
 def grudge_charge():
     # A red rim round the eye: a red rim lies round each eye, out past the
     # pale ring of Lantern Eye.
-    red = Mark("#B8202A", alpha=220)
+    # A deep red, darker than the red body, so that it reads in value.
+    red = Mark(DEEP_RED, alpha=230)
     put(red, ring(2, 2))
     return [red]
 
@@ -234,4 +247,4 @@ GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, {}, REGION_MAP, TEXTURES, "nautilus genes", depth=0.5,
-                  keep=("#FFF4D0", "#B8202A", "#E4EEF4", "#F4E4EC"))
+                  keep=("#FFF4D0", DEEP_RED, "#E4EEF4", "#F4E4EC", BRIGHT))
