@@ -159,6 +159,7 @@ public class NotebookClientTest implements FabricClientGameTest {
 							io.github.stivengjekaj.originofspawns.player.PlayerActionPayload.Action.EXPORT, 0, "")));
 			context.waitFor(client -> java.nio.file.Files.exists(exported.resolve("poster.png"))
 					&& java.nio.file.Files.exists(exported.resolve("data.js")), 600);
+			io.github.stivengjekaj.originofspawns.evolution.Seasons.force(java.util.Optional.empty());
 			var missingKeys = MissingKeys.take();
 			if (!missingKeys.isEmpty()) {
 				throw new AssertionError("These keys have no en_us text: " + missingKeys);
@@ -212,6 +213,9 @@ public class NotebookClientTest implements FabricClientGameTest {
 			lineage.addWitness(server.getPlayerList().getPlayers().getFirst().getUUID(),
 					net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(witherType));
 		}
+		// A season mod in winter, for the line of the first page. The test sets it back at its end.
+		io.github.stivengjekaj.originofspawns.evolution.Seasons.force(java.util.Optional.of(
+				new io.github.stivengjekaj.originofspawns.evolution.Seasons.Season("winter", false, "Serene Seasons")));
 		var queen = io.github.stivengjekaj.originofspawns.evolution.RedQueen.get(server);
 		if (queen.history().size() < 20) {
 			// A dawn of the world can come first. 12 dawns toward the players, then 8 toward the mobs: a state of the players, and its end.

@@ -29,6 +29,8 @@ public class ContentsPages {
 	/** The row of the export button under the knowledge text. */
 	private static final int EXPORT_ROW = 19;
 	private static final int EXPORT_HEIGHT = 16;
+	/** The line of the day and the season, with a season mod. */
+	private static final int SEASON_ROW = 21;
 	/** The small scale of the Red Queen with its value under it. */
 	private static final int SCALE_BOX = 26;
 
@@ -201,7 +203,7 @@ public class ContentsPages {
 	 * Returns the height of the knowledge text on the first page, with the export button under it.
 	 */
 	private int knowledgeHeight() {
-		return KNOWLEDGE_HEIGHT + (exportShows() ? EXPORT_ROW : 0);
+		return KNOWLEDGE_HEIGHT + (exportShows() ? EXPORT_ROW + (screen.season().isPresent() ? SEASON_ROW : 0) : 0);
 	}
 
 	private int exportY() {
@@ -228,6 +230,12 @@ public class ContentsPages {
 		BookArt.picture(graphics, BookArt.texture("export/icon"), x + 4, y + 2, 9, 11);
 		graphics.text(font, Component.translatable("screen.originofspawns.notebook.export"), x + 16, y + 4,
 				hover ? BookArt.GOLD_INK : BookArt.INK, false);
+		// With a season mod, the day and the season show under the button.
+		screen.season().ifPresent(season -> {
+			Component text = Component.translatable("screen.originofspawns.notebook.day_season", screen.today(),
+					Component.translatable("season.originofspawns." + season.name()), season.mod());
+			BookArt.wrapped(graphics, font, text, x, y + EXPORT_HEIGHT + 3, screen.pageWidth(), BookArt.FADED_INK, 2);
+		});
 	}
 
 	/**

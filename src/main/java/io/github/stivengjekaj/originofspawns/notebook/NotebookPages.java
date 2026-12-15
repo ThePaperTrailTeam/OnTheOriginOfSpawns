@@ -40,7 +40,7 @@ public final class NotebookPages {
 				payload.readOnly(), payload.world().withPlayer(player.level().getServer(), player), PedigreePages.of(player.level().getServer(), player.getUUID(),
 						player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of())), VoyagePages.of(player),
 				FossilPages.of(player), payload.redQueen(), LineagePages.of(player),
-				FamilyTreePages.of(player));
+				FamilyTreePages.of(player), payload.season());
 	}
 
 	/**
@@ -61,7 +61,7 @@ public final class NotebookPages {
 				Evolution.today(server), readOnly, WorldPages.of(server,
 						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())), PedigreePages.NONE,
 				VoyagePages.EMPTY, FossilPages.EMPTY, RedQueenPage.of(server),
-				LineagePages.EMPTY, FamilyTreePages.EMPTY);
+				LineagePages.EMPTY, FamilyTreePages.EMPTY, io.github.stivengjekaj.originofspawns.evolution.Seasons.of(server));
 	}
 
 	/**

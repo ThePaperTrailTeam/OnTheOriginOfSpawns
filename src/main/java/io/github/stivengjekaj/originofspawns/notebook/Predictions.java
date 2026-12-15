@@ -47,6 +47,17 @@ public final class Predictions {
 		List<PoolHistory.Sample> samples = PoolHistory.get(server).samples(species, category);
 		boolean drifting = io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.get(server).drifting(
 				io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.PoolRef.of(species, category), day);
+		// The prediction names the season when the season pressure is the main direction of the pool.
+		var season = io.github.stivengjekaj.originofspawns.evolution.Seasons.of(server);
+		List<Identifier> seasonPressures = io.github.stivengjekaj.originofspawns.evolution.Seasons.pressures(season, category);
+		Optional<Identifier> direction = rising(samples).flatMap(gene -> Optional.ofNullable(genes.getValue(gene))
+				.map(found -> found.counters().identifier()));
+		if (!extinctions.isExtinct(key) && extinctions.kills(key, day) < Extinction.WARNING_KILLS && direction.isPresent()
+				&& seasonPressures.contains(direction.get())) {
+			return Component.translatable("prediction.originofspawns.change_season", Extinction.plural(species),
+					Extinction.biomes(category), Convergence.pressureText(direction.get()),
+					Component.translatable("season.originofspawns." + season.get().name()));
+		}
 		return of(species, category, samples, extinctions.isExtinct(key),
 				extinctions.kills(key, day) >= Extinction.WARNING_KILLS, drifting,
 				gene -> Optional.ofNullable(genes.getValue(gene)).map(found -> found.counters().identifier()));

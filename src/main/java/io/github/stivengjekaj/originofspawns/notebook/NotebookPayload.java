@@ -23,7 +23,8 @@ import net.minecraft.resources.Identifier;
 public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today,
 		java.util.Optional<ReadOnly> readOnly, WorldPages world, PedigreePages pedigree, VoyagePages voyage,
 		FossilPages fossils, RedQueenPage redQueen, LineagePages lineage,
-		FamilyTreePages familyTree)
+		FamilyTreePages familyTree,
+		java.util.Optional<io.github.stivengjekaj.originofspawns.evolution.Seasons.Season> season)
 		implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
@@ -156,6 +157,8 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 			RedQueenPage.STREAM_CODEC, NotebookPayload::redQueen,
 			LineagePages.STREAM_CODEC, NotebookPayload::lineage,
 			FamilyTreePages.STREAM_CODEC, NotebookPayload::familyTree,
+			ByteBufCodecs.optional(io.github.stivengjekaj.originofspawns.evolution.Seasons.Season.STREAM_CODEC).cast(),
+			NotebookPayload::season,
 			NotebookPayload::new);
 
 	/**

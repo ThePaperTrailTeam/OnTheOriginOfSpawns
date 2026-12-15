@@ -143,6 +143,7 @@ public class NotebookScreen extends Screen {
 	private final List<Convergences.Match> convergences;
 	private final int knowledge;
 	private final long today;
+	private final java.util.Optional<io.github.stivengjekaj.originofspawns.evolution.Seasons.Season> season;
 	private final PlayerPage playerPage;
 	private final ContentsPages contents;
 	private final SpeciesPages speciesPages;
@@ -175,6 +176,7 @@ public class NotebookScreen extends Screen {
 		this.convergences = payload.convergences();
 		this.knowledge = payload.knowledge();
 		this.today = payload.today();
+		this.season = payload.season();
 		this.playerPage = new PlayerPage(this, payload.knowledge());
 		this.contents = new ContentsPages(this);
 		this.speciesPages = new SpeciesPages(this);
@@ -243,6 +245,13 @@ public class NotebookScreen extends Screen {
 
 	public int knowledge() {
 		return knowledge;
+	}
+
+	/**
+	 * Returns the season of the world, with a season mod.
+	 */
+	public java.util.Optional<io.github.stivengjekaj.originofspawns.evolution.Seasons.Season> season() {
+		return season;
 	}
 
 	public long today() {
