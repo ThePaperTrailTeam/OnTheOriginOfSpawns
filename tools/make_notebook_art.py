@@ -342,7 +342,9 @@ FACE_LOOKS = {
     # The pale faces (the cod, the sulfur cube, the elder guardian) get a
     # darker edge, as the goat does.
     "cod": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 8, 6), "edge": True},
-    "salmon": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 8, 8)},
+    # The salmon shows the front half of its body at 1 time: the head alone
+    # does not read as a fish.
+    "salmon": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 16, 8), "edge": True},
     "tropical_fish": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 8, 4)},
     "pufferfish": {"bones": ALL_BONES},
     "ender_dragon": {"crop": "center"},
@@ -350,12 +352,14 @@ FACE_LOOKS = {
     "horse": {"compose": [(None, (8, 20, 4, 5), (2, 0)), (None, (3, 20, 2, 5), (0, 0)), (None, (15, 20, 2, 5), (6, 0)),
                           (None, (5, 30, 4, 3), (2, 5)), (None, (4, 30, 1, 3), (1, 5)), (None, (9, 30, 1, 3), (6, 5))],
               "size": (8, 8)},
-    "nautilus": {"bones": ALL_BONES, "turn": 90, "crop": (13, 9, 8, 8)},
+    # The nautilus: half of the striped shell, the eye, and the tentacles,
+    # at 1 time. The pale shell gets a darker edge.
+    "nautilus": {"bones": ALL_BONES, "turn": 90, "crop": (8, 2, 16, 15), "edge": True},
     # The parrot is small. Its whole side shows, so that the colors read.
     "parrot": {"bones": ALL_BONES, "turn": -90},
-    # The sniffer: the side of the head, with the eye and the start of the
-    # beak.
-    "sniffer": {"bones": ALL_BONES, "turn": -90, "crop": (38, 12, 16, 16)},
+    # The sniffer: the side of the head, with the eye, the yellow beak, and
+    # the edge of the moss.
+    "sniffer": {"bones": ALL_BONES, "turn": -90, "crop": (44, 12, 16, 16)},
     "squid": {"bones": ALL_BONES, "crop": (2, 4, 8, 8)},
     "strider": {"bones": ALL_BONES, "crop": (0, 0, 16, 16)},
     "sulfur_cube": {"bones": ALL_BONES, "crop": "center", "edge": True},
