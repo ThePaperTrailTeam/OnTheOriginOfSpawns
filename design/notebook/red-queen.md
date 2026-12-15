@@ -82,8 +82,7 @@ also shows a small scale.
   less "lead". The state text comes from the state of the meter, not the
   band.
 - The value shows with its sign: "+24", "-61", "0".
-- Main damage uses the cause texts of the boss world gene in
-  [milestone-11-details.md](../milestone-11-details.md), with the first
-  letter in capital: "From arrows" becomes "arrows" here, with no "from".
-  The keys are `red_queen.damage.<pressure>`, one for each pressure.
+- Main damage names the pressure with the most player kills. The keys are
+  `red_queen.damage.<pressure>`, one for each pressure, in lower case with
+  no "from": "arrows", "blades", "blasts", "fire", "falls".
 - The quote comes from a book of 1871. It is free to use.
