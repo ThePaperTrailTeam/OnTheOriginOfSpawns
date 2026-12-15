@@ -7,6 +7,14 @@
 				"texture": "originofspawns:textures/gene_marks/homing_sense_0.png",
 				"tint": "#2E2228"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/homing_sense_1.png",
+				"tint": "#EADCC0"
+			}
 		}
-	]
+	],
+	"model": "originofspawns:homing_sense_tufts"
 }

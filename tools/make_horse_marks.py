@@ -35,11 +35,17 @@ Each gene keeps to its own zone, so that the marks stack:
 - The legs. Path Gait has the back face, rows 0 to 3. Spring Hock has rows 4
   to 6 of the back face and of the back columns of the sides. Light Landing
   has rows 7 and 8. Feathered Fetlocks has the hooves, rows 9 and 10.
+From the side, a dark mark is lost on a dark coat and a pale mark on a
+white coat, so most marks have a light part and a dark part. Path Gait and
+Steady Load also put their line on the sides, and Homing Sense has a gene
+model: a dark tuft on the tip of each ear.
 Swift Blood and Desert Blood change the color of a whole part. They go
 under the marks of the other genes (order -1): the coat and the muzzle.
 This script needs Pillow.
 """
 from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, write_species
+from make_husk_marks import paint_box, save_model
+from make_zombified_piglin_marks import model_image
 
 REGION_MAP = "originofspawns:textures/region/horse.png"
 TEXTURES = ["assets/minecraft/textures/entity/horse/" + n + ".png"
@@ -93,7 +99,12 @@ def swift_blood():
         for r in range(1, 21):
             if noise100(c, r, 2102) < 55:
                 put(soft_sheen, back(c, r))
-    return [sheen, soft_sheen]
+    # Under the sheen, a soft shadow line, so that the gloss also reads on a
+    # white coat.
+    shadow = Mark(DEEP, alpha=100, order=-1)
+    for c in range(1, 21):
+        put(shadow, flank(c, 3))
+    return [sheen, soft_sheen, shadow]
 
 
 def path_gait():
@@ -104,7 +115,14 @@ def path_gait():
     for r in range(4):
         put(line, [LEG.at("back", 1, r), LEG.at("back", 2, r)])
         put(edge, [LEG.at("back", 0, r), LEG.at("back", 3, r)])
-    return [line, edge]
+    # From the side, the line is on the back column of each side of the
+    # leg, with a light column in front of it, so that it reads on a dark
+    # coat too.
+    lit = Mark(PALE, alpha=190)
+    for r in range(4):
+        put(line, [LEG.at("right", 0, r), LEG.at("left", 3, r)])
+        put(lit, [LEG.at("right", 1, r), LEG.at("left", 2, r)])
+    return [line, edge, lit]
 
 
 def bolt():
@@ -116,8 +134,15 @@ def bolt():
         hole.put(MUZZLE.at("front", c, r))
     for c in (1, 2):
         rim.put(MUZZLE.at("front", c, 0))
-    put(rim, MUZZLE.side(0, 0, "front") + MUZZLE.side(0, 1, "front"))
-    return [hole, rim]
+    # From the side, the wide nostril opens onto the front of the muzzle: a
+    # dark hole with a light rim round it, so that it reads on a light and
+    # on a dark coat.
+    lit = Mark(PALE, alpha=210)
+    for c in (0, 1):
+        put(hole, MUZZLE.side(c, 0, "front") + MUZZLE.side(c, 1, "front"))
+        put(lit, MUZZLE.side(c, 2, "front"))
+    put(lit, MUZZLE.side(2, 0, "front") + MUZZLE.side(2, 1, "front"))
+    return [hole, rim, lit]
 
 
 # The Steepler genes.
@@ -127,7 +152,9 @@ def spring_hock():
     # the hock, and the pale wraps round the back columns of the sides. The
     # legs share their pixels, so the front legs have it too.
     pale = Mark(PALE, alpha=200)
-    edge = Mark(PALE, alpha=110)
+    # A shade in front of the pale, so that the hock also reads on a white
+    # coat.
+    edge = Mark(DEEP, alpha=170)
     for r in (4, 5, 6):
         put(pale, LEG.cells("back", rows=[r]))
         put(pale, [LEG.at("right", 0, r), LEG.at("left", 3, r)])
@@ -140,9 +167,13 @@ def light_landing():
     # soft edge in row 6.
     band = Mark(DARK, alpha=210)
     put(band, legs((7, 8)))
-    edge = Mark(DEEP, alpha=110)
-    put(edge, [p for p in legs((6,), ("front",)) if noise100(*p, 2201) < 60])
-    return [band, edge]
+    # A light row over the band, so that it also reads on dark legs.
+    # The hock of Spring Hock has the back columns of row 6, so the light
+    # row stops before them.
+    lit = Mark(PALE, alpha=210)
+    put(lit, legs((6,), ("front",)) + [LEG.at("right", c, 6) for c in (2, 3)]
+        + [LEG.at("left", c, 6) for c in (0, 1)])
+    return [band, lit]
 
 
 def clean_jump():
@@ -163,10 +194,13 @@ def broad_chest():
     dark = Mark(DARK, alpha=170)
     edge = Mark(DEEP, alpha=110)
     put(dark, BODY.cells("front"))
+    # Behind the dark, a light line where the broad muscle of the chest
+    # turns, so that it also reads on a dark coat.
+    lit = Mark(PALE, alpha=180)
     for r in range(10):
         put(dark, flank(0, r) + flank(1, r))
-        put(edge, [p for p in flank(2, r) if noise100(*p, 2301) < 70])
-    return [dark, edge]
+        put(lit if 1 <= r <= 8 else edge, flank(2, r))
+    return [dark, edge, lit]
 
 
 def feathered_fetlocks():
@@ -187,7 +221,13 @@ def steady_load():
     for r in range(22):
         put(stripe, [back(4, r), back(5, r)])
         put(edge, [back(3, r), back(6, r)])
-    return [stripe, edge]
+    # From the side, the stripe shows on the top row of the back half of
+    # the sides, over the loins, with a light row under it.
+    lit = Mark(PALE, alpha=190)
+    for c in range(15, 22):
+        put(stripe, flank(c, 0))
+        put(lit, flank(c, 1))
+    return [stripe, edge, lit]
 
 
 # The Warhorse genes.
@@ -200,7 +240,12 @@ def cool_head():
         put(brow, HEAD.side(c, 0, "front"))
     for r in range(7):
         put(brow, [HEAD.at("top", 0, r), HEAD.at("top", 5, r)])
-    return [brow]
+    # A light line under the brow, behind the eye, so that the brow also
+    # reads on a dark coat.
+    lit = Mark(PALE, alpha=200)
+    for c in range(3, 7):
+        put(lit, HEAD.side(c, 1, "front"))
+    return [brow, lit]
 
 
 def ram_charge():
@@ -215,9 +260,10 @@ def ram_charge():
 def barding_frame():
     # Pale, worn rub marks where the armor sits: pale, worn patches lie on
     # the high rows of the sides, where the edge of the armor rubs, and on
-    # the sides of the neck.
+    # the sides of the neck. The hair round the rubs is dark and flat, so
+    # that the rubs also read on a white coat.
     rub = Mark(PALE, alpha=170)
-    worn = Mark(PALE, alpha=100)
+    worn = Mark(DEEP, alpha=130)
     for c in range(4, 15):
         for r in (0, 1, 2):
             n = noise100(c, r, 2401)
@@ -260,8 +306,25 @@ def homing_sense():
     # The long ears of a donkey have longer dark tips.
     tip = Mark(DARK, alpha=225)
     put(tip, EAR.cells("top") + EAR.cells(LEG_SIDES, rows=[0]))
+    # A light band under the tip, so that the tip also reads on a dark coat.
+    # The head hides row 2 of a horse ear.
+    band = Mark(PALE, alpha=210)
+    put(band, EAR.cells(LEG_SIDES, rows=[1]))
     put(tip, DONKEY_EAR.cells("top") + DONKEY_EAR.cells(LEG_SIDES, rows=[0, 1, 2]))
-    return [tip]
+    put(band, DONKEY_EAR.cells(LEG_SIDES, rows=[3]))
+    return [tip, band]
+
+
+def homing_sense_model():
+    # A small, dark tuft on the tip of each ear, so that the tips show in
+    # the outline of the horse. On the bone head, -y is up, and the horse
+    # ears are from y -13 to -10, at x 0.55 to 2.55 and -2.55 to -0.55, and
+    # z 4 to 5. Each tuft, 1x2x1, sinks 0.1 pixel into the top of its ear.
+    # On a donkey and a mule, the tufts sit on the base of the long ears.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 1, 2, 1, lambda f, x, y: DARK)
+    parts = [{"bone": "head", "uv": [0, 0], "from": [x, -14.9, 4], "size": [1, 2, 1]} for x in (1.05, -2.05)]
+    save_model("homing_sense_tufts", im, parts)
 
 
 GENES = {
@@ -272,6 +335,10 @@ GENES = {
     "trail_hardy": trail_hardy, "desert_blood": desert_blood, "homing_sense": homing_sense,
 }
 
+MODEL_GENES = {
+    "homing_sense": (homing_sense_model, "homing_sense_tufts"),
+}
+
 
 if __name__ == "__main__":
-    write_species(GENES, {}, REGION_MAP, TEXTURES, "horse genes", depth=0.5)
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "horse genes", depth=0.5)

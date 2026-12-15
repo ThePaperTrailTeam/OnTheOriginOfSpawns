@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/homing_sense_tufts.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				1.05,
+				-14.9,
+				4
+			],
+			"size": [
+				1,
+				2,
+				1
+			]
+		},
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-2.05,
+				-14.9,
+				4
+			],
+			"size": [
+				1,
+				2,
+				1
+			]
+		}
+	]
+}

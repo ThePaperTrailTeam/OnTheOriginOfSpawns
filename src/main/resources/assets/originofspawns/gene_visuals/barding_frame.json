@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/barding_frame_1.png",
-				"tint": "#EADCC0"
+				"tint": "#4E3A36"
 			}
 		}
 	]

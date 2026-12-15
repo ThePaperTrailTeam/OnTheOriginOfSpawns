@@ -16,6 +16,14 @@
 				"tint": "#F5EAD0"
 			},
 			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/swift_blood_2.png",
+				"tint": "#4E3A36"
+			},
+			"order": -1
 		}
 	]
 }

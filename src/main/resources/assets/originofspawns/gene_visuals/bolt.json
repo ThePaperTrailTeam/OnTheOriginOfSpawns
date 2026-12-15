@@ -14,6 +14,13 @@
 				"texture": "originofspawns:textures/gene_marks/bolt_1.png",
 				"tint": "#4E3A36"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bolt_2.png",
+				"tint": "#EADCC0"
+			}
 		}
 	]
 }
