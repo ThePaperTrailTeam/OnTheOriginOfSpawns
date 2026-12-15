@@ -8,12 +8,18 @@ Then run this script from the root of the repository:
 
     uv run --with pillow python3 tools/convert_wiki_scenes.py
 
+To write the pictures of some folders only, give their names, for example:
+
+    uv run --with pillow python3 tools/convert_wiki_scenes.py museum
+
 The scenes come from build/wiki_scenes. The notebook pages of the Voyage
 chapter come from the screenshots of NotebookClientTest in
 build/run/clientGameTest/screenshots. The script writes JPEG files to
-website/public/shots/rivals and website/public/shots/voyage.
+website/public/shots/rivals, website/public/shots/voyage, and
+website/public/shots/museum.
 """
 
+import sys
 from pathlib import Path
 
 from PIL import Image
@@ -29,17 +35,30 @@ WIDE = [
     ("galapagos_camp", "voyage", "galapagos-camp"),
     ("beagle", "voyage", "beagle"),
     ("parasite_cow", "rivals", "parasite-cow"),
+    ("museum_outside", "museum", "museum-outside"),
+    ("museum_hall", "museum", "museum-hall"),
+    ("museum_case", "museum", "museum-case"),
+    ("museum_case_label", "museum", "museum-case-label"),
+    ("museum_bench", "museum", "museum-bench"),
 ]
 BEAKS = ["ground", "large_ground", "cactus", "warbler", "tree", "vampire"]
 # A notebook page at the size of the default window.
 BOOK = [
     (SCENES / "book_world_arms_races.png", "rivals", "book-arms-races"),
     (SCENES / "book_world_parasites.png", "rivals", "book-parasites"),
+    (SCENES / "book_fossils.png", "museum", "book-fossils"),
+    (SCENES / "screen_sequencer.png", "museum", "screen-sequencer"),
+    (SCENES / "screen_lab.png", "museum", "screen-lab"),
 ]
 VOYAGE_TABS = [("book_voyage_galapagos", "book-galapagos"), ("book_voyage_finches", "book-finches")]
 
 
+ONLY = set(sys.argv[1:])
+
+
 def save(image: Image.Image, folder: str, name: str) -> None:
+    if ONLY and folder not in ONLY:
+        return
     target = OUT / folder / f"{name}.jpg"
     target.parent.mkdir(parents=True, exist_ok=True)
     image.convert("RGB").save(target, "JPEG", quality=86, optimize=True)
@@ -58,7 +77,7 @@ def main() -> None:
     for raw, folder, name in WIDE:
         with Image.open(SCENES / f"{raw}.png") as image:
             save(image.resize((1280, 720), Image.LANCZOS), folder, name)
-    for beak in BEAKS:
+    for beak in BEAKS if not ONLY or "voyage" in ONLY else []:
         with Image.open(SCENES / f"finch_{beak}_beak.png") as image:
             # The finch sits a little left of the middle, with its beak to the left. A square of two thirds of the
             # height holds the whole bird.
@@ -69,7 +88,7 @@ def main() -> None:
     for path, folder, name in BOOK:
         with Image.open(path) as image:
             save(image, folder, name)
-    for stem, name in VOYAGE_TABS:
+    for stem, name in VOYAGE_TABS if not ONLY or "voyage" in ONLY else []:
         with Image.open(screenshot(stem)) as image:
             save(image, "voyage", name)
 
