@@ -178,7 +178,7 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
   Use the checklist in [art-guidelines.md](art-guidelines.md).
 - Fix the problems that players report.
 
-### Milestone 6: Breeding, habitats, villages, and bosses
+### Milestone 6: Breeding, habitats, villages, and bosses (done)
 
 - Give genes to each mob that the player can breed, and add artificial
   selection.
@@ -192,11 +192,12 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
   villager that spawns naturally has a random profession, as in vanilla. A
   cured zombie villager keeps its genes.
 - Give genes to the bosses, and add lineage.
-- Add selected traits and pedigree pages.
+- Add selected traits and pedigree data. The mob info panel shows them.
 - Add hybrids in border biomes.
 
 ### Milestone 7: Population genetics
 
+- Add the Pedigree and Family Tree chapters to the notebook.
 - Add bottleneck, founder effect, invasive species, and genetic drift.
 - Add mass extinction and adaptive radiation.
 
