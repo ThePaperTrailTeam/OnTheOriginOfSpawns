@@ -1913,6 +1913,7 @@ known or a seen family, other than the neutral family.
 | `originofspawns:evolution_speed` | `-1` | The speed of evolution in percent. 100 is the speed on Normal. The default, -1, follows the difficulty. For example, 200 makes evolution two times as fast as on Normal, and 0 stops it |
 | `originofspawns:extinction` | `true` | With `false`, no kill counts, no species goes extinct, and an extinct species spawns again |
 | `originofspawns:boss_lineage` | `true` | With `false`, a boss spawns with no genes, and a defeat does not raise its level |
+| `originofspawns:mass_extinction` | `true` | With `false`, no mass extinction strikes: neither the random one nor the one after a wither |
 
 ### World data
 
@@ -1925,7 +1926,62 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/split_days.dat` | The first day that a mob of each family spawned in each category |
 | `data/originofspawns/player_days.dat` | The day of now for the daily pressure of the players, and what each player did in it |
 | `data/originofspawns/lineage.dat` | The lineage level of each boss, and each fight that a boss lost, with its day, its level, and its genes |
-| `data/originofspawns/breeding_lines.dat` | The named lines of each breeder, with each bred mob of a line: its parents, its generation, its genes, and its day |
+| `data/originofspawns/breeding_lines.dat` | The named lines of each breeder, with each bred mob of a line: its parents, its generation, its genes, and its day. It also keeps each bred mob and each parent of a bred mob for 40 days, and longer when the mob is in the tree of a line |
+| `data/originofspawns/local_pools.dat` | The local pools: the species, the category, the dimension, the center, the radius, the genes, the deaths of the last 10 days, and the founders and the invasion of each pool |
+| `data/originofspawns/population_events.dat` | The bottlenecks with their cooldowns, the radiations, the days of the last mass extinctions, the founder pools of each day, the invasion wins, the deaths and the drift days of the last 3 days, the base genes, and the days of half spawns |
+| `data/originofspawns/world_history.dat` | The entries of the World history: the day, the kind, the species, the category, and the text of each event |
+
+### Population events
+
+These rules come from milestone 7. The numbers are first drafts.
+
+- **Local pools.** A local pool holds the genes of one species in one place:
+  a center, a radius from 48 to 256 blocks, and its own gene table. The
+  radius is a column, so a cave under it is in the pool. A mob that spawns in
+  the radius takes its genes from the local pool, and a death in the radius
+  counts there. A species has 8 local pools at most: a new pool ends the pool
+  with the fewest deaths in the last 10 days. A pool with no deaths for 20
+  days ends. An ended pool moves the pool of its category one step of gene
+  flow toward its genes. Each local pool decays as a category pool does.
+- **Bottleneck.** 225 player kills in a category in 3 days, or the return of
+  a species after an extinction, start a bottleneck of 5 days. In a local
+  pool, 60 player kills in 3 days start it. The 3 most common genes keep
+  their frequency, and each other gene falls to half, one time. Selection is
+  two times stronger, and mutation stops. The kills count again from the
+  start, and 150 kills make the species extinct (40 kills end a local pool).
+  The bottleneck message replaces the extinction warning. A new bottleneck
+  in the same pool waits 10 days after the end, except after a return.
+- **Founder effect.** 3 mobs of one species that took genes from a pool
+  found a local pool when they arrive together: through a dimension change
+  in 1 minute, or after a player moved each of them 256 blocks or more on a
+  lead, in a boat, or in a minecart. They must be in 16 blocks of each other.
+  The travel check comes when the mob leaves the lead or the vehicle, and 60
+  seconds later. Each gene starts at the share of the founders that carry it.
+  No pool starts in 128 blocks of the edge of another local pool of the
+  species, and a species gets one founder pool each day (2 in a radiation).
+- **Invasion.** A founder pool in another category than the home of most of
+  its founders is an invasion. At dawn, it and the category pool score the
+  sum of the frequencies of their genes that counter the 3 main pressures of
+  the deaths in the radius in the last 3 days. A higher score grows the
+  radius by 16 blocks, and a lower score shrinks it by 16. At 0 the invasion
+  fails. At 256 blocks for 10 days it wins: the category pool becomes the
+  mean of the two pools, once in 30 days for a species in a category.
+- **Drift.** At dawn, a category pool with fewer than 15 deaths in the last 3
+  days moves each gene by up to 1 point, and each local pool by up to 2
+  points (two times as far in a bottleneck). A gene at 0 rises only on 1 day
+  in 10. The random source comes from the world seed, the pool, and the day.
+  A gene that drift takes past 25% gets a line in the World history.
+- **Mass extinction.** From day 30, a chance of 1 in 300 at each dawn, with
+  100 days between two, strikes the hot, cold, wet, or temperate biomes. A
+  player that kills a wither in the Overworld strikes its category with a
+  chance of 25%, with 20 days between two. Each pool of the category goes
+  back to its base genes (the pools of the first day of the world), the
+  local pools there end, and the natural spawns stop at half the rate for 1
+  day. A radiation of 10 days follows: selection is two times stronger, and
+  mutation three times. The total multipliers are 3 for selection and 4 for
+  mutation at most.
+- The advancement Endless Forms comes when the player watches a mob with a
+  pure family in a radiating category for 1 second.
 
 ### Pedigree
 
@@ -1936,6 +1992,8 @@ known or a seen family, other than the neutral family.
   or more, and must have no line. The name of the tag is the name of the
   line, and the player is its breeder.
 - A baby takes the line of a parent with a line.
+- The Pedigree tab of the notebook shows the tree of the named mob of each
+  line: the mob, its 2 parents, and its 4 grandparents.
 
 ### Advancements
 
