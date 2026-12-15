@@ -211,6 +211,8 @@
 		"VillagerMixin",
 		"VillagerHostilesSensorMixin",
 		"VillagerPanicTriggerMixin",
+		"PufferfishMixin",
+		"PufferfishPuffGoalMixin",
 		"WanderingTraderMixin",
 		"WaterAnimalMixin",
 		"LlamaSpitMixin",

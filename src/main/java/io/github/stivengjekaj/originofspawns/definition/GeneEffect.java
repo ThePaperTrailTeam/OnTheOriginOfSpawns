@@ -627,7 +627,11 @@ public sealed interface GeneEffect {
 			Map.entry("fin_flare", FinFlare.CODEC),
 			Map.entry("follow_mobs", FollowMobs.CODEC),
 			Map.entry("remove_effect_aura", RemoveEffectAura.CODEC),
-			Map.entry("coral_home", CoralHome.CODEC)
+			Map.entry("coral_home", CoralHome.CODEC),
+			Map.entry("puff", Puff.CODEC),
+			Map.entry("puff_time", PuffTime.CODEC),
+			Map.entry("sting", Sting.CODEC),
+			Map.entry("spine_scare", SpineScare.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1273,7 +1277,19 @@ public sealed interface GeneEffect {
 		/**
 		 * 3 or more other fish of any kind of the tag {@code #originofspawns:fish} are in the radius of the effect.
 		 */
-		MIXED_SCHOOL;
+		MIXED_SCHOOL,
+		/**
+		 * The mob is in water and touches the floor under the water.
+		 */
+		ON_SEA_FLOOR,
+		/**
+		 * A coral block, a coral, or a coral fan is in 2 blocks of the mob.
+		 */
+		CORAL_NOOK,
+		/**
+		 * The mob swims against the flow of the water.
+		 */
+		AGAINST_FLOW;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -11134,6 +11150,75 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "coral_home";
+		}
+	}
+
+	/**
+	 * Changes the puff of a pufferfish. It puffs up when a mob or a player comes in the radius, with 0 for the vanilla
+	 * radius of 2 blocks, and it puffs up this many times as fast. The largest radius counts, and the rates multiply.
+	 * Values from the pufferfish design: Swellers 3 and 1, 3 and 1.5, 4 and 2. Quick Puff 4 and 2. Rockhiders rate
+	 * 0.8, 0.85, and 0.9.
+	 */
+	record Puff(float radius, float rate) implements GeneEffect {
+		public static final MapCodec<Puff> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 16.0F).optionalFieldOf("radius", 0.0F).forGetter(Puff::radius),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("rate", 1.0F).forGetter(Puff::rate)
+		).apply(instance, Puff::new));
+
+		@Override
+		public String type() {
+			return "puff";
+		}
+	}
+
+	/**
+	 * A pufferfish stays puffed up this many times as long. Values from the pufferfish design: Long Puff 2.
+	 */
+	record PuffTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<PuffTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(PuffTime::multiplier)
+		).apply(instance, PuffTime::new));
+
+		@Override
+		public String type() {
+			return "puff_time";
+		}
+	}
+
+	/**
+	 * Changes the sting of a pufferfish. Its Poison lasts this many times as long, at the amplifier, and the sting also
+	 * gives the effect for the seconds. Values from the pufferfish design: Venomspines 1.25, 1.5, and 2. Deep Sting
+	 * amplifier 1. Nerve Toxin Slowness for 3 seconds.
+	 */
+	record Sting(float durationMultiplier, int amplifier, Optional<Holder<MobEffect>> effect, float seconds)
+			implements GeneEffect {
+		public static final MapCodec<Sting> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("duration_multiplier", 1.0F).forGetter(Sting::durationMultiplier),
+				Codec.intRange(0, 4).optionalFieldOf("amplifier", 0).forGetter(Sting::amplifier),
+				MobEffect.CODEC.optionalFieldOf("effect").forGetter(Sting::effect),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("seconds", 3.0F).forGetter(Sting::seconds)
+		).apply(instance, Sting::new));
+
+		@Override
+		public String type() {
+			return "sting";
+		}
+	}
+
+	/**
+	 * While a pufferfish is puffed up fully, the hunters of the list in the radius lose it as target and flee from it
+	 * for the seconds. Values from the pufferfish design: Bright Spines 4.
+	 */
+	record SpineScare(float radius, HolderSet<EntityType<?>> hunters, float seconds) implements GeneEffect {
+		public static final MapCodec<SpineScare> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 16.0F).optionalFieldOf("radius", 4.0F).forGetter(SpineScare::radius),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("hunters").forGetter(SpineScare::hunters),
+				Codec.floatRange(0.5F, 60.0F).optionalFieldOf("seconds", 3.0F).forGetter(SpineScare::seconds)
+		).apply(instance, SpineScare::new));
+
+		@Override
+		public String type() {
+			return "spine_scare";
 		}
 	}
 }

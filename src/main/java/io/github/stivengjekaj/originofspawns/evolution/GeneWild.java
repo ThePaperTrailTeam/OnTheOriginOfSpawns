@@ -36,6 +36,7 @@ public final class GeneWild {
 			switch (effect) {
 				case GeneEffect.SeekDepth depth -> seekDepth(mob, depth);
 				case GeneEffect.FinFlare flare -> finFlare(mob, level, flare);
+				case GeneEffect.SpineScare scare -> spineScare(mob, level, scare);
 				case GeneEffect.FollowMobs follow -> followMobs(mob, follow);
 				case GeneEffect.CoralHome home -> coralHome(mob, home);
 				case GeneEffect.RemoveEffectAura aura when level.getGameTime() % Math.max(20, Math.round(
@@ -438,5 +439,89 @@ public final class GeneWild {
 				patternSet = true;
 			}
 		}
+	}
+
+	/**
+	 * Returns the puff range of the pufferfish: the largest radius of its puff genes, or the vanilla range.
+	 */
+	public static double puffRange(Mob fish, double vanilla) {
+		return GeneEffects.of(fish).filter(GeneEffect.Puff.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.Puff) effect).radius()).filter(radius -> radius > 0.0)
+				.max().orElse(vanilla);
+	}
+
+	/**
+	 * Returns the puff counter of the pufferfish before the vanilla tick adds 1, by the rates of its puff genes.
+	 */
+	public static int puffCounter(Mob fish, int counter) {
+		double rate = GeneEffects.of(fish).filter(GeneEffect.Puff.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.Puff) effect).rate()).reduce(1.0, (a, b) -> a * b);
+		return counter + extraTicks(fish, rate);
+	}
+
+	/**
+	 * Returns the deflate timer of the pufferfish before the vanilla tick adds 1, by its puff time genes.
+	 */
+	public static int deflateTimer(Mob fish, int timer) {
+		double multiplier = GeneEffects.of(fish).filter(GeneEffect.PuffTime.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.PuffTime) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return timer + extraTicks(fish, 1.0 / multiplier);
+	}
+
+	/**
+	 * Returns the ticks to add to a vanilla count of 1 each tick, so that the count goes the rate times as fast on
+	 * average.
+	 */
+	private static int extraTicks(Mob mob, double rate) {
+		double extra = rate - 1.0;
+		int whole = (int) Math.floor(extra);
+		return whole + (mob.getRandom().nextDouble() < extra - whole ? 1 : 0);
+	}
+
+	/**
+	 * Gives the vanilla Poison of the sting with the changes of the sting genes, and the extra effects of the sting.
+	 *
+	 * @param add adds an effect to the target, as the vanilla call does
+	 * @return the result of the vanilla call for the Poison
+	 */
+	public static boolean sting(Mob fish, net.minecraft.world.entity.LivingEntity target,
+			net.minecraft.world.effect.MobEffectInstance poison,
+			java.util.function.Predicate<net.minecraft.world.effect.MobEffectInstance> add) {
+		double duration = poison.getDuration();
+		int amplifier = poison.getAmplifier();
+		List<GeneEffect.Sting> stings = GeneEffects.of(fish).filter(GeneEffect.Sting.class::isInstance)
+				.map(GeneEffect.Sting.class::cast).toList();
+		for (GeneEffect.Sting sting : stings) {
+			duration *= sting.durationMultiplier();
+			amplifier = Math.max(amplifier, sting.amplifier());
+		}
+		boolean added = add.test(new net.minecraft.world.effect.MobEffectInstance(poison.getEffect(),
+				(int) Math.round(duration), amplifier));
+		for (GeneEffect.Sting sting : stings) {
+			sting.effect().ifPresent(effect -> add.test(new net.minecraft.world.effect.MobEffectInstance(effect,
+					Math.round(sting.seconds() * 20.0F))));
+		}
+		return added;
+	}
+
+	/**
+	 * While the pufferfish is puffed up fully, makes the hunters of the list in the radius lose it and flee.
+	 *
+	 * @return the number of hunters that flee
+	 */
+	public static int spineScare(Mob mob, ServerLevel level, GeneEffect.SpineScare scare) {
+		if (!(mob instanceof net.minecraft.world.entity.animal.fish.Pufferfish fish) || fish.getPuffState() < 2) {
+			return 0;
+		}
+		int scared = 0;
+		for (Mob hunter : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(scare.radius()),
+				other -> scare.hunters().contains(other.getType().builtInRegistryHolder())
+						&& other.distanceTo(mob) <= scare.radius())) {
+			shakeOff(hunter, mob, scare.seconds());
+			Vec3 away = hunter.position().subtract(mob.position()).normalize().scale(4.0);
+			hunter.getNavigation().moveTo(hunter.getX() + away.x, hunter.getY(), hunter.getZ() + away.z, 1.3);
+			scared++;
+		}
+		return scared;
 	}
 }

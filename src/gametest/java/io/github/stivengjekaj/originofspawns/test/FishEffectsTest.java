@@ -21,6 +21,7 @@ import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
 import net.minecraft.world.entity.animal.fox.Fox;
@@ -212,6 +213,36 @@ public class FishEffectsTest {
 		MountEffectsTest.mob(helper, EntityTypes.SALMON, new BlockPos(5, 1, 3));
 		MountEffectsTest.mob(helper, EntityTypes.PUFFERFISH, new BlockPos(6, 1, 3));
 		helper.assertTrue(GeneCombat.test(fish, GeneEffect.When.MIXED_SCHOOL, 6.0), "3 fish of 3 kinds");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSpinyPufferfishPuffsFastStingsHardAndScaresHunters(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Pufferfish fish = MountEffectsTest.mob(helper, EntityTypes.PUFFERFISH, new BlockPos(3, 1, 3), "test_puffer_spines");
+		helper.assertValueEqual(GeneWild.puffRange(fish, 2.0), 4.0, "it puffs at 4 blocks");
+		helper.assertValueEqual(GeneWild.puffCounter(fish, 5), 6, "it puffs two times as fast");
+		Pufferfish plain = MountEffectsTest.mob(helper, EntityTypes.PUFFERFISH, new BlockPos(1, 1, 1));
+		helper.assertValueEqual(GeneWild.puffRange(plain, 2.0), 2.0, "the vanilla range");
+		int kept = 0;
+		for (int i = 0; i < 1000; i++) {
+			kept += 10 - GeneWild.deflateTimer(fish, 10);
+		}
+		helper.assertTrue(kept > 400 && kept < 600, "it deflates half as fast: " + kept);
+
+		var cow = HabitatSocialTest.mob(helper, EntityTypes.COW, new BlockPos(5, 1, 5));
+		GeneWild.sting(fish, cow, new MobEffectInstance(MobEffects.POISON, 60), effect -> cow.addEffect(effect, fish));
+		helper.assertValueEqual(cow.getEffect(MobEffects.POISON).getDuration(), 120, "the poison lasts two times as long");
+		helper.assertValueEqual(cow.getEffect(MobEffects.POISON).getAmplifier(), 1, "Poison II");
+		helper.assertTrue(cow.hasEffect(MobEffects.SLOWNESS), "the sting also slows");
+
+		Axolotl axolotl = HabitatSocialTest.mob(helper, EntityTypes.AXOLOTL, new BlockPos(5, 1, 3));
+		axolotl.setTarget(fish);
+		var scare = new GeneEffect.SpineScare(4.0F, HolderSet.direct(EntityTypes.AXOLOTL.builtInRegistryHolder()), 3.0F);
+		helper.assertValueEqual(GeneWild.spineScare(fish, level, scare), 0, "no scare before the full puff");
+		fish.setPuffState(2);
+		helper.assertValueEqual(GeneWild.spineScare(fish, level, scare), 1, "the axolotl flees from the spines");
+		helper.assertTrue(axolotl.getTarget() == null, "the axolotl loses the fish");
 		helper.succeed();
 	}
 }

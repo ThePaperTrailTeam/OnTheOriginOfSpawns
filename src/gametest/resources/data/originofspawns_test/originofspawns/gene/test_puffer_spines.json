@@ -1,0 +1,12 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "puff", "radius": 4, "rate": 2 },
+		{ "type": "puff_time", "multiplier": 2 },
+		{ "type": "sting", "duration_multiplier": 2, "amplifier": 1, "effect": "minecraft:slowness", "seconds": 3 },
+		{ "type": "spine_scare", "radius": 4, "hunters": "minecraft:axolotl" }
+	]
+}

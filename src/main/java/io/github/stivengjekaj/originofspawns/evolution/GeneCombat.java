@@ -351,6 +351,12 @@ public final class GeneCombat {
 			case STILL_WATER -> entity.isInWater() && entity.level().getFluidState(entity.blockPosition())
 					.getFlow(entity.level(), entity.blockPosition()).lengthSqr() < 1.0E-6;
 			case RIVER_SCHOOL -> test(entity, When.IN_RIVER, groupRadius) && test(entity, When.SCHOOL, groupRadius);
+			case ON_SEA_FLOOR -> entity.isInWater() && entity.level().getBlockState(entity.blockPosition().below())
+					.isFaceSturdy(entity.level(), entity.blockPosition().below(), net.minecraft.core.Direction.UP)
+					&& entity.getY() - entity.getBlockY() < 0.5;
+			case CORAL_NOOK -> nearCoral(entity, 2);
+			case AGAINST_FLOW -> entity.isInWater() && entity.level().getFluidState(entity.blockPosition())
+					.getFlow(entity.level(), entity.blockPosition()).dot(entity.getDeltaMovement()) < -1.0E-4;
 			case NEAR_CORAL -> nearCoral(entity, 8);
 			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);
 			case OVER_SAND -> overSand(entity);
