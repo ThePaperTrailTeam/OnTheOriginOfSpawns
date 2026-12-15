@@ -1,0 +1,37 @@
+{
+	"palette": {
+		"light": "#9c795a",
+		"dark": "#523c18"
+	},
+	"stamps": [
+		[
+			"LL",
+			"LD"
+		],
+		[
+			"L.",
+			"LD"
+		]
+	],
+	"turn": true,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"armadillo",
+		"camel",
+		"cat",
+		"cow",
+		"fox",
+		"goat",
+		"horse",
+		"llama",
+		"panda",
+		"pig",
+		"polar_bear",
+		"rabbit",
+		"ravager",
+		"sheep",
+		"sniffer",
+		"wolf"
+	]
+}

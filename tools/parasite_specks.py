@@ -1,0 +1,274 @@
+"""Make the parasite speck files, bake the specks as the game bakes them, and
+draw the preview sheets.
+
+Usage: uv run --with pillow tools/parasite_specks.py [kind ...] [--preview]
+
+The brief is the parasite part of design/art/milestone-8-art.md.
+
+The script writes one file for each parasite kind:
+assets/originofspawns/parasite_visuals/<kind>.json. A file holds:
+- "palette": the colors "light", "mid" (when the kind has 3), and "dark",
+  from the vanilla textures that the brief names.
+- "stamps": the speck shapes. A stamp is a list of rows. In a row, "L",
+  "M", and "D" are a pixel in the light, the mid, or the dark color, and
+  "." is no pixel.
+- "turn": true when a stamp can turn by a quarter turn and flip, false when
+  its direction counts (the rows of the Feather Louse, the runs of the Rust
+  Bloom, the violet top of the Void Louse).
+- "cover": the part of the pixels of each region that the specks cover.
+- "strength": how far a speck pixel moves from the host pixel to its color.
+- "regions": when it is there, the names of the only regions that get
+  specks, as the region names of tools/preview_genes.py.
+- "hosts": the species that carry this kind.
+
+bake(texture, region_map, kind, seed) is the reference for the code of the
+game. It does these steps:
+1. A pixel can take a speck when the region map has a region there, and
+   the material there is not the eyes (3) and the region is not the eye
+   sockets (13). With "regions", the region must be one of them.
+2. The host value: the mean luma of these pixels. Under 64 the host is
+   dark, and each speck pixel uses the light color. Over 176 the host is
+   light, and each speck pixel uses the dark color. Else each pixel uses
+   its own color of the stamp. On a dark or a light host, the "L" and "M"
+   pixels move only 60% as far as the "D" pixels, so each speck keeps 2
+   values and is not a flat spot.
+3. For each region, the code puts stamps until the speck pixels reach
+   "cover" times the pixels of that region. A random generator from the
+   seed (the UUID of the mob in the game) picks each place and each stamp.
+   A stamp goes in only when all its pixels can take a speck and no pixel
+   has a speck yet. The code tries at most 40 times the target.
+4. Each speck pixel moves "strength" of the way from the host pixel to its
+   color. Thus 30% of the host pixel stays, with its noise.
+
+With --preview, the script writes previews/parasites/<kind>.png: 2 hosts of
+the kind, from the side, with no specks and with specks, close up and at 8
+blocks in gray.
+
+This script needs Pillow. The previews need the vanilla textures from a
+Loom cache.
+"""
+
+import contextlib
+import io
+import json
+import os
+import random
+import sys
+import zlib
+
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+TOOLS = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLS)
+ASSETS = os.path.join(ROOT, "src/main/resources/assets/originofspawns")
+OUT = os.path.join(ASSETS, "parasite_visuals")
+PREVIEW_DIR = os.path.join(ROOT, "previews/parasites")
+sys.path.insert(0, TOOLS)
+
+EYES, EYE_SOCKETS = 3, 13
+DARK_HOST, LIGHT_HOST = 64, 176
+REGION_IDS = {"face": 1, "scalp": 2, "torso": 3, "arms": 4, "hands": 5, "legs": 6, "lower_legs": 7,
+              "feet": 8, "ribs": 9, "spine": 10, "pelvis": 11, "joints": 12, "eye_sockets": 13}
+
+# The kinds, in the order of the brief. Each preview shows the first 2
+# hosts of "preview".
+KINDS = {}
+
+
+def kind(name, palette, stamps, turn, hosts, preview, regions=None):
+    KINDS[name] = {"palette": palette, "stamps": stamps, "turn": turn, "cover": 0.04, "strength": 0.7,
+                   **({"regions": regions} if regions else {}), "hosts": hosts, "_preview": preview}
+
+
+# Round lumps of 2 x 2 pixels, with one dark center pixel and a lighter rim
+# on one side.
+kind("warble_fly", {"light": "#9c795a", "dark": "#523c18"},
+     [["LL", "LD"], ["L.", "LD"]], True,
+     ["armadillo", "camel", "cat", "cow", "fox", "goat", "horse", "llama", "panda", "pig", "polar_bear",
+      "rabbit", "ravager", "sheep", "sniffer", "wolf"], ["cow", "polar_bear"])
+
+
+def luma(color):
+    r, g, b = color[:3]
+    return 0.299 * r + 0.587 * g + 0.114 * b
+
+
+def hex_rgb(color):
+    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def turns(stamp):
+    """Return the stamp in its 4 turns and their mirrors, as lists of (dx, dy, role)."""
+    cells = [(x, y, ch) for y, row in enumerate(stamp) for x, ch in enumerate(row) if ch != "."]
+    out = []
+    for flip in (False, True):
+        for quarter in range(4):
+            cur = [(-x if flip else x, y, ch) for x, y, ch in cells]
+            for _ in range(quarter):
+                cur = [(-y, x, ch) for x, y, ch in cur]
+            mx, my = min(c[0] for c in cur), min(c[1] for c in cur)
+            shape = sorted((x - mx, y - my, ch) for x, y, ch in cur)
+            if shape not in out:
+                out.append(shape)
+    return out
+
+
+def shapes(data):
+    found = []
+    for stamp in data["stamps"]:
+        if data["turn"]:
+            found += turns(stamp)
+        else:
+            found.append([(x, y, ch) for y, row in enumerate(stamp) for x, ch in enumerate(row) if ch != "."])
+    return found
+
+
+def bake(texture, region_map, data, seed):
+    """Return the texture with the specks of a kind, and the set of speck pixels."""
+    out = texture.copy()
+    px = out.load()
+    w, h = out.size
+    regions = region_map.load()
+    allowed = {REGION_IDS[r] for r in data.get("regions", [])}
+    by_region = {}
+    for y in range(h):
+        for x in range(w):
+            region, material, _, alpha = regions[x * region_map.width // w, y * region_map.height // h]
+            if not alpha or material == EYES or region == EYE_SOCKETS or px[x, y][3] < 128:
+                continue
+            if allowed and region not in allowed:
+                continue
+            by_region.setdefault(region, []).append((x, y))
+    cells = {p for found in by_region.values() for p in found}
+    if not cells:
+        return out, set()
+    host = sum(luma(px[p]) for p in cells) / len(cells)
+    palette = {k: hex_rgb(v) for k, v in data["palette"].items()}
+    colors = {"L": palette["light"], "M": palette.get("mid", palette["light"]), "D": palette["dark"]}
+    strength = {k: data["strength"] for k in colors}
+    if host < DARK_HOST or host > LIGHT_HOST:
+        one = palette["light"] if host < DARK_HOST else palette["dark"]
+        colors = {k: one for k in colors}
+        strength = {"L": data["strength"] * 0.6, "M": data["strength"] * 0.6, "D": data["strength"]}
+    rng = random.Random(seed)
+    stamps = shapes(data)
+    specks = set()
+    for region in sorted(by_region):
+        found = by_region[region]
+        target = round(data["cover"] * len(found))
+        placed = tries = 0
+        while placed < target and tries < 40 * max(1, target):
+            tries += 1
+            x0, y0 = rng.choice(found)
+            stamp = rng.choice(stamps)
+            put = [(x0 + dx, y0 + dy, ch) for dx, dy, ch in stamp]
+            if any((x, y) not in cells or (x, y) in specks for x, y, _ in put):
+                continue
+            for x, y, ch in put:
+                r, g, b, a = px[x, y]
+                c = colors[ch]
+                k = strength[ch]
+                px[x, y] = (round(r + (c[0] - r) * k), round(g + (c[1] - g) * k), round(b + (c[2] - b) * k), a)
+                specks.add((x, y))
+            placed += len(put)
+    return out, specks
+
+
+def write_kind(name):
+    data = {k: v for k, v in KINDS[name].items() if not k.startswith("_")}
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, name + ".json"), "w") as f:
+        json.dump(data, f, indent="\t")
+        f.write("\n")
+
+
+# The preview.
+
+def region_map_of(species):
+    """The region map of a species: the one that the gene visuals of its genes use."""
+    import preview_genes as pg
+    genes = [g for fam in pg.SPECIES[species][2].values() for g in fam]
+    for gene in genes:
+        vis = pg.visual(gene)
+        if vis and "region_map" in vis:
+            return pg.image(vis["region_map"])
+    return pg.image(pg.DEFAULT_REGION_MAP)
+
+
+def side(tex, turn=-90, tilt=5):
+    import preview_genes as pg
+    old = (pg.VIEW_X, pg.VIEW_Y, pg.VIEW_W, pg.VIEW_H)
+    size = pg.MOB.get("canvas", 120)
+    pg.VIEW_W = pg.VIEW_H = size
+    pg.VIEW_X, pg.VIEW_Y = size / 2, size / 2 - pg.MOB.get("canvas_center", 0)
+    try:
+        image = pg.view(tex, [], False, turn=turn, tilt=tilt)
+    finally:
+        pg.VIEW_X, pg.VIEW_Y, pg.VIEW_W, pg.VIEW_H = old
+    return image.crop(image.getbbox())
+
+
+def at_blocks(image, px_per_texel, scale):
+    """The view at a distance: each texel is px_per_texel screen pixels."""
+    k = px_per_texel / scale
+    flat = Image.new("RGBA", image.size, (150, 156, 160, 255))
+    flat.alpha_composite(image)
+    small = flat.resize((max(1, round(image.width * k)), max(1, round(image.height * k))), Image.BOX)
+    return ImageOps.grayscale(small.convert("RGB"))
+
+
+def read_count(plain, specked, scale):
+    """The texels at 8 blocks whose luma changes by 24 or more, in 8-block texels."""
+    a, b = at_blocks(plain, 6, scale), at_blocks(specked, 6, scale)
+    changed = sum(1 for p, q in zip(a.get_flattened_data(), b.get_flattened_data()) if abs(p - q) >= 24)
+    return changed / 36.0
+
+
+def preview(name):
+    import preview_genes as pg
+    font = ImageFont.load_default(size=13)
+    rows = []
+    for species in KINDS[name]["_preview"]:
+        pg.set_mob(species)
+        with contextlib.redirect_stdout(io.StringIO()):
+            tex = pg.zombie(pg.find_zombie_texture(pg.SPECIES[species][0]), [])
+        baked, specks = bake(tex, region_map_of(species), KINDS[name], seed=zlib.crc32(species.encode()))
+        plain, sick = side(tex), side(baked)
+        scale = pg.SCALE
+        far = at_blocks(sick, 6, scale).convert("RGBA")
+        far = far.resize((far.width * 2, far.height * 2), Image.NEAREST)
+        count = read_count(plain, sick, scale)
+        rows.append((species, [plain, sick, far], count, len(specks)))
+    pad = 16
+    width = max(sum(i.width for i in ims) + pad * (len(ims) + 1) for _, ims, _, _ in rows)
+    height = sum(max(i.height for i in ims) + 40 for _, ims, _, _ in rows) + 30
+    sheet = Image.new("RGBA", (width, height), (150, 156, 160, 255))
+    draw = ImageDraw.Draw(sheet)
+    draw.text((pad, 6), f"{name}: no specks | specks | 8 blocks, gray, 2x", fill=(20, 20, 24), font=font)
+    y = 30
+    for species, ims, count, n in rows:
+        x = pad
+        for im in ims:
+            sheet.alpha_composite(im, (x, y))
+            x += im.width + pad
+        h = max(i.height for i in ims)
+        draw.text((pad, y + h + 4), f"{species}: {n} speck pixels, read at 8 blocks {count:.1f}",
+                  fill=(20, 20, 24), font=font)
+        y += h + 40
+    os.makedirs(PREVIEW_DIR, exist_ok=True)
+    path = os.path.join(PREVIEW_DIR, name + ".png")
+    sheet.convert("RGB").save(path)
+    print("wrote", path, "reads:", ", ".join(f"{s} {c:.1f}" for s, _, c, _ in rows))
+
+
+def main():
+    names = [a for a in sys.argv[1:] if not a.startswith("-")] or list(KINDS)
+    for name in names:
+        write_kind(name)
+        if "--preview" in sys.argv:
+            preview(name)
+    print("wrote", len(names), "parasite visual files")
+
+
+if __name__ == "__main__":
+    main()
