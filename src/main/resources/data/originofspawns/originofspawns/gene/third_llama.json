@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:wandering_trader/packmaster",
+	"gains": [
+		{
+			"type": "extra_llama",
+			"count": 1,
+			"goods": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

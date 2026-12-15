@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:wandering_trader",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "extra_trade",
+					"count": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "trade_price",
+					"extra": 2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "extra_trade",
+					"count": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "trade_price",
+					"extra": 1
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "extra_trade",
+					"count": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "trade_price",
+					"extra": 1
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:wandering_trader/bargainer",
+	"gains": [
+		{
+			"type": "trade_price",
+			"multiplier": 0.8
+		}
+	],
+	"downsides": [
+		{
+			"type": "leave_sooner",
+			"seconds": 600
+		}
+	]
+}

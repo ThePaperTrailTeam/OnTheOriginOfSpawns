@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:zombie",
+	"family": "originofspawns:wandering_trader/wayrunner",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "fleeing",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "drop_lead",
+			"chance": 1
+		}
+	]
+}

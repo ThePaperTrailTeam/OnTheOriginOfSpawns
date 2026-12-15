@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:wandering_trader/veilwalker",
+	"sub_family": "originofspawns:wandering_trader/packmaster",
+	"gains": [
+		{
+			"type": "shared_veil"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

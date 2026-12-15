@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:wandering_trader/bargainer",
+	"sub_family": "originofspawns:wandering_trader/curator",
+	"gains": [
+		{
+			"type": "extra_buy",
+			"count": 2,
+			"extra_pay": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

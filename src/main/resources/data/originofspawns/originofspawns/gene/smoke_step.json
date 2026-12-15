@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:wandering_trader/wayrunner",
+	"sub_family": "originofspawns:wandering_trader/veilwalker",
+	"gains": [
+		{
+			"type": "veil_on_hurt",
+			"cooldown_seconds": 120
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns:wandering_trader/curator",
+	"gains": [
+		{
+			"type": "rare_trade",
+			"items": "#originofspawns:trader_rare_goods",
+			"price": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "trade_price",
+			"extra": 1
+		}
+	]
+}

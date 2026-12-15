@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:zombie",
+	"family": "originofspawns:wandering_trader/packmaster",
+	"sub_family": "originofspawns:wandering_trader/wayrunner",
+	"gains": [
+		{
+			"type": "llama_guard",
+			"rate": 2,
+			"damage": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

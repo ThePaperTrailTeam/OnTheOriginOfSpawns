@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:wandering_trader",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "trade_price",
+					"multiplier": 0.9
+				}
+			],
+			"debuffs": [
+				{
+					"type": "leave_sooner",
+					"seconds": 600
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "trade_price",
+					"multiplier": 0.85
+				}
+			],
+			"debuffs": [
+				{
+					"type": "leave_sooner",
+					"seconds": 480
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "trade_price",
+					"multiplier": 0.8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "leave_sooner",
+					"seconds": 300
+				}
+			]
+		}
+	]
+}
