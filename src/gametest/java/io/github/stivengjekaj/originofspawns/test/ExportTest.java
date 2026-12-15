@@ -318,7 +318,25 @@ public class ExportTest {
 		helper.assertValueEqual(colors.get(2), families.getValue(horde).color().orElseThrow(), "another family");
 		helper.assertValueEqual(colors.get(3), io.github.stivengjekaj.originofspawns.definition.FamilyColors.BONE,
 				"a gene with no family is gray");
-		// Each family of the mod has a color, so no chart falls back to gray for it.
+		// A data pack species with 3 families with no color draws 3 inks that a reader can tell apart. When the inks run
+		// out, a line is gray.
+		List<Identifier> packGenes = new java.util.ArrayList<>();
+		Map<Identifier, Identifier> packFamilies = new java.util.HashMap<>();
+		for (int i = 0; i < 7; i++) {
+			Identifier packGene = Identifier.fromNamespaceAndPath("originofspawns_test", "pack_gene_" + i);
+			packGenes.add(packGene);
+			packFamilies.put(packGene, Identifier.fromNamespaceAndPath("some_pack", "crab/family_" + i));
+		}
+		List<Integer> inks = io.github.stivengjekaj.originofspawns.definition.FamilyColors.lines(packGenes.subList(0, 3),
+				packFamilies::get, families);
+		int[] lineInks = io.github.stivengjekaj.originofspawns.definition.FamilyColors.LINE_INKS;
+		helper.assertValueEqual(inks, List.of(lineInks[0], lineInks[1], lineInks[2]), "3 families with no color get 3 inks");
+		List<Integer> seven = io.github.stivengjekaj.originofspawns.definition.FamilyColors.lines(packGenes,
+				packFamilies::get, families);
+		helper.assertValueEqual(seven.get(4), lineInks[4], "the fifth family gets the last ink");
+		helper.assertValueEqual(seven.get(5), io.github.stivengjekaj.originofspawns.definition.FamilyColors.BONE,
+				"the sixth family is gray, because the inks ran out");
+		// Each family of the mod has a color, so no chart falls back to an ink for it.
 		List<Identifier> none = families.entrySet().stream()
 				.filter(entry -> entry.getKey().identifier().getNamespace().equals("originofspawns")
 						&& entry.getValue().color().isEmpty())

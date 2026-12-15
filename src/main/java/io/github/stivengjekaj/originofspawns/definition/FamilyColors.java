@@ -19,8 +19,10 @@ import net.minecraft.resources.Identifier;
 public final class FamilyColors {
 	/** The paper of the notebook and of the export page. */
 	public static final int PAPER = 0xF4EEDC;
-	/** The color of a family with no color: the theme "Bone". */
+	/** The color of a line when the inks for the families with no color run out: the theme "Bone". */
 	public static final int BONE = 0x5D5D5D;
+	/** The inks of the families with no color, one for each such family of a chart, in order. */
+	public static final int[] LINE_INKS = {0x3B2F22, 0x8C2A1E, 0x2E4A7A, 0x3E6B35, 0x6A3E78};
 	/** The smallest contrast of a line on the paper. */
 	public static final double MIN_CONTRAST = 3.0;
 	/** A color as text, "#rrggbb". */
@@ -84,26 +86,41 @@ public final class FamilyColors {
 	}
 
 	/**
-	 * Returns the readable color of a family, or the gray of the theme "Bone" for a family with no color.
+	 * Returns the color of a family, if it has one.
 	 */
-	public static int of(Registry<Family> families, Identifier family) {
+	public static java.util.Optional<Integer> of(Registry<Family> families, Identifier family) {
 		Family found = family == null ? null : families.getValue(family);
-		return readable(found == null ? BONE : found.color().orElse(BONE));
+		return found == null ? java.util.Optional.empty() : found.color();
 	}
 
 	/**
-	 * Returns the color of each line, in order. A line takes the color of its family. A second line of the same family
-	 * takes a darker color of the same hue.
+	 * Returns the color of each line, in order. A line takes the color of its family. A family with no color takes the
+	 * next of the {@link #LINE_INKS}, and the gray of the theme "Bone" when they run out. A line with no family is gray.
+	 * A second line of the same family takes a darker color of the same hue.
 	 *
 	 * @param familyOf the family of the item of a line, or null if it has none
 	 */
 	public static <T> List<Integer> lines(List<T> items, Function<T, Identifier> familyOf, Registry<Family> families) {
 		List<Integer> colors = new ArrayList<>();
 		Map<Identifier, Integer> last = new HashMap<>();
+		int inks = 0;
 		for (T item : items) {
 			Identifier family = familyOf.apply(item);
 			Integer before = family == null ? null : last.get(family);
-			int color = before == null ? of(families, family) : darker(before);
+			int color;
+			if (before != null) {
+				color = darker(before);
+			} else if (family == null) {
+				color = BONE;
+			} else {
+				var own = of(families, family);
+				if (own.isPresent()) {
+					color = readable(own.get());
+				} else {
+					color = inks < LINE_INKS.length ? readable(LINE_INKS[inks]) : BONE;
+					inks++;
+				}
+			}
 			if (family != null) {
 				last.put(family, color);
 			}
