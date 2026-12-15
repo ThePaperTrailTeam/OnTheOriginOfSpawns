@@ -587,14 +587,15 @@ def slip_step():
 
 def silent_roots():
     # Moss on the feet: green moss on the low rows of each leg and on the
-    # flat feet.
-    moss = Mark("#5A7A3A")
+    # flat feet. The moss is lighter than the dark bark, so that it reads by
+    # value, with darker moss in places.
+    moss = Mark("#84A84E")
     dark = Mark("#3E5A2A")
     for part, f, c, r in leg_rows(range(14, 19), range(12, 16)):
         x, y = at(part, f, c, r)
-        (dark if noise100(x, y, 2309) < 35 else moss).put((x, y))
+        (dark if noise100(x, y, 2309) < 25 else moss).put((x, y))
     for x, y in [p for rect in FEET for p in plane(rect)]:
-        (dark if noise100(x, y, 2311) < 35 else moss).put((x, y))
+        (dark if noise100(x, y, 2311) < 25 else moss).put((x, y))
     return [moss, dark]
 
 
