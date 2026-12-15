@@ -85,4 +85,22 @@ public class CuratorTest {
 		helper.assertFalse(rare.test(new ItemStack(Items.BONE)), "a bone pays nothing");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aTradeChecksTheLostStateOfAFossilNow(GameTestHelper helper) {
+		Villager villager = helper.spawn(EntityTypes.VILLAGER, new BlockPos(1, 1, 1));
+		villager.setNoAi(true);
+		// The item says "not lost", but no gene of its family is in the pool: the check at the trade finds it lost.
+		ItemStack stale = FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "end", 3L, FossilKind.COMMON,
+				List.of(), new io.github.stivengjekaj.originofspawns.evolution.FamilyResult(
+						io.github.stivengjekaj.originofspawns.evolution.FamilyResult.Kind.MAJOR,
+						Optional.of(Identifier.fromNamespaceAndPath("originofspawns_test", "no_such_family")), Optional.empty()),
+				Optional.empty(), Optional.empty(), false, false));
+		helper.assertFalse(stale.get(ModComponents.FOSSIL).lost(), "the item starts not lost");
+		var container = new net.minecraft.world.inventory.MerchantContainer(villager);
+		container.setItem(0, stale);
+		container.updateSellItem();
+		helper.assertTrue(container.getItem(0).get(ModComponents.FOSSIL).lost(), "the trade sees the fossil as lost");
+		helper.succeed();
+	}
 }

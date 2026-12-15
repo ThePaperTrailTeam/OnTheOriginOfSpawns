@@ -180,6 +180,7 @@
 		"EntityTypeMixin",
 		"FossilFeatureMixin",
 		"ItemCostMixin",
+		"MerchantContainerMixin",
 		"AbstractVillagerInvoker",
 		"AbstractFishMixin",
 		"AllayMixin",
