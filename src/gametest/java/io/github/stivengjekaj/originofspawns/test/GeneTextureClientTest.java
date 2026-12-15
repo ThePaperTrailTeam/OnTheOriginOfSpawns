@@ -66,6 +66,23 @@ public class GeneTextureClientTest implements FabricClientGameTest {
 				throw new AssertionError("A gene with no visual changes the texture");
 			}
 			Identifier again = context.computeOnClient(client -> GeneTextures.textureFor(ZOMBIE_TEXTURE, List.of(TEST_GENE)));
+			// The donkey and the mule have no mane, so Ram Charge uses their own visual. The horse keeps the mane mark.
+			Identifier ram = Identifier.fromNamespaceAndPath("originofspawns", "ram_charge");
+			String species = context.computeOnClient(client -> {
+				var donkey = io.github.stivengjekaj.originofspawns.client.render.GeneVisuals.forSpecies(List.of(ram),
+						net.minecraft.world.entity.EntityTypes.DONKEY);
+				var mule = io.github.stivengjekaj.originofspawns.client.render.GeneVisuals.forSpecies(List.of(ram),
+						net.minecraft.world.entity.EntityTypes.MULE);
+				var horse = io.github.stivengjekaj.originofspawns.client.render.GeneVisuals.forSpecies(List.of(ram),
+						net.minecraft.world.entity.EntityTypes.HORSE);
+				Identifier donkeyTexture = Identifier.withDefaultNamespace("textures/entity/horse/donkey.png");
+				Identifier donkeyBaked = GeneTextures.textureFor(donkeyTexture, donkey, GeneTextures.Layout.ADULT);
+				return donkey + " " + mule + " " + horse + " " + !donkeyBaked.equals(donkeyTexture);
+			});
+			if (!species.equals("[originofspawns:donkey/ram_charge] [originofspawns:mule/ram_charge] "
+					+ "[originofspawns:ram_charge] true")) {
+				throw new AssertionError("Ram Charge of the equines: " + species);
+			}
 			if (!again.equals(baked)) {
 				throw new AssertionError("The same genes give a second texture");
 			}

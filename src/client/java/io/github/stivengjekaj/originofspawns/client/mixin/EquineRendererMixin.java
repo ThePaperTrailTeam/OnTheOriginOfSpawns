@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Puts the genes of a horse, a donkey, a mule, a zombie horse, or a skeleton horse in its render state. A foal has a
- * different texture layout, so a foal gets no gene marks and no gene models until it grows up.
+ * different texture layout, so a foal gets no gene marks and no gene models until it grows up. A gene with a visual of
+ * the species, such as the Ram Charge of the donkey, uses it.
  */
 @Mixin(AbstractHorseRenderer.class)
 public abstract class EquineRendererMixin {
@@ -26,7 +27,8 @@ public abstract class EquineRendererMixin {
 			at = @At("TAIL"))
 	private void originofspawns$extractGenes(AbstractHorse horse, EquineRenderState state, float partialTick, CallbackInfo info) {
 		CarriedGenes genes = horse.getAttached(ModAttachments.GENES);
-		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of() : genes.forVisuals());
+		state.setData(GeneTextures.GENES, genes == null || state.isBaby ? List.of()
+				: io.github.stivengjekaj.originofspawns.client.render.GeneVisuals.forSpecies(genes.forVisuals(), horse.getType()));
 		state.setData(GeneTextures.OPACITY, null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(horse).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));
