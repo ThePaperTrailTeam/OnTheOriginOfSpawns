@@ -22,6 +22,8 @@ import net.minecraft.world.level.storage.ValueOutput;
  */
 public class DisplayCaseBlockEntity extends BlockEntity {
 	private ItemStack item = ItemStack.EMPTY;
+	/** A case of the museum gets a fossil of the record when its chunk loads. */
+	private boolean fillFromRecord;
 
 	public DisplayCaseBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlocks.DISPLAY_CASE_ENTITY, pos, state);
@@ -84,10 +86,20 @@ public class DisplayCaseBlockEntity extends BlockEntity {
 		}
 	}
 
+	public boolean fillFromRecord() {
+		return fillFromRecord;
+	}
+
+	public void clearFillFromRecord() {
+		fillFromRecord = false;
+		setChanged();
+	}
+
 	@Override
 	protected void loadAdditional(ValueInput input) {
 		super.loadAdditional(input);
 		item = input.read("Item", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+		fillFromRecord = input.getBooleanOr("FillFromRecord", false);
 	}
 
 	@Override
@@ -95,6 +107,9 @@ public class DisplayCaseBlockEntity extends BlockEntity {
 		super.saveAdditional(output);
 		if (!item.isEmpty()) {
 			output.store("Item", ItemStack.CODEC, item);
+		}
+		if (fillFromRecord) {
+			output.putBoolean("FillFromRecord", true);
 		}
 	}
 

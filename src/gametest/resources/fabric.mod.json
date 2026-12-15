@@ -130,6 +130,7 @@
 			"io.github.stivengjekaj.originofspawns.test.SequencerTest",
 			"io.github.stivengjekaj.originofspawns.test.LabTest",
 			"io.github.stivengjekaj.originofspawns.test.FoundFossilsTest",
+			"io.github.stivengjekaj.originofspawns.test.MuseumTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

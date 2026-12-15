@@ -61,7 +61,12 @@ public class StudyTest {
 					.filter(e -> e instanceof LegacySinglePoolElement single
 							&& single.getTemplateLocation().equals(Studies.template(type)))
 					.count();
-			int others = pool.size() - (int) studies;
+			long museums = pool.getShuffledTemplates(helper.getLevel().getRandom()).stream()
+					.filter(e -> e instanceof LegacySinglePoolElement single
+							&& single.getTemplateLocation().equals(io.github.stivengjekaj.originofspawns.museum.Museums.template(type)))
+					.count();
+			// The museum joins the pool after the study, so the study weight comes from the pool without the museum.
+			int others = pool.size() - (int) studies - (int) museums;
 			int weight = Studies.weight(Studies.chance(type), others);
 			helper.assertTrue(studies == weight, type + " has the study " + studies + " times, not " + weight);
 		}
