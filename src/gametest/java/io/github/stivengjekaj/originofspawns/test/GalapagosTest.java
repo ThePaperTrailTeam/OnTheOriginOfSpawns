@@ -50,9 +50,39 @@ public class GalapagosTest {
 	}
 
 	@GameTest
+	public void aGalapagosNearACoastStillHasThreeToFiveIsles(GameTestHelper helper) {
+		var templates = helper.getLevel().getStructureTemplateManager();
+		// Land covers the east part of the place, from 40 blocks east of the center.
+		var coast = new GalapagosLayout.Ground() {
+			@Override
+			public int floor(int x, int z) {
+				return 40;
+			}
+
+			@Override
+			public boolean ocean(int x, int z) {
+				return x < 1608 + 40;
+			}
+		};
+		int groups = 0;
+		for (long seed = 1L; seed <= 300L; seed++) {
+			GalapagosLayout layout = GalapagosLayout.plan(RandomSource.create(seed), new ChunkPos(100, 100), 1608, 1608, 63,
+					coast, templates);
+			if (layout == null) {
+				continue;
+			}
+			groups++;
+			int count = isles(layout).size();
+			helper.assertTrue(count >= 3 && count <= 5, "seed " + seed + ": 3 to 5 isles, not " + count);
+		}
+		helper.assertTrue(groups >= 270, "an isle on land tries again, so most groups generate: " + groups + " of 300");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void eachGalapagosHasAMainIslandARockIsleAndWaterBetweenTheIsles(GameTestHelper helper) {
 		var templates = helper.getLevel().getStructureTemplateManager();
-		for (long seed = 1L; seed <= 40L; seed++) {
+		for (long seed = 1L; seed <= 200L; seed++) {
 			GalapagosLayout layout = GalapagosLayout.plan(RandomSource.create(seed), new ChunkPos(100, 100), 1608, 1608, 63,
 					OCEAN, templates);
 			helper.assertTrue(layout != null, "an ocean always gives a Galapagos");

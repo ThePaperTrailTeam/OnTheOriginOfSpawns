@@ -22,7 +22,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Plans a Galapagos: the main island in the middle, a rock isle, and 1 to 3 more isles round it, with 60 degrees or
- * more between two isles and 12 blocks or more of water between their edges. The camp goes on the side of the main
+ * more between two isles and 12 blocks or more of water between their edges. An isle that falls on land tries other
+ * angles and kinds. A group with fewer than 3 isles does not generate. The camp goes on the side of the main
  * island that looks away from the other isles.
  */
 public final class GalapagosLayout {
@@ -30,6 +31,15 @@ public final class GalapagosLayout {
 	public static final int MAX_REACH = 80;
 	/** The least water between the edges of two isles. */
 	public static final int WATER_GAP = 12;
+	/** A group has 3 isles or more, with the main island. */
+	public static final int MIN_ISLES = 3;
+	/** The least angle between two isles round the main island, in degrees. */
+	public static final double MIN_ANGLE = 60.0;
+	/**
+	 * The turns from its own angle that an isle tries, in radians: 0, then 15 and 30 degrees to each side, then the full
+	 * circle in steps of 30 degrees.
+	 */
+	private static final double[] ANGLE_TRIES = angleTries();
 	public static final Identifier CAMP = OriginOfSpawns.id("galapagos/camp");
 	public static final Identifier CRATER = OriginOfSpawns.id("galapagos/features/crater");
 	private static final Identifier[] ACACIAS = {OriginOfSpawns.id("galapagos/features/acacia_small_a"),
@@ -69,7 +79,8 @@ public final class GalapagosLayout {
 	}
 
 	/**
-	 * Plans the group, or returns null when the main island or the rock isle is not in an ocean.
+	 * Plans the group, or returns null when the main island or the rock isle is not in an ocean, or when fewer than
+	 * {@link #MIN_ISLES} isles find water.
 	 */
 	public static @Nullable GalapagosLayout plan(RandomSource random, ChunkPos start, int centerX, int centerZ, int sea,
 			Ground ground, StructureTemplateManager templates) {
@@ -93,34 +104,42 @@ public final class GalapagosLayout {
 		double base = random.nextDouble() * Math.PI * 2.0;
 		List<IsleShape> isles = new ArrayList<>();
 		for (int each = 0; each < kinds.size(); each++) {
-			IsleKind kind = kinds.get(each);
-			double angle = base + each * Math.PI * 2.0 / kinds.size() + (random.nextDouble() - 0.5) * Math.PI / 9.0;
-			int radius = switch (kind) {
-				case ROCK -> 8 + random.nextInt(5);
-				case CACTUS -> 9 + random.nextInt(5);
-				default -> 9 + random.nextInt(5);
-			};
-			int height = switch (kind) {
-				case ROCK -> 8 + random.nextInt(7);
-				case CACTUS -> 3 + random.nextInt(4);
-				default -> 5 + random.nextInt(5);
-			};
-			IsleShape probe = new IsleShape(kind, 0, 0, radius, height, 2 + random.nextInt(3), random.nextLong(),
-					kind == IsleKind.ROCK ? (float) (random.nextDouble() * Math.PI * 2.0) : Float.NaN, null);
-			// 2 blocks more, because the center of the isle goes to a whole block.
-			int least = main.maxRadius() + probe.maxRadius() + WATER_GAP + 2;
-			int designMin = kind == IsleKind.ROCK ? 45 : 40;
-			int distance = Math.max(least, designMin + random.nextInt(31));
-			distance = Math.max(least, Math.min(distance, MAX_REACH - probe.maxRadius() - 2));
-			int x = centerX + Mth.floor(Math.cos(angle) * distance);
-			int z = centerZ + Mth.floor(Math.sin(angle) * distance);
-			if (!ground.ocean(x, z)) {
-				if (kind == IsleKind.ROCK) {
-					return null;
+			double nominal = base + each * Math.PI * 2.0 / kinds.size() + (random.nextDouble() - 0.5) * Math.PI / 9.0;
+			IsleShape isle = null;
+			// An isle that falls on land tries other angles, and then the other kinds, before the group drops it.
+			List<IsleKind> tries = new ArrayList<>();
+			tries.add(kinds.get(each));
+			if (kinds.get(each) != IsleKind.ROCK) {
+				for (IsleKind other : List.of(IsleKind.CACTUS, IsleKind.SCRUB, IsleKind.ROCK)) {
+					if (other != kinds.get(each) && count.getOrDefault(other, 0) < 2) {
+						tries.add(other);
+					}
 				}
-				continue;
 			}
-			isles.add(new IsleShape(kind, x, z, radius, height, probe.beach(), probe.seed(), probe.cliffAngle(), null));
+			for (IsleKind kind : tries) {
+				for (double offset : ANGLE_TRIES) {
+					isle = place(random, main, kind, nominal + offset, centerX, centerZ, isles, ground);
+					if (isle != null) {
+						break;
+					}
+				}
+				if (isle != null) {
+					if (kind != kinds.get(each)) {
+						count.merge(kinds.get(each), -1, Integer::sum);
+						count.merge(kind, 1, Integer::sum);
+					}
+					break;
+				}
+			}
+			if (isle == null && kinds.get(each) == IsleKind.ROCK) {
+				return null;
+			}
+			if (isle != null) {
+				isles.add(isle);
+			}
+		}
+		if (isles.size() + 1 < MIN_ISLES) {
+			return null;
 		}
 		// The camp looks away from the other isles, to the open sea.
 		double awayX = 0.0;
@@ -172,6 +191,55 @@ public final class GalapagosLayout {
 			}
 		}
 		return new GalapagosLayout(pieces);
+	}
+
+	private static double[] angleTries() {
+		double[] near = {0.0, Math.PI / 12.0, -Math.PI / 12.0, Math.PI / 6.0, -Math.PI / 6.0};
+		// The rest of the circle: 60 to 300 degrees, in steps of 30 degrees.
+		double[] tries = new double[near.length + 9];
+		System.arraycopy(near, 0, tries, 0, near.length);
+		for (int step = 0; step < 9; step++) {
+			tries[near.length + step] = Math.toRadians(60.0 + step * 30.0);
+		}
+		return tries;
+	}
+
+	/**
+	 * Returns an isle of the kind at the angle, or null when its center is not in an ocean or it is nearer than
+	 * {@link #MIN_ANGLE} to an isle that is placed.
+	 */
+	private static @Nullable IsleShape place(RandomSource random, IsleShape main, IsleKind kind, double angle, int centerX,
+			int centerZ, List<IsleShape> placed, Ground ground) {
+		for (IsleShape other : placed) {
+			double between = Math.abs(Mth.wrapDegrees(Math.toDegrees(angle
+					- Math.atan2(other.centerZ() - centerZ, other.centerX() - centerX))));
+			if (between < MIN_ANGLE) {
+				return null;
+			}
+		}
+		int radius = switch (kind) {
+			case ROCK -> 8 + random.nextInt(5);
+			case CACTUS -> 9 + random.nextInt(5);
+			default -> 9 + random.nextInt(5);
+		};
+		int height = switch (kind) {
+			case ROCK -> 8 + random.nextInt(7);
+			case CACTUS -> 3 + random.nextInt(4);
+			default -> 5 + random.nextInt(5);
+		};
+		IsleShape probe = new IsleShape(kind, 0, 0, radius, height, 2 + random.nextInt(3), random.nextLong(),
+				kind == IsleKind.ROCK ? (float) (random.nextDouble() * Math.PI * 2.0) : Float.NaN, null);
+		// 2 blocks more, because the center of the isle goes to a whole block.
+		int least = main.maxRadius() + probe.maxRadius() + WATER_GAP + 2;
+		int designMin = kind == IsleKind.ROCK ? 45 : 40;
+		int distance = Math.max(least, designMin + random.nextInt(31));
+		distance = Math.max(least, Math.min(distance, MAX_REACH - probe.maxRadius() - 2));
+		int x = centerX + Mth.floor(Math.cos(angle) * distance);
+		int z = centerZ + Mth.floor(Math.sin(angle) * distance);
+		if (!ground.ocean(x, z)) {
+			return null;
+		}
+		return new IsleShape(kind, x, z, radius, height, probe.beach(), probe.seed(), probe.cliffAngle(), null);
 	}
 
 	/**
