@@ -3454,6 +3454,32 @@ for name in ("red_blue", "blue", "green", "yellow_blue", "grey"):
     NOCULL.add("parrot" if name == "red_blue" else "parrot_" + name)
 
 
+# The allay, from AllayModel, in flight: a head, a body with a cloak under
+# it, two arms, and two flat wings, which open back from the body.
+ALLAY_FAMILIES = {
+    "collectors": ["wide_search", "kin_sorter"], "chimers": ["twin_chime", "shard_saver"],
+    "songkeepers": ["note_follower", "lullaby"], "wisps": ["ghost_flight", "phase_dodge"],
+    "freebirds": ["raider_ward", "sky_escape"],
+}
+ALLAY_PIVOTS = {
+    "head": (0, 19.51, 0), "body": (0, 19.5, 0), "right_arm": (-1.75, 20, 0), "left_arm": (1.75, 20, 0),
+    "right_wing": (-0.5, 19.5, 0.6, 25, -45, 0), "left_wing": (0.5, 19.5, 0.6, 25, 45, 0),
+}
+ALLAY_CUBES = [
+    ("head", (0, 0), (-2.5, -5, -2.5), (5, 5, 5), False),
+    ("body", (0, 10), (-1.5, 0, -1), (3, 4, 2), False),
+    ("right_arm", (23, 0), (-0.75, -0.5, -1), (1, 4, 2), False),
+    ("left_arm", (23, 6), (-0.25, -0.5, -1), (1, 4, 2), False),
+    ("right_wing", (16, 14), (0, 1, 0), (0, 5, 8), False),
+    ("left_wing", (16, 14), (0, 1, 0), (0, 5, 8), False),
+]
+ALLAY_CLOAK = [("body", (0, 16), (-1.5, 0, -1), (3, 5, 2), False, -0.2)]
+add_bred("allay", "assets/minecraft/textures/entity/allay/allay.png", ALLAY_CUBES, ALLAY_PIVOTS, (10, -6, 20, 16),
+         ((22, 18), (0, 19)), ALLAY_FAMILIES, wild_extra(ALLAY_FAMILIES), [(-35, 15), (145, 20), (-90, 5)],
+         ALLAY_CLOAK)
+NOCULL.add("allay")
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
