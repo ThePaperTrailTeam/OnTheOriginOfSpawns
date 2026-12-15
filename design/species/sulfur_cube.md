@@ -127,7 +127,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Triple Split | Fissioner | `predator` | When it dies, it splits into 3 babies | Its babies have 1 less maximum health | Shell: a thin, dark line down the middle of each side |
 | Heir Split | Fissioner | `player` | The babies of its split take its genes, not the genes of the pool | 10% less maximum health | Face: two small, pale spots under the eyes |
-| Slime Fed | Fissioner, sub Gulper | `hunger` | A slimeball makes its babies grow up two times as much | It needs 2 slimeballs to breed | Shell: green-yellow flecks on the sides |
+| Slime Fed | Fissioner, sub Gulper | `hunger` | A slimeball makes its babies grow up two times as much, and its babies grow 10% faster | It needs 2 slimeballs to breed | Shell: green-yellow flecks on the sides |
 
 ### Brimstoner genes
 
