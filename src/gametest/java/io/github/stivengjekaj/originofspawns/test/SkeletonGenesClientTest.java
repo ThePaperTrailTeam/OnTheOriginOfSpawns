@@ -259,6 +259,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// A cod has no baby.
 			checkMark(context, singleplayer, EntityTypes.COD, "test_cod_mark",
 					Identifier.withDefaultNamespace("textures/entity/fish/cod.png"), "cod", false);
+			// The 3 sizes of the salmon share one texture. A salmon has no baby.
+			checkMark(context, singleplayer, EntityTypes.SALMON, "test_salmon_mark",
+					Identifier.withDefaultNamespace("textures/entity/fish/salmon.png"), "salmon", false);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

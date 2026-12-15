@@ -45,6 +45,7 @@
 		"PolarBearRendererMixin",
 		"RabbitRendererMixin",
 		"RavagerRendererMixin",
+		"SalmonRendererMixin",
 		"SheepRendererMixin",
 		"SheepWoolLayerMixin",
 		"ShulkerRendererMixin",
