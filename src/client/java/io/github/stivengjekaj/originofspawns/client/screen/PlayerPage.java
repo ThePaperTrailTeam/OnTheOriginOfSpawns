@@ -38,7 +38,7 @@ public class PlayerPage {
 	private static final int INK = FirstStartScreen.INK;
 	private static final int FADED_INK = FirstStartScreen.FADED_INK;
 	private static final int SLOT_HEIGHT = 24;
-	private static final int PERK_HEIGHT = 10;
+	private static final int PERK_HEIGHT = 9;
 	private static final int HINT_HEIGHT = 22;
 	private static final int PENCIL = BookArt.PENCIL;
 
@@ -185,7 +185,13 @@ public class PlayerPage {
 	 */
 	private static boolean canPick(PlayerEvolution data, Identifier id) {
 		boolean darwin = data.school.orElse(null) == PlayerEvolution.School.DARWIN;
-		return !darwin && selectedSlot >= 0 && PlayerPerks.isOpen(data, selectedSlot)
+		Perk perk = perks().getValue(id);
+		boolean last = perk != null && perk.lastTier();
+		if (last && !io.github.stivengjekaj.originofspawns.player.SpeciesCompletion.lastTierOpen(data)) {
+			return false;
+		}
+		// A Darwin player picks a perk of the last tier from this list. The offers never hold it.
+		return (!darwin || last) && selectedSlot >= 0 && PlayerPerks.isOpen(data, selectedSlot)
 				&& data.slots.get(selectedSlot).perk().isEmpty()
 				&& data.slots.stream().noneMatch(slot -> slot.perk().filter(id::equals).isPresent());
 	}
@@ -194,6 +200,9 @@ public class PlayerPage {
 		List<Identifier> ids = sortedPerks();
 		for (int i = 0; i < ids.size(); i++) {
 			Identifier id = ids.get(i);
+			if (id == null) {
+				continue;
+			}
 			int[] place = perkPlace(i);
 			screen.hit(place[0], place[1], screen.pageWidth(), PERK_HEIGHT, perkText(id, true), ignored -> {
 				if (canPick(data(), id)) {
@@ -221,6 +230,13 @@ public class PlayerPage {
 		ids.removeIf(id -> !named(id));
 		ids.sort(java.util.Comparator.comparing((Identifier id) -> !id.getNamespace().equals("originofspawns"))
 				.thenComparing(id -> Component.translatable(PlayerNames.perkKey(id)).getString()));
+		// The perks of the last tier come last, under the heading "Last tier". The null row is the heading.
+		List<Identifier> last = ids.stream().filter(id -> perks().getValue(id).lastTier()).toList();
+		if (!last.isEmpty()) {
+			ids.removeAll(last);
+			ids.add(null);
+			ids.addAll(last);
+		}
 		return ids;
 	}
 
@@ -363,15 +379,23 @@ public class PlayerPage {
 				: "screen.originofspawns.notebook.player.pick_slot");
 		BookArt.wrapped(graphics, font, hint, screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), FADED_INK, 2);
 		List<Identifier> ids = sortedPerks();
+		boolean open = io.github.stivengjekaj.originofspawns.player.SpeciesCompletion.lastTierOpen(data);
 		for (int i = 0; i < ids.size(); i++) {
 			Identifier id = ids.get(i);
 			int[] place = perkPlace(i);
+			if (id == null) {
+				graphics.text(font, Component.translatable(open ? "screen.originofspawns.notebook.player.last_tier"
+						: "screen.originofspawns.notebook.player.last_tier_locked"), place[0], place[1] + 1,
+						open ? INK : PENCIL, false);
+				continue;
+			}
 			boolean can = canPick(data, id);
+			boolean locked = perks().getValue(id).lastTier() && !open;
 			graphics.blit(RenderPipelines.GUI_TEXTURED, io.github.stivengjekaj.originofspawns.OriginOfSpawns.id(
 					"textures/gui/player/perk/" + id.getPath() + ".png"), place[0], place[1], 0.0F, 0.0F, 10, 10,
 					16, 16, 16, 16);
 			Component name = Component.translatable(PlayerNames.perkKey(id));
-			graphics.text(font, name, place[0] + 13, place[1] + 1, can || selectedSlot < 0 ? INK : PENCIL, false);
+			graphics.text(font, name, place[0] + 13, place[1] + 1, !locked && (can || selectedSlot < 0) ? INK : PENCIL, false);
 			String xp = String.valueOf(perks().getValue(id).xpCost());
 			graphics.text(font, xp, place[0] + screen.pageWidth() - font.width(xp), place[1] + 1, FADED_INK, false);
 		}

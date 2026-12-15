@@ -298,11 +298,45 @@ public class SpeciesPages {
 		}
 	}
 
+	/**
+	 * Returns true when the notebook records each family and each gene of the species, as SpeciesCompletion says.
+	 */
+	private boolean complete(NotebookPayload.Page page) {
+		if (page.families().isEmpty()) {
+			return false;
+		}
+		for (NotebookPayload.FamilyEntry family : page.families()) {
+			if (family.knowledge() != Knowledge.KNOWN) {
+				return false;
+			}
+		}
+		return page.entries().stream().allMatch(entry -> knownGene(entry.gene()));
+	}
+
+	/**
+	 * Returns a frequency as a percent: a whole number, or one decimal with the perk Natural Philosopher.
+	 */
+	public static String percent(float frequency) {
+		var data = io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen.data();
+		if (data != null && io.github.stivengjekaj.originofspawns.player.PlayerPerks.perkStrength(data,
+				io.github.stivengjekaj.originofspawns.player.PlayerPerks.NATURAL_PHILOSOPHER) > 0.0) {
+			return String.format(java.util.Locale.ROOT, "%.1f%%", frequency * 100.0F);
+		}
+		return Math.round(frequency * 100.0F) + "%";
+	}
+
 	private void drawSketch(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page) {
 		int x = screen.leftX();
 		int y = sketchTop();
 		int width = screen.pageWidth();
-		BookArt.frame(graphics, x, y, width, SKETCH_HEIGHT, BookArt.FADED_INK);
+		boolean complete = complete(page);
+		// A complete species has a gold frame and the word "Complete".
+		BookArt.frame(graphics, x, y, width, SKETCH_HEIGHT, complete ? BookArt.GOLD_INK : BookArt.FADED_INK);
+		if (complete) {
+			BookArt.frame(graphics, x + 1, y + 1, width - 2, SKETCH_HEIGHT - 2, BookArt.GOLD_INK);
+			Component word = Component.translatable("screen.originofspawns.notebook.complete");
+			graphics.text(font, word, x + width - font.width(word) - 3, y + 3, BookArt.GOLD_INK, false);
+		}
 		LivingEntity entity = sketch(page);
 		if (entity != null) {
 			drawEntity(graphics, entity, x + 1, y + 1, x + width - 1, y + SKETCH_HEIGHT - 1);
@@ -428,8 +462,8 @@ public class SpeciesPages {
 				}
 				for (BiomeCategory category : BiomeCategory.values()) {
 					tip.append("\n").append(Component.translatable("biome_category.originofspawns."
-							+ category.getSerializedName() + ".short")).append(": " + Math.round(
-							all.get(gene).getOrDefault(category, 0.0F) * 100.0F) + "%");
+							+ category.getSerializedName() + ".short")).append(": " + percent(
+							all.get(gene).getOrDefault(category, 0.0F)));
 				}
 				graphics.setTooltipForNextFrame(font, tip, mouseX, mouseY);
 			}
@@ -485,7 +519,7 @@ public class SpeciesPages {
 			int bx = x + width - bar - 24;
 			graphics.fill(bx, y + 3, bx + bar, y + 6, BookArt.TRACK);
 			graphics.fill(bx, y + 3, bx + Math.round(frequency * bar), y + 6, BookArt.INK);
-			graphics.text(font, Math.round(frequency * 100.0F) + "%", bx + bar + 3, y, BookArt.FADED_INK, false);
+			graphics.text(font, percent(frequency), bx + bar + 3, y, BookArt.FADED_INK, false);
 			y += ROW_HEIGHT;
 		}
 	}
