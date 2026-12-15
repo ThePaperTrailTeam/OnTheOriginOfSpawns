@@ -68,6 +68,8 @@ DARK = "#3A2A2C"
 DEEP = "#54403A"
 PALE = "#E6D6B8"
 CREAM = "#F0E4C8"
+# The cream belly of Cream Milk keeps its tint, lighter than each coat.
+MILK = "#F4ECD8"
 PINK = "#B85A68"
 TIP = "#F2CEC4"
 
@@ -139,9 +141,9 @@ def full_udder():
 def cream_milk():
     # A cream belly that fades into the coat on the low sides: the belly is
     # cream, and the cream thins out over the two low columns of the sides.
-    cream = Mark(CREAM, alpha=190, order=-1)
-    fade = Mark(CREAM, alpha=175, order=-1)
-    thin = Mark(CREAM, alpha=105, order=-1)
+    cream = Mark(MILK, alpha=215, order=-1)
+    fade = Mark(MILK, alpha=185, order=-1)
+    thin = Mark(MILK, alpha=115, order=-1)
     for c in range(12):
         for r in range(1, 18):
             put(cream, belly(c, r))
@@ -497,4 +499,4 @@ FUR = ("wet_nurse", "marbled_flank", "quick_fattening", "bull_neck")
 
 
 if __name__ == "__main__":
-    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "cow genes", depth=0.5, fur=FUR, keep=(FAT_PALE,))
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "cow genes", depth=0.5, fur=FUR, keep=(FAT_PALE, MILK))
