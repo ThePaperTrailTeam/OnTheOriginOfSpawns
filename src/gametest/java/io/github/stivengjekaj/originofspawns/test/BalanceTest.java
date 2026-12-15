@@ -48,6 +48,29 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 400)
+	public void theSameSeedGivesTheSameRun(GameTestHelper helper) {
+		var first = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper))
+				.run(EntityTypes.ZOMBIE, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, BalanceSimulation.KILLS_PER_DAY, 4L);
+		var second = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper))
+				.run(EntityTypes.ZOMBIE, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, BalanceSimulation.KILLS_PER_DAY, 4L);
+		helper.assertValueEqual(second.adaptedDay(), first.adaptedDay(), "the day of adaptation");
+		helper.assertValueEqual(second.finalPools(), first.finalPools(), "the pools on the last day");
+		helper.assertValueEqual(second.extinctions(), first.extinctions(), "the days of extinction");
+		helper.assertValueEqual(second.predictedDay(), first.predictedDay(), "the day of the prediction");
+		helper.assertValueEqual(second.tierDays().keySet(), first.tierDays().keySet(), "the families");
+		for (var entry : first.tierDays().entrySet()) {
+			helper.assertTrue(java.util.Arrays.equals(entry.getValue(), second.tierDays().get(entry.getKey())),
+					"the tier days of " + entry.getKey());
+		}
+		var mass = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper))
+				.massRun(EntityTypes.CREEPER, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, 4L);
+		var again = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper))
+				.massRun(EntityTypes.CREEPER, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, 4L);
+		helper.assertValueEqual(again.recoveredDay(), mass.recoveredDay(), "the day of the recovery");
+		helper.succeed();
+	}
+
 	/**
 	 * The bred species of milestone 6, for the habitat report.
 	 */

@@ -70,8 +70,11 @@ final class BalanceSimulation {
 	static final float SPEED = 1.0F;
 	/** The deaths in each day that do not come from the player, in the category of the player. */
 	static final int WORLD_DEATHS_PER_DAY = 2;
-	/** The causes of the deaths that do not come from the player, and the part of each. */
-	static final Map<String, Float> WORLD_CAUSES = new LinkedHashMap<>(Map.of("golem", 0.3F, "fall", 0.25F,
+	/**
+	 * The causes of the deaths that do not come from the player, and the part of each. A draw goes through the causes
+	 * in the order of their names, so that the same seed gives the same cause in each run.
+	 */
+	static final Map<String, Float> WORLD_CAUSES = new TreeMap<>(Map.of("golem", 0.3F, "fall", 0.25F,
 			"explosion", 0.2F, "wolf", 0.1F, "lava", 0.15F));
 
 	static final Set<String> BURNS_IN_DAYLIGHT = Set.of("zombie", "zombie_villager", "skeleton", "stray", "bogged",
@@ -81,7 +84,7 @@ final class BalanceSimulation {
 			"zombie_nautilus");
 
 	/** The pressure of each of the 5 evolution classes. */
-	static final Map<String, String> CLASSES = new LinkedHashMap<>(Map.of(
+	static final Map<String, String> CLASSES = new TreeMap<>(Map.of(
 			"warriors", "melee", "fabers", "projectile", "fossors", "alone", "cultors", "crowd",
 			"wayfarers", "unreached"));
 
@@ -210,7 +213,9 @@ final class BalanceSimulation {
 	 * Returns the genes that the species can carry, except the genes that only the tests add.
 	 */
 	List<Map.Entry<ResourceKey<Gene>, Gene>> genesOf(EntityType<?> type) {
-		return Evolution.genesOf(genes, type).stream().filter(entry -> !isTestGene(entry.getKey().identifier())).toList();
+		// The order of the genes feeds the random rolls, so it is the order of the ids, not of the registry.
+		return Evolution.genesOf(genes, type).stream().filter(entry -> !isTestGene(entry.getKey().identifier()))
+				.sorted(java.util.Comparator.comparing(entry -> entry.getKey().identifier().toString())).toList();
 	}
 
 	static boolean isTestGene(Identifier id) {
@@ -236,7 +241,7 @@ final class BalanceSimulation {
 		}
 		Extinctions extinctions = new Extinctions();
 		var events = new io.github.stivengjekaj.originofspawns.evolution.PopulationEvents();
-		Map<ResourceKey<Pressure>, Float> daily = new HashMap<>();
+		Map<ResourceKey<Pressure>, Float> daily = new LinkedHashMap<>();
 		daily(profile).forEach((key, weight) -> daily.put(pressure(key), weight));
 		Map<Identifier, Float> highest = new HashMap<>();
 		Map<Identifier, int[]> tierDays = new TreeMap<>();
@@ -421,8 +426,8 @@ final class BalanceSimulation {
 	Map<EntityType<?>, Float> pressureOnly(Map<String, Float> daily, BiomeCategory category, int days, long seed) {
 		RandomSource random = RandomSource.create(seed);
 		GenePools pools = new GenePools();
-		Map<ResourceKey<Pressure>, Float> keys = new HashMap<>();
-		daily.forEach((name, weight) -> keys.put(pressure(name), weight));
+		Map<ResourceKey<Pressure>, Float> keys = new LinkedHashMap<>();
+		new TreeMap<>(daily).forEach((name, weight) -> keys.put(pressure(name), weight));
 		pools.decayTo(0L, id -> decayRate(id));
 		for (int day = 1; day <= days; day++) {
 			PlayerPressure.apply(pools, level.registryAccess(), category, keys, SPEED * selectionScale);
@@ -539,7 +544,7 @@ final class BalanceSimulation {
 		GenePools pools = new GenePools();
 		hot.forEach((gene, value) -> pools.setFrequency(species, BiomeCategory.HOT, gene, value));
 		cold.forEach((gene, value) -> pools.setFrequency(species, BiomeCategory.COLD, gene, value));
-		Map<Identifier, Float> founders = new HashMap<>();
+		Map<Identifier, Float> founders = new TreeMap<>();
 		for (int i = 0; i < FOUNDERS; i++) {
 			roll(pools, species, BiomeCategory.COLD, speciesGenes, random)
 					.forEach(gene -> founders.merge(gene, 1.0F / FOUNDERS, Float::sum));
@@ -756,14 +761,14 @@ final class BalanceSimulation {
 	 * a protected day in 8 of 10 days, a raid comes in 1 of 12 days and counts for each villager, a zombie kills or
 	 * turns a villager in 1 of 4 days, and a player cures a zombie villager in 1 of 10 days.
 	 */
-	static final Map<String, Float> VILLAGE_EVENTS = new LinkedHashMap<>(Map.of("trade", 10.0F, "protected", 8.0F,
+	static final Map<String, Float> VILLAGE_EVENTS = new TreeMap<>(Map.of("trade", 10.0F, "protected", 8.0F,
 			"raid", 10.0F / 12.0F, "zombie", 0.25F, "cure", 0.1F));
 
 	/**
 	 * The social events of the wandering traders in one game day. A player trades 3 times, and a trader stays its full
 	 * time near a golem in 1 of 3 days. The raids and the zombies seldom find a trader.
 	 */
-	static final Map<String, Float> TRADER_EVENTS = new LinkedHashMap<>(Map.of("trade", 3.0F, "protected", 1.0F / 3.0F,
+	static final Map<String, Float> TRADER_EVENTS = new TreeMap<>(Map.of("trade", 3.0F, "protected", 1.0F / 3.0F,
 			"raid", 0.05F, "zombie", 0.1F));
 
 	/**
