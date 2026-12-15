@@ -1,0 +1,20 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:horse/warhorse",
+	"sub_family": "originofspawns:horse/drafter",
+	"gains": [
+		{
+			"type": "barding",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

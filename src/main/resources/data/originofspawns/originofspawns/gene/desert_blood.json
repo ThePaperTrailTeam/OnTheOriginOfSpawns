@@ -1,0 +1,24 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:horse/stayer",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fire",
+			"multiplier": 0.5
+		},
+		{
+			"type": "burn_limit",
+			"seconds": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

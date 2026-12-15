@@ -1,0 +1,19 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:horse/warhorse",
+	"gains": [
+		{
+			"type": "rear_chance",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

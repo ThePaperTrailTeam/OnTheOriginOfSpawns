@@ -1,0 +1,28 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:horse/drafter",
+	"sub_family": "originofspawns:horse/stayer",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 10,
+			"idle_seconds": 0,
+			"when": "ridden_by_player"
+		},
+		{
+			"type": "damage_taken_when",
+			"when": "has_chest",
+			"multiplier": 0.8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

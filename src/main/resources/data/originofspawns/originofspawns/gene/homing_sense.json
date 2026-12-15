@@ -1,0 +1,20 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:horse/stayer",
+	"sub_family": "originofspawns:horse/racer",
+	"gains": [
+		{
+			"type": "homing",
+			"blocks": 64
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,30 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:horse/racer",
+	"sub_family": "originofspawns:horse/steepler",
+	"gains": [
+		{
+			"type": "speed_after",
+			"action": "hurt",
+			"multiplier": 1.3,
+			"seconds": 5
+		},
+		{
+			"type": "attribute_after",
+			"action": "hurt",
+			"attribute": "minecraft:jump_strength",
+			"amount": 0.2,
+			"operation": "add_multiplied_total",
+			"seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,68 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "rear_chance",
+					"multiplier": 0.5
+				},
+				{
+					"type": "damage_taken_when",
+					"when": "ridden_by_player",
+					"multiplier": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:jump_strength",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "rear_chance",
+					"multiplier": 0
+				},
+				{
+					"type": "damage_taken_when",
+					"when": "ridden_by_player",
+					"multiplier": 0.9
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:jump_strength",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "rear_chance",
+					"multiplier": 0
+				},
+				{
+					"type": "damage_taken_when",
+					"when": "ridden_by_player",
+					"multiplier": 0.8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:jump_strength",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

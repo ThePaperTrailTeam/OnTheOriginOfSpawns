@@ -1,0 +1,53 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 10,
+					"idle_seconds": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "acceleration",
+					"seconds": 4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 8,
+					"idle_seconds": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "acceleration",
+					"seconds": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 5,
+					"idle_seconds": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "acceleration",
+					"seconds": 2
+				}
+			]
+		}
+	]
+}
