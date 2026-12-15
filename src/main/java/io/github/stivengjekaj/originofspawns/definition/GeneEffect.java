@@ -497,7 +497,8 @@ public sealed interface GeneEffect {
 			Map.entry("rear_chance", RearChance.CODEC),
 			Map.entry("rider_fall", RiderFall.CODEC),
 			Map.entry("air_speed", AirSpeed.CODEC),
-			Map.entry("ram_path", RamPath.CODEC)
+			Map.entry("ram_path", RamPath.CODEC),
+			Map.entry("barding", Barding.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8625,6 +8626,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "ram_path";
+		}
+	}
+
+	/**
+	 * Multiplies the armor that the body armor of the mob gives, for example horse armor. With no body armor, it does
+	 * nothing. More than one effect multiplies together. Barding Frame: 1.5.
+	 */
+	record Barding(float multiplier) implements GeneEffect {
+		public static final MapCodec<Barding> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(Barding::multiplier)
+		).apply(instance, Barding::new));
+
+		@Override
+		public String type() {
+			return "barding";
 		}
 	}
 }

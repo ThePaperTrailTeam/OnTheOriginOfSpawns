@@ -218,6 +218,9 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 20 == 0) {
+			updateBarding(mob);
+		}
 		if (mob.tickCount % 5 == 0 && mob.getControllingPassenger() instanceof Player) {
 			GeneEffects.of(mob).filter(GeneEffect.RamPath.class::isInstance).map(GeneEffect.RamPath.class::cast).findFirst()
 					.ifPresent(ram -> ramPath(mob, level, ram, mob.getDeltaMovement()));
@@ -1058,5 +1061,35 @@ public final class GeneFarm {
 			pushed++;
 		}
 		return pushed;
+	}
+
+	private static final Identifier BARDING = Identifier.fromNamespaceAndPath("originofspawns", "barding");
+
+	/**
+	 * Sets the extra armor of the barding effects from the body armor of the mob.
+	 */
+	public static void updateBarding(Mob mob) {
+		var armor = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR);
+		if (armor == null) {
+			return;
+		}
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.Barding.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.Barding) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		double[] base = {0.0};
+		ItemStack body = mob.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY);
+		body.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY)
+				.forEach(net.minecraft.world.entity.EquipmentSlotGroup.BODY, (attribute, modifier) -> {
+					if (attribute.equals(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR)
+							&& modifier.operation() == net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE) {
+						base[0] += modifier.amount();
+					}
+				});
+		double extra = base[0] * (multiplier - 1.0);
+		if (extra == 0.0) {
+			armor.removeModifier(BARDING);
+		} else {
+			armor.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(BARDING, extra,
+					net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
+		}
 	}
 }

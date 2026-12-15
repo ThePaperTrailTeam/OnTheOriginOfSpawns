@@ -110,4 +110,19 @@ public class HorseEffectsTest {
 		helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "the cow takes no damage");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aBardingFrameHorseGetsHalfMoreArmorFromHorseArmor(GameTestHelper helper) {
+		Horse horse = horse(helper, new BlockPos(2, 1, 2), "test_horse_barding");
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.updateBarding(horse);
+		helper.assertValueEqual(horse.getAttributeValue(Attributes.ARMOR), 0.0, "no horse armor, no armor");
+		horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_HORSE_ARMOR));
+		// The horse armor gives its armor in the next tick of the horse.
+		helper.runAfterDelay(2, () -> {
+			io.github.stivengjekaj.originofspawns.evolution.GeneFarm.updateBarding(horse);
+			double total = horse.getAttributeValue(Attributes.ARMOR);
+			helper.assertTrue(Math.abs(total - 5.0 * 1.5) < 1.0E-4, "iron horse armor gives 5 armor and 50% more: " + total);
+			helper.succeed();
+		});
+	}
 }
