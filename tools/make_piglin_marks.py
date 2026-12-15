@@ -345,6 +345,16 @@ def battle_cry():
     mouth.put([face(c, r) for c in range(1, 9) for r in (6, 7)])
     teeth.put([face(c, 6) for c in (2, 7)] + [face(1, 6), face(8, 6)])
     dark.put([at(SNOUT, "front", c, r) for c in (0, 1, 2, 3) for r in (1, 2)])
+    # A display mark reads at 16 blocks: the whole front of the snout is
+    # flushed and open, and the upper lip is in shadow. The noise of the
+    # skin stays.
+    for c in range(4):
+        for r in (0, 3):
+            p = at(SNOUT, "front", c, r)
+            mouth.put(p, 190 + noise100(p[0], p[1], 3391) * 65 // 100)
+    for c in range(2, 8):
+        p = face(c, 5)
+        mouth.put(p, 150 + noise100(p[0], p[1], 3392) * 60 // 100)
     return [mouth, teeth, dark]
 
 
