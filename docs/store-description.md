@@ -227,6 +227,29 @@ Mobs do not only evolve against you. They evolve against each other.
 - **Parasites:** 10 kinds of parasite spread through crowded farms and
   packs. Some genes resist them, and milk cures them.
 
+## The voyage
+
+Sail out to find the Galapagos, a rare group of isles in the deep ocean.
+Each isle evolves on its own, 3 times faster than the rest of the world.
+
+- **Finches:** flocks of small birds with 6 kinds of beak. The beak that
+  fits the place wins, and each beak changes what the finch does.
+- **The Galapagos:** each isle grows its own kind of finch, zombie, and
+  spider. A Naturalist's camp waits on the main isle.
+- **The wreck of the Beagle:** find the notebook of C. Darwin, and a compass
+  that points to the nearest Galapagos.
+
+## Fossils and the museum
+
+Your world keeps a record of its own past.
+
+- **Fossils:** brush suspicious sand and gravel to dig up the mobs that lived
+  before you changed them. A lost fossil holds a variant that is now extinct.
+- **The museum:** show fossils and caught mobs in display cases, and trade
+  with the curator.
+- **The lab:** read the genes of a fossil, revive it as a spawn egg, or bring
+  a lost variant back into the world.
+
 ## Multiplayer
 
 All players in a world share the same gene pools.
@@ -236,8 +259,6 @@ Your fire build on a server forces your friends to adapt too.
 ## Coming later
 
 - The Family Tree chapter of the notebook.
-- Finches, the Galapagos islands, and the wreck of the HMS Beagle.
-- Fossils, a museum, and a lab that brings back extinct variants.
 - Bosses that inherit the strongest genes in your world.
 - Lineage mode: when you die, you continue as your own offspring.
 
