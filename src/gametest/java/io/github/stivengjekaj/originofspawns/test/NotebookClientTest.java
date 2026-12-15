@@ -58,6 +58,23 @@ public class NotebookClientTest implements FabricClientGameTest {
 			if (matches != 1) {
 				throw new AssertionError("The Convergence chapter has " + matches + " matches, not 1");
 			}
+			// Each chapter has its own ribbon art, not the Records ribbon of a chapter with no art.
+			String ribbons = context.computeOnClient(client -> {
+				for (NotebookScreen.Chapter chapter : NotebookScreen.Chapter.values()) {
+					for (boolean open : new boolean[] {false, true}) {
+						var own = io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.texture(
+								"ribbon_" + chapter.key() + (open ? "_open" : ""));
+						if (!io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.ribbon(chapter.key(), open)
+								.equals(own)) {
+							return "The " + chapter.key() + " ribbon has no own art";
+						}
+					}
+				}
+				return null;
+			});
+			if (ribbons != null) {
+				throw new AssertionError(ribbons);
+			}
 			shootAll(context, "");
 			context.getInput().resizeWindow(1920, 1080);
 			context.runOnClient(client -> {
