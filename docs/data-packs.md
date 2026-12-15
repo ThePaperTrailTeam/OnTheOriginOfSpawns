@@ -152,7 +152,7 @@ Times are in seconds, and distances are in blocks.
 | `attack_interval` | `multiplier` | Multiplies the time between two melee attacks. `0.7` attacks faster |
 | `water_damage` | `amount`, `interval` (`20`) | Damages the mob each `interval` ticks in water or rain |
 | `air_loss` | `extra` | The mob loses this much more air each tick under water. Mobs that breathe under water, such as zombies, do not drown |
-| `regenerate` | `amount`, `interval_seconds` (`3`), `idle_seconds` (`5`), `when` (`always`) | Heals the mob after it was out of combat for `idle_seconds`, while the state is true |
+| `regenerate` | `amount`, `interval_seconds` (`3`), `idle_seconds` (`5`), `when` (`always`), `radius` (`8`), `others` (`0`) | Heals the mob after it was out of combat for `idle_seconds`, while the state is true. The group states use `radius`. With `others` above 0, the mob also needs that count of other mobs of its species in `radius` |
 | `harm_when` | `when`, `amount`, `interval_seconds` (`4`) | Hurts the mob after each interval while the state is true. The damage is drying out, so fire resistance does not stop it |
 | `damage_from_behind` | `multiplier` | Multiplies the damage from an attacker behind the mob |
 | `damage_from_front` | `multiplier`, `hits` (`any`) | Multiplies the damage from an attacker in front of the mob |
@@ -378,7 +378,7 @@ The states for `when` are:
 | `silence` | `idle` (`false`), `hurt` (`false`), `steps` (`false`), `death` (`false`) | Stops these sounds of the mob |
 | `loud` | `multiplier` | Multiplies the volume of the sounds of the mob, also its steps, the fuse of a creeper, and the sounds of a wolf and a bee. The steps of the polar bear, the goat, the panda, the llama, and the iron golem also get louder. The buzz of a bee does not change |
 | `translucent` | `max_light` (`7`), `opacity` (`0.1`), `blocks` (none), `night_only` (`false`), `when` (`always`), `also` (`always`) | The client draws the mob translucent at this light level or lower. With `blocks`, only while its feet or its eyes are in a block of this tag. With `night_only` (`false`), only while it is dark outside. With `when` (`always`) and `also` (`always`), only while both states are true. Other mobs still see it |
-| `glowing` | `when` (`always`) | The mob glows while the state is true, so that players see it through walls |
+| `glowing` | `when` (`always`), `player_radius` (`0`) | The mob glows while the state is true, so that players see it through walls. With `player_radius` above 0, it glows only while a player is in that radius |
 | `aura` | `effect`, `amplifier` (`0`), `radius`, `interval_seconds` (`2`), `particles` (`false`), `in_water_only` (`false`), `seconds` (none), `allies` (`false`), `when` (`always`) | While the state is true, gives a status effect to the players near the mob. The effect lasts `seconds`, or until the next renewal when there is no `seconds`. With `in_water_only`, only the players in water get it. With `allies`, the mobs of its species get it instead of the players |
 | `ignored_by` | `mobs`, `when` (`always`) | Mobs of these types do not target the mob while the state is true |
 | `see_invisible` | `radius` | The mob sees invisible entities in the radius as if they were visible |
