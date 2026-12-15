@@ -50,7 +50,7 @@ const example = w.design.species.find((x) => /^Convergent evolution:/.test(x))?.
 
 const gamerules = w.gamerules.map((g) => ({
   ...g,
-  example: g.value === "true" ? "false" : (/For example, (-?\d+)/.exec(g.result) || [])[1],
+  example: g.value === "true" ? "false" : g.value === "false" ? "true" : (/For example, (-?\d+)/.exec(g.result) || [])[1],
 }));
 for (const g of gamerules) if (!g.example) throw new Error(`world rules: no example value for ${g.name}`);
 const speedRule = gamerules.find((g) => /evolution_speed$/.test(g.name));
