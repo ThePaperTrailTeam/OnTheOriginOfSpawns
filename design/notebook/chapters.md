@@ -39,6 +39,9 @@ The book has 5 ribbons now. These chapters add 5 more, so the book has 10.
 - A ribbon shows only when its chapter has at least one page that the
   player unlocked. The other ribbons keep their place, so a ribbon never
   moves.
+- The title of a chapter sits on its own line under the ribbon row, never
+  next to the ribbons. See "Chapter titles" in
+  [notebook-art-layout.md](../notebook-art-layout.md).
 - The Modeller makes `ribbon_<chapter>.png` and `ribbon_<chapter>_open.png`
   for world, breeding, lineage, voyage, and fossils.
 
