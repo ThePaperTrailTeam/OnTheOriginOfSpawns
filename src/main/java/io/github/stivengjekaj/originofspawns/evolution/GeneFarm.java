@@ -1824,4 +1824,36 @@ public final class GeneFarm {
 		}
 		return (int) Math.round(result);
 	}
+
+	/**
+	 * Lets a hatchling grow faster or slower by its calf growth genes. A hatchling takes its genes when it joins the
+	 * world, so its own genes count.
+	 */
+	public static void afterHatch(net.minecraft.world.entity.Entity baby) {
+		if (baby instanceof net.minecraft.world.entity.AgeableMob young && young.getAge() < 0) {
+			double multiplier = growthMultiplier(GeneEffects.of(young).toList());
+			if (multiplier != 1.0) {
+				young.setAge((int) Math.round(young.getAge() / multiplier));
+			}
+		}
+	}
+
+	/**
+	 * Drops the grow drops of the mob when it grows up.
+	 *
+	 * @return the count of items that dropped
+	 */
+	public static int onGrownUp(net.minecraft.world.entity.AgeableMob mob) {
+		if (mob.isBaby() || !(mob.level() instanceof ServerLevel level)) {
+			return 0;
+		}
+		int count = 0;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.GrowDrops drops && mob.getRandom().nextFloat() < drops.chance()) {
+				mob.spawnAtLocation(level, new ItemStack(drops.item(), drops.count()));
+				count += drops.count();
+			}
+		}
+		return count;
+	}
 }

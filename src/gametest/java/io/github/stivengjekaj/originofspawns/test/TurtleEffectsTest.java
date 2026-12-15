@@ -139,4 +139,26 @@ public class TurtleEffectsTest {
 		helper.assertFalse(GeneFarm.nestGuarded(level, pos, PlayerPerksTest.player(helper)), "a player can break it");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aScuterDropsMoreScutesAndItsHatchlingsGrowSlower(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Turtle baby = turtle(helper, new BlockPos(3, 1, 3), "test_turtle_scuter");
+		baby.setAge(-100);
+		baby.setAge(0);
+		int scutes = level.getEntitiesOfClass(ItemEntity.class, baby.getBoundingBox().inflate(2.0),
+				item -> item.getItem().is(Items.TURTLE_SCUTE)).stream().mapToInt(item -> item.getItem().getCount()).sum();
+		// Vanilla drops 1 scute.
+		helper.assertValueEqual(scutes, 3, "2 more scutes when it grows up");
+		var gene = net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns_test", "test_turtle_scuter");
+		var genes = new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(java.util.List.of(gene),
+				io.github.stivengjekaj.originofspawns.evolution.FamilyResult.NEUTRAL);
+		BlockPos absolute = nest(helper, new BlockPos(6, 1, 6), new io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents(
+				java.util.UUID.randomUUID(), java.util.UUID.randomUUID(), genes, genes), false, 1.0F);
+		hatch(helper, absolute);
+		var slow = level.getEntitiesOfClass(Turtle.class, new net.minecraft.world.phys.AABB(absolute).inflate(2.0),
+				hatchling -> hatchling.getAge() == -48000);
+		helper.assertTrue(!slow.isEmpty(), "a hatchling with the gene needs two times as long to grow up");
+		helper.succeed();
+	}
 }

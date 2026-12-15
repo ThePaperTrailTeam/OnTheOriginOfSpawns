@@ -536,7 +536,8 @@ public sealed interface GeneEffect {
 			Map.entry("extra_eggs", ExtraEggs.CODEC),
 			Map.entry("nest_guard", NestGuard.CODEC),
 			Map.entry("nest_time", NestTime.CODEC),
-			Map.entry("hatch_rate", HatchRate.CODEC)
+			Map.entry("hatch_rate", HatchRate.CODEC),
+			Map.entry("grow_drops", GrowDrops.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9394,6 +9395,23 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "hatch_rate";
+		}
+	}
+
+	/**
+	 * When a baby of the mob grows up, it drops the count of the item more, with the chance. Values from the turtle design:
+	 * Scuters 1 with 0.5, 1, and 2 scutes. Thick Scute: 2 scutes.
+	 */
+	record GrowDrops(Holder<Item> item, int count, float chance) implements GeneEffect {
+		public static final MapCodec<GrowDrops> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Item.CODEC.fieldOf("item").forGetter(GrowDrops::item),
+				Codec.intRange(1, 16).fieldOf("count").forGetter(GrowDrops::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(GrowDrops::chance)
+		).apply(instance, GrowDrops::new));
+
+		@Override
+		public String type() {
+			return "grow_drops";
 		}
 	}
 }

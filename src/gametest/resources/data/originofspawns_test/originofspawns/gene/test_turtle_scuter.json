@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "grow_drops", "item": "minecraft:turtle_scute", "count": 2 }],
+	"downsides": [{ "type": "calf_growth", "multiplier": 0.5 }],
+	"mutation_rate": 0
+}

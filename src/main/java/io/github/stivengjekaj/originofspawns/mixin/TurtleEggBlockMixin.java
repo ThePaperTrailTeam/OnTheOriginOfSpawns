@@ -28,7 +28,9 @@ public abstract class TurtleEggBlockMixin {
 	private boolean originofspawns$hatch(ServerLevel level, Entity baby, Operation<Boolean> original, BlockState state,
 			ServerLevel ignored, BlockPos pos, RandomSource random) {
 		GeneFarm.onHatch(level, pos, baby);
-		return original.call(level, baby);
+		boolean added = original.call(level, baby);
+		GeneFarm.afterHatch(baby);
+		return added;
 	}
 
 	@Inject(method = "randomTick", at = @At("TAIL"))

@@ -18,4 +18,9 @@ public abstract class AgeableMobMixin {
 		AgeableMob self = (AgeableMob) (Object) this;
 		return forced && !self.level().isClientSide() ? GeneFarm.foodGrowth(self, seconds) : seconds;
 	}
+
+	@org.spongepowered.asm.mixin.injection.Inject(method = "ageBoundaryReached", at = @At("HEAD"))
+	private void originofspawns$growDrops(org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onGrownUp((AgeableMob) (Object) this);
+	}
 }
