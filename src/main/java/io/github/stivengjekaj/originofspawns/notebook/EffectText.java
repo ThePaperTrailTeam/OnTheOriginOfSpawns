@@ -1,4 +1,4 @@
-package io.github.stivengjekaj.originofspawns.client.screen.book;
+package io.github.stivengjekaj.originofspawns.notebook;
 
 import java.lang.reflect.RecordComponent;
 import java.util.Locale;
