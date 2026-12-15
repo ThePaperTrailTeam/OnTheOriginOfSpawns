@@ -1,0 +1,8 @@
+{
+	"texture": "originofspawns:textures/entity/bone_leg.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{ "bone": "body", "uv": [0, 0], "from": [-1, 0, -1], "size": [2, 2, 2] }
+	]
+}

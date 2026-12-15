@@ -28,6 +28,7 @@
 		"CowRendererMixin",
 		"EquineRendererMixin",
 		"FoxRendererMixin",
+		"FrogRendererMixin",
 		"GoatRendererMixin",
 		"HorseRendererMixin",
 		"MushroomCowRendererMixin",
