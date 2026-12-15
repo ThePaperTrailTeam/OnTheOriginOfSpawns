@@ -1,0 +1,26 @@
+---
+// A crafting recipe as a 3 x 3 grid of named slots and its result. The recipe
+// comes from site.json: { name, pattern, key }, as in a recipe file.
+const { r } = Astro.props;
+const cells = [0, 1, 2].flatMap((row) => [0, 1, 2].map((col) => {
+  const ch = (r.pattern[row] ?? "").padEnd(3, " ")[col];
+  return ch === " " ? null : r.key[ch];
+}));
+---
+<div class="craft">
+  <div class="craft-grid">
+    {cells.map((c) => <span class="mc-slot cell" title={c ?? "Empty"}>{c && <span>{c}</span>}</span>)}
+  </div>
+  <span class="arrow" aria-hidden="true">&rarr;</span>
+  <span class="mc-slot result" title={r.name}><span>{r.name}</span></span>
+</div>
+
+<style>
+  .craft { display: flex; align-items: center; gap: var(--s-4); margin: var(--s-3) 0; flex-wrap: wrap; }
+  .craft-grid { display: grid; grid-template-columns: repeat(3, 64px); gap: 2px; }
+  .cell { width: 64px; height: 48px; }
+  .result { width: 80px; height: 64px; }
+  .cell span, .result span { font-size: 0.62rem; line-height: 1.1; text-align: center; color: var(--text); padding: 2px; }
+  .result span { font-size: 0.72rem; }
+  .arrow { font-size: 1.6rem; color: var(--text-muted); }
+</style>
