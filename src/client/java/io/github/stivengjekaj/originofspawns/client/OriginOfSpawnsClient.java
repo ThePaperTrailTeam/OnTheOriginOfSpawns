@@ -141,6 +141,12 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				(payload, context) -> context.client().gui.setScreen(
 						new io.github.stivengjekaj.originofspawns.client.screen.VoyagePagesScreen(payload.author(), payload.notebook())));
 		io.github.stivengjekaj.originofspawns.client.MobInfoOptions.register();
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+			if (stack.has(io.github.stivengjekaj.originofspawns.registry.ModComponents.DROP_GENES)) {
+				lines.add(net.minecraft.network.chat.Component.translatable("item.originofspawns.carries_genes")
+						.withStyle(net.minecraft.ChatFormatting.DARK_AQUA));
+			}
+		});
 		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
 				io.github.stivengjekaj.originofspawns.registry.ModBlocks.DISPLAY_CASE_ENTITY,
 				io.github.stivengjekaj.originofspawns.client.render.museum.DisplayCaseRenderer::new);

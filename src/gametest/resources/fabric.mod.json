@@ -126,6 +126,7 @@
 			"io.github.stivengjekaj.originofspawns.test.MuseumStorageTest",
 			"io.github.stivengjekaj.originofspawns.test.CuratorTest",
 			"io.github.stivengjekaj.originofspawns.test.GalleryTest",
+			"io.github.stivengjekaj.originofspawns.test.DropGenesTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

@@ -71,6 +71,16 @@ public final class ModComponents {
 			OriginOfSpawns.id("notes_species"), DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)
 					.networkSynchronized(Identifier.STREAM_CODEC).build());
 
+	/**
+	 * The genes of the mob that dropped the item. The item does not stack with an item with no genes.
+	 */
+	public static final DataComponentType<io.github.stivengjekaj.originofspawns.museum.DropGenes.Carried> DROP_GENES =
+			Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, OriginOfSpawns.id("drop_genes"),
+					DataComponentType.<io.github.stivengjekaj.originofspawns.museum.DropGenes.Carried>builder()
+							.persistent(io.github.stivengjekaj.originofspawns.museum.DropGenes.Carried.CODEC)
+							.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(
+									io.github.stivengjekaj.originofspawns.museum.DropGenes.Carried.CODEC)).build());
+
 	private ModComponents() {
 	}
 
