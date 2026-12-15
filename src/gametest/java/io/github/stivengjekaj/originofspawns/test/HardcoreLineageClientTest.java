@@ -69,6 +69,7 @@ public class HardcoreLineageClientTest implements FabricClientGameTest {
 					return perks == 2 - round ? null : "after death " + round + " the offspring has " + perks + " perks";
 				}));
 				context.takeScreenshot("hardcore_lineage_" + death);
+				NotebookClientTest.noCuts(context, "hardcore_lineage_" + death);
 			}
 			// Death 3: no perk to pass. The lineage ends, and hardcore makes the player a spectator.
 			dieAndRespawn(context, singleplayer);
@@ -81,6 +82,7 @@ public class HardcoreLineageClientTest implements FabricClientGameTest {
 						: "after the end of the lineage the player plays in " + player.gameMode();
 			}));
 			context.takeScreenshot("hardcore_lineage_end");
+			NotebookClientTest.noCuts(context, "hardcore_lineage_end");
 		}
 	}
 

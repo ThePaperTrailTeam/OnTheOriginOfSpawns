@@ -60,6 +60,7 @@ public class DedicatedServerClientTest implements FabricClientGameTest {
 			context.waitFor(client -> client.gui.screen() instanceof NotebookScreen
 					|| client.gui.screen() instanceof FirstStartScreen);
 			context.takeScreenshot("dedicated_server_notebook");
+			NotebookClientTest.noCuts(context, "dedicated_server_notebook");
 			context.setScreen(() -> null);
 			connection.waitForServerboundPackets();
 			context.waitTicks(5);
