@@ -52,7 +52,8 @@ public final class Curators {
 
 	/** The job site case of a curator. */
 	public static final AttachmentType<BlockPos> CASE = AttachmentRegistry.create(OriginOfSpawns.id("curator_case"),
-			builder -> builder.persistent(BlockPos.CODEC));
+			builder -> builder.persistent(BlockPos.CODEC).syncWith(BlockPos.STREAM_CODEC,
+					net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate.all()));
 
 	/**
 	 * The grade of fossil that a curator trade wants, as a component of the trade cost. A fossil item never has it.
