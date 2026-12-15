@@ -16,7 +16,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * Turns the water of a template into air at the sea level and above it. The piece gives the sea level. A wreck in shallow water stands out of the
+ * Dries the template at the sea level and above it: water and water plants become air, and a waterlogged block
+ * loses its water. The piece gives the sea level. A wreck in shallow water stands out of the
  * sea, and its dry part must not pour water.
  */
 public record DryAboveSeaProcessor(int sea) implements StructureProcessor {
@@ -30,10 +31,18 @@ public record DryAboveSeaProcessor(int sea) implements StructureProcessor {
 	@Override
 	public StructureTemplate.@Nullable StructureBlockInfo processBlock(LevelReader level, BlockPos offset, BlockPos pivot,
 			BlockPos target, StructureTemplate.StructureBlockInfo current, StructurePlaceSettings settings) {
-		if (current != null && current.state().is(Blocks.WATER) && current.pos().getY() >= sea) {
-			return new StructureTemplate.StructureBlockInfo(current.pos(), Blocks.AIR.defaultBlockState(), current.nbt());
+		if (current == null || current.pos().getY() < sea || !current.state().getFluidState().is(
+				net.minecraft.tags.FluidTags.WATER)) {
+			return current;
 		}
-		return current;
+		// A waterlogged block stays, with no water. Water, and a plant that holds water, such as seagrass or kelp,
+		// becomes air: a water plant in the air would leave its water behind.
+		var waterlogged = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+		if (current.state().hasProperty(waterlogged)) {
+			return new StructureTemplate.StructureBlockInfo(current.pos(), current.state().setValue(waterlogged, false),
+					current.nbt());
+		}
+		return new StructureTemplate.StructureBlockInfo(current.pos(), Blocks.AIR.defaultBlockState(), current.nbt());
 	}
 
 	@Override
