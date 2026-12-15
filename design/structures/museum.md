@@ -116,21 +116,47 @@ Then 3 to 5 rolls from this pool:
 
 ## The curator
 
-- A Naturalist can take a display case as a second job site. It looks for a
-  case that is not filled, in a museum or in any other place.
-- A Naturalist with a case as job site is a curator. Its name tag reads
-  "Curator". It keeps its levels and its other trades.
-- It adds these trades:
+- A Naturalist can take a display case as a second job site. It keeps the
+  desk as its first job site.
+- Only a Naturalist with a desk takes a case. A villager with no profession
+  does not take a case, and a case does not give a profession.
+- It looks for a case that is not filled, in 48 blocks of its desk, as a
+  villager looks for a job site. The case can be in a museum or in any other
+  place. One case is the job site of one curator only.
+- The case stays its job site when a player fills it later. The curator
+  loses the case only when the case breaks. Then it looks for a new case.
+- A Naturalist with a case as job site is a curator. The name over its head
+  and in the trade screen reads "Curator". It keeps its levels and its other
+  trades.
+- It does not need to walk to the case to work or to restock. It restocks at
+  the desk, as before.
+- It adds these trades. The curator gets the trades of each level that it
+  has reached when it takes its first case, and the trades of each new level
+  when it levels up. It keeps them when it loses the case.
 
-| Level | The curator buys | The curator sells |
-|---|---|---|
-| Novice | A Fossil for 2 emeralds | A display case for 4 emeralds |
-| Apprentice | A Last or Boundary fossil for 4 emeralds | A brush for 2 emeralds |
-| Journeyman | A lost fossil for 6 emeralds | 2 specimen jars for 3 emeralds |
-| Master | | A rare field note of a species with a full set, for 20 emeralds |
+| Level | Trade | Max uses | XP | Price change from reputation |
+|---|---|---|---|---|
+| Novice | Buys a Fossil for 2 emeralds | 12 | 2 | 0.05 |
+| Novice | Sells a display case for 4 emeralds | 12 | 1 | 0.2 |
+| Apprentice | Buys a Last or Boundary fossil for 4 emeralds | 8 | 10 | 0.05 |
+| Apprentice | Sells a brush for 2 emeralds | 12 | 5 | 0.2 |
+| Journeyman | Buys a lost fossil for 6 emeralds | 6 | 20 | 0.05 |
+| Journeyman | Sells 2 specimen jars for 3 emeralds | 12 | 10 | 0.2 |
+| Master | Sells a rare field note of a species with a full set, for 20 emeralds | 4 | 30 | 0.2 |
 
-- The master trade comes only after the player completes a set in the
-  gallery of this curator. It names that species.
+- The values of max uses, XP, and price change follow the Naturalist trades
+  of the same kind.
+- "A Fossil" is any fossil. "A Last or Boundary fossil" is a fossil of that
+  kind. "A lost fossil" is a fossil that is lost at the moment of the trade.
+  A fossil that fits a higher trade also fits the lower trades.
+- The master trade comes only when the curator is at the master level and
+  a set is full in its gallery. It names that species.
+- Each species with a full set in the gallery adds its own master trade, at
+  most 3. A new species after 3 takes the place of the oldest master trade.
+- The rare field note of the master trade holds its species as data. It
+  teaches that species, as [royal-society.md](../royal-society.md) says for
+  rare field notes. A rare field note with no species keeps its present
+  rule.
 
 ## How the player fills it
 
