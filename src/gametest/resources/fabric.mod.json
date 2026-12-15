@@ -101,6 +101,7 @@
 			"io.github.stivengjekaj.originofspawns.test.ArmsRaceTest",
 			"io.github.stivengjekaj.originofspawns.test.KinHelpTest",
 			"io.github.stivengjekaj.originofspawns.test.DisplayGeneTest",
+			"io.github.stivengjekaj.originofspawns.test.DisplayBowTest",
 			"io.github.stivengjekaj.originofspawns.test.VestigialTest",
 			"io.github.stivengjekaj.originofspawns.test.MimicryTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",

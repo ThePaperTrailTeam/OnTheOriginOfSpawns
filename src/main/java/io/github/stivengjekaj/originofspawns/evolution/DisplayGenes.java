@@ -65,6 +65,32 @@ public final class DisplayGenes {
 	}
 
 	/**
+	 * When a player kills a mob with a projectile, each display gene that the mob carries loses one selection step in
+	 * the pool of the mob. Thus display genes fall where players hunt with bows.
+	 *
+	 * @return the display genes that fell
+	 */
+	public static List<Identifier> onProjectileKill(Mob mob, net.minecraft.server.level.ServerLevel level, float speed) {
+		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
+		if (carried == null) {
+			return List.of();
+		}
+		Registry<Gene> genes = level.registryAccess().lookupOrThrow(ModRegistries.GENE);
+		Identifier species = NeutralMobs.poolSpecies(mob.getType());
+		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
+		GenePools pools = GenePools.get(level.getServer());
+		List<Identifier> fell = new java.util.ArrayList<>();
+		for (Identifier id : carried.genes()) {
+			Gene gene = genes.getValue(id);
+			if (gene != null && gene.display()) {
+				pools.unselect(species, category, id, speed * gene.selectionRate());
+				fell.add(id);
+			}
+		}
+		return fell;
+	}
+
+	/**
 	 * Returns true if the genes hold a display gene.
 	 */
 	public static boolean hasDisplay(List<Identifier> carried, java.util.function.Function<Identifier, Optional<Gene>> lookup) {

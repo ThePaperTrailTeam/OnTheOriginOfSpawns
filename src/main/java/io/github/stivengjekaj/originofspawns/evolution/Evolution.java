@@ -425,6 +425,9 @@ public final class Evolution {
 		if (source.getEntity() instanceof Mob killer && isMobKill(killer, mob)) {
 			onMobKill(level, killer, mob, category, source);
 		}
+		if (source.getEntity() instanceof Player && source.is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)) {
+			DisplayGenes.onProjectileKill(mob, level, speed(level));
+		}
 
 		List<CrowdTracker.Death> crowd = CROWDS.add(new CrowdTracker.Death(level.dimension(), species, category,
 				mob.position(), level.getGameTime(), false));

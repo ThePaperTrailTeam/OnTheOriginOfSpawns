@@ -93,6 +93,17 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 200)
+	public void bowKillsKeepADisplayGeneLower(GameTestHelper helper) {
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		var gene = OriginOfSpawns.id("moon_howl");
+		float quiet = simulation.displayRun(EntityTypes.WOLF, gene, false, 1L).get(29);
+		float hunted = simulation.displayRun(EntityTypes.WOLF, gene, true, 1L).get(29);
+		helper.assertTrue(hunted < quiet * 0.8F, "on day 30, 20 bow kills a day keep Moon Howl clearly lower: "
+				+ hunted + " against " + quiet);
+		helper.succeed();
+	}
+
 	/**
 	 * Runs the milestone 8 cases and writes build/balance/milestone8.md. It runs only when the environment variable
 	 * ORIGINOFSPAWNS_M8 has a value.

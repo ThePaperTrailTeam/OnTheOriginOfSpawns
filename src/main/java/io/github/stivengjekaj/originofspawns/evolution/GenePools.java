@@ -118,6 +118,19 @@ public final class GenePools extends SavedData {
 	}
 
 	/**
+	 * Lowers a gene by one step: the reverse of {@link #select}. The gene loses the rise that one death of its pressure
+	 * gives, and it stops at 0.
+	 */
+	public void unselect(Identifier speciesId, BiomeCategory category, Identifier gene, float rate) {
+		if (rate <= 0.0F) {
+			return;
+		}
+		rate = Math.min(rate, 1.0F);
+		float frequency = frequency(speciesId, category, gene);
+		setFrequency(speciesId, category, gene, Math.max(0.0F, frequency - rate * (1.0F - frequency)));
+	}
+
+	/**
 	 * The part of the way to the frequency of a neighbor pool that each gene moves in one day.
 	 */
 	public static final float FLOW_RATE = 0.02F;

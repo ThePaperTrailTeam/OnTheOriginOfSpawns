@@ -1033,8 +1033,8 @@ final class BalanceSimulation {
 
 	/**
 	 * Plays 100 days of one display gene of the species in the temperate pool: with no pressure, or with 20 bow deaths
-	 * each day. A bow death of a mob with the display gene comes 15% more often, as the cost of the gene. It returns the
-	 * frequency of the gene at the end of each day.
+	 * each day. A bow death of a mob with the display gene comes 15% more often, as the cost of the gene, and it takes
+	 * one selection step from the gene. It returns the frequency of the gene at the end of each day.
 	 */
 	List<Float> displayRun(EntityType<?> type, Identifier gene, boolean bow, long seed) {
 		RandomSource random = RandomSource.create(seed);
@@ -1048,6 +1048,14 @@ final class BalanceSimulation {
 				for (int death = 0; death < DISPLAY_BOW_DEATHS; death++) {
 					Evolution.select(pools, level.registryAccess(), type, BiomeCategory.TEMPERATE,
 							new DeathContext(arrow(), categoryFacts(BiomeCategory.TEMPERATE, false, random)), SPEED * selectionScale);
+					// The dead mob carries the gene with the chance of its share, which the 15% cost raises.
+					float share = pools.frequency(species, BiomeCategory.TEMPERATE, gene);
+					float cost = io.github.stivengjekaj.originofspawns.evolution.DisplayGenes.PROJECTILE_MULTIPLIER;
+					float carrier = share * cost / (share * cost + 1.0F - share);
+					if (random.nextFloat() < carrier) {
+						pools.unselect(species, BiomeCategory.TEMPERATE, gene, SPEED * selectionScale
+								* genes.getValue(gene).selectionRate());
+					}
 				}
 			}
 			pools.decayTo(day, id -> decayRate(id));
