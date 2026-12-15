@@ -129,7 +129,7 @@ of milestone 9: [galapagos.md](../structures/galapagos.md),
 | `finches.lives.tree_beak` | jungles |
 | `finches.lives.vampire_beak` | the rock isles of the Galapagos, and nowhere else |
 | `finches.note.partial` | Each beak fits a food. I am sure that these birds share one ancestor. |
-| `finches.note.full` | Seeing this gradation in one small group of birds, one might fancy that one species was taken and changed for different ends. |
+| `finches.note.full` | I see a slow change of beaks in one small group of birds. It is as if one kind came here, and each isle changed it for its own ends. |
 | `message.originofspawns.finch.new_beak` | A new beak for my plate: the %s. |
 
 - `finches.note.full` follows Darwin's own remark on the finches in "The
