@@ -383,7 +383,7 @@ def blessed_skull():
     # pale bone, and a faint gold line of light runs down the middle of the
     # top of the snout and of its front.
     clean = Mark("#FAF6EC")
-    gold = Mark("#D8CC98")
+    gold = Mark("#B0944A")
     for x, y, f, col, row in pixels(SNOUT, ("right", "left", "top")):
         (gold if f == "top" and col in (1, 2) else clean).put((x, y))
     return [clean, gold]

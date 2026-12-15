@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/blessed_skull_1.png",
-				"tint": "#D8CC98"
+				"tint": "#B0944A"
 			}
 		}
 	]
