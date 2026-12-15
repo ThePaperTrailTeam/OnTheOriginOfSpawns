@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:wither/soulburner",
+	"gains": [
+		{
+			"type": "skulls",
+			"wither_duration": 2,
+			"extra_amplifier": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "skulls",
+			"blast": 0.8
+		}
+	]
+}

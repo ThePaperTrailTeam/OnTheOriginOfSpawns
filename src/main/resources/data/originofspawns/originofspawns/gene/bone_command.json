@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:wither/legionlord",
+	"sub_family": "originofspawns:wither/ashshield",
+	"gains": [
+		{
+			"type": "bone_command",
+			"radius": 32,
+			"mobs": "#originofspawns:wither_command"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -30,
+			"operation": "add_value"
+		}
+	]
+}

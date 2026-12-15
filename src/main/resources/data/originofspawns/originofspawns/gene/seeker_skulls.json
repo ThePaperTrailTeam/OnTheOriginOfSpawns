@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:wither/skullcaster",
+	"sub_family": "originofspawns:wither/ruiner",
+	"gains": [
+		{
+			"type": "seeker_fireballs",
+			"degrees": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.2,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

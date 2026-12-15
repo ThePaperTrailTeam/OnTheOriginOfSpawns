@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:wither/ashshield",
+	"gains": [
+		{
+			"type": "armor_threshold",
+			"threshold": 0.75
+		}
+	],
+	"downsides": [
+		{
+			"type": "heal_interval",
+			"seconds": 2
+		}
+	]
+}

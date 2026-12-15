@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:player_death",
+	"family": "originofspawns:wither/soulburner",
+	"sub_family": "originofspawns:wither/legionlord",
+	"gains": [
+		{
+			"type": "fire_aura",
+			"seconds": 3,
+			"radius": 6,
+			"interval_seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "water_damage",
+			"amount": 2
+		}
+	]
+}

@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:wither",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "summon_at_health",
+					"steps": 1,
+					"count": 3,
+					"mob": "minecraft:wither_skeleton"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "summon_at_health",
+					"steps": 2,
+					"count": 3,
+					"mob": "minecraft:wither_skeleton"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "summon_at_health",
+					"steps": 3,
+					"count": 3,
+					"mob": "minecraft:wither_skeleton"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

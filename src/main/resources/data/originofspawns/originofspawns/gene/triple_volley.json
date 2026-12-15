@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:wither/skullcaster",
+	"gains": [
+		{
+			"type": "skull_volley",
+			"extra": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "skulls",
+			"damage": 0.8
+		}
+	]
+}

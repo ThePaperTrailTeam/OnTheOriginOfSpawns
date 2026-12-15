@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:wither/ashshield",
+	"sub_family": "originofspawns:wither/soulburner",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "wither_armor",
+			"multiplier": 0.7,
+			"damage_types": "#originofspawns:melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

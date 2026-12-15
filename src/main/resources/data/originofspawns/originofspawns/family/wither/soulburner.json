@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:wither",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "skulls",
+					"wither_duration": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "water_damage",
+					"amount": 4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "skulls",
+					"wither_duration": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "water_damage",
+					"amount": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "skulls",
+					"wither_duration": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "water_damage",
+					"amount": 2
+				}
+			]
+		}
+	]
+}

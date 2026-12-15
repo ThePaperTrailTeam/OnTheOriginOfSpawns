@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:wither/ruiner",
+	"gains": [
+		{
+			"type": "rending_charge",
+			"interval_seconds": 10,
+			"damage": 15
+		}
+	],
+	"downsides": [
+		{
+			"type": "skulls",
+			"damage": 0.8,
+			"when": "wither_armor"
+		}
+	]
+}

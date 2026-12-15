@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:wither/ruiner",
+	"sub_family": "originofspawns:wither/skullcaster",
+	"gains": [
+		{
+			"type": "quake",
+			"spawn_power": 10,
+			"armor_power": 7
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -30,
+			"operation": "add_value"
+		}
+	]
+}

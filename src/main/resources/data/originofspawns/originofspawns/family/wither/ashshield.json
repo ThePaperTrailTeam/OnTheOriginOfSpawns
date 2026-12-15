@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:wither",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "armor_threshold",
+					"threshold": 0.6
+				}
+			],
+			"debuffs": [
+				{
+					"type": "heal_interval",
+					"seconds": 4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "armor_threshold",
+					"threshold": 0.65
+				}
+			],
+			"debuffs": [
+				{
+					"type": "heal_interval",
+					"seconds": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "armor_threshold",
+					"threshold": 0.75
+				}
+			],
+			"debuffs": [
+				{
+					"type": "heal_interval",
+					"seconds": 2
+				}
+			]
+		}
+	]
+}

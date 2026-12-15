@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:wither",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:wither/legionlord",
+	"gains": [
+		{
+			"type": "summon_at_health",
+			"steps": 2,
+			"count": 4,
+			"mob": "minecraft:wither_skeleton"
+		}
+	],
+	"downsides": [
+		{
+			"type": "heal_interval",
+			"seconds": 2
+		}
+	]
+}
