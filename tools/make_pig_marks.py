@@ -244,7 +244,7 @@ def long_boost():
     # on the high columns of the sides, a soft shade shows where the
     # shoulder turns, so that it reads on a light pig too. The pale goes on,
     # thinner, over the high row of the legs.
-    band = Mark(PALE, alpha=190)
+    band = Mark(PALE, alpha=230)
     thin = Mark(PALE, alpha=110)
     shade = Mark(DEEP, alpha=130)
     for r, share in ((0, 90), (1, 65), (2, 30)):
@@ -317,7 +317,7 @@ def curly_coat():
     # densest on the top of the back and thinner down the high columns of
     # the sides.
     curl = Mark(PALE, alpha=190, order=-1)
-    shade = Mark(DEEP, alpha=160, order=-1)
+    shade = Mark(DEEP, alpha=210, order=-1)
     spots = [((c, r), p, 0) for c in range(10) for r in range(16) for p in back(c, r)]
     spots += [((c, r), p, c + 1) for c in range(5) for r in range(16) for p in flank(c, r)]
     inside = {p for _, p, _ in spots}
