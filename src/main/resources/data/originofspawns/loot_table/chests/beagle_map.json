@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:chest",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:loot_table",
+					"value": "minecraft:chests/shipwreck_map"
+				}
+			]
+		},
+		{
+			"rolls": 1,
+			"condition": {
+				"type": "minecraft:random_chance",
+				"chance": 0.15
+			},
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "originofspawns:field_notes"
+				}
+			]
+		}
+	],
+	"random_sequence": "originofspawns:chests/beagle_map"
+}

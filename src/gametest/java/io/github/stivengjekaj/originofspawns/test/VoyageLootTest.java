@@ -61,6 +61,19 @@ public class VoyageLootTest {
 	}
 
 	@GameTest
+	public void theCaptainsChestHoldsDarwinsNotebookAndTheCompass(GameTestHelper helper) {
+		List<ItemStack> items = roll(helper, "chests/beagle_captain");
+		ItemStack notebook = items.stream().filter(stack -> stack.is(ModItems.BEAGLE_NOTEBOOK)).findFirst().orElseThrow();
+		helper.assertValueEqual(notebook.get(io.github.stivengjekaj.originofspawns.registry.ModComponents.VOYAGE_AUTHOR),
+				"C. Darwin", "the notebook of C. Darwin");
+		helper.assertTrue(items.stream().anyMatch(stack -> stack.is(Items.SPYGLASS)), "a spyglass");
+		helper.assertTrue(items.stream().anyMatch(stack -> stack.is(Items.COMPASS)), "a compass");
+		int paper = items.stream().filter(stack -> stack.is(Items.PAPER)).mapToInt(ItemStack::getCount).sum();
+		helper.assertTrue(paper >= 4, "4 to 8 paper: " + paper);
+		helper.succeed();
+	}
+
+	@GameTest
 	public void theBeagleCompassPointsToItsTarget(GameTestHelper helper) {
 		var target = helper.absolutePos(net.minecraft.core.BlockPos.ZERO).offset(4000, 0, 0);
 		ItemStack compass = io.github.stivengjekaj.originofspawns.galapagos.BeagleCompassFunction.point(
@@ -69,6 +82,17 @@ public class VoyageLootTest {
 		helper.assertTrue(tracker != null && tracker.target().orElseThrow().pos().equals(target), "it points to the Galapagos");
 		helper.assertFalse(tracker.tracked(), "it needs no lodestone");
 		helper.assertValueEqual(compass.getHoverName().getString(), "Beagle Compass", "its name");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theOtherBeagleChestsHoldShipwreckLoot(GameTestHelper helper) {
+		for (int roll = 0; roll < 20; roll++) {
+			List<ItemStack> map = roll(helper, "chests/beagle_map");
+			helper.assertFalse(map.isEmpty(), "the map chest has the shipwreck map loot");
+			List<ItemStack> supply = roll(helper, "chests/beagle_supply");
+			helper.assertFalse(supply.isEmpty(), "the supply chest has the shipwreck supply loot");
+		}
 		helper.succeed();
 	}
 }
