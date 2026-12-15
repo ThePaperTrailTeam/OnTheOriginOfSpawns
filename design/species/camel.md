@@ -137,7 +137,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Hind Kick | Kicker | `predator` | When a mob hurts it from behind, it kicks the mob for 4 damage and 2 blocks back | 10% less speed | Legs: dark hocks on the hind legs |
 | Knee Calluses | Kicker | `player` | 2 armor | 10% less speed | Legs: gray, thick calluses on the knees |
-| Sour Temper | Kicker, sub Burdener | `predator` | When a mob hurts its rider, it kicks that mob for 3 damage | After something hurts it, it does not take a new rider for 5 seconds | Head: dark, flat ears |
+| Sour Temper | Kicker, sub Burdener | `predator` | When a mob hurts its rider, it kicks that mob for 3 damage | After something hurts it, it does not take a new rider for 5 seconds | Head: dark, flat ears. This changes the model |
 
 ## Display and parasite genes
 
