@@ -761,9 +761,16 @@ public final class GeneBoss {
 	 */
 	public static boolean emergeNear(Mob mob, ServerLevel level, LivingEntity target, float radius) {
 		int range = Math.max(1, Math.round(radius));
-		for (int attempt = 0; attempt < 24; attempt++) {
-			net.minecraft.core.BlockPos pos = target.blockPosition().offset(mob.getRandom().nextInt(2 * range + 1) - range,
-					mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(2 * range + 1) - range);
+		// The places nearest to the target come first, so the mob comes up as near as it can.
+		List<net.minecraft.core.BlockPos> places = new java.util.ArrayList<>();
+		for (net.minecraft.core.BlockPos each : net.minecraft.core.BlockPos.betweenClosed(target.blockPosition().offset(-range, -1, -range),
+				target.blockPosition().offset(range, 1, range))) {
+			if (!each.equals(target.blockPosition())) {
+				places.add(each.immutable());
+			}
+		}
+		places.sort(java.util.Comparator.comparingDouble(each -> each.distSqr(target.blockPosition())));
+		for (net.minecraft.core.BlockPos pos : places) {
 			if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
 				continue;
 			}
