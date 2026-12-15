@@ -54,9 +54,14 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			useNotebook(singleplayer);
 			context.waitForScreen(FirstStartScreen.class);
 			context.waitTicks(2);
-			shot(context, "first_start_1");
+			shot(context, "first_start_1", "screen.originofspawns.first_start.summary");
 			showPage(context, 1);
-			shot(context, "first_start_2");
+			shot(context, "first_start_2", "screen.originofspawns.first_start.inheritance.title");
+			String slots = context.computeOnClient(client -> DrawnText.missing("Slots 2 to 8 hold perks").isEmpty() ? null
+					: "the inheritance page does not say what fills slots 2 to 8");
+			if (slots != null) {
+				throw new AssertionError(slots);
+			}
 			context.runOnClient(client -> {
 				FirstStartScreen screen = (FirstStartScreen) client.gui.screen();
 				screen.show(2);
@@ -68,7 +73,7 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 					PlayerActionPayload.Action.INHERITED, 0, "originofspawns:masons_reach")));
 			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 3);
 			context.waitTicks(2);
-			shot(context, "first_start_4");
+			shot(context, "first_start_4", "screen.originofspawns.first_start.first_slot");
 			// Escape closes the notebook, and the school page comes back the next time.
 			context.setScreen(() -> null);
 			context.waitTicks(2);
@@ -85,7 +90,25 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			// The host of a new world picks lineage mode on the fifth page.
 			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 4);
 			context.waitTicks(2);
-			shot(context, "first_start_5");
+			shot(context, "first_start_5", "screen.originofspawns.first_start.lineage.first_world");
+			// "Off" stands left of "On", so a player reads it first.
+			String order = context.computeOnClient(client -> {
+				int off = Integer.MAX_VALUE;
+				int on = Integer.MAX_VALUE;
+				for (var child : client.gui.screen().children()) {
+					if (child instanceof net.minecraft.client.gui.components.Button button) {
+						if (button.getMessage().getString().equals("Off")) {
+							off = button.getX();
+						} else if (button.getMessage().getString().equals("On")) {
+							on = button.getX();
+						}
+					}
+				}
+				return off < on ? null : "Off must come before On: " + off + ", " + on;
+			});
+			if (order != null) {
+				throw new AssertionError(order);
+			}
 			context.runOnClient(client -> ((FirstStartScreen) client.gui.screen()).pickMode(false));
 			context.waitForScreen(NotebookScreen.class);
 			context.waitTicks(5);
@@ -194,9 +217,20 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 	/**
 	 * Takes a shot, and fails when a text of the page was cut to fit since the last shot.
 	 */
-	private static void shot(ClientGameTestContext context, String name) {
+	private static void shot(ClientGameTestContext context, String name, String... keys) {
+		context.runOnClient(client -> DrawnText.clear());
 		context.waitTicks(2);
 		context.takeScreenshot(name);
 		NotebookClientTest.noCuts(context, name);
+		// Each key is a text that the page must show.
+		String missing = context.computeOnClient(client -> {
+			String[] words = java.util.Arrays.stream(keys)
+					.map(key -> net.minecraft.network.chat.Component.translatable(key).getString()).toArray(String[]::new);
+			java.util.List<String> lost = DrawnText.missing(words);
+			return lost.isEmpty() ? null : name + ": the page does not show " + lost;
+		});
+		if (missing != null) {
+			throw new AssertionError(missing);
+		}
 	}
 }

@@ -126,10 +126,11 @@ public class FirstStartScreen extends Screen {
 		if (page == 4) {
 			int columnWidth = (pageWidth - PADDING * 3) / 2;
 			int y = top + pageHeight - PADDING - 16;
-			addRenderableWidget(Button.builder(Component.translatable("screen.originofspawns.first_start.lineage.on"),
-					button -> pickMode(true)).bounds(left + PADDING, y, columnWidth, 16).build());
+			// "Off" comes first: a player in a first world picks it.
 			addRenderableWidget(Button.builder(Component.translatable("screen.originofspawns.first_start.lineage.off"),
-					button -> pickMode(false)).bounds(left + PADDING * 2 + columnWidth, y, columnWidth, 16).build());
+					button -> pickMode(false)).bounds(left + PADDING, y, columnWidth, 16).build());
+			addRenderableWidget(Button.builder(Component.translatable("screen.originofspawns.first_start.lineage.on"),
+					button -> pickMode(true)).bounds(left + PADDING * 2 + columnWidth, y, columnWidth, 16).build());
 		}
 		if (page == 3) {
 			int columnWidth = (pageWidth - PADDING * 3) / 2;
@@ -212,8 +213,11 @@ public class FirstStartScreen extends Screen {
 		int y = top + pageHeight / 3;
 		y = wrapped(graphics, Component.translatable("screen.originofspawns.first_start.quote"), left + PADDING * 3, y,
 				width, INK, true);
-		wrapped(graphics, Component.translatable("screen.originofspawns.first_start.source"), left + PADDING * 3, y + 8,
+		y = wrapped(graphics, Component.translatable("screen.originofspawns.first_start.source"), left + PADDING * 3, y + 8,
 				width, FADED_INK, true);
+		// One line says what the mod does, under the quote.
+		wrapped(graphics, Component.translatable("screen.originofspawns.first_start.summary"), left + PADDING * 3, y + 16,
+				width, INK, true);
 	}
 
 	private void drawInheritance(GuiGraphicsExtractor graphics) {
@@ -261,16 +265,20 @@ public class FirstStartScreen extends Screen {
 			int x = left + PADDING + school.ordinal() * (columnWidth + PADDING);
 			int y = top + PADDING + 24;
 			graphics.text(font, Component.translatable("school.originofspawns." + school.getSerializedName()), x, y, INK, false);
-			wrapped(graphics, Component.translatable("screen.originofspawns.first_start." + school.getSerializedName()), x,
+			int bottom = wrapped(graphics, Component.translatable("screen.originofspawns.first_start." + school.getSerializedName()), x,
 					y + 16, columnWidth, INK, false);
+			wrapped(graphics, Component.translatable("screen.originofspawns.first_start.first_slot"), x, bottom + 6,
+					columnWidth, FADED_INK, false);
 		}
 	}
 
 	private void drawLineageMode(GuiGraphicsExtractor graphics) {
 		graphics.text(font, Component.translatable("screen.originofspawns.first_start.lineage.title"), left + PADDING,
 				top + PADDING, INK, false);
-		wrapped(graphics, Component.translatable("screen.originofspawns.first_start.lineage"), left + PADDING,
+		int y = wrapped(graphics, Component.translatable("screen.originofspawns.first_start.lineage"), left + PADDING,
 				top + PADDING + 20, pageWidth - PADDING * 2, INK, false);
+		wrapped(graphics, Component.translatable("screen.originofspawns.first_start.lineage.first_world"), left + PADDING,
+				y + 6, pageWidth - PADDING * 2, FADED_INK, false);
 	}
 
 	/**
