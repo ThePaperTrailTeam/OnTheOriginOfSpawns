@@ -265,4 +265,30 @@ public class FishEffectsTest {
 		helper.assertFalse(GeneCombat.test(squid, GeneEffect.When.DARK_WATER), "not in water");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theColorGenesOfTheModSetTheVanillaColors(GameTestHelper helper) {
+		// Coral Blend, Sand Blend, and Puffer Bluff have no gene mark. Their visual is a vanilla dye color.
+		TropicalFish bluff = MountEffectsTest.mob(helper, EntityTypes.TROPICAL_FISH, new BlockPos(1, 1, 1));
+		bluff.setAttached(ModAttachments.GENES, new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(
+				java.util.List.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("puffer_bluff"))));
+		GeneWild.fishColors(bluff);
+		helper.assertValueEqual(bluff.get(DataComponents.TROPICAL_FISH_BASE_COLOR), DyeColor.YELLOW, "puffer bluff base");
+		helper.assertValueEqual(bluff.get(DataComponents.TROPICAL_FISH_PATTERN_COLOR), DyeColor.WHITE,
+				"puffer bluff pattern");
+		TropicalFish sand = MountEffectsTest.mob(helper, EntityTypes.TROPICAL_FISH, new BlockPos(3, 1, 1));
+		sand.setAttached(ModAttachments.GENES, new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(
+				java.util.List.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("sand_blend"))));
+		GeneWild.fishColors(sand);
+		helper.assertTrue(java.util.List.of(DyeColor.WHITE, DyeColor.LIGHT_GRAY, DyeColor.YELLOW)
+				.contains(sand.get(DataComponents.TROPICAL_FISH_BASE_COLOR)), "a sand color");
+		helper.setBlock(new BlockPos(5, 1, 5), Blocks.BRAIN_CORAL_BLOCK);
+		TropicalFish coral = MountEffectsTest.mob(helper, EntityTypes.TROPICAL_FISH, new BlockPos(5, 2, 4));
+		coral.setAttached(ModAttachments.GENES, new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(
+				java.util.List.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("coral_blend"))));
+		GeneWild.fishColors(coral);
+		helper.assertValueEqual(coral.get(DataComponents.TROPICAL_FISH_BASE_COLOR), DyeColor.PINK,
+				"the color of the brain coral");
+		helper.succeed();
+	}
 }
