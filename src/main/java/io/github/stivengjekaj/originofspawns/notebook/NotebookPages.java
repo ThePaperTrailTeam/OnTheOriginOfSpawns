@@ -38,7 +38,7 @@ public final class NotebookPages {
 				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player), java.util.Optional.empty());
 		return new NotebookPayload(payload.pages(), payload.convergences(), payload.knowledge(), payload.today(),
 				payload.readOnly(), payload.world().withPlayer(player.level().getServer(), player), PedigreePages.of(player.level().getServer(), player.getUUID(),
-						player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of())));
+						player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of())), VoyagePages.of(player));
 	}
 
 	/**
@@ -57,7 +57,8 @@ public final class NotebookPages {
 		}
 		return new NotebookPayload(pages, convergences(server, found), knowledge,
 				Evolution.today(server), readOnly, WorldPages.of(server,
-						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())), PedigreePages.NONE);
+						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())), PedigreePages.NONE,
+				VoyagePages.EMPTY);
 	}
 
 	/**
