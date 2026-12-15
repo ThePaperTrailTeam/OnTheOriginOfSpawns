@@ -16,6 +16,8 @@ export const REFERENCE = [
 export const PAGES = [
   { path: "start/", title: "Start" },
   { path: "mobs/", title: "Mobs" },
+  { path: "rivals/", title: "Rivals" },
+  { path: "voyage/", title: "Voyage" },
   { path: "player/", title: "Your evolution" },
   { path: "notebook/", title: "The notebook" },
   { path: "royal-society/", title: "Multiplayer" },
