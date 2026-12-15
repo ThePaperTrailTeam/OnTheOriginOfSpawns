@@ -253,8 +253,8 @@ def red_queen():
     beam = ["#" + "." * 95 + "#",
             "#" + "#" * 95 + "#",
             "." + "+" * 30 + "#" * 35 + "+" * 30 + ".",
-            "." * 46 + "###" + "." * 46,
-            "." * 47 + "#" + "." * 49]
+            "." * 47 + "###" + "." * 47,
+            "." * 48 + "#" + "." * 48]
     made["beam"] = [row[:97] for row in beam]
     # A pan: 2 chains from one point, and a shallow bowl.
     made["pan"] = [
