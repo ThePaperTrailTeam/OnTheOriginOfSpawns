@@ -501,7 +501,7 @@ def nest_call():
     # eyes gets the ring: the top and the bottom rows, the edges of the face,
     # and the sides of the head. The pixels between the eyes stay dark, so
     # that the eyes stand out.
-    ring = Mark("#C02E2E")
+    ring = Mark("#E05242")
     for x, y, face, col, row in pixels(HEAD, ("right", "front", "left")):
         if (x, y) in EYES or (x, y) in FANGS:
             continue
