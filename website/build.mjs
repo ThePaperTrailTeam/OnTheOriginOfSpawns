@@ -885,6 +885,48 @@ const groups = makeGroups({
   },
 });
 
+// Milestone 8, mobs against mobs. The mimic genes, the display genes, and the
+// parasites come from the data, the language file, and Parasites.java.
+const geneData = Object.fromEntries(geneJson.map(({ id, json }) => [id, json]));
+const geneRef = (g) => ({ id: g.id, name: g.name, species: g.species, shot: g.shot });
+const parasitesJava = read("src/main/java/io/github/stivengjekaj/originofspawns/evolution/Parasites.java");
+const parasiteKinds = [...parasitesJava.matchAll(/^\t\t([A-Z_]+)\(((?:\s*"[a-z_]+",?)+)\)[,;]/gm)].map(([, kind, list]) => {
+  const id = kind.toLowerCase();
+  const key = `screen.originofspawns.notebook.parasites`;
+  return {
+    id,
+    name: t(`${key}.kind.${id}`),
+    hosts: t(`${key}.hosts.${id}`),
+    effect: t(`${key}.effect.${id}`),
+    species: [...list.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]),
+  };
+});
+if (parasiteKinds.length !== 10) throw new Error(`Parasites.java gives ${parasiteKinds.length} parasite kinds, not 10. Check the regex of build.mjs.`);
+const rivals = {
+  milestone: milestoneOf("Milestone 8"),
+  mimics: genes.filter((g) => geneData[g.id]?.mimics).map((g) => ({
+    ...geneRef(g), gains: plain(g.gains), mimics: [].concat(geneData[g.id].mimics).map((m) => species.find((x) => x.id === short(m))?.name ?? short(m).replace(/_/g, " ")),
+  })),
+  display: speciesIds.map((sp) => ({ species: sp, genes: genes.filter((g) => g.species === sp && geneData[g.id]?.display).map(geneRef) }))
+    .filter((x) => x.genes.length),
+  displayCount: genes.filter((g) => geneData[g.id]?.display).length,
+  houndshot: genes.find((g) => g.id === "houndshot") ? geneRef(genes.find((g) => g.id === "houndshot")) : null,
+  parasites: parasiteKinds,
+};
+
+// Milestone 9, the voyage. The names come from the language file.
+const BEAKS = ["ground_beak", "large_ground_beak", "cactus_beak", "warbler_beak", "tree_beak", "vampire_beak"];
+const voyage = {
+  milestone: milestoneOf("Milestone 9"),
+  beaks: BEAKS.map((id) => ({ id, name: t(`beak.${NS}.${id}`), finch: t(`finch.${NS}.${id}`) })),
+  advancements: ["variation_in_a_natural_state", "galapagos_archipelago", "on_the_voyage"].map((id) => ({
+    id, title: t(`advancements.${NS}.${id}.title`), description: t(`advancements.${NS}.${id}.description`),
+  })),
+  darwin: [1, 2, 3].map((n) => ({
+    place: t(`notebook.${NS}.voyage.page${n}.place`), text: t(`notebook.${NS}.voyage.page${n}.text`),
+  })),
+};
+
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   repo: REPO,
@@ -916,6 +958,8 @@ const out = {
   start,
   records,
   breeding,
+  rivals,
+  voyage,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
