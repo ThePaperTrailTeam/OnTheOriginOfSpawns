@@ -9,11 +9,11 @@ can read the evolution of your world on the bodies of its mobs.
   illagers, the endermen, the slimes, the Nether mobs, the flyers, the
   guardian, the undead mounts, the silverfish, the shulker, the ravager, the
   creaking, and eight neutral mobs that fight back
-- **1,769** genes, each with a gain, a downside, and a look
+- **1,774** genes, each with a gain, a downside, and a look
 - **225** families, and **1,350** named family mixes
 - **33** causes of death that drive the selection
 - **6** biome pools for each species
-- **8,741,466** possible gene mixes
+- **8,858,156** possible gene mixes
 
 ![The 15 families of the zombie, the husk, and the drowned, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/all_families.png)
 ![The 25 families of the five skeleton species, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/skeleton_families.png)
@@ -210,6 +210,23 @@ a history.
 The notebook keeps a World history of each extinction, return, and event,
 and a Pedigree chapter with the lines that you breed.
 
+## Species against species
+
+Mobs do not only evolve against you. They evolve against each other.
+
+- **Arms races:** when wolves keep killing skeletons, skeletons with
+  Houndshot stand and shoot back. Then the wolves answer. The notebook shows
+  who leads each race.
+- **Kin:** hurt one mob of a pack, and its kin come to help it.
+- **Display genes:** some marks only help a mob find a mate. They spread on
+  their own, unless players hunt them with bows.
+- **Vestigial genes:** a gene that falls out of use leaves a faded mark for
+  a time.
+- **Mimicry:** wolves leave rabbits with Cat Ears alone, zombies hiss like
+  creepers, and spiders stare with enderman eyes.
+- **Parasites:** 10 kinds of parasite spread through crowded farms and
+  packs. Some genes resist them, and milk cures them.
+
 ## Multiplayer
 
 All players in a world share the same gene pools.
@@ -219,7 +236,6 @@ Your fire build on a server forces your friends to adapt too.
 ## Coming later
 
 - The Family Tree chapter of the notebook.
-- Arms races between mobs, such as wolves against skeletons.
 - Finches, the Galapagos islands, and the wreck of the HMS Beagle.
 - Fossils, a museum, and a lab that brings back extinct variants.
 - Bosses that inherit the strongest genes in your world.
