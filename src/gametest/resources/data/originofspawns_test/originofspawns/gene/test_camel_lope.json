@@ -1,0 +1,10 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "dash_charge", "multiplier": 2 },
+		{ "type": "dash_hit", "damage": 3, "hostile_only": true, "push": 0.5 }
+	],
+	"mutation_rate": 0
+}

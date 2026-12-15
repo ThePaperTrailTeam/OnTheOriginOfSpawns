@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.camel.Camel;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -17,11 +18,15 @@ public abstract class CamelMixin {
 	 * After the push of a dash, the dash genes change the push. The side that moves the camel runs this: the client
 	 * for a player that rides it, and the server for a mob that rides it.
 	 */
+	@Shadow
+	private int dashCooldown;
+
 	@Inject(method = "executeRidersJump", at = @At("TAIL"))
 	private void originofspawns$dashMotion(CallbackInfo info) {
 		Camel self = (Camel) (Object) this;
 		if (self.hasAttached(ModAttachments.GENES)) {
 			GeneBehaviors.dashMotion(self);
+			dashCooldown = GeneBehaviors.dashCooldown(self, dashCooldown);
 		}
 	}
 

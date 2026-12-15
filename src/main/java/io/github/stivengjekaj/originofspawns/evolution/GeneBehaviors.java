@@ -1467,14 +1467,11 @@ public final class GeneBehaviors {
 			return false;
 		}
 		float interval = dash.intervalSeconds();
-		float length = 1.0F;
 		for (GeneEffect effect : GeneEffects.of(camel).toList()) {
 			if (effect instanceof GeneEffect.MountDash other) {
 				interval = Math.min(interval, other.intervalSeconds());
 			} else if (effect instanceof GeneEffect.DashRate rate) {
 				interval /= rate.multiplier();
-			} else if (effect instanceof GeneEffect.DashLength longer) {
-				length *= longer.multiplier();
 			}
 		}
 		// All mount dash effects share one cooldown, so that two of them do not make two dashes.
@@ -1488,14 +1485,20 @@ public final class GeneBehaviors {
 		camel.setYRot(yaw);
 		camel.setYBodyRot(yaw);
 		camel.setYHeadRot(yaw);
+		// The dash motion of the genes, with the dash length, acts at the end of the vanilla dash.
 		((io.github.stivengjekaj.originofspawns.mixin.CamelAccessor) camel).originofspawns$dash(1.0F, new Vec3(0.0, 0.0, 1.0));
-		if (length != 1.0F) {
-			Vec3 movement = camel.getDeltaMovement();
-			camel.setDeltaMovement(movement.x * length, movement.y, movement.z * length);
-		}
 		camel.needsSync = true;
 		onDash(camel, level);
 		return true;
+	}
+
+	/**
+	 * Returns the wait after a dash, with the dash charge effects of the camel.
+	 */
+	public static int dashCooldown(net.minecraft.world.entity.animal.camel.Camel camel, int vanilla) {
+		double multiplier = GeneEffects.of(camel).filter(GeneEffect.DashCharge.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.DashCharge) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return multiplier == 1.0 ? vanilla : (int) Math.round(vanilla / multiplier);
 	}
 
 	/**
@@ -1516,10 +1519,18 @@ public final class GeneBehaviors {
 	 */
 	public static void dashMotion(net.minecraft.world.entity.animal.camel.Camel camel) {
 		float height = 0.0F;
+		float length = 1.0F;
 		for (GeneEffect effect : GeneEffects.of(camel).toList()) {
 			if (effect instanceof GeneEffect.DashLeap leap) {
 				height += leap.height();
+			} else if (effect instanceof GeneEffect.DashLength longer && GeneCombat.test(camel, longer.when())) {
+				length *= longer.multiplier();
 			}
+		}
+		if (length != 1.0F) {
+			Vec3 movement = camel.getDeltaMovement();
+			camel.setDeltaMovement(movement.x * length, movement.y, movement.z * length);
+			camel.needsSync = true;
 		}
 		if (height > 0.0F) {
 			Vec3 movement = camel.getDeltaMovement();
@@ -1608,9 +1619,17 @@ public final class GeneBehaviors {
 		int count = 0;
 		for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, mob.getBoundingBox().inflate(0.5),
 				other -> other != mob && other.isAlive() && !mob.hasPassenger(other) && !done.contains(other.getId())
+						&& (!hit.hostileOnly() || other instanceof net.minecraft.world.entity.monster.Enemy)
 						&& !(other instanceof Player player && (player.isSpectator() || player.isCreative())))) {
 			done.add(other.getId());
 			other.hurtServer(level, mob.damageSources().mobAttack(mob), hit.damage());
+			if (hit.push() > 0.0F) {
+				Vec3 away = other.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0);
+				if (away.lengthSqr() > 1.0E-6) {
+					other.setDeltaMovement(other.getDeltaMovement().add(away.normalize().scale(hit.push())).add(0.0, hit.push() * 0.4, 0.0));
+					other.needsSync = true;
+				}
+			}
 			count++;
 		}
 		if (count > 0) {

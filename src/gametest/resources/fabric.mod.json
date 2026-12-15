@@ -71,6 +71,7 @@
 			"io.github.stivengjekaj.originofspawns.test.PigEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.ChickenEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.HorseEffectsTest",
+			"io.github.stivengjekaj.originofspawns.test.CamelEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.DolphinEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.PandaEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.LlamaEffectsTest",

@@ -500,7 +500,8 @@ public sealed interface GeneEffect {
 			Map.entry("ram_path", RamPath.CODEC),
 			Map.entry("barding", Barding.CODEC),
 			Map.entry("acceleration", Acceleration.CODEC),
-			Map.entry("homing", Homing.CODEC)
+			Map.entry("homing", Homing.CODEC),
+			Map.entry("dash_charge", DashCharge.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -5607,12 +5608,18 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * The mount dash goes farther: its push along the ground is multiplied. Long Dash: 2.
+	 * Each dash goes farther while the state is true: its push along the ground is multiplied. It acts on the dash of a
+	 * player that rides the camel too. Long Dash: 2. Far Dash: 1.3. Dune Stride: 1.5 on sand.
 	 */
-	record DashLength(float multiplier) implements GeneEffect {
+	record DashLength(float multiplier, When when) implements GeneEffect {
 		public static final MapCodec<DashLength> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("multiplier", 2.0F).forGetter(DashLength::multiplier)
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("multiplier", 2.0F).forGetter(DashLength::multiplier),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(DashLength::when)
 		).apply(instance, DashLength::new));
+
+		public DashLength(float multiplier) {
+			this(multiplier, When.ALWAYS);
+		}
 
 		@Override
 		public String type() {
@@ -5638,12 +5645,20 @@ public sealed interface GeneEffect {
 
 	/**
 	 * In the first second of each dash of a camel, the mobs and players that it touches take the damage, one time in
-	 * each dash. Its riders are safe. It acts on each dash, also on the dash of a player that rides it. Ram Dash: 4.
+	 * each dash. With {@code hostile_only}, only hostile mobs take it. With a push, they fly back. Its riders are safe.
+	 * It acts on each dash, also on the dash of a player that rides it. Ram Dash: 4. Dash Kick: 3 to hostile mobs, push
+	 * 0.5.
 	 */
-	record DashHit(float damage) implements GeneEffect {
+	record DashHit(float damage, boolean hostileOnly, float push) implements GeneEffect {
 		public static final MapCodec<DashHit> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("damage", 4.0F).forGetter(DashHit::damage)
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("damage", 4.0F).forGetter(DashHit::damage),
+				Codec.BOOL.optionalFieldOf("hostile_only", false).forGetter(DashHit::hostileOnly),
+				Codec.floatRange(0.0F, 5.0F).optionalFieldOf("push", 0.0F).forGetter(DashHit::push)
 		).apply(instance, DashHit::new));
+
+		public DashHit(float damage) {
+			this(damage, false, 0.0F);
+		}
 
 		@Override
 		public String type() {
@@ -8673,6 +8688,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "homing";
+		}
+	}
+
+	/**
+	 * The dash of a camel charges this many times as fast: the multiplier divides the wait after a dash before the next
+	 * dash. More than one effect multiplies together. Lopers: 1.25, 1.5, 2. Quick Recovery: 2.
+	 */
+	record DashCharge(float multiplier) implements GeneEffect {
+		public static final MapCodec<DashCharge> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(DashCharge::multiplier)
+		).apply(instance, DashCharge::new));
+
+		@Override
+		public String type() {
+			return "dash_charge";
 		}
 	}
 }
