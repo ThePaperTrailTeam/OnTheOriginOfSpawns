@@ -1,0 +1,99 @@
+---
+// Two world options of milestone 12, as a player or a server owner meets
+// them: the seasons of Serene Seasons, and the pool scope. The numbers come
+// from the Java constants and the language file through site.json.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const s = site.sharing;
+const ms = s.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const shot = (f) => url(`shots/sharing/${f}.jpg`);
+const half = s.seasonWeight === 0.5 ? "half" : `${s.seasonWeight} times`;
+---
+<Layout title="Seasons and the pool scope" description="How Serene Seasons adds pressure to evolution in On the Origin of Spawns, and how the pool scope option gives one gene pool for each species.">
+  <PageHeader eyebrow="World options" title="Seasons and the pool scope">
+    Let the seasons push your mobs, and pick if each species evolves in each group of biomes or in one pool for the whole world.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <section class="part" id="seasons">
+      <h2>Seasons</h2>
+      <div class="two">
+        <div class="prose">
+          <p>With <strong>Serene Seasons</strong>, the season of the overworld adds a <a href={url("evolution/")}>pressure</a> to each death of a mob. A cold winter favors the genes against cold, and a hot summer the genes against heat.</p>
+          <table class="grid">
+            <thead><tr><th>Season</th><th>Biomes</th><th>Added pressure</th></tr></thead>
+            <tbody>
+              <tr><td>Winter</td><td>cold and temperate</td><td>cold</td></tr>
+              <tr><td>Summer</td><td>hot and temperate</td><td>heat</td></tr>
+              <tr><td>Dry season of the tropics</td><td>hot</td><td>dry</td></tr>
+            </tbody>
+          </table>
+          <ul>
+            <li>The added pressure has {half} the weight of the pressure of the death. A mob that dies to an arrow in winter counts fully for arrows, and {half} for cold.</li>
+            <li>Spring and autumn add no cold and no heat.</li>
+            <li>The Nether and the End have no seasons.</li>
+            <li>The mod reads the season 1 time each {s.seasonSeconds} seconds.</li>
+          </ul>
+          <p>The Contents page of the <a href={url("notebook/")}>notebook</a> shows the day and the season. When the season is the main push on a pool, the prediction of the species page names the season.</p>
+          <p class="note">Fabric Seasons has no build for Minecraft {s.minecraft}, so it is not supported yet. With no season mod, nothing changes.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-contents-export")} alt="The Contents page of the notebook with the day and the season under the title" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 1.</span> The Contents page with Serene Seasons: the day and the season.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="pool-scope">
+      <h2>The pool scope</h2>
+      <div class="prose wide">
+        <p>By default, each species has one <a href={url("evolution/")}>gene pool</a> in each group of biomes: the zombies of the desert evolve apart from the zombies of the snow. The pool scope option changes this.</p>
+        <table class="grid">
+          <thead><tr><th>Value</th><th>Result</th></tr></thead>
+          <tbody>
+            <tr><td><code>per_category</code></td><td>Each species has one pool in each group of biomes. This is the default.</td></tr>
+            <tr><td><code>global</code></td><td>Each species has one pool for the whole world.</td></tr>
+          </tbody>
+        </table>
+        <h3>How to set it</h3>
+        <ul>
+          <li><strong>On a server:</strong> edit <code>config/{s.optionsFile}</code>. The mod writes the file with the default at the first start: <code>{s.scopeKey}=per_category</code>.</li>
+          <li><strong>In single player:</strong> with <a href={url("compatibility/#mod-menu")}>Mod Menu</a>, open the options of the mod and pick "{s.options.scope}". On a server, this row is gray: only the file of the server sets it.</li>
+          <li>The change takes effect at the next world load. A wrong value writes a warning in the log and gives <code>per_category</code>.</li>
+        </ul>
+        <h3>What happens to the pools</h3>
+        <ul>
+          <li><strong>To global:</strong> the pools of each species merge into one. A pool with more deaths in the last 3 days weighs more. The world keeps a copy of each old pool.</li>
+          <li><strong>Back to per category:</strong> each pool becomes the mean of its copy and the global pool. A group of biomes with no copy takes the global pool.</li>
+          <li><strong>In global:</strong> there is no gene flow between biomes. Local pools end, and no new local pool starts.</li>
+          <li>The beak pools of the finches follow the same scope. Each isle of the <a href={url("voyage/")}>Galapagos</a> keeps its own beak pool.</li>
+        </ul>
+        <p>Use <code>global</code> for a small world, or for a server where the players live far apart and you want one shared story for each mob.</p>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .prose.wide { max-width: var(--measure); }
+  .prose li + li { margin-top: var(--s-2); }
+  .prose h3 { margin-top: var(--s-5); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .note { padding: var(--s-3) var(--s-4); background: var(--surface); border: 1px solid var(--border); }
+  .grid { border-collapse: collapse; margin: var(--s-4) 0 var(--s-2); width: 100%; }
+  .grid th, .grid td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  }
+</style>
