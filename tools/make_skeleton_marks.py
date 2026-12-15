@@ -836,19 +836,25 @@ FROST = ("#9CC8F0", "#E8F6FF", "#5A8CC0")
 
 
 def frostnock():
-    # A frost-blue tint on all the bone, with white frost crystals and a few
-    # deeper blue cracks. It goes under the marks of other genes (order -1),
-    # as the Calcified crust does.
+    # A frost-blue tint on all the bone, with white frost crystals and deep
+    # blue cracks. The cracks are short lines of 2 or 3 pixels that run in
+    # uneven directions, darker than the bone, so that the frost reads by
+    # value and not only by hue. It goes under the marks of other genes
+    # (order -1), as the Calcified crust does.
     tint = Mark(FROST[0], alpha=120, order=-1, materials=["bone"], size=16).fill()
     rime = Mark(FROST[1], alpha=200, order=-1, materials=["bone"], size=16)
-    deep = Mark(FROST[2], alpha=150, order=-1, materials=["bone"], size=16)
+    deep = Mark("#3E6A9A", alpha=190, order=-1, materials=["bone"], size=16)
     for y in range(16):
         for x in range(16):
-            n = noise100(x, y, 151)
-            if n < 12:
+            if noise100(x, y, 151) < 12:
                 rime.put((x, y))
-            elif n > 94:
-                deep.put((x, y))
+    for n in range(9):
+        x, y = noise100(n, 0, 152) % 16, noise100(n, 1, 153) % 16
+        dx, dy = ((1, 1), (1, 0), (0, 1), (1, -1))[noise100(n, 2, 154) % 4]
+        for step in range(2 + noise100(n, 3, 155) % 2):
+            p = ((x + dx * step) % 16, (y + dy * step) % 16)
+            rime.pixels.pop(p, None)
+            deep.put(p, 215 + noise100(*p, 156) * 40 // 100)
     return [tint, rime, deep]
 
 

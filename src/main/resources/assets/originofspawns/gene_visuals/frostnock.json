@@ -30,7 +30,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/frostnock_2.png",
-				"tint": "#5A8CC0"
+				"tint": "#3E6A9A"
 			},
 			"order": -1
 		}
