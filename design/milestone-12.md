@@ -24,8 +24,10 @@ other mods of a pack.
 ## Seasons
 
 - Seasons from seasonal mods add pressure.
-- The mod reads the season from the mods that it knows: Serene Seasons and
-  Fabric Seasons. With no seasonal mod, nothing changes.
+- The mod reads the season from the mods that it knows: Serene Seasons.
+  With no seasonal mod, nothing changes.
+- Fabric Seasons has no build for 26.3. The mod does not read it until it
+  has one.
 - In winter, each death in a cold or temperate category also counts for the
   `cold` pressure. In summer, each death in a hot or temperate category also
   counts for the `heat` pressure.
@@ -46,13 +48,15 @@ other mods of a pack.
 ## Compatibility
 
 - Test the mod with the most used mods of the Fabric packs on Modrinth for
-  26.3, at least: Sodium, Lithium, Iris, Jade, AppleSkin, Mod Menu, REI, and
-  EMI. Fix each conflict.
+  26.3, at least: Sodium, Lithium, Iris, Jade, AppleSkin, Mod Menu, and REI.
+  Fix each conflict.
+- EMI has no build for 26.x. It gets no plugin until it has one. The wiki
+  writes "no build" for EMI and Fabric Seasons.
 - Jade: the mob info of the mod shows in the Jade panel when Jade is
   present, in place of the own panel of the mod.
 - Mod Menu: a configuration screen with the options of the mod.
-- REI and EMI: the recipes of the desk, the sequencer, the lab, and the
-  display case show.
+- REI: the recipes of the desk, the sequencer, the lab, and the display case
+  show.
 - A mob of another mod gets no genes. A data pack can give it genes, as
   docs/data-packs.md says.
 
@@ -61,5 +65,5 @@ other mods of a pack.
 1. The pool scope option and the merge.
 2. The export command, the web page, and the poster.
 3. The seasons.
-4. The compatibility tests and fixes, Jade, Mod Menu, REI, and EMI.
+4. The compatibility tests and fixes, Jade, Mod Menu, REI, and AppleSkin.
 5. The wiki and the 0.16.0 alpha release. Then the beta stage starts.
