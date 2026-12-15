@@ -875,9 +875,10 @@ public final class PlayerPerks {
 				}
 			}
 		}
-		if (category == MobEffectCategory.HARMFUL && perkStrength(PlayerEvolution.of(player), DESCENT_WITH_MODIFICATION) > 0.0) {
-			// The cost of Descent with Modification acts after Immune memory.
-			multiplier *= 1.0 + DESCENT_COST;
+		double descent = perkStrength(PlayerEvolution.of(player), DESCENT_WITH_MODIFICATION);
+		if (category == MobEffectCategory.HARMFUL && descent > 0.0) {
+			// The cost of Descent with Modification acts after Immune memory, and grows with the perk.
+			multiplier *= 1.0 + DESCENT_COST * descent;
 		}
 		if (multiplier == 1.0) {
 			return instance;

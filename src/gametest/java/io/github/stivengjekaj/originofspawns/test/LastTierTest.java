@@ -96,6 +96,24 @@ public class LastTierTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void theCostOfDescentGrowsWithThePerk(GameTestHelper helper) {
+		ServerPlayer player = PlayerPerksTest.player(helper);
+		PlayerEvolution data = PlayerPerksTest.give(player, "descent_with_modification").copy();
+		// A new Lamarck perk acts at 25%, so a harmful effect lasts 2.5% longer.
+		data.school = java.util.Optional.of(PlayerEvolution.School.LAMARCK);
+		data.save(player);
+		int young = PlayerPerks.effectTime(player, new net.minecraft.world.effect.MobEffectInstance(
+				net.minecraft.world.effect.MobEffects.POISON, 400)).getDuration();
+		helper.assertValueEqual(young, 410, "a new Lamarck Descent: 2.5% longer");
+		data.school = java.util.Optional.of(PlayerEvolution.School.DARWIN);
+		data.save(player);
+		int full = PlayerPerks.effectTime(player, new net.minecraft.world.effect.MobEffectInstance(
+				net.minecraft.world.effect.MobEffects.POISON, 400)).getDuration();
+		helper.assertValueEqual(full, 440, "a Darwin Descent at full strength: 10% longer");
+		helper.succeed();
+	}
+
 	private static float damageMultiplier(ServerPlayer player) {
 		return (float) PlayerEffects.of(player).filter(effect -> effect instanceof GeneEffect.DamageTakenWhen)
 				.mapToDouble(effect -> ((GeneEffect.DamageTakenWhen) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
