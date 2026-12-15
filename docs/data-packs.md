@@ -1859,6 +1859,16 @@ The speed multiplies the selection rate of each gene at each death. It is 0
 on Peaceful, 0.5 on Easy, 1 on Normal, and 1.5 on Hard. Peaceful has no
 selection. The speed does not change the decay or the gene flow.
 
+### The day
+
+A new in-game day of the evolution starts at each dawn of the overworld
+clock. A sleep through the night and the command `/time add 24000` both
+start a new day. The dawn steps (the decay, the gene flow and the population
+events) run one time for each day. A skip of more days runs the steps one
+time for each day, at most 10 days in each server tick. When the clock goes
+back, no day starts until the clock passes a new dawn. When the gamerule
+`advance_time` is false, no day starts without a command.
+
 ### Gene flow
 
 Each in-game day, after the decay, each gene in a pool moves 2% of the way
@@ -1919,7 +1929,7 @@ known or a seen family, other than the neutral family.
 
 | File | Contents |
 |---|---|
-| `data/originofspawns/gene_pools.dat` | The gene pools, and the day of the last decay |
+| `data/originofspawns/gene_pools.dat` | The gene pools, the day of the last decay, the day of the evolution, and the clock day of the last dawn |
 | `data/originofspawns/extinctions.dat` | The kills of players of the last 3 days, the extinct species with the day when they come back, and the warnings that the players got |
 | `data/originofspawns/convergences.dat` | The matches of convergent evolution of now |
 | `data/originofspawns/pool_history.dat` | One sample of each pool for each of the last 60 in-game days, with the days when the species was extinct |
