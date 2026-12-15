@@ -1127,6 +1127,12 @@ These types act on a villager. Some also act on other mobs.
 | `morning_drop` | `items`, `chance` | Each morning, the mob drops one random item of the list with the chance |
 | `point_structure` | `structures`, `radius` (`256`), `seconds` (`10`) | One time each day, when a player talks to the villager, it points with particles to the nearest structure of the tag in the radius |
 
+A zombie villager carries the villager genes. It takes its genes from the
+villager pool, and it has no pool of its own: its death and its kills do
+not count. While it is a zombie, only its `attribute`, `damage_taken`,
+`damage_taken_when`, and `cure_reward` effects act. Its marks come from the
+visual `<namespace>:zombie_villager/<gene>`.
+
 A family can list the villager professions that give it 2 points, as the
 `professions` field of the family says. The item tags `#originofspawns:scholar_goods`,
 `#originofspawns:bulk_goods`, `#originofspawns:cooked_food`, `#originofspawns:smith_goods`,
