@@ -46,7 +46,7 @@ This script needs Pillow.
 import json
 import os
 
-from bred_marks import Box, Mark, noise100, put, soft, write_species
+from bred_marks import Box, Mark, noise100, put, soft, vary, write_species
 from make_husk_marks import MODEL_DIR, paint_box, save_model
 from make_zombified_piglin_marks import model_image
 
@@ -128,16 +128,15 @@ def slit_eyes():
 
 
 def pest_patrol():
-    # Dark rings round the tail: four dark rings go round the base of the
-    # tail.
-    dark = Mark(DARK, alpha=210)
-    # Pale rows between the dark rings, so that the rings read on a dark and
-    # on a striped tail.
-    pale = Mark(PALE, alpha=200)
-    for r in (1, 3, 5, 7):
+    # Dark rings round the tail: three dark rings at uneven gaps cross the
+    # base of the tail, with soft, paler fur beside some of them.
+    dark = Mark(DARK, alpha=205)
+    pale = Mark(PALE, alpha=170)
+    for r in (1, 4, 6):
         put(dark, ring(TAIL_BASE, r))
-        put(pale, ring(TAIL_BASE, r - 1))
-    return [dark, pale]
+    for r in (2, 7):
+        put(pale, ring(TAIL_BASE, r))
+    return [vary(dark, 0.25, 2701), vary(pale, 0.25, 2702)]
 
 
 # The Gifter genes.
@@ -170,12 +169,12 @@ def moonlit_gift():
     dark = Mark(DARK, alpha=215)
     for c, r in ((0, 2), (0, 3), (0, 4), (1, 1), (2, 2), (3, 1), (4, 2), (4, 3), (4, 4)):
         dark.put(HEAD.at("top", c, r))
-    # The legs of the "M" run down the high row of the sides of the head,
-    # dark and pale in turn, so that they read on a dark and on a light cat.
-    pale = Mark(PALE, alpha=200)
-    for c in range(5):
-        put(dark if c % 2 == 0 else pale, HEAD.side(c, 0, "front"))
-    return [dark, pale]
+    # The legs of the "M" run down the high row of the sides of the head:
+    # dark strokes, with a soft dark between them.
+    soft_dark = Mark(DARK, alpha=110)
+    put(dark, HEAD.side(0, 0, "front") + HEAD.side(2, 0, "front") + HEAD.side(4, 0, "front"))
+    put(soft_dark, HEAD.side(1, 0, "front") + HEAD.side(3, 0, "front"))
+    return [vary(dark, 0.2, 2801), soft_dark]
 
 
 # The Hisser genes.
@@ -264,29 +263,42 @@ def nine_lives():
 
 
 def tree_leap():
-    # Dark stripes on the legs: dark bands go round the high rows of the
-    # legs, two on each front leg and two on each hind leg.
-    dark = Mark(DARK, alpha=205)
-    # Pale rows between the dark stripes, so that they read on a dark and on
-    # a striped cat.
-    pale = Mark(PALE, alpha=190)
-    for r in (1, 4):
-        put(dark, ring(FRONT_LEG, r))
-    put(pale, ring(FRONT_LEG, 2) + ring(FRONT_LEG, 3))
-    for r in (0, 2):
-        put(dark, ring(HIND_LEG, r))
-        put(pale, ring(HIND_LEG, r + 1))
-    return [dark, pale]
+    # Dark stripes on the legs: uneven dark stripes cross the high rows of
+    # the four legs, each broken in places, with soft, paler fur between
+    # them, so that they read on a dark and on a striped cat.
+    dark = Mark(DARK, alpha=200)
+    soft_dark = Mark(DARK, alpha=120)
+    pale = Mark(PALE, alpha=170)
+    for box, rows in ((FRONT_LEG, (1, 4)), (HIND_LEG, (0, 2))):
+        for r in rows:
+            for p in ring(box, r):
+                (dark if noise100(*p, 2601) < 75 else soft_dark).put(p)
+        for r in range(rows[0] + 1, rows[1]):
+            put(pale, [p for p in ring(box, r) if noise100(*p, 2602) < 70])
+    put(pale, [p for p in ring(HIND_LEG, 3) if noise100(*p, 2603) < 60])
+    return [vary(dark, 0.3, 2604), soft_dark, vary(pale, 0.25, 2605)]
 
 
 def ambush_perch():
-    # Dark stripes across the back: four dark stripes cross the back half
-    # of the back, and they run down the high columns of the sides.
-    dark = Mark(DARK, alpha=205)
-    for r in (8, 10, 12, 14):
-        put(dark, [back(c, r) for c in range(4)])
-        put(dark, flank(0, r) + flank(1, r) + flank(2, r + 1))
-    return [dark]
+    # Dark, wavy stripes on the back half, as a tabby: dark stripes cross
+    # rows 8 to 15 of the back and run down the high columns of the sides.
+    # Each stripe wanders by a row, has an uneven width, and thins out down
+    # the side, so they make no grid.
+    dark = Mark(DARK, alpha=195)
+    soft_dark = Mark(DARK, alpha=110)
+    for r0 in (8, 11, 14):
+        for c in range(4):
+            r = r0 + (1 if noise100(c, r0, 2501) < 35 else 0)
+            if r < 16:
+                put(dark, back(c, r))
+            if noise100(c, r0, 2502) < 40 and r + 1 < 16:
+                put(soft_dark, back(c, r + 1))
+        for c in range(3):
+            r = r0 + (1 if noise100(c + 4, r0, 2503) < 40 else 0) + (1 if c == 2 else 0)
+            if r < 16 and noise100(c, r, 2504) < 100 - 25 * c:
+                put(dark if c < 2 else soft_dark, flank(c, r))
+    soft_dark.pixels = {p: g for p, g in soft_dark.pixels.items() if p not in dark.pixels}
+    return [vary(dark, 0.3, 2505), soft_dark]
 
 
 # The gene models. On the bone body, the body turns by 90 degrees round x:

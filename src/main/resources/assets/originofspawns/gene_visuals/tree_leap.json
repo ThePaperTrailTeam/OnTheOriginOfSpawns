@@ -12,6 +12,13 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/tree_leap_1.png",
+				"tint": "#4F4751"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tree_leap_2.png",
 				"tint": "#DED5C4"
 			}
 		}

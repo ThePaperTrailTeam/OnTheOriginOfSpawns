@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/moonlit_gift_1.png",
-				"tint": "#DED5C4"
+				"tint": "#4F4751"
 			}
 		}
 	]
