@@ -288,6 +288,7 @@ public abstract class LivingEntityMixin {
 				io.github.stivengjekaj.originofspawns.evolution.GeneFarm.tick(mob, level);
 				if (mob.tickCount % 20 == 0) {
 					Evolution.trackSpotter(mob, level);
+					io.github.stivengjekaj.originofspawns.evolution.KinGroups.tick(mob, level);
 				}
 				if (mob.tickCount % 10 == 0) {
 					Evolution.trackLooks(mob, level);

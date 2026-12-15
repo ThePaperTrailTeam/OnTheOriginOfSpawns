@@ -794,6 +794,20 @@ public final class ModAttachments {
 	public static final AttachmentType<Integer> SHEAR_CUTS =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("shear_cuts"), com.mojang.serialization.Codec.INT);
 
+	/**
+	 * The kin group of the mob. The mobs of one spawn pack, one brood, or the same parents share it. The code calls it
+	 * {@code kin_group}, because the data folder {@code kin} holds the kin species of the border biomes.
+	 */
+	public static final AttachmentType<Long> KIN_GROUP =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("kin_group"), com.mojang.serialization.Codec.LONG);
+
+	/**
+	 * The kin help of the mob: the player that it helps against, the end of the help, and the end of its cooldown.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.KinGroups.Help> KIN_HELP =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("kin_help"),
+					io.github.stivengjekaj.originofspawns.evolution.KinGroups.Help.CODEC);
+
 	private ModAttachments() {
 	}
 

@@ -78,6 +78,8 @@ public final class Breeding {
 		}
 		baby.removeAttached(ModAttachments.PARENTS);
 		Pedigree.onBorn(baby, level, parents.first(), parents.second());
+		KinGroups.onBorn(baby, level, level.getEntity(parents.first()) instanceof Mob a ? a : null,
+				level.getEntity(parents.second()) instanceof Mob b ? b : null);
 		CarriedGenes first = genesOf(level.getEntity(parents.first()));
 		CarriedGenes second = genesOf(level.getEntity(parents.second()));
 		if (first == null) {

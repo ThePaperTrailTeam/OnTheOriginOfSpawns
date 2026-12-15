@@ -117,6 +117,10 @@ public final class Evolution {
 		ServerLivingEntityEvents.AFTER_DEATH.register(Evolution::onDeath);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
 			GeneCombat.onHurt(entity, source);
+			if (!blocked && damageTaken > 0.0F && entity instanceof Mob hurt && source.getEntity() instanceof Player player
+					&& hurt.level() instanceof ServerLevel level) {
+				KinGroups.onPlayerHurt(hurt, player, level);
+			}
 			GeneFarm.onHurt(entity, source);
 			if (!blocked && damageTaken > 0.0F && source.getEntity() instanceof ServerPlayer fighter && fighter != entity) {
 				io.github.stivengjekaj.originofspawns.player.PlayerActivities.record(fighter,
@@ -216,6 +220,10 @@ public final class Evolution {
 				EntitySpawnReason reason = mob.getAttachedOrElse(ModAttachments.SPAWN_REASON, EntitySpawnReason.LOAD);
 				GeneBehaviors.onSpawn(mob, level, reason);
 				GeneWild.onSpawn(mob, reason);
+			}
+			// A new mob joins the kin group of its spawn pack, or starts its own. A bred baby joined its parents.
+			if (mob.hasAttached(ModAttachments.SPAWN_REASON)) {
+				KinGroups.onSpawn(mob, level, mob.getAttached(ModAttachments.SPAWN_REASON));
 			}
 		}
 		// The genes exist now, so the captain of a new patrol or raid wave can be chosen.
@@ -692,6 +700,9 @@ public final class Evolution {
 		}
 		if (source.getEntity() instanceof Mob killer && killer != mob && isMobKill(killer, mob)) {
 			facts.add(DeathCondition.PREDATOR);
+		}
+		if (KinGroups.diedHelping(mob, now)) {
+			facts.add(DeathCondition.KIN);
 		}
 		if (source.getEntity() instanceof Player || source.getEntity() instanceof Mob killer && playerControls(killer)) {
 			facts.add(DeathCondition.PLAYER);

@@ -116,9 +116,13 @@ public enum DeathCondition implements StringRepresentable {
 	 */
 	HEART_TRAIL,
 	/**
-	 * A mob that is not a player killed the mob.
+	 * A mob of another species that no player controls killed the mob.
 	 */
 	PREDATOR,
+	/**
+	 * The mob died while it helped its kin against a player, or in the 5 seconds after its help ended.
+	 */
+	KIN,
 	/**
 	 * Fire or lava killed the mob, or it died in a hot biome or in the Nether.
 	 */
