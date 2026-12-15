@@ -687,13 +687,20 @@ def stand_ground():
 
 def bracer():
     # Thick leather bracers: the forearms (rows 5 to 9, and the crossed
-    # forearms) are brown leather, with pale laces that cross on the front.
-    leather = Mark("#6A4428")
-    lace = Mark("#C8A878")
+    # forearms) are tan leather, lighter than the dark coat, so that they
+    # read by value. The top and the low rows are a darker, worn edge, broken
+    # at uneven places. A pale lace zigzags up the middle of the front.
+    leather = Mark("#946238")
+    edge = Mark("#5A3820")
+    lace = Mark("#D8BC8A")
     for x, y, face, col, row in sleeve_pixels(5, 9):
-        crossed = face == "front" and (col + row) % 3 == 0
-        (lace if crossed else leather).put((x, y))
-    return [leather, lace]
+        if face == "front" and col == (1 if row % 2 else 2):
+            lace.put((x, y), 225 + noise100(x, y, 4511) * 30 // 100)
+        elif row in (5, 9) and noise100(x, y, 4512) < 70:
+            edge.put((x, y), 215 + noise100(x, y, 4513) * 40 // 100)
+        else:
+            leather.put((x, y), 210 + noise100(x, y, 4514) * 45 // 100)
+    return [leather, edge, lace]
 
 
 def alarm_bell():

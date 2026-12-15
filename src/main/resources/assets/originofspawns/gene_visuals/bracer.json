@@ -5,14 +5,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bracer_0.png",
-				"tint": "#6A4428"
+				"tint": "#946238"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bracer_1.png",
-				"tint": "#C8A878"
+				"tint": "#5A3820"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bracer_2.png",
+				"tint": "#D8BC8A"
 			}
 		}
 	]
