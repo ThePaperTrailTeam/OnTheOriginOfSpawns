@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/ender_dragon.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_breath_0.png",
+				"tint": "#C040F0"
+			}
+		}
+	],
+	"model": "originofspawns:wide_breath_glow"
+}

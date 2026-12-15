@@ -1,0 +1,142 @@
+{
+	"texture": "originofspawns:textures/entity/dive_strike_spikes.png",
+	"texture_width": 32,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "tail11",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				-1,
+				4
+			],
+			"size": [
+				2,
+				2,
+				14
+			],
+			"pivot": [
+				0,
+				0,
+				4
+			],
+			"rotation": [
+				0,
+				0,
+				0
+			]
+		},
+		{
+			"bone": "tail11",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				-1,
+				4
+			],
+			"size": [
+				2,
+				2,
+				14
+			],
+			"pivot": [
+				0,
+				0,
+				4
+			],
+			"rotation": [
+				-25,
+				0,
+				0
+			]
+		},
+		{
+			"bone": "tail11",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				-1,
+				4
+			],
+			"size": [
+				2,
+				2,
+				14
+			],
+			"pivot": [
+				0,
+				0,
+				4
+			],
+			"rotation": [
+				25,
+				0,
+				0
+			]
+		},
+		{
+			"bone": "tail11",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				-1,
+				4
+			],
+			"size": [
+				2,
+				2,
+				14
+			],
+			"pivot": [
+				0,
+				0,
+				4
+			],
+			"rotation": [
+				0,
+				-25,
+				0
+			]
+		},
+		{
+			"bone": "tail11",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				-1,
+				4
+			],
+			"size": [
+				2,
+				2,
+				14
+			],
+			"pivot": [
+				0,
+				0,
+				4
+			],
+			"rotation": [
+				0,
+				25,
+				0
+			]
+		}
+	]
+}

@@ -1,0 +1,231 @@
+{
+	"texture": "originofspawns:textures/entity/crystal_regrowth_shards.png",
+	"texture_width": 32,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-10,
+				-4,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				-8.5,
+				0,
+				-16
+			],
+			"rotation": [
+				-20,
+				0,
+				-25
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-1,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				-2.5,
+				3,
+				-16
+			],
+			"rotation": [
+				-35,
+				0,
+				5
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				3,
+				-3,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				4.5,
+				1,
+				-16
+			],
+			"rotation": [
+				-25,
+				0,
+				20
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				8,
+				-7,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				9.5,
+				-3,
+				-16
+			],
+			"rotation": [
+				-15,
+				0,
+				30
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-7,
+				-10,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				-5.5,
+				-6,
+				-16
+			],
+			"rotation": [
+				-45,
+				0,
+				-10
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				1,
+				-12,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				2.5,
+				-8,
+				-16
+			],
+			"rotation": [
+				-40,
+				0,
+				10
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-13,
+				-14,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				-11.5,
+				-10,
+				-16
+			],
+			"rotation": [
+				-10,
+				0,
+				-60
+			]
+		},
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				11,
+				-14,
+				-20
+			],
+			"size": [
+				3,
+				9,
+				3
+			],
+			"glow": true,
+			"pivot": [
+				12.5,
+				-10,
+				-16
+			],
+			"rotation": [
+				-10,
+				0,
+				60
+			]
+		}
+	]
+}

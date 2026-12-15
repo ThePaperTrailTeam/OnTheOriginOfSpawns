@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/ender_dragon.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crystal_regrowth_0.png",
+				"tint": "#F070C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crystal_regrowth_1.png",
+				"tint": "#5A1040"
+			}
+		}
+	],
+	"model": "originofspawns:crystal_regrowth_shards"
+}

@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/ender_dragon.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dive_strike_0.png",
+				"tint": "#D8D4E0"
+			}
+		}
+	],
+	"model": "originofspawns:dive_strike_spikes"
+}
