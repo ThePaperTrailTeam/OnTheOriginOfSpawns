@@ -168,7 +168,7 @@ const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the fi
     <section class="section" id="perks">
       <div class="section-head">
         <h2>The {p.perks.length} perks</h2>
-        <p>A perk goes in a slot from 2 to 8. Each perk has a gain and a cost. A perk costs {xpLevels.join(", ").replace(/, (?=[^,]*$)/, ", or ")} XP levels. To remove a perk costs nothing. To put a perk in a slot costs its full XP cost each time. A Lamarck player pays no XP.</p>
+        <p>A perk goes in a slot from 2 to 8. Each perk has a gain and a cost. A perk costs {xpLevels.join(", ").replace(/, (?=[^,]*$)/, ", or ")} XP levels. To remove a perk costs nothing. To put a perk in a slot costs its full XP cost each time. A Lamarck player pays no XP. The {p.perks.filter((x) => x.lastTier).length} perks of the last tier open with your first complete species. See <a href={url("end-game/#last-tier")}>the end game</a>.</p>
       </div>
       <div class="callout pairs">
         <h4>Pairs that cannot go together</h4>
@@ -179,13 +179,15 @@ const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the fi
           <article class="card tight perk" id={`perk-${x.id}`}>
             <div class="perk-head">
               <span class="mc-slot sm"><img src={url(`img/player/perk/${x.id}.png`)} alt="" width="22" height="22" /></span>
-              <h3>{x.name}</h3>
+              <h3>{x.name}{x.lastTier && <span class="tier"> Last tier</span>}</h3>
               <span class="xp-cost" title={`${x.xp} XP levels`}>{x.xp}</span>
             </div>
             <p class="small"><span class="gain">+</span> {x.gain}</p>
             <p class="small"><span class="cost">-</span> {x.cost}</p>
             {x.not.length > 0 && <p class="small muted">Not with {x.not.map((o) => perkName[o]).join(", ")}.</p>}
-            <p class="small muted">The mobs counter it as <code>{x.pressure}</code>: {x.reason.charAt(0).toLowerCase() + x.reason.slice(1)}.</p>
+            {x.pressure
+              ? <p class="small muted">The mobs counter it as <code>{x.pressure}</code>: {x.reason.charAt(0).toLowerCase() + x.reason.slice(1)}.</p>
+              : <p class="small muted">The mobs get no pressure from it.</p>}
           </article>
         ))}
       </div>
@@ -238,6 +240,7 @@ const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the fi
   .short a { font-size: var(--fs-sm); font-style: italic; margin-left: 4px; }
   .note { margin-top: var(--s-4); max-width: 80ch; }
   .more { margin-top: var(--s-4); }
+  .tier { font-family: var(--font-caps); font-size: var(--fs-sm); color: #b8860b; }
   .nowrap { white-space: nowrap; }
   .pix { image-rendering: pixelated; vertical-align: -3px; }
   .quote { margin: 0 0 var(--s-4); font-family: var(--font-display); font-size: var(--fs-lg); }

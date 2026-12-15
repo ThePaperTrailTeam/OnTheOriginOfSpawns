@@ -585,6 +585,7 @@ const perkList = perkRows.map((r) => {
     gain: t(`perk.${NS}.${id}.gain`),
     cost: t(`perk.${NS}.${id}.cost`),
     not: (json.incompatible_with || []).map(short),
+    lastTier: json.last_tier === true,
     pressure,
     reason: perkPressureRows.find((p) => p.Perk === r.Perk)?.Reason || "",
   };
