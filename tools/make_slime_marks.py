@@ -173,8 +173,10 @@ def mother_gel_model():
     # corners. On the bone cube, the gel is from y 16 to 24 and from x and z
     # -4 to 4, and the core is from -3 to 3.
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 2, 2, 2, lambda face, x, y: "#10300C" if face == "front" and y == 0 and x == 1
-              else "#2E7A22")
+    # The cubes are darker than the gel, with a pale rim on their top row, so
+    # that they read by value through the gel.
+    paint_box(im, 0, 0, 2, 2, 2, lambda face, x, y: "#0C2408" if face == "front" and y == 0 and x == 1
+              else "#B4E89C" if y == 0 and face != "bottom" else "#1E5216")
     parts = [{"bone": "cube", "uv": [0, 0], "from": [x, y, z], "size": [2, 2, 2], "inflate": -0.25}
              for x, y, z in ((-3.9, 16.2, -3.9), (1.9, 17.2, -3.9), (-3.9, 21.9, 1.9), (1.9, 21.9, 1.9))]
     save_model("mother_gel_cubes", im, parts)
