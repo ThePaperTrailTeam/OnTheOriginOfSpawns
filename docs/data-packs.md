@@ -267,6 +267,10 @@ The states for `when` are:
 | `lush_cave` | The mob is in a lush cave |
 | `on_lily_pad` | The mob sits on a lily pad |
 | `mossy_biome` | The mob is in a lush cave, a jungle, or a forest |
+| `rolled_up` | An armadillo is rolled up, or it rolls up or out |
+| `just_unrolled` | An armadillo unrolled in the last 3 seconds |
+| `still_in_day` | It is day, and the mob does not move |
+| `scrubland` | The mob is in a savanna or a badlands biome |
 
 #### Hits
 
@@ -994,6 +998,17 @@ player).
 | `scent_find` | `radius` | A sniffer walks to suspicious sand or gravel in the radius and sniffs at it. It does not dig it |
 | `moss_spread` | `interval_seconds` | Each interval, the dirt or stone under the mob turns to moss, under the sky or in a cave |
 | `shove` | `radius`, `push` (`3`), `cooldown_seconds` (`4`) | The mob shoves a hostile mob in the radius away. It hurts no mob |
+| `shed_rate` | `multiplier` | An armadillo drops a scute this many times as often |
+| `brush_drops` | `count` | A brush on an armadillo gives this many scutes more |
+| `roll_time` | `multiplier` | An armadillo stays rolled up this many times as long after the danger goes |
+| `roll_delay` | `seconds` | An armadillo needs this many seconds more to roll up |
+| `bug_lick` | `mobs`, `radius`, `damage` | The mob goes to the mobs in the radius and hits them, one time each second |
+| `mob_aura` | `mobs`, `effect`, `seconds`, `radius` | The mobs in the radius get the effect, each second |
+| `den_run` | `radius`, `seconds` (`10`), `blocks` (`#originofspawns:den_ground`) | Before an armadillo rolls up, it runs to a block of the tag in the radius. On such a block, it digs in |
+
+Changed types: `thorns` takes `when`. `dig_in` takes `blocks`, with the
+default `#originofspawns:warren_ground`. The state `fleeing` also counts a
+scared armadillo and a mob that panics in its brain.
 
 A sniffer egg item keeps its parents and its hatch rate. When a player places
 it, the egg block keeps them, and the snifflet takes their genes.
