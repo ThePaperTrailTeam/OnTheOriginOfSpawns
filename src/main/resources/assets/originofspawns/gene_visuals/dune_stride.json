@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/dune_stride_0.png",
 				"tint": "#4A3428"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dune_stride_1.png",
+				"tint": "#4A3428"
+			}
 		}
 	]
 }

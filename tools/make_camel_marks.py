@@ -46,7 +46,7 @@ This script needs Pillow.
 import json
 import os
 
-from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, write_species
+from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, vary, write_species
 from PIL import Image
 
 from make_husk_marks import MODEL_DIR, paint_box, save_model
@@ -98,28 +98,37 @@ def far_dash():
 
 def quick_recovery():
     # A lean, dark line on the belly: a thin, dark line runs along the
-    # middle of the belly, from the chest to the hind legs.
+    # middle of the belly, from the chest to the hind legs. From the side, it
+    # shows in uneven, broken dashes on the low row of the sides.
     line = Mark(DARK, alpha=200)
     edge = Mark(DEEP, alpha=120)
     for r in range(4, 24):
         put(line, [BODY.at("bottom", 7, r)])
         put(edge, [BODY.at("bottom", 6, r), BODY.at("bottom", 8, r)])
-    # From the side, the line shows on the low row of the sides.
     for c in range(6, 21):
-        put(line, flank(c, 11))
-    return [line, edge]
+        n = noise100(c, 11, 3111)
+        if n < 55:
+            put(line, flank(c, 11))
+        elif n < 80:
+            put(edge, flank(c, 11))
+    return [vary(line, 0.3, 3112), vary(edge, 0.3, 3113)]
 
 
 def dash_kick():
-    # Dark, scuffed knees: the knees are dark on the sides of each leg. The
-    # dark is rough, with a softer row over and under it.
-    dark = Mark(DARK, alpha=190)
-    edge = Mark(DEEP, alpha=120)
+    # Dark, scuffed knees: the knees are dark on the sides of each leg, in a
+    # rough, uneven patch that is darkest on row 10 and breaks up over and
+    # under it.
+    dark = Mark(DARK, alpha=185)
+    edge = Mark(DEEP, alpha=110)
     for x, y in legs((10,), ("right", "left")):
-        dark.put((x, y))
+        (dark if noise100(x, y, 3202) < 80 else edge).put((x, y))
     for x, y in legs((9, 11), ("right", "left")):
-        (dark if noise100(x, y, 3201) < 45 else edge).put((x, y))
-    return [dark, edge]
+        n = noise100(x, y, 3201)
+        if n < 40:
+            dark.put((x, y))
+        elif n < 75:
+            edge.put((x, y))
+    return [vary(dark, 0.3, 3203), vary(edge, 0.3, 3204)]
 
 
 # The Trekker genes.
@@ -206,31 +215,41 @@ def broad_saddle():
 
 def strong_back():
     # A thick, dark ridge on the top of the neck: the crest of the low neck
-    # and the back of the high neck are dark, with a lighter edge.
-    dark = Mark(DARK, alpha=175)
-    edge = Mark(DEEP, alpha=110)
+    # and the back of the high neck are dark, uneven, with a softer edge.
+    # From the side, the ridge shows on the high rows of the low neck and on
+    # the back columns of the high neck, where it breaks up toward its
+    # edges.
+    dark = Mark(DARK, alpha=165)
+    edge = Mark(DEEP, alpha=105)
     for c in range(7):
         for r in range(19):
             (edge if c in (0, 6) else dark).put(LOW_NECK.at("top", c, r))
         for r in range(14):
             (edge if c in (0, 6) else dark).put(HIGH_NECK.at("back", c, r))
-    # From the side, the ridge shows on the high row of the low neck and on
-    # the back column of the high neck.
     for c in range(19):
-        put(dark, LOW_NECK.side(c, 0, "front"))
-        put(edge, LOW_NECK.side(c, 1, "front"))
+        n = noise100(c, 0, 3301)
+        put(dark if n < 65 else edge, LOW_NECK.side(c, 0, "front"))
+        if noise100(c, 1, 3302) < 50:
+            put(edge, LOW_NECK.side(c, 1, "front"))
     for r in range(14):
-        put(dark, HIGH_NECK.side(6, r, "front"))
-        put(edge, HIGH_NECK.side(5, r, "front"))
-    return [dark, edge]
+        n = noise100(6, r, 3303)
+        put(dark if n < 65 else edge, HIGH_NECK.side(6, r, "front"))
+        if noise100(5, r, 3304) < 50:
+            put(edge, HIGH_NECK.side(5, r, "front"))
+    return [vary(dark, 0.35, 3305), vary(edge, 0.35, 3306)]
 
 
 def high_perch():
-    # Pale bands round the top of the legs: rows 1 to 3 of each leg are
-    # pale.
-    band = Mark(PALE, alpha=200)
-    put(band, legs((1, 2, 3)))
-    return [band]
+    # Long, pale upper legs: the high rows of each leg are paler, most at
+    # the top, and the pale breaks up down the leg.
+    band = Mark(WORN, alpha=190)
+    soft_band = Mark(WORN, alpha=110)
+    for rows, share in (((1,), 90), ((2,), 65), ((3,), 35)):
+        for p in legs(rows):
+            n = noise100(*p, 3501)
+            if n < share:
+                (band if n < share - 20 else soft_band).put(p)
+    return [vary(band, 0.25, 3502), soft_band]
 
 
 # The Sandtreader genes.
@@ -263,42 +282,56 @@ def sand_coat():
 
 def dune_stride():
     # Dark socks on all four legs: rows 14 to 17 of each leg are dark, with
-    # a ragged high edge.
-    sock = Mark(DARK, alpha=210)
-    put(sock, ragged(legs(range(14, 18)), legs([14]), 55, 3601))
-    return [sock]
+    # a ragged high edge that reaches up unevenly, and the dark is uneven.
+    sock = Mark(DARK, alpha=205)
+    soft_sock = Mark(DARK, alpha=120)
+    for p in legs(range(15, 18)):
+        sock.put(p)
+    for p in legs((14,)):
+        n = noise100(*p, 3601)
+        if n < 55:
+            sock.put(p)
+        elif n < 85:
+            soft_sock.put(p)
+    for p in legs((13,)):
+        if noise100(*p, 3602) < 25:
+            soft_sock.put(p)
+    return [vary(sock, 0.3, 3603), soft_sock]
 
 
 # The Kicker genes.
 
 def hind_kick():
     # Dark hocks on the hind legs: the back of each hind leg is dark at the
-    # hock, rows 7 to 11, with a soft edge on the sides over the knee.
-    hock = Mark(DARK, alpha=210)
-    edge = Mark(DEEP, alpha=130)
+    # hock, rows 7 to 11, unevenly. From the side, the dark is on the back
+    # column of the sides, rows 5 to 8, over the knee of Dash Kick, and it
+    # breaks up toward its top.
+    hock = Mark(DARK, alpha=200)
+    edge = Mark(DEEP, alpha=120)
     put(hock, legs(range(7, 12), ("back",), HIND_LEGS))
-    # From the side, the dark hock is on the back column of the sides,
-    # rows 5 to 8, over the knee of Dash Kick.
     for b in HIND_LEGS:
         for r in (5, 6, 7, 8):
-            put(hock, [b.at("right", 0, r), b.at("left", 4, r)])
-            put(edge, [b.at("right", 1, r), b.at("left", 3, r)])
-    return [hock, edge]
+            n = noise100(r, 0, 3701)
+            put(hock if r > 5 or n < 50 else edge, [b.at("right", 0, r), b.at("left", 4, r)])
+            if noise100(r, 1, 3702) < 60:
+                put(edge, [b.at("right", 1, r), b.at("left", 3, r)])
+    return [vary(hock, 0.3, 3703), vary(edge, 0.3, 3704)]
 
 
 def knee_calluses():
     # Gray, thick calluses on the knees: the front of each knee is a gray,
-    # rough callus.
-    callus = Mark(GRAY, alpha=215)
-    crack = Mark("#5E564E", alpha=200)
+    # rough callus, uneven, with dark cracks. From the side, the callus
+    # shows on the front column of the sides, over and under the knee of
+    # Dash Kick.
+    callus = Mark(GRAY, alpha=210)
+    crack = Mark("#5E564E", alpha=195)
     for x, y in legs((8, 9, 10, 11), ("front",)):
-        (crack if noise100(x, y, 3701) < 25 else callus).put((x, y))
-    # From the side, the callus shows on the front column of the sides,
-    # over and under the knee of Dash Kick.
+        (crack if noise100(x, y, 3801) < 25 else callus).put((x, y))
     for b in LEGS:
         for r in (7, 8, 12):
-            put(callus, [b.at("right", 4, r), b.at("left", 0, r)])
-    return [callus, crack]
+            if noise100(r, 2, 3802) < 85:
+                put(callus, [b.at("right", 4, r), b.at("left", 0, r)])
+    return [vary(callus, 0.3, 3803), crack]
 
 
 def sour_temper():
