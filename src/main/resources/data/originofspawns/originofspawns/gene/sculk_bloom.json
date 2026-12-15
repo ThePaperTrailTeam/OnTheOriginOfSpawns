@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:warden/darkbringer",
+	"sub_family": "originofspawns:warden/crusher",
+	"gains": [
+		{
+			"type": "sculk_bloom",
+			"radius": 8,
+			"shrieker_seconds": 60
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

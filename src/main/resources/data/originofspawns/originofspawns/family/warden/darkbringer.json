@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:warden",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "darkness_pulse",
+					"radius": 25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -100,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "darkness_pulse",
+					"radius": 30
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -75,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "darkness_pulse",
+					"radius": 40
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -50,
+					"operation": "add_value"
+				}
+			]
+		}
+	]
+}

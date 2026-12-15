@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:warden/crusher",
+	"gains": [
+		{
+			"type": "shield_break",
+			"seconds": 10
+		},
+		{
+			"type": "armor_break",
+			"multiplier": 2,
+			"hits": "melee"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

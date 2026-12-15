@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:warden",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "listen_range",
+					"blocks": 18
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#minecraft:is_projectile",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "listen_range",
+					"blocks": 20
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#minecraft:is_projectile",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "listen_range",
+					"blocks": 24
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken",
+					"damage_types": "#minecraft:is_projectile",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}

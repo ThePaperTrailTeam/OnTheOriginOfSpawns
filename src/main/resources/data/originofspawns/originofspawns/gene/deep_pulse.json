@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:player_death",
+	"family": "originofspawns:warden/darkbringer",
+	"gains": [
+		{
+			"type": "darkness_pulse",
+			"radius": 40,
+			"interval_seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -50,
+			"operation": "add_value"
+		}
+	]
+}

@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:warden/listener",
+	"gains": [
+		{
+			"type": "listen_range",
+			"blocks": 24
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_projectile",
+			"multiplier": 1.1
+		}
+	]
+}

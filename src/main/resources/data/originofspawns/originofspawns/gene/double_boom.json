@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:warden/resonator",
+	"gains": [
+		{
+			"type": "sonic_boom",
+			"rate": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

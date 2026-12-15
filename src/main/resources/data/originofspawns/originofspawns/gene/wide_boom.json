@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:warden/resonator",
+	"sub_family": "originofspawns:warden/darkbringer",
+	"gains": [
+		{
+			"type": "sonic_boom",
+			"width": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -50,
+			"operation": "add_value"
+		}
+	]
+}

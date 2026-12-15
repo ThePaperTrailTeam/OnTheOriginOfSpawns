@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:warden/crusher",
+	"sub_family": "originofspawns:warden/scenter",
+	"gains": [
+		{
+			"type": "burrow_ambush",
+			"seconds": 10,
+			"radius": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:attack_damage",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

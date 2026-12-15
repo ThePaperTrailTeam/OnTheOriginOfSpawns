@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:warden/listener",
+	"sub_family": "originofspawns:warden/scenter",
+	"gains": [
+		{
+			"type": "deep_hearing",
+			"sneak_radius": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "dig_delay",
+			"seconds": 40
+		}
+	]
+}
