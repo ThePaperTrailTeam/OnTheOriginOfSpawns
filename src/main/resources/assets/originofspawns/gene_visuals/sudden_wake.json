@@ -10,6 +10,20 @@
 				"texture": "originofspawns:textures/gene_marks/sudden_wake_0.png",
 				"tint": "#F8E070"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sudden_wake_1.png",
+				"tint": "#F8E070"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sudden_wake_2.png",
+				"tint": "#3A1E34"
+			}
 		}
 	]
 }

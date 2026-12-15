@@ -5,7 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rain_wanderer_0.png",
-				"tint": "#5A4038"
+				"tint": "#4A3430"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rain_wanderer_1.png",
+				"tint": "#D2C3AB"
 			}
 		}
 	]

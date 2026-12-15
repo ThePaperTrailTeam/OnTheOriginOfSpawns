@@ -21,12 +21,15 @@ babies have their own model and show no marks. The parts
 - the tail: a plane of 12 columns and 5 rows. Rows 0 and 4 are its edges.
 Each gene keeps to its own zone, so that the marks stack:
 - The head. Pack Hunt has a stripe down the middle of the top, Cold Pool
-  spots on the outer columns of the top, Hard Bite a mouth line on row 3 of
-  the face, and Sudden Wake the eyes.
+  spots on the outer columns of the top and on rows 0 and 1 of the sides,
+  Hard Bite a mouth line on row 3 of the face and of the sides, and Sudden
+  Wake the eyes and row 2 of the front of the sides.
 - The gills. Warm Bond has the tips, and Neoteny the feathers on the other
   rows and columns.
-- The body. Deep Heal has patches on the back. Swim Partner has a stripe
-  along row 1 of the sides. Long Feint has the belly.
+- The body. Pack Hunt has the middle of the back. Swim Partner has a pale
+  stripe along row 1 of the sides, with a dark row 0 over it. Deep Heal has
+  patches on row 2 of the sides. Long Feint has the belly and row 3 of the
+  sides.
 - The legs. Limb Regrowth has the feet. Rain Wanderer has the high rows.
 - The tail. Guard Swim has the edges, and Drowned Hunter bars across rows 1
   to 3.
@@ -49,6 +52,10 @@ TAIL = Box(2, 19, 0, 5, 12)
 
 DARK = "#3A1E34"
 PALE = "#F6EAEE"
+YELLOW = "#F8E070"
+# The frost spots are darker than the darkest pixel of the mean texture, so
+# that they read on a pale axolotl. They do not move into its value range.
+FROST_GRAY = "#3E5868"
 
 
 def face(c, r):
@@ -93,23 +100,26 @@ def limb_regrowth():
 def neoteny():
     # Long, feathered gills: dark lines run along the gills, so each gill
     # looks like a feather with many thin strands.
-    line = Mark(DARK, alpha=170)
+    # Dark and pale lines in turn, so that the feathers read on a dark and
+    # on a pale axolotl.
+    line = Mark(DARK, alpha=190)
+    lit = Mark(PALE, alpha=190)
     _, inner = gill_cells()
     for x, y in inner:
-        if (x + y) % 2 == 0:
-            line.put((x, y))
-    return [line]
+        (line if (x + y) % 2 == 0 else lit).put((x, y))
+    return [line, lit]
 
 
 def deep_heal():
     # Pale patches on the back: soft, pale patches lie on the back.
-    pale = Mark(PALE, alpha=190)
-    for cc, cr in ((2, 2), (5, 5), (2, 7)):
-        for c in range(8):
-            for r in range(10):
-                if (c - cc) ** 2 + (r - cr) ** 2 <= 2:
-                    pale.put(BODY.at("top", c, r))
-    return [pale]
+    # The patches are on row 2 of the sides: pale, with a deep rim, so that
+    # they read on a dark and on a pale axolotl.
+    pale = Mark(PALE, alpha=215)
+    rim = Mark("#8A4860", alpha=190)
+    for c0 in (2, 6):
+        put(pale, flank(c0, 2) + flank(c0 + 1, 2))
+        put(rim, flank(c0 - 1, 2) + flank(c0 + 2, 2))
+    return [pale, rim]
 
 
 # The Gillhunter genes.
@@ -117,9 +127,11 @@ def deep_heal():
 def hard_bite():
     # A dark, wide mouth line: a dark line runs across row 3 of the face and
     # back along row 3 of the front of the sides of the head.
-    line = Mark(DARK, alpha=165)
+    line = Mark(DARK, alpha=200)
     put(line, [face(c, 3) for c in range(1, 7)])
-    put(line, HEAD.side(0, 3, "front"))
+    # The mouth line runs back along row 3 of the sides of the head.
+    for c in range(4):
+        put(line, HEAD.side(c, 3, "front"))
     return [line]
 
 
@@ -139,6 +151,8 @@ def pack_hunt():
     stripe = Mark(DARK, alpha=210)
     put(stripe, [HEAD.at("top", c, r) for c in (3, 4) for r in range(1, 5)])
     put(stripe, [face(3, 0), face(4, 0)])
+    # The stripe goes on down the middle of the back.
+    put(stripe, [BODY.at("top", c, r) for c in (3, 4) for r in range(10)])
     return [stripe]
 
 
@@ -155,10 +169,12 @@ def warm_bond():
 def swim_partner():
     # A pale stripe along each side: a pale stripe runs along row 1 of each
     # side, from the head to the tail.
-    stripe = Mark(PALE, alpha=210)
+    stripe = Mark(PALE, alpha=215)
+    edge = Mark(DARK, alpha=170)
     for c in range(10):
         put(stripe, flank(c, 1))
-    return [stripe]
+        put(edge, flank(c, 0))
+    return [stripe, edge]
 
 
 def guard_swim():
@@ -180,17 +196,25 @@ def moist_skin():
         for r in range(10):
             if (c + r) % 4 == 0:
                 sheen.put(BODY.at("top", c, r))
+    # Under the sheen, the low row of the sides is a darker, wet shade, so
+    # that the skin also reads as wet on a pale axolotl.
+    wet = Mark(DARK, alpha=110, order=-1)
     for c in range(10):
         if c % 2 == 0:
             put(sheen, flank(c, 0))
-    return [sheen]
+        put(wet, flank(c, 3))
+    return [sheen, wet]
 
 
 def rain_wanderer():
     # Dark, muddy legs: the high rows of the legs are dark brown mud.
-    mud = Mark("#5A4038", alpha=215)
-    put(mud, [p for c in range(3) for r in (0, 1, 2) for p in plane(LEG, ("front", "back"), c, r)])
-    return [mud]
+    # Dark mud with pale, dry flecks, so that it reads on a dark and on a
+    # pale axolotl.
+    mud = Mark("#4A3430", alpha=220)
+    fleck = Mark("#D8C8B0", alpha=215)
+    for x, y in [p for c in range(3) for r in (0, 1, 2) for p in plane(LEG, ("front", "back"), c, r)]:
+        (fleck if noise100(x, y, 7201) < 40 else mud).put((x, y))
+    return [mud, fleck]
 
 
 def cold_pool():
@@ -199,7 +223,13 @@ def cold_pool():
     frost = Mark("#E4F0F4", alpha=215)
     for c, r in ((0, 1), (1, 3), (0, 4), (6, 0), (7, 2), (6, 4)):
         frost.put(HEAD.at("top", c, r))
-    return [frost]
+    # Frost spots also lie on the high rows of the sides of the head: pale,
+    # with blue-gray spots between them, so that they read on a pale
+    # axolotl.
+    gray = Mark(FROST_GRAY, alpha=225)
+    for n, (c, r) in enumerate(((1, 0), (3, 0), (2, 1), (4, 1), (0, 1))):
+        put(gray if n % 2 == 0 else frost, HEAD.side(c, r, "front"))
+    return [frost, gray]
 
 
 # The Feigner genes.
@@ -208,6 +238,9 @@ def long_feint():
     # A pale belly that shows when it rolls over: the belly is pale.
     pale = Mark(PALE, alpha=210)
     put(pale, BODY.cells("bottom"))
+    # From the side, the pale belly shows on the low row of the sides.
+    for c in range(1, 9):
+        put(pale, flank(c, 3))
     return [pale]
 
 
@@ -225,9 +258,15 @@ def mottled_skin():
 def sudden_wake():
     # Bright, pale eyes: the front pixel of each eye is a bright, pale gold,
     # and the dark pixel beside it stays as the pupil.
-    eye = Mark("#F8E070", alpha=235, materials=["eyes"])
+    eye = Mark(YELLOW, alpha=235, materials=["eyes"])
     put(eye, [(5, 8), (12, 8)])
-    return [eye]
+    # The bright eye wraps round onto the front column of the sides of the
+    # head, with a dark rim behind it.
+    side_eye = Mark(YELLOW, alpha=235)
+    rim = Mark(DARK, alpha=200)
+    put(side_eye, HEAD.side(0, 2, "front"))
+    put(rim, HEAD.side(1, 2, "front"))
+    return [eye, side_eye, rim]
 
 
 GENES = {
@@ -241,4 +280,4 @@ GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, {}, REGION_MAP, TEXTURES, "axolotl genes", depth=0.5,
-                  keep=("#F8E070", "#FFE0EC"))
+                  keep=(YELLOW, "#FFE0EC", FROST_GRAY))
