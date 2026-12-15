@@ -56,6 +56,22 @@ public class DisplayCaseClientTest implements FabricClientGameTest {
 				place(level, front.west(2), FossilItem.of(new FossilData(Identifier.withDefaultNamespace("ender_dragon"), "end",
 						3L, FossilKind.COMMON, List.of(), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false)));
 			});
+			// A placed jar with a chicken, on the case of the chicken.
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				ServerLevel level = player.level();
+				BlockPos front = player.blockPosition().south(3);
+				var chicken = EntityTypes.CHICKEN.create(level, EntitySpawnReason.COMMAND);
+				chicken.snapTo(front.getX(), front.getY(), front.getZ());
+				level.addFreshEntity(chicken);
+				SpecimenData data = SpecimenJars.catchMob(level, chicken, SpecimenData.EMPTY);
+				BlockPos jar = front.east(2);
+				level.setBlockAndUpdate(jar.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+				level.setBlockAndUpdate(jar, ModBlocks.SPECIMEN_JAR.defaultBlockState()
+						.setValue(io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlock.CONTENTS, SpecimenData.Contents.MOB));
+				((io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlockEntity) level.getBlockEntity(jar)).setData(data);
+				level.sendBlockUpdated(jar, level.getBlockState(jar), level.getBlockState(jar), 3);
+			});
 			context.waitTicks(40);
 			context.takeScreenshot("display_cases");
 			// The screens of the sequencer and the lab, with items in their slots.
