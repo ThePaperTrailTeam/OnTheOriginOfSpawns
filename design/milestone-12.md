@@ -18,8 +18,8 @@ other mods of a pack.
     that changed the most, with their main gene and family, in the style of a
     plate of a natural history book.
 - A button on the first page of the notebook does the same export.
-- The export holds no player names unless the world option "Names in export"
-  is on.
+- The export holds no player names unless the gamerule
+  `originofspawns:names_in_export` is on.
 
 ## Seasons
 
