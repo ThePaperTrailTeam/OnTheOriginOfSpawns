@@ -515,7 +515,9 @@ public sealed interface GeneEffect {
 			Map.entry("night_wander", NightWander.CODEC),
 			Map.entry("rare_gift", RareGift.CODEC),
 			Map.entry("daily_gift", DailyGift.CODEC),
-			Map.entry("kill_gift", KillGift.CODEC)
+			Map.entry("kill_gift", KillGift.CODEC),
+			Map.entry("strike_from_above", StrikeFromAbove.CODEC),
+			Map.entry("rest_rate", RestRate.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -978,7 +980,12 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a desert or a badlands biome.
 		 */
-		DESERT;
+		DESERT,
+		/**
+		 * The mob stands on the ground, and the four blocks next to the block under it are solid. The mob is not on an
+		 * edge or a perch.
+		 */
+		FLAT_GROUND;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -8982,6 +8989,39 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "kill_gift";
+		}
+	}
+
+	/**
+	 * A hit of the mob does extra damage when the mob is in the air, and its feet are at least the height above the feet
+	 * of the victim. A pounce from a perch is such a hit. Values from the cat design:
+	 * 1. Perchers: 1, 2, and 3 extra, from 0.25 blocks.
+	 * 2. Ambush Perch: 2 extra, from 2 blocks.
+	 */
+	record StrikeFromAbove(float extra, float minHeight) implements GeneEffect {
+		public static final MapCodec<StrikeFromAbove> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 100.0F).fieldOf("extra").forGetter(StrikeFromAbove::extra),
+				Codec.floatRange(0.0F, 32.0F).optionalFieldOf("min_height", 0.25F).forGetter(StrikeFromAbove::minHeight)
+		).apply(instance, StrikeFromAbove::new));
+
+		@Override
+		public String type() {
+			return "strike_from_above";
+		}
+	}
+
+	/**
+	 * Divides the wait of the mob between two rests on a bed, a chest, or a furnace by the multiplier. A cat with the
+	 * multiplier 2 rests on these blocks two times as often. Purr of the cat design: 2.
+	 */
+	record RestRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<RestRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 20.0F).fieldOf("multiplier").forGetter(RestRate::multiplier)
+		).apply(instance, RestRate::new));
+
+		@Override
+		public String type() {
+			return "rest_rate";
 		}
 	}
 }

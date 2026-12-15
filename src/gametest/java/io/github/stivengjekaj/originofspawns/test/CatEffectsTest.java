@@ -136,4 +136,32 @@ public class CatEffectsTest {
 				player.getBoundingBox().inflate(1.0)).size(), 1, "the gift lies at the owner");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPercherHitsHarderFromAboveAndRestsMoreOften(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cat cat = cat(helper, new BlockPos(1, 4, 1), "test_cat_percher");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
+		// A mob with no AI has no physics, so the cat stays in the air 3 blocks above the zombie.
+		helper.assertValueEqual(GeneCombat.modifyDamage(zombie, level.damageSources().mobAttack(cat), 2.0F), 5.0F,
+				"3 more damage from 3 blocks above");
+		cat.snapTo(cat.getX(), zombie.getY() + 1.0, cat.getZ());
+		helper.assertValueEqual(GeneCombat.modifyDamage(zombie, level.damageSources().mobAttack(cat), 2.0F), 2.0F,
+				"no more damage from 1 block above");
+		helper.assertValueEqual(GeneBehaviors.restDelay(cat, 400), 200, "two times as often");
+		helper.assertValueEqual(GeneBehaviors.restDelay(cat(helper, new BlockPos(3, 1, 3)), 400), 400, "a plain cat");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void flatGroundIsFalseOnAnEdge(GameTestHelper helper) {
+		Cat flat = helper.spawnWithNoFreeWill(EntityTypes.CAT, new BlockPos(2, 1, 2));
+		helper.setBlock(new BlockPos(5, 1, 5), net.minecraft.world.level.block.Blocks.STONE);
+		Cat edge = helper.spawnWithNoFreeWill(EntityTypes.CAT, new BlockPos(5, 2, 5));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(flat.onGround() && edge.onGround(), "both cats stand");
+			helper.assertTrue(GeneCombat.test(flat, GeneEffect.When.FLAT_GROUND), "flat ground");
+			helper.assertFalse(GeneCombat.test(edge, GeneEffect.When.FLAT_GROUND), "a cat on a block is on an edge");
+		});
+	}
 }

@@ -113,6 +113,20 @@ public final class GeneCombat {
 	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CAMEL_SAND = net.minecraft.tags.TagKey.create(
 			net.minecraft.core.registries.Registries.BLOCK, OriginOfSpawns.id("camel_sand"));
 
+	private static boolean flatGround(LivingEntity entity) {
+		if (!entity.onGround()) {
+			return false;
+		}
+		net.minecraft.core.BlockPos below = entity.getBlockPosBelowThatAffectsMyMovement();
+		for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			net.minecraft.core.BlockPos side = below.relative(direction);
+			if (!entity.level().getBlockState(side).isFaceSturdy(entity.level(), side, net.minecraft.core.Direction.UP)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	private static boolean onCamelSand(LivingEntity entity) {
 		return entity.level().getBlockState(entity.getBlockPosBelowThatAffectsMyMovement()).is(CAMEL_SAND);
 	}
@@ -249,6 +263,7 @@ public final class GeneCombat {
 					&& chested.hasChest();
 			case ON_CAMEL_SAND -> onCamelSand(entity);
 			case OFF_CAMEL_SAND -> !onCamelSand(entity);
+			case FLAT_GROUND -> flatGround(entity);
 			case DESERT -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.DESERT)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)
@@ -842,6 +857,8 @@ public final class GeneCombat {
 					case GeneEffect.FangDamage fang when source.getDirectEntity() instanceof EvokerFangs
 							&& fang.targets().map(tag -> victim.getType().builtInRegistryHolder().is(tag)).orElse(true) ->
 							result *= fang.multiplier();
+					case GeneEffect.StrikeFromAbove strike when source.getDirectEntity() == attacker && !attacker.onGround()
+							&& attacker.getY() - victim.getY() >= strike.minHeight() -> result += strike.extra();
 					case GeneEffect.DamageTo damageTo when victim.getType().builtInRegistryHolder().is(damageTo.targets()) -> {
 						result = (result + damageTo.extra()) * damageTo.multiplier();
 						if (damageTo.fireSeconds() > 0.0F) {

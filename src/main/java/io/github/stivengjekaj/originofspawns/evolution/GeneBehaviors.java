@@ -3236,4 +3236,12 @@ public final class GeneBehaviors {
 		}
 		return next;
 	}
+
+	/**
+	 * Returns the wait of the mob before its next rest on a bed, a chest, or a furnace, divided by its rest rate.
+	 */
+	public static int restDelay(net.minecraft.world.entity.Mob mob, int ticks) {
+		return GeneEffects.of(mob).filter(GeneEffect.RestRate.class::isInstance).map(GeneEffect.RestRate.class::cast)
+				.findFirst().map(rate -> Math.max(1, Math.round(ticks / rate.multiplier()))).orElse(ticks);
+	}
 }
