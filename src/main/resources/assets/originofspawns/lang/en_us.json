@@ -7490,7 +7490,7 @@
 	"screen.originofspawns.notebook.family_tree.perks_at_death": "Perks at death:",
 	"screen.originofspawns.notebook.family_tree.perks_now": "Perks now:",
 	"screen.originofspawns.notebook.family_tree.no_perks": "No perks",
-	"screen.originofspawns.notebook.family_tree.mutation": "* a mutation",
+	"screen.originofspawns.notebook.family_tree.mutation": "a mutation",
 	"screen.originofspawns.notebook.family_tree.cause": "Cause of death:",
 	"screen.originofspawns.notebook.family_tree.cause.mob": "Slain by %1$s of the %2$s family.",
 	"screen.originofspawns.notebook.family_tree.lineage_ended": "The lineage ends here.",

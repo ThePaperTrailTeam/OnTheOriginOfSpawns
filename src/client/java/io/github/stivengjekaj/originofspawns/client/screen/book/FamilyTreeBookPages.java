@@ -27,7 +27,9 @@ import net.minecraft.resources.Identifier;
 public class FamilyTreeBookPages {
 	private static final String KEYS = WorldPages.KEYS + "family_tree.";
 	private static final int LINE = 10;
-	private static final int FACE = 16;
+	private static final int FACE = BookArt.PORTRAIT_SIZE;
+	/** The head goes inside the portrait frame, 2 pixels from its edge. */
+	private static final int HEAD = 16;
 
 	private static int lineIndex = -1;
 	private static int generation = -1;
@@ -75,20 +77,40 @@ public class FamilyTreeBookPages {
 	}
 
 	/**
+	 * One line under the name of a generation, and if it names a perk that came from a mutation.
+	 */
+	private record Under(String text, boolean mutation) {
+	}
+
+	/**
 	 * Returns the lines under the name of a generation: one for each perk that went on, or one for "living" or "No
 	 * perks".
 	 */
-	private static List<String> under(PlayerLineages.Line line, int index) {
+	private static List<Under> under(PlayerLineages.Line line, int index) {
 		PlayerLineages.Generation one = line.generations().get(index);
 		if (one.living()) {
-			return List.of(Component.translatable(KEYS + "living").getString());
+			return List.of(new Under(Component.translatable(KEYS + "living").getString(), false));
 		}
 		if (one.passed().isEmpty()) {
-			return List.of(Component.translatable(KEYS + "no_perks").getString());
+			return List.of(new Under(Component.translatable(KEYS + "no_perks").getString(), false));
 		}
 		List<Identifier> mutations = nextMutations(line, index);
-		return one.passed().stream().map(perk -> Component.translatable(PlayerNames.perkKey(perk)).getString()
-				+ (mutations.contains(perk) ? " *" : "")).toList();
+		return one.passed().stream().map(perk -> new Under(Component.translatable(PlayerNames.perkKey(perk)).getString(),
+				mutations.contains(perk))).toList();
+	}
+
+	/**
+	 * Draws a perk name in the width, with the mutation mark after it when the perk came from a mutation.
+	 */
+	private static void perkText(GuiGraphicsExtractor graphics, Font font, String text, boolean mutation, int x, int y,
+			int width, int color) {
+		int room = mutation ? width - BookArt.MUTATION_SIZE - 3 : width;
+		String shown = BookArt.fit(font, text, room);
+		graphics.text(font, shown, x, y, color, false);
+		if (mutation) {
+			BookArt.picture(graphics, BookArt.MUTATION, x + font.width(shown) + 2, y + 1, BookArt.MUTATION_SIZE,
+					BookArt.MUTATION_SIZE);
+		}
 	}
 
 	/**
@@ -203,21 +225,22 @@ public class FamilyTreeBookPages {
 			if (mouseX >= x && mouseX < x + width && mouseY >= row && mouseY < row + height - 2) {
 				graphics.fill(x - 2, row - 1, x + width, row + height - 3, BookArt.HIGHLIGHT);
 			}
-			// The ink line joins this generation to the next.
+			// The ink line joins this generation to the next. Its art is 3 pixels wide, and it tiles down.
 			if (i + 1 < last) {
-				BookArt.line(graphics, x + FACE / 2, row + FACE + 1, x + FACE / 2, row + height - 1, BookArt.INK);
+				BookArt.tile(graphics, BookArt.TREE_LINE, 3, 9, 0, 0, 3, 9, x + FACE / 2 - 1, row + FACE, 3,
+						height - FACE);
 			}
-			BookArt.frame(graphics, x, row, FACE, FACE, BookArt.INK);
+			BookArt.picture(graphics, BookArt.PORTRAIT, x, row, FACE, FACE);
 			var player = Minecraft.getInstance().player;
 			if (player != null) {
-				PlayerFaceExtractor.extractRenderState(graphics, player.getSkin(), x + 1, row + 1, FACE - 2);
+				PlayerFaceExtractor.extractRenderState(graphics, player.getSkin(), x + 2, row + 2, HEAD);
 			}
 			int color = i == selected ? BookArt.INK : BookArt.FADED_INK;
 			graphics.text(font, BookArt.fit(font, name(line, one).getString(), width - FACE - 12), x + FACE + 4, row,
 					color, false);
 			int lineY = row + LINE;
-			for (String text : under(line, i)) {
-				graphics.text(font, BookArt.fit(font, text, width - FACE - 4), x + FACE + 4, lineY, BookArt.PENCIL, false);
+			for (Under text : under(line, i)) {
+				perkText(graphics, font, text.text(), text.mutation(), x + FACE + 4, lineY, width - FACE - 4, BookArt.PENCIL);
 				lineY += LINE;
 			}
 			if (i == selected) {
@@ -267,13 +290,15 @@ public class FamilyTreeBookPages {
 			y += 10;
 		}
 		for (Identifier perk : perks) {
-			String text = Component.translatable(PlayerNames.perkKey(perk)).getString()
-					+ (one.mutations().contains(perk) ? " *" : "");
-			graphics.text(font, BookArt.fit(font, text, width - 4), x + 4, y, BookArt.FADED_INK, false);
+			perkText(graphics, font, Component.translatable(PlayerNames.perkKey(perk)).getString(),
+					one.mutations().contains(perk), x + 4, y, width - 4, BookArt.FADED_INK);
 			y += 10;
 		}
 		if (perks.stream().anyMatch(one.mutations()::contains)) {
-			graphics.text(font, Component.translatable(KEYS + "mutation"), x, y, BookArt.PENCIL, false);
+			// The legend: the mark, then "a mutation".
+			BookArt.picture(graphics, BookArt.MUTATION, x, y + 1, BookArt.MUTATION_SIZE, BookArt.MUTATION_SIZE);
+			graphics.text(font, Component.translatable(KEYS + "mutation"), x + BookArt.MUTATION_SIZE + 3, y,
+					BookArt.PENCIL, false);
 			y += 10;
 		}
 		y += 2;
@@ -290,7 +315,7 @@ public class FamilyTreeBookPages {
 			y += 11;
 		}
 		String note = living ? "living" : last ? "last" : one.number() == 1 ? "first" : "middle";
-		int lines = Math.clamp((screen.contentBottom() - y + 1) / (font.lineHeight + 1), 0, 2);
+		int lines = Math.clamp((screen.contentBottom() - y + 1) / (font.lineHeight + 1), 0, 3);
 		BookArt.wrapped(graphics, font, Component.translatable(KEYS + "note." + note), x, y, width, BookArt.PENCIL, lines);
 	}
 

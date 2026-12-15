@@ -121,6 +121,14 @@ public final class BookArt {
 	public static final Identifier COMPLETE_FRAME = texture("complete/frame");
 	public static final Identifier COMPLETE_SEAL = texture("complete/seal");
 	public static final int SEAL_SIZE = 11;
+	/** The frame of the portrait of a generation, 20 x 20. The head goes at (2, 2). */
+	public static final Identifier PORTRAIT = texture("family_tree/portrait");
+	public static final int PORTRAIT_SIZE = 20;
+	/** The ink line that joins 2 generations, 3 x 9. It tiles down. */
+	public static final Identifier TREE_LINE = texture("family_tree/line");
+	/** The red fork after a perk that came from a mutation, 5 x 5. */
+	public static final Identifier MUTATION = texture("family_tree/mutation");
+	public static final int MUTATION_SIZE = 5;
 	public static final int PLATE_SIZE = 24;
 	public static final int PLATE_BORDER = 4;
 	/** The "v" between the 2 faces of the right page of an arms race: 17 x 9. */

@@ -137,9 +137,9 @@ public final class PlayerLineages extends SavedData {
 	}
 
 	/**
-	 * Puts a new form of the last lineage of the player.
+	 * Puts a new form of the last lineage of the player. A test uses it.
 	 */
-	void replaceLast(UUID player, Line line) {
+	public void replaceLast(UUID player, Line line) {
 		List<Line> own = new ArrayList<>(lines.getOrDefault(player, List.of()));
 		if (own.isEmpty()) {
 			own.add(line);

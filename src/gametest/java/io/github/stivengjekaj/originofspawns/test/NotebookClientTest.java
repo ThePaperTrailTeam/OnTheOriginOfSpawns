@@ -299,20 +299,24 @@ public class NotebookClientTest implements FabricClientGameTest {
 		data.save(player);
 		var lineages = io.github.stivengjekaj.originofspawns.player.PlayerLineages.get(server);
 		if (lineages.linesOf(player.getUUID()).isEmpty()) {
-			// Lineage mode with 3 generations: 2 deaths with 4 perks, then 2 perks.
+			// Lineage mode with 3 generations. Night eyes turned into Bioluminescence in generation II.
 			lineages.setMode(io.github.stivengjekaj.originofspawns.player.PlayerLineages.Mode.ON);
 			lineages.current(player.getUUID(), 4L);
-			PlayerEvolution lined = PlayerEvolution.of(player).copy();
-			lined.openSlots = 5;
-			List<String> perks = List.of("thick_hide", "hollow_bones", "night_eyes", "heat_sink");
-			for (int i = 0; i < perks.size(); i++) {
-				lined.slots.set(i, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id(perks.get(i))), 0L));
-			}
-			lined.save(player);
-			for (int i = 0; i < 2; i++) {
-				io.github.stivengjekaj.originofspawns.player.Offspring.onDeath(player,
-						server.overworld().damageSources().fall(), lineages);
-			}
+			Identifier thick = OriginOfSpawns.id("thick_hide");
+			Identifier bones = OriginOfSpawns.id("hollow_bones");
+			Identifier eyes = OriginOfSpawns.id("night_eyes");
+			Identifier glow = OriginOfSpawns.id("bioluminescence");
+			Identifier heat = OriginOfSpawns.id("heat_sink");
+			Optional<Identifier> gene = Optional.of(OriginOfSpawns.id("stone_sense"));
+			lineages.replaceLast(player.getUUID(), new io.github.stivengjekaj.originofspawns.player.PlayerLineages.Line(1,
+					List.of(new io.github.stivengjekaj.originofspawns.player.PlayerLineages.Generation(1, 4L, 30L, gene, 2,
+							List.of(thick, bones, eyes, heat), List.of(), List.of(glow, heat),
+							Optional.of("Player0 hit the ground too hard"), Optional.empty(), Optional.empty()),
+							new io.github.stivengjekaj.originofspawns.player.PlayerLineages.Generation(2, 30L, 41L, gene, 1,
+									List.of(glow, heat), List.of(glow), List.of(heat), Optional.of("Player0 was slain by Zombie"),
+									Optional.of(ZOMBIE), Optional.of("family.originofspawns.zombie.predator.stalker")),
+							io.github.stivengjekaj.originofspawns.player.PlayerLineages.Generation.born(3, 41L, List.of())),
+					false));
 		}
 	}
 
@@ -439,6 +443,11 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book(client).rebuild();
 		});
 		shoot(context, "book_breeding_family_tree_first" + suffix);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.FamilyTreeBookPages.select(1);
+			book(client).rebuild();
+		});
+		shoot(context, "book_breeding_family_tree_mutation" + suffix);
 		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.FamilyTreeBookPages.select(-1));
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
