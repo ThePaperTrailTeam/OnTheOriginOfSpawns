@@ -104,7 +104,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Big Kindle | Kindler | `predator` | When it breeds, a second kit comes with a 50% chance | 10% less speed | Body: a soft, pale tuft of fur on the chest |
+| Big Kindle | Kindler | `predator` | When it breeds, a second kit comes with a 50% chance | 10% less speed | Body: a soft, pale tuft of fur on the chest. This changes the model |
 | Quick Kits | Kindler | `predator` | Its kits grow up two times as fast | 1 less maximum health | Ears: pink insides of the ears |
 | Warren Digger | Kindler, sub Shadecoat | `cold` | When it flees on grass or dirt, it digs in, and the predators lose it as their target for 5 seconds | It eats carrot crops two times as often | Legs: dirt on the front paws |
 
@@ -112,7 +112,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Long Bound | Bolter | `predator` | Its hops go 30% farther while it flees | 1 less maximum health | Legs: long, dark hind feet |
+| Long Bound | Bolter | `predator` | Its hops go 30% farther while it flees | 1 less maximum health | Legs: long, dark hind feet. This changes the model |
 | Jink | Bolter | `player` | It steps aside from an aimed shot, one time each 6 seconds | 10% less speed while it does not flee | Tail: a bright, pale tail that flashes when it hops |
 | Hare Boxer | Bolter, sub Peltbearer | `predator` | When a fox, a wolf, or a cat attacks it, it strikes back for 2 damage | 1 less maximum health | Legs: dark, strong front legs |
 
