@@ -25,6 +25,7 @@ A death counts for a pressure when it matches all the parts of the pressure.
 | `damage_types` | damage type tag, with `#` | none | The damage types that count for this pressure |
 | `conditions` | list of conditions | `[]` | The conditions of the death that must all be true |
 | `weight` | number, 0 to 10 | `1` | Multiplies the selection rate of each gene that counters this pressure. Use a low weight for an event that occurs many times, for example a trade |
+| `species_weights` | map of species id to number, 0 to 100 | none | A weight for a species in place of `weight`. For example, `{"minecraft:bat": 1}` makes a player kill of a bat count in full |
 
 A pressure needs `damage_types`, `conditions`, or both.
 
