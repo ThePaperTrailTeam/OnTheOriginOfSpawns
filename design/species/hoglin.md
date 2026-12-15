@@ -192,8 +192,9 @@ The visual column gives the region and the mark.
 ## Babies and jockeys
 
 - The vanilla babies stay: 20% of the hoglins spawn as babies, and players
-  can breed hoglins. A baby from breeding gets genes from the pool, as a new
-  mob. The breeding of mobs comes in milestone 6.
+  can breed hoglins. A bred baby takes its genes from its two parents, as
+  [milestone-6.md](../milestone-6.md) says. A natural baby takes its genes
+  from the pool.
 - A baby piglin can ride a hoglin, as in vanilla. It does not get a gene for
   this.
 
