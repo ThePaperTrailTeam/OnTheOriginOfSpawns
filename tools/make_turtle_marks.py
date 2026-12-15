@@ -37,7 +37,7 @@ Domed Shell is a gene model on the bone body: a high dome on the top of the
 shell, with the plates of the shell.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, luma, noise100, put, write_species
+from bred_marks import Box, Mark, luma, noise100, put, vary, write_species
 from make_gene_marks import vanilla
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import model_image
@@ -99,12 +99,16 @@ def large_clutch():
                 rim_mark.put(BELLY.at("front", c, r))
     # From the side, the round belly shows on the middle rows of the sides
     # of the plastron: pale, with a dark rim at each end.
+    # The ends of the patch are ragged, with the rim in some places only.
     for r in range(6, 12):
         for c in range(3):
-            put(pale, BELLY.side(c, r, "front"))
+            if 7 <= r <= 10 or noise100(c, r, 6101) < 65:
+                put(pale, BELLY.side(c, r, "front"))
     for c in range(3):
-        put(rim_mark, BELLY.side(c, 5, "front") + BELLY.side(c, 12, "front"))
-    return [pale, rim_mark]
+        for r in (5, 12):
+            if noise100(c, r, 6102) < 65:
+                put(rim_mark, BELLY.side(c, r, "front"))
+    return [vary(pale, 0.2, 6103), vary(rim_mark, 0.3, 6104)]
 
 
 def deep_nest():
@@ -237,13 +241,14 @@ def serrated_rim():
     # edge, as teeth along the rim.
     dark = Mark(DARK, alpha=215)
     put(dark, rim((4, 5)))
+    # The teeth stand at uneven gaps, so they make no even saw.
     for r in range(20):
-        if r % 2 == 0:
+        if noise100(r, 3, 6801) < 50:
             put(dark, SHELL.side(3, r, "back"))
     for c in range(19):
-        if c % 2 == 0:
+        if noise100(c, 3, 6802) < 50:
             put(dark, [SHELL.at("top", c, 3), SHELL.at("bottom", c, 3)])
-    return [dark]
+    return [vary(dark, 0.25, 6803)]
 
 
 def sun_bask():
