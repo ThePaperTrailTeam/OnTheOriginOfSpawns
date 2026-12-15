@@ -1165,6 +1165,7 @@ follows a player with its food.
 | `mimic_range` | `blocks` | A parrot mimics the hostile mobs in this many blocks. Vanilla mimics in 20 blocks. On a shoulder, it mimics in this range too |
 | `hiss_warning` | `radius` (`4`), `cooldown_seconds` (`5`), `sound` (the creeper hiss), `pitch` (`0.5`), `flee` (`true`) | When a player that is not its owner comes in the radius, the mob plays the sound, and with `flee` a wild mob flies away |
 | `cure_parasite` | `radius` (`4`), `interval_seconds` (`60`) | Each interval, the mob cures the parasite of one mob of another species in the radius |
+| `flee_from` | `mobs`, `radius` (`6`), `speed` (`0.3`) | The mob moves away from the nearest mob of the list in the radius, as a phantom keeps away from a cat |
 | `shoulder_guard` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the damage |
 | `shoulder_glow` | `radius` (`16`), `seconds` (`2`), `interval_seconds` (`10`) | While the parrot sits on the shoulder of a player, the hostile mobs in the radius glow for the seconds, one time each interval |
 | `feather_fall` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the fall damage, and the parrot stays on the shoulder in a fall |
@@ -1981,7 +1982,9 @@ These rules come from milestone 8. The numbers are first drafts.
   for each gene in its own major family, and 1 point for the nearest. A
   display gene of one parent goes to the baby with a chance of 65%. A mob
   with a display gene takes 15% more damage from projectiles, and the mob
-  info panel shows it from 48 blocks.
+  info panel shows it from 48 blocks. When a player kills a mob with a
+  projectile, each display gene of the mob loses one selection step in its
+  pool. Villagers that breed with no player pick mates in the same way.
 - **Vestigial genes.** A gene that was at 30% or more in the last 60 days
   and falls under 5% becomes vestigial in its pool for 30 days, or until it
   is back at 15%. Under its own pressure it rises 2 times faster. A new mob
@@ -1996,11 +1999,11 @@ These rules come from milestone 8. The numbers are first drafts.
 - **Parasites.** A parasite is a state of a mob. Each species with a pool
   has one kind. A mob with a parasite has 20% less maximum health and moves
   10% slower. Each 1200 ticks, a parasite jumps to one mob of the same
-  species in 4 blocks, with a chance of 10%, or 30% when 8 or more mobs of
+  species in 4 blocks, with a chance of 3.3%, or 10% when 8 or more mobs of
   the species are in 8 blocks. A group of 12 or more mobs of one species in
   8 blocks with no parasite gets one, with a chance of 5% each 1200 ticks.
-  Each counter gene halves the chance, for 2 genes at most, and a mob with a
-  counter gene loses its parasite after 24000 ticks. A milk bucket cures a
+  Each counter gene divides the chance by 8, for 2 genes at most, and a mob
+  with a counter gene loses its parasite after 24000 ticks. A milk bucket cures a
   mob. The gamerule `originofspawns:parasites` turns off new parasites. The
   file `assets/originofspawns/parasite_visuals/<kind>.json` gives the specks
   of each kind.
