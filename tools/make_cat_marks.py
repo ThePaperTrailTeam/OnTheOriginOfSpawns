@@ -249,7 +249,13 @@ def bed_warmer():
     cells = [belly(c, r) for c in range(4) for r in range(5, 13)
              if ((c - 1.5) / 2.0) ** 2 + ((r - 8.5) / 4.0) ** 2 <= 1]
     put(pale, cells)
-    return [pale, soft(pale, [belly(c, r) for c in range(4) for r in range(5, 13)], 110)]
+    # The round belly shows on the low flanks from the side, with a soft,
+    # darker edge of fur above it, so that it reads on a white cat too.
+    put(pale, BODY.sides((0,), range(6, 12)) + BODY.sides((1,), range(7, 11)))
+    edge = Mark("#8C8074", alpha=165)
+    put(edge, [p for p in BODY.sides((1,), (6, 11)) + BODY.sides((2,), range(7, 11)) if noise100(*p, 1451) < 80])
+    return [vary(pale, 0.12, 1452), soft(pale, [belly(c, r) for c in range(4) for r in range(5, 13)], 110),
+            vary(edge, 0.3, 1453)]
 
 
 # The Percher genes.
@@ -347,14 +353,6 @@ def purr_model():
         {"bone": "body", "uv": [20, 6], "from": [-2.5, 2.1, -7.5], "size": [5, 2, 4]}])
 
 
-def bed_warmer_model():
-    # A round, pale belly: a low bulge, 3x6x1, under the middle of the belly.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 3, 6, 1, lambda f, x, y: "#E6D8C0" if f in ("right", "left") else PALE)
-    save_model("bed_warmer_belly", im, [
-        {"bone": "body", "uv": [0, 0], "from": [-1.5, 8, -8.9], "size": [3, 6, 1]}])
-
-
 def rich_gift_model():
     # A pale bib on the chest: a flat plate, 3x1x4, on the low front of the
     # chest, under the head.
@@ -377,7 +375,6 @@ MODEL_GENES = {
     "spit_hiss": (spit_hiss_model, "spit_hiss_brush"),
     "nine_lives": (nine_lives_model, "nine_lives_tip"),
     "purr": (purr_model, "purr_ruff"),
-    "bed_warmer": (bed_warmer_model, "bed_warmer_belly"),
     "rich_gift": (rich_gift_model, "rich_gift_bib"),
 }
 
