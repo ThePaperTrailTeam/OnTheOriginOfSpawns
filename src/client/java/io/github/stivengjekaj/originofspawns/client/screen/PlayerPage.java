@@ -292,7 +292,13 @@ public class PlayerPage {
 					? Component.translatable("screen.originofspawns.notebook.player.max_tier")
 					: Component.translatable("screen.originofspawns.notebook.player.progress",
 							(long) Math.floor(data.inheritedUse), (long) Math.ceil(gene.uses().get(data.inheritedTier - 1)));
-			graphics.text(font, BookArt.fit(font, progress.getString(), width - 20), left + 20, y + 9, FADED_INK, false);
+			// A long progress text goes on a second line under the first, with no cut.
+			List<FormattedCharSequence> lines = font.split(progress, width - 20);
+			for (FormattedCharSequence line : lines) {
+				graphics.text(font, line, left + 20, y + 9, FADED_INK, false);
+				y += font.lineHeight + 1;
+			}
+			y -= font.lineHeight + 1;
 		}
 		y += 20;
 		Optional<Identifier> main = PlayerClasses.mainFamily(data, access);

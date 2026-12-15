@@ -28,6 +28,8 @@ import net.minecraft.world.item.ItemStack;
 public class PlayerNotebookClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		// The cuts of the tests before this one do not count.
+		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts());
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
 			// The player knows each family and enough genes for 30%, so the knowledge opens 3 perk slots.
 			singleplayer.getServer().runOnServer(server -> {
@@ -52,21 +54,21 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			useNotebook(singleplayer);
 			context.waitForScreen(FirstStartScreen.class);
 			context.waitTicks(2);
-			context.takeScreenshot("first_start_1");
+			shot(context, "first_start_1");
 			showPage(context, 1);
-			context.takeScreenshot("first_start_2");
+			shot(context, "first_start_2");
 			context.runOnClient(client -> {
 				FirstStartScreen screen = (FirstStartScreen) client.gui.screen();
 				screen.show(2);
 				screen.choose(OriginOfSpawns.id("masons_reach"));
 			});
 			context.waitTicks(2);
-			context.takeScreenshot("first_start_3");
+			shot(context, "first_start_3");
 			context.runOnClient(client -> ClientPlayNetworking.send(new PlayerActionPayload(
 					PlayerActionPayload.Action.INHERITED, 0, "originofspawns:masons_reach")));
 			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 3);
 			context.waitTicks(2);
-			context.takeScreenshot("first_start_4");
+			shot(context, "first_start_4");
 			// Escape closes the notebook, and the school page comes back the next time.
 			context.setScreen(() -> null);
 			context.waitTicks(2);
@@ -83,7 +85,7 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			// The host of a new world picks lineage mode on the fifth page.
 			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 4);
 			context.waitTicks(2);
-			context.takeScreenshot("first_start_5");
+			shot(context, "first_start_5");
 			context.runOnClient(client -> ((FirstStartScreen) client.gui.screen()).pickMode(false));
 			context.waitForScreen(NotebookScreen.class);
 			context.waitTicks(5);
@@ -105,10 +107,10 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 				data.save(player);
 			});
 			context.waitTicks(30);
-			context.takeScreenshot("player_tab");
+			shot(context, "player_tab");
 			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.PERKS));
 			context.waitTicks(2);
-			context.takeScreenshot("player_perks");
+			shot(context, "player_perks");
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				PlayerEvolution data = PlayerEvolution.of(player);
@@ -120,7 +122,7 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			});
 			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.SLOTS));
 			context.waitTicks(5);
-			context.takeScreenshot("player_darwin");
+			shot(context, "player_darwin");
 			// The longest perk name, at a strength under 100%, goes on 2 lines left of the percent and the remove button.
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -131,7 +133,7 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			});
 			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.SLOTS));
 			context.waitTicks(5);
-			context.takeScreenshot("player_long_name");
+			shot(context, "player_long_name");
 			String overlap = context.computeOnClient(client -> {
 				NotebookScreen screen = (NotebookScreen) client.gui.screen();
 				var font = client.font;
@@ -187,5 +189,14 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 	private static void showPage(ClientGameTestContext context, int page) {
 		context.runOnClient(client -> ((FirstStartScreen) client.gui.screen()).show(page));
 		context.waitTicks(2);
+	}
+
+	/**
+	 * Takes a shot, and fails when a text of the page was cut to fit since the last shot.
+	 */
+	private static void shot(ClientGameTestContext context, String name) {
+		context.waitTicks(2);
+		context.takeScreenshot(name);
+		NotebookClientTest.noCuts(context, name);
 	}
 }

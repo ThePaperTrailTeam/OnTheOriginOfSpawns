@@ -606,4 +606,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 		}
 		return component.getSiblings().stream().anyMatch(NotebookClientTest::opensFile);
 	}
+
+	/**
+	 * Fails when a text of a notebook page was cut to fit since the last check. Each test calls it after each shot of a
+	 * page.
+	 */
+	static void noCuts(ClientGameTestContext context, String name) {
+		var cuts = context.computeOnClient(client ->
+				io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts());
+		if (!cuts.isEmpty()) {
+			throw new AssertionError(name + ": these texts do not fit and are cut: " + cuts);
+		}
+	}
 }
