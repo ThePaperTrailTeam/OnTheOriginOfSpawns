@@ -59,7 +59,7 @@
 	"mob_info.originofspawns.revived": "Revived",
 	"screen.originofspawns.notebook.world_history.kind.restore": "Restore",
 	"screen.originofspawns.notebook.world_history.entry.restore": "Day %1$s: the lab restores the lost %2$s of %3$s.",
-	"screen.originofspawns.sequencer.item": "%1$s, day %2$s",
+	"screen.originofspawns.sequencer.day": "Day %s",
 	"message.originofspawns.sequencer.done": "Sequenced: %1$s, %2$s",
 	"item.originofspawns.carries_genes": "Carries genes",
 	"item.originofspawns.specimen_jar.water": "Specimen Jar of Water",

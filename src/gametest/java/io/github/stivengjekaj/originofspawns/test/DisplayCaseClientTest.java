@@ -58,7 +58,46 @@ public class DisplayCaseClientTest implements FabricClientGameTest {
 			});
 			context.waitTicks(40);
 			context.takeScreenshot("display_cases");
+			// The screens of the sequencer and the lab, with items in their slots.
+			screen(context, singleplayer, ModBlocks.SEQUENCER, (level, pos) -> {
+				var sequencer = (io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity) level.getBlockEntity(pos);
+				sequencer.setItem(io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity.IN, fossil());
+				sequencer.setItem(io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity.DUST,
+						new ItemStack(net.minecraft.world.item.Items.REDSTONE, 12));
+				return sequencer;
+			}, "sequencer_screen");
+			screen(context, singleplayer, ModBlocks.LAB, (level, pos) -> {
+				var lab = (io.github.stivengjekaj.originofspawns.museum.LabBlockEntity) level.getBlockEntity(pos);
+				lab.setItem(io.github.stivengjekaj.originofspawns.museum.LabBlockEntity.FOSSIL, fossil());
+				lab.setItem(io.github.stivengjekaj.originofspawns.museum.LabBlockEntity.EMERALDS,
+						new ItemStack(net.minecraft.world.item.Items.EMERALD, 16));
+				return lab;
+			}, "lab_screen");
 		}
+	}
+
+	private static ItemStack fossil() {
+		return FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "hot", 34L, FossilKind.COMMON, List.of(),
+				FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false));
+	}
+
+	/**
+	 * Places the block under the player, fills it, opens its screen, and takes a screenshot.
+	 */
+	private static void screen(ClientGameTestContext context, TestSingleplayerContext singleplayer,
+			net.minecraft.world.level.block.Block block,
+			java.util.function.BiFunction<ServerLevel, BlockPos, net.minecraft.world.MenuProvider> fill, String name) {
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			ServerLevel level = player.level();
+			BlockPos pos = player.blockPosition().north(2);
+			level.setBlockAndUpdate(pos, block.defaultBlockState());
+			player.openMenu(fill.apply(level, pos));
+		});
+		context.waitTicks(20);
+		context.takeScreenshot(name);
+		singleplayer.getServer().runOnServer(server -> server.getPlayerList().getPlayers().getFirst().closeContainer());
+		context.waitTicks(5);
 	}
 
 	private static void place(ServerLevel level, BlockPos pos, ItemStack item) {

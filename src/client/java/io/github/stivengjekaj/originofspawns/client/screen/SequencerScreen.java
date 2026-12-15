@@ -61,10 +61,13 @@ public class SequencerScreen extends AbstractContainerScreen<SequencerMenu> {
 	protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
 		super.extractLabels(graphics, mouseX, mouseY);
 		ItemStack in = menu.slots.get(SequencerBlockEntity.IN).getItem();
+		// The species and the day stand on 2 lines right of the lens, so a long name stays in the panel.
 		Sequencing.read(in).ifPresent(read -> {
-			Component text = day(in).<Component>map(day -> Component.translatable("screen.originofspawns.sequencer.item",
-					Sequencing.species(read.species()), day)).orElse(Sequencing.species(read.species()));
-			graphics.text(font, text, 100, 56, TEXT, false);
+			int width = WIDTH - 100 - 6;
+			graphics.text(font, font.plainSubstrByWidth(Sequencing.species(read.species()).getString(), width), 100, 52,
+					TEXT, false);
+			day(in).ifPresent(day -> graphics.text(font, Component.translatable("screen.originofspawns.sequencer.day", day),
+					100, 62, TEXT, false));
 		});
 	}
 
