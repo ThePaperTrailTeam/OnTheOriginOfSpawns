@@ -136,11 +136,13 @@ def speckle(marks, part, faces, share, seed, cols=None, rows=None):
             (marks[1] if len(marks) > 1 and n < share / 3 else marks[0]).put((x, y))
 
 
-def write_all(genes, model_genes, region_map=REGION_MAP, label="genes", texture=None, depth=0.6, fur=()):
+def write_all(genes, model_genes, region_map=REGION_MAP, label="genes", texture=None, depth=0.6, fur=(), keep=()):
     """Write the visuals and the models of the genes.
 
     With a texture, each mark goes into the value range of that vanilla
     texture, and it keeps the noise of the texture, with the depth. The
+    marks with a tint in keep do not move into the value range: a pale mark
+    on a dark mob must stay lighter than the mob to read by value. The
     marks of the genes in fur are drawn as strands of fur, with a soft,
     ragged fringe (furry in make_gene_marks.py).
     """
@@ -158,7 +160,7 @@ def write_all(genes, model_genes, region_map=REGION_MAP, label="genes", texture=
         if tex is not None:
             for mark in marks:
                 if isinstance(mark, Mark):
-                    follow(settle(mark, tex), tex, depth)
+                    follow(mark if mark.tint in keep else settle(mark, tex), tex, depth)
         write(gene, marks, models, region_map)
     owners = {}
     for gene in genes:
