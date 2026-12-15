@@ -284,13 +284,20 @@ def den_run():
 
 
 def fat_reserve_model():
-    # A round, pale belly that hangs under the shell: a low bulge, 6x1x6. On
+    # A round, pale belly that hangs under the shell: a bulge, 7x2x8, that
+    # shows from the side at 8 blocks. Its sides are a darker pink than the
+    # pale bottom, and its low row is paler, so that it reads as round. On
     # the bone body, -y is up, the body is from y -7 to 1, x -4 to 4, and z
     # -10 to 2. The bulge sinks 0.1 pixel into the body.
     im = model_image(32, 16)
-    paint_box(im, 0, 0, 6, 1, 6, lambda f, x, y: "#D8B8A8" if f in ("right", "left", "front", "back") else PALE)
+
+    def belly(f, x, y):
+        if f in ("right", "left", "front", "back"):
+            return "#B88E80" if y == 0 else "#D8B4A4"
+        return PALE
+    paint_box(im, 0, 0, 7, 2, 8, belly)
     save_model("fat_reserve_belly", im, [
-        {"bone": "body", "uv": [0, 0], "from": [-3, 0.9, -7], "size": [6, 1, 6]}])
+        {"bone": "body", "uv": [0, 0], "from": [-3.5, 0.9, -8], "size": [7, 2, 8]}])
 
 
 MODEL_GENES = {
