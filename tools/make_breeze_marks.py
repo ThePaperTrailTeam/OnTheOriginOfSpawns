@@ -454,7 +454,7 @@ def chill_wind():
 def dizzy_wind():
     # Spiral eyes: a purple spiral round each eye, on the face and round the
     # corners onto the sides.
-    purple = Mark("#A040E0")
+    purple = Mark("#C47AF0")
     pale = Mark("#E8C8FF")
     put_face(purple, [(0, 5), (1, 5), (2, 5), (2, 6), (2, 7), (1, 7), (5, 5), (6, 5), (7, 5), (5, 6), (5, 7),
                       (6, 7)])
