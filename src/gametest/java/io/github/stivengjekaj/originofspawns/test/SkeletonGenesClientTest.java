@@ -239,6 +239,19 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			if (typeFailure != null) {
 				throw new AssertionError("The villager type texture: " + typeFailure);
 			}
+			// A zombie villager has the villager marks in its own colors, from the visuals in zombie_villager/.
+			checkMark(context, singleplayer, EntityTypes.ZOMBIE_VILLAGER, "test_villager_mark",
+					Identifier.withDefaultNamespace("textures/entity/zombie_villager/zombie_villager.png"), "zombie_villager",
+					false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.ZOMBIE_VILLAGER, "test_villager_mark",
+					Identifier.withDefaultNamespace("textures/entity/zombie_villager/zombie_villager_baby.png"));
+			Identifier zombiePlains = Identifier.withDefaultNamespace("textures/entity/zombie_villager/type/plains.png");
+			String zombieTypeFailure = context.computeOnClient(client -> checkRegionMark(client, zombiePlains,
+					GeneTextures.textureFor(zombiePlains, List.of(Identifier.fromNamespaceAndPath("originofspawns_test",
+							"zombie_villager/test_villager_mark")), GeneTextures.Layout.ADULT), "zombie_villager"));
+			if (zombieTypeFailure != null) {
+				throw new AssertionError("The zombie villager type texture: " + zombieTypeFailure);
+			}
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

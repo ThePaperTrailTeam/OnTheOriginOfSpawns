@@ -79,6 +79,7 @@
 		"ZoglinRendererMixin",
 		"ZombieNautilusRendererMixin",
 		"ZombieVariantTextureMixin",
+		"ZombieVillagerRendererMixin",
 		"ZombifiedPiglinRendererMixin"
 	],
 	"injectors": {
