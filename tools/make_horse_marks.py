@@ -169,19 +169,20 @@ def spring_hock():
 
 def light_landing():
     # Dark bands over the hooves: rows 7 and 8 of each leg darken, with a
-    # ragged high edge that reaches into row 6 in places. A few light hairs
-    # lie over the band, so that it also reads on dark legs.
-    band = Mark(DARK, alpha=200)
-    soft_band = Mark(DARK, alpha=120)
+    # ragged high edge that reaches into row 6 in places. Light hairs lie
+    # over the band and above it, so that it also reads on dark legs.
+    band = Mark(DARK, alpha=210)
+    soft_band = Mark(DARK, alpha=130)
     for p in legs((8,)):
         band.put(p)
     for p in legs((7,)):
         (band if noise100(*p, 2201) < 70 else soft_band).put(p)
-    lit = Mark(PALE, alpha=200)
-    cells = legs((6,), ("front",)) + [LEG.at("right", c, 6) for c in (2, 3)] + [LEG.at("left", c, 6) for c in (0, 1)]
-    for p in cells:
-        n = noise100(*p, 2202)
-        if n < 85:
+    lit = Mark(PALE, alpha=215)
+    for p in legs((6,)):
+        if noise100(*p, 2202) < 80:
+            lit.put(p)
+    for p in legs((5,)):
+        if noise100(*p, 2205) < 30:
             lit.put(p)
     return [vary(band, 0.3, 2203), soft_band, vary(lit, 0.25, 2204)]
 
@@ -200,21 +201,29 @@ def clean_jump():
 
 def broad_chest():
     # A broad, dark chest: the chest is dark, and the dark fades back over
-    # the front columns of the sides in uneven steps. Behind it, a broken
-    # light line shows where the broad muscle of the chest turns, so that it
-    # also reads on a dark coat.
-    dark = Mark(DARK, alpha=160)
-    edge = Mark(DEEP, alpha=110)
-    lit = Mark(PALE, alpha=170)
+    # the front columns of the sides in uneven steps. Behind it, a light
+    # sheen shows where the broad muscle of the chest turns, 1 or 2 pixels
+    # wide, so that the mark also reads on a dark coat. A few light hairs
+    # lie on the top rows of the chest, over the muscle.
+    dark = Mark(DARK, alpha=215)
+    edge = Mark(DEEP, alpha=150)
+    lit = Mark(PALE, alpha=210)
     put(dark, BODY.cells("front"))
     for r in range(10):
         put(dark, flank(0, r))
         put(dark if noise100(1, r, 2301) < 55 else edge, flank(1, r))
         n = noise100(2, r, 2302)
-        if 1 <= r <= 8 and n < 55:
+        if 1 <= r <= 8 and n < 85:
             put(lit, flank(2, r))
-        elif n < 80:
+        elif n < 92:
             put(edge, flank(2, r))
+        if 2 <= r <= 7 and noise100(3, r, 2306) < 45:
+            put(lit, flank(3, r))
+    x0, y0, w, h = BODY.faces["front"]
+    for c in range(w):
+        if noise100(c, 0, 2307) < 40:
+            dark.pixels.pop((x0 + c, y0 + 1), None)
+            lit.put((x0 + c, y0 + 1))
     return [vary(dark, 0.3, 2303), vary(edge, 0.3, 2304), vary(lit, 0.25, 2305)]
 
 
@@ -230,22 +239,27 @@ def feathered_fetlocks():
 
 def steady_load():
     # A dark stripe down the spine: the middle columns of the back are dark
-    # from the withers to the rump, with a softer edge on each side. From
-    # the side, the stripe shows in uneven patches on the top row of the
-    # back half of the sides, over the loins, with a broken light row under
-    # it.
+    # from the withers to the rump, with a softer edge on each side and a
+    # broken light row outside the edge. From the side, the stripe shows in
+    # uneven patches on the top row of the back half of the sides, over the
+    # loins, with a light row under it, so that it also reads on a dark coat.
     stripe = Mark(DARK, alpha=210)
     edge = Mark(DEEP, alpha=130)
-    lit = Mark(PALE, alpha=170)
+    lit = Mark(PALE, alpha=200)
     for r in range(22):
         put(stripe, [back(4, r), back(5, r)])
         put(edge, [back(3, r), back(6, r)])
-    for c in range(14, 22):
+        for c in (2, 7):
+            if noise100(c, r, 2316) < 55:
+                put(lit, back(c, r))
+    for c in range(12, 22):
         n = noise100(c, 0, 2311)
         if n < 85:
             put(stripe if n < 55 else edge, flank(c, 0))
-            if noise100(c, 1, 2312) < 85:
-                put(lit, flank(c, 1))
+        if noise100(c, 1, 2312) < 90:
+            put(lit, flank(c, 1))
+        if noise100(c, 2, 2317) < 35:
+            put(lit, flank(c, 2))
     return [vary(stripe, 0.25, 2313), vary(edge, 0.3, 2314), vary(lit, 0.3, 2315)]
 
 
@@ -268,11 +282,19 @@ def cool_head():
 
 
 def ram_charge():
-    # A thick, dark mane: the mane is dark, with lighter strands.
-    dark = Mark(DARK, alpha=220)
-    strand = Mark(DEEP, alpha=200)
+    # A thick, dark mane: the mane is dark, with lighter strands that run
+    # down it. A strand keeps its column for 2 to 4 rows and then stops, so
+    # that the strands are not a regular pattern. The light strands are
+    # lighter than a black coat, so that the mane also reads on it.
+    dark = Mark(DARK, alpha=225)
+    strand = Mark("#8A7466", alpha=210)
+    x0, y0 = MANE.u, MANE.v
     for x, y in MANE.cells():
-        (strand if (x + y // 2) % 3 == 0 else dark).put((x, y))
+        run = (y + noise100(x, 0, 2321) % 4) // 3
+        if noise100(x, run, 2322) < 35:
+            strand.put((x, y), 210 + noise100(x, y, 2323) * 45 // 100)
+        else:
+            dark.put((x, y), 225 + noise100(x, y, 2324) * 30 // 100)
     return [dark, strand]
 
 
