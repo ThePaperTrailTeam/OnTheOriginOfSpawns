@@ -4,6 +4,7 @@ import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneFarm;
 import io.github.stivengjekaj.originofspawns.evolution.GeneVillager;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -16,6 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.StructureTags;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -42,6 +44,7 @@ import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.saveddata.maps.MapDecorationTypes;
 
 /**
  * Tests the effects and the states of the villager genes.
@@ -244,6 +247,38 @@ public class VillagerEffectsTest {
 		helper.assertFalse(GeneCombat.ignores(vindicator, plain), "a raider sees a plain villager");
 		helper.setBlock(new BlockPos(2, 4, 2), Blocks.STONE);
 		helper.assertTrue(GeneCombat.ignores(vindicator, defender), "a raider ignores it under a roof");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLuckyVillagerHarvestsMoreSharesFoodAndFindsThings(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Villager lucky = villager(helper, new BlockPos(2, 1, 2), "test_villager_luck");
+		BlockPos crop = helper.absolutePos(new BlockPos(4, 1, 4));
+		helper.assertValueEqual(GeneVillager.harvestBonus(lucky, level, crop,
+				Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7)), 1, "one more item");
+		helper.assertValueEqual(lucky.getInventory().countItem(Items.WHEAT), 1, "the extra item is wheat, not seeds");
+
+		lucky.getInventory().addItem(new ItemStack(Items.BREAD, 20));
+		Villager hungry = villager(helper, new BlockPos(5, 1, 2));
+		helper.assertTrue(GeneVillager.shareFood(lucky, level), "it throws food to the hungry villager");
+		helper.assertValueEqual(lucky.getInventory().countItem(Items.BREAD), 10, "it throws half of the bread");
+
+		GeneEffect.MorningDrop drop = new GeneEffect.MorningDrop(
+				HolderSet.direct(Items.EMERALD.builtInRegistryHolder()), 1.0F);
+		helper.assertTrue(GeneVillager.morningDrop(lucky, level, drop, 24000L * 5 + 500L), "a drop in the morning");
+		helper.assertFalse(GeneVillager.morningDrop(lucky, level, drop, 24000L * 5 + 600L), "one drop each day");
+		helper.assertFalse(GeneVillager.morningDrop(lucky, level, drop, 24000L * 6 + 5000L), "no drop at noon");
+
+		GeneVillager.onTalk(lucky, level);
+		helper.assertTrue(lucky.hasAttached(ModAttachments.TALE_DAY), "the villager tells its tale of the day");
+		helper.assertTrue(GeneVillager.onTalk(lucky, level) == null, "one tale each day");
+
+		helper.assertValueEqual(GeneVillager.mapStructures(MapDecorationTypes.PLAINS_VILLAGE).orElseThrow(),
+				StructureTags.ON_PLAINS_VILLAGE_MAPS, "a village map finds villages");
+		helper.assertFalse(GeneVillager.addSecondMapTarget(lucky, level, new ItemStack(Items.FILLED_MAP)),
+				"a map with no target gets no second target");
+		helper.assertTrue(hungry.isAlive(), "the hungry villager is there");
 		helper.succeed();
 	}
 }

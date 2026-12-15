@@ -633,6 +633,12 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
 
 	/**
+	 * The day when a villager with the point structure effect last pointed to a structure.
+	 */
+	public static final AttachmentType<Long> TALE_DAY =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("tale_day"), com.mojang.serialization.Codec.LONG);
+
+	/**
 	 * The drop that a mob with the kill gift effect keeps for its next morning gift.
 	 */
 	public static final AttachmentType<net.minecraft.world.item.ItemStack> KILL_DROP =

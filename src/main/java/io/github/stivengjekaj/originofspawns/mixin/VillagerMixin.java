@@ -6,6 +6,8 @@ import io.github.stivengjekaj.originofspawns.evolution.LivingEvolution;
 import io.github.stivengjekaj.originofspawns.player.PlayerPerks;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerData;
 import net.minecraft.world.entity.player.Player;
@@ -19,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * The trade penalty effects of a player raise the prices of the trades of a villager.
@@ -78,6 +81,15 @@ public abstract class VillagerMixin {
 			target = "Lnet/minecraft/world/entity/npc/villager/Villager;getTradingPlayer()Lnet/minecraft/world/entity/player/Player;"))
 	private void originofspawns$genePrices(Player player, CallbackInfo info) {
 		GeneVillager.onSpecialPrices((Villager) (Object) this, player);
+	}
+
+	@Inject(method = "mobInteract", at = @At("HEAD"))
+	private void originofspawns$strangeTales(Player player, InteractionHand hand,
+			CallbackInfoReturnable<InteractionResult> info) {
+		Villager villager = (Villager) (Object) this;
+		if (villager.level() instanceof ServerLevel level && !villager.isBaby()) {
+			GeneVillager.onTalk(villager, level);
+		}
 	}
 
 	@Unique

@@ -1,0 +1,13 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "harvest_bonus", "extra": 1 },
+		{ "type": "share_food", "interval_seconds": 30 },
+		{ "type": "morning_drop", "items": "minecraft:emerald", "chance": 1 },
+		{ "type": "point_structure", "structures": "#originofspawns:strange_tales", "radius": 32, "seconds": 10 },
+		{ "type": "trade_goods", "items": "minecraft:filled_map", "second_map_target": true }
+	]
+}

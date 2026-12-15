@@ -211,6 +211,7 @@
 		"VillagerPanicTriggerMixin",
 		"DoorInteractGoalAccessor",
 		"BreakDoorGoalMixin",
+		"HarvestFarmlandMixin",
 		"WitchAccessor",
 		"WitchMixin",
 		"WolfAccessor",

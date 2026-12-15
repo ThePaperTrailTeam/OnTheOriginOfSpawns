@@ -597,7 +597,11 @@ public sealed interface GeneEffect {
 			Map.entry("ring_bell", RingBell.CODEC),
 			Map.entry("hide_in_raid", HideInRaid.CODEC),
 			Map.entry("door_bar", DoorBar.CODEC),
-			Map.entry("replant", Replant.CODEC)
+			Map.entry("replant", Replant.CODEC),
+			Map.entry("harvest_bonus", HarvestBonus.CODEC),
+			Map.entry("share_food", ShareFood.CODEC),
+			Map.entry("morning_drop", MorningDrop.CODEC),
+			Map.entry("point_structure", PointStructure.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -10301,9 +10305,11 @@ public sealed interface GeneEffect {
 	 * {@code trade_price}. {@code extra_result} adds to the count of the result. {@code enchant_levels} enchants an
 	 * enchanted result again with this many more levels. {@code enchantment} adds an enchantment at {@code level}.
 	 * {@code upgrade_chance} is the chance that each enchantment of an enchanted book is one level higher.
+	 * With {@code second_map_target}, an explorer map shows the next structure of the same kind too.
 	 */
 	record TradeGoods(Optional<HolderSet<Item>> items, boolean others, int extraResult, int enchantLevels,
-			Optional<Holder<Enchantment>> enchantment, int level, float upgradeChance) implements GeneEffect {
+			Optional<Holder<Enchantment>> enchantment, int level, float upgradeChance, boolean secondMapTarget)
+			implements GeneEffect {
 		public static final MapCodec<TradeGoods> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				RegistryCodecs.holderSet(Registries.ITEM).optionalFieldOf("items").forGetter(TradeGoods::items),
 				Codec.BOOL.optionalFieldOf("others", false).forGetter(TradeGoods::others),
@@ -10311,7 +10317,8 @@ public sealed interface GeneEffect {
 				Codec.intRange(0, 30).optionalFieldOf("enchant_levels", 0).forGetter(TradeGoods::enchantLevels),
 				Enchantment.CODEC.optionalFieldOf("enchantment").forGetter(TradeGoods::enchantment),
 				Codec.intRange(1, 10).optionalFieldOf("level", 1).forGetter(TradeGoods::level),
-				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("upgrade_chance", 0.0F).forGetter(TradeGoods::upgradeChance)
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("upgrade_chance", 0.0F).forGetter(TradeGoods::upgradeChance),
+				Codec.BOOL.optionalFieldOf("second_map_target", false).forGetter(TradeGoods::secondMapTarget)
 		).apply(instance, TradeGoods::new));
 
 		public boolean actsOn(ItemStack cost, ItemStack result) {
@@ -10553,6 +10560,70 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "replant";
+		}
+	}
+
+	/**
+	 * When the villager harvests a mature crop, it gets this many more crop items. Values from the villager design:
+	 * Full Harvest 1.
+	 */
+	record HarvestBonus(int extra) implements GeneEffect {
+		public static final MapCodec<HarvestBonus> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).optionalFieldOf("extra", 1).forGetter(HarvestBonus::extra)
+		).apply(instance, HarvestBonus::new));
+
+		@Override
+		public String type() {
+			return "harvest_bonus";
+		}
+	}
+
+	/**
+	 * Each interval, a villager with too much food throws half of a food stack to a villager in 8 blocks that wants
+	 * food. This comes in addition to the vanilla food share. Values from the villager design: Full Harvest 30 seconds.
+	 */
+	record ShareFood(float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<ShareFood> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 30.0F).forGetter(ShareFood::intervalSeconds)
+		).apply(instance, ShareFood::new));
+
+		@Override
+		public String type() {
+			return "share_food";
+		}
+	}
+
+	/**
+	 * Each morning, the mob drops one random item of the list with the chance. Values from the villager design: Lucky
+	 * Find 0.05 with flowers, seeds, and emeralds.
+	 */
+	record MorningDrop(HolderSet<Item> items, float chance) implements GeneEffect {
+		public static final MapCodec<MorningDrop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ITEM).fieldOf("items").forGetter(MorningDrop::items),
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(MorningDrop::chance)
+		).apply(instance, MorningDrop::new));
+
+		@Override
+		public String type() {
+			return "morning_drop";
+		}
+	}
+
+	/**
+	 * One time each day, when a player talks to the villager, it points with particles to the nearest structure of the
+	 * list in the radius, for the seconds. Values from the villager design: Strange Tales 256 blocks and 10 seconds.
+	 */
+	record PointStructure(TagKey<net.minecraft.world.level.levelgen.structure.Structure> structures, int radius,
+			float seconds) implements GeneEffect {
+		public static final MapCodec<PointStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				TagKey.hashedCodec(Registries.STRUCTURE).fieldOf("structures").forGetter(PointStructure::structures),
+				Codec.intRange(16, 1024).optionalFieldOf("radius", 256).forGetter(PointStructure::radius),
+				Codec.floatRange(1.0F, 60.0F).optionalFieldOf("seconds", 10.0F).forGetter(PointStructure::seconds)
+		).apply(instance, PointStructure::new));
+
+		@Override
+		public String type() {
+			return "point_structure";
 		}
 	}
 }

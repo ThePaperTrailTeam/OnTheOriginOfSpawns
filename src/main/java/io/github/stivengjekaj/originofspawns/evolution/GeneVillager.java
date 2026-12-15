@@ -143,6 +143,76 @@ public final class GeneVillager {
 			}
 			EnchantmentHelper.setEnchantments(result, upgraded.toImmutable());
 		}
+		if (effect.secondMapTarget()) {
+			addSecondMapTarget(villager, level, result);
+		}
+	}
+
+	/**
+	 * The structures of each kind of explorer map, by the type of its target mark.
+	 */
+	private static final java.util.Map<net.minecraft.resources.ResourceKey<
+			net.minecraft.world.level.saveddata.maps.MapDecorationType>, net.minecraft.tags.TagKey<
+			net.minecraft.world.level.levelgen.structure.Structure>> MAP_STRUCTURES = java.util.Map.ofEntries(
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.WOODLAND_MANSION,
+					net.minecraft.tags.StructureTags.ON_WOODLAND_MANSION_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.OCEAN_MONUMENT,
+					net.minecraft.tags.StructureTags.ON_OCEAN_MONUMENT_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.DESERT_VILLAGE,
+					net.minecraft.tags.StructureTags.ON_DESERT_VILLAGE_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.PLAINS_VILLAGE,
+					net.minecraft.tags.StructureTags.ON_PLAINS_VILLAGE_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.SAVANNA_VILLAGE,
+					net.minecraft.tags.StructureTags.ON_SAVANNA_VILLAGE_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.SNOWY_VILLAGE,
+					net.minecraft.tags.StructureTags.ON_SNOWY_VILLAGE_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.TAIGA_VILLAGE,
+					net.minecraft.tags.StructureTags.ON_TAIGA_VILLAGE_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.JUNGLE_TEMPLE,
+					net.minecraft.tags.StructureTags.ON_JUNGLE_PYRAMID_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.SWAMP_HUT,
+					net.minecraft.tags.StructureTags.ON_SWAMP_HUT_MAPS),
+			mapEntry(net.minecraft.world.level.saveddata.maps.MapDecorationTypes.TRIAL_CHAMBERS,
+					net.minecraft.tags.StructureTags.ON_BURIED_TRIAL_CHAMBERS_MAPS));
+
+	private static java.util.Map.Entry<net.minecraft.resources.ResourceKey<
+			net.minecraft.world.level.saveddata.maps.MapDecorationType>, net.minecraft.tags.TagKey<
+			net.minecraft.world.level.levelgen.structure.Structure>> mapEntry(
+			Holder<net.minecraft.world.level.saveddata.maps.MapDecorationType> type,
+			net.minecraft.tags.TagKey<net.minecraft.world.level.levelgen.structure.Structure> tag) {
+		return java.util.Map.entry(type.unwrapKey().orElseThrow(), tag);
+	}
+
+	/**
+	 * Returns the structures of the explorer map with this target mark, if it is an explorer map.
+	 */
+	public static java.util.Optional<net.minecraft.tags.TagKey<net.minecraft.world.level.levelgen.structure.Structure>>
+			mapStructures(Holder<net.minecraft.world.level.saveddata.maps.MapDecorationType> type) {
+		return type.unwrapKey().map(MAP_STRUCTURES::get);
+	}
+
+	/**
+	 * Adds the next structure of the same kind to an explorer map. The vanilla search skips the structures that a map
+	 * already shows, so the search finds the next one.
+	 *
+	 * @return true if the map got a second target
+	 */
+	public static boolean addSecondMapTarget(Villager villager, ServerLevel level, ItemStack map) {
+		var decorations = map.get(net.minecraft.core.component.DataComponents.MAP_DECORATIONS);
+		if (decorations == null || !decorations.decorations().containsKey("+")) {
+			return false;
+		}
+		var first = decorations.decorations().get("+");
+		var tag = mapStructures(first.type());
+		if (tag.isEmpty()) {
+			return false;
+		}
+		net.minecraft.core.BlockPos second = level.findNearestMapStructure(tag.get(), villager.blockPosition(), 100, true);
+		if (second == null) {
+			return false;
+		}
+		net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration(map, second, "+2", first.type());
+		return true;
 	}
 
 	/**
@@ -253,6 +323,7 @@ public final class GeneVillager {
 	 * Runs the villager effects that act each second.
 	 */
 	public static void everySecond(net.minecraft.world.entity.Mob mob, ServerLevel level) {
+		pointTick(mob, level);
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			switch (effect) {
 				case GeneEffect.RaidAlarm alarm -> raidAlarm(mob, level, alarm);
@@ -260,6 +331,9 @@ public final class GeneVillager {
 				case GeneEffect.HideInRaid hide when GeneCombat.nearRaid(mob) -> hearBell(mob, level);
 				case GeneEffect.DoorBar bar when GeneCombat.nearRaid(mob) -> closeDoors(mob, level, bar);
 				case GeneEffect.Replant replant -> replant(mob, level, replant);
+				case GeneEffect.ShareFood share when mob instanceof Villager villager
+						&& level.getGameTime() % Math.round(share.intervalSeconds() * 20.0F) < 20L -> shareFood(villager, level);
+				case GeneEffect.MorningDrop drop -> morningDrop(mob, level, drop, level.getOverworldClockTime());
 				default -> {
 				}
 			}
@@ -416,5 +490,133 @@ public final class GeneVillager {
 			}
 		}
 		return planted;
+	}
+
+	/**
+	 * Gives the villager the extra crop items of its harvest bonus genes after it harvests a crop.
+	 *
+	 * @return the number of extra items
+	 */
+	public static int harvestBonus(Villager villager, ServerLevel level, net.minecraft.core.BlockPos pos,
+			net.minecraft.world.level.block.state.BlockState crop) {
+		int extra = effects(villager, GeneEffect.HarvestBonus.class).stream().mapToInt(GeneEffect.HarvestBonus::extra).sum();
+		if (extra <= 0) {
+			return 0;
+		}
+		net.minecraft.world.item.Item seed = crop.getBlock().asItem();
+		net.minecraft.world.item.Item item = net.minecraft.world.level.block.Block.getDrops(crop, level, pos, null).stream()
+				.map(ItemStack::getItem).filter(drop -> drop != seed).findFirst().orElse(seed);
+		ItemStack rest = villager.getInventory().addItem(new ItemStack(item, extra));
+		if (!rest.isEmpty()) {
+			villager.spawnAtLocation(level, rest);
+		}
+		return extra;
+	}
+
+	/**
+	 * Throws half of a food stack of the villager to a villager in 8 blocks that wants food, if the villager has too
+	 * much food.
+	 *
+	 * @return true if the villager threw food
+	 */
+	public static boolean shareFood(Villager villager, ServerLevel level) {
+		if (!villager.hasExcessFood()) {
+			return false;
+		}
+		var hungry = level.getEntitiesOfClass(Villager.class, villager.getBoundingBox().inflate(8.0),
+				other -> other != villager && other.isAlive() && other.wantsMoreFood()).stream()
+				.min(java.util.Comparator.comparingDouble(other -> other.distanceToSqr(villager)));
+		if (hungry.isEmpty()) {
+			return false;
+		}
+		var inventory = villager.getInventory();
+		for (int i = 0; i < inventory.getContainerSize(); i++) {
+			ItemStack stack = inventory.getItem(i);
+			if (stack.has(net.minecraft.core.component.DataComponents.VILLAGER_FOOD)) {
+				ItemStack thrown = stack.split(Math.max(1, stack.getCount() / 2));
+				net.minecraft.world.entity.ai.behavior.BehaviorUtils.throwItem(villager, thrown,
+						hungry.get().position().add(0.0, 1.0, 0.0));
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Drops one random item of the list with the chance, one time each morning.
+	 *
+	 * @param dayTime the time of the day of the level
+	 * @return true if the mob dropped an item
+	 */
+	public static boolean morningDrop(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.MorningDrop drop,
+			long dayTime) {
+		long day = dayTime / 24000L;
+		var attachment = io.github.stivengjekaj.originofspawns.registry.ModAttachments.GIFT_DAY;
+		if (dayTime % 24000L >= 1000L || mob.getAttachedOrElse(attachment, -1L) == day) {
+			return false;
+		}
+		mob.setAttached(attachment, day);
+		if (mob.getRandom().nextFloat() >= drop.chance() || drop.items().size() == 0) {
+			return false;
+		}
+		Holder<net.minecraft.world.item.Item> item = drop.items().get(mob.getRandom().nextInt(drop.items().size()));
+		mob.spawnAtLocation(level, new ItemStack(item));
+		return true;
+	}
+
+	/**
+	 * The structure that each villager points to now, and the game time when it stops.
+	 */
+	private static final java.util.Map<net.minecraft.world.entity.Mob, Pointing> POINTING = new java.util.WeakHashMap<>();
+
+	private record Pointing(net.minecraft.core.BlockPos target, long until) {
+	}
+
+	/**
+	 * Lets the villager point to the nearest structure of its point structure genes, one time each day, when a player
+	 * talks to it.
+	 *
+	 * @return the structure, or null if the villager does not point
+	 */
+	public static net.minecraft.core.@org.jspecify.annotations.Nullable BlockPos onTalk(Villager villager, ServerLevel level) {
+		var effect = effects(villager, GeneEffect.PointStructure.class).stream().findFirst();
+		if (effect.isEmpty()) {
+			return null;
+		}
+		long day = level.getOverworldClockTime() / 24000L;
+		var attachment = io.github.stivengjekaj.originofspawns.registry.ModAttachments.TALE_DAY;
+		if (villager.getAttachedOrElse(attachment, -1L) == day) {
+			return null;
+		}
+		net.minecraft.core.BlockPos target = level.findNearestMapStructure(effect.get().structures(),
+				villager.blockPosition(), Math.max(1, effect.get().radius() / 16), false);
+		villager.setAttached(attachment, day);
+		if (target == null) {
+			return null;
+		}
+		POINTING.put(villager, new Pointing(target, level.getGameTime() + Math.round(effect.get().seconds() * 20.0F)));
+		return target;
+	}
+
+	/**
+	 * Shows particles from the villager to the structure that it points to.
+	 */
+	public static void pointTick(net.minecraft.world.entity.Mob mob, ServerLevel level) {
+		Pointing pointing = POINTING.get(mob);
+		if (pointing == null) {
+			return;
+		}
+		if (level.getGameTime() > pointing.until()) {
+			POINTING.remove(mob);
+			return;
+		}
+		net.minecraft.world.phys.Vec3 eye = mob.getEyePosition();
+		net.minecraft.world.phys.Vec3 direction = new net.minecraft.world.phys.Vec3(pointing.target().getX() + 0.5 - eye.x,
+				0.0, pointing.target().getZ() + 0.5 - eye.z).normalize();
+		for (int i = 1; i <= 6; i++) {
+			net.minecraft.world.phys.Vec3 at = eye.add(direction.scale(i * 0.5));
+			level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, at.x, at.y, at.z, 1, 0.0, 0.0,
+					0.0, 0.0);
+		}
 	}
 }
