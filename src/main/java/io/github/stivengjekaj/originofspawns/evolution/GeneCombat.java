@@ -344,6 +344,11 @@ public final class GeneCombat {
 			case IN_VILLAGE -> entity.level() instanceof ServerLevel level && level.isVillage(entity.blockPosition());
 			case NEAR_RAID -> nearRaid(entity);
 			case NO_RAID_NEAR -> !nearRaid(entity);
+			case SCHOOL -> sameSpeciesNear(entity, groupRadius) >= 3;
+			case IN_SEA_PLANT -> inSeaPlant(entity);
+			case NOT_IN_SEA_PLANT -> !inSeaPlant(entity);
+			case NEAR_SURFACE -> entity.isInWater() && !entity.level().getFluidState(entity.blockPosition().above(4))
+					.is(net.minecraft.tags.FluidTags.WATER);
 			case UNDER_ROOF -> entity.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
 					entity.getBlockX(), entity.getBlockZ()) > entity.getBlockY() + 1;
 			case SCRUBLAND -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
@@ -777,6 +782,16 @@ public final class GeneCombat {
 	/**
 	 * Returns true if the entity is a raider in an active raid.
 	 */
+	/**
+	 * Returns true if the entity is in kelp or seagrass.
+	 */
+	public static boolean inSeaPlant(LivingEntity entity) {
+		var state = entity.level().getBlockState(entity.blockPosition());
+		return state.is(net.minecraft.world.level.block.Blocks.KELP) || state.is(net.minecraft.world.level.block.Blocks.KELP_PLANT)
+				|| state.is(net.minecraft.world.level.block.Blocks.SEAGRASS)
+				|| state.is(net.minecraft.world.level.block.Blocks.TALL_SEAGRASS);
+	}
+
 	/**
 	 * Returns true if an active raid is at the position of the entity.
 	 */
@@ -1787,10 +1802,11 @@ public final class GeneCombat {
 	 * Returns true if the hidden effect of the target hides it from the mob: the mob is a hunter of the effect, it is
 	 * farther than the blocks, and the state of the target is true.
 	 */
-	static boolean hiddenFrom(Mob mob, LivingEntity target, GeneEffect.HiddenFromHunters hidden) {
+	public static boolean hiddenFrom(Mob mob, LivingEntity target, GeneEffect.HiddenFromHunters hidden) {
 		boolean hunter = hidden.hunters().contains(mob.getType().builtInRegistryHolder())
 				|| hidden.hostile() && mob instanceof net.minecraft.world.entity.monster.Enemy;
-		return hunter && mob.distanceTo(target) > hidden.blocks() && test(target, hidden.when());
+		return hunter && mob.distanceTo(target) > hidden.blocks() && test(target, hidden.when())
+				&& Math.abs(mob.getY() - target.getY()) >= hidden.vertical();
 	}
 
 	/**

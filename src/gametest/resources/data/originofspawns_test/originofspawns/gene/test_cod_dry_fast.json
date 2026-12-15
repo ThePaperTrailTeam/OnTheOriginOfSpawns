@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [{ "type": "dry_rate", "multiplier": 0.5 }]
+}

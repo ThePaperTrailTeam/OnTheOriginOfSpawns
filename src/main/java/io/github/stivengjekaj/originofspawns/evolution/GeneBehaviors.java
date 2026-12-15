@@ -3373,15 +3373,24 @@ public final class GeneBehaviors {
 	}
 
 	/**
-	 * Returns the air of an axolotl that dries out this tick. With a dry rate, it keeps its air on some ticks: the air
-	 * goes down one time in each multiplier ticks on average.
+	 * Returns the air of a mob that dries out this tick, an axolotl or a water animal out of water. The dry rates
+	 * multiply. Above 1, the mob keeps its air on some ticks: the air goes down one time in each multiplier ticks on
+	 * average. Below 1, the mob loses more air on some ticks, so it dies sooner.
 	 *
 	 * @param air the air after the vanilla loss of 1
 	 */
 	public static int dryAir(net.minecraft.world.entity.Mob mob, int air) {
 		double multiplier = GeneEffects.of(mob).filter(GeneEffect.DryRate.class::isInstance)
-				.mapToDouble(effect -> ((GeneEffect.DryRate) effect).multiplier()).max().orElse(1.0);
-		return multiplier > 1.0 && mob.getRandom().nextDouble() >= 1.0 / multiplier ? air + 1 : air;
+				.mapToDouble(effect -> ((GeneEffect.DryRate) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		if (multiplier > 1.0) {
+			return mob.getRandom().nextDouble() >= 1.0 / multiplier ? air + 1 : air;
+		}
+		if (multiplier < 1.0) {
+			double extra = 1.0 / multiplier - 1.0;
+			int whole = (int) extra;
+			return air - whole - (mob.getRandom().nextDouble() < extra - whole ? 1 : 0);
+		}
+		return air;
 	}
 
 	/**

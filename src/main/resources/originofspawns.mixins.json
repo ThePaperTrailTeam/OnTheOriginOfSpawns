@@ -211,6 +211,7 @@
 		"VillagerHostilesSensorMixin",
 		"VillagerPanicTriggerMixin",
 		"WanderingTraderMixin",
+		"WaterAnimalMixin",
 		"LlamaSpitMixin",
 		"DoorInteractGoalAccessor",
 		"BreakDoorGoalMixin",

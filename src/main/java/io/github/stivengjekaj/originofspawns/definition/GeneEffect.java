@@ -1206,7 +1206,23 @@ public sealed interface GeneEffect {
 		/**
 		 * A block above the mob hides the sky.
 		 */
-		UNDER_ROOF;
+		UNDER_ROOF,
+		/**
+		 * 3 or more other mobs of the same species are in the radius of the effect.
+		 */
+		SCHOOL,
+		/**
+		 * The mob is in kelp or seagrass.
+		 */
+		IN_SEA_PLANT,
+		/**
+		 * The mob is not in kelp or seagrass. This is the opposite of {@code in_sea_plant}.
+		 */
+		NOT_IN_SEA_PLANT,
+		/**
+		 * The mob is in water, and the water surface is 3 or fewer blocks above it.
+		 */
+		NEAR_SURFACE;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -8482,14 +8498,20 @@ public sealed interface GeneEffect {
 	 * also count as hunters. Tinters: wolves in 14, 12, and 8 blocks. Dusk Fleece: wolves and hostile mobs in 6 blocks at
 	 * night.
 	 */
-	record HiddenFromHunters(float blocks, HolderSet<EntityType<?>> hunters, boolean hostile, When when) implements GeneEffect {
+	record HiddenFromHunters(float blocks, HolderSet<EntityType<?>> hunters, boolean hostile, When when, float vertical)
+			implements GeneEffect {
+		public HiddenFromHunters(float blocks, HolderSet<EntityType<?>> hunters, boolean hostile, When when) {
+			this(blocks, hunters, hostile, when, 0.0F);
+		}
+
 		public static final MapCodec<HiddenFromHunters> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 128.0F).fieldOf("blocks").forGetter(HiddenFromHunters::blocks),
 				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("hunters",
 						HolderSet.direct(net.minecraft.world.entity.EntityTypes.WOLF.builtInRegistryHolder()))
 						.forGetter(HiddenFromHunters::hunters),
 				Codec.BOOL.optionalFieldOf("hostile", false).forGetter(HiddenFromHunters::hostile),
-				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HiddenFromHunters::when)
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HiddenFromHunters::when),
+				Codec.floatRange(0.0F, 64.0F).optionalFieldOf("vertical", 0.0F).forGetter(HiddenFromHunters::vertical)
 		).apply(instance, HiddenFromHunters::new));
 
 		@Override
@@ -9733,7 +9755,7 @@ public sealed interface GeneEffect {
 	 */
 	record DryRate(float multiplier) implements GeneEffect {
 		public static final MapCodec<DryRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(DryRate::multiplier)
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(DryRate::multiplier)
 		).apply(instance, DryRate::new));
 
 		@Override
