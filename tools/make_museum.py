@@ -207,7 +207,7 @@ def exhibits(house):
                 house.set(x, 1, z, CASE, nbt=nbt, facing="west", filled="false", kind="none")
             elif mark == "l":
                 house.set(x, 1, z, "lectern", facing="west", has_book="true", powered="false",
-                          nbt={"id": "minecraft:lectern", "Book": {"id": "minecraft:book", "count": nbt_io.Int(1)},
+                          nbt={"id": "minecraft:lectern", "Book": {"id": "minecraft:writable_book", "count": nbt_io.Int(1)},
                                "Page": nbt_io.Int(0)})
             elif mark == "X":
                 # The bones of an unknown beast: 3 bone blocks on 3 slabs, and a sign on the base.
@@ -299,7 +299,7 @@ def compact(kind):
                 house.set(x, 1, z, CASE, nbt=nbt, facing="west", filled="false", kind="none")
             elif mark == "l":
                 house.set(x, 1, z, "lectern", facing="west", has_book="true", powered="false",
-                          nbt={"id": "minecraft:lectern", "Book": {"id": "minecraft:book", "count": nbt_io.Int(1)},
+                          nbt={"id": "minecraft:lectern", "Book": {"id": "minecraft:writable_book", "count": nbt_io.Int(1)},
                                "Page": nbt_io.Int(0)})
             elif mark == "c":
                 house.set(x, 1, z, "chest", facing="west", type="single", waterlogged="false",

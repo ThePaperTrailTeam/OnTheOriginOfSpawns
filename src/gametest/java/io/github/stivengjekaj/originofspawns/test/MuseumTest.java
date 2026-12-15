@@ -84,7 +84,7 @@ public class MuseumTest {
 				helper.assertValueEqual(chest.getLootTable().identifier().toString(), "originofspawns:chests/museum_storage",
 						"the storage chest");
 				chests++;
-			} else if (entity instanceof LecternBlockEntity
+			} else if (entity instanceof LecternBlockEntity lectern && lectern.hasBook()
 					&& level.getBlockState(pos).getValue(net.minecraft.world.level.block.LecternBlock.HAS_BOOK)) {
 				lecterns++;
 			}
