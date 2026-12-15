@@ -513,4 +513,117 @@ final class BalanceSimulation {
 		}
 		return (float) found / mobs.size();
 	}
+
+	/** The habitat pressures of milestone 6, in the order of the design table. */
+	static final List<String> HABITAT = List.of("predator", "drown", "cold", "heat", "fall", "hunger", "player");
+	/** The habitat deaths of a wild herd in each day, with no player that hunts it. */
+	static final int HABITAT_DEATHS_PER_DAY = 6;
+
+	/**
+	 * The result of a wild herd run.
+	 *
+	 * @param weights the share of the habitat deaths of each pressure
+	 * @param adaptedDays the first day on which a quarter of the herd carries a gene against each pressure, or -1
+	 * @param finalShare the part of the herd on the last day that carries a gene against each pressure
+	 */
+	record WildRun(EntityType<?> species, Map<String, Float> weights, Map<String, Integer> adaptedDays,
+			Map<String, Float> finalShare) {
+	}
+
+	/**
+	 * Plays 100 game days of a wild herd of a bred species in the temperate category. No player hunts it. Each day,
+	 * the world kills some mobs by the habitat pressures. The share of each pressure in the deaths is the share of the
+	 * genes of the species that counter it, as the design gives each species the genes of the pressures of its life.
+	 */
+	WildRun wildRun(EntityType<?> type, long seed) {
+		float speed = SPEED * selectionScale;
+		RandomSource random = RandomSource.create(seed);
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		var speciesGenes = genesOf(type);
+		BiomeCategory category = BiomeCategory.TEMPERATE;
+		GenePools pools = new GenePools();
+		for (BiomeCategory each : BiomeCategory.values()) {
+			for (var entry : speciesGenes) {
+				pools.setFrequency(species, each, entry.getKey().identifier(), 0.0F);
+			}
+		}
+		Map<String, Float> weights = new LinkedHashMap<>();
+		for (var entry : speciesGenes) {
+			String counter = entry.getValue().counters().identifier().getPath();
+			if (HABITAT.contains(counter)) {
+				weights.merge(counter, 1.0F, Float::sum);
+			}
+		}
+		float total = (float) weights.values().stream().mapToDouble(Float::doubleValue).sum();
+		weights.replaceAll((key, value) -> value / total);
+		boolean aquatic = IN_WATER.contains(species.getPath());
+		Map<String, Integer> adapted = new LinkedHashMap<>();
+		weights.keySet().forEach(key -> adapted.put(key, -1));
+		pools.decayTo(0L, id -> decayRate(id));
+		for (int day = 1; day <= DAYS; day++) {
+			for (int death = 0; death < HABITAT_DEATHS_PER_DAY; death++) {
+				String cause = pick(weights, random);
+				Set<DeathCondition> facts = categoryFacts(category, aquatic, random);
+				DamageSource source = switch (cause) {
+					case "drown" -> level.damageSources().drown();
+					case "fall" -> level.damageSources().fall();
+					case "hunger" -> level.damageSources().starve();
+					case "heat" -> {
+						facts.add(DeathCondition.HEAT);
+						yield level.damageSources().onFire();
+					}
+					case "cold" -> {
+						facts.add(DeathCondition.COLD);
+						yield level.damageSources().freeze();
+					}
+					case "player" -> {
+						facts.add(DeathCondition.PLAYER);
+						yield level.damageSources().playerAttack(player);
+					}
+					default -> {
+						facts.add(DeathCondition.PREDATOR);
+						yield level.damageSources().generic();
+					}
+				};
+				Evolution.select(pools, level.registryAccess(), type, category, new DeathContext(source, facts), speed);
+			}
+			pools.decayTo(day, id -> decayRate(id));
+			for (String pressure : weights.keySet()) {
+				if (adapted.get(pressure) >= 0) {
+					continue;
+				}
+				int countered = 0;
+				for (int i = 0; i < SAMPLES; i++) {
+					if (counters(roll(pools, species, category, speciesGenes, random), pressure(pressure))) {
+						countered++;
+					}
+				}
+				if (countered >= ADAPTED_SHARE * SAMPLES) {
+					adapted.put(pressure, day);
+				}
+			}
+		}
+		List<List<Identifier>> lastMobs = new ArrayList<>();
+		for (int i = 0; i < SAMPLES * 5; i++) {
+			lastMobs.add(roll(pools, species, category, speciesGenes, random));
+		}
+		Map<String, Float> finalShare = new LinkedHashMap<>();
+		for (String pressure : weights.keySet()) {
+			finalShare.put(pressure, share(lastMobs, Set.of(pressure(pressure))));
+		}
+		return new WildRun(type, weights, adapted, finalShare);
+	}
+
+	private static String pick(Map<String, Float> weights, RandomSource random) {
+		float roll = random.nextFloat();
+		String last = "predator";
+		for (var entry : weights.entrySet()) {
+			last = entry.getKey();
+			roll -= entry.getValue();
+			if (roll < 0.0F) {
+				return last;
+			}
+		}
+		return last;
+	}
 }

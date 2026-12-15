@@ -48,6 +48,72 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	/**
+	 * The bred species of milestone 6, for the habitat report.
+	 */
+	static final List<String> BRED = List.of("cow", "mooshroom", "sheep", "pig", "chicken", "horse", "donkey", "camel",
+			"cat", "ocelot", "rabbit", "fox", "turtle", "axolotl", "frog", "sniffer", "armadillo", "strider", "nautilus",
+			"sulfur_cube");
+
+	@GameTest(maxTicks = 200)
+	public void aWildCowHerdAdaptsToItsMainHabitatPressure(GameTestHelper helper) {
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		var run = simulation.wildRun(net.minecraft.world.entity.EntityTypes.COW, 7L);
+		String main = run.weights().entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+		helper.assertTrue(run.adaptedDays().get(main) > 0, "the herd adapts against " + main + ": " + run.adaptedDays());
+		helper.succeed();
+	}
+
+	/**
+	 * Runs a wild herd of each bred species and writes the days of adaptation to build/balance/habitat.md.
+	 */
+	@GameTest(maxTicks = 1_000_000)
+	public void writeTheHabitatReport(GameTestHelper helper) {
+		if (System.getenv("ORIGINOFSPAWNS_HABITAT") == null) {
+			helper.succeed();
+			return;
+		}
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		StringBuilder out = new StringBuilder("# Habitat report\n\n");
+		out.append("A wild herd of each bred species lives ").append(BalanceSimulation.DAYS)
+				.append(" game days in the temperate category. No player hunts it. The world kills ")
+				.append(BalanceSimulation.HABITAT_DEATHS_PER_DAY)
+				.append(" mobs each day, by the habitat pressures in the share of the genes of the species. ")
+				.append("A cell gives the first day on which a quarter of the herd carries a gene against the pressure, ")
+				.append("with the share of the deaths of that pressure, and the part of the herd with such a gene on the last day.\n\n");
+		out.append("| Species |");
+		BalanceSimulation.HABITAT.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
+		out.append("\n|---|");
+		BalanceSimulation.HABITAT.forEach(pressure -> out.append("---|"));
+		out.append('\n');
+		long seed = 1L;
+		for (String name : BRED) {
+			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name));
+			var run = simulation.wildRun(type, seed++);
+			out.append("| ").append(name).append(" |");
+			for (String pressure : BalanceSimulation.HABITAT) {
+				if (!run.weights().containsKey(pressure)) {
+					out.append(" - |");
+				} else {
+					int day = run.adaptedDays().get(pressure);
+					out.append(' ').append(day < 0 ? "none" : "day " + day)
+							.append(String.format(java.util.Locale.ROOT, " (%.0f%%, %.0f%%)", run.weights().get(pressure) * 100.0F,
+									run.finalShare().get(pressure) * 100.0F))
+							.append(" |");
+				}
+			}
+			out.append('\n');
+		}
+		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
+		try {
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("habitat.md"), out.toString());
+		} catch (java.io.IOException exception) {
+			throw new IllegalStateException("Cannot write the habitat report", exception);
+		}
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 1_000_000)
 	public void writeTheBalanceReport(GameTestHelper helper) {
 		if (System.getenv("ORIGINOFSPAWNS_BALANCE") == null) {
