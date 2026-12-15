@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:chicken/gamecock",
+	"sub_family": "originofspawns:chicken/flutterer",
+	"gains": [
+		{
+			"type": "alarm_call",
+			"radius": 8,
+			"call_radius": 16
+		}
+	],
+	"downsides": [
+		{
+			"type": "dawn_call",
+			"radius": 48
+		}
+	]
+}

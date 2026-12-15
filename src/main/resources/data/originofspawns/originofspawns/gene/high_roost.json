@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:chicken/flutterer",
+	"gains": [
+		{
+			"type": "roost",
+			"radius": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "on_land",
+			"multiplier": 0.9
+		}
+	]
+}

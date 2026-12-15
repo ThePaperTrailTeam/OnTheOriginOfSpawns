@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:chicken/gamecock",
+	"gains": [
+		{
+			"type": "peck_back",
+			"damage": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "egg_rate",
+			"multiplier": 0.5
+		}
+	]
+}

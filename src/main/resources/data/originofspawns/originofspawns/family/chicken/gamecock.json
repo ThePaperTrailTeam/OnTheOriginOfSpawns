@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:chicken",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "peck_back",
+					"damage": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "egg_rate",
+					"multiplier": 0.75
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "peck_back",
+					"damage": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "egg_rate",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "peck_back",
+					"damage": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "egg_rate",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

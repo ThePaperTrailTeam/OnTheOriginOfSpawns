@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:chicken/layer",
+	"gains": [
+		{
+			"type": "egg_rate",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -1,
+			"operation": "add_value"
+		}
+	]
+}

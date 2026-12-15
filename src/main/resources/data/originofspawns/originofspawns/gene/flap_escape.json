@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:chicken/flutterer",
+	"gains": [
+		{
+			"type": "flee_flight",
+			"blocks": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "panic_jump",
+			"chance": 0.1,
+			"blocks": 1.5
+		}
+	]
+}

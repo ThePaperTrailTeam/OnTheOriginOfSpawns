@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:chicken/plumer",
+	"sub_family": "originofspawns:chicken/layer",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "drops",
+			"item": "minecraft:feather",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_rain",
+			"multiplier": 0.9
+		}
+	]
+}

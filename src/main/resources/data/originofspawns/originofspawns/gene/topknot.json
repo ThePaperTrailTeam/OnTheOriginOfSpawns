@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:chicken/plumer",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:feather",
+			"count": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "predator_sight",
+			"blocks": 4
+		}
+	]
+}

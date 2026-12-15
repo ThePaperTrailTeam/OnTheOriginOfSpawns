@@ -1,0 +1,71 @@
+{
+	"species": "minecraft:chicken",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "egg_rate",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -1,
+					"operation": "add_value"
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "egg_rate",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -1,
+					"operation": "add_value"
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "egg_rate",
+					"multiplier": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -1,
+					"operation": "add_value"
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": 0,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

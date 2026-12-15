@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:chicken",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "flee_flight",
+					"blocks": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "panic_jump",
+					"chance": 0.15,
+					"blocks": 1.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "flee_flight",
+					"blocks": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "panic_jump",
+					"chance": 0.1,
+					"blocks": 1.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "flee_flight",
+					"blocks": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "panic_jump",
+					"chance": 0.05,
+					"blocks": 1.5
+				}
+			]
+		}
+	]
+}

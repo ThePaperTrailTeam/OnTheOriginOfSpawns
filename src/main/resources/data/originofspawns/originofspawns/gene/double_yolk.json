@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:chicken/layer",
+	"gains": [
+		{
+			"type": "egg_hatch",
+			"chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

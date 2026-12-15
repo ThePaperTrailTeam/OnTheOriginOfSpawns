@@ -1,0 +1,71 @@
+{
+	"species": "minecraft:chicken",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:feather",
+					"count": 1
+				},
+				{
+					"type": "timed_drop",
+					"item": "minecraft:feather",
+					"interval_seconds": 2400
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:feather",
+					"count": 1
+				},
+				{
+					"type": "timed_drop",
+					"item": "minecraft:feather",
+					"interval_seconds": 1800
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:feather",
+					"count": 2
+				},
+				{
+					"type": "timed_drop",
+					"item": "minecraft:feather",
+					"interval_seconds": 1200
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

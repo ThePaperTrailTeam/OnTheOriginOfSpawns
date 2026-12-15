@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:chicken/broiler",
+	"sub_family": "originofspawns:chicken/gamecock",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": 4,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "no_flap"
+		}
+	]
+}
