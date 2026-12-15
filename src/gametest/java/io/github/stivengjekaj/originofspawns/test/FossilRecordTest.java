@@ -89,8 +89,14 @@ public class FossilRecordTest {
 	@GameTest
 	public void theTypicalFinchHasTheCommonestBeak(GameTestHelper helper) {
 		FossilEntry entry = FossilRecords.typicalFinch(BeakShares.of(0.1F, 0.1F, 0.5F, 0.1F, 0.2F, 0.0F), 5L,
-				FossilKind.COMMON);
+				FossilKind.COMMON, io.github.stivengjekaj.originofspawns.finch.FeatherColor.SOOTY);
 		helper.assertValueEqual(entry.beak().orElseThrow(), Beak.CACTUS, "the cactus beak");
+		helper.assertValueEqual(entry.color().orElseThrow(), io.github.stivengjekaj.originofspawns.finch.FeatherColor.SOOTY,
+				"the entry keeps the color");
+		var sooty = io.github.stivengjekaj.originofspawns.finch.FeatherColor.SOOTY;
+		var brown = io.github.stivengjekaj.originofspawns.finch.FeatherColor.BROWN;
+		helper.assertValueEqual(FossilRecords.mostCommon(List.of(sooty, brown, sooty)), sooty, "the most common color");
+		helper.assertValueEqual(FossilRecords.mostCommon(List.of()), brown, "no finch gives Brown");
 		helper.assertTrue(entry.genes().isEmpty(), "a finch entry keeps no genes");
 		helper.succeed();
 	}

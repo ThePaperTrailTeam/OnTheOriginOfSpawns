@@ -67,9 +67,49 @@ public final class FossilRecords {
 	 * Returns the typical finch of a beak pool: the beak with the highest share. The pools keep no colors, so the
 	 * color is Brown, a common color of the finch.
 	 */
-	public static FossilEntry typicalFinch(BeakShares shares, long day, FossilKind kind) {
+	public static FossilEntry typicalFinch(BeakShares shares, long day, FossilKind kind, FeatherColor color) {
 		Beak top = java.util.Arrays.stream(Beak.values()).max(Comparator.comparingDouble(shares::share)).orElse(Beak.GROUND);
-		return new FossilEntry(day, kind, List.of(), FamilyResult.NEUTRAL, Optional.of(top), Optional.of(FeatherColor.BROWN));
+		return new FossilEntry(day, kind, List.of(), FamilyResult.NEUTRAL, Optional.of(top), Optional.of(color));
+	}
+
+	/**
+	 * Returns the most common feather color of the living finches of each place: a category or an isle. A place with
+	 * no finch in the loaded world has no color here, and its entry takes Brown, the most common color at a spawn.
+	 */
+	public static Map<String, FeatherColor> commonColors(MinecraftServer server) {
+		Map<String, List<FeatherColor>> colors = new java.util.HashMap<>();
+		for (net.minecraft.server.level.ServerLevel level : server.getAllLevels()) {
+			for (var finch : level.getEntities(io.github.stivengjekaj.originofspawns.registry.ModEntities.FINCH,
+					net.minecraft.world.entity.Entity::isAlive)) {
+				colors.computeIfAbsent(FossilPicker.place(level, finch.blockPosition()), key -> new java.util.ArrayList<>())
+						.add(finch.color());
+			}
+		}
+		Map<String, FeatherColor> common = new java.util.HashMap<>();
+		colors.forEach((place, list) -> common.put(place, mostCommon(list)));
+		return common;
+	}
+
+	/**
+	 * Returns the most common color of the list. A tie goes to the color that comes first. An empty list gives Brown.
+	 */
+	public static FeatherColor mostCommon(java.util.Collection<FeatherColor> colors) {
+		java.util.EnumMap<FeatherColor, Integer> counts = new java.util.EnumMap<>(FeatherColor.class);
+		colors.forEach(color -> counts.merge(color, 1, Integer::sum));
+		FeatherColor best = FeatherColor.BROWN;
+		int most = 0;
+		for (FeatherColor color : FeatherColor.values()) {
+			int count = counts.getOrDefault(color, 0);
+			if (count > most) {
+				best = color;
+				most = count;
+			}
+		}
+		return best;
+	}
+
+	private static FeatherColor color(Map<String, FeatherColor> colors, String place) {
+		return colors.getOrDefault(place, FeatherColor.BROWN);
 	}
 
 	/**
@@ -91,10 +131,12 @@ public final class FossilRecords {
 			}
 		}
 		BeakPools beaks = BeakPools.get(server);
+		Map<String, FeatherColor> colors = commonColors(server);
 		for (BiomeCategory category : FINCH_CATEGORIES) {
 			String place = category.getSerializedName();
 			if (fifth || record.entries(finchId(), place).isEmpty()) {
-				addOnce(record, finchId(), place, typicalFinch(beaks.category(category), day, FossilKind.COMMON));
+				addOnce(record, finchId(), place, typicalFinch(beaks.category(category), day, FossilKind.COMMON,
+						color(colors, place)));
 			}
 		}
 		if (!fifth) {
@@ -105,7 +147,7 @@ public final class FossilRecords {
 					pool.genes().frequencies(), day, FossilKind.COMMON)));
 		}
 		beaks.isles().forEach((isle, pool) -> addOnce(record, finchId(), isle,
-				typicalFinch(pool.shares(), day, FossilKind.COMMON)));
+				typicalFinch(pool.shares(), day, FossilKind.COMMON, color(colors, isle))));
 	}
 
 	private static void addOnce(FossilRecord record, Identifier species, String place, FossilEntry entry) {
@@ -122,7 +164,8 @@ public final class FossilRecords {
 	public static void last(MinecraftServer server, Identifier species, BiomeCategory category, long day) {
 		Registry<Gene> registry = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
 		FossilEntry entry = species.equals(finchId())
-				? typicalFinch(BeakPools.get(server).category(category), day, FossilKind.LAST)
+				? typicalFinch(BeakPools.get(server).category(category), day, FossilKind.LAST,
+						color(commonColors(server), category.getSerializedName()))
 				: typical(registry, species, GenePools.get(server).pool(species, category), day, FossilKind.LAST);
 		FossilRecord.get(server).add(species, category.getSerializedName(), entry);
 	}
@@ -143,7 +186,8 @@ public final class FossilRecords {
 			}
 		}
 		if (FINCH_CATEGORIES.contains(category)) {
-			addOnce(record, finchId(), place, typicalFinch(BeakPools.get(server).category(category), day, FossilKind.BOUNDARY));
+			addOnce(record, finchId(), place, typicalFinch(BeakPools.get(server).category(category), day, FossilKind.BOUNDARY,
+					color(commonColors(server), place)));
 		}
 	}
 }
