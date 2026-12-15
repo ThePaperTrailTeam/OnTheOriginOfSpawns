@@ -30,7 +30,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.ServerLevelData;
 
 /**
  * Opens the Beagle Notebook in a world with 30 days of history, and takes a screenshot of each chapter and each tab
@@ -43,9 +42,9 @@ public class NotebookClientTest implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext context) {
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-			// The world is 30 days old. The daily decay runs first, so the pools below stay as they are.
-			singleplayer.getServer().runOnServer(server ->
-					((ServerLevelData) server.overworld().getLevelData()).setGameTime(DAYS * 24000L + 100L));
+			// The world is 30 days old. The dawn of the clock day is done, so the pools below stay as they are.
+			singleplayer.getServer().runOnServer(server -> io.github.stivengjekaj.originofspawns.evolution.GenePools
+					.get(server).dawn(DAYS, Math.floorDiv(server.overworld().getOverworldClockTime(), 24000L)));
 			context.waitTicks(5);
 			singleplayer.getServer().runOnServer(NotebookClientTest::prepare);
 			context.waitTicks(5);

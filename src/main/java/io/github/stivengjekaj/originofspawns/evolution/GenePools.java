@@ -23,7 +23,9 @@ public final class GenePools extends SavedData {
 			Codec.unboundedMap(Identifier.CODEC, Codec.unboundedMap(BiomeCategory.CODEC, GenePool.CODEC))
 					.fieldOf("species")
 					.forGetter(pools -> pools.species),
-			Codec.LONG.optionalFieldOf("last_decay_day", -1L).forGetter(pools -> pools.lastDecayDay)
+			Codec.LONG.optionalFieldOf("last_decay_day", -1L).forGetter(pools -> pools.lastDecayDay),
+			Codec.LONG.optionalFieldOf("day", -1L).forGetter(pools -> pools.day),
+			Codec.LONG.optionalFieldOf("clock_day", -1L).forGetter(pools -> pools.clockDay)
 	).apply(instance, GenePools::new));
 
 	public static final SavedDataType<GenePools> TYPE =
@@ -31,13 +33,19 @@ public final class GenePools extends SavedData {
 
 	private final Map<Identifier, Map<BiomeCategory, GenePool>> species = new HashMap<>();
 	private long lastDecayDay = -1L;
+	private long day = -1L;
+	private long clockDay = -1L;
 
 	public GenePools() {
 	}
 
-	private GenePools(Map<Identifier, Map<BiomeCategory, GenePool>> species, long lastDecayDay) {
+	private GenePools(Map<Identifier, Map<BiomeCategory, GenePool>> species, long lastDecayDay, long day,
+			long clockDay) {
 		species.forEach((id, pools) -> this.species.put(id, new EnumMap<>(pools)));
 		this.lastDecayDay = lastDecayDay;
+		// A save from before the day count starts the count at its last decay day.
+		this.day = day >= 0L ? day : lastDecayDay;
+		this.clockDay = clockDay;
 	}
 
 	public static GenePools get(MinecraftServer server) {
@@ -187,5 +195,29 @@ public final class GenePools extends SavedData {
 
 	public long lastDecayDay() {
 		return lastDecayDay;
+	}
+
+	/**
+	 * Returns the number of the day of the evolution. The number goes up by one at each dawn, and never goes back.
+	 * The value is -1 before the first dawn of the world.
+	 */
+	public long day() {
+		return day;
+	}
+
+	/**
+	 * Returns the overworld clock day of the last dawn, or -1 before the first dawn.
+	 */
+	public long clockDay() {
+		return clockDay;
+	}
+
+	/**
+	 * Records a dawn: the day of the evolution and the clock day that it belongs to.
+	 */
+	public void dawn(long day, long clockDay) {
+		this.day = day;
+		this.clockDay = clockDay;
+		setDirty();
 	}
 }

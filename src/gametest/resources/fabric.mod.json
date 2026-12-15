@@ -95,6 +95,7 @@
 			"io.github.stivengjekaj.originofspawns.test.LocalPoolsTest",
 			"io.github.stivengjekaj.originofspawns.test.MassExtinctionTest",
 			"io.github.stivengjekaj.originofspawns.test.DriftTest",
+			"io.github.stivengjekaj.originofspawns.test.DawnTest",
 			"io.github.stivengjekaj.originofspawns.test.InvasionTest",
 			"io.github.stivengjekaj.originofspawns.test.FounderTest",
 			"io.github.stivengjekaj.originofspawns.test.BottleneckTest",

@@ -812,18 +812,43 @@ public final class Evolution {
 	}
 
 	/**
-	 * Returns the number of the current day of the evolution. The dawn steps of a day use this number.
+	 * Returns the number of the current day of the evolution. The number goes up by one at each dawn of the
+	 * overworld clock, so a sleep or the command {@code /time add 24000} starts a new day. The dawn steps of a day
+	 * use this number.
 	 */
 	public static long today(MinecraftServer server) {
-		return server.overworld().getGameTime() / TICKS_PER_DAY;
+		return Math.max(0L, GenePools.get(server).day());
 	}
 
+	/**
+	 * The most dawns that one server tick runs. A longer skip of time runs the rest in the next ticks.
+	 */
+	public static final int MAX_DAWNS_PER_TICK = 10;
+
 	private static void decay(MinecraftServer server) {
-		long day = today(server);
 		GenePools pools = GenePools.get(server);
-		if (day == pools.lastDecayDay()) {
+		long clockDay = Math.floorDiv(server.overworld().getOverworldClockTime(), TICKS_PER_DAY);
+		if (pools.day() < 0L) {
+			// The first dawn of the world.
+			pools.dawn(0L, clockDay);
+			dawn(server, pools, 0L);
 			return;
 		}
+		if (pools.clockDay() < 0L || clockDay < pools.clockDay()) {
+			// A save from before the clock days, or a clock that went back: no dawn, the count goes on from here.
+			pools.dawn(pools.day(), clockDay);
+			return;
+		}
+		// Each clock day that passed runs its own dawn, at most a few each tick, so that a long skip does not stop
+		// the server.
+		for (int i = 0; i < MAX_DAWNS_PER_TICK && pools.clockDay() < clockDay; i++) {
+			long day = pools.day() + 1L;
+			pools.dawn(day, pools.clockDay() + 1L);
+			dawn(server, pools, day);
+		}
+	}
+
+	private static void dawn(MinecraftServer server, GenePools pools, long day) {
 		// One time each day: the extinct species come back, then the pools decay and flow, then the matches change.
 		Extinction.tick(server, day);
 		// The villagers that lived the day in a protected village count before the decay.
