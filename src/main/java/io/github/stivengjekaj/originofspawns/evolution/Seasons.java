@@ -45,7 +45,9 @@ public final class Seasons {
 	}
 
 	private static Optional<Season> cached = Optional.empty();
-	private static long cachedAt = Long.MIN_VALUE;
+	private static long cachedAt;
+	/** False until the first read after a world load. */
+	private static boolean cachedValid;
 	private static boolean failed;
 	/** A test sets the season. */
 	private static Optional<Season> forced;
@@ -56,7 +58,7 @@ public final class Seasons {
 	public static void register() {
 		ServerLifecycleEvents.SERVER_STARTED.register(server -> {
 			failed = false;
-			cachedAt = Long.MIN_VALUE;
+			cachedValid = false;
 		});
 	}
 
@@ -76,9 +78,10 @@ public final class Seasons {
 		}
 		ServerLevel overworld = server.overworld();
 		long now = overworld.getGameTime();
-		if (now - cachedAt < KEEP_TICKS && now >= cachedAt) {
+		if (cachedValid && now >= cachedAt && now - cachedAt < KEEP_TICKS) {
 			return cached;
 		}
+		cachedValid = true;
 		cachedAt = now;
 		cached = read(overworld);
 		return cached;
