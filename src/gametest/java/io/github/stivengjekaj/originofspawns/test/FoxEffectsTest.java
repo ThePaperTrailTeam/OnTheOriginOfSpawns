@@ -108,4 +108,45 @@ public class FoxEffectsTest {
 				"the fox goes to the emerald that the player dropped");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aBerrypickerDropsBerriesAndPlantsABush(GameTestHelper helper) {
+		var level = helper.getLevel();
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+			}
+		}
+		Fox fox = fox(helper, new BlockPos(3, 1, 3), "test_fox_berry");
+		helper.setBlock(new BlockPos(4, 1, 3), Blocks.SWEET_BERRY_BUSH.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.SweetBerryBushBlock.AGE, 3));
+		var goal = fox.new FoxEatBerriesGoal(1.0, 4, 1);
+		try {
+			var field = net.minecraft.world.entity.ai.goal.MoveToBlockGoal.class.getDeclaredField("blockPos");
+			field.setAccessible(true);
+			field.set(goal, helper.absolutePos(new BlockPos(4, 1, 3)));
+			var pick = Fox.FoxEatBerriesGoal.class.getDeclaredMethod("pickSweetBerries",
+					net.minecraft.world.level.block.state.BlockState.class);
+			pick.setAccessible(true);
+			pick.invoke(goal, helper.getBlockState(new BlockPos(4, 1, 3)));
+		} catch (ReflectiveOperationException exception) {
+			throw new AssertionError(exception);
+		}
+		int berries = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new net.minecraft.world.phys.AABB(helper.absolutePos(new BlockPos(4, 1, 3))).inflate(2.0),
+				item -> item.getItem().is(net.minecraft.world.item.Items.SWEET_BERRIES))
+				.stream().mapToInt(item -> item.getItem().getCount()).sum();
+		// Vanilla drops 1 or 2 from a ripe bush and keeps 1 in the mouth. The gene adds 2.
+		helper.assertTrue(berries >= 3, "2 more berries drop: " + berries);
+		int bushes = 0;
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				if (helper.getBlockState(new BlockPos(x, 1, z)).is(Blocks.SWEET_BERRY_BUSH)) {
+					bushes++;
+				}
+			}
+		}
+		helper.assertValueEqual(bushes, 2, "a new bush grows next to the old bush");
+		helper.succeed();
+	}
 }

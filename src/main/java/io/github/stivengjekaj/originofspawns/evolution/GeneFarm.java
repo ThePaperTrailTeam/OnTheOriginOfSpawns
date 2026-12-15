@@ -1586,4 +1586,48 @@ public final class GeneFarm {
 		}
 		return item;
 	}
+
+	/**
+	 * Runs the berry genes of the mob after it ate from the berry bush at the position: the extra berries, and the new
+	 * bush.
+	 *
+	 * @return the count of extra berries that dropped
+	 */
+	public static int onBerriesPicked(Mob mob, net.minecraft.core.BlockPos bush) {
+		if (!(mob.level() instanceof ServerLevel level)) {
+			return 0;
+		}
+		int count = 0;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.BerryDrop drop && mob.getRandom().nextFloat() < drop.chance()) {
+				count += drop.count();
+			} else if (effect instanceof GeneEffect.SeedSpread spread && mob.getRandom().nextFloat() < spread.chance()) {
+				plantBush(mob, level, spread.radius());
+			}
+		}
+		if (count > 0) {
+			net.minecraft.world.level.block.Block.popResource(level, bush,
+					new ItemStack(net.minecraft.world.item.Items.SWEET_BERRIES, count));
+		}
+		return count;
+	}
+
+	/**
+	 * Plants a sweet berry bush of age 0 on a random grass block with air above it, in the radius of the mob.
+	 *
+	 * @return the place of the new bush, or null
+	 */
+	public static net.minecraft.core.BlockPos plantBush(Mob mob, ServerLevel level, float radius) {
+		int r = (int) Math.ceil(radius);
+		for (int i = 0; i < 16; i++) {
+			net.minecraft.core.BlockPos pos = mob.blockPosition().offset(mob.getRandom().nextInt(2 * r + 1) - r,
+					mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(2 * r + 1) - r);
+			if (level.getBlockState(pos.below()).is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+					&& level.getBlockState(pos).isAir()) {
+				level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH.defaultBlockState());
+				return pos;
+			}
+		}
+		return null;
+	}
 }

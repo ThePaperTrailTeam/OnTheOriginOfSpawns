@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "berry_drop", "count": 2 }, { "type": "seed_spread", "chance": 1, "radius": 3 }],
+	"mutation_rate": 0
+}

@@ -527,7 +527,9 @@ public sealed interface GeneEffect {
 			Map.entry("fetch", Fetch.CODEC),
 			Map.entry("fetch_kills", FetchKills.CODEC),
 			Map.entry("item_search", ItemSearch.CODEC),
-			Map.entry("steal_drops", StealDrops.CODEC)
+			Map.entry("steal_drops", StealDrops.CODEC),
+			Map.entry("berry_drop", BerryDrop.CODEC),
+			Map.entry("seed_spread", SeedSpread.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9096,9 +9098,10 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Divides the wait of a rabbit between two raids on carrot crops by the multiplier. A rabbit with the multiplier 2 eats
-	 * carrot crops two times as often. Values from the rabbit design: Bolters 3, 2.5, and 2. Warren Digger and Clover
-	 * Charm: 2.
+	 * Divides the wait of a rabbit between two raids on carrot crops, and of a fox between two walks to a berry bush, by
+	 * the multiplier. A rabbit with the multiplier 2 eats carrot crops two times as often. Values from the rabbit design:
+	 * Bolters 3, 2.5, and 2. Warren Digger and Clover Charm: 2. From the fox design: Berrypickers 3, 2.5, and 2. Berry
+	 * Gatherer: 2.
 	 */
 	record CropRaid(float multiplier) implements GeneEffect {
 		public static final MapCodec<CropRaid> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -9237,6 +9240,38 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "steal_drops";
+		}
+	}
+
+	/**
+	 * When the mob eats from a berry bush, the count of sweet berries more drops next to the bush, with the chance.
+	 * Values from the fox design: Berrypickers 1 with 0.5, 1, and 2. Berry Gatherer: 1.
+	 */
+	record BerryDrop(int count, float chance) implements GeneEffect {
+		public static final MapCodec<BerryDrop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).fieldOf("count").forGetter(BerryDrop::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(BerryDrop::chance)
+		).apply(instance, BerryDrop::new));
+
+		@Override
+		public String type() {
+			return "berry_drop";
+		}
+	}
+
+	/**
+	 * When the mob eats from a berry bush, it plants a new sweet berry bush of age 0 on a grass block in the radius, with
+	 * the chance. Seed Spreader of the fox design: 0.1 in 4 blocks.
+	 */
+	record SeedSpread(float chance, float radius) implements GeneEffect {
+		public static final MapCodec<SeedSpread> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(SeedSpread::chance),
+				Codec.floatRange(1.0F, 16.0F).optionalFieldOf("radius", 4.0F).forGetter(SeedSpread::radius)
+		).apply(instance, SeedSpread::new));
+
+		@Override
+		public String type() {
+			return "seed_spread";
 		}
 	}
 }

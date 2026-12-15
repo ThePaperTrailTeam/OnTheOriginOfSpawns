@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Lets the rest rate of a cat change the wait between two rests on a bed, a chest, or a furnace, and the crop raid of a
- * rabbit change the wait between two raids on carrot crops.
+ * rabbit or a fox change the wait between two raids on carrot crops or berry bushes.
  */
 @Mixin(MoveToBlockGoal.class)
 public abstract class MoveToBlockGoalMixin {
@@ -31,8 +31,9 @@ public abstract class MoveToBlockGoalMixin {
 		if (goal instanceof CatLieOnBlockGoal || goal instanceof CatSitOnBlockGoal) {
 			return GeneBehaviors.restDelay(mob, ticks);
 		}
-		if (mob instanceof net.minecraft.world.entity.animal.rabbit.Rabbit) {
-			// The raid on carrot crops is the only move to a block of a rabbit.
+		if (mob instanceof net.minecraft.world.entity.animal.rabbit.Rabbit
+				|| mob instanceof net.minecraft.world.entity.animal.fox.Fox) {
+			// The raid on carrot crops of a rabbit and the walk to a berry bush of a fox are their only moves to a block.
 			return GeneBehaviors.raidDelay(mob, ticks);
 		}
 		return ticks;
