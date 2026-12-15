@@ -38,6 +38,8 @@ A pressure needs `damage_types`, `conditions`, or both.
 | `crowd` | 3 or more mobs of the same species died in 8 blocks in 5 seconds. The condition is true for each of them |
 | `critical` | A critical hit of a player killed the mob |
 | `golem` | An iron golem killed the mob |
+| `kin` | The mob died while it helped its kin against a player, or in the 5 seconds after its help ended |
+| `parasite` | The mob had a parasite when it died |
 | `player_death` | The mob killed a player. This is not a death of the mob. Each gene of the killer gets stronger |
 | `in_water` | The mob died in water |
 | `on_land` | The mob died out of water |
@@ -122,6 +124,11 @@ It has gains and downsides, like a player perk.
 | `selection_rate` | number, 0 to 1 | `0.001` | The rise for each death, as a part of the distance to 100%. The fire genes of the mod use `0.003` |
 | `mutation_rate` | number, 0 to 1 | `0.003` | The smallest chance that a new mob gets the gene |
 | `decay_rate` | number, 0 to 1 | `0.01` | The loss for each Minecraft day, as a part of the frequency |
+| `also_counters` | list of pressure ids | `[]` | More pressures that make the gene stronger, at the same rate. The parasite counter genes use `originofspawns:parasite` |
+| `display` | boolean | `false` | A display gene: it rises each day with no pressure, mates prefer it, and it costs the mob (see "Species against species") |
+| `mimics` | entity type, list, or tag | none | For a mimic gene, the real mobs that it copies. Its effects act only while one of them lives in the category, and it falls each day where all of them are extinct |
+
+A gene that counters `crowd` also counters `kin`, at the same weight.
 
 ### Effects
 
@@ -1156,7 +1163,8 @@ follows a player with its food.
 | `roost_mushroom` | `interval_seconds` (`600`), `depth` (`4`) | While a bat rests, a brown or a red mushroom grows one time each interval on a block under its roost where a mushroom can stay |
 | `colony_alarm` | `radius` (`0`), `sound_blocks` (`0`) | When something hurts the mob, the resting bats of its species in the radius wake. Players in `sound_blocks` blocks hear the alarm |
 | `mimic_range` | `blocks` | A parrot mimics the hostile mobs in this many blocks. Vanilla mimics in 20 blocks. On a shoulder, it mimics in this range too |
-| `hiss_warning` | `radius` (`4`), `cooldown_seconds` (`5`) | When a player that is not its owner comes in the radius, the mob plays the hiss of a creeper, and a wild mob flies away |
+| `hiss_warning` | `radius` (`4`), `cooldown_seconds` (`5`), `sound` (the creeper hiss), `pitch` (`0.5`), `flee` (`true`) | When a player that is not its owner comes in the radius, the mob plays the sound, and with `flee` a wild mob flies away |
+| `cure_parasite` | `radius` (`4`), `interval_seconds` (`60`) | Each interval, the mob cures the parasite of one mob of another species in the radius |
 | `shoulder_guard` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the damage |
 | `shoulder_glow` | `radius` (`16`), `seconds` (`2`), `interval_seconds` (`10`) | While the parrot sits on the shoulder of a player, the hostile mobs in the radius glow for the seconds, one time each interval |
 | `feather_fall` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the fall damage, and the parrot stays on the shoulder in a fall |
@@ -1942,6 +1950,60 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/local_pools.dat` | The local pools: the species, the category, the dimension, the center, the radius, the genes, the deaths of the last 10 days, and the founders and the invasion of each pool |
 | `data/originofspawns/population_events.dat` | The bottlenecks with their cooldowns, the radiations, the days of the last mass extinctions, the founder pools of each day, the invasion wins, the deaths and the drift days of the last 3 days, the base genes, and the days of half spawns |
 | `data/originofspawns/world_history.dat` | The entries of the World history: the day, the kind, the species, the category, and the text of each event |
+| `data/originofspawns/arms_races.dat` | The mob kills of each pair of species of the last 3 days, the races with the lead of each day, and the cooldowns |
+| `data/originofspawns/kin_groups.dat` | The next kin group id and the count of members of each group |
+| `data/originofspawns/vestigial_genes.dat` | The vestigial genes of each pool, with the day of their end |
+| `data/originofspawns/parasite_counts.dat` | The deaths of each pool of the last 3 days, and how many had a parasite |
+
+### Species against species
+
+These rules come from milestone 8. The numbers are first drafts.
+
+- **Mob kills and arms races.** A kill of a mob by a mob of another species
+  that no player controls is a mob kill. It counts for the `predator`
+  pressure of the prey, and each gene of the killer rises by 0.25 of the
+  selection step. A pair of killer and prey species with 20 kills in one
+  category in 3 days starts an arms race. In the race, the killer genes rise
+  by 0.5 of the step, and each predator death of the prey counts 2 times. A
+  race ends at dawn under 5 kills, and its pair waits 5 days. The world has
+  10 races at most. The lead of a race is 100 x (K - P) / (K + P). K is the
+  mean frequency of the 3 killer genes with the most rise. P is the mean
+  frequency of the prey genes that counter `predator`.
+- **Kin groups.** The mobs of one natural spawn pack, and a bred baby with
+  its parents, are kin. A group has 16 members at most. When a player hurts
+  a mob, its kin in 16 blocks with the same major family help it: at most 6,
+  the nearest first. A mob that can attack targets the player for 20
+  seconds. A passive mob runs. A helper waits 30 seconds before it helps
+  again. On Peaceful, the mobs that attack do not help.
+- **Display genes.** At dawn, after the decay, each display gene rises by
+  0.2 points in each pool of its species, up to 50%. A mob in love picks the
+  partner with the highest score: 2 points for each display gene, 1 point
+  for each gene in its own major family, and 1 point for the nearest. A
+  display gene of one parent goes to the baby with a chance of 65%. A mob
+  with a display gene takes 15% more damage from projectiles, and the mob
+  info panel shows it from 48 blocks.
+- **Vestigial genes.** A gene that was at 30% or more in the last 60 days
+  and falls under 5% becomes vestigial in its pool for 30 days, or until it
+  is back at 15%. Under its own pressure it rises 2 times faster. A new mob
+  of the pool shows each vestigial gene as a faded mark with a chance of
+  25%. The mark has no effect. The file
+  `assets/originofspawns/vestigial_strength.json` gives the strength of each
+  faded mark. A gene whose look is only a model shows its model at 60%
+  scale.
+- **Mimicry.** A mimic gene acts only while its real mob lives in the
+  category. Where the real mob is extinct, the gene falls by 1 point at
+  each dawn.
+- **Parasites.** A parasite is a state of a mob. Each species with a pool
+  has one kind. A mob with a parasite has 20% less maximum health and moves
+  10% slower. Each 1200 ticks, a parasite jumps to one mob of the same
+  species in 4 blocks, with a chance of 10%, or 30% when 8 or more mobs of
+  the species are in 8 blocks. A group of 12 or more mobs of one species in
+  8 blocks with no parasite gets one, with a chance of 5% each 1200 ticks.
+  Each counter gene halves the chance, for 2 genes at most, and a mob with a
+  counter gene loses its parasite after 24000 ticks. A milk bucket cures a
+  mob. The gamerule `originofspawns:parasites` turns off new parasites. The
+  file `assets/originofspawns/parasite_visuals/<kind>.json` gives the specks
+  of each kind.
 
 ### Population events
 
@@ -2026,9 +2088,10 @@ The records are `variation_under_nature`, `struggle_for_existence`,
 ### Notebook texts
 
 - The family page of the notebook shows each effect of a tier as one line.
-  The key `gene_effect.<type>` in the language files gives the line, with
-  the main value of the effect as `%s`. With no key, the line is the type
-  and its value.
+  The key `gene_effect.<type>` in the language files gives the line. Its
+  arguments are the fields of the effect, in the order of the record. With
+  no key, the line is the type and its main value. An effect that changes
+  nothing has no line.
 - The notebook puts each species in a group of the Contents chapter. A data
   pack species goes in the group "Other".
 - The face of a species is `assets/originofspawns/textures/gui/notebook/face/<path>.png`,
