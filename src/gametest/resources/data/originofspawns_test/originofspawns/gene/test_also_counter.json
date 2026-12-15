@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:zombie",
+	"counters": "originofspawns_test:test_heat",
+	"also_counters": ["originofspawns:fire"],
+	"family": "originofspawns_test:test",
+	"display": true,
+	"mutation_rate": 0
+}

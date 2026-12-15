@@ -128,7 +128,7 @@ public final class PlayerPressure {
 		}
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : access.lookupOrThrow(ModRegistries.GENE).entrySet()) {
 			Gene gene = entry.getValue();
-			Float weight = pressures.get(gene.counters());
+			Float weight = gene.weightIn(pressures);
 			if (weight == null) {
 				continue;
 			}

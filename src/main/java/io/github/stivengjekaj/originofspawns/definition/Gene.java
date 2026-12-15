@@ -29,6 +29,8 @@ import net.minecraft.world.entity.EntityType;
  * @param selectionRate the rise for each death, as a part of the distance to 100%, from 0 to 1
  * @param mutationRate the smallest chance that a new mob gets the gene, from 0 to 1
  * @param decayRate the loss for each Minecraft day, as a part of the frequency, from 0 to 1
+ * @param alsoCounters more pressures that make the gene stronger, at the same rate, for example {@code parasite}
+ * @param display true for a display gene: it rises each day with no pressure, mates prefer it, and it costs the mob
  */
 public record Gene(
 		HolderSet<EntityType<?>> species,
@@ -39,7 +41,9 @@ public record Gene(
 		List<GeneEffect> downsides,
 		float selectionRate,
 		float mutationRate,
-		float decayRate
+		float decayRate,
+		List<ResourceKey<Pressure>> alsoCounters,
+		boolean display
 ) {
 	/**
 	 * The rise of a gene for each death that counts for its pressure, as a part of the distance to 100%. The balance
@@ -55,8 +59,40 @@ public record Gene(
 			GeneEffect.CODEC.listOf().optionalFieldOf("downsides", List.of()).forGetter(Gene::downsides),
 			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("selection_rate", DEFAULT_SELECTION_RATE).forGetter(Gene::selectionRate),
 			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("mutation_rate", 0.003F).forGetter(Gene::mutationRate),
-			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("decay_rate", 0.01F).forGetter(Gene::decayRate)
+			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("decay_rate", 0.01F).forGetter(Gene::decayRate),
+			ResourceKey.codec(ModRegistries.PRESSURE).listOf().optionalFieldOf("also_counters", List.of())
+					.forGetter(Gene::alsoCounters),
+			Codec.BOOL.optionalFieldOf("display", false).forGetter(Gene::display)
 	).apply(instance, Gene::new));
+
+	/** The pressure of a mob that died while it helped its kin. */
+	public static final ResourceKey<Pressure> KIN = ResourceKey.create(ModRegistries.PRESSURE,
+			Identifier.fromNamespaceAndPath("originofspawns", "kin"));
+	/** The pressure whose genes also counter {@link #KIN}. */
+	public static final ResourceKey<Pressure> CROWD = ResourceKey.create(ModRegistries.PRESSURE,
+			Identifier.fromNamespaceAndPath("originofspawns", "crowd"));
+
+	/**
+	 * Returns true if the gene counters the pressure: its main pressure, one of its other pressures, or {@code kin}
+	 * for a gene that counters {@code crowd}.
+	 */
+	public boolean counters(ResourceKey<Pressure> pressure) {
+		return counters.equals(pressure) || alsoCounters.contains(pressure)
+				|| pressure.equals(KIN) && (counters.equals(CROWD) || alsoCounters.contains(CROWD));
+	}
+
+	/**
+	 * Returns the highest weight of the pressures that the gene counters, or null if it counters none of them.
+	 */
+	public Float weightIn(java.util.Map<ResourceKey<Pressure>, Float> pressures) {
+		Float best = null;
+		for (java.util.Map.Entry<ResourceKey<Pressure>, Float> entry : pressures.entrySet()) {
+			if (counters(entry.getKey()) && (best == null || entry.getValue() > best)) {
+				best = entry.getValue();
+			}
+		}
+		return best;
+	}
 
 	/**
 	 * Returns the gains and then the downsides.

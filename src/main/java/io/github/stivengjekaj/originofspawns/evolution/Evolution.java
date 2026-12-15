@@ -426,7 +426,7 @@ public final class Evolution {
 		}
 		Registry<Gene> genes = player.level().registryAccess().lookupOrThrow(ModRegistries.GENE);
 		return carried.genes().stream().map(genes::getValue)
-				.anyMatch(gene -> gene != null && pressures.contains(gene.counters()));
+				.anyMatch(gene -> gene != null && pressures.stream().anyMatch(gene::counters));
 	}
 
 	/**
@@ -524,7 +524,7 @@ public final class Evolution {
 		}
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : genesOf(access.lookupOrThrow(ModRegistries.GENE), type)) {
 			Gene gene = entry.getValue();
-			Float weight = matched.get(gene.counters());
+			Float weight = gene.weightIn(matched);
 			if (weight != null) {
 				raise.accept(entry.getKey().identifier(), speed * gene.selectionRate() * weight);
 			}
