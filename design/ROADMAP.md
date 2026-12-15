@@ -207,13 +207,13 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add kin selection, sexual selection, vestigial traits, and mimicry.
 - Add parasites.
 
-### Milestone 9: Darwin content
+### Milestone 9: Darwin content (done)
 
 - Add finches.
 - Add the Galapagos island structure.
 - Add the HMS Beagle shipwreck.
 
-### Milestone 10: Fossils
+### Milestone 10: Fossils (done)
 
 - Add fossils in suspicious sand and suspicious gravel.
 - Add the museum building.
