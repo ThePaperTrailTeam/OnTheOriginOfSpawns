@@ -985,7 +985,33 @@ public sealed interface GeneEffect {
 		 * The mob stands on the ground, and the four blocks next to the block under it are solid. The mob is not on an
 		 * edge or a perch.
 		 */
-		FLAT_GROUND;
+		FLAT_GROUND,
+		/**
+		 * The mob flees: it panics, or it runs from a mob or a player.
+		 */
+		FLEEING,
+		/**
+		 * The mob does not flee. This is the opposite of {@code fleeing}.
+		 */
+		NOT_FLEEING,
+		/**
+		 * The color of the rabbit fits the biome, by the vanilla color rules: a white rabbit in a biome of white rabbits, a
+		 * gold rabbit in a biome of gold rabbits, and a rabbit of an other color in an other biome. A mob that is not a
+		 * rabbit does not fit.
+		 */
+		FITS_COLOR,
+		/**
+		 * The color of the rabbit does not fit the biome. This is the opposite of {@code fits_color}.
+		 */
+		NOT_FITS_COLOR,
+		/**
+		 * The mob is in tall grass, a fern, a bush, or a flower.
+		 */
+		IN_PLANT,
+		/**
+		 * The mob is not in a desert or a badlands biome. This is the opposite of {@code desert}.
+		 */
+		NOT_DESERT;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 

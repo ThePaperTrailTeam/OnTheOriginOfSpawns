@@ -113,6 +113,42 @@ public final class GeneCombat {
 	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> CAMEL_SAND = net.minecraft.tags.TagKey.create(
 			net.minecraft.core.registries.Registries.BLOCK, OriginOfSpawns.id("camel_sand"));
 
+	/**
+	 * Returns true if the mob runs a panic goal or a goal that avoids a mob or a player.
+	 */
+	public static boolean fleeing(LivingEntity entity) {
+		if (!(entity instanceof Mob mob)) {
+			return false;
+		}
+		for (var goal : ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$goalSelector().getAvailableGoals()) {
+			if (goal.isRunning() && (goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.PanicGoal
+					|| goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.AvoidEntityGoal<?>)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	private static boolean fitsColor(LivingEntity entity) {
+		if (!(entity instanceof net.minecraft.world.entity.animal.rabbit.Rabbit rabbit)) {
+			return false;
+		}
+		var biome = entity.level().getBiome(entity.blockPosition());
+		return switch (rabbit.getVariant()) {
+			case WHITE, WHITE_SPLOTCHED -> biome.is(net.minecraft.tags.BiomeTags.SPAWNS_WHITE_RABBITS);
+			case GOLD -> biome.is(net.minecraft.tags.BiomeTags.SPAWNS_GOLD_RABBITS);
+			default -> !biome.is(net.minecraft.tags.BiomeTags.SPAWNS_WHITE_RABBITS)
+					&& !biome.is(net.minecraft.tags.BiomeTags.SPAWNS_GOLD_RABBITS);
+		};
+	}
+
+	private static boolean inPlant(LivingEntity entity) {
+		var state = entity.level().getBlockState(entity.blockPosition());
+		return state.is(net.minecraft.tags.BlockTags.FLOWERS) || state.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS)
+				|| state.is(net.minecraft.world.level.block.Blocks.TALL_GRASS) || state.is(net.minecraft.world.level.block.Blocks.FERN)
+				|| state.is(net.minecraft.world.level.block.Blocks.LARGE_FERN) || state.is(net.minecraft.world.level.block.Blocks.BUSH);
+	}
+
 	private static boolean flatGround(LivingEntity entity) {
 		if (!entity.onGround()) {
 			return false;
@@ -264,6 +300,12 @@ public final class GeneCombat {
 			case ON_CAMEL_SAND -> onCamelSand(entity);
 			case OFF_CAMEL_SAND -> !onCamelSand(entity);
 			case FLAT_GROUND -> flatGround(entity);
+			case FLEEING -> fleeing(entity);
+			case NOT_FLEEING -> !fleeing(entity);
+			case FITS_COLOR -> fitsColor(entity);
+			case NOT_FITS_COLOR -> !fitsColor(entity);
+			case IN_PLANT -> inPlant(entity);
+			case NOT_DESERT -> !test(entity, When.DESERT, groupRadius);
 			case DESERT -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.DESERT)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)
