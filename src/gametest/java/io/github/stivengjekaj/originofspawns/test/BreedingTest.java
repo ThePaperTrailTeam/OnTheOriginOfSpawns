@@ -155,9 +155,15 @@ public class BreedingTest {
 				parent.setAttached(ModAttachments.GENES, Evolution.carry(helper.getLevel(), parent, parentGenes));
 				parent.setAge(0);
 			}
+			// A baby of another test can come near, for example a goat after a long jump. Only a new baby counts.
+			AABB area = new AABB(helper.absolutePos(pos)).inflate(2.0);
+			Set<java.util.UUID> before = new HashSet<>();
+			helper.getLevel().getEntitiesOfClass(AgeableMob.class, area, mob -> mob.getType() == type)
+					.forEach(mob -> before.add(mob.getUUID()));
 			first.spawnChildFromBreeding(helper.getLevel(), second);
-			AgeableMob baby = helper.getLevel().getEntitiesOfClass(AgeableMob.class, new AABB(helper.absolutePos(pos)).inflate(2.0),
-					mob -> mob.getType() == type && mob.isBaby()).stream().findFirst().orElse(null);
+			AgeableMob baby = helper.getLevel().getEntitiesOfClass(AgeableMob.class, area,
+					mob -> mob.getType() == type && mob.isBaby() && !before.contains(mob.getUUID())).stream().findFirst()
+					.orElse(null);
 			helper.assertTrue(baby != null, "a baby " + type + " is born");
 			CarriedGenes carried = baby.getAttached(ModAttachments.GENES);
 			helper.assertTrue(carried != null, "the baby " + type + " has genes");
