@@ -33,6 +33,12 @@ Each gene keeps to its own zone, so that the marks stack:
   feet, rows 18 to 20 and the bottom.
 Sun Coat and the pale lower legs of Far Dash change the color of a whole
 part. They go under the marks of the other genes (order -1).
+The camel is light, so the pale marks of Far Dash, Sun Coat, and Broad
+Saddle are lighter than its lightest pixel (they do not move into the value
+range of the texture), and their edges are ragged.
+Quick Recovery, Strong Back, Hind Kick, and Knee Calluses also put their
+mark on the parts of the sides that show from the side. Sour Temper is
+also a gene model: a dark flap that lies back from each ear.
 Tall Hump is also a gene model on the bone hump: a taller hump that uses the
 texture of the camel.
 This script needs Pillow.
@@ -41,7 +47,9 @@ import json
 import os
 
 from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, write_species
-from make_husk_marks import MODEL_DIR
+from PIL import Image
+
+from make_husk_marks import MODEL_DIR, paint_box, save_model
 
 REGION_MAP = "originofspawns:textures/region/camel.png"
 TEXTURES = ["assets/minecraft/textures/entity/camel/camel.png"]
@@ -61,6 +69,8 @@ DEEP = "#6E5038"
 PALE = "#F0DCB4"
 SAND = "#D8B878"
 GRAY = "#8E8478"
+BLEACH = "#FAF2E2"
+WORN = "#FAF0DC"
 
 
 def flank(c, r):
@@ -76,9 +86,14 @@ def legs(rows, faces=SIDES, which=LEGS):
 def far_dash():
     # Long, pale lower legs: the low half of each leg is pale, from under
     # the knee to the foot, with a ragged high edge.
-    pale = Mark(PALE, alpha=170, order=-1)
-    put(pale, ragged(legs(range(12, 19)), legs([12]), 55, 3101))
-    return [pale]
+    # The pale is lighter than the coat, so that it reads on the light coat
+    # of the camel. Its high edge is ragged over three rows.
+    pale = Mark(WORN, alpha=205, order=-1)
+    soft_pale = Mark(WORN, alpha=120, order=-1)
+    put(pale, legs(range(15, 19)))
+    put(pale, [p for p in legs([14]) if noise100(*p, 3101) < 75])
+    put(soft_pale, [p for p in legs([13, 14]) if p not in pale.pixels and noise100(*p, 3102) < 60])
+    return [pale, soft_pale]
 
 
 def quick_recovery():
@@ -89,6 +104,9 @@ def quick_recovery():
     for r in range(4, 24):
         put(line, [BODY.at("bottom", 7, r)])
         put(edge, [BODY.at("bottom", 6, r), BODY.at("bottom", 8, r)])
+    # From the side, the line shows on the low row of the sides.
+    for c in range(6, 21):
+        put(line, flank(c, 11))
     return [line, edge]
 
 
@@ -135,11 +153,20 @@ def tall_hump_model():
 def sun_coat():
     # Pale, sun-bleached fur on the back: the back is pale, and the pale
     # fades down the high rows of the sides.
-    pale = Mark(PALE, alpha=150, order=-1)
-    fade = Mark(PALE, alpha=80, order=-1)
-    put(pale, BODY.cells("top"))
+    # The bleached fur is near white, so that it reads on the light coat.
+    pale = Mark(BLEACH, alpha=170, order=-1)
+    fade = Mark(BLEACH, alpha=100, order=-1)
+    put(pale, BODY.cells("top") + HUMP.cells("top"))
+    # On the sides, the pale fades down over three rows, in broken streaks
+    # of bleached hair.
     for c in range(27):
-        put(fade, flank(c, 0))
+        put(pale if noise100(c, 0, 3401) < 70 else fade, flank(c, 0))
+        if noise100(c, 1, 3402) < 65:
+            put(fade, flank(c, 1))
+    for c in range(11):
+        put(pale if noise100(c, 0, 3403) < 60 else fade, HUMP.side(c, 0, "front"))
+        if noise100(c, 1, 3404) < 50:
+            put(fade, HUMP.side(c, 1, "front"))
     return [pale, fade]
 
 
@@ -164,11 +191,17 @@ def bactrian_coat():
 def broad_saddle():
     # A broad, pale patch where the saddle sits: a pale patch lies on the
     # high rows of each side, under the saddle, with a soft edge.
-    pale = Mark(PALE, alpha=190)
-    cells = [p for c in range(9, 18) for r in range(4) for p in flank(c, r)]
+    # The patch is lighter than the coat, with a soft, ragged edge, and the
+    # hair under its low edge is flat and darker, so that it reads on the
+    # light coat.
+    pale = Mark(WORN, alpha=200)
+    rim = Mark(DEEP, alpha=120)
+    cells = [p for c in range(9, 18) for r in range(3) for p in flank(c, r)]
     put(pale, cells)
     near = [p for c in range(8, 19) for r in range(4) for p in flank(c, r)]
-    return [pale, soft(pale, near, 100, 3301, 70)]
+    edge = soft(pale, near, 110, 3301, 65)
+    put(rim, [p for c in range(10, 17) for p in flank(c, 3) if noise100(*p, 3302) < 60])
+    return [pale, edge, rim]
 
 
 def strong_back():
@@ -181,6 +214,14 @@ def strong_back():
             (edge if c in (0, 6) else dark).put(LOW_NECK.at("top", c, r))
         for r in range(14):
             (edge if c in (0, 6) else dark).put(HIGH_NECK.at("back", c, r))
+    # From the side, the ridge shows on the high row of the low neck and on
+    # the back column of the high neck.
+    for c in range(19):
+        put(dark, LOW_NECK.side(c, 0, "front"))
+        put(edge, LOW_NECK.side(c, 1, "front"))
+    for r in range(14):
+        put(dark, HIGH_NECK.side(6, r, "front"))
+        put(edge, HIGH_NECK.side(5, r, "front"))
     return [dark, edge]
 
 
@@ -212,11 +253,11 @@ def sand_coat():
     cells = []
     for cc, cr, rc, rr in ((4, 7, 2.5, 2), (11, 9, 3, 2.2), (19, 6.5, 2.5, 1.8), (24, 9.5, 2, 2)):
         for c in range(27):
-            for r in range(5, 12):
+            for r in range(5, 11):
                 if ((c - cc) / rc) ** 2 + ((r - cr) / rr) ** 2 <= 1:
                     cells += flank(c, r)
     put(sand, cells)
-    near = [p for c in range(27) for r in range(5, 12) for p in flank(c, r)]
+    near = [p for c in range(27) for r in range(5, 11) for p in flank(c, r)]
     return [sand, soft(sand, near, 110, 3501, 75)]
 
 
@@ -236,9 +277,12 @@ def hind_kick():
     hock = Mark(DARK, alpha=210)
     edge = Mark(DEEP, alpha=130)
     put(hock, legs(range(7, 12), ("back",), HIND_LEGS))
+    # From the side, the dark hock is on the back column of the sides,
+    # rows 5 to 8, over the knee of Dash Kick.
     for b in HIND_LEGS:
-        for r in (7, 8):
-            put(edge, [b.at("right", 0, r), b.at("left", 4, r)])
+        for r in (5, 6, 7, 8):
+            put(hock, [b.at("right", 0, r), b.at("left", 4, r)])
+            put(edge, [b.at("right", 1, r), b.at("left", 3, r)])
     return [hock, edge]
 
 
@@ -249,6 +293,11 @@ def knee_calluses():
     crack = Mark("#5E564E", alpha=200)
     for x, y in legs((8, 9, 10, 11), ("front",)):
         (crack if noise100(x, y, 3701) < 25 else callus).put((x, y))
+    # From the side, the callus shows on the front column of the sides,
+    # over and under the knee of Dash Kick.
+    for b in LEGS:
+        for r in (7, 8, 12):
+            put(callus, [b.at("right", 4, r), b.at("left", 0, r)])
     return [callus, crack]
 
 
@@ -258,6 +307,18 @@ def sour_temper():
     for b in EARS:
         put(dark, b.cells())
     return [dark]
+
+
+def sour_temper_model():
+    # The flat ears lie back along the head: a dark, flat flap, 2x1x3, goes
+    # back from each ear. On the bones of the ears, each ear is from x -0.5
+    # to 2.5 (the left) or -2.5 to 0.5 (the right), y 0.5 to 1.5, and z -1
+    # to 1. The flap sinks 0.1 pixel into the ear.
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    paint_box(im, 0, 0, 2, 1, 3, lambda f, x, y: DEEP if f == "top" else DARK)
+    parts = [{"bone": "left_ear", "uv": [0, 0], "from": [0, 0.5, 0.9], "size": [2, 1, 3]},
+             {"bone": "right_ear", "uv": [0, 0], "from": [-2, 0.5, 0.9], "size": [2, 1, 3]}]
+    save_model("sour_temper_flaps", im, parts)
 
 
 GENES = {
@@ -270,8 +331,12 @@ GENES = {
 
 MODEL_GENES = {
     "tall_hump": (tall_hump_model, "tall_hump_hump"),
+    "sour_temper": (sour_temper_model, "sour_temper_flaps"),
 }
 
 
 if __name__ == "__main__":
-    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "camel genes", depth=0.5)
+    # The bleached and the worn pale marks are lighter than the lightest
+    # pixel of the camel, so that they read on its light coat.
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "camel genes", depth=0.5,
+                  keep=(BLEACH, WORN))

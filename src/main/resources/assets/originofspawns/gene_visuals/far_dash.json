@@ -5,7 +5,15 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/far_dash_0.png",
-				"tint": "#DBC8A4"
+				"tint": "#FAF0DC"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/far_dash_1.png",
+				"tint": "#FAF0DC"
 			},
 			"order": -1
 		}
