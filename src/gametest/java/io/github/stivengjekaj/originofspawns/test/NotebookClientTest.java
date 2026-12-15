@@ -99,6 +99,18 @@ public class NotebookClientTest implements FabricClientGameTest {
 					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT));
 		}
 		GenePools pools = GenePools.get(server);
+		var locals = io.github.stivengjekaj.originofspawns.evolution.LocalPools.get(server);
+		if (locals.pools().isEmpty()) {
+			var zombieGene = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE)
+					.entrySet().stream().filter(entry -> entry.getValue().carriedBy(net.minecraft.world.entity.EntityTypes.ZOMBIE))
+					.map(entry -> entry.getKey().identifier()).sorted().findFirst().orElseThrow();
+			locals.start(ZOMBIE, BiomeCategory.HOT, net.minecraft.world.level.Level.OVERWORLD, new net.minecraft.core.BlockPos(120, 64, -340),
+					Map.of(zombieGene, 0.67F), DAYS, new io.github.stivengjekaj.originofspawns.evolution.LocalPool.State(3,
+							Optional.of(BiomeCategory.COLD), 0, 1), pools);
+			io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.get(server).startBottleneck(
+					io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.PoolRef.of(ZOMBIE, BiomeCategory.TEMPERATE),
+					DAYS, 5, 10, true);
+		}
 		Extinctions extinctions = Extinctions.get(server);
 		PoolHistory history = PoolHistory.get(server);
 		var registry = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
@@ -222,6 +234,20 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book(client).show(NotebookScreen.Chapter.WORLD);
 		});
 		shoot(context, "book_world_history" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0);
+			book.selectCategory(BiomeCategory.TEMPERATE);
+			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.GENES);
+		});
+		shoot(context, "book_species_genes_marker" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(book.world().locals().getFirst().id());
+			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.GENES);
+		});
+		shoot(context, "book_species_local_pool" + suffix);
+		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0));
 		String failure = context.computeOnClient(client -> {
 			NotebookScreen book = book(client);
 			if (!book.visible(NotebookScreen.Chapter.WORLD)) {
@@ -235,6 +261,13 @@ public class NotebookClientTest implements FabricClientGameTest {
 			var all = book.worldHistory().entries();
 			if (all.size() < 4 || events >= all.size()) {
 				return "The Events filter must leave out the extinction: " + events + " of " + all.size();
+			}
+			if (book.world().locals().isEmpty() || book.world().locals().getFirst().invasion().isEmpty()) {
+				return "The notebook has no local pool with its invasion";
+			}
+			if (book.world().markers().stream().noneMatch(marker -> marker.category() == BiomeCategory.TEMPERATE
+					&& marker.local() == 0)) {
+				return "The bottleneck has no marker";
 			}
 			return all.getFirst().day() >= all.getLast().day() ? null : "The newest entry must come first";
 		});

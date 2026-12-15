@@ -22,6 +22,8 @@ public final class BookArt {
 	public static final int FADED_INK = 0xFF7A6A52;
 	public static final int PENCIL = 0xFF948E84;
 	public static final int RED_INK = 0xFF8C2A1E;
+	/** The gold ink of the event markers. */
+	public static final int GOLD_INK = 0xFF9A7418;
 	public static final int HIGHLIGHT = 0x30704A20;
 	/**
 	 * The light track behind a bar.

@@ -22,6 +22,7 @@ import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.evolution.MobInfo;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
 import io.github.stivengjekaj.originofspawns.notebook.NotebookPayload;
+import io.github.stivengjekaj.originofspawns.notebook.WorldPages;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
@@ -65,6 +66,8 @@ public class SpeciesPages {
 	private int maxScroll;
 	private String selectedFamily;
 	private int familyPage;
+	/** The id of the local pool that the Genes tab shows, or 0 for the pool of the category. */
+	private static int local;
 
 	public SpeciesPages(NotebookScreen screen) {
 		this.screen = screen;
@@ -116,9 +119,48 @@ public class SpeciesPages {
 					Component.translatable("biome_category.originofspawns." + category.getSerializedName() + ".biomes")));
 			screen.add(button);
 		}
+		List<WorldPages.Local> locals = locals(page);
+		if (locals.stream().noneMatch(pool -> pool.id() == local)) {
+			local = 0;
+		}
+		int localY = y + 2 * 13;
+		for (int i = 0; i < locals.size(); i++) {
+			WorldPages.Local pool = locals.get(i);
+			MutableComponent tip = pool.place().copy();
+			markers(page, pool.category(), pool.id()).forEach(marker -> tip.append("\n").append(marker));
+			Button button = Button.builder(Component.literal(String.valueOf(i + 1)), ignored -> {
+				local = local == pool.id() ? 0 : pool.id();
+				screen.showSpecies(screen.speciesIndex(page.species()), NotebookScreen.SpeciesTab.GENES);
+			}).bounds(x + i * 15, localY, 14, 12).build();
+			button.active = pool.id() != local || screen.speciesTab() != NotebookScreen.SpeciesTab.GENES;
+			button.setTooltip(net.minecraft.client.gui.components.Tooltip.create(tip));
+			screen.add(button);
+		}
 		if (screen.speciesTab() == NotebookScreen.SpeciesTab.FAMILIES) {
 			initFamilies(page);
 		}
+	}
+
+	/**
+	 * Returns the local pools of the species, at most 8.
+	 */
+	private List<WorldPages.Local> locals(NotebookPayload.Page page) {
+		return screen.world().locals().stream().filter(pool -> pool.species().equals(page.species())).limit(8).toList();
+	}
+
+	/**
+	 * Returns the texts of the markers of a pool: the pool of the category, or a local pool.
+	 */
+	private List<Component> markers(NotebookPayload.Page page, BiomeCategory category, int pool) {
+		return screen.world().markers().stream().filter(marker -> marker.species().equals(page.species())
+				&& marker.category() == category && marker.local() == pool).map(WorldPages.Marker::text).toList();
+	}
+
+	/**
+	 * Shows a local pool in the Genes tab, or the pool of the category with 0. A test uses it.
+	 */
+	public static void selectLocal(int id) {
+		local = id;
 	}
 
 	private boolean inSketch(double mouseX, double mouseY) {
@@ -255,7 +297,7 @@ public class SpeciesPages {
 		if (entity != null) {
 			drawEntity(graphics, entity, x + 1, y + 1, x + width - 1, y + SKETCH_HEIGHT - 1);
 		}
-		int below = y + SKETCH_HEIGHT + 32;
+		int below = y + SKETCH_HEIGHT + 32 + (locals(page).isEmpty() ? 0 : 13);
 		CarriedGenes genes = entity != null ? entity.getAttached(ModAttachments.GENES) : null;
 		Component family = Component.literal("???");
 		if (genes != null) {
@@ -312,8 +354,17 @@ public class SpeciesPages {
 	// The Genes tab: a bar for each category, with the genes in the order of the selected category.
 
 	private void drawGenes(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page, int mouseX, int mouseY) {
+		Optional<WorldPages.Local> pool = locals(page).stream().filter(one -> one.id() == local).findFirst();
+		if (pool.isPresent()) {
+			drawLocalGenes(graphics, font, page, pool.get());
+			return;
+		}
 		int x = screen.rightX();
 		int y = screen.contentTop();
+		for (Component marker : markers(page, screen.category(), 0)) {
+			y = BookArt.wrapped(graphics, font, Component.literal("[" + marker.getString() + "]"), x, y, screen.pageWidth(),
+					BookArt.GOLD_INK, 2);
+		}
 		int width = screen.pageWidth();
 		int count = BiomeCategory.values().length;
 		int cell = 12;
@@ -376,6 +427,38 @@ public class SpeciesPages {
 			int thumb = Math.max(8, track * visible / rows.size());
 			int top = y + (track - thumb) * scroll / maxScroll;
 			graphics.fill(x + width + 2, top, x + width + 3, top + thumb, BookArt.FADED_INK);
+		}
+	}
+
+	/**
+	 * Draws the genes of a local pool: its place, its markers, its invasion, and a bar for each gene.
+	 */
+	private void drawLocalGenes(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page, WorldPages.Local pool) {
+		int x = screen.rightX();
+		int y = screen.contentTop();
+		int width = screen.pageWidth();
+		y = BookArt.wrapped(graphics, font, pool.place(), x, y, width, BookArt.INK, 2);
+		for (Component marker : markers(page, pool.category(), pool.id())) {
+			y = BookArt.wrapped(graphics, font, Component.literal("[" + marker.getString() + "]"), x, y, width,
+					BookArt.GOLD_INK, 2);
+		}
+		if (pool.invasion().isPresent()) {
+			graphics.text(font, Component.translatable(WorldPages.KEYS + "event.invasion.title"), x, y + 2, BookArt.FADED_INK,
+					false);
+			y = BookArt.wrapped(graphics, font, pool.invasion().get(), x, y + 12, width, BookArt.INK, 3);
+		}
+		y += 4;
+		int bar = 40;
+		for (int i = 0; i < pool.genes().size() && y + ROW_HEIGHT <= screen.contentBottom(); i++) {
+			Identifier gene = pool.genes().get(i);
+			float frequency = pool.frequencies().get(i);
+			graphics.text(font, BookArt.fit(font, geneName(gene).getString(), width - bar - 26), x, y,
+					knownGene(gene) ? BookArt.INK : BookArt.PENCIL, false);
+			int bx = x + width - bar - 24;
+			graphics.fill(bx, y + 3, bx + bar, y + 6, BookArt.TRACK);
+			graphics.fill(bx, y + 3, bx + Math.round(frequency * bar), y + 6, BookArt.INK);
+			graphics.text(font, Math.round(frequency * 100.0F) + "%", bx + bar + 3, y, BookArt.FADED_INK, false);
+			y += ROW_HEIGHT;
 		}
 	}
 
