@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/saddle_wall_1.png",
-				"tint": "#6E695B"
+				"tint": "#E8DCC0"
 			}
 		},
 		{
@@ -40,7 +40,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/saddle_wall_5.png",
-				"tint": "#6E695B"
+				"tint": "#E8DCC0"
 			}
 		},
 		{

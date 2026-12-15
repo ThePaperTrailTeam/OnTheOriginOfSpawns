@@ -321,31 +321,40 @@ STUD_RING = {(c, r) for c in range(2, 13) for r in range(7, 20)
 def fire_cloth():
     # A red cloth over the back: a red cloth lies over the back end of the
     # back and hangs down the rump and the high sides, with a hem of orange
-    # and yellow flames.
-    red = Mark("#963026")
-    orange = Mark("#C8682C")
-    yellow = Mark("#DCAE50")
+    # and yellow flames. The red is lighter than the dark husk skin, so that
+    # the cloth reads by value. The flames have uneven heights.
+    red = Mark(CLOTH_RED)
+    orange = Mark(FLAME_ORANGE)
+    yellow = Mark(FLAME_YELLOW)
     for x, y, f, col, row in pixels(BODY, ("top",), rows=range(6)):
-        (orange if row == 5 and col % 3 == 0 else red).put((x, y))
+        if row == 5 and noise100(col, row, 7411) < 35:
+            orange.put((x, y))
+        else:
+            red.put((x, y), 220 + noise100(x, y, 7412) * 35 // 100)
 
     def hem(col, row, depth):
-        flame = (col % 3 == 1) and row == depth
-        if row < depth or flame:
-            return red if not flame else orange
-        if row == depth + 1 and col % 3 == 1:
+        # The flame at a column reaches 0, 1, or 2 rows under the cloth.
+        n = noise100(col, depth, 7413)
+        tongue = 0 if n < 30 else 1 if n < 75 else 2
+        if row < depth:
+            return red
+        if row < depth + tongue:
+            return orange
+        if row == depth + tongue and tongue > 0:
             return yellow
-        if row == depth and col % 3 != 1:
+        if row == depth:
             return orange
         return None
     for x, y, f, col, row in pixels(BODY, ("back",)):
         m = hem(col, row, 4)
         if m:
-            m.put((x, y))
+            m.put((x, y), 220 + noise100(x, y, 7414) * 35 // 100)
     for c in range(6):
         for r in range(7):
             m = hem(c, r, 4)
             if m:
-                m.put(side(BODY, c, r))
+                for p in side(BODY, c, r):
+                    m.put(p, 220 + noise100(p[0], p[1], 7414) * 35 // 100)
     return [red, orange, yellow]
 
 
@@ -354,7 +363,7 @@ def saddle_wall():
     # lies on the back round the hump, and hangs down the high sides, with a
     # thick, dark hem.
     indigo = Mark("#3E4A74")
-    cream = Mark("#E8DCC0")
+    cream = Mark(CREAM)
     rust = Mark("#A04A28")
     hem = Mark("#2A2E44")
 
@@ -525,10 +534,20 @@ def bone_hump():
     return [bone, knob, shade]
 
 
+# The pale tints that keep their color. The husk skin is dark (a luma of 105
+# at most), and these marks must be lighter than it to read by value.
+SAND = "#E0C898"
+CREAM = "#E8DCC0"
+FLAME_ORANGE = "#C8682C"
+FLAME_YELLOW = "#DCAE50"
+CLOTH_RED = "#D45A44"
+
+
 def sand_veil():
     # Sandy, faded skin: the body, the hump, and the necks fade and turn a
-    # pale sand color. The layers go under the marks of the other genes.
-    sand = Mark("#E0C898", alpha=105, order=-1, regions=["torso", "spine", "scalp"])
+    # pale sand color, lighter than the dark husk skin, so that the mark
+    # reads by value. The layers go under the marks of the other genes.
+    sand = Mark(SAND, alpha=105, order=-1, regions=["torso", "spine", "scalp"])
     for part in (BODY, HUMP, LOW_NECK, HIGH_NECK):
         for x, y, f, col, row in pixels(part):
             sand.put((x, y), 200 + noise100(x, y, 7401) // 2)
@@ -799,4 +818,5 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="camel husk genes",
-              texture="assets/minecraft/textures/entity/camel/camel_husk.png", fur=tuple(GENES))
+              texture="assets/minecraft/textures/entity/camel/camel_husk.png", fur=tuple(GENES),
+              keep=(SAND, CREAM, FLAME_ORANGE, FLAME_YELLOW, CLOTH_RED))

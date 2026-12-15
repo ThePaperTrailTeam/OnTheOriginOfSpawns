@@ -22,7 +22,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sand_veil_0.png",
-				"tint": "#74684F"
+				"tint": "#E0C898"
 			},
 			"order": -1
 		},
@@ -35,7 +35,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/sand_veil_1.png",
-				"tint": "#74684F"
+				"tint": "#E0C898"
 			},
 			"order": -1
 		}
