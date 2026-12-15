@@ -249,27 +249,34 @@ public final class Evolution {
 			}
 		}
 		return new CarriedGenes(genes, FamilyResult.of(tagged, new FamilyResult.Rules(
-				twoPerFamily(registry, mob.getType(), tagged), professionFamily(level, mob))));
+				twoPerFamily(registry, mob.getType(), tagged), professionFamily(level, mob, tagged))));
 	}
 
 	/**
 	 * Returns the family that the profession of a villager gives 2 points to.
-	 * A baby has no profession, so it gets no points.
+	 * A baby has no profession, so it gets no points. If more than one family lists the profession, for example a
+	 * family of a data pack, the family in the namespace of the families of the genes comes first.
 	 */
-	private static Optional<Identifier> professionFamily(ServerLevel level, Mob mob) {
+	private static Optional<Identifier> professionFamily(ServerLevel level, Mob mob,
+			List<FamilyResult.TaggedGene> tagged) {
 		if (!(mob instanceof VillagerDataHolder holder) || mob.isBaby()) {
 			return Optional.empty();
 		}
 		Holder<VillagerProfession> profession = holder.getVillagerData().profession();
+		List<Identifier> matches = new ArrayList<>();
 		for (Map.Entry<ResourceKey<Family>, Family> entry : level.registryAccess().lookupOrThrow(ModRegistries.FAMILY)
 				.entrySet()) {
 			Family family = entry.getValue();
 			if (family.species().contains(mob.getType().builtInRegistryHolder())
 					&& family.professions().contains(profession)) {
-				return Optional.of(entry.getKey().identifier());
+				matches.add(entry.getKey().identifier());
 			}
 		}
-		return Optional.empty();
+		Set<String> namespaces = new HashSet<>();
+		tagged.forEach(gene -> namespaces.add(gene.family().getNamespace()));
+		return matches.stream().sorted(java.util.Comparator.<Identifier, Boolean>comparing(
+				id -> !namespaces.contains(id.getNamespace())).thenComparing(java.util.Comparator.naturalOrder()))
+				.findFirst();
 	}
 
 	/**
