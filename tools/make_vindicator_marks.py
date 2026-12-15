@@ -606,18 +606,21 @@ def deflect():
 
 
 def deflect_model():
-    # A steel bracer on the left arm: a steel cuff round the forearm, with a
-    # pale upper edge and a row of dark rivets. It shows only while the arms
-    # are apart. On the left arm bone, the arm is from y -2 to 10, and from x
-    # -1 to 3.
+    # A steel bracer on the left arm: a cuff of mid steel round the forearm,
+    # between the dark sleeve and the pale hand. Bright rims at its top and
+    # its low edge, and a row of dark rivets, give it value against both.
+    # It shows only while the arms are apart. On the left arm bone, the arm
+    # is from y -2 to 10, and from x -1 to 3.
     im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
 
     def steel(face, x, y):
         if face in ("top", "bottom"):
-            return STEEL[1]
-        if y == 0:
-            return STEEL[0]
-        return STEEL[2] if y == 2 and x % 2 == 0 else STEEL[1]
+            return "#9AA4AE"
+        if y in (0, 3):
+            return "#DCE2E8" if (x + y) % 3 else "#C4CCD4"
+        if y == 2 and x % 2 == 0:
+            return "#262A30"
+        return "#5E6874" if (x + y) % 2 else "#6A7480"
 
     # The bracer: 4x4x4 at uv (0, 0).
     paint_box(im, 0, 0, 4, 4, 4, steel)
