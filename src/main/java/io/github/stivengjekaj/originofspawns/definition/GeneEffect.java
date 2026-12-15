@@ -480,7 +480,9 @@ public sealed interface GeneEffect {
 			Map.entry("glean", Glean.CODEC),
 			Map.entry("trample_farmland", TrampleFarmland.CODEC),
 			Map.entry("boost_time", BoostTime.CODEC),
-			Map.entry("breath", Breath.CODEC)
+			Map.entry("breath", Breath.CODEC),
+			Map.entry("egg_rate", EggRate.CODEC),
+			Map.entry("no_egg_near_young", NoEggNearYoung.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8324,6 +8326,35 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "breath";
+		}
+	}
+
+	/**
+	 * The mob lays eggs this many times as often: the multiplier divides the time between two eggs. More than one effect
+	 * multiplies together. Layers: 1.25, 1.5, 2. Broilers: 0.8, 0.85, 0.9.
+	 */
+	record EggRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<EggRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 20.0F).fieldOf("multiplier").forGetter(EggRate::multiplier)
+		).apply(instance, EggRate::new));
+
+		@Override
+		public String type() {
+			return "egg_rate";
+		}
+	}
+
+	/**
+	 * The mob lays no egg while a baby of its species is in the radius. Broody Hen: 8 blocks.
+	 */
+	record NoEggNearYoung(float radius) implements GeneEffect {
+		public static final MapCodec<NoEggNearYoung> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(NoEggNearYoung::radius)
+		).apply(instance, NoEggNearYoung::new));
+
+		@Override
+		public String type() {
+			return "no_egg_near_young";
 		}
 	}
 }

@@ -762,4 +762,24 @@ public final class GeneFarm {
 			farmland.turnToBaseBlock(mob, state, level, below);
 		}
 	}
+
+	/**
+	 * Returns the new time to the next egg, after the vanilla time, with the egg rate effects of the mob.
+	 */
+	public static int eggTime(Mob mob, int vanilla) {
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.EggRate.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.EggRate) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return multiplier == 1.0 ? vanilla : Math.max(1, (int) Math.round(vanilla / multiplier));
+	}
+
+	/**
+	 * Returns true if the mob must wait with its egg, because a baby of its species is in the radius of its effect.
+	 */
+	public static boolean holdsEgg(Mob mob) {
+		double radius = GeneEffects.of(mob).filter(GeneEffect.NoEggNearYoung.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.NoEggNearYoung) effect).radius()).max().orElse(0.0);
+		return radius > 0.0 && !mob.level().getEntitiesOfClass(net.minecraft.world.entity.AgeableMob.class,
+				mob.getBoundingBox().inflate(radius), other -> other.getType() == mob.getType() && other.isBaby()
+						&& other.distanceTo(mob) <= radius).isEmpty();
+	}
 }
