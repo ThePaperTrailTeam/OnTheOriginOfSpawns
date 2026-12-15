@@ -562,7 +562,7 @@ does not depend on one world generator.
 
 - Setup: a long world with a full notebook of one species.
 - Steps: record the last gene of a species.
-- Notice: the gold frame, "Recapitulation", and the last perk tier.
+- Notice: the gold frame, "Morphology", and the last perk tier.
 - Time: depends on the world. Use a world from earlier scenarios.
 - Pass: the tester finds the 3 new perks with no help.
 - Gametest: **Auto** (new: CompleteSpeciesTest).
