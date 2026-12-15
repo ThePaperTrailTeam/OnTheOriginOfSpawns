@@ -86,7 +86,10 @@ public class FinchFlockTest {
 		cat.snapTo(helper.absoluteVec(new Vec3(2.5, 1.0, 9.5)), 0.0F, 0.0F);
 		cat.setNoAi(true);
 		helper.getLevel().addFreshEntity(cat);
-		helper.assertTrue(FinchFlock.threat(leader) == cat, "a cat in 10 blocks scares the finch");
+		// The threat is the nearest one. A mob or a player of a test next to this test can be nearer than the cat.
+		var threat = FinchFlock.threat(leader);
+		helper.assertTrue(threat == cat || threat != null && threat.distanceTo(leader) < cat.distanceTo(leader),
+				"a cat in 10 blocks scares the finch");
 		new FinchGoals.Flee(leader).canUse();
 		helper.assertTrue(leader.fleeFrom() != null && follower.fleeFrom() != null, "the follower flees with the leader");
 		helper.succeed();
