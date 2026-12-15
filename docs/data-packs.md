@@ -259,6 +259,9 @@ The states for `when` are:
 | `not_desert` | The mob is not in a desert or a badlands biome |
 | `in_berry_bush` | The mob stands in a sweet berry bush |
 | `sleeping` | The mob sleeps, as a fox in the day |
+| `baby` | The mob is a baby |
+| `baby_on_land` | The mob is a baby out of water |
+| `going_home` | A turtle goes to its home beach to lay its eggs |
 
 #### Hits
 
@@ -959,6 +962,21 @@ player).
 | `den_cache` | none | Each morning, a fox leaves the item in its mouth at the bed of the player that it trusts |
 | `sleep_longer` | `hours` | A fox can sleep until the hours after dusk |
 | `light_sleep` | `radius` | A sleeping fox wakes when a player that it does not trust comes in the radius, also a player that sneaks |
+| `extra_eggs` | `count`, `chance` (`1`) | A turtle lays more eggs. The eggs over 4 go to a second block |
+| `nest_guard` | none | Mobs do not target or break the eggs of the turtle. A player still breaks them |
+| `nest_time` | `multiplier` | A turtle needs this many times as long to dig its nest |
+| `hatch_rate` | `multiplier` | The eggs of the turtle hatch this many times as fast |
+| `grow_drops` | `item`, `count`, `chance` (`1`) | When a baby of the mob grows up, it drops more of the item |
+| `water_graze` | `amount`, `interval_seconds` (`5`) | A hurt mob in water eats from seagrass or kelp in 2 blocks and heals, one time in each interval |
+| `dive_on_hurt` | `blocks`, `speed` (`2`) | When something hurts the mob in water, it dives this many blocks down |
+| `breed_home` | none | After a player breeds the turtle, its home beach becomes the place where it bred |
+
+A turtle egg block keeps the parents of its eggs. Each turtle that hatches
+from it takes the genes of those parents, also when the parents are not in
+the world.
+
+Changed types: `calf_growth` takes a `multiplier` under 1, for a slower
+growth, and it also acts on a turtle hatchling. `timed_drop` takes `when`.
 
 `crop_raid` also acts on the walks of a fox to a berry bush. For a fox, the
 owner is the nearest player in 32 blocks that it trusts.
