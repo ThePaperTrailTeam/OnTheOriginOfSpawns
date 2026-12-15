@@ -435,6 +435,12 @@ public final class ModAttachments {
 			builder -> builder.persistent(net.minecraft.core.UUIDUtil.CODEC));
 
 	/**
+	 * True when the player got the Beagle Notebook of the first join. It stays after a death.
+	 */
+	public static final AttachmentType<Boolean> NOTEBOOK_GIVEN = AttachmentRegistry.create(OriginOfSpawns.id("notebook_given"),
+			builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
+
+	/**
 	 * The fight of a boss that is on when the server stops. The boss gets its fight back when it loads again.
 	 */
 	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.BossFights.Saved> BOSS_FIGHT =

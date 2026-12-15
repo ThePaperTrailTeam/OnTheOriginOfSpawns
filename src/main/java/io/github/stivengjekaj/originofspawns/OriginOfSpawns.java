@@ -68,6 +68,7 @@ public class OriginOfSpawns implements ModInitializer {
 			}
 		});
 		io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.register();
+		io.github.stivengjekaj.originofspawns.notebook.StarterNotebook.register();
 		ModItems.register();
 		Discovery.register();
 		LivingEvolution.register();

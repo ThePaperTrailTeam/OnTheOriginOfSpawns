@@ -391,4 +391,22 @@ public class PlayerPerksTest {
 		helper.assertTrue(!PlayerEvolution.of(player).offers.containsKey("3"), "the pick ends the offer");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPlayerGetsOneNotebookAtTheFirstJoinAndTheRecipeBookShowsIt(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		// The test player may have joined with the notebook already. The flag tells one time from two.
+		player.removeAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.NOTEBOOK_GIVEN);
+		player.getInventory().clearContent();
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.notebook.StarterNotebook.give(player), "the first join gives it");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.notebook.StarterNotebook.give(player), "a second join does not");
+		helper.assertValueEqual(player.getInventory().countItem(io.github.stivengjekaj.originofspawns.registry.ModItems.BEAGLE_NOTEBOOK),
+				1, "one notebook");
+		var advancement = helper.getLevel().getServer().getAdvancements()
+				.get(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("recipes/misc/beagle_notebook"));
+		helper.assertTrue(advancement != null && advancement.value().rewards().recipes().stream()
+				.anyMatch(recipe -> recipe.identifier().equals(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("beagle_notebook"))),
+				"a book or leather unlocks the recipe in the recipe book");
+		helper.succeed();
+	}
 }
