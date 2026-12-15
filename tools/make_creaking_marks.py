@@ -317,7 +317,7 @@ def thorn_heart():
     # A red knot on the chest: a knot of red brown resin wood in the middle of
     # the high chest, on the front and the back, darker in the middle, with
     # the grain bent round it.
-    red = Mark("#8A3A2A")
+    red = Mark("#C8563C")
     dark = Mark("#5A3428")
     for f in ("front", "back"):
         for c in range(1, 5):
