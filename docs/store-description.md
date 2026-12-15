@@ -261,6 +261,16 @@ Your world keeps a record of its own past.
 - **Lineage mode:** when you die, you go on as your own offspring, with half
   of your perks. In hardcore, your world goes on while your line lives.
 
+## Share your world
+
+- **Export:** save the story of your world as a poster or a web page, with
+  a chart for each species and the colors of each gene family.
+- **Seasons:** with Serene Seasons, winter, summer and the dry season push
+  your mobs too.
+- **One pool for the world:** a server option gives each species one global
+  gene pool.
+- **Other mods:** Jade, REI, Mod Menu, AppleSkin and Iris work with the mod.
+
 ## Multiplayer
 
 All players in a world share the same gene pools.
@@ -269,9 +279,7 @@ Your fire build on a server forces your friends to adapt too.
 
 ## Coming later
 
-- Export the evolution of your world as a poster or a web page.
-- Seasons from seasonal mods change the pressure on mobs.
-- A "global" option: one gene pool for each species in the whole world.
+- Version 1.0.0, after the beta: polish, balance and fixes.
 
 ## Requirements
 
