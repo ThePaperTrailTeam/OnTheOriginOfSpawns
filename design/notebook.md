@@ -145,6 +145,7 @@ The art rules are in [art-guidelines.md](art-guidelines.md).
 | Geological Succession | 11 | See a species come back after its extinction |
 | Geographical Distribution | 12 | Observe one species in all six categories |
 | Mutual Affinities | 14 | See a convergent evolution |
+| Morphology | 14 | Complete a species: record all its families and genes |
 | Extinction | 4 | Make a species extinct in a category |
 | Recapitulation and Conclusion | 15 | Reach 90% knowledge |
 
