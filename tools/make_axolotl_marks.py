@@ -37,7 +37,7 @@ Moist Skin and Mottled Skin change the color of the whole skin. They go under
 the marks of the other genes (order -1).
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, write_species
+from bred_marks import Box, Mark, noise100, put, vary, write_species
 
 REGION_MAP = "originofspawns:textures/region/axolotl.png"
 TEXTURES = ["assets/minecraft/textures/entity/axolotl/axolotl_" + n + ".png"
@@ -136,24 +136,37 @@ def hard_bite():
 
 
 def drowned_hunter():
-    # Dark bars across the tail fin: dark bars cross the tail, from edge to
-    # edge, at even gaps.
+    # Dark bars across the tail, as the bands of a hunter: dark bars cross
+    # the tail at uneven gaps. Each bar has an uneven length, and some lean
+    # by a column.
     bar = Mark(DARK, alpha=200)
-    for c in (2, 5, 8, 11):
+    soft_bar = Mark(DARK, alpha=110)
+    for c in (2, 5, 9):
         for r in (1, 2, 3):
-            put(bar, tail(c, r))
-    return [bar]
+            cc = c + (1 if r == 3 and noise100(c, r, 7301) < 50 else 0)
+            put(bar if noise100(cc, r, 7302) < 80 else soft_bar, tail(cc, r))
+    for r in (2, 3):
+        put(soft_bar, tail(11, r))
+    return [vary(bar, 0.25, 7303), soft_bar]
 
 
 def pack_hunt():
-    # A dark stripe between the eyes: a dark stripe runs down the middle of
-    # the top of the head to the face.
-    stripe = Mark(DARK, alpha=210)
+    # A dark stripe down the middle of the head and the back: it wanders by
+    # a column, it breaks in places, and it thins out at the tail end.
+    stripe = Mark(DARK, alpha=205)
+    soft_stripe = Mark(DARK, alpha=110)
     put(stripe, [HEAD.at("top", c, r) for c in (3, 4) for r in range(1, 5)])
     put(stripe, [face(3, 0), face(4, 0)])
-    # The stripe goes on down the middle of the back.
-    put(stripe, [BODY.at("top", c, r) for c in (3, 4) for r in range(10)])
-    return [stripe]
+    for r in range(10):
+        shift = 1 if noise100(r // 3, 0, 7401) < 35 else 0
+        for c in (3 + shift, 4 + shift):
+            if c < 8:
+                n = noise100(c, r, 7402)
+                if r < 7 and n < 85:
+                    put(stripe, BODY.at("top", c, r))
+                elif n < 55:
+                    put(soft_stripe, BODY.at("top", c, r))
+    return [vary(stripe, 0.25, 7403), soft_stripe]
 
 
 # The Swimmate genes.
@@ -167,14 +180,19 @@ def warm_bond():
 
 
 def swim_partner():
-    # A pale stripe along each side: a pale stripe runs along row 1 of each
-    # side, from the head to the tail.
+    # A pale stripe along the sides: a pale stripe runs along row 1 of the
+    # sides, with a gap in places and ragged ends, and a soft dark edge over
+    # it that breaks up.
     stripe = Mark(PALE, alpha=215)
-    edge = Mark(DARK, alpha=170)
+    edge = Mark(DARK, alpha=150)
     for c in range(10):
-        put(stripe, flank(c, 1))
-        put(edge, flank(c, 0))
-    return [stripe, edge]
+        r = 1
+        if (c in (0, 9) and noise100(c, r, 7502) < 50) or noise100(c, r, 7501) < 12:
+            continue
+        put(stripe, flank(c, r))
+        if noise100(c, 0, 7503) < 75:
+            put(edge, flank(c, r - 1))
+    return [vary(stripe, 0.2, 7504), vary(edge, 0.3, 7505)]
 
 
 def guard_swim():
@@ -245,14 +263,19 @@ def long_feint():
 
 
 def mottled_skin():
-    # Dark, mottled spots: dark spots of many sizes lie over the back and
-    # the sides.
+    # Dark mottles over the skin: small, round, uneven dark spots of many
+    # sizes, with soft edges, spread over the body and the head.
     spot = Mark(DARK, alpha=150, order=-1)
-    cells = BODY.cells(("top", "right", "left")) + HEAD.cells(("top", "right", "left"))
+    soft_spot = Mark(DARK, alpha=80, order=-1)
+    cells = set(BODY.cells(("top", "right", "left")) + HEAD.cells(("top", "right", "left")))
     for x, y in cells:
-        if noise100(x // 2 * 2, y // 2 * 2, 7101) < 25 or noise100(x, y, 7102) < 8:
+        n = noise100(x, y, 7101)
+        near = sum(1 for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if noise100(x + dx, y + dy, 7101) < 22)
+        if n < 22:
             spot.put((x, y))
-    return [spot]
+        elif near >= 2 or (near == 1 and n < 50):
+            soft_spot.put((x, y))
+    return [vary(spot, 0.3, 7103), soft_spot]
 
 
 def sudden_wake():

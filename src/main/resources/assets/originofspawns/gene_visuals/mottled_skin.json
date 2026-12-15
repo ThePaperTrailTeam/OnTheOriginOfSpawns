@@ -8,6 +8,14 @@
 				"tint": "#3A1E34"
 			},
 			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mottled_skin_1.png",
+				"tint": "#3A1E34"
+			},
+			"order": -1
 		}
 	]
 }
