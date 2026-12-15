@@ -1,0 +1,341 @@
+package io.github.stivengjekaj.originofspawns.export;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import io.github.stivengjekaj.originofspawns.definition.Gene;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
+import io.github.stivengjekaj.originofspawns.evolution.Extinction;
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
+import io.github.stivengjekaj.originofspawns.evolution.Lineage;
+import io.github.stivengjekaj.originofspawns.evolution.LocalPools;
+import io.github.stivengjekaj.originofspawns.evolution.MobInfo;
+import io.github.stivengjekaj.originofspawns.evolution.RedQueen;
+import io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog;
+import io.github.stivengjekaj.originofspawns.notebook.SplitDays;
+import io.github.stivengjekaj.originofspawns.notebook.WorldHistory;
+import io.github.stivengjekaj.originofspawns.registry.ModGameRules;
+import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
+
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.EntityType;
+
+/**
+ * The data of the export. The server thread makes it at the start of an export, so the worker thread reads no world
+ * data. It holds no world seed, no player position, and no player name unless the gamerule
+ * {@code originofspawns:names_in_export} is on.
+ *
+ * @param json the data for {@code data.js}
+ * @param species the species for the faces and the poster, the highest change score first
+ */
+public record ExportData(String world, long today, JsonObject json, List<SpeciesEntry> species) {
+	/** The colors of the gene lines: the line inks of the notebook. */
+	private static final String[] LINE_COLORS = {"#3b2f22", "#8c2a1e", "#2e4a7a", "#3e6b35", "#6a3e78"};
+	private static final int CHART_GENES = 5;
+
+	/**
+	 * One species for the poster.
+	 *
+	 * @param face the path of the face icon in the mod jar, or empty for a mob of another mod
+	 * @param mainGene the main gene and its frequency, as "Fuse Hiss, 61%"
+	 * @param mainFamily the main family and its category, as "Stalker family, temperate"
+	 */
+	public record SpeciesEntry(Identifier id, String name, Optional<String> face, float score, String mainGene,
+			String mainFamily) {
+	}
+
+	/**
+	 * Makes the data of the world now. It first takes a sample of today into the export history.
+	 */
+	public static ExportData of(MinecraftServer server) {
+		long today = Evolution.today(server);
+		ExportHistory history = ExportHistory.get(server);
+		history.record(server, today);
+		boolean names = server.overworld().getGameRules().get(ModGameRules.NAMES_IN_EXPORT);
+		Set<String> playerNames = new java.util.HashSet<>();
+		server.getPlayerList().getPlayers().forEach(player -> playerNames.add(player.getGameProfile().name()));
+		String world = server.getWorldData().getLevelName();
+		JsonObject json = new JsonObject();
+		json.addProperty("world", world);
+		json.addProperty("day", today);
+		json.addProperty("version", net.fabricmc.loader.api.FabricLoader.getInstance()
+				.getModContainer(io.github.stivengjekaj.originofspawns.OriginOfSpawns.MOD_ID)
+				.map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("?"));
+		json.addProperty("firstDay", history.firstDay());
+		json.add("meter", meter(server, history));
+		List<SpeciesEntry> entries = new ArrayList<>();
+		json.add("species", species(server, history, today, entries));
+		json.add("events", events(server, names, playerNames));
+		json.add("races", races(history));
+		json.add("bosses", bosses(server));
+		entries.sort(Comparator.comparing(SpeciesEntry::score).reversed().thenComparing(SpeciesEntry::name));
+		return new ExportData(world, today, json, List.copyOf(entries));
+	}
+
+	private static String text(Component component) {
+		return ExportText.text(component);
+	}
+
+	private static String capital(String text) {
+		return text.isEmpty() ? text : Character.toUpperCase(text.charAt(0)) + text.substring(1);
+	}
+
+	private static JsonObject meter(MinecraftServer server, ExportHistory history) {
+		RedQueen queen = RedQueen.get(server);
+		JsonObject meter = new JsonObject();
+		meter.addProperty("value", Math.round(queen.meter()));
+		meter.addProperty("state", queen.state().getSerializedName());
+		JsonArray days = new JsonArray();
+		new java.util.TreeMap<>(history.meter()).forEach((day, value) -> {
+			JsonArray point = new JsonArray();
+			point.add(day);
+			point.add(Math.round(value));
+			days.add(point);
+		});
+		meter.add("days", days);
+		return meter;
+	}
+
+	private static String placeName(ExportHistory.Line line, MinecraftServer server) {
+		if (line.place().equals("global")) {
+			return "all biomes";
+		}
+		if (line.place().startsWith("local:")) {
+			int id = Integer.parseInt(line.place().substring("local:".length()));
+			return LocalPools.get(server).byId(id).map(pool -> "local pool near " + pool.center().getX() + ", "
+					+ pool.center().getZ()).orElse("local pool " + id);
+		}
+		return text(Extinction.biomes(line.category()));
+	}
+
+	private static JsonArray species(MinecraftServer server, ExportHistory history, long today,
+			List<SpeciesEntry> entries) {
+		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
+		JsonArray all = new JsonArray();
+		Map<Identifier, List<ExportHistory.Line>> bySpecies = new LinkedHashMap<>();
+		history.lines().stream().sorted(Comparator.comparing(line -> line.species().toString()))
+				.forEach(line -> bySpecies.computeIfAbsent(line.species(), id -> new ArrayList<>()).add(line));
+		for (Map.Entry<Identifier, List<ExportHistory.Line>> entry : bySpecies.entrySet()) {
+			Identifier id = entry.getKey();
+			Optional<EntityType<?>> type = BuiltInRegistries.ENTITY_TYPE.getOptional(id);
+			if (type.isEmpty()) {
+				continue;
+			}
+			List<Identifier> table = new ArrayList<>();
+			Map<Identifier, Identifier> majors = new HashMap<>();
+			for (var gene : Evolution.genesOf(genes, type.get())) {
+				table.add(gene.getKey().identifier());
+				majors.put(gene.getKey().identifier(), gene.getValue().family());
+			}
+			// The main pool: the pool with the highest change score.
+			ExportHistory.Line main = null;
+			float best = -1.0F;
+			JsonArray pools = new JsonArray();
+			for (ExportHistory.Line line : entry.getValue()) {
+				java.util.TreeMap<Long, Map<Identifier, Float>> samples = new java.util.TreeMap<>(line.samples());
+				if (samples.isEmpty()) {
+					continue;
+				}
+				float score = ChangeScore.score(samples.firstEntry().getValue(), samples.lastEntry().getValue());
+				if (score > best) {
+					best = score;
+					main = line;
+				}
+				pools.add(pool(line, samples, table, score, genes, server));
+			}
+			if (main == null) {
+				continue;
+			}
+			java.util.TreeMap<Long, Map<Identifier, Float>> mainSamples = new java.util.TreeMap<>(main.samples());
+			Map<Identifier, Float> dayZero = mainSamples.firstEntry().getValue();
+			Map<Identifier, Float> now = mainSamples.lastEntry().getValue();
+			Optional<Identifier> mainGene = ChangeScore.mainGene(table, dayZero, now);
+			Optional<Identifier> mainFamily = ChangeScore.mainFamily(table, majors, now);
+			String name = capital(text(Extinction.plural(id)));
+			String geneText = mainGene.map(gene -> text(MobInfo.geneName(gene)) + ", "
+					+ Math.round(now.getOrDefault(gene, 0.0F) * 100.0F) + "%").orElse("");
+			String familyName = mainFamily.map(ExportData::familyName).orElse("");
+			String familyText = familyName.isEmpty() ? "" : familyName + ", " + shortPlace(main);
+			boolean ownFace = id.getNamespace().equals("minecraft") || id.getNamespace().equals("originofspawns");
+			Optional<String> face = ownFace ? Optional.of("/assets/originofspawns/textures/gui/notebook/face/"
+					+ id.getPath() + ".png") : Optional.empty();
+			entries.add(new SpeciesEntry(id, name, face, best, geneText, familyText));
+			JsonObject one = new JsonObject();
+			one.addProperty("id", id.toString());
+			one.addProperty("name", name);
+			one.addProperty("face", "faces/" + faceFile(id));
+			one.addProperty("score", Math.round(best * 10.0F) / 10.0F);
+			one.addProperty("mainPool", main.place());
+			one.addProperty("mainGene", geneText);
+			one.addProperty("mainFamily", familyText);
+			one.add("pools", pools);
+			one.add("families", families(server, id, type.get(), main.category()));
+			all.add(one);
+		}
+		return all;
+	}
+
+	/**
+	 * Returns the name of a major family. A family with no text uses the last part of its id.
+	 */
+	private static String familyName(Identifier family) {
+		String key = new FamilyResult(FamilyResult.Kind.PURE, Optional.of(family), Optional.empty()).translationKey();
+		String text = ExportText.key(key);
+		if (text != null) {
+			return text;
+		}
+		String path = family.getPath();
+		return capital(path.substring(path.lastIndexOf('/') + 1).replace('_', ' '));
+	}
+
+	/**
+	 * Returns the short name of the place of a pool for the poster: "temperate", "all biomes", or "local".
+	 */
+	private static String shortPlace(ExportHistory.Line line) {
+		if (line.place().equals("global")) {
+			return "all biomes";
+		}
+		return line.place().startsWith("local:") ? line.category().getSerializedName() + ", local"
+				: line.category().getSerializedName();
+	}
+
+	/**
+	 * Returns the file name of the face of a species in the export.
+	 */
+	public static String faceFile(Identifier id) {
+		return id.getNamespace() + "_" + id.getPath().replace('/', '_') + ".png";
+	}
+
+	private static JsonObject pool(ExportHistory.Line line, java.util.TreeMap<Long, Map<Identifier, Float>> samples,
+			List<Identifier> table, float score, Registry<Gene> genes, MinecraftServer server) {
+		JsonObject pool = new JsonObject();
+		pool.addProperty("place", line.place());
+		pool.addProperty("category", line.category().getSerializedName());
+		pool.addProperty("name", placeName(line, server));
+		pool.addProperty("score", Math.round(score * 10.0F) / 10.0F);
+		JsonArray days = new JsonArray();
+		samples.keySet().forEach(days::add);
+		pool.add("days", days);
+		// The 5 genes with the highest frequency today, in the order of the gene table for a tie.
+		Map<Identifier, Float> now = samples.lastEntry().getValue();
+		List<Identifier> top = table.stream().sorted(Comparator.comparing((Identifier gene) ->
+				-now.getOrDefault(gene, 0.0F))).limit(CHART_GENES).toList();
+		JsonArray lines = new JsonArray();
+		for (int i = 0; i < top.size(); i++) {
+			Identifier gene = top.get(i);
+			JsonObject geneLine = new JsonObject();
+			geneLine.addProperty("gene", text(MobInfo.geneName(gene)));
+			geneLine.addProperty("color", LINE_COLORS[i % LINE_COLORS.length]);
+			JsonArray values = new JsonArray();
+			samples.values().forEach(sample -> values.add(Math.round(sample.getOrDefault(gene, 0.0F) * 1000.0F) / 10.0F));
+			geneLine.add("values", values);
+			lines.add(geneLine);
+		}
+		pool.add("genes", lines);
+		return pool;
+	}
+
+	private static JsonArray families(MinecraftServer server, Identifier id, EntityType<?> type, BiomeCategory category) {
+		Map<String, Long> days = new HashMap<>();
+		for (BiomeCategory one : BiomeCategory.values()) {
+			SplitDays.get(server).days(id, one).forEach((key, day) -> days.merge(key, day, Math::min));
+		}
+		JsonArray families = new JsonArray();
+		for (FamilyCatalog.Entry entry : FamilyCatalog.of(server.registryAccess(), type)) {
+			if (entry.kind() == FamilyResult.Kind.NEUTRAL || !entry.key().startsWith("family.originofspawns.")) {
+				continue;
+			}
+			JsonObject family = new JsonObject();
+			family.addProperty("name", text(Component.translatable(entry.key())));
+			family.addProperty("kind", entry.kind().getSerializedName());
+			family.addProperty("key", entry.key());
+			if (entry.kind() == FamilyResult.Kind.MINOR) {
+				family.addProperty("parent", entry.key().substring(0, entry.key().lastIndexOf('.')));
+			}
+			Long day = days.get(entry.key());
+			if (day != null) {
+				family.addProperty("day", day);
+			}
+			families.add(family);
+		}
+		return families;
+	}
+
+	private static JsonArray events(MinecraftServer server, boolean names, Set<String> playerNames) {
+		JsonArray events = new JsonArray();
+		List<WorldHistory.Entry> entries = new ArrayList<>(WorldHistory.get(server).entries());
+		entries.sort(Comparator.comparingLong(WorldHistory.Entry::day).reversed());
+		for (WorldHistory.Entry entry : entries) {
+			String text = text(entry.text());
+			if (!names) {
+				for (String name : playerNames) {
+					text = text.replace(name, "a player");
+				}
+			}
+			JsonObject event = new JsonObject();
+			event.addProperty("day", entry.day());
+			event.addProperty("kind", entry.kind());
+			entry.species().ifPresent(species -> event.addProperty("species", species.toString()));
+			entry.category().ifPresent(category -> event.addProperty("place", text(Extinction.biomes(category))));
+			event.addProperty("text", text);
+			events.add(event);
+		}
+		return events;
+	}
+
+	private static JsonArray races(ExportHistory history) {
+		JsonArray races = new JsonArray();
+		for (ExportHistory.Race race : history.races()) {
+			JsonObject one = new JsonObject();
+			one.addProperty("killer", capital(text(Extinction.plural(race.killer()))));
+			one.addProperty("prey", capital(text(Extinction.plural(race.prey()))));
+			one.addProperty("place", text(Extinction.biomes(race.category())));
+			one.addProperty("start", race.start());
+			one.addProperty("end", race.end());
+			JsonArray leads = new JsonArray();
+			new java.util.TreeMap<>(race.leads()).forEach((day, lead) -> {
+				JsonArray point = new JsonArray();
+				point.add(day);
+				point.add(lead);
+				leads.add(point);
+			});
+			one.add("leads", leads);
+			races.add(one);
+		}
+		return races;
+	}
+
+	private static JsonArray bosses(MinecraftServer server) {
+		JsonArray bosses = new JsonArray();
+		Lineage lineage = Lineage.get(server);
+		for (var boss : server.registryAccess().lookupOrThrow(ModRegistries.BOSS)) {
+			for (Lineage.Fight fight : lineage.fights(boss.entity())) {
+				JsonObject one = new JsonObject();
+				one.addProperty("boss", capital(text(boss.entity().getDescription())));
+				one.addProperty("day", fight.day());
+				one.addProperty("level", fight.level());
+				JsonArray geneNames = new JsonArray();
+				fight.genes().forEach(gene -> geneNames.add(text(MobInfo.geneName(gene))));
+				one.add("genes", geneNames);
+				fight.world().ifPresent(gene -> one.addProperty("world", text(MobInfo.geneName(gene))));
+				one.addProperty("result", fight.won() ? "Won" : "Fell");
+				bosses.add(one);
+			}
+		}
+		return bosses;
+	}
+}

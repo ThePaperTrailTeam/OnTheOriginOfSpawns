@@ -1,8 +1,11 @@
 package io.github.stivengjekaj.originofspawns.test;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 
+import io.github.stivengjekaj.originofspawns.export.ChangeScore;
 import io.github.stivengjekaj.originofspawns.export.ExportHistory;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -18,6 +21,23 @@ public class ExportTest {
 	private static final Identifier A = Identifier.fromNamespaceAndPath("originofspawns_test", "export_a");
 	private static final Identifier B = Identifier.fromNamespaceAndPath("originofspawns_test", "export_b");
 	private static final Identifier C = Identifier.fromNamespaceAndPath("originofspawns_test", "export_c");
+
+	@GameTest
+	public void theChangeScoreIsTheHalfSumOfTheChanges(GameTestHelper helper) {
+		Map<Identifier, Float> dayZero = Map.of(A, 0.2F, B, 0.5F);
+		Map<Identifier, Float> today = Map.of(A, 0.6F, B, 0.3F, C, 0.2F);
+		// 0.5 x (0.4 + 0.2 + 0.2) = 0.4, so 40%.
+		helper.assertTrue(Math.abs(ChangeScore.score(dayZero, today) - 40.0F) < 1.0E-3F, "the score is 40%");
+		helper.assertValueEqual(ChangeScore.mainGene(List.of(A, B, C), dayZero, today), Optional.of(A),
+				"the main gene rose most");
+		helper.assertValueEqual(ChangeScore.mainGene(List.of(C, A), Map.of(), Map.of(A, 0.3F, C, 0.3F)), Optional.of(C),
+				"a tie takes the gene that comes first in the gene table");
+		Identifier stalker = Identifier.fromNamespaceAndPath("originofspawns_test", "stalker");
+		Identifier horde = Identifier.fromNamespaceAndPath("originofspawns_test", "horde");
+		helper.assertValueEqual(ChangeScore.mainFamily(List.of(A, B, C), Map.of(A, stalker, B, horde, C, horde), today),
+				Optional.of(stalker), "Stalker 0.6 beats Horde 0.5");
+		helper.succeed();
+	}
 
 	@GameTest
 	public void theHistoryKeepsDailySamplesForOneHundredDaysThenOneInSeven(GameTestHelper helper) {

@@ -54,6 +54,12 @@ public final class ModGameRules {
 	public static final GameRule<Boolean> LAB_REVIVAL = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("lab_revival"));
 
+	/**
+	 * True if the export of the world holds the names of the players. The default is false: the page writes "a player".
+	 */
+	public static final GameRule<Boolean> NAMES_IN_EXPORT = GameRuleBuilder.forBoolean(false)
+			.category(GameRuleCategory.MISC).buildAndRegister(OriginOfSpawns.id("names_in_export"));
+
 	private ModGameRules() {
 	}
 
