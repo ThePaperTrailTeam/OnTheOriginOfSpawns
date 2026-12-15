@@ -3165,6 +3165,22 @@ add_bred("zombie_villager", "assets/minecraft/textures/entity/zombie_villager/zo
          [("body", (0, 38), (-4, 0, -3), (8, 20, 6), False, 0.05)] + VILLAGER_HAT)
 
 
+# The wandering trader, from VillagerModel with the hat: the hat is its
+# hood. It has one texture.
+WANDERING_TRADER_FAMILIES = {
+    "packmasters": ["third_llama", "llama_guard"], "bargainers": ["fair_price", "buyers_market"],
+    "veilwalkers": ["deep_veil", "shared_veil"], "curators": ["rare_stock", "map_trade"],
+    "wayrunners": ["fast_escape", "smoke_step"],
+}
+WANDERING_TRADER_EXTRA = bred_extra(WANDERING_TRADER_FAMILIES, {
+    "packmasters": ["third_llama"], "bargainers": ["fair_price"], "veilwalkers": ["deep_veil"],
+    "curators": ["rare_stock"], "wayrunners": ["fast_escape"],
+}, "veilwalkers")
+add_bred("wandering_trader", "assets/minecraft/textures/entity/wandering_trader/wandering_trader.png",
+         VINDICATOR_CUBES, VILLAGER_PIVOTS, (11, 13, 22, 39), ((26, 40), (0, 5)), WANDERING_TRADER_FAMILIES,
+         WANDERING_TRADER_EXTRA, [(-35, 15), (145, 20), (-90, 5)], PILLAGER_COAT + VILLAGER_HAT)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
