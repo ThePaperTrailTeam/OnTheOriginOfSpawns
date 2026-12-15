@@ -441,6 +441,12 @@ public final class ModAttachments {
 			builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
 
 	/**
+	 * True when the player got the chat line of the first kill that teaches a gene. It stays after a death.
+	 */
+	public static final AttachmentType<Boolean> GENES_HINT_SHOWN = AttachmentRegistry.create(
+			OriginOfSpawns.id("genes_hint_shown"), builder -> builder.persistent(com.mojang.serialization.Codec.BOOL).copyOnDeath());
+
+	/**
 	 * The fight of a boss that is on when the server stops. The boss gets its fight back when it loads again.
 	 */
 	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.BossFights.Saved> BOSS_FIGHT =

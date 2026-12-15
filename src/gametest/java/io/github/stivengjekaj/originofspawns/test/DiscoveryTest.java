@@ -124,4 +124,18 @@ public class DiscoveryTest {
 		helper.getLevel().addFreshEntity(zombie);
 		return zombie;
 	}
+
+	@GameTest
+	public void theFirstKillThatTeachesAGeneSendsOneChatLine(GameTestHelper helper) {
+		var player = PlayerPerksTest.player(helper);
+		player.removeAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES_HINT_SHOWN);
+		var zombie = HabitatSocialTest.mob(helper, net.minecraft.world.entity.EntityTypes.ZOMBIE, new net.minecraft.core.BlockPos(1, 1, 1));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.notebook.Discovery.firstGenesHint(player, zombie, 0),
+				"a kill that teaches no gene sends nothing");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.notebook.Discovery.firstGenesHint(player, zombie, 3),
+				"the first kill that teaches genes sends the line");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.notebook.Discovery.firstGenesHint(player, zombie, 2),
+				"only the first time");
+		helper.succeed();
+	}
 }

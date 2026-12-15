@@ -100,6 +100,23 @@ public final class Discovery {
 	}
 
 	/**
+	 * Sends one chat line at the first kill that teaches the player a gene: "You learn 3 genes of the Zombie. See the
+	 * notebook." It comes only the first time.
+	 *
+	 * @return true if the line went to the player
+	 */
+	public static boolean firstGenesHint(ServerPlayer player, Mob mob, long fresh) {
+		if (fresh <= 0 || player.getAttachedOrElse(ModAttachments.GENES_HINT_SHOWN, false)) {
+			return false;
+		}
+		player.setAttached(ModAttachments.GENES_HINT_SHOWN, true);
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(fresh == 1
+				? "message.originofspawns.first_gene" : "message.originofspawns.first_genes", fresh,
+				mob.getType().getDescription()));
+		return true;
+	}
+
+	/**
 	 * Adds the family of the mob to the families that the player knows.
 	 *
 	 * @return true if the player did not know the family
@@ -112,7 +129,10 @@ public final class Discovery {
 		Records.observe(player, mob);
 		Records.grant(player, Records.VARIATION_UNDER_NATURE);
 		// A fight that ends in a death also teaches the genes of the mob.
+		long fresh = genes.genes().stream().filter(gene -> !io.github.stivengjekaj.originofspawns.player.PlayerEvolution
+				.of(player).knownGenes.contains(gene)).distinct().count();
 		io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.learnGenes(player, genes.genes());
+		firstGenesHint(player, mob, fresh);
 		String key = genes.family().translationKey();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		if (found.contains(key)) {

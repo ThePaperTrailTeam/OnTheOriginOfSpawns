@@ -59,6 +59,8 @@
 	"message.originofspawns.lineage.new": "A new lineage starts: lineage %s.",
 	"message.originofspawns.export.started": "The export starts. The game goes on while it runs.",
 	"message.originofspawns.export.ready": "The export is ready: %s",
+	"message.originofspawns.first_gene": "You learn %s gene of the %s. See the notebook.",
+	"message.originofspawns.first_genes": "You learn %s genes of the %s. See the notebook.",
 	"message.originofspawns.export.busy": "An export is running. Try again in a minute.",
 	"message.originofspawns.export.failed": "The export failed. The log of the server has the cause.",
 	"message.originofspawns.export.operator": "An operator of the server can export the world.",
