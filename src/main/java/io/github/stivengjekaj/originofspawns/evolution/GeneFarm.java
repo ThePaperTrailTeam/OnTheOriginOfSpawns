@@ -2469,7 +2469,7 @@ public final class GeneFarm {
 		for (var other : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
 				mob.getBoundingBox().inflate(aura.radius()), other -> other != mob
 						&& aura.mobs().contains(other.getType().builtInRegistryHolder()) && other.distanceTo(mob) <= aura.radius())) {
-			other.addEffect(new MobEffectInstance(aura.effect(), Math.round(aura.seconds() * 20.0F)), mob);
+			other.addEffect(new MobEffectInstance(aura.effect(), Math.round(aura.seconds() * 20.0F), aura.amplifier()), mob);
 			count++;
 		}
 		return count;

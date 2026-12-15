@@ -213,6 +213,7 @@
 		"VillagerPanicTriggerMixin",
 		"PufferfishMixin",
 		"PufferfishPuffGoalMixin",
+		"SquidMixin",
 		"WanderingTraderMixin",
 		"WaterAnimalMixin",
 		"LlamaSpitMixin",

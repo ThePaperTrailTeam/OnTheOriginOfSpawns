@@ -524,4 +524,38 @@ public final class GeneWild {
 		}
 		return scared;
 	}
+
+	/**
+	 * Returns the movement speed of the mob over its base movement speed, so that a mob with its own push can scale it
+	 * by the speed genes.
+	 */
+	public static double speedRatio(Mob mob) {
+		var speed = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		if (speed == null || speed.getBaseValue() <= 0.0) {
+			return 1.0;
+		}
+		return speed.getValue() / speed.getBaseValue();
+	}
+
+	/**
+	 * Gives the effects of the ink cloud genes to the mobs and the players near a squid that squirts ink.
+	 *
+	 * @return the number of mobs and players that the ink reached
+	 */
+	public static int onInk(Mob squid) {
+		int reached = 0;
+		for (GeneEffect effect : GeneEffects.of(squid).toList()) {
+			if (!(effect instanceof GeneEffect.InkCloud ink)) {
+				continue;
+			}
+			for (net.minecraft.world.entity.LivingEntity other : squid.level().getEntitiesOfClass(
+					net.minecraft.world.entity.LivingEntity.class, squid.getBoundingBox().inflate(ink.radius()),
+					other -> other != squid && other.isAlive() && other.distanceTo(squid) <= ink.radius())) {
+				other.addEffect(new net.minecraft.world.effect.MobEffectInstance(ink.effect(),
+						Math.round(ink.seconds() * 20.0F)), squid);
+				reached++;
+			}
+		}
+		return reached;
+	}
 }

@@ -128,6 +128,7 @@ public final class GeneCombat {
 		}
 		for (var goal : ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$goalSelector().getAvailableGoals()) {
 			if (goal.isRunning() && (goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.PanicGoal
+					|| goal.getGoal().getClass().getSimpleName().equals("SquidFleeGoal")
 					|| goal.getGoal() instanceof net.minecraft.world.entity.ai.goal.AvoidEntityGoal<?>)) {
 				return true;
 			}
@@ -357,6 +358,8 @@ public final class GeneCombat {
 			case CORAL_NOOK -> nearCoral(entity, 2);
 			case AGAINST_FLOW -> entity.isInWater() && entity.level().getFluidState(entity.blockPosition())
 					.getFlow(entity.level(), entity.blockPosition()).dot(entity.getDeltaMovement()) < -1.0E-4;
+			case DARK_WATER -> entity.isInWater() && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) <= 7;
+			case BRIGHT_WATER -> entity.isInWater() && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) > 7;
 			case NEAR_CORAL -> nearCoral(entity, 8);
 			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);
 			case OVER_SAND -> overSand(entity);

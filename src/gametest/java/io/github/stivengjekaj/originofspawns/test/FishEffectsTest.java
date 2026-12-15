@@ -3,6 +3,7 @@ package io.github.stivengjekaj.originofspawns.test;
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GeneEffects;
 import io.github.stivengjekaj.originofspawns.evolution.GeneWild;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
@@ -24,6 +25,8 @@ import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.fish.Pufferfish;
 import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.entity.animal.fish.TropicalFish;
+import net.minecraft.world.entity.animal.squid.GlowSquid;
+import net.minecraft.world.entity.animal.squid.Squid;
 import net.minecraft.world.entity.animal.fox.Fox;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -243,6 +246,23 @@ public class FishEffectsTest {
 		fish.setPuffState(2);
 		helper.assertValueEqual(GeneWild.spineScare(fish, level, scare), 1, "the axolotl flees from the spines");
 		helper.assertTrue(axolotl.getTarget() == null, "the axolotl loses the fish");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSquidInksBlindsAndSwimsByItsSpeed(GameTestHelper helper) {
+		Squid squid = MountEffectsTest.mob(helper, EntityTypes.SQUID, new BlockPos(3, 1, 3), "test_squid_ink");
+		GeneEffects.applyAttributes(squid, GeneEffects.sources(helper.getLevel().registryAccess(),
+				squid.getAttached(ModAttachments.GENES)));
+		helper.assertTrue(Math.abs(GeneWild.speedRatio(squid) - 1.5) < 1.0E-6, "50% more push");
+		var cow = HabitatSocialTest.mob(helper, EntityTypes.COW, new BlockPos(4, 1, 3));
+		helper.assertTrue(GeneWild.onInk(squid) >= 1, "the ink reaches the cow");
+		helper.assertTrue(cow.hasEffect(MobEffects.BLINDNESS), "the cow is blind");
+		GlowSquid glow = MountEffectsTest.mob(helper, EntityTypes.GLOW_SQUID, new BlockPos(1, 1, 6), "test_squid_ink");
+		GeneEffects.applyAttributes(glow, GeneEffects.sources(helper.getLevel().registryAccess(),
+				glow.getAttached(ModAttachments.GENES)));
+		helper.assertTrue(Math.abs(GeneWild.speedRatio(glow) - 1.5) < 1.0E-6, "the glow squid uses the squid genes");
+		helper.assertFalse(GeneCombat.test(squid, GeneEffect.When.DARK_WATER), "not in water");
 		helper.succeed();
 	}
 }

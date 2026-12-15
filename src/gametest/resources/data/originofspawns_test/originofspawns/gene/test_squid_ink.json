@@ -1,0 +1,10 @@
+{
+	"species": ["minecraft:squid", "minecraft:glow_squid"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "ink_cloud", "effect": "minecraft:blindness", "seconds": 4, "radius": 3 },
+		{ "type": "attribute", "attribute": "minecraft:movement_speed", "amount": 0.5, "operation": "add_multiplied_total" }
+	]
+}

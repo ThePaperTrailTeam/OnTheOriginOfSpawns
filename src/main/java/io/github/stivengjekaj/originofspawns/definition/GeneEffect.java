@@ -631,7 +631,8 @@ public sealed interface GeneEffect {
 			Map.entry("puff", Puff.CODEC),
 			Map.entry("puff_time", PuffTime.CODEC),
 			Map.entry("sting", Sting.CODEC),
-			Map.entry("spine_scare", SpineScare.CODEC)
+			Map.entry("spine_scare", SpineScare.CODEC),
+			Map.entry("ink_cloud", InkCloud.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1289,7 +1290,15 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob swims against the flow of the water.
 		 */
-		AGAINST_FLOW;
+		AGAINST_FLOW,
+		/**
+		 * The mob is in water with a light level of 7 or less.
+		 */
+		DARK_WATER,
+		/**
+		 * The mob is in water with a light level above 7.
+		 */
+		BRIGHT_WATER;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -10137,9 +10146,9 @@ public sealed interface GeneEffect {
 	 * 5 seconds in 8 blocks.
 	 */
 	record MobAura(HolderSet<EntityType<?>> mobs, Holder<MobEffect> effect, float seconds, float radius,
-			int intervalSeconds, When when) implements GeneEffect {
+			int intervalSeconds, When when, int amplifier) implements GeneEffect {
 		public MobAura(HolderSet<EntityType<?>> mobs, Holder<MobEffect> effect, float seconds, float radius) {
-			this(mobs, effect, seconds, radius, 1, When.ALWAYS);
+			this(mobs, effect, seconds, radius, 1, When.ALWAYS, 0);
 		}
 
 		public static final MapCodec<MobAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
@@ -10148,7 +10157,8 @@ public sealed interface GeneEffect {
 				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(MobAura::seconds),
 				Codec.floatRange(0.5F, 64.0F).fieldOf("radius").forGetter(MobAura::radius),
 				Codec.intRange(1, 600).optionalFieldOf("interval_seconds", 1).forGetter(MobAura::intervalSeconds),
-				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(MobAura::when)
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(MobAura::when),
+				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(MobAura::amplifier)
 		).apply(instance, MobAura::new));
 
 		@Override
@@ -11219,6 +11229,23 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "spine_scare";
+		}
+	}
+
+	/**
+	 * When a squid squirts ink, the mobs and the players in the radius get the status effect for the seconds. Values
+	 * from the squid design: Murkers Blindness for 2, 3, and 4 seconds in 3 blocks. Dense Ink 4 seconds.
+	 */
+	record InkCloud(Holder<MobEffect> effect, float seconds, float radius) implements GeneEffect {
+		public static final MapCodec<InkCloud> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(InkCloud::effect),
+				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(InkCloud::seconds),
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 3.0F).forGetter(InkCloud::radius)
+		).apply(instance, InkCloud::new));
+
+		@Override
+		public String type() {
+			return "ink_cloud";
 		}
 	}
 }
