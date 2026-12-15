@@ -122,8 +122,7 @@ public final class BeakPools extends SavedData {
 	}
 
 	/**
-	 * Returns the category pools that exist now: the one global pool under the key {@code null} is not here. Use
-	 * {@link #global()} for it.
+	 * Returns the category pools that exist now. In the scope global, {@link #global()} holds the one pool.
 	 */
 	public Map<BiomeCategory, BeakShares> categories() {
 		return Map.copyOf(categories);
