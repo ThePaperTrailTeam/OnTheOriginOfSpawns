@@ -35,6 +35,10 @@ public class DisplayCaseRenderer implements BlockEntityRenderer<DisplayCaseBlock
 
 	public static class State extends BlockEntityRenderState {
 		public @Nullable EntityRenderState mob;
+		/** The head of a boss fossil, in the place of the whole mob. */
+		public final net.minecraft.client.renderer.item.ItemStackRenderState head =
+				new net.minecraft.client.renderer.item.ItemStackRenderState();
+		public boolean showsHead;
 		public float yaw;
 		public float scale;
 	}
@@ -43,10 +47,12 @@ public class DisplayCaseRenderer implements BlockEntityRenderer<DisplayCaseBlock
 	}
 
 	private final EntityRenderDispatcher entities;
+	private final net.minecraft.client.renderer.item.ItemModelResolver items;
 	private final Map<DisplayCaseBlockEntity, Model> models = new WeakHashMap<>();
 
 	public DisplayCaseRenderer(BlockEntityRendererProvider.Context context) {
 		entities = context.entityRenderer();
+		items = context.itemModelResolver();
 	}
 
 	@Override
@@ -59,6 +65,15 @@ public class DisplayCaseRenderer implements BlockEntityRenderer<DisplayCaseBlock
 			ModelFeatureRenderer.@Nullable CrumblingOverlay crumbling) {
 		BlockEntityRenderer.super.extractRenderState(display, state, partialTick, camera, crumbling);
 		state.mob = null;
+		state.showsHead = false;
+		ItemStack head = bossHead(display.item());
+		if (!head.isEmpty()) {
+			// A boss fossil shows its head only: a skull in the colors of bone, or the head of the dragon.
+			items.updateForTopItem(state.head, head, net.minecraft.world.item.ItemDisplayContext.FIXED, display.getLevel(), null, 0);
+			state.showsHead = true;
+			state.yaw = -display.getBlockState().getValue(DisplayCaseBlock.FACING).toYRot();
+			return;
+		}
 		Entity entity = model(display);
 		if (entity == null) {
 			return;
@@ -96,8 +111,34 @@ public class DisplayCaseRenderer implements BlockEntityRenderer<DisplayCaseBlock
 		return model.entity();
 	}
 
+	/**
+	 * Returns the head item of a boss fossil, or an empty stack for any other item.
+	 */
+	public static ItemStack bossHead(ItemStack item) {
+		var fossil = item.get(io.github.stivengjekaj.originofspawns.registry.ModComponents.FOSSIL);
+		if (fossil == null) {
+			return ItemStack.EMPTY;
+		}
+		String species = fossil.species().toString();
+		return switch (species) {
+			case "minecraft:ender_dragon" -> new ItemStack(net.minecraft.world.item.Items.DRAGON_HEAD);
+			case "minecraft:wither" -> new ItemStack(net.minecraft.world.item.Items.SKELETON_SKULL);
+			default -> ItemStack.EMPTY;
+		};
+	}
+
 	@Override
 	public void submit(State state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera) {
+		if (state.showsHead) {
+			pose.pushPose();
+			pose.translate(0.5F, 4.0F / 16.0F + 0.3F, 0.5F);
+			pose.rotateDegrees(Axis.YP, state.yaw + 180.0F);
+			pose.scale(0.6F, 0.6F, 0.6F);
+			state.head.submit(pose, collector, state.lightCoords, net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY,
+					0);
+			pose.popPose();
+			return;
+		}
 		if (state.mob == null) {
 			return;
 		}

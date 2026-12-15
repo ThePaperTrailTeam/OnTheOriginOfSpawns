@@ -28,8 +28,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * Shows three display cases. The screenshot is for a person to check. From left to right: a chicken in a jar that
- * turns, a zombie fossil in the colors of bone, and an empty case.
+ * Shows four display cases. The screenshot is for a person to check. From left to right: a chicken in a jar that
+ * turns, a zombie fossil in the colors of bone, and the heads of a wither fossil and a dragon fossil.
  */
 public class DisplayCaseClientTest implements FabricClientGameTest {
 	@Override
@@ -51,7 +51,10 @@ public class DisplayCaseClientTest implements FabricClientGameTest {
 						FossilKind.COMMON, List.of(), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false));
 				place(level, front.east(), jar);
 				place(level, front, fossil);
-				place(level, front.west(), ItemStack.EMPTY);
+				place(level, front.west(), FossilItem.of(new FossilData(Identifier.withDefaultNamespace("wither"), "end", 3L,
+						FossilKind.COMMON, List.of(), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false)));
+				place(level, front.west(2), FossilItem.of(new FossilData(Identifier.withDefaultNamespace("ender_dragon"), "end",
+						3L, FossilKind.COMMON, List.of(), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false)));
 			});
 			context.waitTicks(40);
 			context.takeScreenshot("display_cases");
