@@ -62,6 +62,7 @@
 		"SkeletonTextureMixin",
 		"SlimeOuterLayerMixin",
 		"SlimeRendererMixin",
+		"SnifferRendererMixin",
 		"SpiderRendererMixin",
 		"TurtleRendererMixin",
 		"UndeadHorseTextureMixin",

@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/sniffer.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "desaturate",
+				"amount": 1,
+				"darken": 1
+			}
+		}
+	]
+}

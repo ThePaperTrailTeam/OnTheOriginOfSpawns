@@ -206,6 +206,10 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// A frog from the command has the temperate variant. A frog has no baby; the tadpole shows no marks.
 			checkMarkAndModel(context, singleplayer, EntityTypes.FROG, "test_frog_mark",
 					Identifier.withDefaultNamespace("textures/entity/frog/frog_temperate.png"), "frog");
+			checkMark(context, singleplayer, EntityTypes.SNIFFER, "test_sniffer_mark",
+					Identifier.withDefaultNamespace("textures/entity/sniffer/sniffer.png"), "sniffer", false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.SNIFFER, "test_sniffer_mark",
+					Identifier.withDefaultNamespace("textures/entity/sniffer/snifflet.png"));
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
