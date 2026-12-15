@@ -226,6 +226,15 @@ public final class GeneFarm {
 		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
 			ownerTick(mob, level);
 		}
+		if (mob.tickCount % 10 == 0 && mob instanceof net.minecraft.world.entity.animal.fox.Fox fox) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.LightSleep light) {
+					lightSleep(fox, level, light);
+				} else if (effect instanceof GeneEffect.DenCache) {
+					denCache(fox, level, level.getOverworldClockTime());
+				}
+			}
+		}
 		if (mob.tickCount % 10 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.StealDrops.class::isInstance).map(GeneEffect.StealDrops.class::cast)
 					.max(java.util.Comparator.comparingDouble(GeneEffect.StealDrops::radius))
@@ -1629,5 +1638,72 @@ public final class GeneFarm {
 			}
 		}
 		return null;
+	}
+
+	/**
+	 * Returns true if the fox can sleep now because of its sleep longer effects: the time is in the extra hours after
+	 * dusk. Dusk is the day time 12000.
+	 */
+	public static boolean sleepsLonger(Mob fox) {
+		return fox.level() instanceof ServerLevel level && sleepsLonger(fox, level.getOverworldClockTime());
+	}
+
+	/**
+	 * Returns true if the fox can sleep at the day time because of its sleep longer effects.
+	 */
+	public static boolean sleepsLonger(Mob fox, long dayTime) {
+		double hours = GeneEffects.of(fox).filter(GeneEffect.SleepLonger.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.SleepLonger) effect).hours()).sum();
+		long time = dayTime % 24000L;
+		return hours > 0.0 && time >= 12000L && time < 13000L + hours * 1000.0;
+	}
+
+	/**
+	 * Wakes the sleeping fox when a player that it does not trust is in the radius, also a player that sneaks.
+	 *
+	 * @return true if the fox woke now
+	 */
+	public static boolean lightSleep(net.minecraft.world.entity.animal.fox.Fox fox, ServerLevel level,
+			GeneEffect.LightSleep light) {
+		if (!fox.isSleeping()) {
+			return false;
+		}
+		var invoker = (io.github.stivengjekaj.originofspawns.mixin.FoxInvoker) fox;
+		boolean near = level.getEntitiesOfClass(Player.class, fox.getBoundingBox().inflate(light.radius()),
+				player -> !player.isSpectator() && !player.isCreative() && player.distanceTo(fox) <= light.radius()
+						&& !invoker.originofspawns$trusts(player)).size() > 0;
+		if (near) {
+			invoker.originofspawns$setSleeping(false);
+		}
+		return near;
+	}
+
+	/**
+	 * At dawn, one time each day, the fox leaves the item in its mouth at the bed of the player that it trusts.
+	 *
+	 * @return true if the fox left the item now
+	 */
+	public static boolean denCache(net.minecraft.world.entity.animal.fox.Fox fox, ServerLevel level, long dayTime) {
+		long day = dayTime / 24000L;
+		ItemStack held = fox.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+		if (dayTime % 24000L >= 1000L || held.isEmpty() || fox.getAttachedOrElse(ModAttachments.GIFT_DAY, -1L) == day) {
+			return false;
+		}
+		var invoker = (io.github.stivengjekaj.originofspawns.mixin.FoxInvoker) fox;
+		for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+			var respawn = player.getRespawnConfig();
+			if (invoker.originofspawns$trusts(player) && respawn != null
+					&& respawn.respawnData().dimension() == level.dimension()) {
+				net.minecraft.core.BlockPos bed = respawn.respawnData().pos();
+				net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level,
+						bed.getX() + 0.5, bed.getY() + 1.0, bed.getZ() + 0.5, held.copy());
+				item.setTarget(player.getUUID());
+				level.addFreshEntity(item);
+				fox.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+				fox.setAttached(ModAttachments.GIFT_DAY, day);
+				return true;
+			}
+		}
+		return false;
 	}
 }

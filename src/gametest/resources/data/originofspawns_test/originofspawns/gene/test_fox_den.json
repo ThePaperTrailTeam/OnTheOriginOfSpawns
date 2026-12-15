@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "den_cache" }, { "type": "light_sleep", "radius": 16 }],
+	"downsides": [{ "type": "sleep_longer", "hours": 2 }],
+	"mutation_rate": 0
+}

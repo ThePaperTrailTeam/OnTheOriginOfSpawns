@@ -149,4 +149,41 @@ public class FoxEffectsTest {
 		helper.assertValueEqual(bushes, 2, "a new bush grows next to the old bush");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDenFoxCachesItemsSleepsLongerAndWakesLightly(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = PlayerPerksTest.player(helper);
+		Fox fox = fox(helper, new BlockPos(1, 1, 1), "test_fox_den");
+		var invoker = (io.github.stivengjekaj.originofspawns.mixin.FoxInvoker) fox;
+		var farm = (java.util.function.LongPredicate) time ->
+				io.github.stivengjekaj.originofspawns.evolution.GeneFarm.sleepsLonger(fox, time);
+		helper.assertTrue(farm.test(12500L) && farm.test(14900L), "it sleeps until 2 hours after dusk");
+		helper.assertFalse(farm.test(15100L) || farm.test(18000L), "not later");
+		invoker.originofspawns$setSleeping(true);
+		player.setShiftKeyDown(true);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.lightSleep(fox, level,
+				new GeneEffect.LightSleep(16.0F)), "a sneaking player wakes it");
+		helper.assertFalse(fox.isSleeping(), "the fox is awake");
+		invoker.originofspawns$setSleeping(true);
+		invoker.originofspawns$addTrustedEntity(player);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.lightSleep(fox, level,
+				new GeneEffect.LightSleep(16.0F)), "a trusted player does not wake it");
+		BlockPos bed = helper.absolutePos(new BlockPos(5, 1, 5));
+		player.setRespawnPosition(new net.minecraft.server.level.ServerPlayer.RespawnConfig(
+				net.minecraft.world.level.storage.LevelData.RespawnData.of(level.dimension(), bed, 0.0F, 0.0F), true), false);
+		fox.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.RABBIT_FOOT));
+		long dawn = 24000L * 3L + 200L;
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.denCache(fox, level, dawn), "a cache at dawn");
+		helper.assertTrue(fox.getMainHandItem().isEmpty(), "the fox left its item");
+		helper.assertValueEqual(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				new net.minecraft.world.phys.AABB(bed).inflate(1.5),
+				item -> item.getItem().is(net.minecraft.world.item.Items.RABBIT_FOOT)).size(), 1, "the item lies at the bed");
+		fox.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.denCache(fox, level, dawn + 100L),
+				"one cache each day");
+		helper.succeed();
+	}
 }

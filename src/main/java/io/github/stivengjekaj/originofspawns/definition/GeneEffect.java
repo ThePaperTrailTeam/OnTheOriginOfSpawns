@@ -529,7 +529,10 @@ public sealed interface GeneEffect {
 			Map.entry("item_search", ItemSearch.CODEC),
 			Map.entry("steal_drops", StealDrops.CODEC),
 			Map.entry("berry_drop", BerryDrop.CODEC),
-			Map.entry("seed_spread", SeedSpread.CODEC)
+			Map.entry("seed_spread", SeedSpread.CODEC),
+			Map.entry("den_cache", DenCache.CODEC),
+			Map.entry("sleep_longer", SleepLonger.CODEC),
+			Map.entry("light_sleep", LightSleep.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9272,6 +9275,49 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "seed_spread";
+		}
+	}
+
+	/**
+	 * Each morning, a fox leaves the item in its mouth at the bed of the player that it trusts. Den Cache of the fox
+	 * design.
+	 */
+	record DenCache() implements GeneEffect {
+		public static final MapCodec<DenCache> CODEC = MapCodec.unit(new DenCache());
+
+		@Override
+		public String type() {
+			return "den_cache";
+		}
+	}
+
+	/**
+	 * A fox sleeps the hours longer each day: it can sleep until the hours after dusk. One hour is 1000 ticks. Den Cache
+	 * of the fox design: 2.
+	 */
+	record SleepLonger(float hours) implements GeneEffect {
+		public static final MapCodec<SleepLonger> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 12.0F).fieldOf("hours").forGetter(SleepLonger::hours)
+		).apply(instance, SleepLonger::new));
+
+		@Override
+		public String type() {
+			return "sleep_longer";
+		}
+	}
+
+	/**
+	 * A sleeping fox wakes when a player that it does not trust comes in the radius, also a player that sneaks. Light
+	 * Sleeper of the fox design: 16 blocks.
+	 */
+	record LightSleep(float radius) implements GeneEffect {
+		public static final MapCodec<LightSleep> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(LightSleep::radius)
+		).apply(instance, LightSleep::new));
+
+		@Override
+		public String type() {
+			return "light_sleep";
 		}
 	}
 }
