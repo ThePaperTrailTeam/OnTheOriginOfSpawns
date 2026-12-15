@@ -1,7 +1,9 @@
 package io.github.stivengjekaj.originofspawns.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 
+import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
 import io.github.stivengjekaj.originofspawns.evolution.GeneBoss;
 
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -17,8 +19,8 @@ import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 /**
- * The ender dragon genes change the crystal heal, the wing sweep, the damage on the parts, the sitting limit, and the
- * damage of the charge.
+ * The ender dragon genes change the crystal heal, the wing sweep, the damage on the parts, the sitting limit, the
+ * damage of the charge, and the flying speed.
  */
 @Mixin(EnderDragon.class)
 public abstract class EnderDragonMixin {
@@ -71,5 +73,11 @@ public abstract class EnderDragonMixin {
 			constant = @Constant(floatValue = 10.0F))
 	private float originofspawns$chargeDamage(float vanilla) {
 		return GeneBoss.chargeDamage((EnderDragon) (Object) this, vanilla);
+	}
+
+	@ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/boss/enderdragon/phases/DragonPhaseInstance;getFlySpeed()F"))
+	private float originofspawns$flySpeed(float vanilla) {
+		return (float) (vanilla * GeneBehaviors.flyingSpeedMultiplier((EnderDragon) (Object) this));
 	}
 }
