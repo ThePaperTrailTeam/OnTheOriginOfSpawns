@@ -1390,6 +1390,10 @@ no strength, such as `wall_climb`, act in full.
 The look of a gene is in the resource packs, not in the data packs.
 The file `assets/<namespace>/gene_visuals/<name>.json` is the visual of the
 gene `<namespace>:<name>`.
+For a horse, a donkey, a mule, a skeleton horse, or a zombie horse, the file
+`assets/<namespace>/gene_visuals/<species>/<name>.json` comes first when it
+exists. The donkey and the mule use it for Ram Charge, because they have no
+mane.
 A resource pack can change the look of any gene.
 
     {
@@ -1721,6 +1725,7 @@ of the mob.
 | `species` | entity type, list, or tag | The mobs that the family is for |
 | `tiers` | list of 3 tiers | The effects of tier 1, tier 2, and tier 3. Each tier has `buffs` and `debuffs`, which are lists of effects |
 | `professions` | villager profession, list, or tag | Optional. The professions that give 2 points to the family. The default is no profession |
+| `color` | text | Optional. The color of the lines of the family on the notebook History chart and in the export, as `#rrggbb`. A color with a contrast under 3 to 1 on the paper becomes darker. The default is the gray `#5d5d5d` |
 
 A main family tag gives 2 points, and a sub family tag gives 1 point.
 
@@ -2427,6 +2432,14 @@ the world" on the Contents page of the notebook and the command
 - The gamerule `originofspawns:names_in_export` controls the player names.
 - The change score of a species is 50 times the sum of the changes of its
   gene frequencies.
+- Each gene line has the color of its family. A second line of the same
+  family has a darker color.
+- The export also keeps the beak pools of the finch: each category pool, and
+  the pool of each Galapagos isle. The data names an isle by its number and
+  its kind, not by its position.
+- With the gamerule `originofspawns:names_in_export` off, the export changes
+  the name of each player that the world knows to "a player": the players
+  online, and each player with a player file in the world.
 
 ## Debug commands
 
