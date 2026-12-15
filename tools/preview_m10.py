@@ -198,6 +198,14 @@ def sequencer_sheet():
     save(row_sheet(rows, "sequencer"), "sequencer")
 
 
+@sheet("lab")
+def lab_sheet():
+    rows = block_rows([("idle", "originofspawns:block/lab"), ("working", "originofspawns:block/lab_on")])
+    icon = block_icon("originofspawns:block/lab")
+    rows.append([("item icon", icon), ("item icon gray", gray(icon))])
+    save(row_sheet(rows, "lab"), "lab")
+
+
 # Each block in the world, next to its vanilla base: (label, model, vanilla
 # base model, the model state turns).
 WORLD = []
@@ -230,6 +238,7 @@ def main():
 WORLD.append(("specimen jar (empty, water)", "originofspawns:block/specimen_jar", "minecraft:block/glass"))
 WORLD.append(("display case", "originofspawns:block/display_case", "minecraft:block/dark_oak_planks"))
 WORLD.append(("sequencer (working)", "originofspawns:block/sequencer_on", "minecraft:block/iron_block"))
+WORLD.append(("lab (working)", "originofspawns:block/lab_on", "minecraft:block/polished_deepslate"))
 
 if __name__ == "__main__":
     main()
