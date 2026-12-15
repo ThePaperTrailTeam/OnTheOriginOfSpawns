@@ -308,6 +308,7 @@ The states for `when` are:
 | `music_near` | A jukebox plays in 16 blocks of the mob |
 | `no_music` | No jukebox plays in 16 blocks of the mob |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
+| `wither_armor` | The mob is a wither with its wither armor |
 
 #### Hits
 
@@ -1168,7 +1169,7 @@ follows a player with its food.
 | `copy_health` | `multiplier` | The copies of an allay have this many times their maximum health. A copy takes the genes of the allay, as a baby of the allay and itself |
 | `shard_saver` | `chance` | When an allay makes a copy, the player keeps the amethyst shard with the chance |
 | `note_range` | `blocks` | An allay hears a note block in this many blocks. Vanilla hears it in 16 blocks |
-| `heal_interval` | `seconds`, `when` (`always`) | While the state is true, an allay heals 1 health each this many seconds, in place of the vanilla 0.5 seconds. The shortest wait counts |
+| `heal_interval` | `seconds`, `when` (`always`) | While the state is true, an allay heals 1 health each this many seconds, in place of the vanilla 0.5 seconds. A wither heals 1 health each this many whole seconds, in place of the vanilla 1 second. The shortest wait counts |
 | `evade` | `cooldown_seconds` (`6`) | One hit, melee or projectile, misses the mob each cooldown, and the mob steps aside |
 | `escape_flight` | `blocks` | When something hurts the mob, it flies this many blocks up and away |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
@@ -1200,6 +1201,18 @@ salmon, the tropical fish, and the pufferfish.
 | `bubble_snare` | `interval_seconds` (`15`), `seconds` (`3`) | Each interval, a column of bubbles pulls the target of the mob down for the seconds, while the target is in water |
 | `ally_shield` | `mobs`, `multiplier`, `radius` (`16`) | The mobs of the list in the radius take this many times the damage |
 | `call_at_health` | `threshold` (`0.5`), `count` (`3`), `mob` | One time, when the health of the mob falls under the threshold, the mobs of the type in 32 blocks come to its side and attack its attacker. New ones spawn for the rest of the count |
+| `skull_volley` | `rate` (`1`), `extra` (`0`) | The three heads of a wither shoot this many times as often. Each shot of a head also shoots `extra` more skulls, with a small spread |
+| `skulls` | `damage` (`1`), `blast` (`1`), `wither_duration` (`1`), `extra_amplifier` (`0`), `when` (`always`) | While the state is true, the skulls of the mob do this many times the damage, explode with this many times the power, and give Wither for this many times as long. `extra_amplifier` makes the Wither this many levels higher |
+| `armor_threshold` | `threshold` | A wither gets its wither armor when its health is at or under this part of its maximum health. Vanilla is 0.5. The highest threshold counts |
+| `rending_charge` | `interval_seconds` (`10`), `damage` (`15`) | While a wither has its armor, it charges at its target one time each interval. The charge lasts 1 second, breaks the blocks in its path when the mob griefing rule is on, and does the damage on the first hit |
+| `quake` | `spawn_power` (`7`), `armor_power` (`0`) | The spawn explosion of a wither has this power. When it gets its armor, it explodes one time with `armor_power`. 0 is no explosion. The highest power counts |
+| `summon_at_health` | `steps`, `count` (`3`), `mob` | The mob summons `count` mobs of the type at each step of its health, one time for each step. 1 step is 50%; 2 steps are 50% and 25%; 3 steps are 75%, 50%, and 25%. The mobs attack its attacker |
+| `bone_command` | `radius` (`32`), `mobs` | Each second, the mobs of the list in the radius get Strength I and Resistance I for 3 seconds, and they attack the target of the mob |
+
+The `seeker_fireballs`, `fire_aura`, and `water_damage` types also act on a
+wither and on its skulls. The entity tag `#originofspawns:wither_command`
+holds the mobs of the Bone Command gene. The gene marks of a wither go on its
+normal and its blue texture, and the wither armor draws over them.
 
 #### Villagers
 
