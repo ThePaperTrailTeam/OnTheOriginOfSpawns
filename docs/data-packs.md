@@ -304,6 +304,9 @@ The states for `when` are:
 | `flying` | The mob is a parrot or an allay that is not on the ground |
 | `in_jungle` | The mob is in a jungle biome |
 | `not_in_jungle` | The mob is not in a jungle biome |
+| `holding_item` | The mob holds an item in its main hand |
+| `music_near` | A jukebox plays in 16 blocks of the mob |
+| `no_music` | No jukebox plays in 16 blocks of the mob |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
@@ -1159,6 +1162,15 @@ follows a player with its food.
 | `seek_jukebox` | `radius` | The parrot flies to a jukebox that plays in the radius |
 | `dance_call` | `radius` (`24`) | While the parrot dances, the parrots in the radius fly to it |
 | `cookie_safe` | none | The parrot does not eat a cookie, and a cookie does not hurt it |
+| `item_range` | `blocks` | An allay finds items in this many blocks. Vanilla finds them in 32 blocks |
+| `kin_sorter` | `tags` | An allay also collects the items that share an item tag of the list with its item |
+| `duplicate_wait` | `seconds` | An allay waits this many seconds between two copies. Vanilla waits 300 seconds |
+| `copy_health` | `multiplier` | The copies of an allay have this many times their maximum health. A copy takes the genes of the allay, as a baby of the allay and itself |
+| `shard_saver` | `chance` | When an allay makes a copy, the player keeps the amethyst shard with the chance |
+| `note_range` | `blocks` | An allay hears a note block in this many blocks. Vanilla hears it in 16 blocks |
+| `heal_interval` | `seconds`, `when` (`always`) | While the state is true, an allay heals 1 health each this many seconds, in place of the vanilla 0.5 seconds. The shortest wait counts |
+| `evade` | `cooldown_seconds` (`6`) | One hit, melee or projectile, misses the mob each cooldown, and the mob steps aside |
+| `escape_flight` | `blocks` | When something hurts the mob, it flies this many blocks up and away |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
 A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
@@ -1173,7 +1185,8 @@ too, and its speed genes scale its step toward its flight target. The action `wa
 of `speed_after` is the moment that a bat stops resting. The genes of a parrot on a
 shoulder act for the player, and a `timed_drop` of a shoulder parrot goes to the
 player. A shoulder parrot shows no gene marks. The entity tag
-`#originofspawns:dance_friends` holds the player and the parrot. The entity tag `#originofspawns:fish_hunters`
+`#originofspawns:dance_friends` holds the player and the parrot, and
+`#originofspawns:allay_hunters` holds the raiders and the vex. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
