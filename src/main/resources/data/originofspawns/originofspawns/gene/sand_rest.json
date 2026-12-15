@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pufferfish/rockhider",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 4,
+			"hunters": "#originofspawns:puffer_hunters",
+			"when": "on_sea_floor"
+		}
+	],
+	"downsides": [
+		{
+			"type": "puff",
+			"rate": 0.8
+		}
+	]
+}

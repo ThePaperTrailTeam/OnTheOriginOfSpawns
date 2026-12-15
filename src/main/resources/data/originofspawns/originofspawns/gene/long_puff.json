@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:pufferfish/sweller",
+	"sub_family": "originofspawns:pufferfish/venomspine",
+	"gains": [
+		{
+			"type": "puff_time",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

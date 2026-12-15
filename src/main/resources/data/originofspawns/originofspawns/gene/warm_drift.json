@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:pufferfish/tidedrifter",
+	"sub_family": "originofspawns:pufferfish/rockhider",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "current_push",
+			"multiplier": 1.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "against_flow",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,62 @@
+{
+	"species": "minecraft:pufferfish",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "current_push",
+					"multiplier": 1.2
+				},
+				{
+					"type": "dry_rate",
+					"multiplier": 1.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "against_flow",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "current_push",
+					"multiplier": 1.3
+				},
+				{
+					"type": "dry_rate",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "against_flow",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "current_push",
+					"multiplier": 1.5
+				},
+				{
+					"type": "dry_rate",
+					"multiplier": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "against_flow",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

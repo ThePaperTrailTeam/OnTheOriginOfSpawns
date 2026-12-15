@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:pufferfish",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "bluff",
+					"chance": 0.3,
+					"hunters": "#originofspawns:puffer_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.5,
+					"hunters": "#originofspawns:puffer_hunters"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "bluff",
+					"chance": 0.4,
+					"hunters": "#originofspawns:puffer_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.4,
+					"hunters": "#originofspawns:puffer_hunters"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "bluff",
+					"chance": 0.6,
+					"hunters": "#originofspawns:puffer_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.25,
+					"hunters": "#originofspawns:puffer_hunters"
+				}
+			]
+		}
+	]
+}

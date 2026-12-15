@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pufferfish/venomspine",
+	"gains": [
+		{
+			"type": "sting",
+			"amplifier": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

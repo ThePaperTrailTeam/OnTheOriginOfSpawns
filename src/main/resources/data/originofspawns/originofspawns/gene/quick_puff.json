@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pufferfish/sweller",
+	"gains": [
+		{
+			"type": "puff",
+			"radius": 4,
+			"rate": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:pufferfish",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 9,
+					"hunters": "#originofspawns:puffer_hunters",
+					"when": "on_sea_floor"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "puff",
+					"rate": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 7,
+					"hunters": "#originofspawns:puffer_hunters",
+					"when": "on_sea_floor"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "puff",
+					"rate": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 4,
+					"hunters": "#originofspawns:puffer_hunters",
+					"when": "on_sea_floor"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "puff",
+					"rate": 0.9
+				}
+			]
+		}
+	]
+}

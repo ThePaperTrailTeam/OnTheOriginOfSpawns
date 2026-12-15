@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pufferfish/glarer",
+	"sub_family": "originofspawns:pufferfish/sweller",
+	"gains": [
+		{
+			"type": "spine_scare",
+			"radius": 4,
+			"hunters": "#originofspawns:fish_hunters"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:pufferfish/glarer",
+	"gains": [
+		{
+			"type": "bluff",
+			"chance": 0.6,
+			"hunters": "#originofspawns:puffer_hunters"
+		}
+	],
+	"downsides": [
+		{
+			"type": "conspicuous",
+			"multiplier": 1.25,
+			"hunters": "#originofspawns:puffer_hunters"
+		}
+	]
+}

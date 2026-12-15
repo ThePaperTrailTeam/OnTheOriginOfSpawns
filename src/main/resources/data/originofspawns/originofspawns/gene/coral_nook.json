@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:pufferfish",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:pufferfish/rockhider",
+	"sub_family": "originofspawns:pufferfish/tidedrifter",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 4,
+			"idle_seconds": 0,
+			"when": "coral_nook"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "away_from_coral",
+			"multiplier": 0.9
+		}
+	]
+}
