@@ -214,6 +214,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/armadillo/armadillo.png"), "armadillo");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.ARMADILLO, "test_armadillo_mark",
 					Identifier.withDefaultNamespace("textures/entity/armadillo/armadillo_baby.png"));
+			// A strider with no AI does not get cold.
+			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
+					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");

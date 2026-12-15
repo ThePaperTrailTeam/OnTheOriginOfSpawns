@@ -65,6 +65,7 @@
 		"SlimeRendererMixin",
 		"SnifferRendererMixin",
 		"SpiderRendererMixin",
+		"StriderRendererMixin",
 		"TurtleRendererMixin",
 		"UndeadHorseTextureMixin",
 		"VindicatorRendererMixin",
