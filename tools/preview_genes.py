@@ -1885,6 +1885,9 @@ def find_zombie_texture(path=ZOMBIE_PATH):
     """
     if path.startswith("tropical:"):
         return tropical_texture(*path.split(":")[1:])
+    # A texture of the mod, as the finch textures: the file in the resources.
+    if path.startswith("assets/originofspawns/"):
+        return Image.open(os.path.join(ROOT, "src/main/resources", path)).convert("RGBA")
     # Loom keeps the jars in the user cache, or in the cache of the project.
     caches = [os.path.expanduser("~/.gradle/caches/fabric-loom"), os.path.join(ROOT, ".gradle/loom-cache")]
     jars = sorted(j for c in caches for j in glob.glob(os.path.join(c, "**", "*.jar"), recursive=True))
@@ -2260,8 +2263,17 @@ def cubes_of(tex, genes, baby=False):
     """
     body = BABY_CUBES if baby else MOB["cubes"]
     # The ghast texture has 2x2 pixels for each uv unit.
-    cubes = [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": 0.0, "mirror": m,
-              "texture": tex, "scale": MOB.get("tex_scale", 1.0)} for b, uv, f, s, m in body]
+    # A cube of the body can have a sixth item, its inflate, as the thin
+    # beaks of the finch.
+    cubes = [{"bone": b, "uv": uv, "from": f, "size": s, "inflate": rest[0] if rest else 0.0, "mirror": m,
+              "texture": tex, "scale": MOB.get("tex_scale", 1.0)} for b, uv, f, s, m, *rest in body]
+    if MOB.get("choice"):
+        # The finch: a bone of a beak, and its child bones, show only for the
+        # gene of that beak.
+        def of(bone, gene):
+            return bone == gene or bone.startswith(gene + "_")
+        cubes = [c for c in cubes if not any(of(c["bone"], k) for k in MOB["choice"])
+                 or any(of(c["bone"], g) for g in genes)]
     if MOB.get("inner"):
         # The inner cube of the sulfur cube: SulfurCubeInnerLayer draws it
         # with its own texture, with the layers that have the target
@@ -3618,6 +3630,50 @@ add_bred("ender_dragon", "assets/minecraft/textures/entity/enderdragon/dragon.pn
 NOCULL.add("ender_dragon")
 
 
+# The finch, a new mob. Its model comes from the files of
+# make_finch_model.py, and its textures from make_finch_textures.py. Its
+# gene is the beak: the model has a bone for each of the 6 beaks, and it
+# shows only the bone of the beak of the finch. The beaks are thus not gene
+# visuals: CHOICE_BONES holds the beak bones of the species, and cubes_of
+# shows a beak bone only for its gene.
+CHOICE_BONES = {}
+FINCH_BEAKS = ["ground_beak", "large_ground_beak", "cactus_beak", "warbler_beak", "tree_beak", "vampire_beak"]
+FINCH_FAMILIES = {"beaks": FINCH_BEAKS}
+FINCH_VARIANTS = ("sooty", "brown", "streaked", "olive", "pale")
+
+
+def finch_look(baby=False):
+    """Return the cubes and the pivots of the finch model, from its JSON file."""
+    path = os.path.join(ROOT, "src/main/resources/assets/originofspawns/entity_models",
+                        ("finch_baby" if baby else "finch") + ".json")
+    with open(path) as f:
+        bones = {b["name"]: b for b in json.load(f)["bones"]}
+    found = {}
+
+    def pivot(name):
+        if name not in found:
+            b = bones[name]
+            if b["parent"]:
+                found[name] = child_pivot(pivot(b["parent"]), tuple(b["pivot"]), tuple(b["rotation"]))
+            else:
+                found[name] = tuple(b["pivot"]) + tuple(b["rotation"])
+        return found[name]
+
+    cubes = [(b["name"], tuple(c["uv"]), tuple(c["from"]), tuple(c["size"]), c["mirror"], tuple(c["inflate"]))
+             for b in bones.values() for c in b["cubes"]]
+    return cubes, {name: pivot(name) for name in bones}
+
+
+for _baby in (False, True):
+    _cubes, _pivots = finch_look(_baby)
+    for _name in FINCH_VARIANTS:
+        _key = "finch_" + ("baby_" if _baby else "") + _name
+        add_bred(_key, "assets/originofspawns/textures/entity/finch/" + _name + ".png", _cubes, _pivots,
+                 (8, -10, 16, 16), ((18, 18), (0, 19)), FINCH_FAMILIES, {}, [(-35, 15), (145, 20), (-90, 5)])
+        NOCULL.add(_key)
+        CHOICE_BONES[_key] = FINCH_BEAKS
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
@@ -3719,6 +3775,7 @@ def set_mob(species):
     # The fish draw with no cull, so that their flat fins show from both
     # sides.
     MOB["nocull"] = species in NOCULL
+    MOB["choice"] = CHOICE_BONES.get(species, ())
     look = NETHER_LOOKS.get(species)
     if look:
         # The Nether mobs: the cubes, the bones, the weapon, and the frames.
@@ -3854,7 +3911,7 @@ def main(species="zombie"):
     # The skeleton has no babies.
     baby_tex = find_zombie_texture(baby_path) if baby_path else None
     for family, genes in families.items():
-        ready = [g for g in genes if visual(g) is not None]
+        ready = [g for g in genes if visual(g) is not None or g in MOB["choice"]]
         missing = [g for g in genes if g not in ready]
         if missing:
             print(family + ": no visual yet for " + ", ".join(missing))
