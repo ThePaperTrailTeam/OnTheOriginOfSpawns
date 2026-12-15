@@ -1591,6 +1591,15 @@ Thin marks can lose detail, because an adult limb of 12 rows becomes 5 rows.
   has genes. A new species needs no code for it.
 - A bred baby does not count for the pool when it dies.
 
+### Mobs of other mods
+
+- A mob of another mod gets no genes, no parasite, and no kin group.
+- A data pack can give it genes: a gene that names its entity type in
+  `species` makes a pool for it. Then the mob also joins kin groups.
+- A parasite kind is only for the species of the game. A data pack cannot
+  give a parasite kind to a mob of another mod.
+- The export and the poster show such a species with a gray face.
+
 ### Neutral mobs that fight the player
 
 These rules are for the species in the tag
@@ -1946,6 +1955,51 @@ gene falls under 50%. The Convergence page of the notebook shows each match
 of now, with only the species that the player discovered: a species with a
 known or a seen family, other than the neutral family.
 
+### Pool scope
+
+The server option file `config/originofspawns.properties` has the key
+`pool_scope`. The mod writes the file with the default at the first start.
+
+    pool_scope=per_category
+
+| Value | Result |
+|---|---|
+| `per_category` | Each species has one pool in each biome category. This is the default |
+| `global` | Each species has one pool for all categories |
+
+- A wrong value writes a warning in the log and gives `per_category`.
+- The change takes effect at the next world load.
+- From `per_category` to `global`, the category pools merge into one pool.
+  The weight of each category pool is its deaths of the last 3 days plus 1.
+  The world keeps a copy of each category pool.
+- From `global` to `per_category`, each category pool becomes the mean of
+  its saved copy and the global pool. A category with no copy takes a copy of
+  the global pool.
+- In `global`, no gene flow occurs, the local pools end,
+  and no new local pool starts.
+- The finch beak pools follow the same scope. The isles of the Galapagos keep
+  their own beak pools.
+- The Mod Menu options screen shows the option. On a server, only the server
+  file changes it.
+
+### Seasons
+
+With Serene Seasons, the season of the overworld adds a pressure to each
+death. The selection of this pressure has half the weight of the pressure of
+the death.
+
+| Season | Categories | Pressure |
+|---|---|---|
+| Winter | `cold`, `temperate` | `originofspawns:cold` |
+| Summer | `hot`, `temperate` | `originofspawns:heat` |
+| Dry season of the tropics | `hot` | `originofspawns:dry` |
+
+- The Nether and the End have no seasons.
+- The mod reads the season one time each 1200 ticks.
+- The notebook shows the season on the Contents page, and a prediction when
+  the season pressure is the main direction.
+- Fabric Seasons has no build for this version of the game.
+
 ### Gamerules
 
 | Gamerule | Default | Result |
@@ -1955,6 +2009,7 @@ known or a seen family, other than the neutral family.
 | `originofspawns:boss_lineage` | `true` | With `false`, a boss spawns with no genes, and a defeat does not raise its level. The world still keeps each fight |
 | `originofspawns:boss_world_gene` | `true` | With `false`, a wither or an ender dragon gets no world gene |
 | `originofspawns:mass_extinction` | `true` | With `false`, no mass extinction strikes: neither the random one nor the one after a wither |
+| `originofspawns:names_in_export` | `false` | With `true`, the export shows the names of the players that are online. With `false`, each name is "a player" |
 
 ### World data
 
@@ -1980,6 +2035,7 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/parasite_counts.dat` | The deaths of each pool of the last 3 days, and how many had a parasite |
 | `data/originofspawns/beak_pools.dat` | The beak shares of the finches in each category and on each isle of each Galapagos |
 | `data/originofspawns/fossil_record.dat` | The fossil record: the entries of each species in each category and on each isle |
+| `data/originofspawns/export_history.dat` | One sample of each pool for each day of the last 100 days, and one sample each 7 days before that, for the export |
 
 ### Species against species
 
@@ -2340,6 +2396,29 @@ A Beagle Notebook item keeps two data components:
 | `originofspawns:notebook_owner` | `id` (the UUID of the owner) and `name` |
 | `originofspawns:notebook_pages` | `families`, `genes`, and `observed`: the copy of the pages of the owner |
 | `originofspawns:voyage_author` | The name of the author of a notebook from the voyage, for example `C. Darwin`. The notebook shows the 3 pages of its author, then the pages of the reader. It gets no owner |
+
+## Export
+
+The export writes a web page and a poster of the world. The button "Export
+the world" on the Contents page of the notebook and the command
+`/originofspawns export` start it.
+
+- An operator with permission level 2 can export. In a single player world,
+  the owner can also export.
+- A server can export one time each 60 seconds.
+- The files go to `originofspawns-export/<world>/` in the game folder.
+
+| File | Contents |
+|---|---|
+| `index.html`, `style.css`, `export.js` | The page. It opens in a browser with no server |
+| `data.js` | The data of the world: the species, the pools and their history, the families, the races, and the bosses |
+| `poster.png` | A poster of 1920 by 1080 pixels with the species that changed most |
+| `faces/` | The face of each species |
+
+- The data has no seed of the world.
+- The gamerule `originofspawns:names_in_export` controls the player names.
+- The change score of a species is 50 times the sum of the changes of its
+  gene frequencies.
 
 ## Debug commands
 
