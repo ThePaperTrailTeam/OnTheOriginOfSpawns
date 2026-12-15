@@ -978,6 +978,56 @@ const museum = {
 };
 if (museum.curatorTrades.some((l) => l.trades.length !== 2)) throw new Error("The curator trades of levels 1 to 3 changed. Check the museum page.");
 
+// The end game, milestone 11: the numbers come from the code, the data files,
+// and the language file.
+const bossGenes = (species) => geneJson
+  .filter((g) => g.json.species === `minecraft:${species}`)
+  .map((g) => ({ gene: t(`gene.${NS}.${g.id}`), pressure: short(g.json.counters) }));
+const bossCauses = (species) => {
+  const seen = new Map();
+  for (const g of bossGenes(species)) {
+    if (!seen.has(g.pressure)) seen.set(g.pressure, { pressure: g.pressure, cause: t(`pressure.${NS}.${g.pressure}.cause`), genes: [] });
+    seen.get(g.pressure).genes.push(g.gene);
+  }
+  return [...seen.values()];
+};
+const endGame = {
+  milestone: milestoneOf("Milestone 11"),
+  worldGeneDays: javaNumber("evolution/WorldGenes.java", "DAYS"),
+  worldGeneMinDeaths: javaNumber("evolution/WorldGenes.java", "MIN_DEATHS"),
+  messageRange: javaNumber("evolution/WorldGenes.java", "MESSAGE_RANGE"),
+  fightRange: javaNumber("evolution/BossFights.java", "RANGE"),
+  fightAwaySeconds: javaNumber("evolution/BossFights.java", "AWAY_TICKS") / 20,
+  witnessRange: javaNumber("evolution/Lineage.java", "WITNESS_RANGE"),
+  bosses: fs.readdirSync(path.join(DATA, "boss")).map((f) => {
+    const json = readJson(path.join(DATA, "boss", f));
+    return { id: f.replace(/\.json$/, ""), name: species.find((sp) => sp.id === f.replace(/\.json$/, ""))?.name || f, maxLevel: json.max_level ?? 5, feeders: json.feeders.map(short) };
+  }),
+  causes: { wither: bossCauses("wither"), ender_dragon: bossCauses("ender_dragon") },
+  messages: { wither: t(`message.${NS}.world_gene.wither`), dragon: t(`message.${NS}.world_gene.dragon`) },
+  queen: {
+    days: javaNumber("evolution/RedQueen.java", "DAYS"),
+    historyDays: javaNumber("evolution/RedQueen.java", "HISTORY_DAYS"),
+    activeHours: javaNumber("evolution/RedQueen.java", "ACTIVE_TICKS") / TICKS_PER_HOUR,
+    step: javaNumber("evolution/RedQueen.java", "STEP") * 100,
+    start: javaNumber("evolution/RedQueen.java", "START"),
+    end: javaNumber("evolution/RedQueen.java", "END"),
+    streak: javaNumber("evolution/RedQueen.java", "STREAK"),
+    weaker: Math.round((1 - javaNumber("evolution/RedQueen.java", "MOBS_LEAD_SELECTION")) * 100),
+    stronger: Math.round((javaNumber("evolution/RedQueen.java", "PLAYERS_LEAD_SELECTION") - 1) * 100),
+    perkDivisor: javaNumber("evolution/RedQueen.java", "PERK_DIVISOR"),
+    quote: t(`screen.${NS}.notebook.red_queen.quote`),
+    quoteSource: t(`screen.${NS}.notebook.red_queen.quote_source`),
+    messages: ["mobs_lead", "players_lead", "even"].map((k) => t(`message.${NS}.red_queen.${k}`)),
+  },
+  mutationChance: Math.round(javaNumber("player/Offspring.java", "MUTATION_CHANCE") * 100),
+  lineageText: t(`screen.${NS}.first_start.lineage`),
+  lastTier: Object.keys(perkJson).filter((id) => perkJson[id].last_tier),
+  advancement: { title: t(`advancements.${NS}.morphology.title`), description: t(`advancements.${NS}.morphology.description`) },
+};
+if (endGame.lastTier.length !== 3) throw new Error("The last perk tier does not have 3 perks. Check the end game page.");
+if (endGame.causes.wither.length === 0 || endGame.causes.ender_dragon.length === 0) throw new Error("The wither or the dragon has no genes. Check the end game page.");
+
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   repo: REPO,
@@ -1012,6 +1062,7 @@ const out = {
   rivals,
   voyage,
   museum,
+  endGame,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
