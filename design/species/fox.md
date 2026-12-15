@@ -104,7 +104,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | High Pounce | Snowdiver | `hunger` | Its pounce does 2 more damage, and it pounces from 2 blocks farther | 10% less maximum health | Legs: pale lines on the backs of the legs |
-| Snow Ear | Snowdiver | `cold` | It finds its prey from two times as far, also under snow | 10% less speed in the day | Ears: large ears with dark backs |
+| Snow Ear | Snowdiver | `cold` | It finds its prey from two times as far, also under snow | 10% less speed in the day | Ears: large ears with dark backs. This changes the model |
 | Coop Raider | Snowdiver, sub Fetcher | `player` | A fox that trusts a player brings that player the drops of each animal that it kills | It hunts the chickens that players bred | Body: a dark saddle on the back |
 
 ### Fetcher genes
@@ -128,7 +128,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Night Sight | Dusker | `predator` | At night, 20% more speed, and it finds its prey from two times as far | 10% less speed in the day | Head: a dark band from each eye to the nose |
-| Light Sleeper | Dusker | `player` | When it sleeps, it wakes when a player comes in 16 blocks, also a player that sneaks | 10% less maximum health | Ears: tall, pale ears |
+| Light Sleeper | Dusker | `player` | When it sleeps, it wakes when a player comes in 16 blocks, also a player that sneaks | 10% less maximum health | Ears: tall, pale ears. This changes the model |
 | Moon Trot | Dusker, sub Snowdiver | `predator` | At night, its first bite on a target does 3 more damage | 10% less damage in the day | Body: a dark stripe down the back |
 
 ### Brushtail genes
