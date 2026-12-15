@@ -299,6 +299,7 @@ The states for `when` are:
 | `against_flow` | The mob swims against the flow of the water |
 | `dark_water` | The mob is in water with a light level of 7 or less |
 | `bright_water` | The mob is in water with a light level above 7 |
+| `resting` | The mob is a bat that hangs and rests |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
@@ -1140,6 +1141,11 @@ follows a player with its food.
 | `sting` | `duration_multiplier` (`1`), `amplifier` (`0`), `effect` (none), `seconds` (`3`) | The Poison of the sting of a pufferfish lasts this many times as long, at the amplifier, and the sting also gives the effect for the seconds |
 | `spine_scare` | `radius` (`4`), `hunters`, `seconds` (`3`) | While a pufferfish is puffed up fully, the hunters of the list in the radius lose it and flee from it |
 | `ink_cloud` | `effect`, `seconds`, `radius` (`3`) | When a squid squirts ink, the mobs and the players in the radius get the effect for the seconds |
+| `hazard_avoid` | `chance` | When a bat picks a flight target in lava, fire, or water, it picks a new one with the chance |
+| `roost_wake` | `radius` | A resting bat wakes when a player comes in the radius, also a player that sneaks, and it flies away from the player |
+| `dark_roost` | none | A bat roosts only where the light level is 0 |
+| `roost_mushroom` | `interval_seconds` (`600`), `depth` (`4`) | While a bat rests, a brown or a red mushroom grows one time each interval on a block under its roost where a mushroom can stay |
+| `colony_alarm` | `radius` (`0`), `sound_blocks` (`0`) | When something hurts the mob, the resting bats of its species in the radius wake. Players in `sound_blocks` blocks hear the alarm |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
 A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
@@ -1149,7 +1155,9 @@ of a tropical fish go on its base texture, under its pattern. The entity tags
 that a cleaner fish heals and follows. The entity tag `#originofspawns:puffer_hunters`
 holds the axolotl and the nautilus, and `#originofspawns:squid_hunters` holds the
 guardian and the axolotl. A squid swims with its own push, so its speed genes scale
-the push. A squid in its flee goal counts as `fleeing`. The entity tag `#originofspawns:fish_hunters`
+the push. A squid in its flee goal counts as `fleeing`. A bat flies with its own push
+too, and its speed genes scale its step toward its flight target. The action `wake`
+of `speed_after` is the moment that a bat stops resting. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
