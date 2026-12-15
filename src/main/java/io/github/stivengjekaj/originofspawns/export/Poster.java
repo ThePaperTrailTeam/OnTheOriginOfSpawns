@@ -29,6 +29,10 @@ public final class Poster {
 	static final Color FRAME = new Color(0x6F4D1B);
 	static final Color PLATE_FRAME = new Color(0x9C795A);
 	private static final int[] ROW_TOPS = {180, 610};
+	/** The width of the text on a plate. */
+	static final int PLATE_TEXT = PLATE_WIDTH - 24;
+	/** The scales of the name, the main gene, and the main family at most. */
+	private static final int[] LINE_SCALES = {4, 3, 3};
 	/**
 	 * The top of the caption: in the middle of the space between the plates of the second row (they end at y 1020)
 	 * and the inner frame line (it starts at y 1054).
@@ -57,6 +61,8 @@ public final class Poster {
 		PixelFont.drawFitted(graphics, subtitle, WIDTH / 2, 130, 4, WIDTH - 200, INK);
 		List<ExportData.SpeciesEntry> shown = species.subList(0, Math.min(MAX_SPECIES, species.size()));
 		int rows = (shown.size() + PER_ROW - 1) / PER_ROW;
+		// Each kind of line has one scale on all plates: the largest scale at which the line of each plate fits.
+		int[] scales = lineScales(shown);
 		for (int i = 0; i < shown.size(); i++) {
 			int row = i / PER_ROW;
 			int inRow = Math.min(PER_ROW, shown.size() - row * PER_ROW);
@@ -64,7 +70,7 @@ public final class Poster {
 			int x = (WIDTH - rowWidth) / 2 + (i % PER_ROW) * (PLATE_WIDTH + GAP);
 			// One row of plates goes to the middle of the space of the two rows.
 			int y = rows == 1 ? (ROW_TOPS[0] + ROW_TOPS[1] + PLATE_HEIGHT) / 2 - PLATE_HEIGHT / 2 : ROW_TOPS[row];
-			plate(graphics, shown.get(i), i + 1, x, y);
+			plate(graphics, shown.get(i), i + 1, x, y, scales);
 		}
 		String caption = shown.size() == 1 ? "Plate I. The species that changed the most."
 				: "Plate I. The " + words(shown.size()) + " species that changed the most.";
@@ -101,7 +107,22 @@ public final class Poster {
 		graphics.fillRect(x + width - line, y, line, height);
 	}
 
-	private static void plate(Graphics2D graphics, ExportData.SpeciesEntry species, int number, int x, int y) {
+	/**
+	 * Returns the scales of the name, the main gene, and the main family: for each, the largest scale at which the line
+	 * of each plate fits. A line that does not fit at scale 2 is cut.
+	 */
+	public static int[] lineScales(List<ExportData.SpeciesEntry> shown) {
+		int[] scales = LINE_SCALES.clone();
+		for (ExportData.SpeciesEntry species : shown) {
+			scales[0] = Math.min(scales[0], PixelFont.fit(species.name(), LINE_SCALES[0], PLATE_TEXT));
+			scales[1] = Math.min(scales[1], PixelFont.fit(species.mainGene(), LINE_SCALES[1], PLATE_TEXT));
+			scales[2] = Math.min(scales[2], PixelFont.fit(species.mainFamily(), LINE_SCALES[2], PLATE_TEXT));
+		}
+		return scales;
+	}
+
+	private static void plate(Graphics2D graphics, ExportData.SpeciesEntry species, int number, int x, int y,
+			int[] scales) {
 		frame(graphics, x, y, PLATE_WIDTH, PLATE_HEIGHT, 3, PLATE_FRAME);
 		int center = x + PLATE_WIDTH / 2;
 		PixelFont.drawCentered(graphics, roman(number), center, y + 16, 3, INK);
@@ -109,10 +130,9 @@ public final class Poster {
 		if (face != null) {
 			graphics.drawImage(face, center - FACE / 2, y + 48, FACE, FACE, null);
 		}
-		int text = PLATE_WIDTH - 24;
-		PixelFont.drawFitted(graphics, species.name(), center, y + 258, 4, text, INK);
-		PixelFont.drawFitted(graphics, species.mainGene(), center, y + 306, 3, text, INK);
-		PixelFont.drawFitted(graphics, species.mainFamily(), center, y + 346, 3, text, FRAME);
+		PixelFont.drawFitted(graphics, species.name(), center, y + 258, scales[0], PLATE_TEXT, INK);
+		PixelFont.drawFitted(graphics, species.mainGene(), center, y + 306, scales[1], PLATE_TEXT, INK);
+		PixelFont.drawFitted(graphics, species.mainFamily(), center, y + 346, scales[2], PLATE_TEXT, FRAME);
 	}
 
 	/**

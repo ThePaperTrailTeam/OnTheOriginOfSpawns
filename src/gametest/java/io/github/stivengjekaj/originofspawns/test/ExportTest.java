@@ -198,13 +198,16 @@ public class ExportTest {
 	}
 
 	@GameTest
-	public void theCaptionKeepsOffTheFrame(GameTestHelper helper) {
+	public void thePlateLinesShareOneScaleAndTheCaptionKeepsOffTheFrame(GameTestHelper helper) {
 		List<ExportData.SpeciesEntry> ten = new java.util.ArrayList<>();
 		for (int i = 0; i < 10; i++) {
 			String family = i == 3 ? "Dreadnought Wingspan family, temperate, local" : "Stalkers, hot";
 			ten.add(new ExportData.SpeciesEntry(Identifier.withDefaultNamespace("zombie"), "Zombies", Optional.empty(),
 					10.0F - i, "Fuse Hiss, 61%", family));
 		}
+		int[] scales = Poster.lineScales(ten);
+		helper.assertValueEqual(scales[2], 2, "one long family line makes all family lines scale 2");
+		helper.assertValueEqual(scales[1], 3, "the gene lines keep scale 3");
 		BufferedImage poster = Poster.draw("Test", 0, 10, ten);
 		int frame = 0x6F4D1B;
 		int ink = 0x3B2A1A;
