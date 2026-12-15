@@ -60,6 +60,9 @@ public class OriginOfSpawns implements ModInitializer {
 					&& source.getEntity() instanceof net.minecraft.world.entity.Mob) {
 				io.github.stivengjekaj.originofspawns.evolution.RedQueen.onPlayerDeath(dead.level().getServer());
 			}
+			if (entity instanceof net.minecraft.server.level.ServerPlayer dead) {
+				io.github.stivengjekaj.originofspawns.player.Offspring.onDeath(dead, source);
+			}
 		});
 		io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.register();
 		ModItems.register();
