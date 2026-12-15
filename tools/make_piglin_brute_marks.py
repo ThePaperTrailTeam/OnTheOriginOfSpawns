@@ -277,10 +277,13 @@ def blood_rage():
 
 def charge():
     # War paint for a charge: one wide, dull red band round each leg, painted
-    # by hand, with a ragged edge.
+    # by hand on the bare skin under the hem, with a ragged edge. The red is
+    # darker than the pink skin, so that the band reads by value.
     red = Mark("#9A2A28")
     for leg in LEGS:
-        put2(red, leg, SIDES, rows=(2, 3))
+        for x, y, face, col, row in both(leg, SIDES, rows=(5, 6, 7, 8)):
+            if row in (6, 7) or noise100(x, row, 3171) < 45:
+                red.put((x, y), 215 + noise100(x, y, 3172) * 40 // 100)
     return [red]
 
 
