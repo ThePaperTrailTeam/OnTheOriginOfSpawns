@@ -1,0 +1,19 @@
+{
+	"palette": {
+		"light": "#8308e4",
+		"dark": "#3b2754"
+	},
+	"stamps": [
+		[
+			"L",
+			"D"
+		]
+	],
+	"turn": false,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"enderman",
+		"shulker"
+	]
+}

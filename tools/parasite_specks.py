@@ -132,6 +132,11 @@ kind("ember_tick", {"light": "#941818", "dark": "#5a0000"},
      ["blaze", "ghast", "hoglin", "magma_cube", "piglin", "piglin_brute", "strider"], ["hoglin", "piglin"])
 
 
+# Single dark pixels with a violet pixel on top.
+kind("void_louse", {"light": "#8308e4", "dark": "#3b2754"},
+     [["L", "D"]], False,
+     ["enderman", "shulker"], ["enderman", "shulker"])
+
 
 
 
