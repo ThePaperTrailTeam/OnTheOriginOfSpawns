@@ -81,7 +81,7 @@ Blights carry disease. Their hits are weak, but their effects last.
 ## Pressures
 
 The genes use these pressures.
-The pressures with "new" are not in the mod yet.
+All these pressures are in the mod.
 Each one is a condition of the death, like "unreached".
 
 | Pressure | A zombie death counts when | State |
@@ -91,16 +91,16 @@ Each one is a condition of the death, like "unreached".
 | `melee` | A melee attack kills the zombie | In the mod |
 | `explosion` | An explosion kills the zombie | In the mod |
 | `fall` | A fall kills the zombie | In the mod |
-| `unreached` | The zombie targeted a player and did not damage a player before it died | New |
-| `sunlight` | The sun burns the zombie to death | New |
-| `spotted` | The zombie was in the view of the killer, at more than 8 blocks, for 2 seconds or more before the death | New |
-| `alone` | The zombie dies with no other zombie in 8 blocks | New |
-| `crowd` | 3 or more zombies die in 8 blocks in 5 seconds. The death counts for each of them | New |
-| `critical` | A critical hit kills the zombie | New |
-| `golem` | An iron golem kills the zombie | New |
-| `player_death` | The zombie kills a player. Each gene of the killer rises by its selection rate, and this pressure counts one time | New |
+| `unreached` | The zombie targeted a player and did not damage a player before it died | In the mod |
+| `sunlight` | The sun burns the zombie to death | In the mod |
+| `spotted` | The zombie was in the view of the killer, at more than 8 blocks, for 2 seconds or more before the death | In the mod |
+| `alone` | The zombie dies with no other zombie in 8 blocks | In the mod |
+| `crowd` | 3 or more zombies die in 8 blocks in 5 seconds. The death counts for each of them | In the mod |
+| `critical` | A critical hit kills the zombie | In the mod |
+| `golem` | An iron golem kills the zombie | In the mod |
+| `player_death` | The zombie kills a player. Each gene of the killer rises by its selection rate, and this pressure counts one time | In the mod |
 | `night` | The zombie dies at night | In the mod |
-| `cold` | The zombie dies in a cold biome, or freezing kills it | New |
+| `cold` | The zombie dies in a cold biome, or freezing kills it | In the mod |
 
 ## Genes
 
