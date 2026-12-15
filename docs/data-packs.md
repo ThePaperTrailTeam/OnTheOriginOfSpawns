@@ -1989,9 +1989,9 @@ These rules come from milestone 7. The numbers are first drafts.
   chance of 25%, with 20 days between two. Each pool of the category goes
   back to its base genes (the pools of the first day of the world), the
   local pools there end, and the natural spawns stop at half the rate for 1
-  day. A radiation of 10 days follows: selection is two times stronger, and
-  mutation three times. The total multipliers are 3 for selection and 4 for
-  mutation at most.
+  day. A radiation of 15 days follows: selection is three times stronger, and
+  mutation four times. These are the caps: the total multipliers are 3 for
+  selection and 4 for mutation at most.
 - The advancement Endless Forms comes when the player watches a mob with a
   pure family in a radiating category for 1 second.
 
