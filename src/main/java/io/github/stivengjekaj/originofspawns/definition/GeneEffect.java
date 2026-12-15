@@ -501,7 +501,9 @@ public sealed interface GeneEffect {
 			Map.entry("barding", Barding.CODEC),
 			Map.entry("acceleration", Acceleration.CODEC),
 			Map.entry("homing", Homing.CODEC),
-			Map.entry("dash_charge", DashCharge.CODEC)
+			Map.entry("dash_charge", DashCharge.CODEC),
+			Map.entry("stand_time", StandTime.CODEC),
+			Map.entry("sit_rate", SitRate.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8703,6 +8705,37 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "dash_charge";
+		}
+	}
+
+	/**
+	 * A camel needs this many times as long to stand up. The vanilla stand takes 52 ticks. More than one effect
+	 * multiplies together. Trekkers: 2.5, 2, 1.5.
+	 */
+	record StandTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<StandTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(StandTime::multiplier)
+		).apply(instance, StandTime::new));
+
+		@Override
+		public String type() {
+			return "stand_time";
+		}
+	}
+
+	/**
+	 * A camel sits down this many times as often. The engine adds sits to the vanilla sits: a standing camel with no rider
+	 * that does not move sits down with a chance of the multiplier minus 1, divided by 40, each second. Kickers: 3, 2.5,
+	 * 2.
+	 */
+	record SitRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<SitRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 20.0F).fieldOf("multiplier").forGetter(SitRate::multiplier)
+		).apply(instance, SitRate::new));
+
+		@Override
+		public String type() {
+			return "sit_rate";
 		}
 	}
 }

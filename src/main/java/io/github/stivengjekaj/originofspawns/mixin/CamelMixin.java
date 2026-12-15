@@ -6,6 +6,9 @@ import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.animal.camel.Camel;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -39,5 +42,14 @@ public abstract class CamelMixin {
 		if (self.level() instanceof ServerLevel level && self.hasAttached(ModAttachments.GENES)) {
 			GeneBehaviors.onDash(self, level);
 		}
+	}
+
+	/**
+	 * The stand genes make the camel need more time to stand up: the stand starts later in the pose time.
+	 */
+	@WrapOperation(method = "standUp", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/animal/camel/Camel;resetLastPoseChangeTick(J)V"))
+	private void originofspawns$standTime(Camel camel, long tick, Operation<Void> original) {
+		original.call(camel, tick + GeneBehaviors.extraStandTicks(camel));
 	}
 }

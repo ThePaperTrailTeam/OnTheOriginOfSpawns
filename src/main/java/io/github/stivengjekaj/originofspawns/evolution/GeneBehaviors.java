@@ -1493,6 +1493,34 @@ public final class GeneBehaviors {
 	}
 
 	/**
+	 * The ticks of the vanilla stand of a camel.
+	 */
+	public static final int STAND_TICKS = 52;
+
+	/**
+	 * Returns the ticks that the stand genes of the camel add to its stand.
+	 */
+	public static long extraStandTicks(net.minecraft.world.entity.animal.camel.Camel camel) {
+		double multiplier = GeneEffects.of(camel).filter(GeneEffect.StandTime.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.StandTime) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		return Math.round(STAND_TICKS * (multiplier - 1.0));
+	}
+
+	/**
+	 * Lets a standing camel with no rider that does not move sit down, with the extra chance of its sit rate.
+	 *
+	 * @return true if the camel sat down
+	 */
+	public static boolean extraSit(net.minecraft.world.entity.animal.camel.Camel camel, GeneEffect.SitRate rate, double roll) {
+		if (camel.isCamelSitting() || camel.isVehicle() || !camel.onGround() || camel.isInPoseTransition()
+				|| camel.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4 || roll >= (rate.multiplier() - 1.0) / 40.0) {
+			return false;
+		}
+		camel.sitDown();
+		return true;
+	}
+
+	/**
 	 * Returns the wait after a dash, with the dash charge effects of the camel.
 	 */
 	public static int dashCooldown(net.minecraft.world.entity.animal.camel.Camel camel, int vanilla) {

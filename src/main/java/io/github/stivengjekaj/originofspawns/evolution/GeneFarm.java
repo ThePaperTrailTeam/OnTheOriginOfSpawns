@@ -218,6 +218,10 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 20 == 0 && mob instanceof net.minecraft.world.entity.animal.camel.Camel camel) {
+			GeneEffects.of(mob).filter(GeneEffect.SitRate.class::isInstance).map(GeneEffect.SitRate.class::cast).findFirst()
+					.ifPresent(rate -> GeneBehaviors.extraSit(camel, rate, mob.getRandom().nextDouble()));
+		}
 		GeneEffects.of(mob).filter(GeneEffect.Acceleration.class::isInstance).map(GeneEffect.Acceleration.class::cast)
 				.max(java.util.Comparator.comparingDouble(GeneEffect.Acceleration::seconds))
 				.ifPresent(acceleration -> accelerate(mob, acceleration));

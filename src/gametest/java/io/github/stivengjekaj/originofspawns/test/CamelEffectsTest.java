@@ -40,4 +40,28 @@ public class CamelEffectsTest {
 		helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "the cow takes nothing");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 80)
+	public void aTrekkerStandsUpSlowerAndAKickerSitsMoreOften(GameTestHelper helper) {
+		Camel slow = camel(helper, new BlockPos(2, 1, 2), "test_camel_trek");
+		Camel plain = camel(helper, new BlockPos(6, 1, 6));
+		slow.sitDown();
+		plain.sitDown();
+		slow.resetLastPoseChangeTick(-(helper.getLevel().getGameTime() - 100L));
+		plain.resetLastPoseChangeTick(-(helper.getLevel().getGameTime() - 100L));
+		slow.standUp();
+		plain.standUp();
+		helper.runAfterDelay(60, () -> {
+			helper.assertFalse(plain.isInPoseTransition(), "a plain camel stands after 52 ticks");
+			helper.assertTrue(slow.isInPoseTransition(), "the trekker still stands up after 60 ticks");
+			var rate = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.SitRate(3.0F);
+			slow.standUpInstantly();
+			// A mob with no AI does not stand on the ground by itself.
+			slow.setOnGround(true);
+			helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.extraSit(slow, rate, 0.9), "a high roll gives no sit");
+			helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.extraSit(slow, rate, 0.01), "a low roll sits it down");
+			helper.assertTrue(slow.isCamelSitting(), "the camel sits");
+			helper.succeed();
+		});
+	}
 }
