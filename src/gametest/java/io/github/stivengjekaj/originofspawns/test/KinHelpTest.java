@@ -122,4 +122,19 @@ public class KinHelpTest {
 		helper.assertValueEqual(kin.getLastHurtByMob(), player, "it runs from the player, as from a hit");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aMobOfAnotherModJoinsAKinGroupOnlyWithAGene(GameTestHelper helper) {
+		Identifier crab = Identifier.fromNamespaceAndPath("othermod", "crab");
+		helper.assertFalse(Evolution.joinsKinGroups(crab, false), "a mob of another mod with no gene joins no group");
+		helper.assertTrue(Evolution.joinsKinGroups(crab, true), "a gene of a data pack makes it join");
+		helper.assertTrue(Evolution.joinsKinGroups(Identifier.withDefaultNamespace("bat"), false),
+				"a mob of the game always joins");
+		helper.assertTrue(Evolution.joinsKinGroups(Identifier.fromNamespaceAndPath("originofspawns", "finch"), false),
+				"a mob of this mod always joins");
+		var genes = helper.getLevel().registryAccess().lookupOrThrow(
+				io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		helper.assertTrue(Evolution.joinsKinGroups(genes, EntityTypes.ZOMBIE), "a zombie joins");
+		helper.succeed();
+	}
 }

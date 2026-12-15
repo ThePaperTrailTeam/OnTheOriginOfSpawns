@@ -223,7 +223,9 @@ public final class Evolution {
 				GeneWild.onSpawn(mob, reason);
 			}
 			// A new mob joins the kin group of its spawn pack, or starts its own. A bred baby joined its parents.
-			if (mob.hasAttached(ModAttachments.SPAWN_REASON)) {
+			// A mob of another mod joins no kin group, until a data pack gives its species a gene.
+			if (mob.hasAttached(ModAttachments.SPAWN_REASON)
+					&& joinsKinGroups(level.registryAccess().lookupOrThrow(ModRegistries.GENE), mob.getType())) {
 				KinGroups.onSpawn(mob, level, mob.getAttached(ModAttachments.SPAWN_REASON));
 			}
 		}
@@ -307,6 +309,22 @@ public final class Evolution {
 			}
 		}
 		return FamilyResult.of(tagged, new FamilyResult.Rules(twoPerFamily(registry, type, tagged), Optional.empty()));
+	}
+
+	/**
+	 * Returns true when a mob of the type joins kin groups. A mob of the game or of this mod always joins. A mob of
+	 * another mod joins only when a gene names its species.
+	 */
+	public static boolean joinsKinGroups(Registry<Gene> genes, EntityType<?> type) {
+		return joinsKinGroups(EntityType.getKey(type), genes.stream().anyMatch(gene -> gene.carriedBy(type)));
+	}
+
+	/**
+	 * Returns true when a mob of the type with this id joins kin groups. The second value tells if a gene names the
+	 * species.
+	 */
+	public static boolean joinsKinGroups(Identifier type, boolean carriesGene) {
+		return type.getNamespace().equals("minecraft") || type.getNamespace().equals(OriginOfSpawns.MOD_ID) || carriesGene;
 	}
 
 	/**
