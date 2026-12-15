@@ -137,6 +137,9 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 						io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen.data().firstStartDone()
 								? new NotebookScreen(payload)
 								: new io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen(payload)));
+		ClientPlayNetworking.registerGlobalReceiver(io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.VoyagePayload.TYPE,
+				(payload, context) -> context.client().gui.setScreen(
+						new io.github.stivengjekaj.originofspawns.client.screen.VoyagePagesScreen(payload.author(), payload.notebook())));
 		io.github.stivengjekaj.originofspawns.client.MobInfoOptions.register();
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, OriginOfSpawns.id("mob_info"), new MobInfoHud());
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {

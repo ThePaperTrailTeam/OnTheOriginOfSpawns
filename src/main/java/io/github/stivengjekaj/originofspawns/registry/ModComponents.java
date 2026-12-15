@@ -26,6 +26,15 @@ public final class ModComponents {
 			DataComponentType.<NotebookCopy>builder().persistent(NotebookCopy.CODEC)
 					.networkSynchronized(NotebookCopy.STREAM_CODEC).cacheEncoding().build());
 
+	/**
+	 * The author of a Beagle Notebook from the voyage, for example "C. Darwin". The notebook shows the pages of its
+	 * author before the pages of the reader.
+	 */
+	public static final DataComponentType<String> VOYAGE_AUTHOR = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, OriginOfSpawns.id("voyage_author"),
+			DataComponentType.<String>builder().persistent(com.mojang.serialization.Codec.STRING)
+					.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).build());
+
 	private ModComponents() {
 	}
 

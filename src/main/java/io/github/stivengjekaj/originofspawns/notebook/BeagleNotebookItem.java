@@ -63,10 +63,33 @@ public class BeagleNotebookItem extends Item {
 		return owner != null && owner.id().equals(player.getUUID());
 	}
 
+	/**
+	 * The notebook of the voyage: the pages of the reader, after the pages of the author.
+	 */
+	public record VoyagePayload(String author, NotebookPayload notebook) implements CustomPacketPayload {
+		public static final Type<VoyagePayload> TYPE = new Type<>(OriginOfSpawns.id("voyage_notebook"));
+		public static final StreamCodec<RegistryFriendlyByteBuf, VoyagePayload> STREAM_CODEC = StreamCodec.composite(
+				net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8, VoyagePayload::author,
+				NotebookPayload.STREAM_CODEC, VoyagePayload::notebook,
+				VoyagePayload::new);
+
+		@Override
+		public Type<VoyagePayload> type() {
+			return TYPE;
+		}
+	}
+
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
 		if (player instanceof ServerPlayer serverPlayer) {
-			ServerPlayNetworking.send(serverPlayer, open(serverPlayer, player.getItemInHand(hand)));
+			ItemStack stack = player.getItemInHand(hand);
+			String author = stack.get(ModComponents.VOYAGE_AUTHOR);
+			if (author != null) {
+				// The notebook of the voyage shares the pages of the world: the reader sees the own pages after it.
+				ServerPlayNetworking.send(serverPlayer, new VoyagePayload(author, NotebookPages.pages(serverPlayer)));
+			} else {
+				ServerPlayNetworking.send(serverPlayer, open(serverPlayer, stack));
+			}
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -93,7 +116,11 @@ public class BeagleNotebookItem extends Item {
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display,
 			Consumer<Component> builder, TooltipFlag flag) {
 		NotebookCopy.Owner owner = stack.get(ModComponents.NOTEBOOK_OWNER);
-		if (owner != null) {
+		String author = stack.get(ModComponents.VOYAGE_AUTHOR);
+		if (author != null) {
+			builder.accept(Component.translatable("item.originofspawns.beagle_notebook.owner", author)
+					.withStyle(net.minecraft.ChatFormatting.GRAY));
+		} else if (owner != null) {
 			builder.accept(Component.translatable("item.originofspawns.beagle_notebook.owner", owner.name())
 					.withStyle(net.minecraft.ChatFormatting.GRAY));
 		}
