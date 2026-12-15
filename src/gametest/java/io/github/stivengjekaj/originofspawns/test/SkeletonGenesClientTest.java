@@ -189,6 +189,11 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/rabbit/rabbit_brown.png"), "rabbit");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.RABBIT, "test_rabbit_mark",
 					Identifier.withDefaultNamespace("textures/entity/rabbit/rabbit_brown_baby.png"));
+			// A fox from the command has the red variant.
+			checkMarkAndModel(context, singleplayer, EntityTypes.FOX, "test_fox_mark",
+					Identifier.withDefaultNamespace("textures/entity/fox/fox.png"), "fox");
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.FOX, "test_fox_mark",
+					Identifier.withDefaultNamespace("textures/entity/fox/fox_baby.png"));
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
