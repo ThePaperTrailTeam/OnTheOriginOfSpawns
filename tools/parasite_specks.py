@@ -110,6 +110,14 @@ kind("gill_fluke", {"light": "#fef4ed", "dark": "#e9c8b1"},
       "tropical_fish", "turtle"], ["cod", "dolphin"])
 
 
+# Thin lines of 2 to 3 pixels that bend, one pixel wide. The head of the
+# worm is the light end.
+kind("grave_worm", {"light": "#c5956a", "dark": "#6f4d1b"},
+     [["LD", ".D"], ["L.", ".D", ".D"], ["LD"]], True,
+     ["bogged", "camel_husk", "drowned", "husk", "parched", "phantom", "skeleton", "skeleton_horse",
+      "stray", "wither_skeleton", "zoglin", "zombie", "zombie_horse", "zombie_nautilus", "zombified_piglin"],
+     ["zombie", "skeleton"])
+
 
 
 

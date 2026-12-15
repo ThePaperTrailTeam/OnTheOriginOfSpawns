@@ -1,0 +1,40 @@
+{
+	"palette": {
+		"light": "#c5956a",
+		"dark": "#6f4d1b"
+	},
+	"stamps": [
+		[
+			"LD",
+			".D"
+		],
+		[
+			"L.",
+			".D",
+			".D"
+		],
+		[
+			"LD"
+		]
+	],
+	"turn": true,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"bogged",
+		"camel_husk",
+		"drowned",
+		"husk",
+		"parched",
+		"phantom",
+		"skeleton",
+		"skeleton_horse",
+		"stray",
+		"wither_skeleton",
+		"zoglin",
+		"zombie",
+		"zombie_horse",
+		"zombie_nautilus",
+		"zombified_piglin"
+	]
+}
