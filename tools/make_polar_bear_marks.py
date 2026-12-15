@@ -253,10 +253,15 @@ def cub_call():
         for r in range(5):
             if r <= 2 or c in (0, 6):
                 base.put(head_top(c, r))
-    for c in (1, 2):
+    # A display mark reads at 16 blocks: the ring covers the back half of
+    # the sides of the head, with a ragged low edge, and keeps the noise of
+    # the fur.
+    for c in range(4):
         for r in range(4):
-            if (c, r) != (2, 3):
-                (rim if r == 0 else base).put(head_side(c, r))
+            if (c, r) in ((3, 3), (0, 3)):
+                continue
+            for p in head_side(c, r):
+                (rim if r == 0 and c in (1, 2) else base).put(p, 205 + noise100(p[0], p[1], 2411) * 50 // 100)
     return [rim, pink, base]
 
 
