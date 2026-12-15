@@ -16,13 +16,16 @@ import net.minecraft.resources.Identifier;
  * @param regionMap the texture that labels the pixels of the mob texture
  * @param layers the changes, in order
  * @param model a model change, if the gene has one
+ * @param glowMask a texture whose pixels clear the vanilla glow of the mob at the same place, if the gene has one
  */
-public record GeneVisual(Identifier regionMap, List<VisualLayer> layers, Optional<Identifier> model) {
+public record GeneVisual(Identifier regionMap, List<VisualLayer> layers, Optional<Identifier> model,
+		Optional<Identifier> glowMask) {
 	public static final Identifier HUMANOID = OriginOfSpawns.id("textures/region/humanoid.png");
 
 	public static final Codec<GeneVisual> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Identifier.CODEC.optionalFieldOf("region_map", HUMANOID).forGetter(GeneVisual::regionMap),
 			VisualLayer.CODEC.listOf().fieldOf("layers").forGetter(GeneVisual::layers),
-			Identifier.CODEC.optionalFieldOf("model").forGetter(GeneVisual::model)
+			Identifier.CODEC.optionalFieldOf("model").forGetter(GeneVisual::model),
+			Identifier.CODEC.optionalFieldOf("glow_mask").forGetter(GeneVisual::glowMask)
 	).apply(instance, GeneVisual::new));
 }

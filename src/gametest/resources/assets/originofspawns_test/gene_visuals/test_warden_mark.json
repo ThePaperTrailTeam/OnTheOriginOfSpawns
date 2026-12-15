@@ -1,0 +1,14 @@
+{
+	"region_map": "originofspawns:textures/region/warden.png",
+	"glow_mask": "originofspawns:textures/region/warden.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "desaturate",
+				"amount": 1,
+				"darken": 1
+			}
+		}
+	],
+	"model": "originofspawns_test:test_warden_tendril"
+}

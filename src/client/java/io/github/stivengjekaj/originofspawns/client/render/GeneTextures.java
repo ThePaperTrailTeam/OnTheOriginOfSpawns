@@ -175,6 +175,54 @@ public final class GeneTextures {
 	}
 
 	/**
+	 * Returns the glow texture with no glow on the pixels of the glow masks of the genes. A pixel of a mask with an
+	 * alpha above 0 clears the glow at the same place. A mask of another size scales to the glow texture. With no mask,
+	 * it returns the glow texture.
+	 */
+	public static Identifier maskedGlowFor(Identifier glow, List<Identifier> genes) {
+		if (genes == null || genes.isEmpty()) {
+			return glow;
+		}
+		List<Identifier> masks = new ArrayList<>();
+		for (Identifier id : genes) {
+			GeneVisual visual = GeneVisuals.get(id);
+			if (visual != null) {
+				visual.glowMask().ifPresent(masks::add);
+			}
+		}
+		if (masks.isEmpty()) {
+			return glow;
+		}
+		masks.sort(null);
+		String key = glow + "|mask " + masks;
+		Identifier baked = BAKED.get(key);
+		if (baked == null) {
+			baked = glow;
+			TextureBaker.Image source = image(glow);
+			if (source != null) {
+				int[] pixels = source.pixels().clone();
+				for (Identifier maskId : masks) {
+					TextureBaker.Image mask = image(maskId);
+					if (mask == null) {
+						continue;
+					}
+					for (int y = 0; y < source.height(); y++) {
+						for (int x = 0; x < source.width(); x++) {
+							int alpha = mask.get(x * mask.width() / source.width(), y * mask.height() / source.height()) >>> 24;
+							if (alpha > 0) {
+								pixels[x + y * source.width()] = 0;
+							}
+						}
+					}
+				}
+				baked = register(new TextureBaker.Image(source.width(), source.height(), pixels));
+			}
+			BAKED.put(key, baked);
+		}
+		return baked;
+	}
+
+	/**
 	 * Returns a texture in the adult layout with the pixels of a baby texture, for gene models that use the texture of
 	 * the mob. Their cubes have adult UVs.
 	 */

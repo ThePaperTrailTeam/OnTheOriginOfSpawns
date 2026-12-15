@@ -1,5 +1,6 @@
 {
 	"region_map": "originofspawns:textures/region/warden.png",
+	"glow_mask": "originofspawns:textures/gene_marks/deep_pulse_0.png",
 	"layers": [
 		{
 			"effect": {

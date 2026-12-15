@@ -306,6 +306,10 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// The wither has the marks on its normal texture, and a crown on its center head.
 			checkMarkAndModel(context, singleplayer, EntityTypes.WITHER, "test_wither_mark",
 					Identifier.withDefaultNamespace("textures/entity/wither/wither.png"), "wither");
+			// The warden has the marks on its texture and a gene model on its tendril. Its glow mask clears the spots.
+			checkMarkAndModel(context, singleplayer, EntityTypes.WARDEN, "test_warden_mark",
+					Identifier.withDefaultNamespace("textures/entity/warden/warden.png"), "warden");
+			checkGlowMask(context);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
@@ -1286,5 +1290,44 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 		mob.setYBodyRot(180.0F);
 		mob.setAttached(ModAttachments.GENES, new CarriedGenes(genes));
 		player.level().addFreshEntity(mob);
+	}
+
+	/**
+	 * Checks that the glow mask of a gene clears the glow of the pulsating spots of a warden.
+	 */
+	private static void checkGlowMask(ClientGameTestContext context) {
+		String failure = context.computeOnClient(client -> {
+			Identifier spots = Identifier.withDefaultNamespace("textures/entity/warden/warden_pulsating_spots_1.png");
+			Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_warden_mark");
+			if (GeneTextures.maskedGlowFor(spots, List.of()) != spots) {
+				return "The spots change with no gene";
+			}
+			Identifier masked = GeneTextures.maskedGlowFor(spots, List.of(mark));
+			if (masked == spots) {
+				return "The glow mask does not change the spots";
+			}
+			if (!(client.getTextureManager().getTexture(masked) instanceof DynamicTexture dynamic)) {
+				return "The masked spots are not a baked texture";
+			}
+			try (InputStream stream = client.getResourceManager().open(spots); NativeImage vanilla = NativeImage.read(stream)) {
+				int glowing = 0;
+				for (int y = 0; y < vanilla.getHeight(); y++) {
+					for (int x = 0; x < vanilla.getWidth(); x++) {
+						if (ARGB.alpha(vanilla.getPixel(x, y)) > 0) {
+							glowing++;
+							if (ARGB.alpha(dynamic.getPixels().getPixel(x, y)) > 0) {
+								return "A spot under the mask still glows at " + x + ", " + y;
+							}
+						}
+					}
+				}
+				return glowing > 0 ? null : "The vanilla spots have no glow";
+			} catch (java.io.IOException exception) {
+				return "Cannot read the spots: " + exception;
+			}
+		});
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
 	}
 }

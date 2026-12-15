@@ -1,0 +1,8 @@
+{
+	"texture": "originofspawns:textures/entity/bone_leg.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{ "bone": "right_tendril", "uv": [0, 0], "from": [-0.5, -8.5, -0.5], "size": [1, 4, 1] }
+	]
+}

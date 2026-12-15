@@ -85,6 +85,7 @@
 		"VillagerRendererMixin",
 		"VindicatorRendererMixin",
 		"WanderingTraderRendererMixin",
+		"WardenRendererMixin",
 		"WitchRendererMixin",
 		"WitherBossRendererMixin",
 		"WolfRendererMixin",
