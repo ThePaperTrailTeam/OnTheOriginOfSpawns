@@ -633,9 +633,9 @@ def hard_hooves():
     # Dark, cracked hooves: the front and the back of each hoof are black,
     # with pale cracks.
     black = Mark("#0E0C0A")
-    crack = Mark("#8A8478")
-    leg_put(black, ("front", "back"), (9, 10), lambda x, y, f, c, r: (c + r) % 3 != 0)
-    leg_put(crack, ("front", "back"), (9, 10), lambda x, y, f, c, r: (c + r) % 3 == 0)
+    crack = Mark("#A49E92")
+    leg_put(black, ("front", "back"), (9, 10), lambda x, y, f, c, r: noise100(c + 4 * len(f), r // 2, 7151) >= 40)
+    leg_put(crack, ("front", "back"), (9, 10), lambda x, y, f, c, r: noise100(c + 4 * len(f), r // 2, 7151) < 40)
     put(black, LEG, ("bottom",))
     return [black, crack]
 
