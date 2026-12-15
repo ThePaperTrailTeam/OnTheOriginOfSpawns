@@ -56,7 +56,7 @@ SIDES = ("right", "front", "left", "back")
 DARK = "#2A1414"
 DEEP = "#4A2420"
 PALE = "#E8C8A8"
-MOSS_GREEN = "#5AA04A"
+MOSS_GREEN = "#78C060"
 
 
 # The cells of the sides of the red fur that show the patch of Warm Clutch.
