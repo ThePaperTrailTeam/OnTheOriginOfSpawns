@@ -19,6 +19,7 @@ export const PAGES = [
   { path: "rivals/", title: "Rivals" },
   { path: "voyage/", title: "Voyage" },
   { path: "fossils/", title: "Fossils" },
+  { path: "end-game/", title: "End game" },
   { path: "player/", title: "Your evolution" },
   { path: "notebook/", title: "The notebook" },
   { path: "royal-society/", title: "Multiplayer" },
