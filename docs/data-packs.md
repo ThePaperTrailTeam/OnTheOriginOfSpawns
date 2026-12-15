@@ -885,6 +885,18 @@ and `throw_range` change the time and the range of the spit.
 | `trample_farmland` | none | Farmland under the mob turns to dirt when it walks on it |
 | `boost_time` | `multiplier` | Multiplies the time of the boost from a carrot on a stick |
 | `breath` | `multiplier` | The mob holds its breath under water this many times as long |
+| `egg_rate` | `multiplier` | The mob lays eggs this many times as often. More than one effect multiplies together |
+| `no_egg_near_young` | `radius` (`8`) | The mob lays no egg while a baby of its species is in the radius |
+| `egg_hatch` | `chance` | The eggs of the mob hatch a chick with this chance when a player throws them, not 1 in 8. The egg keeps the chance |
+| `timed_drop` | `item`, `interval_seconds` | An adult mob drops one of the item each time the interval passes |
+| `flee_flight` | `blocks` | When something hurts the mob, it flies this many blocks up and away from the attacker |
+| `no_flap` | none | A chicken does not flap: it falls as other mobs do |
+| `glide` | `fall_multiplier` (`0.5`), `forward` (`3`) | A chicken falls slower by the multiplier and moves forward this many blocks for each block down |
+| `roost` | `radius` (`4`) | At night, the mob flies up onto a fence or leaves in the radius. At dawn, it comes down |
+| `peck_back` | `damage`, `chance` (`1`), `attackers` (fox, cat, ocelot) | When one of the attackers hits the mob in melee, the mob hits it back for the damage |
+| `alarm_call` | `threats` (fox), `radius` (`8`), `call_radius` (`16`), `seconds` (`4`) | When a threat comes in the radius, the mobs of its species in the call radius panic |
+| `predator_sight` | `blocks` | The mob sees a threat of its alarm call only in this many blocks |
+| `dawn_call` | `radius` (`48`) | The mob calls one time at each dawn. Players in the radius hear it |
 | `growth_aura` | `radius` (`8`), `multiplier` | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it |
 | `calf_growth` | `multiplier` (`1`), `food_multiplier` (`1`) | A bred baby of the mob starts with its age divided by the multiplier. Food that a player gives to a baby with this effect makes it grow the food multiplier times as much |
 | `panic_time` | `multiplier` | Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds old |
@@ -897,7 +909,7 @@ and its pedigree. A sheared mooshroom becomes a cow with the same genes.
 For `push_on_hurt`, a `strength` of 0.5 pushes a mob about 3 blocks.
 The tag `#originofspawns:hot_blocks` holds the damage of a magma block and a
 campfire. The tag `#originofspawns:wallow` holds fire, freezing, and
-hot blocks. The block tag `#originofspawns:rootable` holds grass, podzol, and
+hot blocks. The tag `#originofspawns:scorch` holds fire and hot blocks. The block tag `#originofspawns:rootable` holds grass, podzol, and
 rooted dirt. The item tag `#originofspawns:gleanable` holds carrots,
 potatoes, beetroots, and apples. The vanilla attribute `minecraft:tempt_range` sets how far a mob
 follows a player with its food.
