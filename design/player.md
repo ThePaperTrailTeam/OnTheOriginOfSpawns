@@ -153,6 +153,9 @@ Each gene counts its own use.
 | Tough stomach | 10 | No bad effect from rotten flesh, spider eyes, raw chicken, or pufferfish | Golden apples give half their effects |
 | Bioluminescence | 10 | The player gives light level 10. The light block removes itself 2 seconds after its player leaves it | Mobs notice the player from 50% farther at night |
 | Mimic scent | 15 | Zombies, husks, and drowned do not target the player. After the player hits one of them, they target it again for 2 minutes | Villagers trade 20% worse, and iron golems are angry at the player |
+| Natural Philosopher | 20 | The notebook shows the frequency of each gene in each pool, to one decimal. Last tier: the first complete species opens it | None. It takes a slot |
+| Descent with Modification | 20 | Each number in the gain of each other perk is larger by 0.1 times its strength. Last tier | Each bad effect on the player lasts longer by 0.1 times the strength of the perk |
+| Survival of the Fittest | 20 | The player regains 2 health after each kill of a mob with a tier 3 family, one time each 2 seconds at most. Last tier | 2 less maximum health |
 
 - "Notice" and "hear" use the vanilla visibility of the player. A range
   over 100% cannot reach past the follow range of a mob, so "50% farther"
@@ -195,6 +198,7 @@ Each gene counts its own use.
 | Tough stomach | `dry` | 10 | The player lives in dry, poor land |
 | Bioluminescence | `night` | 7 | The light of the player shows the mobs at night |
 | Mimic scent | `sunlight` | 10 | The undead walk next to the player until the sun burns them |
+| Survival of the Fittest | `critical` | 1 | The player finishes the strongest mobs |
 
 ## Schools
 
