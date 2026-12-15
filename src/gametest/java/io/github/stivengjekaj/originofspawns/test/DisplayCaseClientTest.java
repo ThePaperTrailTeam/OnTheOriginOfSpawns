@@ -1,0 +1,67 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import java.util.List;
+import java.util.Optional;
+
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
+import io.github.stivengjekaj.originofspawns.fossil.FossilData;
+import io.github.stivengjekaj.originofspawns.fossil.FossilItem;
+import io.github.stivengjekaj.originofspawns.fossil.FossilKind;
+import io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlock;
+import io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenData;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenJars;
+import io.github.stivengjekaj.originofspawns.registry.ModBlocks;
+import io.github.stivengjekaj.originofspawns.registry.ModItems;
+
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * Shows three display cases. The screenshot is for a person to check. From left to right: a chicken in a jar that
+ * turns, a zombie fossil in the colors of bone, and an empty case.
+ */
+public class DisplayCaseClientTest implements FabricClientGameTest {
+	@Override
+	public void runTest(ClientGameTestContext context) {
+		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
+			singleplayer.getServer().runCommand("time set noon");
+			singleplayer.getServer().runCommand("weather clear");
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				player.connection.teleport(player.getX(), player.getY(), player.getZ(), 0.0F, 25.0F);
+				ServerLevel level = player.level();
+				BlockPos front = player.blockPosition().south(3);
+				var chicken = EntityTypes.CHICKEN.create(level, EntitySpawnReason.COMMAND);
+				chicken.snapTo(front.getX(), front.getY(), front.getZ());
+				level.addFreshEntity(chicken);
+				ItemStack jar = SpecimenJars.with(new ItemStack(ModItems.SPECIMEN_JAR),
+						SpecimenJars.catchMob(level, chicken, SpecimenData.EMPTY));
+				ItemStack fossil = FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "hot", 3L,
+						FossilKind.COMMON, List.of(), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false));
+				place(level, front.east(), jar);
+				place(level, front, fossil);
+				place(level, front.west(), ItemStack.EMPTY);
+			});
+			context.waitTicks(40);
+			context.takeScreenshot("display_cases");
+		}
+	}
+
+	private static void place(ServerLevel level, BlockPos pos, ItemStack item) {
+		level.setBlockAndUpdate(pos, ModBlocks.DISPLAY_CASE.defaultBlockState().setValue(DisplayCaseBlock.FACING, Direction.NORTH));
+		if (level.getBlockEntity(pos) instanceof DisplayCaseBlockEntity display && !item.isEmpty()) {
+			display.setItem(item);
+		}
+	}
+}

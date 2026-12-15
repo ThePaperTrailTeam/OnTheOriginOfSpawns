@@ -170,6 +170,7 @@
 			"io.github.stivengjekaj.originofspawns.test.SkeletonGenesClientTest",
 			"io.github.stivengjekaj.originofspawns.test.HuskDrownedWorldClientTest",
 			"io.github.stivengjekaj.originofspawns.test.GalleryClientTest",
+			"io.github.stivengjekaj.originofspawns.test.DisplayCaseClientTest",
 			"io.github.stivengjekaj.originofspawns.test.SocietyClientTest",
 			"io.github.stivengjekaj.originofspawns.test.DedicatedServerClientTest",
 			"io.github.stivengjekaj.originofspawns.test.WikiShotsClientTest"

@@ -141,6 +141,9 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				(payload, context) -> context.client().gui.setScreen(
 						new io.github.stivengjekaj.originofspawns.client.screen.VoyagePagesScreen(payload.author(), payload.notebook())));
 		io.github.stivengjekaj.originofspawns.client.MobInfoOptions.register();
+		net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry.register(
+				io.github.stivengjekaj.originofspawns.registry.ModBlocks.DISPLAY_CASE_ENTITY,
+				io.github.stivengjekaj.originofspawns.client.render.museum.DisplayCaseRenderer::new);
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, OriginOfSpawns.id("mob_info"), new MobInfoHud());
 		LivingEntityRenderLayerRegistrationCallback.EVENT.register((type, renderer, helper, context) -> {
 			if (renderer instanceof AbstractZombieRenderer<?, ?, ?>) {

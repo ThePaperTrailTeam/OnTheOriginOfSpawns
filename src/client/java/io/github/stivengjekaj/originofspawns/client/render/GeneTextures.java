@@ -382,6 +382,34 @@ public final class GeneTextures {
 	/**
 	 * Reads a texture that is a baked gene texture or a resource.
 	 */
+	private static final Map<Identifier, Identifier> BONE = new HashMap<>();
+
+	/**
+	 * Returns a copy of the texture in the colors of bone, for a fossil statue. The light value of each pixel picks a
+	 * bone color, so the marks of the genes stay as darker values. Returns the texture itself if it cannot be read.
+	 */
+	public static Identifier boneTextureFor(Identifier texture) {
+		Identifier known = BONE.get(texture);
+		if (known != null) {
+			return known;
+		}
+		TextureBaker.Image source = textureImage(texture);
+		if (source == null) {
+			return texture;
+		}
+		int[] pixels = new int[source.pixels().length];
+		for (int i = 0; i < pixels.length; i++) {
+			int argb = source.pixels()[i];
+			float light = (0.3F * ((argb >> 16) & 0xFF) + 0.59F * ((argb >> 8) & 0xFF) + 0.11F * (argb & 0xFF)) / 255.0F;
+			float value = 0.45F + 0.55F * light;
+			pixels[i] = (argb & 0xFF000000) | Math.round(0xE6 * value) << 16 | Math.round(0xDC * value) << 8
+					| Math.round(0xC3 * value);
+		}
+		Identifier id = register(new TextureBaker.Image(source.width(), source.height(), pixels));
+		BONE.put(texture, id);
+		return id;
+	}
+
 	private static TextureBaker.Image textureImage(Identifier texture) {
 		TextureBaker.Image baked = BAKED_IMAGES.get(texture);
 		return baked != null ? baked : image(texture);
@@ -452,8 +480,10 @@ public final class GeneTextures {
 		if (minecraft != null && minecraft.getTextureManager() != null) {
 			BAKED.values().forEach(minecraft.getTextureManager()::release);
 			ADULT_LAYOUT.values().forEach(minecraft.getTextureManager()::release);
+			BONE.values().forEach(minecraft.getTextureManager()::release);
 		}
 		BAKED.clear();
+		BONE.clear();
 		VestigialStrength.clear();
 		SPECK_KINDS.clear();
 		REGION_MAPS.clear();

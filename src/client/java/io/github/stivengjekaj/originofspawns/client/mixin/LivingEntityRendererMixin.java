@@ -33,6 +33,20 @@ public abstract class LivingEntityRendererMixin {
 		return translucent || state.getData(GeneTextures.OPACITY) != null;
 	}
 
+	/**
+	 * Draws a fossil model in a display case with a copy of its texture in the colors of bone.
+	 */
+	@org.spongepowered.asm.mixin.injection.Redirect(method = "getRenderType", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Lnet/minecraft/resources/Identifier;"))
+	private net.minecraft.resources.Identifier originofspawns$boneTexture(LivingEntityRenderer<?, ?, ?> renderer,
+			LivingEntityRenderState state) {
+		@SuppressWarnings("unchecked")
+		net.minecraft.resources.Identifier texture = ((LivingEntityRenderer<?, LivingEntityRenderState, ?>) renderer)
+				.getTextureLocation(state);
+		return state.getData(io.github.stivengjekaj.originofspawns.client.render.museum.DisplayCaseRenderer.FOSSIL) != null
+				? GeneTextures.boneTextureFor(texture) : texture;
+	}
+
 	@Inject(method = "getModelTint", at = @At("RETURN"), cancellable = true)
 	private void originofspawns$opacity(LivingEntityRenderState state, CallbackInfoReturnable<Integer> info) {
 		Float opacity = state.getData(GeneTextures.OPACITY);

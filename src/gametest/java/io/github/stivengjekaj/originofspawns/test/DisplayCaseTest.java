@@ -71,6 +71,22 @@ public class DisplayCaseTest {
 	}
 
 	@GameTest
+	public void aCaseMakesTheModelOfItsItem(GameTestHelper helper) {
+		Identifier heat = Identifier.fromNamespaceAndPath("originofspawns_test", "test_zombie_heat");
+		ItemStack stack = FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "hot", 3L, FossilKind.COMMON,
+				List.of(heat), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false));
+		var model = io.github.stivengjekaj.originofspawns.museum.CaseModels.create(helper.getLevel(), stack);
+		helper.assertTrue(model != null && model.getType() == EntityTypes.ZOMBIE, "a zombie fossil shows a zombie");
+		helper.assertValueEqual(model.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES).genes(),
+				List.of(heat), "the model has the genes of the fossil");
+		float scale = io.github.stivengjekaj.originofspawns.museum.CaseModels.scale(model);
+		helper.assertTrue(Math.max(model.getBbWidth(), model.getBbHeight()) * scale <= 10.0F / 16.0F + 0.001F,
+				"the model fits in 10 pixels");
+		helper.assertTrue(helper.getLevel().getEntity(model.getUUID()) == null, "the model is not in the world");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aBrokenCaseDropsItsItem(GameTestHelper helper) {
 		BlockPos pos = new BlockPos(1, 1, 1);
 		place(helper, pos).setItem(fossil(false));
