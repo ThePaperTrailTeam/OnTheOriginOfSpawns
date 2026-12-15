@@ -389,7 +389,7 @@ public final class Evolution {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
 		selectAt(level, mob.getType(), mob.blockPosition(), new DeathContext(source, facts(mob, source, level)),
-				source.getEntity() instanceof Player);
+				source.getEntity() instanceof Player, true);
 
 		List<CrowdTracker.Death> crowd = CROWDS.add(new CrowdTracker.Death(level.dimension(), species, category,
 				mob.position(), level.getGameTime(), false));
@@ -525,11 +525,16 @@ public final class Evolution {
 	 * of its category.
 	 */
 	public static void selectAt(ServerLevel level, EntityType<?> type, net.minecraft.core.BlockPos pos, DeathContext context,
-			boolean playerKill) {
+			boolean playerKill, boolean death) {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), pos);
 		if (local.isEmpty()) {
-			select(level, type, BiomeCategory.of(level.getBiome(pos)), context);
+			BiomeCategory category = BiomeCategory.of(level.getBiome(pos));
+			select(level, type, category, context);
+			if (death) {
+				PopulationEvents.get(level.getServer()).countDeath(PopulationEvents.PoolRef.of(species, category),
+						level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
+			}
 			return;
 		}
 		LocalPool pool = local.get();
@@ -557,7 +562,7 @@ public final class Evolution {
 	 */
 	public static void selectEvent(ServerLevel level, net.minecraft.world.entity.LivingEntity mob, DeathCondition condition) {
 		selectAt(level, mob.getType(), mob.blockPosition(), new DeathContext(level.damageSources().generic(), Set.of(condition)),
-				false);
+				false, false);
 	}
 
 	/**
@@ -813,6 +818,7 @@ public final class Evolution {
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
 		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
+		Drift.daily(server, pools, LocalPools.get(server), PopulationEvents.get(server), day);
 		Invasions.daily(server, day);
 		LocalPools.get(server).daily(day, pools, id -> {
 			Gene gene = genes.getValue(id);

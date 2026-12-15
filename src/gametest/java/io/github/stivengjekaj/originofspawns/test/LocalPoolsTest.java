@@ -102,7 +102,7 @@ public class LocalPoolsTest {
 			helper.assertTrue(genes != null && genes.genes().contains(heatSkin), "the zombie takes the gene of the local pool");
 			pool.genes().setFrequency(heatSkin, 0.5F);
 			Evolution.selectAt(level, EntityTypes.ZOMBIE, center, new DeathContext(level.damageSources().inFire(),
-					java.util.Set.of()), false);
+					java.util.Set.of()), false, true);
 			helper.assertTrue(pool.genes().frequency(heatSkin) > 0.5F, "a fire death in the pool raises the gene there");
 			helper.assertValueEqual(pool.count("all", level.getServer().overworld().getGameTime() / 24000L, 1), 1,
 					"the pool counts the death");

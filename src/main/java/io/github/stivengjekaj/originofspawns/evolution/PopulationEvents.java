@@ -74,6 +74,20 @@ public final class PopulationEvents extends SavedData {
 		).apply(instance, Win::new));
 	}
 
+	/**
+	 * A count of a pool on one day: its deaths, or 1 for a day on which it drifted.
+	 */
+	public record DayCount(PoolRef pool, long day, int count) {
+		public static final Codec<DayCount> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				PoolRef.CODEC.fieldOf("pool").forGetter(DayCount::pool),
+				Codec.LONG.fieldOf("day").forGetter(DayCount::day),
+				Codec.INT.fieldOf("count").forGetter(DayCount::count)
+		).apply(instance, DayCount::new));
+	}
+
+	/** The days that the deaths and the drift days stay. */
+	public static final int KEPT_DAYS = 3;
+
 	public static final Codec<PopulationEvents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Timer.CODEC.listOf().optionalFieldOf("bottlenecks", List.of()).forGetter(events -> events.bottlenecks),
 			Codec.unboundedMap(BiomeCategory.CODEC, Codec.LONG).optionalFieldOf("radiations", Map.of())
@@ -81,7 +95,9 @@ public final class PopulationEvents extends SavedData {
 			Codec.LONG.optionalFieldOf("last_mass_extinction", -1L).forGetter(events -> events.lastMassExtinction),
 			Codec.LONG.optionalFieldOf("last_wither_extinction", -1L).forGetter(events -> events.lastWitherExtinction),
 			FounderDay.CODEC.listOf().optionalFieldOf("founder_days", List.of()).forGetter(events -> events.founderDays),
-			Win.CODEC.listOf().optionalFieldOf("invasion_wins", List.of()).forGetter(events -> events.wins)
+			Win.CODEC.listOf().optionalFieldOf("invasion_wins", List.of()).forGetter(events -> events.wins),
+			DayCount.CODEC.listOf().optionalFieldOf("deaths", List.of()).forGetter(events -> events.deaths),
+			DayCount.CODEC.listOf().optionalFieldOf("drift_days", List.of()).forGetter(events -> events.driftDays)
 	).apply(instance, PopulationEvents::new));
 
 	public static final SavedDataType<PopulationEvents> TYPE =
@@ -98,12 +114,17 @@ public final class PopulationEvents extends SavedData {
 	private long lastWitherExtinction = -1L;
 	private final List<FounderDay> founderDays = new ArrayList<>();
 	private final List<Win> wins = new ArrayList<>();
+	private final List<DayCount> deaths = new ArrayList<>();
+	private final List<DayCount> driftDays = new ArrayList<>();
 
 	public PopulationEvents() {
 	}
 
 	private PopulationEvents(List<Timer> bottlenecks, Map<BiomeCategory, Long> radiations, long lastMassExtinction,
-			long lastWitherExtinction, List<FounderDay> founderDays, List<Win> wins) {
+			long lastWitherExtinction, List<FounderDay> founderDays, List<Win> wins, List<DayCount> deaths,
+			List<DayCount> driftDays) {
+		this.deaths.addAll(deaths);
+		this.driftDays.addAll(driftDays);
 		this.founderDays.addAll(founderDays);
 		this.wins.addAll(wins);
 		this.bottlenecks.addAll(bottlenecks);
@@ -193,6 +214,50 @@ public final class PopulationEvents extends SavedData {
 		wins.removeIf(win -> win.species().equals(species) && win.category() == category);
 		wins.add(new Win(species, category, day));
 		setDirty();
+	}
+
+	/**
+	 * Counts a death in the pool on the day.
+	 */
+	public void countDeath(PoolRef pool, long day) {
+		deaths.removeIf(entry -> entry.day() <= day - KEPT_DAYS);
+		int index = -1;
+		for (int i = 0; i < deaths.size(); i++) {
+			if (deaths.get(i).pool().equals(pool) && deaths.get(i).day() == day) {
+				index = i;
+			}
+		}
+		if (index < 0) {
+			deaths.add(new DayCount(pool, day, 1));
+		} else {
+			deaths.set(index, new DayCount(pool, day, deaths.get(index).count() + 1));
+		}
+		setDirty();
+	}
+
+	/**
+	 * Returns the deaths of the pool in the {@link #KEPT_DAYS} days before and with the day.
+	 */
+	public int deaths(PoolRef pool, long day) {
+		return deaths.stream().filter(entry -> entry.pool().equals(pool) && entry.day() > day - KEPT_DAYS
+				&& entry.day() <= day).mapToInt(DayCount::count).sum();
+	}
+
+	/**
+	 * Marks that the pool drifted on the day.
+	 */
+	public void markDrift(PoolRef pool, long day) {
+		driftDays.removeIf(entry -> entry.day() <= day - KEPT_DAYS || entry.pool().equals(pool) && entry.day() == day);
+		driftDays.add(new DayCount(pool, day, 1));
+		setDirty();
+	}
+
+	/**
+	 * Returns true if the pool drifted on 2 or more of the {@link #KEPT_DAYS} days before and with the day.
+	 */
+	public boolean drifting(PoolRef pool, long day) {
+		return driftDays.stream().filter(entry -> entry.pool().equals(pool) && entry.day() > day - KEPT_DAYS
+				&& entry.day() <= day).count() >= 2L;
 	}
 
 	public boolean radiating(BiomeCategory category, long day) {
