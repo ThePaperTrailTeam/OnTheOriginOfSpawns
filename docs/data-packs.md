@@ -301,7 +301,7 @@ The states for `when` are:
 | `bright_water` | The mob is in water with a light level above 7 |
 | `resting` | The mob is a bat that hangs and rests |
 | `dancing` | The mob is a parrot that dances: a jukebox plays in 4 blocks of it |
-| `flying` | The mob is a parrot or an allay that is not on the ground |
+| `flying` | The mob is a parrot or an allay that is not on the ground, or an ender dragon that does not sit on the portal |
 | `in_jungle` | The mob is in a jungle biome |
 | `not_in_jungle` | The mob is not in a jungle biome |
 | `holding_item` | The mob holds an item in its main hand |
@@ -332,7 +332,7 @@ The states for `when` are:
 |---|---|---|
 | `effect_on_hurt` | `effect`, `seconds`, `amplifier` (`0`), `cooldown_seconds` (`0`), `ink` (`false`), `ally_radius` (`0`), `player_radius` (`0`), `hits` (`any`), `when` (`always`), `attackers` (all) | When an attacker hurts the mob with a hit of the kind in `hits`, the attacker gets a status effect, after each cooldown. `ink` also sprays a cloud of ink. With an `ally_radius` above 0, the mobs of its species in the radius get the effect, and the attacker does not. With a `player_radius` above 0, the players in the radius get the effect, and the attacker does not |
 | `barrage` | `group` (`3`), `radius` (`16`) | When the mob shoots at a player, and this many skeletons of its species in the radius target that player and see the player, they get the same wait to the next shot. Then they all shoot at the same time |
-| `call_on_hurt` | `radius`, `smoke` (`false`), `cooldown_seconds` (`0`) | When the mob is hurt, the mobs of its species in the radius attack the attacker. `smoke` also makes a column of smoke. The call waits for its cooldown |
+| `call_on_hurt` | `radius`, `smoke` (`false`), `cooldown_seconds` (`0`), `mobs` (none) | When the mob is hurt, the mobs of its species in the radius attack the attacker. With `mobs`, the mobs of the list answer in place of its species. `smoke` also makes a column of smoke. The call waits for its cooldown |
 | `share_damage` | `fraction`, `radius` (`8`) | A part of the damage that the mob takes goes to the mobs of its species in the radius |
 | `share_healing` | `radius` (`6`) | When the mob heals, the mobs of its species in the radius heal by the same amount |
 | `call_on_hit` | `radius`, `hits` (`melee`) | When the mob hits a player, the mobs of its species in the radius target that player |
@@ -610,7 +610,7 @@ with genes do not hit each other.
 
 | Type | Fields | Result |
 |---|---|---|
-| `flying_speed` | `multiplier` | Multiplies the speed of the mob in the air. On a phantom, it is the speed of the circle and of the swoop. More than one effect multiplies together |
+| `flying_speed` | `multiplier` | Multiplies the speed of the mob in the air. On a phantom, it is the speed of the circle and of the swoop. On an ender dragon, it is the speed of each flight phase. More than one effect multiplies together |
 | `sun_shade` | `interval_seconds` (`4`) | The sun burns the mob only one time in each interval. The mob still catches fire in the sun |
 | `swoop_call` | `radius` (`16`) | When a phantom starts a swoop at its target, the phantoms in the radius target the same mob. Each one swoops after its own wait |
 | `float_height` | `blocks` (`4`) | While the mob has a target, it stays at least this many more blocks above the target |
@@ -1232,6 +1232,26 @@ The `shield_break` and `armor_break` types also act on the melee hits of a
 warden. A gene visual can have a `glow_mask` texture. The vanilla glow of
 the pulsating spots of a warden does not show on the pixels of the mask that
 have an alpha above 0.
+
+These types act on an ender dragon.
+
+| Type | Fields (default) | Effect |
+|---|---|---|
+| `crystal_heal` | `multiplier` | The end crystals heal the dragon this many times as fast |
+| `caged_crystals` | none | In the End, each end crystal on a pillar gets a cage of iron bars one time. The bars go only in air |
+| `crystal_regrowth` | `seconds` (`60`) | In the End, each end crystal on a pillar grows back one time, the seconds after it breaks |
+| `breath_cloud` | `radius` (`1`), `duration` (`1`), `damage` (`1`), `mites` (`0`) | The breath clouds of the mob have this many times the radius, last this many times as long, and do this many times the damage. Each cloud hatches `mites` endermites |
+| `strafe` | `rate` (`1`), `fireballs` (`1`) | The dragon starts to strafe a player this many times as often, and each strafe shoots this many fireballs with a small spread |
+| `wing_sweep` | `knockback` (`1`), `lift` (`1`) | The wing sweep throws players this many times as far and as high |
+| `part_damage` | `divisor` | The parts of the dragon other than the head and the neck take the damage divided by this number, and 1 more. Vanilla is 4. The smallest divisor counts |
+| `sit_damage_limit` | `fraction` | The dragon flies up after it takes this part of its maximum health while it sits. Vanilla is 0.25. The largest part counts |
+| `head_damage_taken` | `multiplier` | The head of the dragon takes this many times the damage |
+| `dive_strike` | `height` (`30`), `damage` (`2`) | At the start of a charge, the dragon moves up to this many blocks above the place that it charges at, and dives. Its head does this many times the damage while it charges |
+| `lift_roar` | `radius` (`12`), `seconds` (`3`) | When the dragon lands on the portal, it roars, and the players in the radius get Levitation for the seconds |
+| `sit_time` | `extra_seconds` | The dragon looks for a target this many seconds longer while it sits on the portal. Vanilla is 5 seconds |
+
+The gene marks of an ender dragon go on its texture, under the eye glow.
+The dying dragon shows no marks.
 
 #### Villagers
 
