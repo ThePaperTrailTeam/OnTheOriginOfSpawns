@@ -106,8 +106,8 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Daily Clutch | Layer | `hunger` | It lays eggs two times as often | 1 less maximum health | Body: a pale, bare patch on the low belly |
-| Double Yolk | Layer | `player` | Its thrown eggs hatch a chick with a 1 in 4 chance | 10% less speed | Wattle: a long, deep red wattle |
-| Broody Hen | Layer, sub Broiler | `predator` | Chicks in 8 blocks grow up two times as fast, and they follow her | She lays no egg while a chick is in 8 blocks | Body: fluffed, pale feathers on the breast |
+| Double Yolk | Layer | `player` | Its thrown eggs hatch a chick with a 1 in 4 chance | 10% less speed | Wattle: a long, deep red wattle. This changes the model |
+| Broody Hen | Layer, sub Broiler | `predator` | Chicks in 8 blocks grow up two times as fast, and they follow her | She lays no egg while a chick is in 8 blocks | Body: fluffed, pale feathers on the breast. This changes the model |
 
 ### Broiler genes
 
@@ -115,14 +115,14 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Plump Breast | Broiler | `player` | It drops 1 more raw chicken | 10% less speed | Body: a broad, pale breast |
 | Quick Feathering | Broiler | `predator` | Its chicks grow up 50% faster | 1 less maximum health | Wings: short, neat feathers with pale edges |
-| Heavy Shank | Broiler, sub Gamecock | `fall` | 4 more maximum health | It does not flap. It falls at the speed of other mobs | Legs: thick, yellow legs |
+| Heavy Shank | Broiler, sub Gamecock | `fall` | 4 more maximum health | It does not flap. It falls at the speed of other mobs | Legs: thick, yellow legs. This changes the model |
 
 ### Flutterer genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Long Wing | Flutterer, sub Plumer | `fall` | It falls 50% slower, and it glides 3 blocks out for each block down | 1 less maximum health | Wings: long, dark flight feathers |
-| High Roost | Flutterer | `predator` | At night, it flies up to sit on a fence or on leaves in 4 blocks, out of reach of foxes | 10% less speed on the ground | Body: a dark, upright tail on the back |
+| Long Wing | Flutterer, sub Plumer | `fall` | It falls 50% slower, and it glides 3 blocks out for each block down | 1 less maximum health | Wings: long, dark flight feathers. This changes the model |
+| High Roost | Flutterer | `predator` | At night, it flies up to sit on a fence or on leaves in 4 blocks, out of reach of foxes | 10% less speed on the ground | Body: a dark, upright tail on the back. This changes the model |
 | Flap Escape | Flutterer | `predator` | When something hurts it, it flies 3 blocks up and away | When it panics, it flies over a fence with a 10% chance | Head: a dark ring of feathers round the neck |
 
 ### Gamecock genes
@@ -131,7 +131,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Game Peck | Gamecock | `predator` | When a fox, a cat, or an ocelot attacks it, it pecks back for 2 damage | It lays eggs half as often | Beak: a dark, worn beak |
 | Hard Feather | Gamecock | `predator` | 2 armor | 10% less speed | Body: tight, glossy feathers with a dark sheen |
-| Dawn Crow | Gamecock, sub Flutterer | `predator` | When a fox comes in 8 blocks, it crows, and the chickens in 16 blocks flee | Players hear the crow from 48 blocks at each dawn | Head: a tall, red comb on the top of the head |
+| Dawn Crow | Gamecock, sub Flutterer | `predator` | When a fox comes in 8 blocks, it crows, and the chickens in 16 blocks flee | Players hear the crow from 48 blocks at each dawn | Head: a tall, red comb on the top of the head. This changes the model |
 | Cat Spots | Gamecock | `predator` | Creepers keep 6 blocks away from it, and phantoms do not target it, as they do with a cat | 10% less speed | Body: dark spots and stripes, as on the coat of a cat |
 
 ### Plumer genes
@@ -140,7 +140,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Topknot | Plumer | `player` | It drops 2 more feathers | It sees a fox only in 4 blocks | Head: a round crest of feathers on the top of the head. This changes the model |
 | Silkie Down | Plumer, sub Layer | `cold` | It takes no damage from freezing, and it drops 1 more feather | 10% less speed in rain | Body: soft, fluffy down with no clear feather lines |
-| Frizzle | Plumer | `heat` | Half the damage from fire and from hot blocks | 1 less maximum health | Body: feathers that curl up and out on the back |
+| Frizzle | Plumer | `heat` | Half the damage from fire and from hot blocks | 1 less maximum health | Body: feathers that curl up and out on the back. This changes the model |
 
 ## Display and parasite genes
 
