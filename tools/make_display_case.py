@@ -52,10 +52,9 @@ def base_texture(planks):
         # steps one pixel down, as a worn edge.
         rows = [BASE_TOP] + ([BASE_TOP + 1] if rng.random() < 0.3 else [])
         for y in rows:
-            opaque(image, x, y, relight(planks.getpixel((x, y)), LIP, mean))
-        # A light edge on the top of the lip, where the light falls on it.
-        if rng.random() < 0.5:
-            opaque(image, x, BASE_TOP, shift(image.getpixel((x, BASE_TOP)), 8))
+            # The lip is three steps darker than #3e2912, so that it reads at
+            # 8 blocks next to the planks under it.
+            opaque(image, x, y, relight(planks.getpixel((x, y)), shift(LIP, -32), mean))
     return image
 
 
