@@ -71,12 +71,14 @@ public class BlazeEffectsTest {
 
 	@GameTest(environment = CreeperEffectsTest.BLASTS, maxTicks = 200)
 	public void aPlainBurstStaysNarrow(GameTestHelper helper) {
-		// The vanilla spread turns each fireball at most about 27 degrees at this distance.
+		// The vanilla spread adds a triangle offset to both x and z of each fireball, so 2 shots of a burst can be more
+		// than 60 degrees apart, about 2 times in 10,000 bursts. Over 70 degrees did not come in 200,000 simulated
+		// bursts. The limit of 80 stays far under the more than 100 degrees of the fan test.
 		Shots shots = shooter(helper);
 		helper.succeedWhen(() -> {
 			helper.assertTrue(shots.projectiles.size() >= 3, "the blaze shoots a burst");
 			double width = burstWidth(shots);
-			helper.assertTrue(width < 60.0, "the plain burst is narrow, not " + width + " degrees");
+			helper.assertTrue(width < 80.0, "the plain burst is narrow, not " + width + " degrees");
 		});
 	}
 
