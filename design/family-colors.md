@@ -17,7 +17,12 @@ family.
   code makes a color darker until it has this contrast, so a data pack
   color with too little contrast still works. The colors of this table do
   not need it.
-- A family of a data pack with no `color` gets the gray of the theme "Bone".
+- On each chart, a family with no `color` takes the next of 5 inks, in this
+  order: `#3b2f22`, `#8c2a1e`, `#2e4a7a`, `#3e6b35`, `#6a3e78`. Only when the
+  5 inks run out does a family with no color get the gray `#5d5d5d`.
+- A second line of the same family on one chart is a darker color of the
+  same hue.
+- A gene with no family is gray (`#5d5d5d`).
 - The player families have no color. No chart shows them.
 
 ## The 15 theme colors
