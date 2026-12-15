@@ -872,9 +872,15 @@ const groups = makeGroups({
   speciesIds,
   farm: [...breeding.bred.map((x) => x.id), ...breeding.already],
   wild: breeding.wild.map((x) => x.id),
+  // The village is the species that evolve by trade, and the bosses are the
+  // species with a boss file.
+  village: pressures.find((p) => p.id === "trade")?.species || [],
+  bosses: fs.readdirSync(path.join(DATA, "boss")).map((f) => f.replace(/\.json$/, "")),
   names: {
     farm: t("screen.originofspawns.notebook.group.farm", "Farm animals"),
     wild: t("screen.originofspawns.notebook.group.wild", "Wild animals"),
+    village: t("screen.originofspawns.notebook.group.village", "The village"),
+    bosses: t("screen.originofspawns.notebook.group.bosses", "Bosses"),
     other: t("screen.originofspawns.notebook.group.other", "Other"),
   },
 });

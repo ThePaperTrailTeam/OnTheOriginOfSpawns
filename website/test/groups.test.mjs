@@ -25,3 +25,16 @@ test("new farm and wild species fill their groups, and a notebook group keeps it
     ["undead", ["zombie"]], ["neutral", ["wolf"]], ["farm", ["cow"]], ["wild", ["cod"]], ["other", ["finch"]],
   ]);
 });
+
+test("the village and the bosses get their own groups after the wild animals", () => {
+  const g = makeGroups({ notebook, speciesIds: ["zombie", "warden", "villager", "cod"], wild: ["cod"], village: ["villager"], bosses: ["warden"] });
+  assert.deepEqual(g.map((x) => [x.id, x.species]), [
+    ["undead", ["zombie"]], ["wild", ["cod"]], ["village", ["villager"]], ["bosses", ["warden"]],
+  ]);
+});
+
+test("a group of milestone 6 with the id of a notebook group adds to that group", () => {
+  const book = [...notebook, { id: "farm", name: "The farm", species: ["cow"] }];
+  const g = makeGroups({ notebook: book, speciesIds: ["cow", "pig"], farm: ["pig"] });
+  assert.deepEqual(g.map((x) => [x.id, x.name, x.species]), [["farm", "The farm", ["cow", "pig"]]]);
+});
