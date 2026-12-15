@@ -65,6 +65,32 @@ public class BalanceTest {
 	}
 
 	@GameTest(maxTicks = 200)
+	public void theFounderRunShowsTheRadiusEachDayUntilThePoolEnds(GameTestHelper helper) {
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		var run = simulation.founderRun(EntityTypes.ZOMBIE, 5L);
+		int days = run.winDay() > 0 ? run.winDay() : run.failDay() > 0 ? run.failDay() : BalanceSimulation.DAYS;
+		helper.assertValueEqual(run.radius().size(), days, "one radius for each day until the pool ends");
+		helper.assertTrue(run.radius().stream().allMatch(radius -> radius >= 0 && radius <= 256), "a radius from 0 to 256");
+		helper.assertTrue(new BalanceSimulation.FounderRun(EntityTypes.ZOMBIE, List.of(), 14, -1).fails(),
+				"a win on day 14 fails the run");
+		helper.assertFalse(new BalanceSimulation.FounderRun(EntityTypes.ZOMBIE, List.of(), 15, -1).fails(),
+				"a win on day 15 passes");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
+	public void theMassExtinctionRunCountsTheDaysToTier3(GameTestHelper helper) {
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		var run = simulation.massRun(EntityTypes.ZOMBIE, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, 2L);
+		helper.assertTrue(run.recoveredDay() < 0 || run.recoveredDay() > BalanceSimulation.MASS_EXTINCTION_DAY,
+				"tier 3 comes back after the mass extinction: day " + run.recoveredDay());
+		helper.assertFalse(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, 60).fails(), "tier 3 on day 60 passes");
+		helper.assertTrue(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, 61).fails(), "tier 3 on day 61 fails");
+		helper.assertTrue(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, -1).fails(), "no tier 3 fails");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 200)
 	public void aVillageAdaptsToItsMainSocialEvent(GameTestHelper helper) {
 		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
 		Map<String, Float> events = new java.util.LinkedHashMap<>(Map.of("trade", 1.0F, "protected", 6.0F, "raid", 0.1F));
@@ -133,6 +159,29 @@ public class BalanceTest {
 			}
 			out.append('\n');
 		}
+		out.append("\n## Events\n\nA founder pool of ").append(BalanceSimulation.FOUNDERS)
+				.append(" mobs of the cold biomes lives in the hot category, with ")
+				.append(BalanceSimulation.FOUNDER_KILLS_PER_DAY).append(" kills in its radius each day. The run fails when it ")
+				.append("wins in fewer than ").append(BalanceSimulation.FOUNDER_MIN_WIN_DAYS).append(" days. A mass extinction ")
+				.append("strikes the temperate category of a run with a melee player on day ").append(BalanceSimulation.MASS_EXTINCTION_DAY)
+				.append(". The run fails when no family reaches tier 3 in the 10 days of the radiation.\n\n")
+				.append("| Species | Founder radius, days 5, 10, 15, 20, 30 | Founder end | Tier 3 after the mass extinction | Result |\n")
+				.append("|---|---|---|---|---|\n");
+		for (String name : EVENT_SPECIES) {
+			var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+			var founder = simulation.founderRun(type, 5L);
+			var mass = simulation.massRun(type, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, 2L);
+			List<String> radius = new ArrayList<>();
+			for (int day : List.of(5, 10, 15, 20, 30)) {
+				radius.add(day <= founder.radius().size() ? String.valueOf(founder.radius().get(day - 1)) : "-");
+			}
+			String end = founder.winDay() > 0 ? "wins on day " + founder.winDay()
+					: founder.failDay() > 0 ? "fails on day " + founder.failDay() : "goes on";
+			String tier = mass.recoveredDay() < 0 ? "none" : "day " + mass.recoveredDay();
+			out.append("| ").append(name).append(" | ").append(String.join(", ", radius)).append(" | ").append(end)
+					.append(" | ").append(tier).append(" | ").append(founder.fails() || mass.fails() ? "fail" : "pass")
+					.append(" |\n");
+		}
 		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
 		try {
 			Files.createDirectories(dir);
@@ -142,6 +191,10 @@ public class BalanceTest {
 		}
 		helper.succeed();
 	}
+
+	/** The species of the events part of the habitat report. */
+	static final List<String> EVENT_SPECIES = List.of("zombie", "husk", "skeleton", "creeper", "spider", "enderman", "cow",
+			"sheep");
 
 	/** The seeds of each species in the habitat report. One seed varies too much from run to run. */
 	static final int REPORT_SEEDS = 9;

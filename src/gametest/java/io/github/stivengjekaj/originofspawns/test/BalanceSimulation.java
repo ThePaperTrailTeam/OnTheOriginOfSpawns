@@ -142,6 +142,10 @@ final class BalanceSimulation {
 	float selectionScale = 1.0F;
 	/** Multiplies each decay rate, for a sweep of the rates. */
 	float decayScale = 1.0F;
+	/** The day of a forced mass extinction in the category of a run, or -1 for none. */
+	int massExtinctionDay = -1;
+	/** The first day after the forced mass extinction on which a family reaches tier 3 again, or -1. */
+	int recoveredDay = -1;
 
 	private final ServerLevel level;
 	private final ServerPlayer player;
@@ -247,7 +251,20 @@ final class BalanceSimulation {
 		int predictedDay = -1;
 		int[] trendDays = new int[RISES.length];
 
+		recoveredDay = -1;
+		float baseSpeed = speed;
 		for (int day = 1; day <= DAYS; day++) {
+			boolean radiating = massExtinctionDay > 0 && day > massExtinctionDay
+					&& day <= massExtinctionDay + io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.RADIATION_DAYS;
+			if (day == massExtinctionDay) {
+				// The pool goes back to its base genes: no gene at all, as at day 0 of the world.
+				for (var entry : speciesGenes) {
+					pools.setFrequency(species, category, entry.getKey().identifier(), 0.0F);
+				}
+				tierDays.values().forEach(days -> java.util.Arrays.fill(days, -1));
+			}
+			speed = baseSpeed * (radiating ? 2.0F : 1.0F);
+			float mutation = radiating ? 3.0F : 1.0F;
 			Extinction.comeBack(level.getServer(), extinctions, pools, events, day);
 			for (int kill = 0; kill < killsPerDay; kill++) {
 				Extinction.Result result = Extinction.count(level.getServer(), extinctions, events, pools, key, day);
@@ -323,7 +340,7 @@ final class BalanceSimulation {
 			int countered = 0;
 			Map<Identifier, int[]> reached = new HashMap<>();
 			for (int i = 0; i < SAMPLES; i++) {
-				List<Identifier> rolled = roll(pools, species, category, speciesGenes, random);
+				List<Identifier> rolled = roll(pools, species, category, speciesGenes, random, mutation);
 				if (counters(rolled, pressure(profile.main))) {
 					countered++;
 				}
@@ -339,6 +356,9 @@ final class BalanceSimulation {
 				for (int tier = 0; tier < 3; tier++) {
 					if (days[tier] < 0 && entry.getValue()[tier] >= (tier == 2 ? TIER_THREE_SHARE : TIER_SHARE) * SAMPLES) {
 						days[tier] = day;
+						if (tier == 2 && massExtinctionDay > 0 && day > massExtinctionDay && recoveredDay < 0) {
+							recoveredDay = day;
+						}
 					}
 				}
 			}
@@ -468,13 +488,129 @@ final class BalanceSimulation {
 
 	private static List<Identifier> roll(GenePools pools, Identifier species, BiomeCategory category,
 			List<Map.Entry<ResourceKey<Gene>, Gene>> speciesGenes, RandomSource random) {
+		return roll(pools, species, category, speciesGenes, random, 1.0F);
+	}
+
+	/**
+	 * Rolls the genes of a mob of the pool, with the mutation rates times the multiplier.
+	 */
+	private static List<Identifier> roll(GenePools pools, Identifier species, BiomeCategory category,
+			List<Map.Entry<ResourceKey<Gene>, Gene>> speciesGenes, RandomSource random, float mutation) {
 		List<GeneRoller.Candidate> candidates = new ArrayList<>(speciesGenes.size());
 		for (var entry : speciesGenes) {
 			Identifier id = entry.getKey().identifier();
 			candidates.add(new GeneRoller.Candidate(id, pools.frequency(species, category, id),
-					entry.getValue().mutationRate()));
+					Math.min(1.0F, entry.getValue().mutationRate() * mutation)));
 		}
 		return GeneRoller.roll(candidates, random);
+	}
+
+	/** The founders of the founder run. */
+	static final int FOUNDERS = 3;
+	/** The player kills in the radius of the founder pool each day. */
+	static final int FOUNDER_KILLS_PER_DAY = 8;
+	/** A founder pool that wins in fewer days fails the run. */
+	static final int FOUNDER_MIN_WIN_DAYS = 15;
+
+	/**
+	 * The result of a founder run.
+	 *
+	 * @param radius the radius of the pool at the end of each day, until it ends
+	 * @param winDay the day on which the pool won, or -1
+	 * @param failDay the day on which the pool failed, or -1
+	 */
+	record FounderRun(EntityType<?> species, List<Integer> radius, int winDay, int failDay) {
+		boolean fails() {
+			return winDay > 0 && winDay < FOUNDER_MIN_WIN_DAYS;
+		}
+	}
+
+	/**
+	 * Plays 100 days of a founder pool of 3 mobs of the cold biomes in the hot category. The pools of both categories
+	 * come from a 100-day run with a melee player. Each day, a player kills mobs in the radius, and the founder pool
+	 * competes with the pool of the hot biomes, as an invasion does.
+	 */
+	FounderRun founderRun(EntityType<?> type, long seed) {
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		var speciesGenes = genesOf(type);
+		Map<Identifier, Float> cold = run(type, BiomeCategory.COLD, Profile.MELEE, KILLS_PER_DAY, seed).finalPool();
+		Map<Identifier, Float> hot = run(type, BiomeCategory.HOT, Profile.MELEE, KILLS_PER_DAY, seed + 1L).finalPool();
+		RandomSource random = RandomSource.create(seed);
+		GenePools pools = new GenePools();
+		hot.forEach((gene, value) -> pools.setFrequency(species, BiomeCategory.HOT, gene, value));
+		cold.forEach((gene, value) -> pools.setFrequency(species, BiomeCategory.COLD, gene, value));
+		Map<Identifier, Float> founders = new HashMap<>();
+		for (int i = 0; i < FOUNDERS; i++) {
+			roll(pools, species, BiomeCategory.COLD, speciesGenes, random)
+					.forEach(gene -> founders.merge(gene, 1.0F / FOUNDERS, Float::sum));
+		}
+		var locals = new io.github.stivengjekaj.originofspawns.evolution.LocalPools();
+		var events = new io.github.stivengjekaj.originofspawns.evolution.PopulationEvents();
+		var pool = locals.start(species, BiomeCategory.HOT, net.minecraft.world.level.Level.OVERWORLD,
+				net.minecraft.core.BlockPos.ZERO, founders, 0L,
+				new io.github.stivengjekaj.originofspawns.evolution.LocalPool.State(FOUNDERS,
+						java.util.Optional.of(BiomeCategory.COLD), 0), pools);
+		float speed = SPEED * selectionScale;
+		boolean aquatic = IN_WATER.contains(species.getPath());
+		pools.decayTo(0L, id -> decayRate(id));
+		List<Integer> radius = new ArrayList<>();
+		int winDay = -1;
+		int failDay = -1;
+		for (int day = 1; day <= DAYS && winDay < 0 && failDay < 0; day++) {
+			for (int kill = 0; kill < FOUNDER_KILLS_PER_DAY; kill++) {
+				Set<DeathCondition> facts = facts(BiomeCategory.HOT, Profile.MELEE, aquatic, random);
+				DeathContext context = new DeathContext(level.damageSources().playerAttack(player), facts);
+				List<String> keys = new ArrayList<>(Evolution.select(level.registryAccess(), type, context, speed,
+						(gene, rate) -> pool.genes().setFrequency(gene, pool.genes().frequency(gene)
+								+ Math.min(rate, 1.0F) * (1.0F - pool.genes().frequency(gene)))));
+				keys.add("player");
+				pool.count(day, keys);
+				// The pool of the category lives under the same pressures outside the radius.
+				Evolution.select(pools, level.registryAccess(), type, BiomeCategory.HOT, context, speed);
+			}
+			pools.decayTo(day, id -> decayRate(id));
+			locals.daily(day, pools, id -> decayRate(id));
+			var result = io.github.stivengjekaj.originofspawns.evolution.Invasions.compete(level.getServer(), locals, pools,
+					events, genes, pool, day);
+			radius.add(pool.radius());
+			if (result == io.github.stivengjekaj.originofspawns.evolution.Invasions.Result.WIN) {
+				winDay = day;
+			} else if (result == io.github.stivengjekaj.originofspawns.evolution.Invasions.Result.FAIL) {
+				failDay = day;
+			}
+		}
+		return new FounderRun(type, radius, winDay, failDay);
+	}
+
+	/**
+	 * The result of a run with a forced mass extinction on day 50.
+	 *
+	 * @param recoveredDay the first day after the mass extinction on which a family reaches tier 3 again, or -1
+	 */
+	record MassRun(EntityType<?> species, int recoveredDay) {
+		/**
+		 * Returns true when no family reaches tier 3 in the 10 days of the radiation.
+		 */
+		boolean fails() {
+			return recoveredDay < 0 || recoveredDay > MASS_EXTINCTION_DAY
+					+ io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.RADIATION_DAYS;
+		}
+	}
+
+	/** The day of the forced mass extinction. */
+	static final int MASS_EXTINCTION_DAY = 50;
+
+	/**
+	 * Plays 100 days with a forced mass extinction in the category on day 50, and a radiation of 10 days after it.
+	 */
+	MassRun massRun(EntityType<?> type, BiomeCategory category, Profile profile, long seed) {
+		massExtinctionDay = MASS_EXTINCTION_DAY;
+		try {
+			run(type, category, profile, KILLS_PER_DAY, seed);
+			return new MassRun(type, recoveredDay);
+		} finally {
+			massExtinctionDay = -1;
+		}
 	}
 
 	private FamilyResult family(GenePools pools, Identifier species, BiomeCategory category, List<Identifier> rolled) {
