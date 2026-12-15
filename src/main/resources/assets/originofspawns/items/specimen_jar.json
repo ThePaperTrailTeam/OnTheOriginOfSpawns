@@ -1,6 +1,27 @@
 {
 	"model": {
-		"type": "minecraft:model",
-		"model": "originofspawns:item/specimen_jar"
+		"type": "minecraft:select",
+		"property": "minecraft:custom_model_data",
+		"index": 0,
+		"cases": [
+			{
+				"when": "water",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/specimen_jar_water"
+				}
+			},
+			{
+				"when": "mob",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/specimen_jar_mob"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "originofspawns:item/specimen_jar"
+		}
 	}
 }

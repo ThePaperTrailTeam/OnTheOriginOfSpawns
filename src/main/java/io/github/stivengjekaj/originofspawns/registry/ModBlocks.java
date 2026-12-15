@@ -36,6 +36,14 @@ public final class ModBlocks {
 	public static final MenuType<RoyalSocietyDeskMenu> DESK_MENU = Registry.register(BuiltInRegistries.MENU,
 			OriginOfSpawns.id("royal_society_desk"), new MenuType<>(RoyalSocietyDeskMenu::new, FeatureFlags.VANILLA_SET));
 
+	public static final ResourceKey<Block> SPECIMEN_JAR_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("specimen_jar"));
+	public static final Block SPECIMEN_JAR = Registry.register(BuiltInRegistries.BLOCK, SPECIMEN_JAR_KEY,
+			new io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlock(BlockBehaviour.Properties.of().setId(SPECIMEN_JAR_KEY)
+					.strength(0.3F).sound(SoundType.GLASS).noOcclusion().instabreak()));
+	public static final BlockEntityType<io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlockEntity> SPECIMEN_JAR_ENTITY =
+			Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("specimen_jar"),
+					new BlockEntityType<>(io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlockEntity::new, Set.of(SPECIMEN_JAR)));
+
 	private ModBlocks() {
 	}
 

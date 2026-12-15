@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"pattern": [
+		" B ",
+		"G G",
+		" G "
+	],
+	"key": {
+		"B": "#minecraft:wooden_buttons",
+		"G": "minecraft:glass"
+	},
+	"result": {
+		"id": "originofspawns:specimen_jar",
+		"count": 1
+	}
+}

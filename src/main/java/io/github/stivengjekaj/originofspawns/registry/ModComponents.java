@@ -44,6 +44,15 @@ public final class ModComponents {
 					.persistent(io.github.stivengjekaj.originofspawns.fossil.FossilData.CODEC)
 					.networkSynchronized(io.github.stivengjekaj.originofspawns.fossil.FossilData.STREAM_CODEC).build());
 
+	/**
+	 * What a specimen jar holds: water, or a mob with its data.
+	 */
+	public static final DataComponentType<io.github.stivengjekaj.originofspawns.museum.SpecimenData> SPECIMEN = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, OriginOfSpawns.id("specimen"),
+			DataComponentType.<io.github.stivengjekaj.originofspawns.museum.SpecimenData>builder()
+					.persistent(io.github.stivengjekaj.originofspawns.museum.SpecimenData.CODEC)
+					.networkSynchronized(io.github.stivengjekaj.originofspawns.museum.SpecimenData.STREAM_CODEC).build());
+
 	private ModComponents() {
 	}
 

@@ -1,0 +1,24 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "originofspawns:specimen_jar",
+					"modifier": {
+						"type": "minecraft:copy_components",
+						"source": "block_entity",
+						"include": [
+							"originofspawns:specimen",
+							"minecraft:max_stack_size",
+							"minecraft:custom_model_data"
+						]
+					}
+				}
+			]
+		}
+	],
+	"random_sequence": "originofspawns:blocks/specimen_jar"
+}

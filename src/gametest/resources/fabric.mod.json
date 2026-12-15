@@ -121,6 +121,7 @@
 			"io.github.stivengjekaj.originofspawns.test.FossilItemTest",
 			"io.github.stivengjekaj.originofspawns.test.FossilLootTest",
 			"io.github.stivengjekaj.originofspawns.test.FossilBedTest",
+			"io.github.stivengjekaj.originofspawns.test.SpecimenJarTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

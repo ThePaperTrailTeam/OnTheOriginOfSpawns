@@ -40,6 +40,11 @@ public final class ModItems {
 	public static final Item FOSSIL = Registry.register(BuiltInRegistries.ITEM, FOSSIL_KEY,
 			new io.github.stivengjekaj.originofspawns.fossil.FossilItem(new Item.Properties().setId(FOSSIL_KEY).stacksTo(16)));
 
+	public static final ResourceKey<Item> SPECIMEN_JAR_KEY = ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("specimen_jar"));
+	public static final Item SPECIMEN_JAR = Registry.register(BuiltInRegistries.ITEM, SPECIMEN_JAR_KEY,
+			new io.github.stivengjekaj.originofspawns.museum.SpecimenJarItem(ModBlocks.SPECIMEN_JAR,
+					new Item.Properties().setId(SPECIMEN_JAR_KEY).stacksTo(16).useBlockDescriptionPrefix()));
+
 	public static final ResourceKey<Item> FINCH_SPAWN_EGG_KEY =
 			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("finch_spawn_egg"));
 	public static final Item FINCH_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, FINCH_SPAWN_EGG_KEY,
@@ -63,6 +68,7 @@ public final class ModItems {
 			output.accept(BEAGLE_NOTEBOOK);
 			output.accept(FIELD_NOTES);
 			output.accept(RARE_FIELD_NOTES);
+			output.accept(SPECIMEN_JAR);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL).register(output -> output.accept(DESK));
 		CreativeModeTabEvents.modifyOutputEvent(SPAWN_EGGS).register(output -> output.accept(FINCH_SPAWN_EGG));
