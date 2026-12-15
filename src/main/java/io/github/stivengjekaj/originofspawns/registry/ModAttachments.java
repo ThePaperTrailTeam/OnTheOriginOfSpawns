@@ -575,6 +575,12 @@ public final class ModAttachments {
 	public static final AttachmentType<Integer> FATTENING =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("fattening"), com.mojang.serialization.Codec.INT);
 
+	/**
+	 * The game time of the last timed drop of a mob. The game saves it.
+	 */
+	public static final AttachmentType<Long> DROPPED_AT =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("dropped_at"), com.mojang.serialization.Codec.LONG);
+
 	private ModAttachments() {
 	}
 

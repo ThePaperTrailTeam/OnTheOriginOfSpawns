@@ -483,7 +483,8 @@ public sealed interface GeneEffect {
 			Map.entry("breath", Breath.CODEC),
 			Map.entry("egg_rate", EggRate.CODEC),
 			Map.entry("no_egg_near_young", NoEggNearYoung.CODEC),
-			Map.entry("egg_hatch", EggHatch.CODEC)
+			Map.entry("egg_hatch", EggHatch.CODEC),
+			Map.entry("timed_drop", TimedDrop.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8371,6 +8372,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "egg_hatch";
+		}
+	}
+
+	/**
+	 * An adult mob drops one of the item each time this many seconds pass, as a chicken lays an egg. The shortest time
+	 * counts. Plumers: a feather each 2400, 1800, 1200 seconds.
+	 */
+	record TimedDrop(Holder<Item> item, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<TimedDrop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Item.CODEC.fieldOf("item").forGetter(TimedDrop::item),
+				Codec.floatRange(1.0F, 36000.0F).fieldOf("interval_seconds").forGetter(TimedDrop::intervalSeconds)
+		).apply(instance, TimedDrop::new));
+
+		@Override
+		public String type() {
+			return "timed_drop";
 		}
 	}
 }

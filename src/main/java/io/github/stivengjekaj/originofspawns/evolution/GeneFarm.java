@@ -218,6 +218,11 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
+			GeneEffects.of(mob).filter(GeneEffect.TimedDrop.class::isInstance).map(GeneEffect.TimedDrop.class::cast)
+					.min(java.util.Comparator.comparingDouble(GeneEffect.TimedDrop::intervalSeconds))
+					.ifPresent(drop -> timedDrop(mob, level, drop));
+		}
 		if (mob.tickCount % 10 == 0) {
 			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 				if (effect instanceof GeneEffect.Glean glean) {
@@ -820,5 +825,26 @@ public final class GeneFarm {
 			}
 		}
 		return random.nextInt(bound);
+	}
+
+	/**
+	 * Drops the item of the timed drop when its time comes. The first time comes at a random part of the interval.
+	 *
+	 * @return true if the mob dropped the item
+	 */
+	public static boolean timedDrop(Mob mob, ServerLevel level, GeneEffect.TimedDrop drop) {
+		long time = level.getGameTime();
+		long interval = Math.round(drop.intervalSeconds() * 20.0F);
+		Long last = mob.getAttached(ModAttachments.DROPPED_AT);
+		if (last == null) {
+			mob.setAttached(ModAttachments.DROPPED_AT, time - mob.getRandom().nextInt((int) Math.max(1L, interval)));
+			return false;
+		}
+		if (time - last < interval) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.DROPPED_AT, time);
+		mob.spawnAtLocation(level, new ItemStack(drop.item()));
+		return true;
 	}
 }
