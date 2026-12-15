@@ -80,8 +80,11 @@ All values are first drafts. The balance simulation checks them.
 - The boss bar shows the name of the boss and the names of its genes:
   "Wither: Triple Volley, Seeker Skulls, Early Armor".
 - The world gene shows last, in gold.
-- With more than 3 genes, the bar shows the first 3 and "+2" or "+3".
-  The mob info panel shows all of them.
+- With more than 3 genes, the bar shows 3 genes and "+N" for the rest.
+  With a world gene, these are the first 2 lineage genes and the world gene,
+  so the gold gene always shows. Without one, these are the first 3 lineage
+  genes. The mob info panel shows all of them.
+- The bar name updates each second.
 - A boss with no genes shows its vanilla name.
 - The Lineage page of the boss marks the world gene of each fight with the
   word "world".
