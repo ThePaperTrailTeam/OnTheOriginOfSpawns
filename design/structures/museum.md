@@ -14,10 +14,10 @@ one species gives an advancement and a master trade.
 
 | Item | Value |
 |---|---|
-| Size | 15 blocks wide, 13 blocks deep, 8 blocks high |
+| Size | The hall: 15 blocks wide, 13 blocks deep, 8 blocks high. The compact form of desert and snowy villages: 11 x 11 blocks, 7 blocks high |
 | Rarity | About 1 village in 8 |
 | Forms | Plains, desert, savanna, snowy, and taiga |
-| Display cases | 10: 2 with fossils, 8 empty, and the empty curator's case |
+| Display cases | The hall: 10, 2 with fossils and 8 empty, and the empty curator's case. The compact form: 5, 2 with fossils and 3 empty, and the curator's case |
 | Chests | 1 storage chest |
 | Advancement | "On the Imperfection of the Geological Record", for a full set |
 
@@ -83,12 +83,78 @@ one species gives an advancement and a master trade.
 | Taiga | Cobblestone and spruce | Spruce planks | Spruce |
 
 - The display cases are the same in each form.
+- Desert and snowy villages do not use this hall. They use the compact form
+  below.
+
+## The compact form
+
+- The streets of desert and snowy villages are too narrow for the hall.
+  The Engine placed the hall in 0 of 150 of these villages.
+- Desert and snowy villages use only the compact form. Plains, savanna, and
+  taiga villages use only the hall.
+- The compact form is at most 11 x 11 blocks, with the stair. It is 7
+  blocks high.
+- It keeps the parts that the rules need: 5 display cases, the curator's
+  case, the lectern, and the storage chest. It has no storage room and no
+  skeleton.
+- Its weight in the house pool gives the same rarity as the hall: about 1
+  village in 8.
+
+### Layout
+
+    Top view. The street is at the bottom.
+
+    S S S S S S S S S S S
+    S . D . D . D . . c S
+    S . . . . . . . . . S
+    S . . . . . . . k . S
+    S . . . . . . . l . S
+    S . D . . . . . . . S
+    S . . . . . . . . . S
+    S . D . . . . . . . S
+    S . . . . . . . . . S
+    S S S S S o S S S S S
+    . . . . . s . . . . .
+
+| Mark | Block |
+|---|---|
+| S | The wall, in the materials of the form |
+| D | A display case. 2 of the 5 hold a fossil, by the loot rules below |
+| k | The curator's case: an empty display case |
+| l | A lectern with a book, next to the curator's case |
+| c | The storage chest, `originofspawns:chests/museum_storage`, against the back wall |
+| o | The door, at the middle of the front wall |
+| s | One stair to the street |
+| . | The floor, or air above it |
+
+- The room is 9 x 8 blocks inside. The ceiling is 5 blocks high, with 2
+  lanterns that hang from chains.
+- The front has 2 windows of glass panes on each side of the door. Each side
+  wall has 2 windows.
+- The roof is flat, with a border of slabs, so it does not add height.
+- Code makes the structure files from the same script as the hall.
+
+### Materials
+
+| Part | Desert | Snowy |
+|---|---|---|
+| Walls | Smooth sandstone, with cut sandstone at the base row | Stone bricks to 2 blocks, then spruce planks |
+| Corners | Chiseled sandstone columns | Stripped spruce logs |
+| Floor | Smooth sandstone | Polished diorite |
+| Roof | Cut sandstone, with a border of smooth sandstone slabs | Spruce planks, with a border of spruce slabs |
+| Door | An open doorway, 1 block wide and 2 high, with a cut sandstone lintel | A spruce door |
+| Stair | Sandstone stairs | Stone brick stairs |
+| Windows | Glass panes | Glass panes |
+
+- The display cases, the lectern, the chest, and the lanterns are the same
+  as in the hall.
 
 ## Loot
 
 ### The 2 filled cases
 
-- 2 of the 10 cases hold a fossil when the village generates.
+- 2 of the 10 cases hold a fossil when the village generates. In the
+  compact form, 2 of the 5 cases hold a fossil.
 - Each fossil comes from the record of the category of the village, by the
   depth rule of [fossils.md](../items/fossils.md) for Y 50 or more.
 - In a new world, these are Day 0 fossils.
@@ -195,6 +261,7 @@ Then 3 to 5 rolls from this pool:
 | Need | Used by |
 |---|---|
 | The museum structure files in 5 forms, from a script | Layout |
+| The compact form in desert and snowy, in place of the hall | The compact form |
 | The 2 fossils in the cases, from the record, when the village generates | Loot |
 | The storage loot table | Loot |
 | The display case as a second job site of the Naturalist | The curator |
