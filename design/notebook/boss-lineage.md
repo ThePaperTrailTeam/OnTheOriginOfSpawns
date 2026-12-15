@@ -84,4 +84,6 @@ fight of that boss, as [milestone-6.md](../milestone-6.md) and
   "in groups".
 - The note is "world" when the fight has a world gene, "first" at level 0,
   "won" when the boss won, and "more" for the other fights.
-- A boss that won does not raise the line level, as milestone 6 says.
+- A fight with no defeat does not raise the line level, because the level
+  rises only at a defeat. A fight ends with no defeat when the boss leaves
+  the loaded chunks or all players in 64 blocks die.
