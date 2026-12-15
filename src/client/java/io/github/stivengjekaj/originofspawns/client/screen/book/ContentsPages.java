@@ -44,7 +44,9 @@ public class ContentsPages {
 		groups.put("end", List.of("enderman", "shulker"));
 		groups.put("odd_beasts", List.of("ravager", "creaking"));
 		groups.put("neutral", List.of("wolf", "polar_bear", "bee", "goat", "dolphin", "panda", "llama", "iron_golem"));
-		groups.put("farm", List.of("cow", "mooshroom"));
+		groups.put("farm", List.of("cow", "mooshroom", "sheep", "pig", "chicken", "horse", "donkey", "mule", "camel", "cat",
+				"ocelot", "rabbit", "fox", "turtle", "axolotl", "frog", "tadpole", "sniffer", "armadillo", "strider", "nautilus",
+				"sulfur_cube"));
 		return groups;
 	}
 
