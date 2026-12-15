@@ -195,6 +195,32 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 2000)
+	public void eachBredAndWildHerdAdaptsToItsMainHabitatPressure(GameTestHelper helper) {
+		// A herd adapts when a quarter of it carries a gene against its main pressure, in 2 of 3 seeds, in 100 days.
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		List<String> slow = new ArrayList<>();
+		List<String> names = new ArrayList<>(BRED);
+		names.addAll(WILD);
+		for (String name : names) {
+			EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+			int adapted = 0;
+			String main = null;
+			for (long seed = 1L; seed <= 3L; seed++) {
+				var run = simulation.wildRun(type, seed);
+				main = run.weights().entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+				if (run.adaptedDays().getOrDefault(main, -1) > 0) {
+					adapted++;
+				}
+			}
+			if (adapted < 2) {
+				slow.add(name + " against " + main + " (" + adapted + " of 3)");
+			}
+		}
+		helper.assertTrue(slow.isEmpty(), "these herds do not adapt to their main pressure in 100 days: " + slow);
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 200)
 	public void theFounderRunShowsTheRadiusEachDayUntilThePoolEnds(GameTestHelper helper) {
 		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));

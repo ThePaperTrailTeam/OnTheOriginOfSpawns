@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:strider",
 	"counters": "originofspawns:player",
+	"selection_rate": 0.0015,
 	"family": "originofspawns:strider/stringer",
 	"gains": [
 		{

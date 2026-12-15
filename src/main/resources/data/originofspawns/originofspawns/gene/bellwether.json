@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:sheep",
 	"counters": "originofspawns:predator",
+	"selection_rate": 0.0015,
 	"family": "originofspawns:sheep/flocker",
 	"sub_family": "originofspawns:sheep/cropper",
 	"gains": [

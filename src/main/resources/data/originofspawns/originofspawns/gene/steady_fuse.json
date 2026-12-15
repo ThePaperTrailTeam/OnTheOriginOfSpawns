@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:sulfur_cube",
 	"counters": "originofspawns:heat",
+	"selection_rate": 0.0015,
 	"family": "originofspawns:sulfur_cube/brimstoner",
 	"gains": [
 		{

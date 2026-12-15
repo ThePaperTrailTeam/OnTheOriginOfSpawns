@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:pig",
 	"counters": "originofspawns:predator",
+	"selection_rate": 0.0015,
 	"family": "originofspawns:pig/bristleback",
 	"sub_family": "originofspawns:pig/rooter",
 	"gains": [
