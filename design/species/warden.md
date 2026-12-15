@@ -143,8 +143,8 @@ likely. The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Double Boom | Resonator | `projectile` | It can shoot its sonic boom two times as often | Its hits do 10% less damage | Chest: a second soul in the rib cage, with its own glow |
-| Wide Boom | Resonator, sub Darkbringer | `critical` | Its sonic boom hits each player in a line 3 blocks wide | 50 less maximum health | Chest: wide, cyan cracks across the ribs |
+| Double Boom | Resonator | `projectile` | It can shoot its sonic boom two times as often | Its hits do 10% less damage | Chest: a second soul in the rib cage, with its own glow. This changes the model |
+| Wide Boom | Resonator, sub Darkbringer | `critical` | Its sonic boom hits each player in a line 3 blocks wide | 50 less maximum health | Chest: wide, glowing cyan cracks across the ribs. This changes the model |
 
 ### Darkbringer genes
 
