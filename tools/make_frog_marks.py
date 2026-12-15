@@ -112,7 +112,15 @@ def slime_gulp():
         for r in range(3, 8):
             if ((c - 3) / 3.2) ** 2 + ((r - 5) / 2.6) ** 2 <= 1:
                 put(pale, belly(c, r))
-    return [pale]
+    # The round belly shows on the low row of the flanks, from the side.
+    put(pale, BODY.sides(range(2, 7), (2,)))
+    # A darker edge round the pale belly, so that it reads on a frog whose
+    # belly is pale already. It breaks at uneven places.
+    have = set(pale.pixels)
+    edge = Mark("#5A5238", alpha=190)
+    ring = [belly(c, r) for c in range(7) for r in range(2, 9)] + BODY.sides(range(1, 8), (1, 2))
+    put(edge, [p for p in ring if p not in have and noise100(*p, 1082) < 85])
+    return [vary(pale, 0.15, 1081), vary(edge, 0.25, 1083)]
 
 
 # The Hopper genes.
@@ -267,19 +275,8 @@ def lure_croak_model():
         {"bone": "head", "uv": [0, 0], "from": [-2.5, 0.9, -8.5], "size": [5, 2, 3]}])
 
 
-def slime_gulp_model():
-    # A round, pale belly: the low part of the body bulges out 1 pixel at
-    # each side, 9x1x5. On the bone body, -y is up, the body is from y -2 to
-    # 1, x -3.5 to 3.5, and z -8 to 1.
-    im = model_image(32, 16)
-    paint_box(im, 0, 0, 9, 1, 5, lambda f, x, y: "#D8CCA8" if f == "top" else PALE)
-    save_model("slime_gulp_belly", im, [
-        {"bone": "body", "uv": [0, 0], "from": [-4.5, -0.1, -6], "size": [9, 1, 5]}])
-
-
 MODEL_GENES = {
     "lure_croak": (lure_croak_model, "lure_croak_sac"),
-    "slime_gulp": (slime_gulp_model, "slime_gulp_belly"),
 }
 
 

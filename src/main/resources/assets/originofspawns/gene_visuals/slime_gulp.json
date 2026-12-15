@@ -7,7 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/slime_gulp_0.png",
 				"tint": "#D3CCB0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/slime_gulp_1.png",
+				"tint": "#5A5238"
+			}
 		}
-	],
-	"model": "originofspawns:slime_gulp_belly"
+	]
 }
