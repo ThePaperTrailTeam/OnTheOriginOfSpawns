@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/clean_jump_1.png",
-				"tint": "#B8A890"
+				"tint": "#7E6E58"
 			}
 		}
 	]

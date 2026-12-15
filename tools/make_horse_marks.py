@@ -123,10 +123,12 @@ def path_gait():
     # leg, with a light column in front of it, so that it reads on a dark
     # coat too. The light breaks up.
     lit = Mark(PALE, alpha=190)
-    for r in range(4):
+    for r in range(5):
         put(line, [LEG.at("right", 0, r), LEG.at("left", 3, r)])
-        if noise100(r, 1, 2111) < 70:
+        if noise100(r, 1, 2111) < 85:
             put(lit, [LEG.at("right", 1, r), LEG.at("left", 2, r)])
+        if r < 4 and noise100(r, 2, 2115) < 40:
+            put(lit, [LEG.at("right", 2, r), LEG.at("left", 1, r)])
     return [vary(line, 0.3, 2112), vary(edge, 0.3, 2113), vary(lit, 0.25, 2114)]
 
 
@@ -189,11 +191,14 @@ def light_landing():
 
 def clean_jump():
     # A high, light tail: the tail is light from its root to its tip, with
-    # dark strands between light strands.
+    # dark strands between light strands. A strand keeps its column for 2
+    # to 4 rows, so the strands are not a regular pattern. The strands are
+    # darker than a white coat, so that the tail also reads on it.
     light = Mark(PALE, alpha=200)
-    strand = Mark("#B8A890", alpha=170)
+    strand = Mark("#7E6E58", alpha=190)
     for x, y in TAIL.cells():
-        (strand if (x + y // 3) % 3 == 0 else light).put((x, y))
+        run = (y + noise100(x, 0, 2131) % 4) // 3
+        (strand if noise100(x, run, 2132) < 35 else light).put((x, y))
     return [light, strand]
 
 
@@ -275,9 +280,11 @@ def cool_head():
         put(brow, [HEAD.at("top", 0, r), HEAD.at("top", 5, r)])
     # A light line under the brow, behind the eye, so that the brow also
     # reads on a dark coat.
-    lit = Mark(PALE, alpha=200)
-    for c in range(3, 7):
+    lit = Mark(PALE, alpha=210)
+    for c in range(2, 7):
         put(lit, HEAD.side(c, 1, "front"))
+        if c > 3 and noise100(c, 2, 2121) < 45:
+            put(lit, HEAD.side(c, 2, "front"))
     return [brow, lit]
 
 
