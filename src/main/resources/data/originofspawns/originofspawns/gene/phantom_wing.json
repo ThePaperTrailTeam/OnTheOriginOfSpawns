@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:player",
+	"also_counters": ["originofspawns:unreached"],
+	"family": "originofspawns:bat/flitter",
+	"mimics": "minecraft:phantom",
+	"gains": [
+		{
+			"type": "hiss_warning",
+			"radius": 8,
+			"cooldown_seconds": 10,
+			"sound": "minecraft:entity.phantom.ambient",
+			"pitch": 1.0,
+			"flee": false
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

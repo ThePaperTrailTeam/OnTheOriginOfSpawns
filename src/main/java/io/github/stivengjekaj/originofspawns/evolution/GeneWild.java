@@ -822,8 +822,8 @@ public final class GeneWild {
 	}
 
 	/**
-	 * Plays the hiss of a creeper when a player that is not the owner of the mob is in the radius. A wild mob flies
-	 * away.
+	 * Plays the hiss of a creeper, or the sound of the effect, when a player that is not the owner of the mob is in the
+	 * radius. A wild mob flies away, unless the effect says that it stays.
 	 *
 	 * @return true if the mob hissed
 	 */
@@ -834,9 +834,8 @@ public final class GeneWild {
 		if (stranger == null) {
 			return false;
 		}
-		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), net.minecraft.sounds.SoundEvents.CREEPER_PRIMED,
-				mob.getSoundSource(), 1.0F, 0.5F);
-		if (!(mob instanceof net.minecraft.world.entity.TamableAnimal tame) || !tame.isTame()) {
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), hiss.sound().value(), mob.getSoundSource(), 1.0F, hiss.pitch());
+		if (hiss.flee() && (!(mob instanceof net.minecraft.world.entity.TamableAnimal tame) || !tame.isTame())) {
 			Vec3 away = mob.position().subtract(stranger.position()).normalize().scale(8.0);
 			mob.getNavigation().moveTo(mob.getX() + away.x, mob.getY() + 2.0, mob.getZ() + away.z, 1.2);
 		}

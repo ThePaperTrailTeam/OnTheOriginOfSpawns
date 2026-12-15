@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:unreached"],
+	"family": "originofspawns:chicken/gamecock",
+	"mimics": ["minecraft:cat", "minecraft:ocelot"],
+	"gains": [
+		{
+			"type": "scare",
+			"mobs": ["minecraft:creeper", "minecraft:phantom"],
+			"radius": 6
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

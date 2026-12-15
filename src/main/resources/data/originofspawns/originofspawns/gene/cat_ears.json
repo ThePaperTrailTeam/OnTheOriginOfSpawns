@@ -1,12 +1,14 @@
 {
 	"species": "minecraft:rabbit",
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:unreached"],
 	"family": "originofspawns:rabbit/shadecoat",
+	"mimics": "minecraft:cat",
 	"gains": [
 		{
 			"type": "hidden_from_hunters",
 			"blocks": 0,
-			"hunters": "minecraft:wolf"
+			"hunters": ["minecraft:wolf", "minecraft:fox"]
 		}
 	],
 	"downsides": [

@@ -31,6 +31,8 @@ import net.minecraft.world.entity.EntityType;
  * @param decayRate the loss for each Minecraft day, as a part of the frequency, from 0 to 1
  * @param alsoCounters more pressures that make the gene stronger, at the same rate, for example {@code parasite}
  * @param display true for a display gene: it rises each day with no pressure, mates prefer it, and it costs the mob
+ * @param mimics for a mimic gene, the real mobs that it copies. Its effects act only while one of them lives in the
+ *        category, and it falls each day where all of them are extinct
  */
 public record Gene(
 		HolderSet<EntityType<?>> species,
@@ -43,7 +45,8 @@ public record Gene(
 		float mutationRate,
 		float decayRate,
 		List<ResourceKey<Pressure>> alsoCounters,
-		boolean display
+		boolean display,
+		Optional<HolderSet<EntityType<?>>> mimics
 ) {
 	/**
 	 * The rise of a gene for each death that counts for its pressure, as a part of the distance to 100%. The balance
@@ -62,7 +65,8 @@ public record Gene(
 			Codec.floatRange(0.0F, 1.0F).optionalFieldOf("decay_rate", 0.01F).forGetter(Gene::decayRate),
 			ResourceKey.codec(ModRegistries.PRESSURE).listOf().optionalFieldOf("also_counters", List.of())
 					.forGetter(Gene::alsoCounters),
-			Codec.BOOL.optionalFieldOf("display", false).forGetter(Gene::display)
+			Codec.BOOL.optionalFieldOf("display", false).forGetter(Gene::display),
+			RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("mimics").forGetter(Gene::mimics)
 	).apply(instance, Gene::new));
 
 	/** The pressure of a mob that died while it helped its kin. */

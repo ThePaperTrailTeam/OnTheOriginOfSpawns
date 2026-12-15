@@ -957,6 +957,7 @@ public final class Evolution {
 		});
 		// The display genes rise after the decay, so that the decay alone does not cancel the rise.
 		DisplayGenes.daily(genes, pools);
+		Mimicry.daily(server, genes, pools);
 		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
 		Drift.daily(server, pools, LocalPools.get(server), PopulationEvents.get(server), day);
 		VestigialGenes.get(server).daily(pools, io.github.stivengjekaj.originofspawns.notebook.PoolHistory.get(server), day);

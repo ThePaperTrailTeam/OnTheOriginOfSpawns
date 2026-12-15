@@ -95,8 +95,9 @@ public final class GeneEffects {
 		if (carried == null) {
 			return Stream.empty();
 		}
-		Stream<GeneEffect> effects = sources(entity.level().registryAccess(), carried).stream()
-				.flatMap(source -> source.effects().stream());
+		// A mimic gene acts only while its real mob lives in the category of the mob.
+		Stream<GeneEffect> effects = sources(entity.level().registryAccess(), carried, gene -> Mimicry.acts(gene, entity))
+				.stream().flatMap(source -> source.effects().stream());
 		if (entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager) {
 			return effects.filter(effect -> GeneVillager.ZOMBIE_EFFECTS.contains(effect.type()));
 		}
@@ -163,11 +164,18 @@ public final class GeneEffects {
 	 * Returns the sources of effects of a mob: each gene, then the family tiers that its family result gives.
 	 */
 	public static List<Source> sources(RegistryAccess access, CarriedGenes carried) {
+		return sources(access, carried, gene -> true);
+	}
+
+	/**
+	 * Returns the effects of the genes that the filter lets act, and of the family of the entity.
+	 */
+	public static List<Source> sources(RegistryAccess access, CarriedGenes carried, java.util.function.Predicate<Gene> acts) {
 		List<Source> sources = new ArrayList<>();
 		Registry<Gene> genes = access.lookupOrThrow(ModRegistries.GENE);
 		for (Identifier id : carried.genes()) {
 			Gene gene = genes.getValue(id);
-			if (gene != null) {
+			if (gene != null && acts.test(gene)) {
 				sources.add(new Source("gene/" + id.getNamespace() + "/" + id.getPath(), gene.effects().toList()));
 			}
 		}
