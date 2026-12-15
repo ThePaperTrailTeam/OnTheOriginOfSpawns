@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/parrot.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dance_call_0.png",
+				"tint": "#F4C838"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dance_call_1.png",
+				"tint": "#FFF4B0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/dance_call_2.png",
+				"tint": "#141214"
+			}
+		}
+	]
+}
