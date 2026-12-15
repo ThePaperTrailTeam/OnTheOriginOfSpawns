@@ -275,6 +275,15 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// The 3 puff states of the pufferfish share one texture. It has no baby.
 			checkMark(context, singleplayer, EntityTypes.PUFFERFISH, "test_pufferfish_mark",
 					Identifier.withDefaultNamespace("textures/entity/fish/pufferfish.png"), "pufferfish", false);
+			// One set of marks serves the squid and the glow squid. The babies come after the adults.
+			checkMark(context, singleplayer, EntityTypes.SQUID, "test_squid_mark",
+					Identifier.withDefaultNamespace("textures/entity/squid/squid.png"), "squid", false);
+			checkMark(context, singleplayer, EntityTypes.GLOW_SQUID, "test_squid_mark",
+					Identifier.withDefaultNamespace("textures/entity/squid/glow_squid.png"), "squid", false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.SQUID, "test_squid_mark",
+					Identifier.withDefaultNamespace("textures/entity/squid/squid_baby.png"));
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.GLOW_SQUID, "test_squid_mark",
+					Identifier.withDefaultNamespace("textures/entity/squid/glow_squid_baby.png"));
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
