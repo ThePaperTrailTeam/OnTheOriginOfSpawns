@@ -110,6 +110,8 @@ public final class Evolution {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register(Evolution::onLoad);
+		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register(
+				(original, entity, origin, destination) -> Founders.onPortal(entity, destination));
 		GeneFarm.register();
 		ServerLivingEntityEvents.AFTER_DEATH.register(Evolution::onDeath);
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamage, damageTaken, blocked) -> {
@@ -327,6 +329,7 @@ public final class Evolution {
 		List<Identifier> rolled = GeneRoller.roll(candidates, mob.getRandom());
 		CarriedGenes carried = carry(level, mob, rolled);
 		mob.setAttached(ModAttachments.GENES, carried);
+		Founders.markOrigin(mob, level, category, local);
 		GeneEffects.applyAttributes(mob, GeneEffects.sources(level.registryAccess(), carried));
 		// A mob in a border biome can be a hybrid with a gene of a kin species.
 		Hybrids.onSpawn(mob, level);

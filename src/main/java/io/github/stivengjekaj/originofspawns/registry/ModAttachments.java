@@ -652,6 +652,24 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("crystals_caged"), com.mojang.serialization.Codec.BOOL);
 
 	/**
+	 * The spawn place of a mob that took its genes from a pool, and that pool. A founder group needs it.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Founders.Origin> FOUNDER_ORIGIN =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("founder_origin"),
+					io.github.stivengjekaj.originofspawns.evolution.Founders.Origin.CODEC);
+
+	/**
+	 * True when a player moved the mob on a lead, in a boat, or in a minecart.
+	 */
+	public static final AttachmentType<Boolean> FOUNDER_MOVED =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("founder_moved"), com.mojang.serialization.Codec.BOOL);
+
+	/**
+	 * The game time when the mob left the lead or the vehicle of the player.
+	 */
+	public static final AttachmentType<Long> FOUNDER_RELEASED = AttachmentRegistry.create(OriginOfSpawns.id("founder_released"));
+
+	/**
 	 * The jukebox that a mob flies to, and the game time when it stops.
 	 */
 	public static final AttachmentType<net.minecraft.core.BlockPos> JUKEBOX_TARGET =

@@ -280,6 +280,7 @@ public final class GeneFarm {
 					.ifPresent(charge -> chargeSwimmers(mob, level, charge));
 		}
 		if (mob.tickCount % 20 == 0) {
+			Founders.everySecond(mob, level);
 			GeneVillager.everySecond(mob, level);
 			GeneTrader.everySecond(mob, level);
 			GeneWild.everySecond(mob, level);

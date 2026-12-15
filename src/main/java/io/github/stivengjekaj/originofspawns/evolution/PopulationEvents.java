@@ -52,12 +52,24 @@ public final class PopulationEvents extends SavedData {
 		).apply(instance, Timer::new));
 	}
 
+	/**
+	 * The founder pools of a species on one day.
+	 */
+	public record FounderDay(Identifier species, long day, int count) {
+		public static final Codec<FounderDay> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Identifier.CODEC.fieldOf("species").forGetter(FounderDay::species),
+				Codec.LONG.fieldOf("day").forGetter(FounderDay::day),
+				Codec.INT.fieldOf("count").forGetter(FounderDay::count)
+		).apply(instance, FounderDay::new));
+	}
+
 	public static final Codec<PopulationEvents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Timer.CODEC.listOf().optionalFieldOf("bottlenecks", List.of()).forGetter(events -> events.bottlenecks),
 			Codec.unboundedMap(BiomeCategory.CODEC, Codec.LONG).optionalFieldOf("radiations", Map.of())
 					.forGetter(events -> events.radiations),
 			Codec.LONG.optionalFieldOf("last_mass_extinction", -1L).forGetter(events -> events.lastMassExtinction),
-			Codec.LONG.optionalFieldOf("last_wither_extinction", -1L).forGetter(events -> events.lastWitherExtinction)
+			Codec.LONG.optionalFieldOf("last_wither_extinction", -1L).forGetter(events -> events.lastWitherExtinction),
+			FounderDay.CODEC.listOf().optionalFieldOf("founder_days", List.of()).forGetter(events -> events.founderDays)
 	).apply(instance, PopulationEvents::new));
 
 	public static final SavedDataType<PopulationEvents> TYPE =
@@ -72,12 +84,14 @@ public final class PopulationEvents extends SavedData {
 	private final Map<BiomeCategory, Long> radiations = new EnumMap<>(BiomeCategory.class);
 	private long lastMassExtinction = -1L;
 	private long lastWitherExtinction = -1L;
+	private final List<FounderDay> founderDays = new ArrayList<>();
 
 	public PopulationEvents() {
 	}
 
 	private PopulationEvents(List<Timer> bottlenecks, Map<BiomeCategory, Long> radiations, long lastMassExtinction,
-			long lastWitherExtinction) {
+			long lastWitherExtinction, List<FounderDay> founderDays) {
+		this.founderDays.addAll(founderDays);
 		this.bottlenecks.addAll(bottlenecks);
 		this.radiations.putAll(radiations);
 		this.lastMassExtinction = lastMassExtinction;
@@ -133,6 +147,24 @@ public final class PopulationEvents extends SavedData {
 			setDirty();
 		}
 		return ended;
+	}
+
+	/**
+	 * Returns the founder pools of the species on the day.
+	 */
+	public int founders(Identifier species, long day) {
+		return founderDays.stream().filter(entry -> entry.species().equals(species) && entry.day() == day)
+				.mapToInt(FounderDay::count).sum();
+	}
+
+	/**
+	 * Counts a founder pool of the species on the day, and forgets the days before.
+	 */
+	public void countFounders(Identifier species, long day) {
+		int count = founders(species, day);
+		founderDays.removeIf(entry -> entry.day() < day || entry.species().equals(species));
+		founderDays.add(new FounderDay(species, day, count + 1));
+		setDirty();
 	}
 
 	public boolean radiating(BiomeCategory category, long day) {
