@@ -427,7 +427,7 @@ def shade_draught():
     # A gray, pale face: the skin of the head and of the nose is pale gray,
     # with darker gray at the edges of the face. The eyes, the brows (row 13),
     # and the mouth stay.
-    pale = Mark("#BCBCB6")
+    pale = Mark("#C6C6C0")
     shade = Mark("#8A8A86")
     for x, y, face, col, row in pixels(HEAD, SIDES + ("top",)):
         if (x, y) in EYES:
