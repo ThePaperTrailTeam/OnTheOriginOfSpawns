@@ -428,7 +428,32 @@ COMPLETE = {
     ],
 }
 
-GROUPS = ("events", "red_queen", "arms_race", "parasites", "family_tree", "fossils", "complete")
+EXPORT = {
+    # The frame of the "Export the world" button: one ink line with light
+    # ink inside. 24 x 16, a 9-slice with a border of 4.
+    "button": ["#" * 24] + ["#" + "+" * 22 + "#"] + ["#+" + "." * 20 + "+#"] * 12
+              + ["#" + "+" * 22 + "#", "#" * 24],
+    # The button under the mouse: the same frame in gold ink.
+    "button_hover": ["g" * 24] + ["g" + "G" * 22 + "g"] + ["gG" + "." * 20 + "Gg"] * 12
+                    + ["g" + "G" * 22 + "g", "g" * 24],
+    # The icon at the left of the text: a sheet with a folded corner, and an
+    # arrow that goes out of it.
+    "icon": [
+        "######...",
+        "#....##..",
+        "#....#+#.",
+        "#....####",
+        "#..#....#",
+        "#...#...#",
+        "#.#####.#",
+        "#...#...#",
+        "#..#....#",
+        "#.......#",
+        "#########",
+    ],
+}
+
+GROUPS = ("events", "red_queen", "arms_race", "parasites", "family_tree", "fossils", "complete", "export")
 
 
 def make(group):
@@ -456,6 +481,9 @@ def make(group):
     elif group == "complete":
         out["complete/frame.png"] = draw(complete_grid(), 7700)
         out["complete/seal.png"] = draw(COMPLETE["seal"], 7701)
+    elif group == "export":
+        for i, (name, grid) in enumerate(EXPORT.items()):
+            out[f"export/{name}.png"] = draw(grid, 7800 + i)
     return out
 
 
