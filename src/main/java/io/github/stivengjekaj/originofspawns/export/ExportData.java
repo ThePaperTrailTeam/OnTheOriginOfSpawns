@@ -12,6 +12,7 @@ import java.util.Set;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
+import io.github.stivengjekaj.originofspawns.definition.FamilyColors;
 import io.github.stivengjekaj.originofspawns.definition.Gene;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.Evolution;
@@ -43,8 +44,6 @@ import net.minecraft.world.entity.EntityType;
  * @param species the species for the faces and the poster, the highest change score first
  */
 public record ExportData(String world, long today, JsonObject json, List<SpeciesEntry> species) {
-	/** The colors of the gene lines: the line inks of the notebook. */
-	private static final String[] LINE_COLORS = {"#3b2f22", "#8c2a1e", "#2e4a7a", "#3e6b35", "#6a3e78"};
 	private static final int CHART_GENES = 5;
 
 	/**
@@ -228,7 +227,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 					familyBest = score;
 					familyPool = line;
 				}
-				pools.add(pool(line, samples, beak ? BEAK_TABLE : table, score, snapshot, isles));
+				pools.add(pool(line, samples, beak ? BEAK_TABLE : table, score, snapshot, isles, majors));
 			}
 			if (main == null) {
 				continue;
@@ -296,6 +295,17 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		return id.getNamespace() + "_" + id.getPath().replace('/', '_') + ".png";
 	}
 
+	/**
+	 * The colors of the beak lines: the theme colors of the family color table that fit each beak.
+	 */
+	private static final Map<Identifier, Integer> BEAK_COLORS = Map.of(
+			ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.GROUND), 0x93651A,
+			ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.LARGE_GROUND), 0x6E4B30,
+			ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.CACTUS), 0x2F7A35,
+			ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.WARBLER), 0x56708A,
+			ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.TREE), 0x5C7A12,
+			ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.VAMPIRE), 0x8E1B34);
+
 	/** The beaks of the finch, in their order, as the ids of the beak samples. */
 	private static final List<Identifier> BEAK_TABLE = java.util.Arrays.stream(
 			io.github.stivengjekaj.originofspawns.finch.Beak.values()).map(ExportHistory::beakId).toList();
@@ -344,7 +354,8 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 	}
 
 	private static JsonObject pool(ExportHistory.Line line, java.util.TreeMap<Long, Map<Identifier, Float>> samples,
-			List<Identifier> table, float score, Snapshot snapshot, Map<String, Integer> isles) {
+			List<Identifier> table, float score, Snapshot snapshot, Map<String, Integer> isles,
+			Map<Identifier, Identifier> majors) {
 		JsonObject pool = new JsonObject();
 		pool.addProperty("place", publicPlace(line, isles));
 		pool.addProperty("category", line.category().getSerializedName());
@@ -366,12 +377,15 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		Map<Identifier, Float> now = samples.lastEntry().getValue();
 		List<Identifier> top = table.stream().sorted(Comparator.comparing((Identifier gene) ->
 				-now.getOrDefault(gene, 0.0F))).limit(CHART_GENES).toList();
+		// A gene line has the color of its family, and a second line of one family a darker one. A beak has its own.
+		List<Integer> colors = FamilyColors.lines(top, majors::get, snapshot.access().lookupOrThrow(ModRegistries.FAMILY));
 		JsonArray lines = new JsonArray();
 		for (int i = 0; i < top.size(); i++) {
 			Identifier gene = top.get(i);
 			JsonObject geneLine = new JsonObject();
 			geneLine.addProperty("gene", lineName(gene));
-			geneLine.addProperty("color", LINE_COLORS[i % LINE_COLORS.length]);
+			Integer beak = BEAK_COLORS.get(gene);
+			geneLine.addProperty("color", FamilyColors.hex(beak != null ? FamilyColors.readable(beak) : colors.get(i)));
 			JsonArray values = new JsonArray();
 			samples.values().forEach(sample -> values.add(Math.round(sample.getOrDefault(gene, 0.0F) * 1000.0F) / 10.0F));
 			geneLine.add("values", values);
