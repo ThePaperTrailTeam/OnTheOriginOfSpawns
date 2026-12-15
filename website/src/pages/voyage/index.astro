@@ -1,0 +1,205 @@
+---
+// The voyage: the wreck of the Beagle, the Galapagos, and the finch, as a
+// player meets them. The names, the advancements, and the pages of Darwin
+// come from the language file through site.json. The pictures come from the
+// game.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const v = site.voyage;
+const ms = v.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const shot = (f) => url(`shots/voyage/${f}.jpg`);
+const adv = Object.fromEntries(v.advancements.map((a) => [a.id, a]));
+
+// What each beak fits and what it does. The names come from the game.
+const BEAK_TEXT = {
+  ground_beak: { fits: "Plains and savannas", does: "It pecks grass and drops wheat seeds now and then.", seeds: 1 },
+  large_ground_beak: { fits: "Windswept hills, stony shores, and stony peaks", does: "It takes the berries off a sweet berry bush and takes no damage from the thorns. Its heavy beak makes it slow in flight.", seeds: 1 },
+  cactus_beak: { fits: "Deserts and badlands", does: "It sits on a cactus with no damage and eats the cactus flowers.", seeds: 2 },
+  warbler_beak: { fits: "Forests", does: "It eats insects: it pecks silverfish and endermites, and they flee from it.", seeds: 2 },
+  tree_beak: { fits: "Jungles", does: "It eats fruit, and it drops a cocoa bean now and then in a jungle.", seeds: 2 },
+  vampire_beak: { fits: "Only the rock isles of the Galapagos", does: "It pecks other mobs for 1 damage and heals from it. It never pecks a player or a finch. A mob that it pecks can fight back.", seeds: 2 },
+};
+for (const b of v.beaks) if (!BEAK_TEXT[b.id]) throw new Error(`voyage: no text for the beak ${b.id}`);
+---
+<Layout title="The voyage" description="The finch, the Galapagos, and the wreck of the Beagle in On the Origin of Spawns: where to find them and what to do there.">
+  <PageHeader eyebrow="The world" title="The voyage">
+    Follow Darwin. Find the wreck of his ship, take his notebook and his compass, and sail to the Galapagos. There, each isle has its own finches, and its own kind of each mob.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <ol class="route" aria-label="The voyage, step by step">
+      <li><a href="#beagle"><span class="n">1</span>Find the Beagle</a></li>
+      <li><a href="#galapagos"><span class="n">2</span>Sail to the Galapagos</a></li>
+      <li><a href="#finches"><span class="n">3</span>Collect the finches</a></li>
+    </ol>
+
+    <section class="part" id="beagle">
+      <h2>1. The wreck of the Beagle</h2>
+      <div class="two">
+        <div class="prose">
+          <p><strong>Where:</strong> in shallow ocean water near a beach. The Beagle is a large three-masted ship that lies on its side. It is about 1.5 times as long as a vanilla shipwreck. Its deck looks to the beach, and its masts lie in the water.</p>
+          <p><strong>What is in it:</strong> four chests.</p>
+          <ul>
+            <li><strong>The captain's chest</strong>, in the cabin under the stern windows: the notebook of C. Darwin, a spyglass, paper, and a compass that points to the Galapagos.</li>
+            <li><strong>The map chest</strong>, in the cabin with the chart table: shipwreck maps and loot, and sometimes field notes.</li>
+            <li><strong>Two supply chests</strong>, in the bow and the fore hold: ship supplies, and sometimes rare field notes.</li>
+          </ul>
+          <p>When you go into the wreck, you get the advancement <strong>{adv.on_the_voyage.title}</strong>.</p>
+          <p><strong>The notebook of C. Darwin</strong> has three pages of his field notes. A button opens your own notebook.</p>
+          <p><strong>The Beagle compass</strong> points to the nearest Galapagos in 6,400 blocks. If no Galapagos is near, it is a normal compass.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("beagle")} alt="The wreck of the Beagle on its side in shallow water, with its masts in the sea and a beach behind it" width="1280" height="720" loading="lazy" />
+          <figcaption><span class="no">Fig. 1.</span> The Beagle. The hull has holes, moss, and kelp.</figcaption>
+        </figure>
+      </div>
+      <div class="darwin">
+        {v.darwin.map((p) => (
+          <blockquote>
+            <p class="place">{p.place}</p>
+            <p>{p.text}</p>
+          </blockquote>
+        ))}
+      </div>
+    </section>
+
+    <section class="part" id="galapagos">
+      <h2>2. The Galapagos</h2>
+      <div class="two">
+        <div class="prose">
+          <p><strong>Where:</strong> in a deep ocean, 1,000 blocks or more from the center of the world. The Galapagos is rare. Follow the Beagle compass.</p>
+          <p><strong>What it is:</strong> a group of 3 to 5 small isles of tuff, basalt, sand, and dry grass, with water between them.</p>
+          <ul>
+            <li><strong>The main island</strong> has a crater at its top and the Naturalist's camp.</li>
+            <li><strong>Rock isles</strong> are high and steep. Each Galapagos has at least one. The vampire finch lives only here.</li>
+            <li><strong>Cactus isles</strong> are low and dry, with cactus.</li>
+            <li><strong>Scrub isles</strong> have low trees and bushes.</li>
+          </ul>
+          <p><strong>The Naturalist's camp:</strong> a tent with a Royal Society desk, a chest of field notes, a barrel of supplies, and a broken telescope. A sign on the desk says "C. D., 1835".</p>
+          <p>When you stand on an isle, you get the advancement <strong>{adv.galapagos_archipelago.title}</strong>.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("galapagos")} alt="A group of small isles in a blue sea: a large main island with a crater and smaller isles around it" width="1280" height="720" loading="lazy" />
+          <figcaption><span class="no">Fig. 2.</span> A Galapagos from the air. The main island is in the middle.</figcaption>
+        </figure>
+      </div>
+
+      <div class="two second">
+        <figure class="plate">
+          <img src={shot("galapagos-camp")} alt="The Naturalist's camp: a white tent with a desk, a campfire, and a telescope" width="1280" height="720" loading="lazy" />
+          <figcaption><span class="no">Fig. 3.</span> The Naturalist's camp on the main island.</figcaption>
+        </figure>
+        <div class="prose">
+          <h3>Each isle evolves alone</h3>
+          <p>Each isle has its own gene pool for each species that lives on it. These pools start from the pool of the ocean around them, with 3 random genes made common.</p>
+          <ul>
+            <li>They evolve <strong>3 times faster</strong> than the rest of the world.</li>
+            <li>No genes flow in or out. Finches do not fly over the sea.</li>
+          </ul>
+          <p>Thus each isle gets its own kind of zombie, spider, and finch. Kill one kind of mob on one isle, and see it change there and not on the next isle.</p>
+          <p>The notebook gets a <strong>Voyage</strong> chapter. Its Galapagos tab lists the isles that you visited, with a map and the finches of each isle.</p>
+        </div>
+      </div>
+      <figure class="plate book">
+        <img src={shot("book-galapagos")} alt="The Galapagos tab of the Voyage chapter: the isles that the player saw, a map of the main island, and the share of each finch" width="854" height="480" loading="lazy" />
+        <figcaption><span class="no">Fig. 4.</span> The Galapagos tab of the notebook.</figcaption>
+      </figure>
+    </section>
+
+    <section class="part" id="finches">
+      <h2>3. The finch</h2>
+      <div class="prose">
+        <p>The finch is a small passive bird. It lives in flocks of 3 to 6 in plains, savannas, forests, jungles, windswept hills, and stony shores, and on the Galapagos.</p>
+        <ul>
+          <li>It hops on the ground, sits on leaves and fences, and flies short distances. It flies away from players. Cats, ocelots, and foxes hunt it.</li>
+          <li>You cannot tame it. Hold seeds and it comes near you. Feed two finches seeds to breed them: wheat, melon, pumpkin, beetroot, or torchflower seeds, or a pitcher pod.</li>
+          <li>Its feathers are sooty, brown, streaked, olive, or, rarely, pale.</li>
+        </ul>
+        <p><strong>The beak is its gene.</strong> Each finch has one of 6 beaks. The name of a finch comes from its beak.</p>
+      </div>
+
+      <ul class="beaks">
+        {v.beaks.map((b) => {
+          const x = BEAK_TEXT[b.id];
+          return (
+            <li class="beak">
+              <img src={shot(`finch-${b.id.replace(/_beak$/, "").replace(/_/g, "-")}`)} alt={`A ${b.finch.toLowerCase()} from the side, with its ${b.name.toLowerCase()}`} width="480" height="480" loading="lazy" />
+              <div>
+                <h3>{b.finch}</h3>
+                <p class="fits">{x.fits}</p>
+                <p>{x.does}</p>
+                <p class="muted small">Breeds with {x.seeds} {x.seeds === 1 ? "seed" : "seeds"}.</p>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      <div class="two second">
+        <div class="prose">
+          <h3>The right beak in the right place</h3>
+          <p>A finch in a biome that its beak does not fit is hungry.</p>
+          <ul>
+            <li>A hungry finch needs one more seed to breed.</li>
+            <li>The cold hurts it 1.5 times as much.</li>
+            <li>A wild hungry finch can die of hunger at dawn.</li>
+            <li>A seed from you feeds it for 5 minutes.</li>
+          </ul>
+          <p>Each death of a hungry finch makes the beaks that fit the place more common. Over the days, the finches of each biome get the beak that fits it. This is natural selection, and you can watch it happen.</p>
+          <p>A baby takes the beak of one parent. Sometimes it takes a new beak from the pool of its place.</p>
+          <h3>The Finches tab</h3>
+          <p>When you see a finch with a new beak, the Finches tab of the Voyage chapter draws its head. See all 6 beaks to get the advancement <strong>{adv.variation_in_a_natural_state.title}</strong>. The vampire finch lives only on the Galapagos, so you must sail there to finish the plate.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-finches")} alt="The Finches tab of the notebook: a plate of the finch heads, with a question mark for each beak that the player did not see" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 5.</span> The Finches tab. Each beak that you saw has its drawing.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="advancements">
+      <h2>Advancements of the voyage</h2>
+      <ul class="advs">
+        {v.advancements.map((a) => (<li><strong>{a.title}</strong><span>{a.description}</span></li>))}
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .route { list-style: none; padding: 0; margin: var(--s-5) 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); font-family: var(--font-caps); }
+  .route a { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .route .n { display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border: 1px solid var(--border-strong); border-radius: 50%; }
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .two.second { margin-top: var(--s-7); }
+  .prose li + li { margin-top: var(--s-2); }
+  .prose h3 + p { margin-top: var(--s-2); }
+  .prose h3:not(:first-child) { margin-top: var(--s-5); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .plate.book { max-width: 854px; margin: var(--s-6) auto 0; }
+  .darwin { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--s-4); margin-top: var(--s-6); }
+  .darwin blockquote { margin: 0; padding: var(--s-4); background: var(--surface); border: 1px solid var(--border); font-style: italic; }
+  .darwin .place { font-style: normal; font-family: var(--font-caps); margin-bottom: var(--s-2); }
+  .beaks { list-style: none; padding: 0; margin: var(--s-6) 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-4); }
+  .beak { display: grid; grid-template-columns: 150px 1fr; gap: var(--s-4); align-items: start; padding: var(--s-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); margin: 0; }
+  .beak img { width: 150px; height: 150px; object-fit: cover; border: 1px solid var(--border); }
+  .beak h3 { margin: 0 0 var(--s-1); }
+  .beak .fits { font-family: var(--font-caps); margin: 0 0 var(--s-2); }
+  .beak p { margin: 0 0 var(--s-1); }
+  .advs { list-style: none; padding: 0; display: grid; gap: var(--s-2); max-width: var(--measure); }
+  .advs li { display: grid; grid-template-columns: 16em 1fr; gap: var(--s-3); margin: 0; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: 1fr; gap: var(--s-5); }
+    .advs li { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
