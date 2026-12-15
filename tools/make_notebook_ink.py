@@ -376,7 +376,11 @@ FAMILY_TREE = {
         "........####........",
     ],
     "line": [".#.", ".#.", ".#+", ".#.", "+#.", ".#.", ".#.", ".#+", ".#."],
+    # The mark after a perk that came from a mutation: a fork in red ink, as
+    # a branch of the tree that splits.
+    "mutation": ["r...r", ".r.r.", "..r..", "..r..", "..r.."],
 }
+
 
 FOSSILS = {
     "bone": ["#.....#", "##+++##", ".#+.+#.", "##+++##", "#.....#"],
