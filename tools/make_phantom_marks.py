@@ -446,8 +446,8 @@ def gnaw():
 def sleepless_bite():
     # Bruised, sleepless hide: soft patches of a violet bruise on the back
     # and the wing bases.
-    purple = Mark("#6A4A9A", alpha=190)
-    dark = Mark("#4A3470", alpha=200)
+    purple = Mark("#4A2E78", alpha=190)
+    dark = Mark("#2E1E50", alpha=200)
     for part, seed in ((BODY, 2401), (WING_BASE, 2402)):
         for x, y, f, col, row in pixels(part, ("top",)):
             n = noise100(x // 2, y // 2, seed)
