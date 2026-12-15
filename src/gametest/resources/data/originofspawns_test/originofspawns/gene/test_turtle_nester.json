@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "extra_eggs", "count": 2 }, { "type": "nest_guard" }, { "type": "hatch_rate", "multiplier": 2 }],
+	"downsides": [{ "type": "nest_time", "multiplier": 2 }],
+	"mutation_rate": 0
+}

@@ -33,4 +33,10 @@ public abstract class TurtleLayEggGoalMixin {
 		}
 		return placed;
 	}
+
+	@org.spongepowered.asm.mixin.injection.ModifyConstant(method = "tick",
+			constant = @org.spongepowered.asm.mixin.injection.Constant(intValue = 200))
+	private int originofspawns$nestTime(int ticks) {
+		return GeneFarm.nestTicks(turtle, ticks);
+	}
 }

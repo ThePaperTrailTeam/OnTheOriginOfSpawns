@@ -161,6 +161,7 @@
 		"MushroomCowMixin",
 		"PanicGoalInvoker",
 		"PanicGoalMixin",
+		"RemoveBlockGoalMixin",
 		"TamableAnimalMixin",
 		"TurtleAccessor",
 		"TurtleBreedGoalMixin",

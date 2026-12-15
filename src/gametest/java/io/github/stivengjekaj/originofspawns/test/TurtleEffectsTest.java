@@ -103,4 +103,40 @@ public class TurtleEffectsTest {
 				.find(helper.getLevel(), absolute).isEmpty(), "the nest is gone");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aNesterLaysMoreEggsInAGuardedNest(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Turtle mother = turtle(helper, new BlockPos(1, 1, 1), "test_turtle_nester");
+		helper.assertValueEqual(GeneFarm.nestTicks(mother, 200), 400, "two times as long to dig");
+		for (int x = 2; x < 7; x++) {
+			for (int z = 2; z < 7; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.SAND);
+			}
+		}
+		var eggs = net.minecraft.world.level.block.TurtleEggBlock.EGGS;
+		helper.setBlock(new BlockPos(4, 1, 4), Blocks.TURTLE_EGG.defaultBlockState().setValue(eggs, 3));
+		BlockPos pos = helper.absolutePos(new BlockPos(4, 1, 4));
+		mother.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.EGG_PARENTS,
+				io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents.ofEgg(mother, mother));
+		GeneFarm.onEggsLaid(mother, pos);
+		helper.assertValueEqual(level.getBlockState(pos).getValue(eggs), 4, "the first block is full");
+		int second = 0;
+		for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			var side = level.getBlockState(pos.relative(direction));
+			if (side.is(Blocks.TURTLE_EGG)) {
+				second += side.getValue(eggs);
+			}
+		}
+		helper.assertValueEqual(second, 1, "the fifth egg goes to a second block");
+		helper.assertValueEqual(GeneFarm.hatchRate(level, pos), 2.0F, "the eggs hatch two times as fast");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(4, 1, 4));
+		for (int i = 0; i < 2000; i++) {
+			level.getBlockState(pos).getBlock().stepOn(level, pos, level.getBlockState(pos), zombie);
+		}
+		helper.assertValueEqual(level.getBlockState(pos).getValue(eggs), 4, "a zombie does not break a guarded nest");
+		helper.assertTrue(GeneFarm.nestGuarded(level, pos, zombie), "a mob does not go to it");
+		helper.assertFalse(GeneFarm.nestGuarded(level, pos, PlayerPerksTest.player(helper)), "a player can break it");
+		helper.succeed();
+	}
 }

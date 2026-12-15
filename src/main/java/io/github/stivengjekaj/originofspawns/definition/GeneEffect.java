@@ -532,7 +532,11 @@ public sealed interface GeneEffect {
 			Map.entry("seed_spread", SeedSpread.CODEC),
 			Map.entry("den_cache", DenCache.CODEC),
 			Map.entry("sleep_longer", SleepLonger.CODEC),
-			Map.entry("light_sleep", LightSleep.CODEC)
+			Map.entry("light_sleep", LightSleep.CODEC),
+			Map.entry("extra_eggs", ExtraEggs.CODEC),
+			Map.entry("nest_guard", NestGuard.CODEC),
+			Map.entry("nest_time", NestTime.CODEC),
+			Map.entry("hatch_rate", HatchRate.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9333,6 +9337,63 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "light_sleep";
+		}
+	}
+
+	/**
+	 * A turtle lays the count of eggs more, with the chance. A block of turtle eggs holds 4 eggs, so the extra eggs go to
+	 * a second block next to the first. Values from the turtle design: Nesters 1 with 0.5, 1, and 2. Large Clutch: 2.
+	 */
+	record ExtraEggs(int count, float chance) implements GeneEffect {
+		public static final MapCodec<ExtraEggs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 8).fieldOf("count").forGetter(ExtraEggs::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(ExtraEggs::chance)
+		).apply(instance, ExtraEggs::new));
+
+		@Override
+		public String type() {
+			return "extra_eggs";
+		}
+	}
+
+	/**
+	 * Mobs do not target the eggs of the turtle, and a mob that walks on them does not break them. A player still breaks
+	 * them. Deep Nest of the turtle design.
+	 */
+	record NestGuard() implements GeneEffect {
+		public static final MapCodec<NestGuard> CODEC = MapCodec.unit(new NestGuard());
+
+		@Override
+		public String type() {
+			return "nest_guard";
+		}
+	}
+
+	/**
+	 * A turtle needs the multiplier times as long to dig its nest. Deep Nest of the turtle design: 2.
+	 */
+	record NestTime(float multiplier) implements GeneEffect {
+		public static final MapCodec<NestTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(NestTime::multiplier)
+		).apply(instance, NestTime::new));
+
+		@Override
+		public String type() {
+			return "nest_time";
+		}
+	}
+
+	/**
+	 * The eggs of a turtle hatch the multiplier times as fast. Sun Clutch of the turtle design: 2.
+	 */
+	record HatchRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<HatchRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(HatchRate::multiplier)
+		).apply(instance, HatchRate::new));
+
+		@Override
+		public String type() {
+			return "hatch_rate";
 		}
 	}
 }

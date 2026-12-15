@@ -18,7 +18,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Gives each turtle that hatches the parents of its nest, and forgets the nest when its eggs are gone.
+ * Gives each turtle that hatches the parents of its nest, forgets the nest when its eggs are gone, and lets the nest
+ * genes guard the eggs and change their hatch time.
  */
 @Mixin(TurtleEggBlock.class)
 public abstract class TurtleEggBlockMixin {
@@ -42,5 +43,30 @@ public abstract class TurtleEggBlockMixin {
 		if (level instanceof ServerLevel server) {
 			GeneFarm.forgetNest(server, pos);
 		}
+	}
+
+	@org.spongepowered.asm.mixin.injection.Inject(method = "canDestroyEgg", at = @At("RETURN"), cancellable = true)
+	private void originofspawns$guardNest(ServerLevel level, BlockPos pos, Entity entity,
+			org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> info) {
+		if (info.getReturnValueZ() && GeneFarm.nestGuarded(level, pos, entity)) {
+			info.setReturnValue(false);
+		}
+	}
+
+	@WrapOperation(method = "randomTick", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/level/block/TurtleEggBlock;shouldUpdateHatchLevel(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;)Z"))
+	private boolean originofspawns$hatchRate(TurtleEggBlock block, net.minecraft.world.level.Level level, BlockPos pos,
+			Operation<Boolean> original) {
+		if (original.call(block, level, pos)) {
+			return true;
+		}
+		// A hatch rate of 2 gives a second roll each time.
+		float rate = level instanceof ServerLevel server ? GeneFarm.hatchRate(server, pos) : 1.0F;
+		for (float extra = rate - 1.0F; extra > 0.0F; extra -= 1.0F) {
+			if (level.getRandom().nextFloat() < extra && original.call(block, level, pos)) {
+				return true;
+			}
+		}
+		return false;
 	}
 }

@@ -1724,9 +1724,70 @@ public final class GeneFarm {
 		}
 		Breeding.Parents parents = mother.getAttached(ModAttachments.EGG_PARENTS);
 		mother.removeAttached(ModAttachments.EGG_PARENTS);
-		if (parents != null) {
-			EggNests.get(level.getServer()).put(level, pos, parents, false, 1.0F);
+		List<GeneEffect> effects = GeneEffects.of(mother).toList();
+		boolean guarded = effects.stream().anyMatch(GeneEffect.NestGuard.class::isInstance);
+		float hatchRate = (float) effects.stream().filter(GeneEffect.HatchRate.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.HatchRate) effect).multiplier()).max().orElse(1.0);
+		List<net.minecraft.core.BlockPos> blocks = new ArrayList<>(List.of(pos));
+		int extra = 0;
+		for (GeneEffect effect : effects) {
+			if (effect instanceof GeneEffect.ExtraEggs eggs && mother.getRandom().nextFloat() < eggs.chance()) {
+				extra += eggs.count();
+			}
 		}
+		if (extra > 0) {
+			net.minecraft.core.BlockPos second = addEggs(level, pos, extra);
+			if (second != null) {
+				blocks.add(second);
+			}
+		}
+		if (parents != null) {
+			for (net.minecraft.core.BlockPos block : blocks) {
+				EggNests.get(level.getServer()).put(level, block, parents, guarded, hatchRate);
+			}
+		}
+	}
+
+	/**
+	 * Adds the eggs to the egg block at the place. The eggs over 4 go to a new egg block next to it, on sand.
+	 *
+	 * @return the place of the new egg block, or null
+	 */
+	public static net.minecraft.core.BlockPos addEggs(ServerLevel level, net.minecraft.core.BlockPos pos, int extra) {
+		var state = level.getBlockState(pos);
+		if (!state.is(net.minecraft.world.level.block.Blocks.TURTLE_EGG)) {
+			return null;
+		}
+		var eggs = net.minecraft.world.level.block.TurtleEggBlock.EGGS;
+		int total = state.getValue(eggs) + extra;
+		level.setBlockAndUpdate(pos, state.setValue(eggs, Math.min(4, total)));
+		if (total <= 4) {
+			return null;
+		}
+		for (net.minecraft.core.Direction direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+			net.minecraft.core.BlockPos side = pos.relative(direction);
+			if (level.getBlockState(side).isAir() && net.minecraft.world.level.block.TurtleEggBlock.onSand(level, side)) {
+				level.setBlockAndUpdate(side, net.minecraft.world.level.block.Blocks.TURTLE_EGG.defaultBlockState()
+						.setValue(eggs, Math.min(4, total - 4)));
+				return side;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Returns true if the nest at the place is guarded from the entity: the entity is not a player.
+	 */
+	public static boolean nestGuarded(ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Entity entity) {
+		return !(entity instanceof Player) && EggNests.get(level.getServer()).find(level, pos)
+				.map(EggNests.Entry::guarded).orElse(false);
+	}
+
+	/**
+	 * Returns the hatch rate of the nest at the place.
+	 */
+	public static float hatchRate(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return EggNests.get(level.getServer()).find(level, pos).map(EggNests.Entry::hatchRate).orElse(1.0F);
 	}
 
 	/**
@@ -1749,5 +1810,18 @@ public final class GeneFarm {
 		if (!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.TURTLE_EGG)) {
 			EggNests.get(level.getServer()).remove(level, pos);
 		}
+	}
+
+	/**
+	 * Returns the time that the mob needs to dig its nest, times its nest time multipliers.
+	 */
+	public static int nestTicks(Mob mob, int ticks) {
+		double result = ticks;
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.NestTime time) {
+				result *= time.multiplier();
+			}
+		}
+		return (int) Math.round(result);
 	}
 }
