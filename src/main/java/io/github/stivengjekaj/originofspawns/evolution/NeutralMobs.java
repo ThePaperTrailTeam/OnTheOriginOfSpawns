@@ -50,8 +50,23 @@ public final class NeutralMobs {
 	 * Returns true if the mob is out of the pool: it is tame, or it is an iron golem that a player built. Such a mob
 	 * gets no new genes, and its death and its kills do not count in the pool.
 	 */
+	/**
+	 * The species with no pool, such as the mule. A mob of such a species gets genes only from its parents, and its
+	 * death does not count.
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> NO_POOL = net.minecraft.tags.TagKey.create(
+			net.minecraft.core.registries.Registries.ENTITY_TYPE,
+			net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns", "no_pool"));
+
+	/**
+	 * Returns true if the species of the entity has no pool.
+	 */
+	public static boolean hasNoPool(Entity entity) {
+		return entity.getType().builtInRegistryHolder().is(NO_POOL);
+	}
+
 	public static boolean outsidePool(Entity entity) {
-		return isTame(entity) || entity.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PEDIGREE)
+		return isTame(entity) || hasNoPool(entity) || entity.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PEDIGREE)
 				|| isNeutralFighter(entity) && entity instanceof IronGolem golem && golem.isPlayerCreated();
 	}
 

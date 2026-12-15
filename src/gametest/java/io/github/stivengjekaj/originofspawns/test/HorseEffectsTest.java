@@ -160,4 +160,20 @@ public class HorseEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aMuleTakesTheGenesOfItsParentsAndHasNoPool(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Horse mare = horse(helper, new BlockPos(2, 1, 2), "test_horse_bolt");
+		var jack = MountEffectsTest.mob(helper, EntityTypes.DONKEY, new BlockPos(3, 1, 2), "test_horse_bolt");
+		mare.spawnChildFromBreeding(level, jack);
+		var mules = level.getEntitiesOfClass(net.minecraft.world.entity.animal.equine.Mule.class, mare.getBoundingBox().inflate(3.0), m -> true);
+		helper.assertValueEqual(mules.size(), 1, "a horse and a donkey make a mule");
+		var genes = mules.getFirst().getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES);
+		helper.assertTrue(genes != null && !genes.genes().isEmpty(), "the mule takes genes from its parents");
+		var wild = EntityTypes.MULE.spawn(level, helper.absolutePos(new BlockPos(5, 1, 5)), net.minecraft.world.entity.EntitySpawnReason.SPAWN_ITEM_USE);
+		helper.assertFalse(wild.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES), "a mule from an egg gets no genes");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.NeutralMobs.outsidePool(wild), "a mule is out of the pool");
+		helper.succeed();
+	}
 }

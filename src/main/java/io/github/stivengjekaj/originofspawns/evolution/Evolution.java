@@ -195,7 +195,8 @@ public final class Evolution {
 		boolean bred = mob.getAttached(ModAttachments.SPAWN_REASON) == EntitySpawnReason.BREEDING;
 		if (!mob.hasAttached(ModAttachments.GENES) && (bred || !NeutralMobs.outsidePool(mob))) {
 			// A bred baby takes the genes of its parents. With no parents in the world, it takes genes from the pool.
-			if (!(bred && Breeding.inheritGenes(mob, level))) {
+			// A species with no pool, such as the mule, gets genes only from its parents.
+			if (!(bred && Breeding.inheritGenes(mob, level)) && !NeutralMobs.hasNoPool(mob)) {
 				rollGenes(mob, level);
 			}
 			// A baby of a named line joins the line, with its genes.
