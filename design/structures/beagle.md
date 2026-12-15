@@ -4,8 +4,10 @@ This document defines the Beagle shipwreck structure.
 [milestone-9.md](../milestone-9.md) gives its rules.
 All values are first drafts. The beta stage balances them.
 
-The Beagle is a shipwreck variant: a three-masted ship that lies on its side
-in shallow water near a beach. It is larger than the vanilla wrecks. The
+The Beagle is a shipwreck variant: a three-masted ship with its bow deep in
+the sand of a shallow sea near a beach. The hull tilts about 45 degrees. The
+stern and a broken mast stand up out of the water, so a player sees the
+wreck from far. It is larger than the vanilla wrecks. The
 captain's cabin holds the first Beagle Notebook, with the name "C. Darwin",
 and a compass that points to the nearest Galapagos.
 
@@ -22,7 +24,8 @@ copper sheets covered its hull under the water line.
 | Biomes | Ocean, lukewarm ocean, warm ocean, and cold ocean, near a beach |
 | Rarity | At most one in 2,000 blocks |
 | Size of the hull | 42 blocks long, 11 blocks wide, 10 blocks from keel to deck |
-| Size as it lies | 42 blocks long, 13 blocks across the ground, and 11 blocks high, with the masts out to 26 blocks to one side |
+| Size as it lies | About 31 blocks long on the ground, 11 blocks wide, and 37 blocks from the buried bow to the top of the stern. The stump of the mizzenmast goes 7 blocks higher |
+| Buried part | The bow and the first 10 blocks of the hull are under the sea floor |
 | Water depth | 4 to 9 blocks |
 | Chests | 4: the captain's chest, the map chest, and 2 supply chests |
 | Advancement | "On the Voyage", at the first visit |
@@ -36,16 +39,32 @@ copper sheets covered its hull under the water line.
 - The sea floor at the start must be 4 to 9 blocks under the sea. The
   structure tries 8 places in the chunk, and it does not generate when no
   place fits.
-- The ship lies with its keel to the sea and its deck to the beach. Thus, a
-  player on the beach sees the deck and the open hatches.
+- The bow points away from the beach, down into the sea floor. The stern
+  points to the beach. Thus, a player on the beach sees the stern windows
+  high over the water, and the deck that slopes down into the sea.
+- The sea floor under the bow must be sand, gravel, or clay. The structure
+  turns the blocks round the buried bow into sand.
 - The Beagle has no distance from the world spawn, so a new player can find
   it early.
 
 ## Layout
 
-The ship lies on its port side. Thus, the port side of the hull is the floor
-of each room, and the deck is a wall that looks to the beach. The vanilla
-shipwrecks also have wrecks on their side.
+The ship stands upright on its keel, but it tilts about 45 degrees, with the
+bow down. Each block of the hull to the stern is one block higher, so the
+deck and the floors are slopes of 1 to 1. The vanilla shipwrecks are flat or
+on their side, so this pose makes the Beagle easy to tell apart.
+
+    Side view of the wreck, not to scale. The beach is on the right.
+
+                                    | <- broken mizzenmast
+                              ___  /
+                            /  C ]/   <- stern windows, captain's cabin (C)
+                          /  P  /     <- poop cabin (P)
+                   ~~~~~/~~~~~~/~~~~~~~ sea level
+                      / main  /
+                    / fore  /
+       sea floor  / ______/
+       ==========/bow====/==========  <- the bow is in the sand
 
     Side view of the ship before the wreck, not to scale.
     The bow is on the left.
@@ -71,11 +90,12 @@ shipwrecks also have wrecks on their side.
 
 | Mast | Place from the bow | Height above the deck | As it lies |
 |---|---|---|---|
-| Foremast | Block 10 | 22 | Broken at 8 blocks. The broken part lies in the water, 14 blocks long |
-| Mainmast | Block 22 | 26 | Whole. It lies on the water, and its top rests on the sea floor |
-| Mizzenmast | Block 33 | 18 | Broken at 5 blocks. Only the stump stays |
+| Foremast | Block 10 | 22 | Broken at the deck. The mast lies on the sea floor beside the hull, 20 blocks long |
+| Mainmast | Block 22 | 26 | Broken at 6 blocks. The stump stands in the water. The top part lies across the deck, down the slope |
+| Mizzenmast | Block 33 | 18 | Broken at 10 blocks. The stump stands up from the high stern, out of the water, with one yard and a torn sail. It is the landmark of the wreck |
 
-- The masts point to the beach, out of the deck side.
+- Each mast leans with the hull: 45 degrees from the vertical, with its top
+  to the bow.
 - Each mast has 1 or 2 yards of stripped spruce logs, 9 blocks long, across
   the mast.
 - Torn sails hang from the yards: white wool and white carpet, with gaps.
@@ -97,29 +117,35 @@ shipwrecks also have wrecks on their side.
 
 - The wreck removes 15% of the blocks of the hull at random, as the vanilla
   wrecks do. It does not remove blocks of the captain's cabin.
-- A hole of 5 x 4 blocks is in the hull of the main hold, on the deck side.
-  It is the main way in.
-- The water fills the parts under the sea level. Kelp and seagrass grow round
-  the ship.
+- A hole of 5 x 4 blocks is in the hull of the main hold, at the sea level,
+  on the side to the beach. It is the main way in.
+- The water fills the parts under the sea level. The parts over it are dry.
+  Kelp and seagrass grow round the ship.
+- Sand fills the forecastle up to the bow end of the fore hold.
 
 ## Rooms
 
-All rooms have their floor on the port hull, as the ship lies.
+All rooms tilt with the hull. Each room has its floor as a slope of spruce
+stairs, and one flat ledge of spruce slabs at its stern wall, 2 blocks deep,
+for the furniture. The loose cargo slid to the bow end of each room.
 
 ### Forecastle
 
-- The anchor chain runs out of the bow: a line of chains to an anvil on the
-  sea floor, the anchor.
-- 1 supply chest, 2 barrels, cobwebs.
+- The sand fills most of it. Only its stern end is open, under the water.
+- The anchor chain runs out of the hull: a line of chains to an anvil
+  that is half in the sand, the anchor.
+- 1 supply chest, half in the sand, 2 barrels, cobwebs.
 
 ### Fore hold
 
-- Barrels in rows, some broken. Hay bales. A supply chest.
+- Under the water. Barrels and hay bales lie in a heap at its bow end,
+  some broken. A supply chest.
 
 ### Main hold
 
 - The base of the mainmast, the hole in the hull, and the main hatch.
-- Iron bars and barrels. Water fills half of it.
+- Iron bars and barrels. Water fills its lower half. A ladder of spruce
+  stairs goes up the slope to the poop cabin.
 
 ### Poop cabin
 
@@ -215,7 +241,7 @@ Then 1 to 2 rolls from this pool:
 | Need | Used by |
 |---|---|
 | The ship templates: the hull, the rooms, and the masts, from a script | Layout |
-| The rotation on the port side, and the 15% of removed blocks | Layout |
+| The tilt of 45 degrees with the bow down, the buried bow, and the 15% of removed blocks | Layout |
 | A placement near a beach, in water of 4 to 9 blocks | Placement |
 | The four loot tables | Loot |
 | The first Beagle Notebook: an author name and 3 extra pages | Loot |
