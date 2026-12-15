@@ -1850,9 +1850,13 @@ counters the pressure that killed the most mobs of the world in the last 7
 days. The world needs 50 weighted deaths first, and the first dragon gets no
 gene.
 
-A player takes part in the defeat of a boss when the player is in 64 blocks
-at the defeat, or hurt the boss last. The notebook then has a Lineage tab
-for that boss, with all fights of the boss in the world.
+A fight starts when a player hurts a boss. The boss wins the fight when it
+lives and no player that hurt it is alive in 128 blocks for 60 seconds, or
+when it unloads or despawns. A won fight does not raise the level.
+
+A player takes part in a fight when the player hurt the boss, or is in 64
+blocks at its defeat. The notebook then has a Lineage tab for that boss,
+with all fights of the boss in the world: Fell or Won.
 
 ## Kin
 
@@ -1962,7 +1966,7 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/pool_history.dat` | One sample of each pool for each of the last 60 in-game days, with the days when the species was extinct |
 | `data/originofspawns/split_days.dat` | The first day that a mob of each family spawned in each category |
 | `data/originofspawns/player_days.dat` | The day of now for the daily pressure of the players, and what each player did in it |
-| `data/originofspawns/lineage.dat` | The lineage level of each boss, each fight that a boss lost, with its day, its level, its genes, its world gene, and its family, and the bosses in whose defeat each player took part |
+| `data/originofspawns/lineage.dat` | The lineage level of each boss, each fight of a boss, with its day, its level, its genes, its world gene, its family, and if the boss won, and the bosses in whose defeat each player took part |
 | `data/originofspawns/boss_death_log.dat` | The mob deaths of each day by pressure, for the world gene of a boss |
 | `data/originofspawns/red_queen.dat` | The Red Queen meter: the counts of each day, the filled perk slots of each player, the meter, its history and the state of each dawn for 30 days, and the state now |
 | `data/originofspawns/player_lineages.dat` | Lineage mode of the world, and the lineages of each player with each generation: the days, the inherited gene, the perks, the mutations, the perks that went on, and the cause of death |
