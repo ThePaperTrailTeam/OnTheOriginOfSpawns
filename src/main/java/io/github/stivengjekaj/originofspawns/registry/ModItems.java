@@ -45,6 +45,10 @@ public final class ModItems {
 			new io.github.stivengjekaj.originofspawns.museum.SpecimenJarItem(ModBlocks.SPECIMEN_JAR,
 					new Item.Properties().setId(SPECIMEN_JAR_KEY).stacksTo(16).useBlockDescriptionPrefix()));
 
+	public static final ResourceKey<Item> DISPLAY_CASE_KEY = ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("display_case"));
+	public static final Item DISPLAY_CASE = Registry.register(BuiltInRegistries.ITEM, DISPLAY_CASE_KEY,
+			new net.minecraft.world.item.BlockItem(ModBlocks.DISPLAY_CASE, new Item.Properties().setId(DISPLAY_CASE_KEY).useBlockDescriptionPrefix()));
+
 	public static final ResourceKey<Item> FINCH_SPAWN_EGG_KEY =
 			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("finch_spawn_egg"));
 	public static final Item FINCH_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, FINCH_SPAWN_EGG_KEY,
@@ -69,6 +73,7 @@ public final class ModItems {
 			output.accept(FIELD_NOTES);
 			output.accept(RARE_FIELD_NOTES);
 			output.accept(SPECIMEN_JAR);
+			output.accept(DISPLAY_CASE);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL).register(output -> output.accept(DESK));
 		CreativeModeTabEvents.modifyOutputEvent(SPAWN_EGGS).register(output -> output.accept(FINCH_SPAWN_EGG));

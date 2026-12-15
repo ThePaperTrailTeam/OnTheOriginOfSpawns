@@ -44,6 +44,14 @@ public final class ModBlocks {
 			Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("specimen_jar"),
 					new BlockEntityType<>(io.github.stivengjekaj.originofspawns.museum.SpecimenJarBlockEntity::new, Set.of(SPECIMEN_JAR)));
 
+	public static final ResourceKey<Block> DISPLAY_CASE_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("display_case"));
+	public static final Block DISPLAY_CASE = Registry.register(BuiltInRegistries.BLOCK, DISPLAY_CASE_KEY,
+			new io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlock(BlockBehaviour.Properties.of().setId(DISPLAY_CASE_KEY)
+					.strength(0.6F).sound(SoundType.GLASS).noOcclusion()));
+	public static final BlockEntityType<io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlockEntity> DISPLAY_CASE_ENTITY =
+			Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("display_case"),
+					new BlockEntityType<>(io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlockEntity::new, Set.of(DISPLAY_CASE)));
+
 	private ModBlocks() {
 	}
 

@@ -47,6 +47,7 @@
 	"message.originofspawns.finch.new_beak": "A new beak for my plate: the %s.",
 	"item.originofspawns.beagle_notebook": "Beagle Notebook",
 	"block.originofspawns.specimen_jar": "Specimen Jar",
+	"block.originofspawns.display_case": "Display Case",
 	"item.originofspawns.specimen_jar.water": "Specimen Jar of Water",
 	"item.originofspawns.specimen_jar.mob": "Specimen Jar: %s",
 	"item.originofspawns.specimen_jar.caught": "Caught on day %1$s, in %2$s",
