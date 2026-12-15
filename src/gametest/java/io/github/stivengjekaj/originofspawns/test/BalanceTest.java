@@ -76,7 +76,13 @@ public class BalanceTest {
 	}
 
 	/**
-	 * Runs a wild herd of each bred species, and the social events of the villagers and the traders, and writes the days of adaptation to build/balance/habitat.md.
+	 * The wild species of milestone 6 with a pool of their own, for the habitat report.
+	 */
+	static final List<String> WILD = List.of("cod", "salmon", "tropical_fish", "pufferfish", "squid", "glow_squid", "bat",
+			"parrot", "allay");
+
+	/**
+	 * Runs a wild herd of each bred and wild species, and the social events of the villagers and the traders, and writes the days of adaptation to build/balance/habitat.md.
 	 */
 	@GameTest(maxTicks = 1_000_000)
 	public void writeTheHabitatReport(GameTestHelper helper) {
@@ -99,6 +105,28 @@ public class BalanceTest {
 		out.append('\n');
 		long seed = 1L;
 		for (String name : BRED) {
+			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name));
+			var run = simulation.wildRun(type, seed++);
+			out.append("| ").append(name).append(" |");
+			for (String pressure : BalanceSimulation.HABITAT) {
+				if (!run.weights().containsKey(pressure)) {
+					out.append(" - |");
+				} else {
+					int day = run.adaptedDays().get(pressure);
+					out.append(' ').append(day < 0 ? "none" : "day " + day)
+							.append(String.format(java.util.Locale.ROOT, " (%.0f%%, %.0f%%)", run.weights().get(pressure) * 100.0F,
+									run.finalShare().get(pressure) * 100.0F))
+							.append(" |");
+				}
+			}
+			out.append('\n');
+		}
+		out.append("\n## Wild species\n\nThe wild species of milestone 6 live in the same way.\n\n| Species |");
+		BalanceSimulation.HABITAT.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
+		out.append("\n|---|");
+		BalanceSimulation.HABITAT.forEach(pressure -> out.append("---|"));
+		out.append('\n');
+		for (String name : WILD) {
 			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name));
 			var run = simulation.wildRun(type, seed++);
 			out.append("| ").append(name).append(" |");
