@@ -3308,6 +3308,57 @@ TROPICAL_B_CUBES = [
     ("top_fin", (20, 11), (0, -4, 0), (0, 4, 6), False),
     ("bottom_fin", (20, 21), (0, 0, 0), (0, 4, 6), False),
 ]
+# The pufferfish, from PufferfishBigModel, PufferfishMidModel, and
+# PufferfishSmallModel. The 3 puff states share one texture. The spines
+# and the fins are flat boxes, each on its own bone.
+PUFFERFISH_FAMILIES = {
+    "swellers": ["quick_puff", "long_puff"], "venomspines": ["deep_sting", "nerve_toxin"],
+    "glarers": ["warning_yellow", "bright_spines"], "rockhiders": ["sand_rest", "coral_nook"],
+    "tidedrifters": ["air_gulp", "warm_drift"],
+}
+PUFFERFISH_BIG = [
+    ("body", (0, 0), (-4, -8, -4), (8, 8, 8), False, (0, 22, 0)),
+    ("right_blue_fin", (24, 0), (-2, 0, -1), (2, 1, 2), False, (-4, 15, -2)),
+    ("left_blue_fin", (24, 3), (0, 0, -1), (2, 1, 2), False, (4, 15, -2)),
+    ("top_front_fin", (15, 17), (-4, -1, 0), (8, 1, 0), False, (0, 14, -4, 45, 0, 0)),
+    ("top_middle_fin", (14, 16), (-4, -1, 0), (8, 1, 1), False, (0, 14, 0)),
+    ("top_back_fin", (23, 18), (-4, -1, 0), (8, 1, 0), False, (0, 14, 4, -45, 0, 0)),
+    ("right_front_fin", (5, 17), (-1, -8, 0), (1, 8, 0), False, (-4, 22, -4, 0, -45, 0)),
+    ("left_front_fin", (1, 17), (0, -8, 0), (1, 8, 0), False, (4, 22, -4, 0, 45, 0)),
+    ("bottom_front_fin", (15, 20), (-4, 0, 0), (8, 1, 0), False, (0, 22, -4, -45, 0, 0)),
+    ("bottom_middle_fin", (15, 20), (-4, 0, 0), (8, 1, 0), False, (0, 22, 0)),
+    ("bottom_back_fin", (15, 20), (-4, 0, 0), (8, 1, 0), False, (0, 22, 4, 45, 0, 0)),
+    ("right_back_fin", (9, 17), (-1, -8, 0), (1, 8, 0), False, (-4, 22, 4, 0, 45, 0)),
+    ("left_back_fin", (9, 17), (0, -8, 0), (1, 8, 0), False, (4, 22, 4, 0, -45, 0)),
+]
+PUFFERFISH_MID = [
+    ("body", (12, 22), (-2.5, -5, -2.5), (5, 5, 5), False, (0, 22, 0)),
+    ("right_blue_fin", (24, 0), (-2, 0, 0), (2, 0, 2), False, (-2.5, 18, -1.5)),
+    ("left_blue_fin", (24, 3), (0, 0, 0), (2, 0, 2), False, (2.5, 18, -1.5)),
+    ("top_front_fin", (19, 17), (-2.5, -1, 0), (5, 1, 0), False, (0, 17, -2.5, 45, 0, 0)),
+    ("top_back_fin", (11, 17), (-2.5, -1, 0), (5, 1, 0), False, (0, 17, 2.5, -45, 0, 0)),
+    ("right_front_fin", (5, 17), (-1, -5, 0), (1, 5, 0), False, (-2.5, 22, -2.5, 0, -45, 0)),
+    ("right_back_fin", (9, 17), (-1, -5, 0), (1, 5, 0), False, (-2.5, 22, 2.5, 0, 45, 0)),
+    ("left_back_fin", (1, 17), (0, -5, 0), (1, 5, 0), False, (2.5, 22, 2.5, 0, -45, 0)),
+    ("left_front_fin", (1, 17), (0, -5, 0), (1, 5, 0), False, (2.5, 22, -2.5, 0, 45, 0)),
+    ("bottom_back_fin", (18, 20), (0, 0, 0), (5, 1, 0), False, (-2.5, 22, 2.5, 45, 0, 0)),
+    ("bottom_front_fin", (17, 19), (-2.5, 0, 0), (5, 1, 1), False, (0, 22, -2.5, -45, 0, 0)),
+]
+PUFFERFISH_SMALL = [
+    ("body", (0, 27), (-1.5, -2, -1.5), (3, 2, 3), False, (0, 23, 0)),
+    ("right_eye", (24, 6), (-1.5, 0, -1.5), (1, 1, 1), False, (0, 20, 0)),
+    ("left_eye", (28, 6), (0.5, 0, -1.5), (1, 1, 1), False, (0, 20, 0)),
+    ("back_fin", (-3, 0), (-1.5, 0, 0), (3, 0, 3), False, (0, 22, 1.5)),
+    ("right_fin", (25, 0), (-1, 0, 0), (1, 0, 2), False, (-1.5, 22, -1.5)),
+    ("left_fin", (25, 0), (0, 0, 0), (1, 0, 2), False, (1.5, 22, -1.5)),
+]
+for key, parts in (("pufferfish", PUFFERFISH_BIG), ("pufferfish_mid", PUFFERFISH_MID),
+                   ("pufferfish_small", PUFFERFISH_SMALL)):
+    add_bred(key, "assets/minecraft/textures/entity/fish/pufferfish.png", [p[:5] for p in parts],
+             {p[0]: p[5] for p in parts}, (14, -8, 28, 26), FISH_CLOSEUP, PUFFERFISH_FAMILIES,
+             wild_extra(PUFFERFISH_FAMILIES), FISH_VIEWS)
+    NOCULL.add(key)
+
 # The previews show 4 tropical fish: 2 of each shape, with other patterns
 # and colors.
 for key, look in (("tropical_fish", "a:1:orange:white"), ("tropical_fish_a4", "a:4:cyan:yellow"),
