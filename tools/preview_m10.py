@@ -206,6 +206,28 @@ def lab_sheet():
     save(row_sheet(rows, "lab"), "lab")
 
 
+@sheet("fossils")
+def fossils_sheet():
+    folder = os.path.join(ASSETS, "textures/item/fossil")
+    names = sorted(n[:-4] for n in os.listdir(folder) if n.endswith(".png") and "_last" not in n
+                   and "_boundary" not in n)
+    rows, row = [], []
+    for name in names:
+        for kind in ("", "_last", "_boundary"):
+            im = Image.open(os.path.join(folder, name + kind + ".png")).convert("RGBA")
+            big = im.resize((64, 64), Image.NEAREST)
+            row.append((name if not kind else "", big))
+        for kind in ("", "_last", "_boundary"):
+            im = Image.open(os.path.join(folder, name + kind + ".png")).convert("RGBA")
+            row.append(("", gray(im).resize((32, 32), Image.NEAREST)))
+        if len(row) >= 24:
+            rows.append(row)
+            row = []
+    if row:
+        rows.append(row)
+    save(row_sheet(rows, "fossil icons: fossil, last, boundary, then the same in gray at 2x"), "fossils")
+
+
 # Each block in the world, next to its vanilla base: (label, model, vanilla
 # base model, the model state turns).
 WORLD = []
