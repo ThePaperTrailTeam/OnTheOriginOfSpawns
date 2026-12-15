@@ -3126,6 +3126,31 @@ BRED_INNER["sulfur_cube"] = ("assets/minecraft/textures/entity/sulfur_cube/sulfu
                              [("body", (0, 36), (-8, -8, -8), (16, 16, 16), False)])
 
 
+# The villager, from VillagerModel: the illager head with a nose, a body
+# with a jacket over it, the crossed arms, and legs. The hat and its rim are
+# for the professions that wear a hat. The texture is a stack of 3 layers: the
+# skin, the type of the biome, and the profession. The previews of the
+# villager put the layers together before they draw it.
+VILLAGER_FAMILIES = {
+    "tillers": ["green_thumb", "full_harvest", "bulk_buyer", "herd_keeper", "seed_saver", "smokehouse"],
+    "smiths": ["forge_arm", "golem_caller", "tempered_steel", "door_bar", "mail_shirt", "bell_ringer"],
+    "scholars": ["bookworm", "map_reader", "herb_healer", "cure_lore", "archivist", "star_chart"],
+    "crafters": ["fine_fletching", "supple_leather", "haggler", "market_day", "peddler", "trap_maker"],
+    "wanderers": ["quick_feet", "hide_away", "lucky_find", "strange_tales", "hard_knocks", "second_chance"],
+}
+VILLAGER_EXTRA = bred_extra(VILLAGER_FAMILIES, {
+    "tillers": ["green_thumb", "bulk_buyer"], "smiths": ["forge_arm", "mail_shirt"],
+    "scholars": ["bookworm", "herb_healer"], "crafters": ["haggler", "market_day"],
+    "wanderers": ["quick_feet", "hard_knocks"],
+}, "wanderers")
+VILLAGER_PIVOTS = dict(VINDICATOR_PIVOTS, hat_rim=(0, 0, 0, -90, 0, 0))
+VILLAGER_HAT = [("head", (32, 0), (-4, -10, -4), (8, 10, 8), False, 0.51)]
+VILLAGER_RIM = [("hat_rim", (30, 47), (-8, -8, -6), (16, 16, 1), False)]
+add_bred("villager", "assets/minecraft/textures/entity/villager/villager.png", VINDICATOR_CUBES + VILLAGER_RIM,
+         VILLAGER_PIVOTS, (11, 13, 22, 39), ((26, 40), (0, 5)), VILLAGER_FAMILIES, VILLAGER_EXTRA,
+         [(-35, 15), (145, 20), (-90, 5)], PILLAGER_COAT + VILLAGER_HAT)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
