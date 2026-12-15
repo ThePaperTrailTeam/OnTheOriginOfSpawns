@@ -25,16 +25,144 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 
 /**
- * The world part of the notebook: the world history, the markers of the events on the species pages, and the local
- * pools.
+ * The world part of the notebook: the world history, the markers of the events on the species pages, the local pools,
+ * the arms races that the player can see, and the parasites that the player saw.
+ *
+ * @param unseenRaces the races of species that the player has not both observed
  */
-public record WorldPages(List<HistoryEntry> history, List<Marker> markers, List<Local> locals) {
+public record WorldPages(List<HistoryEntry> history, List<Marker> markers, List<Local> locals, List<Race> races,
+		int unseenRaces, List<Parasite> parasites) {
 	/** The keys of the notebook. */
 	public static final String KEYS = "screen.originofspawns.notebook.";
 	/** A pool shows this many markers at most. */
 	public static final int MAX_MARKERS = 2;
 
-	public static final WorldPages NONE = new WorldPages(List.of(), List.of(), List.of());
+	public static final WorldPages NONE = new WorldPages(List.of(), List.of(), List.of(), List.of(), 0, List.of());
+
+	public WorldPages(List<HistoryEntry> history, List<Marker> markers, List<Local> locals) {
+		this(history, markers, locals, List.of(), 0, List.of());
+	}
+
+	/**
+	 * An arms race for the notebook.
+	 *
+	 * @param end the day of the end, or -1 for an active race
+	 * @param leads the lead of each day, from -100 to 100
+	 * @param killerGenes the 3 killer genes with the most rise
+	 * @param preyGenes the prey genes that counter predators, in the pool now
+	 */
+	public record Race(Identifier killer, Identifier prey, BiomeCategory category, long start, long end, int kills,
+			List<Integer> leads, List<Identifier> killerGenes, List<Identifier> preyGenes) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, Race> STREAM_CODEC = StreamCodec.composite(
+				Identifier.STREAM_CODEC.cast(), Race::killer,
+				Identifier.STREAM_CODEC.cast(), Race::prey,
+				NotebookPayload.Entry.CATEGORY_CODEC, Race::category,
+				ByteBufCodecs.VAR_LONG.cast(), Race::start,
+				ByteBufCodecs.VAR_LONG.cast(), Race::end,
+				ByteBufCodecs.VAR_INT.cast(), Race::kills,
+				ByteBufCodecs.VAR_INT.apply(ByteBufCodecs.list()).cast(), Race::leads,
+				Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).cast(), Race::killerGenes,
+				Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).cast(), Race::preyGenes,
+				Race::new);
+
+		public boolean active() {
+			return end < 0L;
+		}
+
+		public int lead() {
+			return leads.isEmpty() ? 0 : leads.getLast();
+		}
+	}
+
+	/**
+	 * A parasite kind that the player saw.
+	 *
+	 * @param seenOn the host species where the player saw it
+	 * @param shares the share of the mobs with the parasite in each pool of a seen host, from the deaths of the last 3
+	 *        days
+	 */
+	public record Parasite(String kind, List<Identifier> seenOn, List<Share> shares) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, Parasite> STREAM_CODEC = StreamCodec.composite(
+				ByteBufCodecs.STRING_UTF8.cast(), Parasite::kind,
+				Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).cast(), Parasite::seenOn,
+				Share.STREAM_CODEC.apply(ByteBufCodecs.list()), Parasite::shares,
+				Parasite::new);
+	}
+
+	/**
+	 * The share of the mobs of a pool with a parasite, and the genes of the species that resist it.
+	 */
+	public record Share(Identifier species, BiomeCategory category, float share, List<Identifier> resist) {
+		public static final StreamCodec<RegistryFriendlyByteBuf, Share> STREAM_CODEC = StreamCodec.composite(
+				Identifier.STREAM_CODEC.cast(), Share::species,
+				NotebookPayload.Entry.CATEGORY_CODEC, Share::category,
+				ByteBufCodecs.FLOAT.cast(), Share::share,
+				Identifier.STREAM_CODEC.apply(ByteBufCodecs.list()).cast(), Share::resist,
+				Share::new);
+	}
+
+	/**
+	 * Returns the pages with the arms races and the parasites for the player.
+	 */
+	public WorldPages withPlayer(MinecraftServer server, net.minecraft.server.level.ServerPlayer player) {
+		var observed = io.github.stivengjekaj.originofspawns.player.PlayerEvolution.of(player).notes.observed();
+		var pools = io.github.stivengjekaj.originofspawns.evolution.GenePools.get(server);
+		var genes = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		var predator = net.minecraft.resources.ResourceKey.create(io.github.stivengjekaj.originofspawns.registry.ModRegistries.PRESSURE,
+				io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("predator"));
+		List<Race> shown = new ArrayList<>();
+		int unseen = 0;
+		var armsRaces = io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.get(server);
+		long day = Evolution.today(server);
+		for (var race : armsRaces.races()) {
+			var pair = race.pair();
+			if (!observed.containsKey(pair.killer()) || !observed.containsKey(pair.prey())) {
+				unseen++;
+				continue;
+			}
+			List<Identifier> preyGenes = new ArrayList<>();
+			for (var entry : genes.entrySet()) {
+				if (entry.getValue().counters(predator) && entry.getValue().species().stream().anyMatch(holder ->
+						net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.value()).equals(pair.prey()))) {
+					preyGenes.add(entry.getKey().identifier());
+				}
+			}
+			preyGenes.sort(null);
+			shown.add(new Race(pair.killer(), pair.prey(), pair.category(), race.start(), race.end(),
+					armsRaces.kills(pair, day), race.leads(),
+					io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.leadGenes(pools, race), preyGenes));
+		}
+		var parasitePressure = net.minecraft.resources.ResourceKey.create(
+				io.github.stivengjekaj.originofspawns.registry.ModRegistries.PRESSURE,
+				io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("parasite"));
+		var counts = io.github.stivengjekaj.originofspawns.evolution.ParasiteCounts.get(server);
+		List<Parasite> parasites = new ArrayList<>();
+		var seen = player.getAttachedOrElse(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PARASITES_SEEN,
+				Map.of());
+		for (var kind : io.github.stivengjekaj.originofspawns.evolution.Parasites.Kind.values()) {
+			List<String> hosts = seen.getOrDefault(kind.getSerializedName(), List.of());
+			if (hosts.isEmpty()) {
+				continue;
+			}
+			List<Identifier> seenOn = hosts.stream().map(Identifier::withDefaultNamespace).toList();
+			List<Share> shares = new ArrayList<>();
+			for (Identifier host : seenOn) {
+				List<Identifier> resist = new ArrayList<>();
+				for (var entry : genes.entrySet()) {
+					if (entry.getValue().counters(parasitePressure) && entry.getValue().species().stream().anyMatch(holder ->
+							net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.value()).equals(host))) {
+						resist.add(entry.getKey().identifier());
+					}
+				}
+				resist.sort(null);
+				for (BiomeCategory category : BiomeCategory.values()) {
+					shares.add(new Share(host, category, counts.share(host, category, day), List.copyOf(resist)));
+				}
+			}
+			parasites.add(new Parasite(kind.getSerializedName(), seenOn, shares));
+		}
+		return new WorldPages(history, markers, locals, List.copyOf(shown), unseen, List.copyOf(parasites));
+	}
 
 	/**
 	 * One entry of the world history.
@@ -99,6 +227,9 @@ public record WorldPages(List<HistoryEntry> history, List<Marker> markers, List<
 			HistoryEntry.STREAM_CODEC.apply(ByteBufCodecs.list()), WorldPages::history,
 			Marker.STREAM_CODEC.apply(ByteBufCodecs.list()), WorldPages::markers,
 			Local.STREAM_CODEC.apply(ByteBufCodecs.list()), WorldPages::locals,
+			Race.STREAM_CODEC.apply(ByteBufCodecs.list()), WorldPages::races,
+			ByteBufCodecs.VAR_INT.cast(), WorldPages::unseenRaces,
+			Parasite.STREAM_CODEC.apply(ByteBufCodecs.list()), WorldPages::parasites,
 			WorldPages::new);
 
 	/**

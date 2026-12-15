@@ -37,7 +37,7 @@ public final class NotebookPages {
 		NotebookPayload payload = pages(player.level().getServer(), found,
 				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player), java.util.Optional.empty());
 		return new NotebookPayload(payload.pages(), payload.convergences(), payload.knowledge(), payload.today(),
-				payload.readOnly(), payload.world(), PedigreePages.of(player.level().getServer(), player.getUUID(),
+				payload.readOnly(), payload.world().withPlayer(player.level().getServer(), player), PedigreePages.of(player.level().getServer(), player.getUUID(),
 						player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of())));
 	}
 

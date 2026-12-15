@@ -68,6 +68,8 @@ public final class Discovery {
 				mob -> mob.isAlive() && mob.hasAttached(ModAttachments.GENES) && mob.distanceTo(player) <= SEEN_RADIUS
 						&& player.hasLineOfSight(mob))) {
 			int total = seconds.merge(mob.getUUID(), 1, Integer::sum);
+			// A parasite shows after 1 second in view.
+			io.github.stivengjekaj.originofspawns.evolution.Parasites.see(player, mob);
 			io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.onSeen(player, mob);
 			if (total >= SEEN_SECONDS) {
 				Records.observe(player, mob);

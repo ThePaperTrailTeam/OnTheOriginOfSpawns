@@ -264,6 +264,10 @@ public final class Parasites {
 		if (!stack.is(Items.MILK_BUCKET) || !has(mob)) {
 			return InteractionResult.PASS;
 		}
+		if (player instanceof net.minecraft.server.level.ServerPlayer server) {
+			see(server, mob);
+			server.sendOverlayMessage(net.minecraft.network.chat.Component.translatable("message.originofspawns.parasite.cured"));
+		}
 		cure(mob);
 		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(), SoundEvents.COW_MILK, SoundSource.NEUTRAL, 1.0F, 1.0F);
 		level.sendParticles(ParticleTypes.WHITE_ASH, mob.getX(), mob.getY() + mob.getBbHeight() / 2.0, mob.getZ(), 12,
@@ -272,6 +276,32 @@ public final class Parasites {
 			player.setItemInHand(hand, new ItemStack(Items.BUCKET));
 		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/**
+	 * Records that the player saw the parasite of the mob. The first sight of a kind shows a line on the action bar.
+	 *
+	 * @return true if the player had not seen the kind on this host
+	 */
+	public static boolean see(net.minecraft.server.level.ServerPlayer player, Mob mob) {
+		Optional<Kind> kind = kindOf(mob);
+		if (kind.isEmpty()) {
+			return false;
+		}
+		String host = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()).getPath();
+		Map<String, List<String>> seen = new HashMap<>(player.getAttachedOrElse(ModAttachments.PARASITES_SEEN, Map.of()));
+		List<String> hosts = new ArrayList<>(seen.getOrDefault(kind.get().getSerializedName(), List.of()));
+		if (hosts.contains(host)) {
+			return false;
+		}
+		if (hosts.isEmpty()) {
+			player.sendOverlayMessage(net.minecraft.network.chat.Component.translatable(
+					"message.originofspawns.parasite.first_seen", mob.getType().getDescription()));
+		}
+		hosts.add(host);
+		seen.put(kind.get().getSerializedName(), List.copyOf(hosts));
+		player.setAttached(ModAttachments.PARASITES_SEEN, Map.copyOf(seen));
+		return true;
 	}
 
 	/**

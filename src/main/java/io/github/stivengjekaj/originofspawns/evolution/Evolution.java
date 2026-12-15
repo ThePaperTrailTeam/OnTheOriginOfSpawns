@@ -409,6 +409,10 @@ public final class Evolution {
 			MassExtinctions.onWitherKilled(level, mob.blockPosition());
 		}
 		GeneCombat.onDeath(mob, level, source);
+		if (Parasites.Kind.of(mob.getType()).isPresent()) {
+			ParasiteCounts.get(level.getServer()).count(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
+					BiomeCategory.of(level.getBiome(mob.blockPosition())), today(level.getServer()), Parasites.has(mob));
+		}
 		Parasites.onDeath(mob, level);
 		// The death of a tame mob does not count in the pool.
 		if (NeutralMobs.outsidePool(mob) || NeutralMobs.borrowsPool(mob)) {

@@ -85,6 +85,17 @@ public class NotebookScreen extends Screen {
 	private static Chapter chapter = Chapter.CONTENTS;
 	private static int species;
 	private static SpeciesTab speciesTab = SpeciesTab.GENES;
+
+	/**
+	 * The page tabs of the World chapter.
+	 */
+	public enum WorldTab {
+		HISTORY,
+		ARMS_RACES,
+		PARASITES
+	}
+
+	private static WorldTab worldTab = WorldTab.HISTORY;
 	private static BiomeCategory category = BiomeCategory.TEMPERATE;
 	private static int contentsSpread;
 	private static int convergenceSpread;
@@ -103,6 +114,8 @@ public class NotebookScreen extends Screen {
 	private final SpeciesPages speciesPages;
 	private final RecordsPages records;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages worldHistory;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.ArmsRacePages armsRaces;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.ParasitePages parasitePages;
 	private final io.github.stivengjekaj.originofspawns.notebook.WorldPages world;
 	private final io.github.stivengjekaj.originofspawns.notebook.PedigreePages pedigree;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView pedigreeView;
@@ -133,6 +146,8 @@ public class NotebookScreen extends Screen {
 		this.pedigree = payload.pedigree();
 		this.pedigreeView = new io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView(this);
 		this.worldHistory = new io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages(this);
+		this.armsRaces = new io.github.stivengjekaj.originofspawns.client.screen.book.ArmsRacePages(this);
+		this.parasitePages = new io.github.stivengjekaj.originofspawns.client.screen.book.ParasitePages(this);
 		if (!visible(chapter)) {
 			chapter = Chapter.CONTENTS;
 		}
@@ -414,7 +429,13 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> playerPage.init();
 			case CONVERGENCE -> initConvergence();
 			case RECORDS -> records.init();
-			case WORLD -> worldHistory.init();
+			case WORLD -> {
+				switch (shownWorldTab()) {
+					case HISTORY -> worldHistory.init();
+					case ARMS_RACES -> armsRaces.init();
+					case PARASITES -> parasitePages.init();
+				}
+			}
 			case BREEDING -> pedigreeView.init();
 		}
 	}
@@ -425,7 +446,7 @@ public class NotebookScreen extends Screen {
 	 */
 	public boolean visible(Chapter one) {
 		return switch (one) {
-			case WORLD -> world != null && !world.history().isEmpty();
+			case WORLD -> !worldTabs().isEmpty();
 			case BREEDING -> pedigree != null && !pedigree.lines().isEmpty();
 			default -> true;
 		};
@@ -437,6 +458,47 @@ public class NotebookScreen extends Screen {
 
 	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
 		return world;
+	}
+
+	/**
+	 * Returns the World tabs that have a page now: the history with at least one entry, the arms races when the player
+	 * saw a race or the history is open, and the parasites after the first parasite that the player saw.
+	 */
+	public List<WorldTab> worldTabs() {
+		List<WorldTab> tabs = new java.util.ArrayList<>();
+		if (world == null) {
+			return tabs;
+		}
+		if (!world.history().isEmpty()) {
+			tabs.add(WorldTab.HISTORY);
+		}
+		if (!world.races().isEmpty() || world.unseenRaces() > 0 || !world.history().isEmpty()) {
+			tabs.add(WorldTab.ARMS_RACES);
+		}
+		if (!world.parasites().isEmpty()) {
+			tabs.add(WorldTab.PARASITES);
+		}
+		return tabs;
+	}
+
+	/**
+	 * Returns the World tab to show: the chosen tab, or the first tab with a page.
+	 */
+	public WorldTab shownWorldTab() {
+		List<WorldTab> tabs = worldTabs();
+		return tabs.contains(worldTab) || tabs.isEmpty() ? worldTab : tabs.getFirst();
+	}
+
+	/**
+	 * Opens the World chapter on a tab.
+	 */
+	public void showWorld(WorldTab tab) {
+		if (tab != worldTab || chapter != Chapter.WORLD) {
+			worldTab = tab;
+			chapter = Chapter.WORLD;
+			turnPage();
+		}
+		rebuildWidgets();
 	}
 
 	public io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages worldHistory() {
@@ -463,7 +525,8 @@ public class NotebookScreen extends Screen {
 					"screen.originofspawns.notebook.tab." + tab.name().toLowerCase(Locale.ROOT))).toList();
 			case PLAYER -> Arrays.stream(PlayerPage.Section.values()).map(tab -> (Component) Component.translatable(
 					"screen.originofspawns.notebook.player." + tab.name().toLowerCase(Locale.ROOT))).toList();
-			case WORLD -> List.of(Component.translatable("screen.originofspawns.notebook.tab.world_history"));
+			case WORLD -> worldTabs().stream().map(tab -> (Component) Component.translatable("screen.originofspawns.notebook.tab."
+					+ (tab == WorldTab.HISTORY ? "world_history" : tab.name().toLowerCase(Locale.ROOT)))).toList();
 			case BREEDING -> List.of(Component.translatable("screen.originofspawns.notebook.tab.pedigree"));
 			default -> List.of();
 		};
@@ -473,7 +536,8 @@ public class NotebookScreen extends Screen {
 		return switch (chapter) {
 			case SPECIES -> speciesTab.ordinal();
 			case PLAYER -> playerPage.section().ordinal();
-			case WORLD, BREEDING -> 0;
+			case WORLD -> Math.max(0, worldTabs().indexOf(shownWorldTab()));
+			case BREEDING -> 0;
 			default -> -1;
 		};
 	}
@@ -483,6 +547,8 @@ public class NotebookScreen extends Screen {
 			showSpecies(species, SpeciesTab.values()[index]);
 		} else if (chapter == Chapter.PLAYER) {
 			playerPage.show(PlayerPage.Section.values()[index]);
+		} else if (chapter == Chapter.WORLD && index < worldTabs().size()) {
+			showWorld(worldTabs().get(index));
 		}
 	}
 
@@ -537,7 +603,13 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> playerPage.draw(graphics);
 			case CONVERGENCE -> drawConvergence(graphics);
 			case RECORDS -> records.draw(graphics, mouseX, mouseY);
-			case WORLD -> worldHistory.draw(graphics, mouseX, mouseY);
+			case WORLD -> {
+				switch (shownWorldTab()) {
+					case HISTORY -> worldHistory.draw(graphics, mouseX, mouseY);
+					case ARMS_RACES -> armsRaces.draw(graphics, mouseX, mouseY);
+					case PARASITES -> parasitePages.draw(graphics, mouseX, mouseY);
+				}
+			}
 			case BREEDING -> pedigreeView.draw(graphics, mouseX, mouseY);
 		}
 	}

@@ -823,6 +823,13 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> PARASITE_LOOT_TICK = AttachmentRegistry.create(OriginOfSpawns.id("parasite_loot_tick"));
 
+	/**
+	 * The parasite kinds that the player saw, with the hosts where it saw each one, for the Parasites tab.
+	 */
+	public static final AttachmentType<java.util.Map<String, java.util.List<String>>> PARASITES_SEEN =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("parasites_seen"), com.mojang.serialization.Codec
+					.unboundedMap(com.mojang.serialization.Codec.STRING, com.mojang.serialization.Codec.STRING.listOf()));
+
 	private ModAttachments() {
 	}
 
