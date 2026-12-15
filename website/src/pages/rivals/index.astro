@@ -1,0 +1,211 @@
+---
+// Mobs against mobs: arms races, kin, display genes, vestigial genes,
+// mimicry, and parasites, as a player meets them. The lists come from the
+// gene data, the language file, and Parasites.java through site.json. The
+// pictures come from the game.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import GeneCard from "../../components/GeneCard.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url, speciesById } from "../../lib/site.js";
+
+const r = site.rivals;
+const ms = r.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const name = (id) => (speciesById[id]?.name || id.replace(/_/g, " ")).toLowerCase();
+const list = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`);
+const geneLink = (g) => url(`mobs/${g.species}/#gene-${g.id}`);
+const mimicGenes = r.mimics.map((m) => site.genes.find((g) => g.id === m.id)).filter(Boolean);
+const houndshot = r.houndshot && site.genes.find((g) => g.id === r.houndshot.id);
+const shot = (f) => url(`shots/rivals/${f}.jpg`);
+---
+<Layout title="Mobs against mobs" description="How mobs evolve against each other in On the Origin of Spawns: arms races, kin that help each other, display genes, mimics, and parasites.">
+  <PageHeader eyebrow="The world" title="Mobs against mobs">
+    The mobs do not evolve only against you. They hunt each other, help their kin, show off to their mates, copy stronger mobs, and catch parasites. All of this goes on when no player is near.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <nav class="toc" aria-label="On this page">
+      <a href="#arms-races">Arms races</a>
+      <a href="#kin">Kin</a>
+      <a href="#display">Display genes</a>
+      <a href="#vestigial">Faded genes</a>
+      <a href="#mimicry">Mimics</a>
+      <a href="#parasites">Parasites</a>
+    </nav>
+
+    <section class="part" id="arms-races">
+      <h2>Arms races</h2>
+      <div class="two">
+        <div class="prose">
+          <p>When a mob kills a mob of another species, the death counts for both. The genes of the killer rise a little. The genes of the prey that protect it from hunters rise too.</p>
+          <p>When one species kills <strong>20</strong> mobs of another species in one biome type in 3 days, an arms race starts. All players read it in the chat:</p>
+          <p class="chat">An arms race starts in the cold biomes: wolves against skeletons.</p>
+          <ul>
+            <li>In a race, the genes of the hunters rise fast at each kill.</li>
+            <li>Each death of the prey counts 2 times for its defense genes. Thus the prey answer.</li>
+            <li>The lead goes to the side whose genes rose more since the start. The lead can swing from one side to the other.</li>
+            <li>The race ends when fewer than 5 kills happen in 3 days. Then the same pair waits 5 days before a new race.</li>
+          </ul>
+          <p><strong>Where to see it:</strong> the World chapter of the notebook has an <strong>Arms races</strong> tab. It shows each race of mobs that you met, the genes of each side, and a chart of who leads.</p>
+          <p><strong>What counts:</strong> a kill by a wild mob, or by your tame wolf. A kill by a mob that you ride or lead on a lead counts as your kill, not as a mob kill.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-arms-races")} alt="The Arms races tab of the notebook: wolves against skeletons in the cold biomes, with the genes of each side and a chart of the lead" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 1.</span> The Arms races tab. The wolves lead at first. The skeletons answer with Houndshot, and the lead swings.</figcaption>
+        </figure>
+      </div>
+      {houndshot && (
+        <div class="answer">
+          <h3>An answer: Houndshot</h3>
+          <p class="prose">Wolves hunt skeletons, so skeletons have a gene against wolves. A skeleton with Houndshot does not run from wolves, turns on a wolf that hunts it, and its arrows hurt wolves more. In a world with many wolves, watch for it.</p>
+          <div class="cards one"><GeneCard gene={houndshot} /></div>
+        </div>
+      )}
+    </section>
+
+    <section class="part" id="kin">
+      <h2>Kin help each other</h2>
+      <div class="prose">
+        <p>The mobs of one spawn pack are kin. A baby and its two parents are kin too.</p>
+        <ul>
+          <li>When you hurt a mob, up to <strong>6</strong> of its kin in 16 blocks come to help it. Only kin of the same main family help.</li>
+          <li>A mob that can fight targets you for 20 seconds. A passive mob, as a cow or a sheep, runs away.</li>
+          <li>A helper waits 30 seconds before it helps again.</li>
+          <li>On Peaceful, no kin attack you.</li>
+        </ul>
+        <p><strong>What to do:</strong> a pure pack is dangerous to hit, and a mixed group is not. Pull one mob away from its pack before you attack, or fight where the pack cannot reach you. Look at the family in the mob info panel: a pack of one family fights as one.</p>
+      </div>
+    </section>
+
+    <section class="part" id="display">
+      <h2>Display genes</h2>
+      <div class="prose">
+        <p><strong>{r.displayCount}</strong> genes are display genes: bright marks, crests, glows, and calls. They help a mob find a mate.</p>
+        <ul>
+          <li>Each day, each display gene rises a little in its pool, also with no pressure.</li>
+          <li>A mob in love picks the partner with the most display genes. A baby gets a display gene of one parent more often than other genes.</li>
+          <li>The cost: a mob with a display gene takes <strong>15%</strong> more damage from arrows and other projectiles. You also see it from far: the mob info panel shows it at 48 blocks.</li>
+          <li>When a player kills a mob with an arrow or another projectile, the display genes of that mob fall in its pool.</li>
+        </ul>
+        <p><strong>What you see:</strong> in a quiet part of the world, the mobs get brighter over time. Where players hunt with bows, the bright marks go away. Hunt with a bow, and you choose plain mobs.</p>
+      </div>
+      <details class="display-list">
+        <summary>The display genes of each mob</summary>
+        <dl>
+          {r.display.map((d) => (
+            <div>
+              <dt><a href={url(`mobs/${d.species}/`)}>{speciesById[d.species]?.name || d.species}</a></dt>
+              <dd>{d.genes.map((g, i) => (<>{i > 0 && ", "}<a href={geneLink(g)}>{g.name}</a></>))}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </section>
+
+    <section class="part" id="vestigial">
+      <h2>Faded genes</h2>
+      <div class="prose">
+        <p>A gene that was common and then fell to rare does not go away at once. For <strong>30 days</strong>, it stays in the pool as a vestigial gene.</p>
+        <ul>
+          <li>Some new mobs show it as a faded mark. The mark has no effect.</li>
+          <li>The mob info panel names it as "Vestigial", and the notebook shows it in gray.</li>
+          <li>If its pressure comes back, the gene rises 2 times faster than before. The old trait comes back fast.</li>
+        </ul>
+        <p><strong>What to do:</strong> a faded mark tells you what the mobs here were once. If you stop what you did to remove a trait, expect it back soon.</p>
+      </div>
+    </section>
+
+    <section class="part" id="mimicry">
+      <h2>Mimics</h2>
+      <div class="prose">
+        <p>A mimic gene copies the look or the sound of a more dangerous mob. Players and mobs take the mimic for the real thing.</p>
+        <ul>
+          {r.mimics.map((m) => (
+            <li><a href={geneLink(m)}><strong>{m.name}</strong></a> ({name(m.species)}) copies the {list(m.mimics.map((x) => x.toLowerCase()))}. {m.gains}.</li>
+          ))}
+        </ul>
+        <p>A mimic works only while the mob that it copies lives in the same biome type. Where that mob is extinct, the mimic gene falls each day.</p>
+        <p><strong>What to do:</strong> listen twice. A creeper hiss with no creeper is a zombie. If you make the real mob extinct in a biome type, its mimics lose their power there too.</p>
+      </div>
+      <div class="cards">
+        {mimicGenes.map((g) => <GeneCard gene={g} />)}
+      </div>
+    </section>
+
+    <section class="part" id="parasites">
+      <h2>Parasites</h2>
+      <div class="two">
+        <div class="prose">
+          <p>A parasite lives in a mob. It spreads through crowds of one species.</p>
+          <ul>
+            <li><strong>What you see:</strong> small specks on the mob, and sometimes a twitch.</li>
+            <li>The host has 20% less maximum health and moves 10% slower. Each kind of parasite also has its own effect, for example less wool, fewer eggs, or a longer creeper fuse.</li>
+            <li>A parasite jumps only to its own species, and it jumps more often in a crowd. A group of 12 or more mobs of one species in 8 blocks can get a parasite with no host near.</li>
+            <li>Counter genes slow the spread, and a mob with a counter gene loses the parasite after a day.</li>
+            <li>A mob that loses a parasite cannot catch one again for 1 day.</li>
+          </ul>
+          <p><strong>The cure:</strong> use a <strong>milk bucket</strong> on the mob.</p>
+          <p><strong>What to do on a farm:</strong> a farm of one species gets a parasite, and its drops fall. Mix the species in your pens, keep the crowds small, cure with milk, and breed the animals that carry the counter genes.</p>
+          <p>The World chapter of the notebook has a <strong>Parasites</strong> tab with each kind that you saw. Each species page of the notebook shows how many of the species carry a parasite. A server can stop new parasites with the game rule <code>originofspawns:parasites</code>.</p>
+        </div>
+        <div class="figs">
+          <figure class="plate">
+            <img src={shot("parasite-cow")} alt="Two cows. The cow at the left has the small specks of a parasite" width="1280" height="720" loading="lazy" />
+            <figcaption><span class="no">Fig. 2.</span> A cow with the Warble Fly, at the left, and a healthy cow.</figcaption>
+          </figure>
+          <figure class="plate">
+            <img src={shot("book-parasites")} alt="The Parasites tab of the notebook, with the kinds that the player saw" width="854" height="480" loading="lazy" />
+            <figcaption><span class="no">Fig. 3.</span> The Parasites tab. A kind that you did not see shows as "???".</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="kinds">
+          <thead><tr><th>Parasite</th><th>Hosts</th><th>Effect</th></tr></thead>
+          <tbody>
+            {r.parasites.map((p) => (
+              <tr>
+                <th scope="row">{p.name}</th>
+                <td>{p.hosts.charAt(0).toUpperCase() + p.hosts.slice(1)}: {p.species.map((id, i) => (<>{i > 0 && ", "}<a href={url(`mobs/${id}/`)}>{name(id)}</a></>))}</td>
+                <td>{p.effect}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .toc { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: var(--s-5) 0 var(--s-2); font-family: var(--font-caps); }
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .prose li + li { margin-top: var(--s-2); }
+  .chat { font-family: var(--font-mono, monospace); background: var(--surface); border: 1px solid var(--border); padding: var(--s-2) var(--s-3); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .figs { display: grid; gap: var(--s-5); }
+  .answer { margin-top: var(--s-6); display: grid; gap: var(--s-3); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-4); margin-top: var(--s-5); }
+  .cards.one { grid-template-columns: minmax(0, 520px); margin-top: 0; }
+  .display-list { margin-top: var(--s-4); max-width: var(--measure); }
+  .display-list summary { cursor: pointer; font-family: var(--font-caps); }
+  .display-list dl { display: grid; gap: var(--s-1); margin-top: var(--s-3); }
+  .display-list dl > div { display: grid; grid-template-columns: 11em 1fr; gap: var(--s-3); }
+  .display-list dt { font-weight: 600; }
+  .display-list dd { margin: 0; }
+  .table-wrap { overflow-x: auto; margin-top: var(--s-6); }
+  .kinds { width: 100%; border-collapse: collapse; }
+  .kinds th, .kinds td { text-align: left; vertical-align: top; padding: var(--s-2) var(--s-3); border-top: 1px solid var(--border); }
+  .kinds tbody th { white-space: nowrap; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: 1fr; gap: var(--s-5); }
+    .display-list dl > div { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
