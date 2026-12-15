@@ -160,6 +160,17 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/chicken/chicken_temperate.png"), "chicken");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.CHICKEN, "test_chicken_mark",
 					Identifier.withDefaultNamespace("textures/entity/chicken/chicken_temperate_baby.png"));
+			// One horse region map serves the horse, the donkey, and the mule. A new horse has the white coat.
+			checkMark(context, singleplayer, EntityTypes.HORSE, "test_horse_mark",
+					Identifier.withDefaultNamespace("textures/entity/horse/horse_white.png"), "horse", false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.HORSE, "test_horse_mark",
+					Identifier.withDefaultNamespace("textures/entity/horse/horse_white_baby.png"));
+			checkMark(context, singleplayer, EntityTypes.DONKEY, "test_horse_mark",
+					Identifier.withDefaultNamespace("textures/entity/horse/donkey.png"), "horse", false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.DONKEY, "test_horse_mark",
+					Identifier.withDefaultNamespace("textures/entity/horse/donkey_baby.png"));
+			checkMark(context, singleplayer, EntityTypes.MULE, "test_horse_mark",
+					Identifier.withDefaultNamespace("textures/entity/horse/mule.png"), "horse", false);
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
