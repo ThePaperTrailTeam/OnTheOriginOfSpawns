@@ -38,7 +38,7 @@ Cool Den and Brush Dash change the color of a whole part. They go under the
 marks of the other genes (order -1): the belly and the legs.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, luma, noise100, put, soft, write_species
+from bred_marks import Box, Mark, luma, noise100, put, soft, vary, write_species
 from make_gene_marks import vanilla
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import model_image
@@ -249,14 +249,15 @@ def brush_dash():
 
 
 def thorn_skin():
-    # Dark rings round the tail: three dark rings go round the tail.
-    # Pale rows between the dark rings, so that they read on the pink tail.
-    ring = Mark(DARK, alpha=215)
-    pale = Mark(PALE, alpha=200)
-    for r in (1, 3, 5):
+    # Dark rings round the tail: dark rings at uneven gaps cross the tail,
+    # with pale fur beside some of them, so that they read on the pink tail.
+    ring = Mark(DARK, alpha=210)
+    pale = Mark(PALE, alpha=190)
+    for r in (1, 4):
         put(ring, TAIL.cells(SIDES, rows=[r]))
-        put(pale, TAIL.cells(SIDES, rows=[r - 1]))
-    return [ring, pale]
+    put(ring, [p for p in TAIL.cells(SIDES, rows=[5]) if noise100(*p, 1601) < 60])
+    put(pale, TAIL.cells(SIDES, rows=[0]) + TAIL.cells(SIDES, rows=[2]))
+    return [vary(ring, 0.25, 1602), vary(pale, 0.25, 1603)]
 
 
 def den_run():
@@ -267,7 +268,7 @@ def den_run():
     x0, y0, w, h = SHELL.faces["back"]
     for c in range(w):
         for r in range(4):
-            if r < 2 or noise100(c, r, 1401) < 50:
+            if noise100(c, r, 1401) < (80, 65, 40, 25)[r]:
                 dust.put((x0 + c, y0 + r))
     # From the side, light dust lies on the back columns of the sides of
     # the shell, under the marks of the bands (order -1). It is lighter than
@@ -279,7 +280,7 @@ def den_run():
             for r in range(5):
                 if r < 3 or noise100(x0 + c, y0 + r, 1402) < 50:
                     side.put((x0 + c, y0 + r))
-    return [dust, side]
+    return [vary(dust, 0.3, 1403), vary(side, 0.3, 1404)]
 
 
 def fat_reserve_model():
