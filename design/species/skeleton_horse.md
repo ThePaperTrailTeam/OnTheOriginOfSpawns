@@ -141,7 +141,7 @@ The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Ghost Stride | Wraithrunner | `unreached` | 20% more speed | 10% less maximum health | Legs: thin struts up the flank. This changes the model |
-| Wraith Veil | Wraithrunner | `spotted` | It is near invisible in the dark | 10% less maximum health | Body: pale, faded bones |
+| Wraith Veil | Wraithrunner | `spotted` | It is near invisible in the dark | 10% less maximum health | Body: dim, smoky gray bones, darker than the base bones, so the mark reads by value |
 | Night Run | Wraithrunner | `night` | 20% more speed at night | 10% less maximum health | Tail: a pale, wispy tail. This changes the model |
 | Bone Dodge | Wraithrunner | `projectile` | It moves aside from an aimed shot, one time each 8 seconds | 10% less maximum health | Mane: a short, stiff mane. This changes the model |
 | Weightless | Wraithrunner | `fall` | No fall damage | 10% less maximum health | Legs: light, thin hooves |
