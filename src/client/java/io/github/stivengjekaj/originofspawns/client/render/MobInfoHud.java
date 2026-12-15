@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.client.render;
 
+import java.util.List;
 import java.util.Optional;
 
 import io.github.stivengjekaj.originofspawns.client.MobInfoOptions;
@@ -7,6 +8,12 @@ import io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.evolution.DisplayGenes;
 import io.github.stivengjekaj.originofspawns.evolution.MobInfo;
+import io.github.stivengjekaj.originofspawns.fossil.FossilData;
+import io.github.stivengjekaj.originofspawns.fossil.FossilItem;
+import io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenData;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenJars;
+import io.github.stivengjekaj.originofspawns.registry.ModComponents;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
@@ -18,10 +25,13 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -40,6 +50,8 @@ public class MobInfoHud implements HudElement {
 	private static final int PADDING = 4;
 	private static final int LINE = 10;
 	private static final int TOP = 4;
+	/** A player sees the label of a display case from this many blocks. */
+	private static final double CASE_RANGE = 6.0;
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -48,20 +60,59 @@ public class MobInfoHud implements HudElement {
 			return;
 		}
 		Mob mob = minecraft.crosshairPickEntity instanceof Mob picked ? picked : farDisplayMob(minecraft);
-		if (mob == null || !MobInfo.shows(mob, minecraft.player)) {
+		if (mob == null) {
+			drawCase(graphics, minecraft);
+			return;
+		}
+		if (!MobInfo.shows(mob, minecraft.player)) {
 			return;
 		}
 		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
 		if (carried == null) {
 			return;
 		}
+		draw(graphics, minecraft.font, info(minecraft, carried), List.of());
+	}
+
+	private static MobInfo info(Minecraft minecraft, CarriedGenes carried) {
 		var genes = minecraft.level.registryAccess().lookup(ModRegistries.GENE);
 		Knowledge knowledge = minecraft.player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE)
 				.knowledge(carried.family().translationKey());
 		var knownGenes = FirstStartScreen.data().knownGenes;
-		MobInfo info = MobInfo.of(carried, id -> genes.flatMap(registry -> registry.getOptional(id)), knowledge,
-				knownGenes::contains);
-		draw(graphics, minecraft.font, info);
+		return MobInfo.of(carried, id -> genes.flatMap(registry -> registry.getOptional(id)), knowledge, knownGenes::contains);
+	}
+
+	/**
+	 * Shows the label of a filled display case under the crosshair in {@link #CASE_RANGE} blocks: the name of the item,
+	 * then the family and the genes. A fossil also shows its day and its place, and its genes only when it is sequenced.
+	 */
+	private static void drawCase(GuiGraphicsExtractor graphics, Minecraft minecraft) {
+		if (!(minecraft.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK
+				|| !hit.getBlockPos().closerToCenterThan(minecraft.player.getEyePosition(), CASE_RANGE)
+				|| !(minecraft.level.getBlockEntity(hit.getBlockPos()) instanceof DisplayCaseBlockEntity display)) {
+			return;
+		}
+		ItemStack item = display.item();
+		FossilData fossil = item.get(ModComponents.FOSSIL);
+		if (fossil != null) {
+			MobInfo info = info(minecraft, new CarriedGenes(fossil.sequenced() ? fossil.genes() : List.of(), fossil.family(),
+					List.of()));
+			MobInfo shown = new MobInfo(item.getHoverName(), Optional.empty(), fossil.sequenced() ? info.genes() : List.of());
+			List<Component> extra = List.of(info.kind().<Component>map(kind -> Component.empty().append(info.family())
+					.append(" (").append(kind).append(")")).orElse(info.family()),
+					Component.translatable("item.originofspawns.fossil.day", fossil.day(), FossilItem.placeName(fossil)));
+			draw(graphics, minecraft.font, shown, extra);
+			return;
+		}
+		SpecimenData jar = SpecimenJars.data(item);
+		if (jar.hasMob()) {
+			MobInfo info = info(minecraft, jar.genes());
+			Component species = jar.type().flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional)
+					.<Component>map(type -> type.getDescription()).orElse(item.getHoverName());
+			List<Component> extra = List.of(info.kind().<Component>map(kind -> Component.empty().append(info.family())
+					.append(" (").append(kind).append(")")).orElse(info.family()));
+			draw(graphics, minecraft.font, new MobInfo(species, Optional.empty(), info.genes()), extra);
+		}
 	}
 
 	/**
@@ -79,11 +130,17 @@ public class MobInfoHud implements HudElement {
 		return hit != null && hit.getEntity() instanceof Mob found ? found : null;
 	}
 
-	private static void draw(GuiGraphicsExtractor graphics, Font font, MobInfo info) {
+	/**
+	 * Draws the panel: the title, the extra lines under it, then the genes.
+	 */
+	private static void draw(GuiGraphicsExtractor graphics, Font font, MobInfo info, List<Component> extra) {
 		Component title = info.kind()
 				.<Component>map(kind -> Component.empty().append(info.family()).append(" (").append(kind).append(")"))
 				.orElse(info.family());
 		int width = font.width(title);
+		for (Component line : extra) {
+			width = Math.max(width, font.width(line));
+		}
 		for (MobInfo.Line line : info.genes()) {
 			width = Math.max(width, font.width(line.name()));
 		}
@@ -91,7 +148,7 @@ public class MobInfoHud implements HudElement {
 				? Optional.of(Component.translatable("mob_info.originofspawns.no_genes"))
 				: Optional.empty();
 		width = Math.max(width, empty.map(font::width).orElse(0));
-		int lines = 1 + Math.max(info.genes().size(), 1);
+		int lines = 1 + extra.size() + Math.max(info.genes().size(), 1);
 		int boxWidth = width + PADDING * 2;
 		int boxHeight = lines * LINE + PADDING * 2 - 1;
 		int left = (graphics.guiWidth() - boxWidth) / 2;
@@ -100,6 +157,10 @@ public class MobInfoHud implements HudElement {
 		int y = TOP + PADDING;
 		graphics.text(font, title, left + PADDING, y, TITLE, true);
 		y += LINE;
+		for (Component line : extra) {
+			graphics.text(font, line, left + PADDING, y, FADED, true);
+			y += LINE;
+		}
 		if (empty.isPresent()) {
 			graphics.text(font, empty.get(), left + PADDING, y, FADED, true);
 			return;
