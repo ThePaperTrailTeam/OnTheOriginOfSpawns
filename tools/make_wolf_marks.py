@@ -378,7 +378,7 @@ def bristle():
     # column of rows 3 to 5 of the mane, on the outer columns of its back,
     # and on the back of the body between the scars and the stripe.
     dark = Mark("#141010")
-    tip = Mark("#6A5A50")
+    tip = Mark("#A89482")
     for r in (3, 4, 5):
         (tip if r == 4 else dark).put(side(MANE, 0, r))
     for x, y, f, col, row in pixels(MANE, ("back",), cols=(0, 1, 6, 7), rows=(3, 4, 5)):
@@ -576,7 +576,7 @@ def spring_leap():
     # Strong legs with dark bands: two dark bands round the high part of each
     # leg, rows 1 to 3, with a pale gap between them. The four legs use the
     # same pixels, so the bands are on each leg.
-    dark = Mark("#6E645A")
+    dark = Mark("#3A322C")
     gap = Mark("#8A7E70")
     not_stripe = lambda f, c, r: not (f == "left" and c == 1)
     leg_put(dark, SIDES, (1, 3), not_stripe)

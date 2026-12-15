@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bristle_1.png",
-				"tint": "#6A5A50"
+				"tint": "#A89482"
 			}
 		},
 		{
@@ -26,7 +26,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bristle_3.png",
-				"tint": "#6A5A50"
+				"tint": "#A89482"
 			}
 		}
 	]

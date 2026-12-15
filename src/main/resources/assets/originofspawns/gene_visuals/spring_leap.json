@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spring_leap_0.png",
-				"tint": "#6E645A"
+				"tint": "#3A322C"
 			}
 		},
 		{
@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/spring_leap_2.png",
-				"tint": "#6E645A"
+				"tint": "#3A322C"
 			}
 		}
 	]
