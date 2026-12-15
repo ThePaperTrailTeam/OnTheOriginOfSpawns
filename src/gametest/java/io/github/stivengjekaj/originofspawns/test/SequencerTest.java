@@ -74,6 +74,8 @@ public class SequencerTest {
 		var found = player.getAttachedOrElse(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED,
 				io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies.NONE);
 		helper.assertTrue(found.seen().contains(HORDE.translationKey()), "the player that put the fossil in sees the family");
+		helper.assertFalse(found.keys().contains(HORDE.translationKey()), "the family stays at seen");
+		helper.assertTrue(PlayerEvolution.of(player).knownGenes.contains(HEAT), "the read makes the genes known");
 		helper.assertTrue(PlayerEvolution.of(player).notes.observed().getOrDefault(Identifier.withDefaultNamespace("zombie"),
 				List.of()).contains("hot"), "the read gives the zombie pages of the hot biomes, as a sight does");
 		helper.assertTrue(PlayerEvolution.of(player).notes.records().containsKey(

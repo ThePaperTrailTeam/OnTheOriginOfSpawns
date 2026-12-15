@@ -81,9 +81,9 @@ public final class Sequencing {
 	}
 
 	/**
-	 * Gives the read to the player: exactly what a sight of the mob gives (see {@link Discovery#watch}). The player
-	 * observes the species in the category of the place, so its gene pages there fill, gets Variation under Nature,
-	 * and sees the family. An isle place counts as the category of the player. The action bar names the species and
+	 * Gives the read to the player, as blocks/sequencer.md says: what a sight of the mob gives (see
+	 * {@link Discovery#watch}), and the genes of the mob as known. The player observes the species in the category of
+	 * the place, gets Variation under Nature, and sees the family. An isle place counts as the category of the player. The action bar names the species and
 	 * the family.
 	 */
 	public static void give(ServerPlayer player, Read read) {
@@ -91,6 +91,8 @@ public final class Sequencing {
 				.orElseGet(() -> BiomeCategory.of(player.level().getBiome(player.blockPosition())));
 		Records.observe(player, read.species(), category);
 		Records.grant(player, Records.VARIATION_UNDER_NATURE);
+		// More than a sight: the read makes the genes of the mob known. The family stays at seen.
+		PlayerKnowledge.learnGenes(player, read.genes().genes());
 		String key = read.genes().family().translationKey();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		if (found.knowledge(key) == Knowledge.NONE) {
