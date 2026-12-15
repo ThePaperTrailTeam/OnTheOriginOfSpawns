@@ -42,7 +42,8 @@ import net.minecraft.world.level.block.LightBlock;
  * empty rooms. The raw pictures go to build/wiki_shots, with names such as zombie__gene__cinder__front__black.
  * <p>
  * The environment variable ORIGINOFSPAWNS_WIKI_SPECIES limits the pictures to some species, for example
- * "creeper,parched". With no value, the test takes the pictures of all species.
+ * "creeper,parched". With no value, the test takes the pictures of all species. With ORIGINOFSPAWNS_WIKI_RESUME, the
+ * test does not take a picture that build/wiki_shots already has, so a run that stopped can go on.
  * <p>
  * The mob exists only on the client. A mob on the server would run the effects of its genes, and an aura such as
  * Darkness or Nausea would change the picture.
@@ -321,6 +322,10 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 	}
 
 	private static void shoot(ClientGameTestContext context, String name) {
+		// With ORIGINOFSPAWNS_WIKI_RESUME, a run that stopped goes on: it keeps the pictures that are already there.
+		if (System.getenv("ORIGINOFSPAWNS_WIKI_RESUME") != null && Files.exists(OUTPUT.resolve(name + ".png"))) {
+			return;
+		}
 		// The spell of an evoker makes particles that cover its hands and its head.
 		context.runOnClient(client -> client.particleEngine.clearParticles());
 		context.takeScreenshot(TestScreenshotOptions.of(name).withSize(WIDTH, HEIGHT).disableCounterPrefix()
