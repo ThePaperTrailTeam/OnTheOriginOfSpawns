@@ -311,6 +311,7 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/warden/warden.png"), "warden");
 			checkGlowMask(context);
 			checkDragon(context, singleplayer);
+			checkSpiderEyes(context, singleplayer);
 			checkParasiteSpecks(context, singleplayer);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
@@ -1393,6 +1394,64 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					: "The glow layer of the gene draws " + (withGene - glows[0]) + " times at full light, not 1 time";
 		});
 		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.ENDER_DRAGON, dragon -> true)
+				.forEach(net.minecraft.world.entity.Entity::discard));
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that the glow mask of a spider gene replaces the red vanilla eyes, and that its glow layer draws one more
+	 * time at full light. The check calls the submit of the spider renderer with a collector that records.
+	 */
+	private static void checkSpiderEyes(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		Identifier mark = Identifier.fromNamespaceAndPath("originofspawns_test", "test_spider_eyes");
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			spawn(player, EntityTypes.SPIDER, player.position().add(0.0, 0.0, 4.0), List.of(mark));
+		});
+		context.waitTicks(20);
+		String failure = context.computeOnClient(client -> {
+			var spider = client.level.getEntitiesOfClass(net.minecraft.world.entity.monster.spider.Spider.class,
+					client.player.getBoundingBox().inflate(16.0)).stream().findFirst().orElse(null);
+			if (spider == null) {
+				return "The client has no spider";
+			}
+			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+			var state = dispatcher.extractEntity(spider, 1.0F);
+			List<String> types = new java.util.ArrayList<>();
+			int[] glows = {0};
+			SubmitNodeCollector collector = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
+					new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, args) -> {
+						if (method.getName().equals("submitModel") && args.length > 4
+								&& args[3] instanceof net.minecraft.client.renderer.rendertype.RenderType type) {
+							types.add(type.toString());
+							if (args[4] instanceof Integer light && light == net.minecraft.util.LightCoordsUtil.FULL_BRIGHT) {
+								glows[0]++;
+							}
+						}
+						return method.getReturnType().isInstance(proxy) ? proxy : null;
+					});
+			@SuppressWarnings("unchecked")
+			var renderer = (net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.Entity,
+					net.minecraft.client.renderer.entity.state.EntityRenderState>) dispatcher.getRenderer(spider);
+			renderer.submit(state, new PoseStack(), collector, new net.minecraft.client.renderer.state.level.CameraRenderState());
+			List<String> withGene = List.copyOf(types);
+			int glowsWithGene = glows[0];
+			types.clear();
+			glows[0] = 0;
+			state.setData(GeneTextures.GENES, List.of());
+			renderer.submit(state, new PoseStack(), collector, new net.minecraft.client.renderer.state.level.CameraRenderState());
+			if (types.stream().noneMatch(type -> type.contains("spider_eyes"))) {
+				return "A plain spider draws no vanilla eyes: " + types;
+			}
+			if (withGene.stream().anyMatch(type -> type.contains("spider_eyes"))) {
+				return "The glow mask does not replace the vanilla eyes: " + withGene;
+			}
+			return glowsWithGene == glows[0] + 1 ? null
+					: "The glow layer of the gene draws " + (glowsWithGene - glows[0]) + " times at full light, not 1 time";
+		});
+		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.SPIDER, spider -> true)
 				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);

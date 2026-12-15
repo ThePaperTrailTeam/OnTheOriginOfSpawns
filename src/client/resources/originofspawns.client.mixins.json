@@ -74,6 +74,7 @@
 		"SlimeOuterLayerMixin",
 		"SlimeRendererMixin",
 		"SnifferRendererMixin",
+		"SpiderEyesLayerMixin",
 		"SpiderRendererMixin",
 		"SquidRendererMixin",
 		"StriderRendererMixin",

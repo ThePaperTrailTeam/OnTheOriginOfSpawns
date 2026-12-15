@@ -1,0 +1,14 @@
+{
+	"region_map": "originofspawns:textures/region/spider.png",
+	"glow_mask": "originofspawns:textures/region/spider.png",
+	"glow_layer": "originofspawns_test:textures/gene_marks/test_dragon_glow.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "desaturate",
+				"amount": 1,
+				"darken": 1
+			}
+		}
+	]
+}
