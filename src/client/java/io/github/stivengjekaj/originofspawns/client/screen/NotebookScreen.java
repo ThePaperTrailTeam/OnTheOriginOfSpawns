@@ -65,7 +65,8 @@ public class NotebookScreen extends Screen {
 		CONVERGENCE,
 		RECORDS,
 		WORLD,
-		BREEDING;
+		BREEDING,
+		VOYAGE;
 
 		public String key() {
 			return name().toLowerCase(Locale.ROOT);
@@ -96,6 +97,16 @@ public class NotebookScreen extends Screen {
 	}
 
 	private static WorldTab worldTab = WorldTab.HISTORY;
+
+	/**
+	 * The page tabs of the Voyage chapter.
+	 */
+	public enum VoyageTab {
+		GALAPAGOS,
+		FINCHES
+	}
+
+	private static VoyageTab voyageTab = VoyageTab.GALAPAGOS;
 	private static BiomeCategory category = BiomeCategory.TEMPERATE;
 	private static int contentsSpread;
 	private static int convergenceSpread;
@@ -119,6 +130,8 @@ public class NotebookScreen extends Screen {
 	private final io.github.stivengjekaj.originofspawns.notebook.WorldPages world;
 	private final io.github.stivengjekaj.originofspawns.notebook.PedigreePages pedigree;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView pedigreeView;
+	private final io.github.stivengjekaj.originofspawns.notebook.VoyagePages voyage;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.VoyageBookPages voyagePages;
 	private int bookX;
 	private int bookY;
 	private int bookWidth = BOOK_WIDTH;
@@ -148,6 +161,8 @@ public class NotebookScreen extends Screen {
 		this.worldHistory = new io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages(this);
 		this.armsRaces = new io.github.stivengjekaj.originofspawns.client.screen.book.ArmsRacePages(this);
 		this.parasitePages = new io.github.stivengjekaj.originofspawns.client.screen.book.ParasitePages(this);
+		this.voyage = payload.voyage();
+		this.voyagePages = new io.github.stivengjekaj.originofspawns.client.screen.book.VoyageBookPages(this);
 		if (!visible(chapter)) {
 			chapter = Chapter.CONTENTS;
 		}
@@ -437,6 +452,13 @@ public class NotebookScreen extends Screen {
 				}
 			}
 			case BREEDING -> pedigreeView.init();
+			case VOYAGE -> {
+				if (shownVoyageTab() == VoyageTab.GALAPAGOS) {
+					voyagePages.initGalapagos();
+				} else {
+					voyagePages.initFinches();
+				}
+			}
 		}
 	}
 
@@ -448,6 +470,7 @@ public class NotebookScreen extends Screen {
 		return switch (one) {
 			case WORLD -> !worldTabs().isEmpty();
 			case BREEDING -> pedigree != null && !pedigree.lines().isEmpty();
+			case VOYAGE -> voyage != null && voyage.any();
 			default -> true;
 		};
 	}
@@ -458,6 +481,45 @@ public class NotebookScreen extends Screen {
 
 	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
 		return world;
+	}
+
+	public io.github.stivengjekaj.originofspawns.notebook.VoyagePages voyage() {
+		return voyage;
+	}
+
+	/**
+	 * Returns the Voyage tabs that have a page: the Galapagos after the first isle, and the Finches after the first
+	 * finch that the player saw.
+	 */
+	public List<VoyageTab> voyageTabs() {
+		List<VoyageTab> tabs = new java.util.ArrayList<>();
+		if (voyage != null && !voyage.isles().isEmpty()) {
+			tabs.add(VoyageTab.GALAPAGOS);
+		}
+		if (voyage != null && !voyage.beaks().isEmpty()) {
+			tabs.add(VoyageTab.FINCHES);
+		}
+		return tabs;
+	}
+
+	/**
+	 * Returns the Voyage tab to show: the chosen tab, or the first tab with a page.
+	 */
+	public VoyageTab shownVoyageTab() {
+		List<VoyageTab> tabs = voyageTabs();
+		return tabs.contains(voyageTab) || tabs.isEmpty() ? voyageTab : tabs.getFirst();
+	}
+
+	/**
+	 * Opens the Voyage chapter on a tab.
+	 */
+	public void showVoyage(VoyageTab tab) {
+		if (tab != voyageTab || chapter != Chapter.VOYAGE) {
+			voyageTab = tab;
+			chapter = Chapter.VOYAGE;
+			turnPage();
+		}
+		rebuildWidgets();
 	}
 
 	/**
@@ -528,6 +590,8 @@ public class NotebookScreen extends Screen {
 			case WORLD -> worldTabs().stream().map(tab -> (Component) Component.translatable("screen.originofspawns.notebook.tab."
 					+ (tab == WorldTab.HISTORY ? "world_history" : tab.name().toLowerCase(Locale.ROOT)))).toList();
 			case BREEDING -> List.of(Component.translatable("screen.originofspawns.notebook.tab.pedigree"));
+			case VOYAGE -> voyageTabs().stream().map(tab -> (Component) Component.translatable("screen.originofspawns.notebook.tab."
+					+ tab.name().toLowerCase(Locale.ROOT))).toList();
 			default -> List.of();
 		};
 	}
@@ -538,6 +602,7 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> playerPage.section().ordinal();
 			case WORLD -> Math.max(0, worldTabs().indexOf(shownWorldTab()));
 			case BREEDING -> 0;
+			case VOYAGE -> Math.max(0, voyageTabs().indexOf(shownVoyageTab()));
 			default -> -1;
 		};
 	}
@@ -549,6 +614,8 @@ public class NotebookScreen extends Screen {
 			playerPage.show(PlayerPage.Section.values()[index]);
 		} else if (chapter == Chapter.WORLD && index < worldTabs().size()) {
 			showWorld(worldTabs().get(index));
+		} else if (chapter == Chapter.VOYAGE && index < voyageTabs().size()) {
+			showVoyage(voyageTabs().get(index));
 		}
 	}
 
@@ -611,6 +678,13 @@ public class NotebookScreen extends Screen {
 				}
 			}
 			case BREEDING -> pedigreeView.draw(graphics, mouseX, mouseY);
+			case VOYAGE -> {
+				if (shownVoyageTab() == VoyageTab.GALAPAGOS) {
+					voyagePages.drawGalapagos(graphics, mouseX, mouseY);
+				} else {
+					voyagePages.drawFinches(graphics, mouseX, mouseY);
+				}
+			}
 		}
 	}
 

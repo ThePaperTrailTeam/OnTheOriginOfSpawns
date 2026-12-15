@@ -50,6 +50,19 @@ public class NotebookClientTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				// The player saw 4 beaks and stood on a rock isle and the main island of one Galapagos.
+				var notes = io.github.stivengjekaj.originofspawns.galapagos.VoyageNotes.NONE;
+				for (var beak : java.util.List.of(io.github.stivengjekaj.originofspawns.finch.Beak.GROUND,
+						io.github.stivengjekaj.originofspawns.finch.Beak.LARGE_GROUND,
+						io.github.stivengjekaj.originofspawns.finch.Beak.CACTUS,
+						io.github.stivengjekaj.originofspawns.finch.Beak.VAMPIRE)) {
+					notes = notes.withFinch(beak, io.github.stivengjekaj.originofspawns.finch.FeatherColor.SOOTY);
+				}
+				notes = notes.withIsle("galapagos/250,-55/rock/1", new io.github.stivengjekaj.originofspawns.galapagos.VoyageNotes.Isle(
+						io.github.stivengjekaj.originofspawns.galapagos.IsleKind.ROCK, 1, 4008, -872, 4060, -900, 10, 11, 2, 7L, 0.5F));
+				notes = notes.withIsle("galapagos/250,-55/main/1", new io.github.stivengjekaj.originofspawns.galapagos.VoyageNotes.Isle(
+						io.github.stivengjekaj.originofspawns.galapagos.IsleKind.MAIN, 1, 4008, -872, 4008, -872, 22, 16, 3, 5L, Float.NaN));
+				player.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.VOYAGE, notes);
 				player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.BEAGLE_NOTEBOOK));
 				player.getItemInHand(InteractionHand.MAIN_HAND).use(player.level(), player, InteractionHand.MAIN_HAND);
 			});
@@ -81,6 +94,23 @@ public class NotebookClientTest implements FabricClientGameTest {
 					.map(Object::toString).reduce((a, b) -> a + ", " + b).orElse(null));
 			if (missing != null) {
 				throw new AssertionError("The notebook has no texture for " + missing);
+			}
+			// Each texture of the Voyage chapter is in the resources, and the chapter shows with both tabs.
+			String voyage = context.computeOnClient(client -> {
+				String absent = io.github.stivengjekaj.originofspawns.client.screen.book.VoyageBookPages.textures().stream()
+						.filter(texture -> client.getResourceManager().getResource(texture).isEmpty())
+						.map(Object::toString).reduce((a, b) -> a + ", " + b).orElse(null);
+				if (absent != null) {
+					return "The Voyage chapter has no texture for " + absent;
+				}
+				NotebookScreen book = book(client);
+				if (!book.visible(NotebookScreen.Chapter.VOYAGE) || book.voyageTabs().size() != 2) {
+					return "The Voyage chapter does not show both tabs: " + book.voyageTabs();
+				}
+				return null;
+			});
+			if (voyage != null) {
+				throw new AssertionError(voyage);
 			}
 			shootAll(context, "");
 			context.getInput().resizeWindow(1920, 1080);
@@ -212,6 +242,10 @@ public class NotebookClientTest implements FabricClientGameTest {
 	}
 
 	private static void shootAll(ClientGameTestContext context, String suffix) {
+		context.runOnClient(client -> book(client).showVoyage(NotebookScreen.VoyageTab.GALAPAGOS));
+		shoot(context, "book_voyage_galapagos" + suffix);
+		context.runOnClient(client -> book(client).showVoyage(NotebookScreen.VoyageTab.FINCHES));
+		shoot(context, "book_voyage_finches" + suffix);
 		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.CONTENTS));
 		shoot(context, "book_contents" + suffix);
 		context.runOnClient(client -> book(client).showContentsSpread(1));
