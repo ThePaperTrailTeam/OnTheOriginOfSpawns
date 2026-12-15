@@ -297,6 +297,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					throw new AssertionError("The parrot texture " + color + ": " + parrotFailure);
 				}
 			}
+			// An allay has no baby.
+			checkMark(context, singleplayer, EntityTypes.ALLAY, "test_allay_mark",
+					Identifier.withDefaultNamespace("textures/entity/allay/allay.png"), "allay", false);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
