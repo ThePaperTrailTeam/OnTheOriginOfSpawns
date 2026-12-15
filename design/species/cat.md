@@ -122,15 +122,15 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Arched Back | Hisser | `predator` | Creepers flee from it in 12 blocks | 10% less maximum health | Body: a ridge of raised fur along the spine |
-| Phantom Ward | Hisser | `predator` | Phantoms stay 32 blocks away from it | 10% less speed | Head: pale, wide ears with dark tips |
-| Spit Hiss | Hisser, sub Hearthcat | `predator` | When a hostile mob comes in 4 blocks of its owner, the mob gets Slowness for 3 seconds, one time each 10 seconds | 10% less maximum health | Tail: a bushy tail with a dark tip |
+| Arched Back | Hisser | `predator` | Creepers flee from it in 12 blocks | 10% less maximum health | Body: a ridge of raised fur along the spine. This changes the model |
+| Phantom Ward | Hisser | `predator` | Phantoms stay 32 blocks away from it | 10% less speed | Head: pale, wide ears with dark tips. This changes the model |
+| Spit Hiss | Hisser, sub Hearthcat | `predator` | When a hostile mob comes in 4 blocks of its owner, the mob gets Slowness for 3 seconds, one time each 10 seconds | 10% less maximum health | Tail: a bushy tail with a dark tip. This changes the model |
 
 ### Hearthcat genes
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Purr | Hearthcat | `hunger` | Its owner heals 1 health each 6 seconds while in 3 blocks of it and still | It sits on beds and chests two times as often | Body: soft, long fur on the chest |
+| Purr | Hearthcat | `hunger` | Its owner heals 1 health each 6 seconds while in 3 blocks of it and still | It sits on beds and chests two times as often | Body: soft, long fur on the chest. This changes the model |
 | Faithful | Hearthcat | `player` | It teleports to its owner from 6 blocks, not 12, and it never stays lost | 10% less speed | Head: a pale stripe down the nose |
 | Bed Warmer | Hearthcat, sub Gifter | `cold` | When its owner sleeps next to it, the owner wakes with Regeneration for 30 seconds | 10% less speed | Body: a round, pale belly |
 
@@ -138,7 +138,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Nine Lives | Percher | `predator` | When a hit would kill it, it stays at 1 health and gets Regeneration for 5 seconds, one time each day | 10% less maximum health | Tail: a long, thin tail with a pale tip |
+| Nine Lives | Percher | `predator` | When a hit would kill it, it stays at 1 health and gets Regeneration for 5 seconds, one time each day | 10% less maximum health | Tail: a long, thin tail with a pale tip. This changes the model |
 | Tree Leap | Percher | `predator` | It jumps 2 blocks high, and it follows its owner up walls of 2 blocks | 10% less maximum health | Legs: dark stripes on the legs |
 | Ambush Perch | Percher, sub Mouser | `predator` | From 2 or more blocks above its prey, its pounce does 2 more damage | 10% less speed on flat ground | Body: dark stripes across the back |
 
