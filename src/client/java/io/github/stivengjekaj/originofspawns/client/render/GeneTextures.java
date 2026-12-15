@@ -118,12 +118,50 @@ public final class GeneTextures {
 		return baked;
 	}
 
+	/**
+	 * Returns the texture for a mob with these genes, with the layers that have the target, on the base texture that
+	 * the tint colors first. The gene layers go on after the tint, so they read on a dark tint. Draw the result with no
+	 * tint. With no visible gene, it returns the base, and the caller draws the base with the tint.
+	 */
+	public static Identifier tintedTextureFor(Identifier base, List<Identifier> genes, Layout layout,
+			VisualLayer.Target target, int tint) {
+		if (textureFor(base, genes, layout, target) == base) {
+			return base;
+		}
+		List<Identifier> visible = new ArrayList<>();
+		for (Identifier id : genes) {
+			GeneVisual visual = GeneVisuals.get(id);
+			if (visual != null && visual.layers().stream().anyMatch(layer -> layer.target() == target)) {
+				visible.add(id);
+			}
+		}
+		visible.sort(null);
+		String key = base + "|" + layout + "|" + target + "|" + visible + "|tint " + tint;
+		Identifier baked = BAKED.get(key);
+		if (baked == null) {
+			baked = bake(base, visible, layout, target, tint);
+			BAKED.put(key, baked);
+		}
+		return baked;
+	}
+
 	private static Identifier bake(Identifier base, List<Identifier> genes, Layout layout, VisualLayer.Target target) {
+		return bake(base, genes, layout, target, -1);
+	}
+
+	private static Identifier bake(Identifier base, List<Identifier> genes, Layout layout, VisualLayer.Target target,
+			int tint) {
 		TextureBaker.Image source = image(base);
 		if (source == null) {
 			return base;
 		}
-		TextureBaker.Image texture = new TextureBaker.Image(source.width(), source.height(), source.pixels().clone());
+		int[] pixels = source.pixels().clone();
+		if (tint != -1) {
+			for (int i = 0; i < pixels.length; i++) {
+				pixels[i] = net.minecraft.util.ARGB.multiply(pixels[i], tint);
+			}
+		}
+		TextureBaker.Image texture = new TextureBaker.Image(source.width(), source.height(), pixels);
 		List<TextureBaker.GeneLayers> layers = new ArrayList<>();
 		for (Identifier id : genes) {
 			GeneVisual visual = GeneVisuals.get(id);

@@ -809,13 +809,32 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			if (sheep == null) {
 				return "The client has no sheep with the test gene";
 			}
+			// A black sheep shows the test: the marks go on after the dye, so they do not turn black.
+			sheep.setColor(net.minecraft.world.item.DyeColor.BLACK);
 			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
 			EntityRenderState state = dispatcher.extractEntity(sheep, 1.0F);
 			var renderer = (LivingEntityRenderer<?, ?, ?>) dispatcher.getRenderer(sheep);
-			Identifier baked = GeneTextures.textureFor(wool, List.of(mark), GeneTextures.Layout.ADULT,
-					io.github.stivengjekaj.originofspawns.visual.VisualLayer.Target.OUTER);
+			int black = net.minecraft.client.color.ColorLerper.Type.SHEEP.getColor(net.minecraft.world.item.DyeColor.BLACK);
+			Identifier baked = GeneTextures.tintedTextureFor(wool, List.of(mark), GeneTextures.Layout.ADULT,
+					io.github.stivengjekaj.originofspawns.visual.VisualLayer.Target.OUTER, black);
 			if (baked.equals(wool)) {
 				return "The wool of the test gene has no outer marks";
+			}
+			if (!(client.getTextureManager().getTexture(baked) instanceof net.minecraft.client.renderer.texture.DynamicTexture dynamic)) {
+				return "The tinted wool is not a baked texture";
+			}
+			int brightest = 0;
+			for (int y = 0; y < dynamic.getPixels().getHeight(); y++) {
+				for (int x = 0; x < dynamic.getPixels().getWidth(); x++) {
+					int pixel = dynamic.getPixels().getPixel(x, y);
+					if (ARGB.alpha(pixel) > 0) {
+						brightest = Math.max(brightest, Math.max(ARGB.red(pixel), Math.max(ARGB.green(pixel), ARGB.blue(pixel))));
+					}
+				}
+			}
+			// Black dye times the brightest wool pixel stays under 40. A mark that the dye does not tint is brighter.
+			if (brightest < 60) {
+				return "The marks on black wool are near black: the brightest pixel is " + brightest;
 			}
 			List<Object> types = new java.util.ArrayList<>();
 			Object[] collector = new Object[1];

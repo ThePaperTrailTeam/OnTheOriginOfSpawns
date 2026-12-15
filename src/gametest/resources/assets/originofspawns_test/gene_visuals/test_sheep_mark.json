@@ -10,9 +10,11 @@
 		},
 		{
 			"effect": {
-				"type": "desaturate",
-				"amount": 1,
-				"darken": 1
+				"type": "spots",
+				"colors": [
+					"#FFFFFF"
+				],
+				"density": 1
 			},
 			"target": "outer"
 		}
