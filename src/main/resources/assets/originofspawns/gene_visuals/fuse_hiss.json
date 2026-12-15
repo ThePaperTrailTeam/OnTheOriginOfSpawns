@@ -1,0 +1,32 @@
+{
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fuse_hiss_0.png",
+				"tint": "#82D077"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fuse_hiss_1.png",
+				"tint": "#4A8745"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fuse_hiss_2.png",
+				"tint": "#255522"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fuse_hiss_3.png",
+				"tint": "#142A10"
+			}
+		}
+	]
+}

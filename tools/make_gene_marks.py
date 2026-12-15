@@ -846,7 +846,52 @@ def frostbitten():
     return [cold, deep, frost]
 
 
+def fuse_hiss():
+    # A mimic of the creeper: a patch of creeper skin on the neck. It covers
+    # the low back rows of the head, the back half of the low rows of its
+    # sides, the back of its bottom, and the top rows of the back and the
+    # sides of the body, as a collar. Each pixel takes the light, the mid,
+    # or the dark green of the vanilla creeper, from the value of the
+    # creeper skin at the same place, so the patch has the mottle of a
+    # creeper. Cracks of near black green run through it. The patch has a
+    # ragged edge, and it keeps 15% of the zombie under it.
+    creeper = vanilla("assets/minecraft/textures/entity/creeper/creeper.png")
+    tones = (Mark("#82D077", alpha=215), Mark("#4A8745", alpha=220), Mark("#255522", alpha=225))
+    crack = Mark("#142A10", alpha=235)
+    cells = []
+    cells += [(24 + c, 8 + r) for c in range(8) for r in (5, 6, 7)]
+    cells += [head_side(side, col, row) for side in (0, 1) for col in range(3, 8) for row in (5, 6, 7)
+              if not (row == 5 and col == 3)]
+    cells += [(16 + c, 4 + r) for c in range(8) for r in range(4)]
+    cells += [body(SHIRT_BACK, c, r) for c in range(8) for r in (0, 1)]
+    cells += [body(face, c, r) for face in (RIGHT_SIDE, LEFT_SIDE) for c in range(4) for r in (0, 1)]
+    edge = {p for p in cells if any((p[0] + dx, p[1] + dy) not in cells
+                                    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+    for i, (x, y) in enumerate(cells):
+        if (x, y) in edge and noise100(x, y, 4101) < 35:
+            continue
+        r, g, b, _ = creeper.getpixel((20 + x % 8, 20 + y % 12))
+        value = luma((r, g, b))
+        tone = tones[0] if value > 150 else tones[1] if value > 100 else tones[2]
+        tone.put((x, y), 225 + noise100(x, y, 4102) * 30 // 100)
+    # The cracks: 2 jagged lines that run down the back of the neck, from
+    # the head onto the collar. A line across the head would read as eyes.
+    for x0 in (26, 29):
+        x = x0
+        for y in (13, 14, 15):
+            crack.put((x, y))
+            if noise100(x, y, 4103) < 40:
+                x += 1 if noise100(x, y, 4104) < 50 else -1
+        x = x0 + 8
+        for y in (20, 21):
+            crack.put((x, y))
+            if noise100(x, y, 4103) < 40:
+                x += 1
+    return list(tones) + [crack]
+
+
 GENES = {
+    "fuse_hiss": fuse_hiss,
     "lunger": lunger,
     "frenzy": frenzy,
     "bloodscent": bloodscent,

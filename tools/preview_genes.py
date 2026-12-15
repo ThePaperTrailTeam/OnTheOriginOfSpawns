@@ -137,7 +137,7 @@ MATERIALS = {"skin": 1, "cloth": 2, "eyes": 3, "bone": 4}
 # The families of the zombie, from design/species/zombie.md.
 FAMILIES = {
     "predators": ["bonerunner", "lunger", "frenzy", "bloodscent", "rabid", "death_throes"],
-    "stalkers": ["cinder", "hush", "shade", "burrower", "lurker", "nightborn"],
+    "stalkers": ["cinder", "hush", "shade", "burrower", "lurker", "nightborn", "fuse_hiss"],
     "tanks": ["ironhide", "thickskull", "bloat", "stoneblood", "blastproof", "mender", "frostbitten"],
     "hordes": ["packcaller", "brood", "rally", "runt", "grave_call", "siege"],
     "blights": ["rotgut", "contagion", "sporebearer", "leech", "miasma", "plague_carrier"],
