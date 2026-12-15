@@ -264,7 +264,7 @@ def rider_bond():
     # A woven cord with a small green charm: a cord of two browns, woven,
     # goes round the high neck, as a bond with the rider. A small green
     # charm hangs from it at the front.
-    cord = Mark("#8A6A40")
+    cord = Mark("#B08A52")
     weave = Mark("#4A3622")
     green = Mark("#40C060")
     for x, y, f, col, row in pixels(HIGH_NECK, SIDES, rows=CORD_ROWS):
@@ -825,4 +825,4 @@ if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="camel husk genes",
               texture="assets/minecraft/textures/entity/camel/camel_husk.png", fur=tuple(GENES),
               keep=(SAND, CREAM, FLAME_ORANGE, FLAME_YELLOW, CLOTH_RED, "#E8DCC4", "#FFF8E8", "#C8B898", "#A89070",
-                    "#8A6A40", "#40C060", "#FFB020", "#FFF4B0", "#D8C49A", "#A88E68", "#F0E8D8", SPEAR_RED))
+                    "#B08A52", "#40C060", "#FFB020", "#FFF4B0", "#D8C49A", "#A88E68", "#F0E8D8", SPEAR_RED))
