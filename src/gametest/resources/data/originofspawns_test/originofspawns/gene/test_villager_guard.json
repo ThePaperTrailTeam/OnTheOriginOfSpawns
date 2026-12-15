@@ -1,0 +1,16 @@
+{
+	"species": ["minecraft:villager", "minecraft:zombie_villager"],
+	"counters": "originofspawns:raid",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "thorns", "damage": 3, "attackers": "minecraft:zombie" },
+		{ "type": "mob_aura", "mobs": "minecraft:vindicator", "effect": "minecraft:slowness", "seconds": 3, "radius": 8, "interval_seconds": 10, "when": "near_raid" },
+		{ "type": "heal_aura", "mobs": "minecraft:villager", "amount": 1, "interval_seconds": 4, "radius": 8 },
+		{ "type": "golem_call" },
+		{ "type": "cure_aid", "radius": 8, "multiplier": 2 },
+		{ "type": "turn_chance", "chance": 0 },
+		{ "type": "cure_reward", "count": 3 },
+		{ "type": "keep_profession" }
+	]
+}

@@ -161,4 +161,85 @@ public final class GeneVillager {
 		}
 		return Math.max(1, result);
 	}
+
+	/**
+	 * Heals the mobs of the list in the radius of the aura.
+	 *
+	 * @return the number of healed mobs
+	 */
+	public static int healAura(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.HealAura aura) {
+		int healed = 0;
+		for (net.minecraft.world.entity.LivingEntity other : level.getEntitiesOfClass(
+				net.minecraft.world.entity.LivingEntity.class, mob.getBoundingBox().inflate(aura.radius()),
+				other -> other.isAlive() && aura.mobs().contains(other.getType().builtInRegistryHolder())
+						&& other.distanceTo(mob) <= aura.radius())) {
+			if (other.getHealth() < other.getMaxHealth()) {
+				other.heal(aura.amount());
+				healed++;
+			}
+		}
+		return healed;
+	}
+
+	/**
+	 * Returns the count of villagers that must agree to summon an iron golem, by the golem call genes of the villager.
+	 */
+	public static int golemVillagers(Villager villager, int vanilla) {
+		return effects(villager, GeneEffect.GolemCall.class).stream().mapToInt(GeneEffect.GolemCall::villagers).min()
+				.orElse(vanilla);
+	}
+
+	/**
+	 * Returns the cure progress of a zombie villager each tick, multiplied by the cure aid genes of the mobs near it.
+	 */
+	public static int cureProgress(net.minecraft.world.entity.monster.zombie.ZombieVillager zombie, int vanilla) {
+		int multiplier = 1;
+		for (net.minecraft.world.entity.Mob mob : zombie.level().getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+				zombie.getBoundingBox().inflate(16.0), other -> other != zombie && other.isAlive())) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.CureAid aid && mob.distanceTo(zombie) <= aid.radius()) {
+					multiplier = Math.max(multiplier, aid.multiplier());
+				}
+			}
+		}
+		return vanilla * multiplier;
+	}
+
+	/**
+	 * Returns true if a zombie does not turn the villager that it killed on Normal. The vanilla roll is a coin flip.
+	 */
+	public static boolean skipsTurn(net.minecraft.world.entity.LivingEntity victim, net.minecraft.util.RandomSource random,
+			java.util.function.BooleanSupplier vanilla) {
+		return GeneEffects.of(victim).filter(GeneEffect.TurnChance.class::isInstance).map(GeneEffect.TurnChance.class::cast)
+				.findFirst().map(turn -> random.nextFloat() >= turn.chance()).orElseGet(vanilla::getAsBoolean);
+	}
+
+	/**
+	 * Gives the cure rewards of the genes of a zombie villager to the player that cured it.
+	 */
+	public static void onCured(net.minecraft.world.entity.monster.zombie.ZombieVillager zombie, ServerLevel level,
+			java.util.UUID starter) {
+		if (starter == null || !(level.getPlayerByUUID(starter) instanceof Player player)) {
+			return;
+		}
+		GeneEffects.of(zombie).filter(GeneEffect.CureReward.class::isInstance).map(GeneEffect.CureReward.class::cast)
+				.forEach(reward -> {
+					ItemStack stack = new ItemStack(reward.item(), reward.count());
+					if (!player.getInventory().add(stack)) {
+						player.spawnAtLocation(level, stack);
+					}
+				});
+	}
+
+	/**
+	 * Returns true if the villager keeps its profession when the game takes it away.
+	 */
+	public static boolean keepsProfession(Villager villager,
+			net.minecraft.world.entity.npc.villager.VillagerData next) {
+		var now = villager.getVillagerData().profession();
+		return next.profession().is(net.minecraft.world.entity.npc.villager.VillagerProfession.NONE)
+				&& !now.is(net.minecraft.world.entity.npc.villager.VillagerProfession.NONE)
+				&& !now.is(net.minecraft.world.entity.npc.villager.VillagerProfession.NITWIT) && !villager.isBaby()
+				&& GeneEffects.of(villager).anyMatch(GeneEffect.KeepProfession.class::isInstance);
+	}
 }

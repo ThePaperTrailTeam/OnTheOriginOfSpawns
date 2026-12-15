@@ -208,6 +208,7 @@
 		"VexAccessor",
 		"VillagerMixin",
 		"VillagerHostilesSensorMixin",
+		"VillagerPanicTriggerMixin",
 		"WitchAccessor",
 		"WitchMixin",
 		"WolfAccessor",

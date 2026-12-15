@@ -30,9 +30,13 @@ public abstract class VillagerMixin {
 	@Unique
 	private boolean originofspawns$professionChanged;
 
-	@Inject(method = "setVillagerData", at = @At("HEAD"))
+	@Inject(method = "setVillagerData", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$checkProfession(VillagerData data, CallbackInfo info) {
 		Villager villager = (Villager) (Object) this;
+		if (GeneVillager.keepsProfession(villager, data)) {
+			info.cancel();
+			return;
+		}
 		originofspawns$professionChanged = !villager.getVillagerData().profession().equals(data.profession());
 	}
 

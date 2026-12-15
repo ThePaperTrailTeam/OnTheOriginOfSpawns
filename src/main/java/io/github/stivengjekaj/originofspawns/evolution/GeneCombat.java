@@ -1577,7 +1577,9 @@ public final class GeneCombat {
 				case GeneEffect.GraveCall call when mob.getRandom().nextFloat() < call.chance() -> graveCall(mob, level, call);
 				// The damage of thorns does not cause thorns, so that two mobs with thorns do not hurt each other forever.
 				case GeneEffect.Thorns thorns when source.getDirectEntity() == attacker && !source.is(DamageTypes.THORNS)
-						&& !NeutralMobs.friendly(mob, attacker) && test(mob, thorns.when()) ->
+						&& !NeutralMobs.friendly(mob, attacker) && test(mob, thorns.when())
+						&& thorns.attackers().map(types -> types.contains(attacker.getType().builtInRegistryHolder()))
+								.orElse(true) ->
 						attacker.hurtServer(level, level.damageSources().thorns(mob), thorns.damage());
 				case GeneEffect.EffectOnHurt onHurt when onHurt.hits().includes(source.getDirectEntity() != attacker)
 						&& test(mob, onHurt.when())

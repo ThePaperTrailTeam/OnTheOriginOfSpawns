@@ -3,6 +3,7 @@ package io.github.stivengjekaj.originofspawns.mixin;
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 
 import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
 import io.github.stivengjekaj.originofspawns.evolution.Evolution;
@@ -50,6 +51,17 @@ public abstract class ZombieMixin {
 		if (entity instanceof Villager villager && GeneCombat.has(self, GeneEffect.ConvertVillagers.class)) {
 			info.setReturnValue(!self.convertVillagerToZombieVillager(level, villager));
 		}
+	}
+
+	/**
+	 * The turn chance gene of a villager changes the coin flip of a zombie that kills it on Normal.
+	 */
+	@WrapOperation(method = "killedEntity", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/util/RandomSource;nextBoolean()Z"))
+	private boolean originofspawns$turnChance(RandomSource random, Operation<Boolean> original,
+			@Local(argsOnly = true) LivingEntity entity) {
+		return io.github.stivengjekaj.originofspawns.evolution.GeneVillager.skipsTurn(entity, random,
+				() -> original.call(random));
 	}
 
 	/**

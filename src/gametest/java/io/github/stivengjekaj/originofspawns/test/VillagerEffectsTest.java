@@ -11,6 +11,8 @@ import java.util.List;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +26,8 @@ import net.minecraft.world.entity.ai.sensing.VillagerHostilesSensor;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.illager.Vindicator;
 import net.minecraft.world.entity.monster.zombie.Zombie;
+import net.minecraft.world.entity.monster.zombie.ZombieVillager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.schedule.Activity;
 import net.minecraft.world.item.ItemStack;
@@ -152,6 +156,47 @@ public class VillagerEffectsTest {
 		helper.assertValueEqual(offers.get(1).getSpecialPriceDiff(), 1 - 2 + 1, "the demand rises two times as fast");
 		helper.assertValueEqual(GeneVillager.restocksPerDay(villager, GeneVillager.VANILLA_RESTOCKS), 3,
 				"one more restock");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aGuardHealsCallsGolemsHurtsZombiesAndKeepsItsProfession(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Villager guard = villager(helper, new BlockPos(1, 1, 1), "test_villager_guard");
+		Villager plain = villager(helper, new BlockPos(3, 1, 1));
+		plain.setHealth(10.0F);
+		helper.assertValueEqual(GeneVillager.healAura(guard, level,
+				new GeneEffect.HealAura(HolderSet.direct(EntityTypes.VILLAGER.builtInRegistryHolder()), 1.0F, 4.0F, 8.0F)),
+				1, "one hurt villager");
+		helper.assertValueEqual(plain.getHealth(), 11.0F, "the villager heals 1");
+		helper.assertValueEqual(GeneVillager.golemVillagers(guard, 3), 1, "the guard calls a golem alone");
+		helper.assertValueEqual(GeneVillager.golemVillagers(plain, 3), 3, "a plain villager needs 3");
+
+		Zombie zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+		guard.hurtServer(level, level.damageSources().mobAttack(zombie), 1.0F);
+		helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth() - 2.0F, "the zombie takes the thorns damage");
+		Vindicator vindicator = HabitatSocialTest.mob(helper, EntityTypes.VINDICATOR, new BlockPos(1, 1, 5));
+		guard.hurtServer(level, level.damageSources().mobAttack(vindicator), 1.0F);
+		helper.assertValueEqual(vindicator.getHealth(), vindicator.getMaxHealth(), "no thorns for a raider");
+
+		ZombieVillager curing = MountEffectsTest.mob(helper, EntityTypes.ZOMBIE_VILLAGER, new BlockPos(5, 1, 1));
+		helper.assertValueEqual(GeneVillager.cureProgress(curing, 1), 2, "the cure is two times as fast");
+		helper.assertTrue(GeneVillager.skipsTurn(guard, level.getRandom(), () -> false), "a zombie does not turn it");
+		helper.assertFalse(GeneVillager.skipsTurn(plain, level.getRandom(), () -> false), "the vanilla roll");
+
+		Registry<VillagerProfession> professions = level.registryAccess().lookupOrThrow(Registries.VILLAGER_PROFESSION);
+		guard.setVillagerData(guard.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.LIBRARIAN)));
+		guard.setVillagerData(guard.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.NONE)));
+		helper.assertTrue(guard.getVillagerData().profession().is(VillagerProfession.LIBRARIAN), "it keeps its profession");
+		plain.setVillagerData(plain.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.LIBRARIAN)));
+		plain.setVillagerData(plain.getVillagerData().withProfession(professions.getOrThrow(VillagerProfession.NONE)));
+		helper.assertTrue(plain.getVillagerData().profession().is(VillagerProfession.NONE), "a plain villager loses it");
+
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		ZombieVillager cured = MountEffectsTest.mob(helper, EntityTypes.ZOMBIE_VILLAGER, new BlockPos(5, 1, 3),
+				"test_villager_guard");
+		GeneVillager.onCured(cured, level, player.getUUID());
+		helper.assertValueEqual(player.getInventory().countItem(Items.EMERALD), 3, "3 emeralds for the cure");
 		helper.succeed();
 	}
 }

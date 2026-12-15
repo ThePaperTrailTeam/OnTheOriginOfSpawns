@@ -586,7 +586,13 @@ public sealed interface GeneEffect {
 			Map.entry("extra_trade", ExtraTrade.CODEC),
 			Map.entry("restocks", Restocks.CODEC),
 			Map.entry("demand_rate", DemandRate.CODEC),
-			Map.entry("reputation_rate", ReputationRate.CODEC)
+			Map.entry("reputation_rate", ReputationRate.CODEC),
+			Map.entry("heal_aura", HealAura.CODEC),
+			Map.entry("golem_call", GolemCall.CODEC),
+			Map.entry("cure_aid", CureAid.CODEC),
+			Map.entry("turn_chance", TurnChance.CODEC),
+			Map.entry("cure_reward", CureReward.CODEC),
+			Map.entry("keep_profession", KeepProfession.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -2349,10 +2355,15 @@ public sealed interface GeneEffect {
 	 * An attacker that hits the mob in melee takes damage, while the state is true. Bristle Bands of the armadillo: 2
 	 * while it is rolled up.
 	 */
-	record Thorns(float damage, When when) implements GeneEffect {
+	record Thorns(float damage, When when, Optional<HolderSet<EntityType<?>>> attackers) implements GeneEffect {
+		public Thorns(float damage, When when) {
+			this(damage, when, Optional.empty());
+		}
+
 		public static final MapCodec<Thorns> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 100.0F).fieldOf("damage").forGetter(Thorns::damage),
-				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Thorns::when)
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Thorns::when),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("attackers").forGetter(Thorns::attackers)
 		).apply(instance, Thorns::new));
 
 		@Override
@@ -10007,12 +10018,19 @@ public sealed interface GeneEffect {
 	 * The mobs in the radius get the effect, renewed each second. Spider Scent of the armadillo design: spiders glow for
 	 * 5 seconds in 8 blocks.
 	 */
-	record MobAura(HolderSet<EntityType<?>> mobs, Holder<MobEffect> effect, float seconds, float radius) implements GeneEffect {
+	record MobAura(HolderSet<EntityType<?>> mobs, Holder<MobEffect> effect, float seconds, float radius,
+			int intervalSeconds, When when) implements GeneEffect {
+		public MobAura(HolderSet<EntityType<?>> mobs, Holder<MobEffect> effect, float seconds, float radius) {
+			this(mobs, effect, seconds, radius, 1, When.ALWAYS);
+		}
+
 		public static final MapCodec<MobAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(MobAura::mobs),
 				MobEffect.CODEC.fieldOf("effect").forGetter(MobAura::effect),
 				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(MobAura::seconds),
-				Codec.floatRange(0.5F, 64.0F).fieldOf("radius").forGetter(MobAura::radius)
+				Codec.floatRange(0.5F, 64.0F).fieldOf("radius").forGetter(MobAura::radius),
+				Codec.intRange(1, 600).optionalFieldOf("interval_seconds", 1).forGetter(MobAura::intervalSeconds),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(MobAura::when)
 		).apply(instance, MobAura::new));
 
 		@Override
@@ -10352,6 +10370,101 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "reputation_rate";
+		}
+	}
+
+	/**
+	 * Heals the mobs of the list in the radius each interval. Values from the villager design: Herb Healer 1 health
+	 * each 4 seconds for the villagers in 8 blocks.
+	 */
+	record HealAura(HolderSet<EntityType<?>> mobs, float amount, float intervalSeconds, float radius)
+			implements GeneEffect {
+		public static final MapCodec<HealAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(HealAura::mobs),
+				Codec.floatRange(0.0F, 100.0F).fieldOf("amount").forGetter(HealAura::amount),
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 4.0F).forGetter(HealAura::intervalSeconds),
+				Codec.floatRange(0.5F, 64.0F).optionalFieldOf("radius", 8.0F).forGetter(HealAura::radius)
+		).apply(instance, HealAura::new));
+
+		@Override
+		public String type() {
+			return "heal_aura";
+		}
+	}
+
+	/**
+	 * A villager with this effect needs only this many villagers, itself included, to summon an iron golem when it
+	 * panics. Vanilla needs 3. Values from the villager design: Golem Caller 1.
+	 */
+	record GolemCall(int villagers) implements GeneEffect {
+		public static final MapCodec<GolemCall> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 5).optionalFieldOf("villagers", 1).forGetter(GolemCall::villagers)
+		).apply(instance, GolemCall::new));
+
+		@Override
+		public String type() {
+			return "golem_call";
+		}
+	}
+
+	/**
+	 * A zombie villager in the radius of the mob cures this many times as fast. Values from the villager design: Cure
+	 * Lore 2 in 8 blocks.
+	 */
+	record CureAid(float radius, int multiplier) implements GeneEffect {
+		public static final MapCodec<CureAid> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 64.0F).optionalFieldOf("radius", 8.0F).forGetter(CureAid::radius),
+				Codec.intRange(1, 20).fieldOf("multiplier").forGetter(CureAid::multiplier)
+		).apply(instance, CureAid::new));
+
+		@Override
+		public String type() {
+			return "cure_aid";
+		}
+	}
+
+	/**
+	 * The chance that a zombie turns the villager when it kills it on Normal. Vanilla is 0.5. On Hard, a zombie always
+	 * turns it. Values from the villager design: Hard Knocks 0.25.
+	 */
+	record TurnChance(float chance) implements GeneEffect {
+		public static final MapCodec<TurnChance> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(TurnChance::chance)
+		).apply(instance, TurnChance::new));
+
+		@Override
+		public String type() {
+			return "turn_chance";
+		}
+	}
+
+	/**
+	 * When a player cures the zombie villager, the player gets the items. Values from the villager design: Second
+	 * Chance 3 emeralds.
+	 */
+	record CureReward(Holder<Item> item, int count) implements GeneEffect {
+		public static final MapCodec<CureReward> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Item.CODEC.optionalFieldOf("item", net.minecraft.world.item.Items.EMERALD.builtInRegistryHolder())
+						.forGetter(CureReward::item),
+				Codec.intRange(1, 64).fieldOf("count").forGetter(CureReward::count)
+		).apply(instance, CureReward::new));
+
+		@Override
+		public String type() {
+			return "cure_reward";
+		}
+	}
+
+	/**
+	 * A villager with this effect keeps its profession, its trades, and its level when it loses its workstation.
+	 * Values from the villager design: Archivist.
+	 */
+	record KeepProfession() implements GeneEffect {
+		public static final MapCodec<KeepProfession> CODEC = MapCodec.unit(new KeepProfession());
+
+		@Override
+		public String type() {
+			return "keep_profession";
 		}
 	}
 }

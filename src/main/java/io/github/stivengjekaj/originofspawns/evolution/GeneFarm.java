@@ -289,8 +289,12 @@ public final class GeneFarm {
 					}
 				} else if (effect instanceof GeneEffect.BugLick lick) {
 					bugLick(mob, level, lick);
-				} else if (effect instanceof GeneEffect.MobAura aura) {
+				} else if (effect instanceof GeneEffect.MobAura aura && mob.tickCount % (20 * aura.intervalSeconds()) == 0
+						&& GeneCombat.test(mob, aura.when())) {
 					mobAura(mob, level, aura);
+				} else if (effect instanceof GeneEffect.HealAura aura && mob.tickCount % Math.max(20,
+						Math.round(aura.intervalSeconds() * 20.0F)) == 0) {
+					GeneVillager.healAura(mob, level, aura);
 				}
 			}
 		}
