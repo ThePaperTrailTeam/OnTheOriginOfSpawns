@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/lookout_0.png",
 				"tint": "#F4F0E4"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lookout_1.png",
+				"tint": "#141214"
+			}
 		}
 	]
 }

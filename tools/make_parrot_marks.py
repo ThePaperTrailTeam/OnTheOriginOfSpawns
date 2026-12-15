@@ -73,13 +73,20 @@ def far_mimic():
 
 def lookout():
     # A bright, pale ring round each eye: pale, bare skin round each eye, a
-    # pixel round it on the side of the head and up onto head2.
+    # pixel round it on the side of the head and up onto head2. A dark edge
+    # of feathers closes the ring below and behind, so that the ring also
+    # reads on the pale heads (green, yellow and blue, gray).
     ring = Mark(PALE, alpha=240)
-    for c, r in ((1, 0), (0, 1), (1, 1), (0, 2)):
+    for c, r in ((1, 0), (0, 1), (1, 1)):
         put(ring, HEAD.side(c, r))
     put(ring, [HEAD.at("front", 0, 1), HEAD.at("front", 1, 1)])
-    put(ring, HEAD2.side(1, 0) + HEAD2.side(0, 0))
-    return [vary(ring, 0.1, 8301)]
+    put(ring, HEAD2.side(0, 0))
+    edge = Mark(DARK, alpha=235)
+    for c, r in ((0, 2), (1, 2)):
+        put(edge, HEAD.side(c, r))
+    put(edge, [HEAD.at("front", 0, 2), HEAD.at("front", 1, 2)])
+    put(edge, HEAD2.side(1, 0) + HEAD2.side(2, 0) + HEAD2.side(3, 0))
+    return [vary(ring, 0.1, 8301), vary(edge, 0.2, 8302)]
 
 
 def feather_fall():
