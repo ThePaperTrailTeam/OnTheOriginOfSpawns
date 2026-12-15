@@ -219,7 +219,7 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add the museum building.
 - Add the sequencer block and the lab block.
 
-### Milestone 11: End game
+### Milestone 11: End game (done)
 
 - Let the Wither and the Ender Dragon get genes from the pools.
 - Add the last perk tier when the notebook records all families of one
