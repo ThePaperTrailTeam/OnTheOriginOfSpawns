@@ -225,4 +225,25 @@ public class ExportTest {
 				&& Poster.CAPTION_Y + 21 < Poster.INNER_FRAME_BOTTOM, "the caption is between the plates and the frame");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theNamesOfOfflinePlayersAreHiddenToo(GameTestHelper helper) throws Exception {
+		// An offline player: a player data file in the world and a name in the name cache of the server.
+		var server = helper.getLevel().getServer();
+		java.util.UUID id = java.util.UUID.nameUUIDFromBytes("export names test".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+		Path folder = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR);
+		Files.createDirectories(folder);
+		Path file = folder.resolve(id + ".dat");
+		Files.write(file, new byte[0]);
+		try {
+			server.services().nameToIdCache().add(new net.minecraft.server.players.NameAndId(id, "Wallace1858"));
+			helper.assertTrue(ExportData.knownNames(server).contains("Wallace1858"), "the offline name is known");
+		} finally {
+			Files.deleteIfExists(file);
+		}
+		helper.assertValueEqual(ExportData.hideNames("Wallace1858 found a fossil. Wallace18580 did not.",
+				java.util.Set.of("Wallace1858")), "a player found a fossil. Wallace18580 did not.",
+				"only the whole name goes");
+		helper.succeed();
+	}
 }

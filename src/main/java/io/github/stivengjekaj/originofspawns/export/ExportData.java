@@ -92,8 +92,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 	public static Snapshot snapshot(MinecraftServer server, ExportHistory history, long today) {
 		ExportHistory copy = history.copy();
 		boolean names = server.overworld().getGameRules().get(ModGameRules.NAMES_IN_EXPORT);
-		Set<String> playerNames = new java.util.HashSet<>();
-		server.getPlayerList().getPlayers().forEach(player -> playerNames.add(player.getGameProfile().name()));
+		Set<String> playerNames = names ? Set.of() : knownNames(server);
 		String world = server.getWorldData().getLevelName();
 		JsonObject json = new JsonObject();
 		json.addProperty("world", world);
@@ -332,6 +331,44 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		return families;
 	}
 
+	/**
+	 * Returns the names of all players that the world knows: the players online, and each player with a player data
+	 * file in the world whose name the server keeps in its name cache.
+	 */
+	public static Set<String> knownNames(MinecraftServer server) {
+		Set<String> names = new java.util.HashSet<>();
+		server.getPlayerList().getPlayers().forEach(player -> names.add(player.getGameProfile().name()));
+		java.nio.file.Path folder = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.PLAYER_DATA_DIR);
+		if (java.nio.file.Files.isDirectory(folder)) {
+			try (var files = java.nio.file.Files.list(folder)) {
+				files.map(file -> file.getFileName().toString()).filter(file -> file.endsWith(".dat"))
+						.map(file -> file.substring(0, file.length() - ".dat".length()))
+						.forEach(id -> {
+							try {
+								server.services().nameToIdCache().get(java.util.UUID.fromString(id))
+										.ifPresent(known -> names.add(known.name()));
+							} catch (IllegalArgumentException notAnId) {
+								// A file with no UUID in its name is not a player.
+							}
+						});
+			} catch (java.io.IOException e) {
+				io.github.stivengjekaj.originofspawns.OriginOfSpawns.LOGGER.warn("The export cannot read the player files", e);
+			}
+		}
+		return names;
+	}
+
+	/**
+	 * Replaces each whole word that is a player name with "a player".
+	 */
+	public static String hideNames(String text, Set<String> playerNames) {
+		for (String name : playerNames) {
+			text = text.replaceAll("(?<![A-Za-z0-9_])" + java.util.regex.Pattern.quote(name) + "(?![A-Za-z0-9_])",
+					"a player");
+		}
+		return text;
+	}
+
 	private static JsonArray events(MinecraftServer server, boolean names, Set<String> playerNames) {
 		JsonArray events = new JsonArray();
 		List<WorldHistory.Entry> entries = new ArrayList<>(WorldHistory.get(server).entries());
@@ -339,9 +376,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		for (WorldHistory.Entry entry : entries) {
 			String text = text(entry.text());
 			if (!names) {
-				for (String name : playerNames) {
-					text = text.replace(name, "a player");
-				}
+				text = hideNames(text, playerNames);
 			}
 			JsonObject event = new JsonObject();
 			event.addProperty("day", entry.day());
