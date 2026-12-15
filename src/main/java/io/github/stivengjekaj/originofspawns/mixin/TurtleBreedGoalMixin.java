@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Records the two parents of the eggs that a turtle carries after it breeds.
+ * Records the two parents of the eggs that a turtle carries after it breeds, and lets the breed home genes move the home
+ * beach.
  */
 @Mixin(targets = "net.minecraft.world.entity.animal.turtle.Turtle$TurtleBreedGoal")
 public abstract class TurtleBreedGoalMixin extends BreedGoal {
@@ -24,6 +25,7 @@ public abstract class TurtleBreedGoalMixin extends BreedGoal {
 	private void originofspawns$recordEggParents(CallbackInfo info) {
 		if (partner != null) {
 			animal.setAttached(ModAttachments.EGG_PARENTS, Breeding.Parents.ofEgg(animal, partner));
+			io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onTurtlesBred(animal, partner);
 		}
 	}
 }

@@ -178,4 +178,21 @@ public class TurtleEffectsTest {
 			helper.assertTrue(helper.getBlockState(new BlockPos(4, 1, 3)).is(Blocks.SEAGRASS), "the seagrass stays");
 		});
 	}
+
+	@GameTest
+	public void aVoyagerDivesWhenHurtAndChoosesItsBreedBeach(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.WATER);
+		Turtle turtle = turtle(helper, new BlockPos(3, 1, 3), "test_turtle_voyager");
+		Turtle partner = turtle(helper, new BlockPos(5, 1, 5));
+		helper.succeedWhen(() -> {
+			helper.assertTrue(turtle.isInWater(), "the turtle is in water");
+			turtle.hurtServer(level, level.damageSources().generic(), 1.0F);
+			helper.assertTrue(turtle.getDeltaMovement().y < -0.3, "it dives: " + turtle.getDeltaMovement().y);
+			helper.assertValueEqual(GeneFarm.onTurtlesBred(turtle, partner), 0, "no player bred them");
+			turtle.setInLove(PlayerPerksTest.player(helper));
+			helper.assertValueEqual(GeneFarm.onTurtlesBred(turtle, partner), 1, "only the turtle with the gene moves its home");
+			helper.assertTrue(turtle.getHomePos().equals(turtle.blockPosition()), "its home is where it bred");
+		});
+	}
 }

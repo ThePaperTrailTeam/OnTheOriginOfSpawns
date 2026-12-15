@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "dive_on_hurt", "blocks": 4 }, { "type": "breed_home" }],
+	"mutation_rate": 0
+}

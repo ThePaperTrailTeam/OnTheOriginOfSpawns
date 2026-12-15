@@ -441,6 +441,10 @@ public final class GeneFarm {
 	 * Runs the panic call of a mob that something hurt.
 	 */
 	public static void onHurt(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+		if (entity instanceof Mob mob && mob.isInWater()) {
+			GeneEffects.of(mob).filter(GeneEffect.DiveOnHurt.class::isInstance).map(GeneEffect.DiveOnHurt.class::cast)
+					.findFirst().ifPresent(dive -> diveOnHurt(mob, dive));
+		}
 		if (entity.getVehicle() instanceof Mob mount && source.getEntity() instanceof Mob attacker && attacker != mount
 				&& mount.level() instanceof ServerLevel mountLevel) {
 			GeneEffects.of(mount).filter(GeneEffect.RiderGuard.class::isInstance).map(GeneEffect.RiderGuard.class::cast)
@@ -1885,5 +1889,36 @@ public final class GeneFarm {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Sends the mob down in the water: a push down, and a path to the place the blocks under it.
+	 */
+	public static void diveOnHurt(Mob mob, GeneEffect.DiveOnHurt dive) {
+		net.minecraft.world.phys.Vec3 motion = mob.getDeltaMovement();
+		mob.setDeltaMovement(motion.x, Math.min(motion.y, -0.2 * dive.speed()), motion.z);
+		mob.needsSync = true;
+		mob.getNavigation().moveTo(mob.getX(), mob.getY() - dive.blocks(), mob.getZ(), dive.speed());
+	}
+
+	/**
+	 * Moves the home beach of each bred turtle with the breed home effect to the place where it bred, if a player bred
+	 * it.
+	 *
+	 * @return the count of turtles with a new home
+	 */
+	public static int onTurtlesBred(net.minecraft.world.entity.animal.Animal first, net.minecraft.world.entity.animal.Animal second) {
+		if (first.getLoveCause() == null && second.getLoveCause() == null) {
+			return 0;
+		}
+		int count = 0;
+		for (net.minecraft.world.entity.animal.Animal parent : List.of(first, second)) {
+			if (parent instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle
+					&& GeneEffects.of(turtle).anyMatch(GeneEffect.BreedHome.class::isInstance)) {
+				turtle.setHomePos(turtle.blockPosition());
+				count++;
+			}
+		}
+		return count;
 	}
 }

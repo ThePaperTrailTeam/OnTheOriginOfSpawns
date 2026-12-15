@@ -538,7 +538,9 @@ public sealed interface GeneEffect {
 			Map.entry("nest_time", NestTime.CODEC),
 			Map.entry("hatch_rate", HatchRate.CODEC),
 			Map.entry("grow_drops", GrowDrops.CODEC),
-			Map.entry("water_graze", WaterGraze.CODEC)
+			Map.entry("water_graze", WaterGraze.CODEC),
+			Map.entry("dive_on_hurt", DiveOnHurt.CODEC),
+			Map.entry("breed_home", BreedHome.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9429,6 +9431,34 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "water_graze";
+		}
+	}
+
+	/**
+	 * When something hurts the mob in water, it dives the blocks down, with the speed times its speed. Wave Dive of the
+	 * turtle design: 4 blocks at two times its speed.
+	 */
+	record DiveOnHurt(float blocks, float speed) implements GeneEffect {
+		public static final MapCodec<DiveOnHurt> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("blocks").forGetter(DiveOnHurt::blocks),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("speed", 2.0F).forGetter(DiveOnHurt::speed)
+		).apply(instance, DiveOnHurt::new));
+
+		@Override
+		public String type() {
+			return "dive_on_hurt";
+		}
+	}
+
+	/**
+	 * After a player breeds the turtle, its home beach becomes the place where it bred. Beach Choice of the turtle design.
+	 */
+	record BreedHome() implements GeneEffect {
+		public static final MapCodec<BreedHome> CODEC = MapCodec.unit(new BreedHome());
+
+		@Override
+		public String type() {
+			return "breed_home";
 		}
 	}
 }
