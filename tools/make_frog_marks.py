@@ -58,6 +58,9 @@ SIDES = ("right", "front", "left", "back")
 
 DARK = "#2A2A22"
 PALE = "#F0E8C8"
+# The throat of Long Tongue is lighter than the lightest frog skin, so that
+# it reads by value on the pale warm frog. It keeps this tint.
+THROAT = "#F4EDD8"
 
 
 def head_top(c, r):
@@ -83,14 +86,27 @@ def spots(mark, cells, share, seed):
 
 def long_tongue():
     # A pale throat: the throat, at the front of the low jaw, is pale.
-    pale = Mark(PALE, alpha=210)
+    pale = Mark(THROAT, alpha=225)
     put(pale, BODY.cells("front"))
     # From the side, the pale throat shows on the front columns of the
     # sides of the body, under the head.
     for c in (0, 1):
         for r in range(2):
             put(pale, flank(c, r))
-    return [pale]
+    # A soft dark line at the back edge of the pale throat, on the sides,
+    # ragged in its length. The warm frog is pale, so the line gives the
+    # throat its value there.
+    edge = Mark("#4C4030", alpha=205)
+    for r in range(3):
+        if noise100(2, r, 6103) < 75:
+            edge.put(flank(2, r), 200 + noise100(2, r, 6104) * 55 // 100)
+    edge.put(flank(0, 2), 210)
+    if noise100(1, 2, 6105) < 60:
+        edge.put(flank(1, 2), 200)
+    # An uneven gray, so that the pale throat is not a flat area.
+    for (x, y) in list(pale.pixels):
+        pale.pixels[(x, y)] = 255 - noise100(x, y, 6106) * 40 // 100
+    return [pale, edge]
 
 
 def bug_snap():
@@ -215,10 +231,18 @@ def lure_croak():
 
 def frog_chorus():
     # A pale line down the middle of the back: the middle column of the top
-    # of the head and of the body is pale.
+    # of the head and of the body is pale. A soft dark edge runs beside it,
+    # broken at uneven places, as on a frog with a back stripe. The warm frog
+    # is pale, so the dark edge gives the line its value there.
     line = Mark(PALE, alpha=215)
+    edge = Mark("#5E5038", alpha=150)
     put(line, [head_top(3, r) for r in range(9)] + [BODY.at("top", 3, r) for r in range(9)])
-    return [line]
+    for top in (head_top, lambda c, r: BODY.at("top", c, r)):
+        for c in (2, 4):
+            for r in range(9):
+                if noise100(c, r + (0 if top is head_top else 9), 6101) < 70:
+                    edge.put(top(c, r), 200 + noise100(c, r, 6102) * 55 // 100)
+    return [line, edge]
 
 
 def warning_colors():
@@ -291,4 +315,4 @@ GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "frog genes", depth=0.5,
-                  keep=("#F4E890", "#F8C860", "#FFF4B0", "#6A1A1A", "#A03018"))
+                  keep=(THROAT, "#F4E890", "#F8C860", "#FFF4B0", "#6A1A1A", "#A03018"))
