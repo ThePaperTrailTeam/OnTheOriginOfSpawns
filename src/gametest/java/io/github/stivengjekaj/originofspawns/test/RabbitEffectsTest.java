@@ -78,4 +78,43 @@ public class RabbitEffectsTest {
 				rabbit(helper, new BlockPos(1, 1, 1))), 0.5F);
 		helper.succeedWhen(() -> helper.assertTrue(GeneCombat.test(rabbit, GeneEffect.When.FLEEING), "the rabbit flees"));
 	}
+
+	/**
+	 * Returns true if the goal starts in one of 20 tries. The flee goal picks a random place to run to.
+	 */
+	static boolean starts(net.minecraft.world.entity.ai.goal.Goal goal) {
+		for (int i = 0; i < 20; i++) {
+			if (goal.canUse()) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	@GameTest
+	public void aCharmerFleesLaterAndALopEarDoesNotFleeFromPlayers(GameTestHelper helper) {
+		var player = PlayerPerksTest.player(helper);
+		Rabbit plain = rabbit(helper, new BlockPos(7, 1, 7));
+		Rabbit charmer = rabbit(helper, new BlockPos(0, 1, 7), "test_rabbit_charmer");
+		Rabbit lop = rabbit(helper, new BlockPos(3, 1, 6), "test_rabbit_lop");
+		Rabbit nearPlain = rabbit(helper, new BlockPos(3, 1, 6));
+		var wolf = MountEffectsTest.mob(helper, EntityTypes.WOLF, new BlockPos(3, 1, 6));
+		java.util.function.Function<Rabbit, net.minecraft.world.entity.ai.goal.AvoidEntityGoal<?>> fromPlayer =
+				rabbit -> new net.minecraft.world.entity.ai.goal.AvoidEntityGoal<>(rabbit,
+						net.minecraft.world.entity.player.Player.class, 8.0F, 1.0, 1.0);
+		// A path needs a mob on the ground. A mob with no AI has no physics, so the test puts it on the ground.
+		for (Rabbit rabbit : java.util.List.of(plain, charmer, lop, nearPlain)) {
+			rabbit.setOnGround(true);
+		}
+		helper.assertTrue(starts(fromPlayer.apply(plain)), "a plain rabbit flees from a player 5 blocks away");
+		helper.assertFalse(starts(fromPlayer.apply(charmer)), "a charmer waits until the player is 4 blocks away");
+		helper.assertTrue(starts(fromPlayer.apply(nearPlain)), "a plain rabbit flees from a player 3 blocks away");
+		helper.assertFalse(starts(fromPlayer.apply(lop)), "a lop ear does not flee from a player");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.flees(lop,
+				net.minecraft.world.entity.animal.wolf.Wolf.class, 10.0F, wolf), "it flees from a wolf in 4 blocks");
+		wolf.snapTo(lop.position().add(6.0, 0.0, 0.0));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.flees(lop,
+				net.minecraft.world.entity.animal.wolf.Wolf.class, 10.0F, wolf), "it does not hear a wolf 6 blocks away");
+		helper.succeed();
+	}
 }

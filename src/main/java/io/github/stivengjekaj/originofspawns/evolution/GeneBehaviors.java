@@ -3244,4 +3244,26 @@ public final class GeneBehaviors {
 		return GeneEffects.of(mob).filter(GeneEffect.RestRate.class::isInstance).map(GeneEffect.RestRate.class::cast)
 				.findFirst().map(rate -> Math.max(1, Math.round(ticks / rate.multiplier()))).orElse(ticks);
 	}
+
+	/**
+	 * Returns true if the mob runs from the other, by its flee range genes. The genes add their {@code later} values,
+	 * and the smallest {@code max} counts.
+	 */
+	public static boolean flees(net.minecraft.world.entity.Mob mob, Class<?> avoidClass, float maxDist,
+			net.minecraft.world.entity.LivingEntity other) {
+		List<GeneEffect.FleeRange> ranges = GeneEffects.of(mob).filter(GeneEffect.FleeRange.class::isInstance)
+				.map(GeneEffect.FleeRange.class::cast).toList();
+		if (ranges.isEmpty()) {
+			return true;
+		}
+		if (net.minecraft.world.entity.player.Player.class.isAssignableFrom(avoidClass)
+				&& ranges.stream().anyMatch(range -> !range.fromPlayers())) {
+			return false;
+		}
+		double distance = maxDist;
+		for (GeneEffect.FleeRange range : ranges) {
+			distance = Math.min(distance - range.later(), range.max());
+		}
+		return other.distanceTo(mob) <= distance;
+	}
 }

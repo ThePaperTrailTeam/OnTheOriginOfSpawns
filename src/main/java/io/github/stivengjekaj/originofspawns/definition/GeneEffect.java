@@ -517,7 +517,8 @@ public sealed interface GeneEffect {
 			Map.entry("daily_gift", DailyGift.CODEC),
 			Map.entry("kill_gift", KillGift.CODEC),
 			Map.entry("strike_from_above", StrikeFromAbove.CODEC),
-			Map.entry("rest_rate", RestRate.CODEC)
+			Map.entry("rest_rate", RestRate.CODEC),
+			Map.entry("flee_range", FleeRange.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9048,6 +9049,27 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "rest_rate";
+		}
+	}
+
+	/**
+	 * Changes when the mob runs from a mob or a player that it avoids. The mob runs only when the other is nearer than the
+	 * vanilla distance minus {@code later}, and not farther than {@code max}. With {@code from_players} false, the mob does
+	 * not run from players. Values from the rabbit design:
+	 * 1. Charmers: later 4, 3, and 2.
+	 * 2. Still Freeze: later 2.
+	 * 3. Lop Ears: from_players false, and max 4 as its downside.
+	 */
+	record FleeRange(float later, float max, boolean fromPlayers) implements GeneEffect {
+		public static final MapCodec<FleeRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 32.0F).optionalFieldOf("later", 0.0F).forGetter(FleeRange::later),
+				Codec.floatRange(0.0F, 64.0F).optionalFieldOf("max", 64.0F).forGetter(FleeRange::max),
+				Codec.BOOL.optionalFieldOf("from_players", true).forGetter(FleeRange::fromPlayers)
+		).apply(instance, FleeRange::new));
+
+		@Override
+		public String type() {
+			return "flee_range";
 		}
 	}
 }

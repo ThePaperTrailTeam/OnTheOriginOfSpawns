@@ -1,0 +1,8 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "flee_range", "from_players": false }],
+	"downsides": [{ "type": "flee_range", "max": 4 }],
+	"mutation_rate": 0
+}
