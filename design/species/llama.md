@@ -16,11 +16,13 @@ mountain run. It shares no genes and no families with the other species.
 
 The llama is a neutral mob that fights the player.
 [DESIGN.md](../DESIGN.md) gives the rules for these mobs: each death counts,
-babies spawn as in vanilla with genes from the pool, and a tame llama keeps
+babies spawn as in vanilla, a bred baby takes its genes from its parents
+and another baby from the pool, and a tame llama keeps
 its genes but gets no new ones. Its death does not count in the pool.
 
 The trader llama of the wandering trader is a different mob. It gets no
-genes. The wandering trader comes in milestone 6.
+genes. [wandering_trader.md](wandering_trader.md) gives the genes of the
+wandering trader.
 
 ## Summary
 
@@ -195,8 +197,9 @@ The visual column gives the region and the mark.
 
 - Baby llamas spawn as in vanilla, from breeding and with the adults. No
   gene is the only source of babies.
-- A baby takes its genes from the pool.
-- In milestone 6, a bred baby takes its genes from its parents.
+- A bred baby takes its genes from its two parents, as
+  [milestone-6.md](../milestone-6.md) says. Another baby takes its genes
+  from the pool.
 
 ## Body
 
