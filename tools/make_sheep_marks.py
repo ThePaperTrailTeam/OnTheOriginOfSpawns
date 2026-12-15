@@ -302,8 +302,7 @@ def fat_rump():
 
 def roman_nose():
     # A dark ridge down the nose: the two middle columns of the face are
-    # dark from the brow to the nose, with a light edge on the high rows. The
-    # ridge also arches out of the face: the gene model roman_nose_bump.
+    # dark from the brow to the nose, with a light edge on the high rows.
     ridge = Mark(SKIN_DARK, alpha=210)
     lit = Mark(SKIN_DEEP, alpha=160)
     for r in (1, 2, 3):
