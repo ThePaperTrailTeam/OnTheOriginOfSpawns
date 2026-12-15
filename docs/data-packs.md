@@ -245,6 +245,8 @@ The states for `when` are:
 | `on_lead` | The mob is on a lead, or it follows a player that holds its food |
 | `ridden_by_player` | A player rides the mob |
 | `forest` | The mob is in a forest or a taiga biome |
+| `on_road` | The mob stands on a block of the tag `#originofspawns:horse_roads`: a dirt path, gravel, or a road of stone |
+| `has_chest` | The mob carries a chest, as a donkey, a mule, or a llama can |
 
 #### Hits
 
@@ -897,6 +899,21 @@ and `throw_range` change the time and the range of the spit.
 | `alarm_call` | `threats` (fox), `radius` (`8`), `call_radius` (`16`), `seconds` (`4`) | When a threat comes in the radius, the mobs of its species in the call radius panic |
 | `predator_sight` | `blocks` | The mob sees a threat of its alarm call only in this many blocks |
 | `dawn_call` | `radius` (`48`) | The mob calls one time at each dawn. Players in the radius hear it |
+| `attribute_after` | `action`, `attribute`, `amount`, `operation`, `seconds` | After the action, the attribute changes by the amount for the seconds |
+| `rear_chance` | `multiplier` | Multiplies the chance of 1 in 3 that a horse rears when something hurts it. 0 stops the rear |
+| `rider_fall` | `multiplier` | Multiplies the fall damage of the riders when the horse lands |
+| `air_speed` | `multiplier` | Multiplies the push of the mob in the air. 2.6 keeps the speed of a ridden horse through a jump |
+| `ram_path` | `damage` (`2`), `blocks` (`2`), `min_speed` (`0.2`) | While a player rides the mob at the minimum speed or more, it pushes the hostile mobs in its path aside and hurts them |
+| `barding` | `multiplier` | Multiplies the armor that horse armor gives |
+| `acceleration` | `seconds` | A ridden mob starts at 40% of its speed and needs this many seconds to reach its full speed |
+| `homing` | `blocks` (`64`) | A tame mob farther than the blocks from the fence where it last stood on a lead walks back to it |
+
+The action `hurt` counts each time something hurts the mob, for
+`speed_after`, `attribute_after`, and `self_effect_after`.
+
+A species in the entity tag `#originofspawns:no_pool` has no pool. A mob of
+it gets genes only from its parents, and its death does not count. The mule
+is in the tag.
 | `growth_aura` | `radius` (`8`), `multiplier` | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it |
 | `calf_growth` | `multiplier` (`1`), `food_multiplier` (`1`) | A bred baby of the mob starts with its age divided by the multiplier. Food that a player gives to a baby with this effect makes it grow the food multiplier times as much |
 | `panic_time` | `multiplier` | Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds old |
