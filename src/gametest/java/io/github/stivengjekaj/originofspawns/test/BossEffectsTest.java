@@ -15,18 +15,25 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.ElderGuardian;
+import net.minecraft.world.entity.monster.Enderman;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Tests the effects of the boss genes.
@@ -164,5 +171,78 @@ public class BossEffectsTest {
 		// The Darkness of the warden reaches 40 blocks, so it goes before other tests run near it.
 		warden.discard();
 		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 100)
+	public void aStormDragonBreathesWideSweepsFarDivesAndRegrowsCrystals(GameTestHelper helper) {
+		var level = helper.getLevel();
+		EnderDragon dragon = MountEffectsTest.mob(helper, EntityTypes.ENDER_DRAGON, new BlockPos(4, 2, 4), "test_dragon_storm");
+		dragon.setNoAi(true);
+		helper.assertTrue(GeneBoss.crystalHeal(dragon, 1.0F) == 1.5F, "the crystals heal 50% faster");
+		helper.assertTrue(Math.abs(GeneBoss.breathDamage(dragon) - 0.8F) < 1.0E-4, "the breath does 20% less");
+		helper.assertValueEqual(GeneBoss.strafeFireballs(dragon), 3, "3 fireballs in each strafe");
+		helper.assertTrue(GeneBoss.wingKnockback(dragon) == 2.0 && GeneBoss.wingLift(dragon) == 2.0, "the sweep throws far");
+		helper.assertTrue(GeneBoss.partDivisor(dragon, 4.0F) == 2.0F, "the parts take half the damage");
+		helper.assertTrue(Math.abs(GeneBoss.sitDamageLimit(dragon, 0.25F) - 0.333F) < 1.0E-4, "it sits for a third");
+		helper.assertTrue(Math.abs(GeneBoss.headDamage(dragon, 10.0F) - 12.0F) < 1.0E-4, "the head takes 20% more");
+		helper.assertValueEqual(GeneBoss.sitExtraTicks(dragon), 60, "it sits 3 seconds longer");
+		int strafes = 0;
+		for (int i = 0; i < 1000; i++) {
+			strafes += GeneBoss.strafeRoll(dragon, 0) == 0 ? 1 : 0;
+		}
+		helper.assertTrue(strafes > 350 && strafes < 650, "it strafes half as often: " + strafes);
+
+		AreaEffectCloud cloud = new AreaEffectCloud(level, dragon.getX(), dragon.getY(), dragon.getZ());
+		cloud.setOwner(dragon);
+		cloud.setRadius(3.0F);
+		cloud.setDuration(600);
+		level.addFreshEntity(cloud);
+		helper.assertValueEqual(GeneBoss.onBreathCloud(dragon, level, cloud), 3, "3 endermites hatch");
+		helper.assertTrue(cloud.getRadius() == 6.0F && cloud.getDuration() == 1200, "the cloud is wide and long");
+		helper.assertValueEqual(GeneBoss.onBreathCloud(dragon, level, cloud), 0, "one time each cloud");
+		level.getEntitiesOfClass(net.minecraft.world.entity.monster.Endermite.class, cloud.getBoundingBox().inflate(4.0))
+				.forEach(net.minecraft.world.entity.monster.Endermite::discard);
+		cloud.discard();
+
+		dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
+		helper.assertTrue(GeneCombat.test(dragon, GeneEffect.When.FLYING), "the dragon flies");
+		dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_SCANNING);
+		helper.assertFalse(GeneCombat.test(dragon, GeneEffect.When.FLYING), "the dragon sits");
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.snapTo(dragon.getX() + 3.0, dragon.getY(), dragon.getZ());
+		helper.assertTrue(GeneBoss.onPhase(dragon, level, EnderDragonPhase.SITTING_SCANNING), "it roars");
+		helper.assertTrue(player.hasEffect(MobEffects.LEVITATION), "the roar lifts the player");
+
+		Enderman enderman = MountEffectsTest.mob(helper, EntityTypes.ENDERMAN, new BlockPos(1, 1, 1));
+		enderman.setNoAi(true);
+		dragon.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		helper.assertTrue(enderman.getTarget() == player, "the enderman attacks the player that hit the dragon");
+
+		dragon.getPhaseManager().setPhase(EnderDragonPhase.CHARGING_PLAYER);
+		dragon.getPhaseManager().getPhase(EnderDragonPhase.CHARGING_PLAYER).setTarget(player.position());
+		helper.assertTrue(GeneBoss.chargeDamage(dragon, 10.0F) == 20.0F, "the charge does two times the damage");
+		helper.assertTrue(GeneBoss.onPhase(dragon, level, EnderDragonPhase.CHARGING_PLAYER), "it dives");
+		helper.assertTrue(Math.abs(dragon.getY() - (player.getY() + 30.0)) < 1.0E-3, "it dives from 30 blocks above");
+		dragon.discard();
+
+		BlockPos crystal = helper.absolutePos(new BlockPos(4, 2, 4));
+		helper.assertValueEqual(GeneBoss.cageCrystals(level, List.of(crystal)), 73, "an iron cage round the crystal");
+		helper.assertTrue(level.getBlockState(crystal.offset(2, 0, 0)).is(Blocks.IRON_BARS), "the cage is iron bars");
+		Mob keeper = MountEffectsTest.mob(helper, EntityTypes.ENDER_DRAGON, new BlockPos(4, 6, 4), "test_dragon_storm");
+		keeper.setNoAi(true);
+		GeneEffect.CrystalRegrowth regrowth = new GeneEffect.CrystalRegrowth(1.0F);
+		helper.assertValueEqual(GeneBoss.regrowCrystals(keeper, level, List.of(crystal), regrowth), 0, "the crystal just broke");
+		helper.runAfterDelay(25, () -> {
+			helper.assertValueEqual(GeneBoss.regrowCrystals(keeper, level, List.of(crystal), regrowth), 1, "the crystal grows back");
+			helper.assertValueEqual(level.getEntitiesOfClass(EndCrystal.class, new AABB(crystal).inflate(1.0)).size(), 1,
+					"a new crystal");
+			level.getEntitiesOfClass(EndCrystal.class, new AABB(crystal).inflate(1.0)).forEach(EndCrystal::discard);
+			helper.runAfterDelay(25, () -> {
+				helper.assertValueEqual(GeneBoss.regrowCrystals(keeper, level, List.of(crystal), regrowth), 0,
+						"a crystal grows back one time");
+				keeper.discard();
+				helper.succeed();
+			});
+		});
 	}
 }

@@ -65,6 +65,9 @@ public final class GeneBoss {
 		if (mob instanceof net.minecraft.world.entity.monster.warden.Warden warden) {
 			wardenSecond(warden, level);
 		}
+		if (mob instanceof net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon) {
+			dragonSecond(dragon, level);
+		}
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			switch (effect) {
 				case GeneEffect.SpikeReach reach -> spikeReach(mob, level, reach);
@@ -778,5 +781,318 @@ public final class GeneBoss {
 			return true;
 		}
 		return false;
+	}
+
+	/**
+	 * The tag of a breath cloud whose genes already acted on it.
+	 */
+	private static final String BREATH_DONE = "originofspawns_breath_done";
+
+	/**
+	 * The last phase of each ender dragon, to see when a new phase starts.
+	 */
+	private static final java.util.Map<Mob, net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase<?>> PHASES =
+			new java.util.WeakHashMap<>();
+
+	/**
+	 * The crystal regrowth of each ender dragon: the game time when each crystal broke, and the crystals that grew
+	 * back.
+	 */
+	private static final java.util.Map<Mob, Regrowth> REGROWTH = new java.util.WeakHashMap<>();
+
+	private record Regrowth(java.util.Map<net.minecraft.core.BlockPos, Long> broken,
+			java.util.Set<net.minecraft.core.BlockPos> regrown) {
+	}
+
+	/**
+	 * Returns the health that an end crystal gives the dragon in one heal, by its crystal heal genes.
+	 */
+	public static float crystalHeal(Mob dragon, float vanilla) {
+		float result = vanilla;
+		for (GeneEffect.CrystalHeal heal : effects(dragon, GeneEffect.CrystalHeal.class)) {
+			result *= heal.multiplier();
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the multiplier of the damage of the breath clouds of the mob.
+	 */
+	public static float breathDamage(Mob mob) {
+		float result = 1.0F;
+		for (GeneEffect.BreathCloud breath : effects(mob, GeneEffect.BreathCloud.class)) {
+			result *= breath.damage();
+		}
+		return result;
+	}
+
+	/**
+	 * Changes a new breath cloud of the mob one time: its radius, its time, and the endermites that it hatches.
+	 *
+	 * @return the number of endermites that hatched
+	 */
+	public static int onBreathCloud(Mob mob, ServerLevel level, net.minecraft.world.entity.AreaEffectCloud cloud) {
+		if (!cloud.addTag(BREATH_DONE)) {
+			return 0;
+		}
+		float radius = 1.0F;
+		float duration = 1.0F;
+		int mites = 0;
+		for (GeneEffect.BreathCloud breath : effects(mob, GeneEffect.BreathCloud.class)) {
+			radius *= breath.radius();
+			duration *= breath.duration();
+			mites += breath.mites();
+		}
+		cloud.setRadius(cloud.getRadius() * radius);
+		cloud.setRadiusPerTick(cloud.getRadiusPerTick() * radius / duration);
+		cloud.setDuration(Math.max(1, Math.round(cloud.getDuration() * duration)));
+		int hatched = 0;
+		for (int i = 0; i < mites; i++) {
+			var mite = net.minecraft.world.entity.EntityTypes.ENDERMITE.create(level, EntitySpawnReason.REINFORCEMENT);
+			if (mite == null) {
+				break;
+			}
+			mite.snapTo(cloud.getX() + mob.getRandom().nextFloat() * 2.0F - 1.0F, cloud.getY(),
+					cloud.getZ() + mob.getRandom().nextFloat() * 2.0F - 1.0F, mob.getRandom().nextFloat() * 360.0F, 0.0F);
+			level.addFreshEntity(mite);
+			hatched++;
+		}
+		return hatched;
+	}
+
+	/**
+	 * Changes a roll of the dragon for a strafe, by its strafe genes. A roll of 0 starts a strafe. A rate under 1 turns
+	 * some rolls of 0 into 1. A rate over 1 turns some other rolls into 0.
+	 */
+	public static int strafeRoll(Mob dragon, int roll) {
+		float rate = 1.0F;
+		for (GeneEffect.Strafe strafe : effects(dragon, GeneEffect.Strafe.class)) {
+			rate *= strafe.rate();
+		}
+		if (rate < 1.0F && roll == 0 && dragon.getRandom().nextFloat() >= rate) {
+			return 1;
+		}
+		if (rate > 1.0F && roll != 0 && dragon.getRandom().nextFloat() < (rate - 1.0F) / rate) {
+			return 0;
+		}
+		return roll;
+	}
+
+	/**
+	 * Returns the number of fireballs in each strafe of the dragon, by its strafe genes.
+	 */
+	public static int strafeFireballs(Mob dragon) {
+		return effects(dragon, GeneEffect.Strafe.class).stream().mapToInt(GeneEffect.Strafe::fireballs).max().orElse(1);
+	}
+
+	/**
+	 * Returns the knockback multiplier of the wing sweep of the dragon.
+	 */
+	public static double wingKnockback(Mob dragon) {
+		double result = 1.0;
+		for (GeneEffect.WingSweep sweep : effects(dragon, GeneEffect.WingSweep.class)) {
+			result *= sweep.knockback();
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the lift multiplier of the wing sweep of the dragon.
+	 */
+	public static double wingLift(Mob dragon) {
+		double result = 1.0;
+		for (GeneEffect.WingSweep sweep : effects(dragon, GeneEffect.WingSweep.class)) {
+			result *= sweep.lift();
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the number that divides the damage on the body parts of the dragon, by its part damage genes.
+	 */
+	public static float partDivisor(Mob dragon, float vanilla) {
+		return (float) effects(dragon, GeneEffect.PartDamage.class).stream().mapToDouble(GeneEffect.PartDamage::divisor)
+				.min().orElse(vanilla);
+	}
+
+	/**
+	 * Returns the part of its maximum health that the dragon takes while it sits before it flies up.
+	 */
+	public static float sitDamageLimit(Mob dragon, float vanilla) {
+		return (float) effects(dragon, GeneEffect.SitDamageLimit.class).stream()
+				.mapToDouble(GeneEffect.SitDamageLimit::fraction).max().orElse(vanilla);
+	}
+
+	/**
+	 * Returns the damage on the head of the dragon, by its head damage taken genes.
+	 */
+	public static float headDamage(Mob dragon, float damage) {
+		float result = damage;
+		for (GeneEffect.HeadDamageTaken taken : effects(dragon, GeneEffect.HeadDamageTaken.class)) {
+			result *= taken.multiplier();
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the damage of the head of the dragon on a hit, by its dive strike genes while it charges.
+	 */
+	public static float chargeDamage(net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon, float vanilla) {
+		if (dragon.getPhaseManager().getCurrentPhase().getPhase()
+				!= net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.CHARGING_PLAYER) {
+			return vanilla;
+		}
+		float result = vanilla;
+		for (GeneEffect.DiveStrike dive : effects(dragon, GeneEffect.DiveStrike.class)) {
+			result *= dive.damage();
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the extra ticks that the dragon looks for a target while it sits, by its sit time genes.
+	 */
+	public static int sitExtraTicks(Mob dragon) {
+		return Math.round(20.0F * (float) effects(dragon, GeneEffect.SitTime.class).stream()
+				.mapToDouble(GeneEffect.SitTime::extraSeconds).sum());
+	}
+
+	/**
+	 * Runs the ender dragon effects that act each second.
+	 */
+	public static void dragonSecond(net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon, ServerLevel level) {
+		List<net.minecraft.core.BlockPos> crystals = level.dimension() == net.minecraft.world.level.Level.END
+				? net.minecraft.world.level.levelgen.feature.EndSpikeFeature.getSpikesForLevel(level).stream()
+						.map(spike -> new net.minecraft.core.BlockPos(spike.getCenterX(), spike.getHeight() + 1, spike.getCenterZ()))
+						.toList()
+				: List.of();
+		if (!effects(dragon, GeneEffect.CagedCrystals.class).isEmpty()
+				&& !dragon.getAttachedOrElse(ModAttachments.CRYSTALS_CAGED, false) && !crystals.isEmpty()) {
+			cageCrystals(level, crystals);
+			dragon.setAttached(ModAttachments.CRYSTALS_CAGED, true);
+		}
+		for (GeneEffect.CrystalRegrowth regrowth : effects(dragon, GeneEffect.CrystalRegrowth.class)) {
+			regrowCrystals(dragon, level, crystals, regrowth);
+		}
+		for (var cloud : level.getEntitiesOfClass(net.minecraft.world.entity.AreaEffectCloud.class,
+				dragon.getBoundingBox().inflate(128.0), cloud -> cloud.getOwner() == dragon)) {
+			onBreathCloud(dragon, level, cloud);
+		}
+		var phase = dragon.getPhaseManager().getCurrentPhase().getPhase();
+		var last = PHASES.put(dragon, phase);
+		if (phase != last) {
+			onPhase(dragon, level, phase);
+		}
+	}
+
+	/**
+	 * Acts at the start of a new phase of the dragon: a dive at the start of a charge, and a roar at a landing.
+	 *
+	 * @return true if a gene acted
+	 */
+	public static boolean onPhase(net.minecraft.world.entity.boss.enderdragon.EnderDragon dragon, ServerLevel level,
+			net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase<?> phase) {
+		boolean acted = false;
+		if (phase == net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.CHARGING_PLAYER) {
+			Vec3 target = dragon.getPhaseManager().getCurrentPhase().getFlyTargetLocation();
+			for (GeneEffect.DiveStrike dive : effects(dragon, GeneEffect.DiveStrike.class)) {
+				if (target != null && dive.height() > 0.0F) {
+					level.sendParticles(net.minecraft.core.particles.ParticleTypes.PORTAL, dragon.getX(), dragon.getY(),
+							dragon.getZ(), 40, 2.0, 2.0, 2.0, 0.5);
+					dragon.snapTo(target.x, target.y + dive.height(), target.z, dragon.getYRot(), dragon.getXRot());
+					dragon.setDeltaMovement(Vec3.ZERO);
+					acted = true;
+					break;
+				}
+			}
+		}
+		if (phase == net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase.SITTING_SCANNING) {
+			for (GeneEffect.LiftRoar roar : effects(dragon, GeneEffect.LiftRoar.class)) {
+				dragon.playSound(net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL, 5.0F, 0.8F);
+				for (Player player : level.getEntitiesOfClass(Player.class, dragon.getBoundingBox().inflate(roar.radius()),
+						player -> !player.isCreative() && !player.isSpectator())) {
+					player.addEffect(new MobEffectInstance(net.minecraft.world.effect.MobEffects.LEVITATION,
+							Math.round(roar.seconds() * 20.0F)), dragon);
+				}
+				acted = true;
+			}
+		}
+		return acted;
+	}
+
+	/**
+	 * Puts a cage of iron bars round each end crystal place, as the guarded pillars of vanilla. The bars go only in
+	 * air.
+	 *
+	 * @param crystals the block of each end crystal
+	 * @return the number of bars
+	 */
+	public static int cageCrystals(ServerLevel level, List<net.minecraft.core.BlockPos> crystals) {
+		int placed = 0;
+		for (net.minecraft.core.BlockPos crystal : crystals) {
+			net.minecraft.core.BlockPos base = crystal.below();
+			for (int dx = -2; dx <= 2; dx++) {
+				for (int dz = -2; dz <= 2; dz++) {
+					for (int dy = 0; dy <= 3; dy++) {
+						boolean top = dy == 3;
+						if (Math.abs(dx) != 2 && Math.abs(dz) != 2 && !top) {
+							continue;
+						}
+						boolean xEdge = dx == -2 || dx == 2 || top;
+						boolean zEdge = dz == -2 || dz == 2 || top;
+						var state = net.minecraft.world.level.block.Blocks.IRON_BARS.defaultBlockState()
+								.setValue(net.minecraft.world.level.block.IronBarsBlock.NORTH, xEdge && dz != -2)
+								.setValue(net.minecraft.world.level.block.IronBarsBlock.SOUTH, xEdge && dz != 2)
+								.setValue(net.minecraft.world.level.block.IronBarsBlock.WEST, zEdge && dx != -2)
+								.setValue(net.minecraft.world.level.block.IronBarsBlock.EAST, zEdge && dx != 2);
+						net.minecraft.core.BlockPos pos = base.offset(dx, dy, dz);
+						if (level.getBlockState(pos).isAir()) {
+							level.setBlock(pos, state, net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+							placed++;
+						}
+					}
+				}
+			}
+		}
+		return placed;
+	}
+
+	/**
+	 * Grows back each end crystal one time, the seconds of the gene after it broke.
+	 *
+	 * @param crystals the block of each end crystal
+	 * @return the number of crystals that grew back now
+	 */
+	public static int regrowCrystals(Mob dragon, ServerLevel level, List<net.minecraft.core.BlockPos> crystals,
+			GeneEffect.CrystalRegrowth regrowth) {
+		Regrowth state = REGROWTH.computeIfAbsent(dragon, key -> new Regrowth(new java.util.HashMap<>(), new java.util.HashSet<>()));
+		long now = level.getGameTime();
+		int grown = 0;
+		for (net.minecraft.core.BlockPos crystal : crystals) {
+			if (state.regrown().contains(crystal)) {
+				continue;
+			}
+			boolean present = !level.getEntitiesOfClass(net.minecraft.world.entity.boss.enderdragon.EndCrystal.class,
+					new net.minecraft.world.phys.AABB(crystal).inflate(1.0)).isEmpty();
+			if (present) {
+				state.broken().remove(crystal);
+				continue;
+			}
+			Long brokenAt = state.broken().putIfAbsent(crystal, now);
+			if (brokenAt == null || now - brokenAt < regrowth.seconds() * 20.0F) {
+				continue;
+			}
+			var created = net.minecraft.world.entity.EntityTypes.END_CRYSTAL.create(level, EntitySpawnReason.TRIGGERED);
+			if (created == null) {
+				continue;
+			}
+			created.snapTo(crystal.getX() + 0.5, crystal.getY(), crystal.getZ() + 0.5, 0.0F, 0.0F);
+			level.addFreshEntity(created);
+			level.setBlockAndUpdate(crystal.below(), net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState());
+			state.broken().remove(crystal);
+			state.regrown().add(crystal);
+			grown++;
+		}
+		return grown;
 	}
 }

@@ -677,7 +677,19 @@ public sealed interface GeneEffect {
 			Map.entry("sonic_boom", SonicBoom.CODEC),
 			Map.entry("darkness_pulse", DarknessPulse.CODEC),
 			Map.entry("sculk_bloom", SculkBloom.CODEC),
-			Map.entry("burrow_ambush", BurrowAmbush.CODEC)
+			Map.entry("burrow_ambush", BurrowAmbush.CODEC),
+			Map.entry("crystal_heal", CrystalHeal.CODEC),
+			Map.entry("caged_crystals", CagedCrystals.CODEC),
+			Map.entry("crystal_regrowth", CrystalRegrowth.CODEC),
+			Map.entry("breath_cloud", BreathCloud.CODEC),
+			Map.entry("strafe", Strafe.CODEC),
+			Map.entry("wing_sweep", WingSweep.CODEC),
+			Map.entry("part_damage", PartDamage.CODEC),
+			Map.entry("sit_damage_limit", SitDamageLimit.CODEC),
+			Map.entry("head_damage_taken", HeadDamageTaken.CODEC),
+			Map.entry("dive_strike", DiveStrike.CODEC),
+			Map.entry("lift_roar", LiftRoar.CODEC),
+			Map.entry("sit_time", SitTime.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1571,17 +1583,20 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * When the mob is hurt, all mobs of the same species in the radius attack the attacker.
+	 * When the mob is hurt, all mobs of the same species in the radius attack the attacker. With {@code mobs}, the mobs
+	 * of the list answer in place of the same species.
 	 */
-	record CallOnHurt(float radius, boolean smoke, float cooldownSeconds) implements GeneEffect {
+	record CallOnHurt(float radius, boolean smoke, float cooldownSeconds, Optional<HolderSet<EntityType<?>>> mobs)
+			implements GeneEffect {
 		public static final MapCodec<CallOnHurt> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 64.0F).fieldOf("radius").forGetter(CallOnHurt::radius),
 				Codec.BOOL.optionalFieldOf("smoke", false).forGetter(CallOnHurt::smoke),
-				Codec.floatRange(0.0F, 3600.0F).optionalFieldOf("cooldown_seconds", 0.0F).forGetter(CallOnHurt::cooldownSeconds)
+				Codec.floatRange(0.0F, 3600.0F).optionalFieldOf("cooldown_seconds", 0.0F).forGetter(CallOnHurt::cooldownSeconds),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("mobs").forGetter(CallOnHurt::mobs)
 		).apply(instance, CallOnHurt::new));
 
 		public CallOnHurt(float radius) {
-			this(radius, false, 0.0F);
+			this(radius, false, 0.0F, Optional.empty());
 		}
 
 		@Override
@@ -12043,6 +12058,189 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "burrow_ambush";
+		}
+	}
+
+	/**
+	 * The end crystals heal the ender dragon this many times as fast. Values from the dragon design: Crystalwardens
+	 * 1.2, 1.3, and 1.5. Caged Crystals 0.75.
+	 */
+	record CrystalHeal(float multiplier) implements GeneEffect {
+		public static final MapCodec<CrystalHeal> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(CrystalHeal::multiplier)
+		).apply(instance, CrystalHeal::new));
+
+		@Override
+		public String type() {
+			return "crystal_heal";
+		}
+	}
+
+	/**
+	 * When the ender dragon is in the End, each end crystal on a pillar gets a cage of iron bars.
+	 */
+	record CagedCrystals() implements GeneEffect {
+		public static final MapCodec<CagedCrystals> CODEC = MapCodec.unit(new CagedCrystals());
+
+		@Override
+		public String type() {
+			return "caged_crystals";
+		}
+	}
+
+	/**
+	 * One time in the fight, each end crystal on a pillar grows back this many seconds after it breaks.
+	 */
+	record CrystalRegrowth(float seconds) implements GeneEffect {
+		public static final MapCodec<CrystalRegrowth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 3600.0F).optionalFieldOf("seconds", 60.0F).forGetter(CrystalRegrowth::seconds)
+		).apply(instance, CrystalRegrowth::new));
+
+		@Override
+		public String type() {
+			return "crystal_regrowth";
+		}
+	}
+
+	/**
+	 * Changes the breath clouds of the mob: their radius, their time, and their damage multiply. Each cloud also
+	 * hatches this many endermites. Values from the dragon design: Breathbearers radius 1.2, 1.3, and 1.5. Wide
+	 * Breath radius 2 and duration 2. Breath Volley damage 0.8. Mite Brood mites 3, and duration 0.5.
+	 */
+	record BreathCloud(float radius, float duration, float damage, int mites) implements GeneEffect {
+		public static final MapCodec<BreathCloud> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("radius", 1.0F).forGetter(BreathCloud::radius),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("duration", 1.0F).forGetter(BreathCloud::duration),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("damage", 1.0F).forGetter(BreathCloud::damage),
+				Codec.intRange(0, 16).optionalFieldOf("mites", 0).forGetter(BreathCloud::mites)
+		).apply(instance, BreathCloud::new));
+
+		@Override
+		public String type() {
+			return "breath_cloud";
+		}
+	}
+
+	/**
+	 * The ender dragon strafes this many times as often, and each strafe shoots this many fireballs with a small
+	 * spread. Values from the dragon design: Breath Volley fireballs 3. Wide Breath rate 0.5.
+	 */
+	record Strafe(float rate, int fireballs) implements GeneEffect {
+		public static final MapCodec<Strafe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("rate", 1.0F).forGetter(Strafe::rate),
+				Codec.intRange(1, 8).optionalFieldOf("fireballs", 1).forGetter(Strafe::fireballs)
+		).apply(instance, Strafe::new));
+
+		@Override
+		public String type() {
+			return "strafe";
+		}
+	}
+
+	/**
+	 * The wing sweep of the ender dragon throws players this many times as far, and this many times as high. Values
+	 * from the dragon design: Wingstorms 1.2, 1.3, and 1.5. Gale Wings 2 and 2.
+	 */
+	record WingSweep(float knockback, float lift) implements GeneEffect {
+		public static final MapCodec<WingSweep> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("knockback", 1.0F).forGetter(WingSweep::knockback),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("lift", 1.0F).forGetter(WingSweep::lift)
+		).apply(instance, WingSweep::new));
+
+		@Override
+		public String type() {
+			return "wing_sweep";
+		}
+	}
+
+	/**
+	 * The parts of the ender dragon other than the head and the neck take the damage divided by this number, and 1
+	 * more. Vanilla is 4. The smallest divisor counts. Values from the dragon design: Gale Wings 2.
+	 */
+	record PartDamage(float divisor) implements GeneEffect {
+		public static final MapCodec<PartDamage> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 16.0F).fieldOf("divisor").forGetter(PartDamage::divisor)
+		).apply(instance, PartDamage::new));
+
+		@Override
+		public String type() {
+			return "part_damage";
+		}
+	}
+
+	/**
+	 * The ender dragon flies up after it takes this part of its maximum health while it sits. Vanilla is 0.25. The
+	 * largest part counts. Values from the dragon design: Wingstorms 0.4, 0.35, and 0.333.
+	 */
+	record SitDamageLimit(float fraction) implements GeneEffect {
+		public static final MapCodec<SitDamageLimit> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.01F, 1.0F).fieldOf("fraction").forGetter(SitDamageLimit::fraction)
+		).apply(instance, SitDamageLimit::new));
+
+		@Override
+		public String type() {
+			return "sit_damage_limit";
+		}
+	}
+
+	/**
+	 * The head of the ender dragon takes this many times the damage. Values from the dragon design: Breathbearers 1.2,
+	 * 1.15, and 1.1.
+	 */
+	record HeadDamageTaken(float multiplier) implements GeneEffect {
+		public static final MapCodec<HeadDamageTaken> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(HeadDamageTaken::multiplier)
+		).apply(instance, HeadDamageTaken::new));
+
+		@Override
+		public String type() {
+			return "head_damage_taken";
+		}
+	}
+
+	/**
+	 * When the ender dragon starts to charge, it rises to this many blocks above its target and dives. Its charge does
+	 * this many times the damage.
+	 */
+	record DiveStrike(float height, float damage) implements GeneEffect {
+		public static final MapCodec<DiveStrike> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 128.0F).optionalFieldOf("height", 30.0F).forGetter(DiveStrike::height),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("damage", 2.0F).forGetter(DiveStrike::damage)
+		).apply(instance, DiveStrike::new));
+
+		@Override
+		public String type() {
+			return "dive_strike";
+		}
+	}
+
+	/**
+	 * When the ender dragon lands on the portal, it roars, and the players in the radius get Levitation for the
+	 * seconds.
+	 */
+	record LiftRoar(float radius, float seconds) implements GeneEffect {
+		public static final MapCodec<LiftRoar> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 12.0F).forGetter(LiftRoar::radius),
+				Codec.floatRange(0.05F, 60.0F).optionalFieldOf("seconds", 3.0F).forGetter(LiftRoar::seconds)
+		).apply(instance, LiftRoar::new));
+
+		@Override
+		public String type() {
+			return "lift_roar";
+		}
+	}
+
+	/**
+	 * The ender dragon looks for a target this many seconds longer while it sits on the portal. Vanilla is 5 seconds.
+	 */
+	record SitTime(float extraSeconds) implements GeneEffect {
+		public static final MapCodec<SitTime> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(-5.0F, 60.0F).fieldOf("extra_seconds").forGetter(SitTime::extraSeconds)
+		).apply(instance, SitTime::new));
+
+		@Override
+		public String type() {
+			return "sit_time";
 		}
 	}
 }

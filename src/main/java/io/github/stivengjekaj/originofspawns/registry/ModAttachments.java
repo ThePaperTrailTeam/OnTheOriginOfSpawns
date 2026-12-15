@@ -646,6 +646,12 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("summon_steps"), com.mojang.serialization.Codec.INT);
 
 	/**
+	 * True when the caged crystals gene of an ender dragon put up its cages.
+	 */
+	public static final AttachmentType<Boolean> CRYSTALS_CAGED =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("crystals_caged"), com.mojang.serialization.Codec.BOOL);
+
+	/**
 	 * The jukebox that a mob flies to, and the game time when it stops.
 	 */
 	public static final AttachmentType<net.minecraft.core.BlockPos> JUKEBOX_TARGET =
