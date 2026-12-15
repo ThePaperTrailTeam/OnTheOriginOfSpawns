@@ -390,6 +390,7 @@
 	"screen.originofspawns.notebook.player.cost": "Cost: %s",
 	"screen.originofspawns.notebook.player.strength": "%s%%",
 	"screen.originofspawns.notebook.player.darwin_hint": "A Darwin slot offers its own perks on the Slots page. The number is the XP cost.",
+	"screen.originofspawns.notebook.player.first_perk": "Pick your first perk.",
 	"screen.originofspawns.notebook.player.pick_slot": "Click an empty slot on the Slots page, then a perk here. The number is the XP cost.",
 	"player_family.originofspawns.fabers": "Fabers",
 	"player_family.originofspawns.warriors": "Warriors",

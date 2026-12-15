@@ -111,7 +111,21 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			}
 			context.runOnClient(client -> ((FirstStartScreen) client.gui.screen()).pickMode(false));
 			context.waitForScreen(NotebookScreen.class);
+			context.runOnClient(client -> DrawnText.clear());
 			context.waitTicks(5);
+			// The notebook opens on the empty perk slot, with a note.
+			String firstPerk = context.computeOnClient(client -> {
+				if (((NotebookScreen) client.gui.screen()).chapter() != NotebookScreen.Chapter.PLAYER
+						|| PlayerPage.selectedSlot() < 0) {
+					return "the notebook does not open on the empty perk slot after the first start";
+				}
+				return DrawnText.missing(net.minecraft.network.chat.Component.translatable(
+						"screen.originofspawns.notebook.player.first_perk").getString()).isEmpty() ? null
+						: "the note \"Pick your first perk.\" does not show";
+			});
+			if (firstPerk != null) {
+				throw new AssertionError(firstPerk);
+			}
 			String mode = singleplayer.getServer().computeOnServer(server ->
 					io.github.stivengjekaj.originofspawns.player.PlayerLineages.get(server).mode().getSerializedName());
 			if (!mode.equals("off")) {

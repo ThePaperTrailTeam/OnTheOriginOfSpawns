@@ -205,6 +205,7 @@ public class NotebookScreen extends Screen {
 		}
 		if (openPlayer) {
 			chapter = Chapter.PLAYER;
+			PlayerPage.startFirstPerk();
 		}
 	}
 

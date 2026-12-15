@@ -56,6 +56,8 @@ public class PlayerPage {
 	 * The empty slot that the next perk goes in, or -1.
 	 */
 	private static int selectedSlot = -1;
+	/** True after the first start, until the player puts the first perk in a slot. */
+	private static boolean firstPerk;
 
 	private final NotebookScreen screen;
 	private final int knowledge;
@@ -64,6 +66,34 @@ public class PlayerPage {
 	PlayerPage(NotebookScreen screen, int knowledge) {
 		this.screen = screen;
 		this.knowledge = knowledge;
+	}
+
+	/**
+	 * Opens the Slots page after the first start: the first open empty slot is selected, with the note "Pick your
+	 * first perk."
+	 */
+	public static void startFirstPerk() {
+		section = Section.SLOTS;
+		PlayerEvolution data = data();
+		selectedSlot = -1;
+		firstPerk = false;
+		if (data == null) {
+			return;
+		}
+		for (int index = 0; index < PlayerEvolution.PERK_SLOTS; index++) {
+			if (PlayerPerks.isOpen(data, index) && data.slots.get(index).perk().isEmpty()) {
+				selectedSlot = index;
+				firstPerk = true;
+				return;
+			}
+		}
+	}
+
+	/**
+	 * Returns the selected empty slot, or -1. A test uses it.
+	 */
+	public static int selectedSlot() {
+		return selectedSlot;
 	}
 
 	/**
@@ -209,6 +239,7 @@ public class PlayerPage {
 				if (canPick(data(), id)) {
 					send(PlayerActionPayload.Action.PUT, selectedSlot, id.toString());
 					selectedSlot = -1;
+					firstPerk = false;
 					show(Section.SLOTS);
 				}
 			});
@@ -422,6 +453,12 @@ public class PlayerPage {
 					FirstStartScreen.icon(graphics, "perk", offer.get(i).getPath(), x + i * 20 + 1, y + 1);
 				}
 			}
+		}
+		// After the first start, a pencil note under the slots points to the first perk.
+		if (firstPerk && selectedSlot >= 0 && data.slots.get(selectedSlot).perk().isEmpty()) {
+			graphics.text(font, BookArt.fit(font, Component.translatable("screen.originofspawns.notebook.player.first_perk")
+					.getString(), screen.pageWidth()), slotsLeft(), bodyTop() + PlayerEvolution.PERK_SLOTS * SLOT_HEIGHT + 2,
+					PENCIL, false);
 		}
 	}
 
