@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "timed_drop", "item": "minecraft:turtle_scute", "interval_seconds": 1, "when": "in_water" }],
+	"mutation_rate": 0
+}

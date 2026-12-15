@@ -288,7 +288,7 @@ public final class GeneFarm {
 		}
 		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
 			GeneEffects.of(mob).filter(GeneEffect.TimedDrop.class::isInstance).map(GeneEffect.TimedDrop.class::cast)
-					.min(java.util.Comparator.comparingDouble(GeneEffect.TimedDrop::intervalSeconds))
+					.filter(drop -> GeneCombat.test(mob, drop.when())).min(java.util.Comparator.comparingDouble(GeneEffect.TimedDrop::intervalSeconds))
 					.ifPresent(drop -> timedDrop(mob, level, drop));
 		}
 		if (mob.tickCount % 10 == 0) {
@@ -360,12 +360,20 @@ public final class GeneFarm {
 			net.minecraft.world.item.DyeColor b = naturalColor(second);
 			lamb.setAttached(ModAttachments.SECOND_COLOR, a == lamb.getColor() ? b : a);
 		}
-		double multiplier = java.util.stream.Stream.of(first, second).flatMap(GeneEffects::of)
-				.filter(GeneEffect.CalfGrowth.class::isInstance)
-				.mapToDouble(effect -> ((GeneEffect.CalfGrowth) effect).multiplier()).max().orElse(1.0);
-		if (multiplier > 1.0 && baby.getAge() < 0) {
+		double multiplier = growthMultiplier(java.util.stream.Stream.of(first, second).flatMap(GeneEffects::of).toList());
+		if (multiplier != 1.0 && baby.getAge() < 0) {
 			baby.setAge((int) Math.round(baby.getAge() / multiplier));
 		}
+	}
+
+	/**
+	 * Returns the calf growth multiplier of the effects of the parents: the largest one over 1, else the smallest one.
+	 */
+	public static double growthMultiplier(List<GeneEffect> effects) {
+		double[] values = effects.stream().filter(GeneEffect.CalfGrowth.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.CalfGrowth) effect).multiplier()).toArray();
+		double max = java.util.Arrays.stream(values).max().orElse(1.0);
+		return max > 1.0 ? max : java.util.Arrays.stream(values).min().orElse(1.0);
 	}
 
 	/**

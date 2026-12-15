@@ -72,7 +72,8 @@ public class ChickenEffectsTest {
 	public void aPlumerDropsAFeatherWhenItsTimeComes(GameTestHelper helper) {
 		var level = helper.getLevel();
 		Chicken plumer = chicken(helper, new BlockPos(2, 1, 2));
-		var drop = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.TimedDrop(Items.FEATHER.builtInRegistryHolder(), 1200.0F);
+		var drop = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.TimedDrop(Items.FEATHER.builtInRegistryHolder(), 1200.0F,
+				io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.ALWAYS);
 		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.timedDrop(plumer, level, drop), "the first call starts the time");
 		plumer.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DROPPED_AT, level.getGameTime() - 1200L * 20L);
 		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.timedDrop(plumer, level, drop), "the time has come");

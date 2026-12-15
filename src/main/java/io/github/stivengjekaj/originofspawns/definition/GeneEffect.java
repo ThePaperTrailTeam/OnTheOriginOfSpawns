@@ -1034,7 +1034,19 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob sleeps, as a fox in the day.
 		 */
-		SLEEPING;
+		SLEEPING,
+		/**
+		 * The mob is a baby.
+		 */
+		BABY,
+		/**
+		 * The mob is a baby out of water.
+		 */
+		BABY_ON_LAND,
+		/**
+		 * A turtle goes to its home beach to lay its eggs.
+		 */
+		GOING_HOME;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -8123,12 +8135,13 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * A baby of the mob grows up faster: it starts with its age divided by the multiplier. When a player feeds a baby
-	 * with this effect, the food makes it grow the food multiplier times as much. Quick Fattening: 1.5 and 2.
+	 * A baby of the mob grows up faster: it starts with its age divided by the multiplier. A multiplier under 1 makes it
+	 * grow slower. When a player feeds a baby with this effect, the food makes it grow the food multiplier times as much.
+	 * Quick Fattening: 1.5 and 2. Scuters of the turtle: 0.91, 0.87, and 0.83, 10%, 15%, and 20% slower.
 	 */
 	record CalfGrowth(float multiplier, float foodMultiplier) implements GeneEffect {
 		public static final MapCodec<CalfGrowth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(1.0F, 10.0F).optionalFieldOf("multiplier", 1.0F).forGetter(CalfGrowth::multiplier),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("multiplier", 1.0F).forGetter(CalfGrowth::multiplier),
 				Codec.floatRange(1.0F, 10.0F).optionalFieldOf("food_multiplier", 1.0F).forGetter(CalfGrowth::foodMultiplier)
 		).apply(instance, CalfGrowth::new));
 
@@ -8534,13 +8547,15 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * An adult mob drops one of the item each time this many seconds pass, as a chicken lays an egg. The shortest time
-	 * counts. Plumers: a feather each 2400, 1800, 1200 seconds.
+	 * An adult mob drops one of the item each time this many seconds pass, as a chicken lays an egg, while the state is
+	 * true. The shortest time counts. Plumers: a feather each 2400, 1800, 1200 seconds. Shed Scute of the turtle: a scute
+	 * each 1200 seconds in water.
 	 */
-	record TimedDrop(Holder<Item> item, float intervalSeconds) implements GeneEffect {
+	record TimedDrop(Holder<Item> item, float intervalSeconds, When when) implements GeneEffect {
 		public static final MapCodec<TimedDrop> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Item.CODEC.fieldOf("item").forGetter(TimedDrop::item),
-				Codec.floatRange(1.0F, 36000.0F).fieldOf("interval_seconds").forGetter(TimedDrop::intervalSeconds)
+				Codec.floatRange(1.0F, 36000.0F).fieldOf("interval_seconds").forGetter(TimedDrop::intervalSeconds),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(TimedDrop::when)
 		).apply(instance, TimedDrop::new));
 
 		@Override

@@ -309,6 +309,10 @@ public final class GeneCombat {
 			case IN_BERRY_BUSH -> entity.level().getBlockState(entity.blockPosition())
 					.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH);
 			case SLEEPING -> entity.isSleeping();
+			case BABY -> entity.isBaby();
+			case BABY_ON_LAND -> entity.isBaby() && !entity.isInWater();
+			case GOING_HOME -> entity instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle
+					&& ((io.github.stivengjekaj.originofspawns.mixin.TurtleAccessor) turtle).originofspawns$goingHome();
 			case DESERT -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.DESERT)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)

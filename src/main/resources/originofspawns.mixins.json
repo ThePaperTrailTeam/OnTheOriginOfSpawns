@@ -162,6 +162,7 @@
 		"PanicGoalInvoker",
 		"PanicGoalMixin",
 		"TamableAnimalMixin",
+		"TurtleAccessor",
 		"TemptGoalAccessor",
 		"ThrownEggMixin",
 		"ZombieVillagerMixin",
