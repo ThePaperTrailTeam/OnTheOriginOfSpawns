@@ -186,6 +186,23 @@ and the total mutation multiplier is at most 4.
   range.
 - Each display mark reads by value at 8 blocks, as the art rules say.
 
+### The fall under bows
+
+- When a player kills a mob with a projectile, each display gene that the
+  dead mob carried falls by one selection step in the pool of the death.
+- The fall is the size of one rise: 0.1% of the distance to 100%. At 20%,
+  the gene loses 0.08 points. The speed of evolution and the multipliers of
+  the events act on it, as on a rise.
+- Example: with 20 bow kills each day and 15% of the mobs with the gene,
+  about 3 carriers die each day. The gene loses about 0.25 points, a little
+  more than its daily rise of 0.2 points.
+- A projectile kill by a mob, a tame wolf, or a trap does not count.
+- A display gene of the pool that the dead mob did not carry does not fall.
+- Reason: the 15% more damage alone does not change the pool. In the
+  balance run, a display gene rose the same with 20 bow deaths each day as
+  with none. Now a pool where players hunt with bows loses its bright mobs,
+  as [milestone-8.md](milestone-8.md) says.
+
 ## Vestigial traits
 
 - The mod keeps the highest frequency of each gene in each pool over the
