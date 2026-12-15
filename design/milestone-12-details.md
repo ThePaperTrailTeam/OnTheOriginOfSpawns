@@ -45,6 +45,21 @@ All values are first drafts.
   from a server.
 - The face icons are the notebook faces, scaled 4 times with no smoothing.
 
+### The export history
+
+- The notebook keeps only 60 days of samples. The export needs more, so the
+  world data keeps an export history from the first day of the world:
+  - one sample of each pool each day, for the last 100 days,
+  - one sample each 7 days for the older days, on the days that divide by
+    7,
+  - the first sample of each pool, always. This is "day 0" of the pool.
+- A sample holds the frequency of each gene of the pool.
+- The same history keeps the Red Queen meter and the lead of each arms
+  race, one value for each day, with the same thinning.
+- A local pool keeps its samples after it ends, so the export can show it.
+- The history starts when this version first loads a world. An older world
+  has no samples before that day, and its day 0 is that day.
+
 ### What the data holds
 
 - The world name, the day of the export, and the version of the mod.
@@ -112,7 +127,15 @@ background (#f4eedc) and dark brown text (#3b2a1a).
   differences of each gene frequency between day 0 and today:
   0.5 x sum of |today - day 0|, as a percent.
 - The change score of a species is its highest score in any of its pools.
+  This pool is the "main pool" of the species.
+- Day 0 of a pool is its first sample in the export history. A local pool
+  starts on the day it was founded.
 - A species that went extinct and came back uses its pool of today.
+- The main family of a species is the major family whose 2 genes have the
+  highest sum of frequencies in the main pool. A tie takes the family that
+  comes first in the gene table of the species.
+- The main gene is the gene with the most rise since day 0 in the main
+  pool. A tie takes the gene that comes first in the gene table.
 
 ### The poster
 
@@ -223,8 +246,12 @@ y: 0  +-----------------------------------------------------------+
 - In `global`, a mob of the Nether and a mob of the overworld use the same
   pool. The category of a death still sets the category pressures, for
   example `cold` and the seasons.
-- In `global`, the Galapagos isles of milestone 9 have no local pools. Their
-  finches use the global pool.
+- In `global`, the Galapagos isles of milestone 9 have no local pools for
+  the zombie and the spider. They use the global pool.
+- The finch beak pools are an exception. The 6 category beak pools of the
+  finch merge into one global beak pool, by the rules of "The change". The
+  beak pools of the Galapagos isles stay, with no gene flow, because the
+  Vampire Beak lives only there. Without them, the Vampire Finch is lost.
 
 ### The change
 
@@ -327,13 +354,15 @@ build. A mod with no 26.3 build gets the note "no build" in the wiki.
 
 | Category | Inputs | Output | Text |
 |---|---|---|---|
-| Sequencer | A fossil, a full specimen jar, or a mob drop with genes, and 1 redstone dust | The same item, with its genes read | "30 seconds. Jars and fossils come back." |
+| Sequencer | A fossil, a full specimen jar, or a mob drop with genes, and 1 redstone dust | A fossil or a jar: the same item, sequenced. A mob drop: no item. The notebook gets the gene pages | "30 seconds. Jars and fossils come back." |
 | Lab: revive | A fossil and 8 emeralds | A revived spawn egg | "5 minutes. The fossil stays." |
-| Lab: restore | A lost fossil, a nether star, and 8 emeralds | Each gene of the family at 20% or more | "Off when the gamerule lab_revival is off." |
+| Lab: restore | A lost fossil, a nether star, and 8 emeralds | Each gene of the fossil at 20% or more in its pool | "Off when the gamerule lab_revival is off." |
 
-- Each item of the mod gets an info page: the specimen jar, the fossils,
-  the Beagle Notebook, the Beagle compass, and the field notes.
-  The text comes from the language file.
+- Each item of the mod gets an info page: the specimen jar, the display
+  case, the fossils, the Beagle Notebook, the field notes, the rare field
+  notes, and the finch spawn egg. The text comes from the language file.
+- The Beagle compass gets no info page. It is a vanilla compass with a name
+  and a target, not an item of the mod.
 - A plugin loads only when its mod is present, by the entry points
   `rei_client` and `emi` in `fabric.mod.json`.
 
