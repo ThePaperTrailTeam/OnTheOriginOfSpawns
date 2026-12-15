@@ -11,8 +11,9 @@ All values are first drafts.
 
 - The command is `/originofspawns export`. It needs permission level 2.
   In a single player world, the player always has it.
-- The notebook button "Export the world" is on the first page, under the
-  Red Queen meter. It sends the same request to the server.
+- The notebook button "Export the world" is on the first page (the
+  Contents page), under the knowledge text. It sends the same request to
+  the server. A read only copy of a notebook has no button.
   - A player with permission level 2 gets the export.
   - Another player gets the message: "An operator of the server can export
     the world."
@@ -77,6 +78,9 @@ All values are first drafts.
 - The data holds no player name, unless the gamerule
   `originofspawns:names_in_export` is on. It is off by default. With the
   rule off, the page writes "a player" in place of each name.
+- The rule acts on each player name in the data, also the names of the
+  players that are not online. Today no entry of the world history holds a
+  player name, so the rule changes nothing yet. It is for later entries.
 - The data holds no position of a player. Local pools show their place,
   because a pool is not a player.
 
@@ -182,6 +186,12 @@ y: 0  +-----------------------------------------------------------+
 - The paper has a light noise of 3 values, so it is not one flat color.
 - The text uses a pixel font that the mod draws with code. The export does
   not use the system fonts, so a server with no screen can make the poster.
+- The font has capital letters of 5 x 7 cells, at scale 2 or more. A small
+  letter shows as its capital. A text that is too long is cut, not made
+  smaller.
+- A species with genes and no face icon of this mod gets the gray face
+  `face/other_mod.png`. Each species of the game with a pool has its own
+  face icon.
 - The code writes the PNG with `javax.imageio.ImageIO`, which works on a
   server with no screen.
 
@@ -191,8 +201,8 @@ y: 0  +-----------------------------------------------------------+
 
 - The mod reads the season by reflection. It has no compile dependency on a
   season mod, so the game starts with no season mod.
-- At each dawn, and at each death in the overworld, the mod reads the season
-  of the overworld. It keeps the value for 1,200 ticks.
+- At each death in the overworld, and when the notebook opens, the mod reads
+  the season of the overworld. It keeps the value for 1,200 ticks.
 
 | Mod | Mod id | Call | Values |
 |---|---|---|---|
@@ -200,6 +210,8 @@ y: 0  +-----------------------------------------------------------+
 | Serene Seasons, tropical | `sereneseasons` | `SeasonHelper.getSeasonState(level).getTropicalSeason()` | `EARLY_DRY` to `LATE_WET`: dry or wet |
 | Fabric Seasons | `seasons` | `io.github.lucaargolo.seasons.FabricSeasons.getCurrentSeason(level)` | `SPRING`, `SUMMER`, `FALL`, `WINTER` |
 
+- Fabric Seasons has no build for 26.3. The code keeps its row, but no test
+  checks it. The wiki writes "no build" for it.
 - If both mods are present, Serene Seasons wins.
 - If a call fails, the mod writes one warning to the log and reads no season
   again until the next world load.
@@ -225,8 +237,8 @@ y: 0  +-----------------------------------------------------------+
 - The prediction names the season when the season changes the main
   direction of a pool:
   "In winter, the zombies of the temperate biomes move toward: resist cold."
-- The first page shows the season next to the day: "Day 214, winter
-  (Serene Seasons)".
+- The first page shows the day and the season under the export button:
+  "Day 214, winter (Serene Seasons)".
 - With no season mod, the notebook shows no season.
 
 ## The pool scope
@@ -259,8 +271,9 @@ y: 0  +-----------------------------------------------------------+
 - When the option and the world data do not agree at world load, the mod
   changes the pools, then writes the new scope.
 - From `per_category` to `global`:
-  - The weight of each category pool is its deaths in the last 7 days,
-    plus 1, so a pool with no deaths still counts.
+  - The weight of each category pool is its deaths in the last 3 days,
+    plus 1, so a pool with no deaths still counts. The world keeps only 3
+    days of deaths.
   - The frequency of each gene is the weighted mean of its frequencies in
     the category pools.
   - The mod saves a copy of the category pools in the world data.
@@ -291,8 +304,10 @@ build. A mod with no 26.3 build gets the note "no build" in the wiki.
 | Jade | The panel (see "Jade") |
 | AppleSkin | The food values show the perk changes (see "AppleSkin") |
 | Mod Menu | The configuration screen (see "Mod Menu") |
-| REI | The recipes and the info pages (see "REI and EMI") |
-| EMI | The recipes and the info pages (see "REI and EMI") |
+| REI | The recipes and the info pages (see "REI") |
+| EMI | No build for 26.x. No plugin |
+| Serene Seasons | The mod reads the season (see "Seasons") |
+| Fabric Seasons | No build for 26.3. No check |
 
 - Each conflict gets an issue, a fix, and a gametest where a gametest can
   see it.
@@ -306,7 +321,8 @@ build. A mod with no 26.3 build gets the note "no build" in the wiki.
   present. The mode key still changes the mode, and the mode also acts on
   the Jade lines.
 - The Jade lines:
-  1. The major family and its tier: "Stalker family, tier 2".
+  1. The family and its kind, as in the own panel: "Stalker family (Major
+     family)".
   2. The genes, at most 4, then "+2 more".
   3. The parasite, if the mob has one: "Parasite: Warble Fly".
   4. The vestigial marks: "Vestigial: Fuse Hiss", in gray.
@@ -337,20 +353,26 @@ build. A mod with no 26.3 build gets the note "no build" in the wiki.
 
 | Row | Kind | File | Note |
 |---|---|---|---|
-| Mob info | Off, notebook, always | Client file | As the key `I` |
+| Mob info | Off, notebook, always | Client file | As the mode key: `I`, or `J` when Iris is present |
 | Pool scope | Per category, global | Server file | Shows "Takes effect at the next world load" |
 
-- In a world on a server, the pool scope row shows the value of the server
-  and is gray. Only the server file changes it.
+- Iris opens its shader pack screen with `I`. So the default mode key is `J`
+  when Iris is present. A player can change the key in the vanilla controls
+  screen.
+- In a world on a server, the pool scope row is gray and shows the text
+  "The server file of the server sets the pool scope." The client cannot
+  read the value of the server file. Only the server file changes it.
 - The gamerules are not on this screen. The screen shows one line: "The
   gamerules of the mod are in the vanilla Edit Game Rules screen."
 
-### REI and EMI
+### REI
 
-- Both show the vanilla crafting recipes of the mod with no code: the desk,
+- EMI has no build for 26.x, so only REI gets a plugin. When EMI has a 26.x
+  build, it gets the same categories and info pages.
+- REI shows the vanilla crafting recipes of the mod with no code: the desk,
   the specimen jar, the display case, the sequencer, and the lab.
-- Each mod gets a plugin with these custom categories. Each category is a
-  display only, with no transfer of items.
+- The plugin adds these custom categories. Each category is a display only,
+  with no transfer of items.
 
 | Category | Inputs | Output | Text |
 |---|---|---|---|
@@ -363,13 +385,16 @@ build. A mod with no 26.3 build gets the note "no build" in the wiki.
   notes, and the finch spawn egg. The text comes from the language file.
 - The Beagle compass gets no info page. It is a vanilla compass with a name
   and a target, not an item of the mod.
-- A plugin loads only when its mod is present, by the entry points
-  `rei_client` and `emi` in `fabric.mod.json`.
+- A plugin loads only when its mod is present, by the entry point
+  `rei_client` in `fabric.mod.json`.
 
 ### Mobs of other mods
 
 - A mob of another mod gets no genes, no parasite, and no kin group.
 - A data pack can give it genes, as `docs/data-packs.md` says. Then it also
-  gets a parasite kind if the data pack names one, and kin groups.
+  gets kin groups.
+- A data pack can also give its species a parasite kind, with a data pack
+  field. The Engine adds this field and describes it in
+  `docs/data-packs.md`. With no such field, the mob gets no parasite.
 - The export and the poster show such a species with a gray face, because
   the mod has no face icon for it.
