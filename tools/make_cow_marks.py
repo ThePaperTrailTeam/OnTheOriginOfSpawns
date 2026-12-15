@@ -182,7 +182,7 @@ def deep_brisket():
     # are dark, with a light row over the fold, where the light hits it. The
     # dark goes on to the front of the belly.
     dark = Mark(DARK, alpha=190)
-    deep = Mark(DEEP, alpha=150)
+    deep = Mark(DEEP, alpha=195)
     lit = Mark(PALE, alpha=90)
     for c in range(12):
         lit.put(chest(c, 5))
