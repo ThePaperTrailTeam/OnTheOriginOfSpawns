@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:allay",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 10,
+					"hunters": "#originofspawns:allay_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "under_roof",
+					"attribute": "minecraft:flying_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 8,
+					"hunters": "#originofspawns:allay_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "under_roof",
+					"attribute": "minecraft:flying_speed",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 4,
+					"hunters": "#originofspawns:allay_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "under_roof",
+					"attribute": "minecraft:flying_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

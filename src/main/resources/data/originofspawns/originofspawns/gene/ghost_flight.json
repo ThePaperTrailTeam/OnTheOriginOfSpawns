@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:allay/wisp",
+	"gains": [
+		{
+			"type": "speed_after",
+			"action": "hurt",
+			"multiplier": 1.3,
+			"seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "heal_interval",
+			"seconds": 2
+		}
+	]
+}

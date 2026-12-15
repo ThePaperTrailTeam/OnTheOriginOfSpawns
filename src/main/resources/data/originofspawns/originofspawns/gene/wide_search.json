@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:allay/collector",
+	"gains": [
+		{
+			"type": "item_range",
+			"blocks": 64
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute_when",
+			"when": "holding_item",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:allay/collector",
+	"sub_family": "originofspawns:allay/songkeeper",
+	"gains": [
+		{
+			"type": "kin_sorter",
+			"tags": [
+				"#minecraft:logs",
+				"#minecraft:planks",
+				"#minecraft:wool",
+				"#minecraft:saplings",
+				"#minecraft:leaves",
+				"#minecraft:small_flowers"
+			]
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

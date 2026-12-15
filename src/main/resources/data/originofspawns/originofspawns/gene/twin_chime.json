@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:allay/chimer",
+	"gains": [
+		{
+			"type": "duplicate_wait",
+			"seconds": 120
+		}
+	],
+	"downsides": [
+		{
+			"type": "copy_health",
+			"multiplier": 0.9
+		}
+	]
+}

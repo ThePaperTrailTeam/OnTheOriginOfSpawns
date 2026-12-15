@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:allay/songkeeper",
+	"sub_family": "originofspawns:allay/wisp",
+	"gains": [
+		{
+			"type": "heal_interval",
+			"seconds": 0.25,
+			"when": "music_near"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute_when",
+			"when": "no_music",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:allay",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "item_range",
+					"blocks": 40
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "holding_item",
+					"attribute": "minecraft:flying_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "item_range",
+					"blocks": 48
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "holding_item",
+					"attribute": "minecraft:flying_speed",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "item_range",
+					"blocks": 64
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute_when",
+					"when": "holding_item",
+					"attribute": "minecraft:flying_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

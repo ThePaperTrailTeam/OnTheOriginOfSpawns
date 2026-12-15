@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:allay",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "duplicate_wait",
+					"seconds": 240
+				}
+			],
+			"debuffs": [
+				{
+					"type": "copy_health",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "duplicate_wait",
+					"seconds": 180
+				}
+			],
+			"debuffs": [
+				{
+					"type": "copy_health",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "duplicate_wait",
+					"seconds": 120
+				}
+			],
+			"debuffs": [
+				{
+					"type": "copy_health",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

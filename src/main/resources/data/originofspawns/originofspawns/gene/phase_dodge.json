@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:allay/wisp",
+	"sub_family": "originofspawns:allay/freebird",
+	"gains": [
+		{
+			"type": "evade",
+			"cooldown_seconds": 6
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

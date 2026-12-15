@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:allay/chimer",
+	"sub_family": "originofspawns:allay/collector",
+	"gains": [
+		{
+			"type": "shard_saver",
+			"chance": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute_when",
+			"when": "always",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

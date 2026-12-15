@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:allay/freebird",
+	"sub_family": "originofspawns:allay/wisp",
+	"gains": [
+		{
+			"type": "escape_flight",
+			"blocks": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
