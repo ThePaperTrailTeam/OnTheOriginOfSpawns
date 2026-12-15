@@ -43,6 +43,7 @@
 		"PandaRendererMixin",
 		"PigRendererMixin",
 		"PolarBearRendererMixin",
+		"PufferfishRendererMixin",
 		"RabbitRendererMixin",
 		"RavagerRendererMixin",
 		"SalmonRendererMixin",

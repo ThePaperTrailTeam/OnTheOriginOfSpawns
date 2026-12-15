@@ -272,6 +272,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					throw new AssertionError("The tropical fish texture " + shape + ": " + fishFailure);
 				}
 			}
+			// The 3 puff states of the pufferfish share one texture. It has no baby.
+			checkMark(context, singleplayer, EntityTypes.PUFFERFISH, "test_pufferfish_mark",
+					Identifier.withDefaultNamespace("textures/entity/fish/pufferfish.png"), "pufferfish", false);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
