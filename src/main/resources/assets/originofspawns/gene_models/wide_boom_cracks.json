@@ -1,0 +1,44 @@
+{
+	"texture": "originofspawns:textures/entity/wide_boom_cracks.png",
+	"texture_width": 128,
+	"texture_height": 128,
+	"parts": [
+		{
+			"bone": "body",
+			"uv": [
+				90,
+				11
+			],
+			"from": [
+				-9,
+				-13,
+				-4.2
+			],
+			"size": [
+				9,
+				21,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "body",
+			"uv": [
+				90,
+				11
+			],
+			"from": [
+				0,
+				-13,
+				-4.2
+			],
+			"size": [
+				9,
+				21,
+				0
+			],
+			"glow": true,
+			"mirror": true
+		}
+	]
+}

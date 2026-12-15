@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/warden.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_boom_0.png",
+				"tint": "#3AE8F0"
+			}
+		}
+	],
+	"model": "originofspawns:wide_boom_cracks"
+}

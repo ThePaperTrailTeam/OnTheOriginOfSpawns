@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/warden.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/double_boom_0.png",
+				"tint": "#1E7A8A"
+			}
+		}
+	],
+	"model": "originofspawns:double_boom_soul"
+}

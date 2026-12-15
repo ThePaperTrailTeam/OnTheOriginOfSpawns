@@ -1,0 +1,42 @@
+{
+	"texture": "originofspawns:textures/entity/long_ear_tendrils.png",
+	"texture_width": 64,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "right_tendril",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-20,
+				-12,
+				0.05
+			],
+			"size": [
+				12,
+				16,
+				0
+			]
+		},
+		{
+			"bone": "left_tendril",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				8,
+				-12,
+				0.05
+			],
+			"size": [
+				12,
+				16,
+				0
+			],
+			"mirror": true
+		}
+	]
+}
