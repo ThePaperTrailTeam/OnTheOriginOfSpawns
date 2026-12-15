@@ -293,15 +293,15 @@ def spear_dash():
 
 
 def hobble():
-    # Rope on the wrist: a twisted, pale rope round rows 6 to 8 of the left
-    # arm, with an end that hangs down the outer side.
-    rope = Mark("#C8A870")
-    dark = Mark("#7A5A30")
+    # Rope on the wrist: a twisted rope round rows 6 to 8 of the left arm,
+    # with an end that hangs down the outer side. The rope is a brown that
+    # is darker than the skin, with pale twists at uneven places.
+    rope = Mark("#8E6A3C")
+    pale = Mark("#D8BC84")
     for x, y, f, col, row in pixels(LEFT_ARM, SIDES, rows=(6, 7, 8)):
-        ((dark if (col + row) % 3 == 0 else rope)).put((x, y))
-    put(rope, LEFT_ARM, ("left",), cols=(1,), rows=(9, 10))
-    put(dark, LEFT_ARM, ("left",), cols=(1,), rows=(11,))
-    return [rope, dark]
+        (pale if noise100(x, y, 5121) < 30 else rope).put((x, y))
+    put(rope, LEFT_ARM, ("left",), cols=(1,), rows=(9, 10, 11))
+    return [rope, pale]
 
 
 def shade_cloak():
@@ -372,8 +372,10 @@ def shoulder_wall():
 
 
 def piglet():
+    # Small, pink ears: the ears are a light pink, with a deep pink inside
+    # that is darker than the skin, so that the ears read by value.
     pink = Mark("#FFA8B8")
-    inner = Mark("#F07890")
+    inner = Mark("#C25A72")
     for ear in EARS:
         for x, y, f, col, row in pixels(ear, ALL):
             (inner if f == "front" or f in ("right", "left") and 0 < col < 3 and 0 < row < 4 else pink).put((x, y))

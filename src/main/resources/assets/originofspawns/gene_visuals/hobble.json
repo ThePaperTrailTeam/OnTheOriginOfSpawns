@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hobble_0.png",
-				"tint": "#C8A870"
+				"tint": "#8E6A3C"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hobble_1.png",
-				"tint": "#7A5A30"
+				"tint": "#D8BC84"
 			}
 		}
 	]
