@@ -17,6 +17,7 @@
 		"AnimalMixin",
 		"BreedGoalMixin",
 		"SpellcasterIllagerMixin",
+		"VillagerMakeLoveMixin",
 		"ArmadilloMixin",
 		"AvoidEntityGoalMixin",
 		"AxolotlMixin",
