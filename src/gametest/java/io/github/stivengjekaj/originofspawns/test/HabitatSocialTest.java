@@ -40,10 +40,11 @@ public class HabitatSocialTest {
 	/**
 	 * Returns the frequency after one selection with the weight of the pressure, at the selection rate of the gene.
 	 */
-	static float raised(GameTestHelper helper, float before, String gene, String pressure) {
+	static float raised(GameTestHelper helper, float before, String gene, String pressure, LivingEntity mob) {
 		float rate = SelectionTest.rate(helper, test(gene)) * io.github.stivengjekaj.originofspawns.evolution.Evolution.speed(helper.getLevel());
 		float weight = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PRESSURE)
-				.getValue(PlayerPerksTest.id(pressure)).weight();
+				.getValue(PlayerPerksTest.id(pressure))
+				.weightFor(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()));
 		return before + rate * weight * (1.0F - before);
 	}
 
@@ -62,7 +63,7 @@ public class HabitatSocialTest {
 
 	static void assertRise(GameTestHelper helper, LivingEntity mob, String gene, String pressure, float before) {
 		float after = frequency(helper, mob, gene);
-		helper.assertTrue(Math.abs(after - raised(helper, before, gene, pressure)) < 0.00001F,
+		helper.assertTrue(Math.abs(after - raised(helper, before, gene, pressure, mob)) < 0.00001F,
 				gene + " rose by the weight of " + pressure + ": " + before + " to " + after);
 	}
 
@@ -115,7 +116,7 @@ public class HabitatSocialTest {
 			helper.assertTrue(zombieVillager.isRemoved(), "the zombie villager becomes a villager");
 			// The other cure test can count in the same pool at the same time, so the gene rises one step or more.
 			float after = frequency(helper, probe, "test_villager_cure");
-			helper.assertTrue(after >= raised(helper, before, "test_villager_cure", "cure") - 0.00001F,
+			helper.assertTrue(after >= raised(helper, before, "test_villager_cure", "cure", probe) - 0.00001F,
 					"the cure raises the cure gene: " + before + " to " + after);
 			// The new villager and the probe go, so that they do not count in the villages of other tests.
 			helper.getLevel().getEntitiesOfClass(Villager.class, zombieVillager.getBoundingBox().inflate(1.0))
@@ -209,6 +210,23 @@ public class HabitatSocialTest {
 		float trade = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.PRESSURE)
 				.getValue(PlayerPerksTest.id("trade")).weight();
 		helper.assertValueEqual(trade, 0.1F, "a trade counts one tenth");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSpeciesWeightReplacesTheWeightOfThePressure(GameTestHelper helper) {
+		var pressure = new io.github.stivengjekaj.originofspawns.definition.Pressure(java.util.Optional.empty(),
+				java.util.List.of(io.github.stivengjekaj.originofspawns.definition.DeathCondition.TRADE), 0.1F,
+				java.util.Map.of(Identifier.withDefaultNamespace("wandering_trader"), 0.4F));
+		helper.assertValueEqual(pressure.weightFor(Identifier.withDefaultNamespace("wandering_trader")), 0.4F,
+				"the trader has its own weight");
+		helper.assertValueEqual(pressure.weightFor(Identifier.withDefaultNamespace("villager")), 0.1F,
+				"another species has the weight of the pressure");
+		var decoded = io.github.stivengjekaj.originofspawns.definition.Pressure.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE,
+				com.google.gson.JsonParser.parseString("{\"conditions\": [\"trade\"], \"weight\": 0.1, "
+						+ "\"species_weights\": {\"minecraft:wandering_trader\": 0.4}}")).getOrThrow();
+		helper.assertValueEqual(decoded.weightFor(Identifier.withDefaultNamespace("wandering_trader")), 0.4F,
+				"the file gives a weight for a species");
 		helper.succeed();
 	}
 }

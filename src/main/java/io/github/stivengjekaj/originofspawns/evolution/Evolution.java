@@ -478,16 +478,16 @@ public final class Evolution {
 		if (speed <= 0.0F) {
 			return;
 		}
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		Map<ResourceKey<Pressure>, Float> matched = new HashMap<>();
 		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry : access.lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
 			if (entry.getValue().matches(context)) {
-				matched.put(entry.getKey(), entry.getValue().weight());
+				matched.put(entry.getKey(), entry.getValue().weightFor(species));
 			}
 		}
 		if (matched.isEmpty()) {
 			return;
 		}
-		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : genesOf(access.lookupOrThrow(ModRegistries.GENE), type)) {
 			Gene gene = entry.getValue();
 			Float weight = matched.get(gene.counters());
