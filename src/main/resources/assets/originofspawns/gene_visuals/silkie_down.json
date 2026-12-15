@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/silkie_down_0.png",
-				"tint": "#D9D2C4"
+				"tint": "#F4ECDC"
 			},
 			"order": -1
 		},
@@ -13,7 +13,15 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/silkie_down_1.png",
-				"tint": "#D7D3CA"
+				"tint": "#FBF6EC"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/silkie_down_2.png",
+				"tint": "#B8A68A"
 			},
 			"order": -1
 		}

@@ -417,14 +417,30 @@ def dawn_crow_model():
 
 # The Plumer genes.
 
+# The pale down of Silkie Down keeps its tint, lighter than each coat.
+DOWN = "#F4ECDC"
+FLUFF = "#FBF6EC"
+
+
 def silkie_down():
     # Soft, fluffy down with no clear feather lines: the body is paler and
-    # soft. The dark lines of the feathers fade.
-    down = Mark("#F4ECDC", alpha=110, order=-1)
-    fluff = Mark("#FBF6EC", alpha=140, order=-1)
-    for x, y in BODY.cells() + WING.cells():
+    # soft, and the dark lines of the feathers fade. The down lies in soft
+    # tufts: each tuft is a pale top with a beige shadow under it. The pale
+    # reads on the dark coats, and the shadows read on the white coat.
+    down = Mark(DOWN, alpha=150, order=-1)
+    fluff = Mark(FLUFF, alpha=180, order=-1)
+    shadow = Mark("#B8A68A", alpha=150, order=-1)
+    cells = set(BODY.cells() + WING.cells())
+    for x, y in sorted(cells):
         (fluff if noise100(x, y, 1301) < 30 else down).put((x, y))
-    return [down, fluff]
+    for x, y in sorted(cells):
+        if noise100(x, y, 1302) < 22 and (x, y + 1) in cells:
+            fluff.put((x, y))
+            down.pixels.pop((x, y), None)
+            shadow.put((x, y + 1), 200 + noise100(x, y, 1303) * 55 // 100)
+            down.pixels.pop((x, y + 1), None)
+            fluff.pixels.pop((x, y + 1), None)
+    return [down, fluff, shadow]
 
 
 def frizzle():
@@ -510,4 +526,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "chicken genes", depth=0.5,
-                  keep=(RED, DEEP_RED, YELLOW))
+                  keep=(RED, DEEP_RED, YELLOW, DOWN, FLUFF))
