@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/cod.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tight_school_0.png",
+				"tint": "#ECE4D0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tight_school_1.png",
+				"tint": "#3E3428"
+			}
+		}
+	]
+}

@@ -1,0 +1,29 @@
+{
+	"region_map": "originofspawns:textures/region/cod.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/countershade_0.png",
+				"tint": "#3E3428"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/countershade_1.png",
+				"tint": "#3E3428"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/countershade_2.png",
+				"tint": "#ECE4D0"
+			},
+			"order": -1
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/cod.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_fin_0.png",
+				"tint": "#3E3428"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_fin_1.png",
+				"tint": "#241C16"
+			}
+		}
+	]
+}

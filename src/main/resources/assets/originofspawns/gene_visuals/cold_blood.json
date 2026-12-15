@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/cod.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cold_blood_0.png",
+				"tint": "#5A6A7E"
+			}
+		}
+	]
+}

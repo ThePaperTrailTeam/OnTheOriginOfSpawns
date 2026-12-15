@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/cod.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/flop_back_0.png",
+				"tint": "#3E3428"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/flop_back_1.png",
+				"tint": "#241C16"
+			}
+		}
+	]
+}
