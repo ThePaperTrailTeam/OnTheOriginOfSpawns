@@ -266,17 +266,26 @@ def sea_grudge():
 
 def spray():
     # A pale ring round the blowhole: a white ring round the blowhole, and a
-    # pale wash over the rest of the top of the head.
+    # pale wash over the rest of the top of the head. The dolphin is pale,
+    # so the blowhole darkens and a soft gray shade rims the ring in places,
+    # so that the ring reads by value.
     ring = Mark("#EEF2F6")
     wash = Mark("#D8E8F8")
-    hole = {(3, 1), (4, 1), (3, 2), (4, 2)}
+    hole = Mark("#4A5668")
+    shade = Mark("#7A8698", alpha=170)
+    holes = {(3, 1), (4, 1), (3, 2), (4, 2)}
     for c in range(8):
         for r in range(6):
-            if (c, r) in hole:
+            if (c, r) in holes:
+                hole.put(head_top(c, r), 215 + noise100(c, r, 5111) * 40 // 100)
                 continue
             near = 2 <= c <= 5 and 0 <= r <= 3
-            (ring if near else wash).put(head_top(c, r))
-    return [ring, wash]
+            rim = (c in (1, 6) and r <= 4) or (r == 4 and 1 <= c <= 6)
+            if rim and noise100(c, r, 5112) < 60:
+                shade.put(head_top(c, r), 210 + noise100(c, r, 5113) * 45 // 100)
+            else:
+                (ring if near else wash).put(head_top(c, r))
+    return [ring, wash, hole, shade]
 
 
 def ambush_snout():
