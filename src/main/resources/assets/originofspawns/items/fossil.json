@@ -1,6 +1,1630 @@
 {
 	"model": {
-		"type": "minecraft:model",
-		"model": "originofspawns:item/fossil/zombie"
+		"type": "minecraft:select",
+		"property": "minecraft:custom_model_data",
+		"index": 0,
+		"cases": [
+			{
+				"when": "allay",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/allay"
+				}
+			},
+			{
+				"when": "allay_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/allay_boundary"
+				}
+			},
+			{
+				"when": "allay_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/allay_last"
+				}
+			},
+			{
+				"when": "armadillo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/armadillo"
+				}
+			},
+			{
+				"when": "armadillo_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/armadillo_boundary"
+				}
+			},
+			{
+				"when": "armadillo_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/armadillo_last"
+				}
+			},
+			{
+				"when": "axolotl",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/axolotl"
+				}
+			},
+			{
+				"when": "axolotl_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/axolotl_boundary"
+				}
+			},
+			{
+				"when": "axolotl_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/axolotl_last"
+				}
+			},
+			{
+				"when": "bat",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bat"
+				}
+			},
+			{
+				"when": "bat_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bat_boundary"
+				}
+			},
+			{
+				"when": "bat_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bat_last"
+				}
+			},
+			{
+				"when": "bee",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bee"
+				}
+			},
+			{
+				"when": "bee_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bee_boundary"
+				}
+			},
+			{
+				"when": "bee_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bee_last"
+				}
+			},
+			{
+				"when": "blaze",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/blaze"
+				}
+			},
+			{
+				"when": "blaze_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/blaze_boundary"
+				}
+			},
+			{
+				"when": "blaze_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/blaze_last"
+				}
+			},
+			{
+				"when": "bogged",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bogged"
+				}
+			},
+			{
+				"when": "bogged_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bogged_boundary"
+				}
+			},
+			{
+				"when": "bogged_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/bogged_last"
+				}
+			},
+			{
+				"when": "breeze",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/breeze"
+				}
+			},
+			{
+				"when": "breeze_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/breeze_boundary"
+				}
+			},
+			{
+				"when": "breeze_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/breeze_last"
+				}
+			},
+			{
+				"when": "camel",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/camel"
+				}
+			},
+			{
+				"when": "camel_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/camel_boundary"
+				}
+			},
+			{
+				"when": "camel_husk",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/camel_husk"
+				}
+			},
+			{
+				"when": "camel_husk_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/camel_husk_boundary"
+				}
+			},
+			{
+				"when": "camel_husk_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/camel_husk_last"
+				}
+			},
+			{
+				"when": "camel_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/camel_last"
+				}
+			},
+			{
+				"when": "cat",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cat"
+				}
+			},
+			{
+				"when": "cat_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cat_boundary"
+				}
+			},
+			{
+				"when": "cat_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cat_last"
+				}
+			},
+			{
+				"when": "cave_spider",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cave_spider"
+				}
+			},
+			{
+				"when": "cave_spider_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cave_spider_boundary"
+				}
+			},
+			{
+				"when": "cave_spider_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cave_spider_last"
+				}
+			},
+			{
+				"when": "chicken",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/chicken"
+				}
+			},
+			{
+				"when": "chicken_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/chicken_boundary"
+				}
+			},
+			{
+				"when": "chicken_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/chicken_last"
+				}
+			},
+			{
+				"when": "cod",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cod"
+				}
+			},
+			{
+				"when": "cod_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cod_boundary"
+				}
+			},
+			{
+				"when": "cod_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cod_last"
+				}
+			},
+			{
+				"when": "cow",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cow"
+				}
+			},
+			{
+				"when": "cow_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cow_boundary"
+				}
+			},
+			{
+				"when": "cow_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/cow_last"
+				}
+			},
+			{
+				"when": "creaking",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/creaking"
+				}
+			},
+			{
+				"when": "creaking_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/creaking_boundary"
+				}
+			},
+			{
+				"when": "creaking_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/creaking_last"
+				}
+			},
+			{
+				"when": "creeper",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/creeper"
+				}
+			},
+			{
+				"when": "creeper_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/creeper_boundary"
+				}
+			},
+			{
+				"when": "creeper_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/creeper_last"
+				}
+			},
+			{
+				"when": "dolphin",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/dolphin"
+				}
+			},
+			{
+				"when": "dolphin_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/dolphin_boundary"
+				}
+			},
+			{
+				"when": "dolphin_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/dolphin_last"
+				}
+			},
+			{
+				"when": "drowned",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/drowned"
+				}
+			},
+			{
+				"when": "drowned_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/drowned_boundary"
+				}
+			},
+			{
+				"when": "drowned_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/drowned_last"
+				}
+			},
+			{
+				"when": "elder_guardian",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/elder_guardian"
+				}
+			},
+			{
+				"when": "elder_guardian_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/elder_guardian_boundary"
+				}
+			},
+			{
+				"when": "elder_guardian_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/elder_guardian_last"
+				}
+			},
+			{
+				"when": "ender_dragon",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ender_dragon"
+				}
+			},
+			{
+				"when": "ender_dragon_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ender_dragon_boundary"
+				}
+			},
+			{
+				"when": "ender_dragon_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ender_dragon_last"
+				}
+			},
+			{
+				"when": "enderman",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/enderman"
+				}
+			},
+			{
+				"when": "enderman_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/enderman_boundary"
+				}
+			},
+			{
+				"when": "enderman_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/enderman_last"
+				}
+			},
+			{
+				"when": "endermite",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/endermite"
+				}
+			},
+			{
+				"when": "endermite_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/endermite_boundary"
+				}
+			},
+			{
+				"when": "endermite_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/endermite_last"
+				}
+			},
+			{
+				"when": "evoker",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/evoker"
+				}
+			},
+			{
+				"when": "evoker_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/evoker_boundary"
+				}
+			},
+			{
+				"when": "evoker_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/evoker_last"
+				}
+			},
+			{
+				"when": "finch",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/finch"
+				}
+			},
+			{
+				"when": "finch_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/finch_boundary"
+				}
+			},
+			{
+				"when": "finch_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/finch_last"
+				}
+			},
+			{
+				"when": "fox",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/fox"
+				}
+			},
+			{
+				"when": "fox_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/fox_boundary"
+				}
+			},
+			{
+				"when": "fox_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/fox_last"
+				}
+			},
+			{
+				"when": "frog",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/frog"
+				}
+			},
+			{
+				"when": "frog_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/frog_boundary"
+				}
+			},
+			{
+				"when": "frog_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/frog_last"
+				}
+			},
+			{
+				"when": "ghast",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ghast"
+				}
+			},
+			{
+				"when": "ghast_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ghast_boundary"
+				}
+			},
+			{
+				"when": "ghast_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ghast_last"
+				}
+			},
+			{
+				"when": "goat",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/goat"
+				}
+			},
+			{
+				"when": "goat_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/goat_boundary"
+				}
+			},
+			{
+				"when": "goat_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/goat_last"
+				}
+			},
+			{
+				"when": "guardian",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/guardian"
+				}
+			},
+			{
+				"when": "guardian_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/guardian_boundary"
+				}
+			},
+			{
+				"when": "guardian_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/guardian_last"
+				}
+			},
+			{
+				"when": "hoglin",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/hoglin"
+				}
+			},
+			{
+				"when": "hoglin_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/hoglin_boundary"
+				}
+			},
+			{
+				"when": "hoglin_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/hoglin_last"
+				}
+			},
+			{
+				"when": "horse",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/horse"
+				}
+			},
+			{
+				"when": "horse_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/horse_boundary"
+				}
+			},
+			{
+				"when": "horse_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/horse_last"
+				}
+			},
+			{
+				"when": "husk",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/husk"
+				}
+			},
+			{
+				"when": "husk_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/husk_boundary"
+				}
+			},
+			{
+				"when": "husk_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/husk_last"
+				}
+			},
+			{
+				"when": "iron_golem",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/iron_golem"
+				}
+			},
+			{
+				"when": "iron_golem_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/iron_golem_boundary"
+				}
+			},
+			{
+				"when": "iron_golem_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/iron_golem_last"
+				}
+			},
+			{
+				"when": "llama",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/llama"
+				}
+			},
+			{
+				"when": "llama_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/llama_boundary"
+				}
+			},
+			{
+				"when": "llama_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/llama_last"
+				}
+			},
+			{
+				"when": "magma_cube",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/magma_cube"
+				}
+			},
+			{
+				"when": "magma_cube_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/magma_cube_boundary"
+				}
+			},
+			{
+				"when": "magma_cube_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/magma_cube_last"
+				}
+			},
+			{
+				"when": "nautilus",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/nautilus"
+				}
+			},
+			{
+				"when": "nautilus_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/nautilus_boundary"
+				}
+			},
+			{
+				"when": "nautilus_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/nautilus_last"
+				}
+			},
+			{
+				"when": "panda",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/panda"
+				}
+			},
+			{
+				"when": "panda_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/panda_boundary"
+				}
+			},
+			{
+				"when": "panda_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/panda_last"
+				}
+			},
+			{
+				"when": "parched",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/parched"
+				}
+			},
+			{
+				"when": "parched_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/parched_boundary"
+				}
+			},
+			{
+				"when": "parched_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/parched_last"
+				}
+			},
+			{
+				"when": "parrot",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/parrot"
+				}
+			},
+			{
+				"when": "parrot_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/parrot_boundary"
+				}
+			},
+			{
+				"when": "parrot_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/parrot_last"
+				}
+			},
+			{
+				"when": "phantom",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/phantom"
+				}
+			},
+			{
+				"when": "phantom_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/phantom_boundary"
+				}
+			},
+			{
+				"when": "phantom_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/phantom_last"
+				}
+			},
+			{
+				"when": "pig",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pig"
+				}
+			},
+			{
+				"when": "pig_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pig_boundary"
+				}
+			},
+			{
+				"when": "pig_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pig_last"
+				}
+			},
+			{
+				"when": "piglin",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/piglin"
+				}
+			},
+			{
+				"when": "piglin_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/piglin_boundary"
+				}
+			},
+			{
+				"when": "piglin_brute",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/piglin_brute"
+				}
+			},
+			{
+				"when": "piglin_brute_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/piglin_brute_boundary"
+				}
+			},
+			{
+				"when": "piglin_brute_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/piglin_brute_last"
+				}
+			},
+			{
+				"when": "piglin_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/piglin_last"
+				}
+			},
+			{
+				"when": "pillager",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pillager"
+				}
+			},
+			{
+				"when": "pillager_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pillager_boundary"
+				}
+			},
+			{
+				"when": "pillager_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pillager_last"
+				}
+			},
+			{
+				"when": "polar_bear",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/polar_bear"
+				}
+			},
+			{
+				"when": "polar_bear_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/polar_bear_boundary"
+				}
+			},
+			{
+				"when": "polar_bear_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/polar_bear_last"
+				}
+			},
+			{
+				"when": "pufferfish",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pufferfish"
+				}
+			},
+			{
+				"when": "pufferfish_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pufferfish_boundary"
+				}
+			},
+			{
+				"when": "pufferfish_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/pufferfish_last"
+				}
+			},
+			{
+				"when": "rabbit",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/rabbit"
+				}
+			},
+			{
+				"when": "rabbit_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/rabbit_boundary"
+				}
+			},
+			{
+				"when": "rabbit_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/rabbit_last"
+				}
+			},
+			{
+				"when": "ravager",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ravager"
+				}
+			},
+			{
+				"when": "ravager_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ravager_boundary"
+				}
+			},
+			{
+				"when": "ravager_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/ravager_last"
+				}
+			},
+			{
+				"when": "salmon",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/salmon"
+				}
+			},
+			{
+				"when": "salmon_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/salmon_boundary"
+				}
+			},
+			{
+				"when": "salmon_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/salmon_last"
+				}
+			},
+			{
+				"when": "sheep",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sheep"
+				}
+			},
+			{
+				"when": "sheep_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sheep_boundary"
+				}
+			},
+			{
+				"when": "sheep_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sheep_last"
+				}
+			},
+			{
+				"when": "shulker",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/shulker"
+				}
+			},
+			{
+				"when": "shulker_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/shulker_boundary"
+				}
+			},
+			{
+				"when": "shulker_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/shulker_last"
+				}
+			},
+			{
+				"when": "silverfish",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/silverfish"
+				}
+			},
+			{
+				"when": "silverfish_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/silverfish_boundary"
+				}
+			},
+			{
+				"when": "silverfish_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/silverfish_last"
+				}
+			},
+			{
+				"when": "skeleton",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/skeleton"
+				}
+			},
+			{
+				"when": "skeleton_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/skeleton_boundary"
+				}
+			},
+			{
+				"when": "skeleton_horse",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/skeleton_horse"
+				}
+			},
+			{
+				"when": "skeleton_horse_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/skeleton_horse_boundary"
+				}
+			},
+			{
+				"when": "skeleton_horse_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/skeleton_horse_last"
+				}
+			},
+			{
+				"when": "skeleton_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/skeleton_last"
+				}
+			},
+			{
+				"when": "slime",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/slime"
+				}
+			},
+			{
+				"when": "slime_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/slime_boundary"
+				}
+			},
+			{
+				"when": "slime_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/slime_last"
+				}
+			},
+			{
+				"when": "sniffer",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sniffer"
+				}
+			},
+			{
+				"when": "sniffer_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sniffer_boundary"
+				}
+			},
+			{
+				"when": "sniffer_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sniffer_last"
+				}
+			},
+			{
+				"when": "spider",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/spider"
+				}
+			},
+			{
+				"when": "spider_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/spider_boundary"
+				}
+			},
+			{
+				"when": "spider_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/spider_last"
+				}
+			},
+			{
+				"when": "squid",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/squid"
+				}
+			},
+			{
+				"when": "squid_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/squid_boundary"
+				}
+			},
+			{
+				"when": "squid_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/squid_last"
+				}
+			},
+			{
+				"when": "stray",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/stray"
+				}
+			},
+			{
+				"when": "stray_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/stray_boundary"
+				}
+			},
+			{
+				"when": "stray_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/stray_last"
+				}
+			},
+			{
+				"when": "strider",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/strider"
+				}
+			},
+			{
+				"when": "strider_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/strider_boundary"
+				}
+			},
+			{
+				"when": "strider_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/strider_last"
+				}
+			},
+			{
+				"when": "sulfur_cube",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sulfur_cube"
+				}
+			},
+			{
+				"when": "sulfur_cube_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sulfur_cube_boundary"
+				}
+			},
+			{
+				"when": "sulfur_cube_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/sulfur_cube_last"
+				}
+			},
+			{
+				"when": "tropical_fish",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/tropical_fish"
+				}
+			},
+			{
+				"when": "tropical_fish_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/tropical_fish_boundary"
+				}
+			},
+			{
+				"when": "tropical_fish_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/tropical_fish_last"
+				}
+			},
+			{
+				"when": "turtle",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/turtle"
+				}
+			},
+			{
+				"when": "turtle_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/turtle_boundary"
+				}
+			},
+			{
+				"when": "turtle_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/turtle_last"
+				}
+			},
+			{
+				"when": "villager",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/villager"
+				}
+			},
+			{
+				"when": "villager_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/villager_boundary"
+				}
+			},
+			{
+				"when": "villager_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/villager_last"
+				}
+			},
+			{
+				"when": "vindicator",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/vindicator"
+				}
+			},
+			{
+				"when": "vindicator_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/vindicator_boundary"
+				}
+			},
+			{
+				"when": "vindicator_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/vindicator_last"
+				}
+			},
+			{
+				"when": "wandering_trader",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wandering_trader"
+				}
+			},
+			{
+				"when": "wandering_trader_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wandering_trader_boundary"
+				}
+			},
+			{
+				"when": "wandering_trader_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wandering_trader_last"
+				}
+			},
+			{
+				"when": "warden",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/warden"
+				}
+			},
+			{
+				"when": "warden_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/warden_boundary"
+				}
+			},
+			{
+				"when": "warden_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/warden_last"
+				}
+			},
+			{
+				"when": "witch",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/witch"
+				}
+			},
+			{
+				"when": "witch_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/witch_boundary"
+				}
+			},
+			{
+				"when": "witch_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/witch_last"
+				}
+			},
+			{
+				"when": "wither",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wither"
+				}
+			},
+			{
+				"when": "wither_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wither_boundary"
+				}
+			},
+			{
+				"when": "wither_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wither_last"
+				}
+			},
+			{
+				"when": "wither_skeleton",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wither_skeleton"
+				}
+			},
+			{
+				"when": "wither_skeleton_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wither_skeleton_boundary"
+				}
+			},
+			{
+				"when": "wither_skeleton_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wither_skeleton_last"
+				}
+			},
+			{
+				"when": "wolf",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wolf"
+				}
+			},
+			{
+				"when": "wolf_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wolf_boundary"
+				}
+			},
+			{
+				"when": "wolf_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/wolf_last"
+				}
+			},
+			{
+				"when": "zoglin",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zoglin"
+				}
+			},
+			{
+				"when": "zoglin_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zoglin_boundary"
+				}
+			},
+			{
+				"when": "zoglin_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zoglin_last"
+				}
+			},
+			{
+				"when": "zombie",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie"
+				}
+			},
+			{
+				"when": "zombie_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_boundary"
+				}
+			},
+			{
+				"when": "zombie_horse",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_horse"
+				}
+			},
+			{
+				"when": "zombie_horse_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_horse_boundary"
+				}
+			},
+			{
+				"when": "zombie_horse_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_horse_last"
+				}
+			},
+			{
+				"when": "zombie_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_last"
+				}
+			},
+			{
+				"when": "zombie_nautilus",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_nautilus"
+				}
+			},
+			{
+				"when": "zombie_nautilus_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_nautilus_boundary"
+				}
+			},
+			{
+				"when": "zombie_nautilus_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombie_nautilus_last"
+				}
+			},
+			{
+				"when": "zombified_piglin",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombified_piglin"
+				}
+			},
+			{
+				"when": "zombified_piglin_boundary",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombified_piglin_boundary"
+				}
+			},
+			{
+				"when": "zombified_piglin_last",
+				"model": {
+					"type": "minecraft:model",
+					"model": "originofspawns:item/fossil/zombified_piglin_last"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "originofspawns:item/fossil/zombie"
+		}
 	}
 }

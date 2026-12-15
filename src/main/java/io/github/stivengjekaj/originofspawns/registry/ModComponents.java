@@ -35,6 +35,15 @@ public final class ModComponents {
 			DataComponentType.<String>builder().persistent(com.mojang.serialization.Codec.STRING)
 					.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).build());
 
+	/**
+	 * The mob of the past that a fossil holds.
+	 */
+	public static final DataComponentType<io.github.stivengjekaj.originofspawns.fossil.FossilData> FOSSIL = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, OriginOfSpawns.id("fossil"),
+			DataComponentType.<io.github.stivengjekaj.originofspawns.fossil.FossilData>builder()
+					.persistent(io.github.stivengjekaj.originofspawns.fossil.FossilData.CODEC)
+					.networkSynchronized(io.github.stivengjekaj.originofspawns.fossil.FossilData.STREAM_CODEC).build());
+
 	private ModComponents() {
 	}
 

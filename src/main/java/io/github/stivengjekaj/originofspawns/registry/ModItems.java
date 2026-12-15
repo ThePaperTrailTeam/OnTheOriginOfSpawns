@@ -36,6 +36,10 @@ public final class ModItems {
 			new io.github.stivengjekaj.originofspawns.society.FieldNotesItem(new Item.Properties().setId(RARE_FIELD_NOTES_KEY)
 					.stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE), true));
 
+	public static final ResourceKey<Item> FOSSIL_KEY = ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("fossil"));
+	public static final Item FOSSIL = Registry.register(BuiltInRegistries.ITEM, FOSSIL_KEY,
+			new io.github.stivengjekaj.originofspawns.fossil.FossilItem(new Item.Properties().setId(FOSSIL_KEY).stacksTo(16)));
+
 	public static final ResourceKey<Item> FINCH_SPAWN_EGG_KEY =
 			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("finch_spawn_egg"));
 	public static final Item FINCH_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, FINCH_SPAWN_EGG_KEY,
