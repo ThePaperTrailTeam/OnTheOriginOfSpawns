@@ -103,6 +103,12 @@ kind("feather_louse", {"light": "#d3d3d3", "mid": "#bebebe", "dark": "#969696"},
      ["allay", "bat", "chicken", "parrot"], ["chicken", "bat"])
 
 
+# Pale ovals of 1 x 2 pixels.
+kind("gill_fluke", {"light": "#fef4ed", "dark": "#e9c8b1"},
+     [["L", "D"]], True,
+     ["axolotl", "cod", "dolphin", "frog", "guardian", "nautilus", "pufferfish", "salmon", "squid",
+      "tropical_fish", "turtle"], ["cod", "dolphin"])
+
 
 
 

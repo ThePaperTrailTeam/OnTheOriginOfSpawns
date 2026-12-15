@@ -1,0 +1,28 @@
+{
+	"palette": {
+		"light": "#fef4ed",
+		"dark": "#e9c8b1"
+	},
+	"stamps": [
+		[
+			"L",
+			"D"
+		]
+	],
+	"turn": true,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"axolotl",
+		"cod",
+		"dolphin",
+		"frog",
+		"guardian",
+		"nautilus",
+		"pufferfish",
+		"salmon",
+		"squid",
+		"tropical_fish",
+		"turtle"
+	]
+}
