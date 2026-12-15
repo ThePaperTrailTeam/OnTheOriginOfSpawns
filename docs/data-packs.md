@@ -297,6 +297,8 @@ The states for `when` are:
 | `on_sea_floor` | The mob is in water and touches the floor under the water |
 | `coral_nook` | A coral block, a coral, or a coral fan is in 2 blocks of the mob |
 | `against_flow` | The mob swims against the flow of the water |
+| `dark_water` | The mob is in water with a light level of 7 or less |
+| `bright_water` | The mob is in water with a light level above 7 |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
@@ -1030,7 +1032,7 @@ player).
 | `roll_time` | `multiplier` | An armadillo stays rolled up this many times as long after the danger goes |
 | `roll_delay` | `seconds` | An armadillo needs this many seconds more to roll up |
 | `bug_lick` | `mobs`, `radius`, `damage` | The mob goes to the mobs in the radius and hits them, one time each second |
-| `mob_aura` | `mobs`, `effect`, `seconds`, `radius`, `interval_seconds` (`1`), `when` (`always`) | While the state is true, the mobs in the radius get the effect, each interval |
+| `mob_aura` | `mobs`, `effect`, `seconds`, `radius`, `interval_seconds` (`1`), `when` (`always`), `amplifier` (`0`) | While the state is true, the mobs in the radius get the effect, each interval |
 | `den_run` | `radius`, `seconds` (`10`), `blocks` (`#originofspawns:den_ground`) | Before an armadillo rolls up, it runs to a block of the tag in the radius. On such a block, it digs in |
 | `stay_warm` | `seconds` (`0`), `when` (none) | Out of lava, a strider gets cold only after the seconds, and never while the state is true |
 | `rider_effect` | `effect`, `seconds` (`3`), `when` (`always`) | While the state is true, a player that rides the mob gets the effect |
@@ -1137,6 +1139,7 @@ follows a player with its food.
 | `puff_time` | `multiplier` | A pufferfish stays puffed up this many times as long |
 | `sting` | `duration_multiplier` (`1`), `amplifier` (`0`), `effect` (none), `seconds` (`3`) | The Poison of the sting of a pufferfish lasts this many times as long, at the amplifier, and the sting also gives the effect for the seconds |
 | `spine_scare` | `radius` (`4`), `hunters`, `seconds` (`3`) | While a pufferfish is puffed up fully, the hunters of the list in the radius lose it and flee from it |
+| `ink_cloud` | `effect`, `seconds`, `radius` (`3`) | When a squid squirts ink, the mobs and the players in the radius get the effect for the seconds |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
 A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
@@ -1144,7 +1147,9 @@ shows the visual `originofspawns:run_red_ocean` in place of it in an ocean. The 
 of a tropical fish go on its base texture, under its pattern. The entity tags
 `#originofspawns:cleaner_clients` and `#originofspawns:cleaner_hosts` hold the mobs
 that a cleaner fish heals and follows. The entity tag `#originofspawns:puffer_hunters`
-holds the axolotl and the nautilus. The entity tag `#originofspawns:fish_hunters`
+holds the axolotl and the nautilus, and `#originofspawns:squid_hunters` holds the
+guardian and the axolotl. A squid swims with its own push, so its speed genes scale
+the push. A squid in its flee goal counts as `fleeing`. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
