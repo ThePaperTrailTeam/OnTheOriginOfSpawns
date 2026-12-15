@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/sulfur_cube.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "desaturate",
+				"amount": 1,
+				"darken": 1
+			}
+		},
+		{
+			"effect": {
+				"type": "desaturate",
+				"amount": 1,
+				"darken": 1
+			},
+			"target": "inner"
+		}
+	]
+}

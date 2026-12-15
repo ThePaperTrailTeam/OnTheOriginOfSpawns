@@ -218,6 +218,15 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/nautilus/nautilus.png"), "nautilus", false);
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.NAUTILUS, "test_nautilus_mark",
 					Identifier.withDefaultNamespace("textures/entity/nautilus/nautilus_baby.png"));
+			checkMark(context, singleplayer, EntityTypes.SULFUR_CUBE, "test_sulfur_cube_mark",
+					Identifier.withDefaultNamespace("textures/entity/sulfur_cube/sulfur_cube_outer.png"), "sulfur_cube", false);
+			// The inner layers of a sulfur cube go on its inner texture.
+			Identifier inner = Identifier.withDefaultNamespace("textures/entity/sulfur_cube/sulfur_cube_inner.png");
+			if (context.computeOnClient(client -> GeneTextures.textureFor(inner,
+					List.of(Identifier.fromNamespaceAndPath("originofspawns_test", "test_sulfur_cube_mark")), GeneTextures.Layout.ADULT,
+					io.github.stivengjekaj.originofspawns.visual.VisualLayer.Target.INNER)).equals(inner)) {
+				throw new AssertionError("The inner layer of the sulfur cube does not change its inner texture");
+			}
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

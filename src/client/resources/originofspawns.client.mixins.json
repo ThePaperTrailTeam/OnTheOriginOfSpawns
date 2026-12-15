@@ -67,6 +67,8 @@
 		"SnifferRendererMixin",
 		"SpiderRendererMixin",
 		"StriderRendererMixin",
+		"SulfurCubeInnerLayerMixin",
+		"SulfurCubeRendererMixin",
 		"TurtleRendererMixin",
 		"UndeadHorseTextureMixin",
 		"VindicatorRendererMixin",
