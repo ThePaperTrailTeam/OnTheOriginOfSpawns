@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:strider",
+	"color": "#b33a1a",
 	"tiers": [
 		{
 			"buffs": [

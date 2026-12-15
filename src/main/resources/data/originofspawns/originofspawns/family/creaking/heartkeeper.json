@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:creaking",
+	"color": "#b33a1a",
 	"tiers": [
 		{
 			"buffs": [

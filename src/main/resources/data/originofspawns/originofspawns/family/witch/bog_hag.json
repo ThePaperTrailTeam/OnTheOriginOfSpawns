@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:witch",
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

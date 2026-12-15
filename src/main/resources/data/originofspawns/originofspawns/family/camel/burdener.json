@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:camel",
+	"color": "#93651a",
 	"tiers": [
 		{
 			"buffs": [

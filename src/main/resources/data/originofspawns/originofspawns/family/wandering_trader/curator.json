@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:wandering_trader",
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

@@ -18,15 +18,18 @@ import net.minecraft.world.entity.npc.villager.VillagerProfession;
  * @param species the species that the family is for
  * @param tiers the effects of tier 1, tier 2, and tier 3, in this order
  * @param professions the villager professions that give 2 points to the family
+ * @param color the color of the family on the charts, as "#rrggbb"
  */
-public record Family(HolderSet<EntityType<?>> species, List<Tier> tiers, HolderSet<VillagerProfession> professions) {
+public record Family(HolderSet<EntityType<?>> species, List<Tier> tiers, HolderSet<VillagerProfession> professions,
+		java.util.Optional<Integer> color) {
 	public static final int TIERS = 3;
 
 	public static final Codec<Family> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("species").forGetter(Family::species),
 			Tier.CODEC.listOf(TIERS, TIERS).fieldOf("tiers").forGetter(Family::tiers),
 			RegistryCodecs.holderSet(Registries.VILLAGER_PROFESSION)
-					.optionalFieldOf("professions", HolderSet.empty()).forGetter(Family::professions)
+					.optionalFieldOf("professions", HolderSet.empty()).forGetter(Family::professions),
+			FamilyColors.HEX.optionalFieldOf("color").forGetter(Family::color)
 	).apply(instance, Family::new));
 
 	/**

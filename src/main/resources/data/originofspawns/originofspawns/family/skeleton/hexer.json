@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:skeleton",
+	"color": "#6a3a9e",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:zombie_horse",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

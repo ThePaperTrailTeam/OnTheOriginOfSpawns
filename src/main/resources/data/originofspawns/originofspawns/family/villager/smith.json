@@ -3,6 +3,7 @@
 		"minecraft:villager",
 		"minecraft:zombie_villager"
 	],
+	"color": "#6e4b30",
 	"professions": [
 		"minecraft:armorer",
 		"minecraft:weaponsmith",

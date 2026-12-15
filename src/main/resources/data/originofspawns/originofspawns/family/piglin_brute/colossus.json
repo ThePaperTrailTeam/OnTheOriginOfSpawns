@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:piglin_brute",
+	"color": "#6e4b30",
 	"tiers": [
 		{
 			"buffs": [

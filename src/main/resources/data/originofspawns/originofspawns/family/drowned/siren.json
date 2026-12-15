@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:drowned",
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

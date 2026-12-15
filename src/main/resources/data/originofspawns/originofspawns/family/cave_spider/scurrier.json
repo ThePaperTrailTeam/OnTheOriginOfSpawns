@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:cave_spider",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

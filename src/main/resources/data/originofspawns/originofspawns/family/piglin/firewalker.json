@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:piglin",
+	"color": "#b33a1a",
 	"tiers": [
 		{
 			"buffs": [

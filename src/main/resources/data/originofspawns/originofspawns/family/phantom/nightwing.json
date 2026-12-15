@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:phantom",
+	"color": "#3b3566",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:ender_dragon",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

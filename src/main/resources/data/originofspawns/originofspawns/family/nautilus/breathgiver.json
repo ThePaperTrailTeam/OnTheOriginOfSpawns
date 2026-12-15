@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:nautilus",
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

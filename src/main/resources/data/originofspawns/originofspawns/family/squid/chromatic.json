@@ -3,6 +3,7 @@
 		"minecraft:squid",
 		"minecraft:glow_squid"
 	],
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

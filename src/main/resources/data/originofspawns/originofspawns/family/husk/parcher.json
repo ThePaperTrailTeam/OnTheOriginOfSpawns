@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:husk",
+	"color": "#93651a",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:sniffer",
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

@@ -3,6 +3,7 @@
 		"minecraft:villager",
 		"minecraft:zombie_villager"
 	],
+	"color": "#2f7a35",
 	"professions": [
 		"minecraft:farmer",
 		"minecraft:fisherman",

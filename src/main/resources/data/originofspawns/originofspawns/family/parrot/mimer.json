@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:parrot",
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:cod",
+	"color": "#6e4b30",
 	"tiers": [
 		{
 			"buffs": [

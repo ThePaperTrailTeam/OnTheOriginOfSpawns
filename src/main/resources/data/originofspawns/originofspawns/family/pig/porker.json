@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:pig",
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

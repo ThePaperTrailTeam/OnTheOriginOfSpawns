@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:chicken",
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

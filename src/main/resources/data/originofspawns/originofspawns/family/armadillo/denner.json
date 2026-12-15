@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:armadillo",
+	"color": "#93651a",
 	"tiers": [
 		{
 			"buffs": [

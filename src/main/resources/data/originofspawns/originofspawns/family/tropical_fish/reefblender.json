@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:tropical_fish",
+	"color": "#2b6f99",
 	"tiers": [
 		{
 			"buffs": [

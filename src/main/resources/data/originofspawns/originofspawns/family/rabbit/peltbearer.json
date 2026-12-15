@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:rabbit",
+	"color": "#93651a",
 	"tiers": [
 		{
 			"buffs": [

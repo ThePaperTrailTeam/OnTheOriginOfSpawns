@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:fox",
+	"color": "#2b6f99",
 	"tiers": [
 		{
 			"buffs": [

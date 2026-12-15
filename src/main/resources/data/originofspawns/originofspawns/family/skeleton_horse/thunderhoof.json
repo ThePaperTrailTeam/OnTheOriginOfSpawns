@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:skeleton_horse",
+	"color": "#7d6f0a",
 	"tiers": [
 		{
 			"buffs": [

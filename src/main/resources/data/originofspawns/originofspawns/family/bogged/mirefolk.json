@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:bogged",
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

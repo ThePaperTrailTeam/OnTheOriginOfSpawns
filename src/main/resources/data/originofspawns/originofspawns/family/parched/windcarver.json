@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:parched",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

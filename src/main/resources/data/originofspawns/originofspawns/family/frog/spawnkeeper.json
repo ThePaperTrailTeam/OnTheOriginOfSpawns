@@ -1,5 +1,6 @@
 {
 	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:hoglin",
+	"color": "#8e1b34",
 	"tiers": [
 		{
 			"buffs": [

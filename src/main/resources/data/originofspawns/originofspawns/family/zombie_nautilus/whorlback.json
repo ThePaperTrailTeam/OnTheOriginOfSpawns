@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:zombie_nautilus",
+	"color": "#6e4b30",
 	"tiers": [
 		{
 			"buffs": [

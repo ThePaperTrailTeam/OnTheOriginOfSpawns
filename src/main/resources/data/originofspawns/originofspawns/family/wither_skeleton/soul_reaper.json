@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:wither_skeleton",
+	"color": "#6a3a9e",
 	"tiers": [
 		{
 			"buffs": [

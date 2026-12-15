@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:zombified_piglin",
+	"color": "#5c7a12",
 	"tiers": [
 		{
 			"buffs": [

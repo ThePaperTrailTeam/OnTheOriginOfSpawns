@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:iron_golem",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

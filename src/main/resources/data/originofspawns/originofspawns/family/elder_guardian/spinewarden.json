@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:elder_guardian",
+	"color": "#6e4b30",
 	"tiers": [
 		{
 			"buffs": [

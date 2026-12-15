@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:turtle",
+	"color": "#93651a",
 	"tiers": [
 		{
 			"buffs": [

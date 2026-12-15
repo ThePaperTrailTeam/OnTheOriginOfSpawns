@@ -288,4 +288,48 @@ public class ExportTest {
 		helper.assertValueEqual(entry.mainFamily(), "", "a beak is in no family");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void eachLineHasTheReadableColorOfItsFamily(GameTestHelper helper) {
+		int light = 0xF0E68C;
+		int readable = io.github.stivengjekaj.originofspawns.definition.FamilyColors.readable(light);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.definition.FamilyColors.contrast(readable,
+				io.github.stivengjekaj.originofspawns.definition.FamilyColors.PAPER) >= 3.0, "a light color becomes readable");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.definition.FamilyColors.readable(0x2A4F9A), 0x2A4F9A,
+				"a dark color stays");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.definition.FamilyColors.HEX.parse(
+				com.mojang.serialization.JsonOps.INSTANCE, new com.google.gson.JsonPrimitive("red")).isError(),
+				"a color must be #rrggbb");
+		var families = helper.getLevel().registryAccess().lookupOrThrow(
+				io.github.stivengjekaj.originofspawns.registry.ModRegistries.FAMILY);
+		Identifier stalker = Identifier.fromNamespaceAndPath("originofspawns", "zombie/stalker");
+		Identifier horde = Identifier.fromNamespaceAndPath("originofspawns", "zombie/horde");
+		Identifier one = Identifier.fromNamespaceAndPath("originofspawns_test", "one");
+		Identifier two = Identifier.fromNamespaceAndPath("originofspawns_test", "two");
+		Identifier three = Identifier.fromNamespaceAndPath("originofspawns_test", "three");
+		Identifier four = Identifier.fromNamespaceAndPath("originofspawns_test", "four");
+		Map<Identifier, Identifier> familyOf = Map.of(one, stalker, two, stalker, three, horde);
+		List<Integer> colors = io.github.stivengjekaj.originofspawns.definition.FamilyColors.lines(
+				List.of(one, two, three, four), familyOf::get, families);
+		int stalkerColor = families.getValue(stalker).color().orElseThrow();
+		helper.assertValueEqual(colors.get(0), stalkerColor, "the first line has the family color");
+		helper.assertTrue(!colors.get(1).equals(colors.get(0)) && luminanceLess(colors.get(1), colors.get(0)),
+				"a second line of the family is darker");
+		helper.assertValueEqual(colors.get(2), families.getValue(horde).color().orElseThrow(), "another family");
+		helper.assertValueEqual(colors.get(3), io.github.stivengjekaj.originofspawns.definition.FamilyColors.BONE,
+				"a gene with no family is gray");
+		// Each family of the mod has a color, so no chart falls back to gray for it.
+		List<Identifier> none = families.entrySet().stream()
+				.filter(entry -> entry.getKey().identifier().getNamespace().equals("originofspawns")
+						&& entry.getValue().color().isEmpty())
+				.map(entry -> entry.getKey().identifier()).toList();
+		helper.assertTrue(none.isEmpty(), "these families have no color: " + none);
+		helper.succeed();
+	}
+
+	private static boolean luminanceLess(int darker, int lighter) {
+		int a = ((darker >> 16) & 0xFF) + ((darker >> 8) & 0xFF) + (darker & 0xFF);
+		int b = ((lighter >> 16) & 0xFF) + ((lighter >> 8) & 0xFF) + (lighter & 0xFF);
+		return a < b;
+	}
 }

@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:salmon",
+	"color": "#6e4b30",
 	"tiers": [
 		{
 			"buffs": [

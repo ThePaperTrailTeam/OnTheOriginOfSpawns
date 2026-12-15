@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:dolphin",
+	"color": "#7d6f0a",
 	"tiers": [
 		{
 			"buffs": [

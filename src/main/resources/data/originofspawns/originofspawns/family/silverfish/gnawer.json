@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:silverfish",
+	"color": "#8e1b34",
 	"tiers": [
 		{
 			"buffs": [

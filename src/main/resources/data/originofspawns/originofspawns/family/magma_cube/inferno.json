@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:magma_cube",
+	"color": "#8e1b34",
 	"tiers": [
 		{
 			"buffs": [

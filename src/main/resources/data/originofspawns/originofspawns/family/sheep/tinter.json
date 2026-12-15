@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:sheep",
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

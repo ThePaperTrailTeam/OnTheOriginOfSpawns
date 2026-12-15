@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:allay",
+	"color": "#6a3a9e",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": ["minecraft:cow", "minecraft:mooshroom"],
+	"color": "#a3336f",
 	"tiers": [
 		{
 			"buffs": [

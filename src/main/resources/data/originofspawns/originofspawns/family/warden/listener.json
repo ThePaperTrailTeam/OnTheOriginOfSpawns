@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:warden",
+	"color": "#1f7470",
 	"tiers": [
 		{
 			"buffs": [

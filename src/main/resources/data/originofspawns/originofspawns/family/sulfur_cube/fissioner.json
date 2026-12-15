@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:sulfur_cube",
+	"color": "#8e1b34",
 	"tiers": [
 		{
 			"buffs": [

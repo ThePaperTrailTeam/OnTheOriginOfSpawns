@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:ravager",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

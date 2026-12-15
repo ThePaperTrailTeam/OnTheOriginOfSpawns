@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:llama",
+	"color": "#5c7a12",
 	"tiers": [
 		{
 			"buffs": [

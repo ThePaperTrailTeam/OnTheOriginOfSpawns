@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:polar_bear",
+	"color": "#2a4f9a",
 	"tiers": [
 		{
 			"buffs": [

@@ -1,5 +1,6 @@
 {
 	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"color": "#7d6f0a",
 	"tiers": [
 		{
 			"buffs": [

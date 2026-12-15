@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:wolf",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

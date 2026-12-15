@@ -1,5 +1,6 @@
 {
 	"species": "minecraft:breeze",
+	"color": "#56708a",
 	"tiers": [
 		{
 			"buffs": [

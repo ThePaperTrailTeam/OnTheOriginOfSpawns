@@ -3,6 +3,7 @@
 		"minecraft:villager",
 		"minecraft:zombie_villager"
 	],
+	"color": "#56708a",
 	"professions": [
 		"minecraft:nitwit",
 		"minecraft:none"
