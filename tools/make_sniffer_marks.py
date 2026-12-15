@@ -21,14 +21,16 @@ snifflet has its own model and shows no marks. The parts
 Each gene keeps to its own zone, so that the marks stack:
 - The head. Shove has the brow: the top of the head and rows 0 and 1 of the
   sides. Sherd Sniff has the fur round the eyes, rows 3 to 7 of the sides.
-  Keen Snout has the middle of the top of the nose, and Double Find its tip:
-  row 8 of the top and the front.
+  Keen Snout has the middle of the top of the nose and columns 3 to 8 of
+  row 0 of its sides, and Double Find its tip: row 8 of the top, the front,
+  and columns 0 to 2 of the sides.
 - The ears. Ancient Scent has the tips, rows 15 to 18.
 - The body. Moss Coat has patches on the top of the moss coat. On the sides
   of the moss coat, Great Frame has a band on columns 0 to 11 of rows 0 to
   16, Twin Egg an oval on columns 10 to 32 of rows 4 to 14, and Old Bloom
   stripes on rows 17 and 19. Living Fossil has rows 23 to 28 of the red fur.
-  Warm Clutch has the middle of the belly.
+  Warm Clutch has the middle of the belly, and columns 15 to 24 of rows 27
+  and 28 of the red fur, inside the fur of Living Fossil.
 - The legs. Deep Dig has rows 4 to 7 of the front legs. Moss Spread has the
   feet, rows 8 and 9 and the bottom.
 Snifflet Guide and Heavy Step change the color of a whole part. They go
@@ -57,6 +59,13 @@ PALE = "#E8C8A8"
 MOSS_GREEN = "#5AA04A"
 
 
+# The cells of the sides of the red fur that show the patch of Warm Clutch.
+CLUTCH = {(c, r) for c in range(15, 25) for r in (27, 28)}
+
+
+WORN = "#FFF8E0"
+
+
 def flank(c, r):
     """The two sides of the red fur. Only its low rows, 22 to 28, show under the moss coat."""
     return FUR.side(c, r, "front")
@@ -78,24 +87,35 @@ def keen_snout():
     # nose are dark, from its base to near its tip.
     ridge = Mark("#6A4A1A", alpha=210)
     put(ridge, [NOSE.at("top", c, r) for c in range(4, 9) for r in range(0, 7)])
+    # From the side, the ridge shows on the high row of the sides of the
+    # nose.
+    for c in range(3, 9):
+        put(ridge, NOSE.side(c, 0, "front"))
     return [ridge]
 
 
 def deep_dig():
     # Dark earth on the front legs: dark earth covers the low middle rows of
     # the two front legs, with clods.
+    # Dark earth with pale, dry clods, so that it reads on the dark legs.
     earth = Mark("#3A2A1E", alpha=210)
-    clod = Mark("#5A4430", alpha=200)
+    clod = Mark("#B8A080", alpha=210)
     for x, y in legs(range(4, 8), FRONT_LEGS):
-        (clod if noise100(x, y, 9101) < 30 else earth).put((x, y))
+        (clod if noise100(x, y, 9101) < 40 else earth).put((x, y))
     return [earth, clod]
 
 
 def double_find():
     # Pale, worn fur on the tip of the nose: the tip of the nose is pale and
     # worn.
-    pale = Mark("#F4E8B0", alpha=210)
+    # The worn fur is lighter than the lightest pixel of the sniffer, so
+    # that it reads on the yellow nose. It does not move into the value range.
+    pale = Mark(WORN, alpha=215)
     put(pale, [NOSE.at("top", c, 8) for c in range(13)] + NOSE.cells("front"))
+    # From the side, the worn tip shows on the front columns of the sides of
+    # the nose.
+    for c in (0, 1, 2):
+        put(pale, NOSE.side(c, 0, "front") + NOSE.side(c, 1, "front"))
     return [pale]
 
 
@@ -161,6 +181,8 @@ def living_fossil():
     strand = Mark("#5A6A4E", alpha=190)
     for c in range(40):
         for r in range(23, 29):
+            if (c, r) in CLUTCH:
+                continue
             (strand if (c + r) % 3 == 0 else fur).put(flank(c, r)[0])
             (strand if (c + r) % 3 == 0 else fur).put(flank(c, r)[1])
     for c in range(25):
@@ -178,6 +200,10 @@ def warm_clutch():
     cells = [FUR.at("bottom", c, r) for c in range(25) for r in range(40)
              if ((c - 12) / 8) ** 2 + ((r - 20) / 12) ** 2 <= 1]
     put(pale, cells)
+    # From the side, the patch shows on the low middle of the red fur, under
+    # the hanging fur of Living Fossil.
+    for c, r in CLUTCH:
+        put(pale, flank(c, r))
     return [pale, soft(pale, FUR.cells("bottom"), 110)]
 
 
@@ -249,4 +275,4 @@ GENES = {
 
 
 if __name__ == "__main__":
-    write_species(GENES, {}, REGION_MAP, TEXTURES, "sniffer genes", depth=0.5, keep=(MOSS_GREEN,))
+    write_species(GENES, {}, REGION_MAP, TEXTURES, "sniffer genes", depth=0.5, keep=(MOSS_GREEN, WORN))

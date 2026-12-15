@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/double_find_0.png",
-				"tint": "#E4D9A5"
+				"tint": "#FFF8E0"
 			}
 		}
 	]

@@ -12,7 +12,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/deep_dig_1.png",
-				"tint": "#5A4430"
+				"tint": "#B8A080"
 			}
 		}
 	]
