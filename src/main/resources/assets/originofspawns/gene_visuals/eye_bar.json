@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/tropical_fish.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/eye_bar_0.png",
+				"tint": "#1C1A20"
+			}
+		}
+	]
+}
