@@ -89,6 +89,9 @@ public class WikiShotsClientTest implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext context) {
+		if (System.getenv("ORIGINOFSPAWNS_WIKI_SCENES") != null) {
+			WikiScenes.run(context);
+		}
 		if (System.getenv("ORIGINOFSPAWNS_WIKI_SHOTS") == null) {
 			return;
 		}
