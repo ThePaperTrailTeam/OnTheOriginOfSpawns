@@ -19,7 +19,9 @@ The outer cube is half clear, so the shell marks use more value contrast.
 Each gene keeps to its own zone, so that the marks stack:
 - The face. Steady Fuse has the eyes, Heir Split the spots under them, and
   Deep Gulp a mouth line on rows 14 and 15.
-- The edges. Tight Seal has the two outer rows and columns of each face.
+- The edges. Tight Seal has the two outer rows and columns of each face:
+  the outer row pale, and the inner row a broken, darker line, so that the
+  rim reads in value on the pale cube.
 - The top. Rubber Skin has streaks on rows 2 to 8, and Stink Cloud
   blotches on rows 9 to 15.
 - The sides (right, left, and back). Triple Split has the middle line,
@@ -45,6 +47,10 @@ SIDES = ("right", "left", "back")
 
 DARK = "#3A3418"
 PALE = "#FBF6D8"
+# Tints that do not move into the value range of the pale texture, so that
+# the marks read in value: a dark line in the rim, and an amber haze.
+SEAL = "#8A8458"
+HAZE = "#C89820"
 
 
 def shown(cells):
@@ -79,7 +85,7 @@ def strong_digest():
     # A yellow haze round the inner cube: the see-through middle of each face
     # of the shell has a yellow haze.
     tex = vanilla(OUTER_PATH)
-    haze = Mark("#E8D040", alpha=170, order=-1)
+    haze = Mark(HAZE, alpha=190, order=-1)
     for face in ("top", "bottom", "right", "front", "left", "back"):
         for c in range(2, 16):
             for r in range(2, 16):
@@ -92,10 +98,19 @@ def strong_digest():
 def tight_seal():
     # A thick, pale rim on the edges: the two outer rows and columns of each
     # face are pale and thick.
+    # The outer row of the rim is pale, and the inner row is a dark line,
+    # so that the thick rim reads in value on the pale cube.
     rim = Mark(PALE, alpha=230)
+    line = Mark(SEAL, alpha=180)
+    soft_line = Mark(SEAL, alpha=110)
     for face in ("top", "bottom", "right", "front", "left", "back"):
-        put(rim, area((face,), range(18), (0, 1, 16, 17)) + area((face,), (0, 1, 16, 17), range(2, 16)))
-    return [rim]
+        outer = area((face,), range(18), (0, 17)) + area((face,), (0, 17), range(1, 17))
+        put(rim, outer)
+        # The line is broken, so that it is not a flat band.
+        for p in area((face,), range(1, 17), (1, 16)) + area((face,), (1, 16), range(2, 16)):
+            if p not in rim.pixels:
+                (line if noise100(p[0], p[1], 4001) < 65 else soft_line).put(p)
+    return [rim, line, soft_line]
 
 
 # The Rebounder genes.
@@ -137,6 +152,11 @@ def air_pocket():
             for dc, dr in ((0, 0), (1, 0), (0, 1), (1, 1)):
                 put(bubble, shown([at(face, cc + dc - 1, 13 + dr)]))
             put(ring, shown([at(face, cc - 1, 12), at(face, cc, 12)]))
+            # The ring closes round the sides of the bubble, inside the rim of
+            # Tight Seal (columns 2 to 15).
+            for c in (cc - 2, cc + 1):
+                if 2 <= c <= 15:
+                    put(ring, shown([at(face, c, 13), at(face, c, 14)]))
     return [bubble, ring]
 
 
@@ -235,4 +255,4 @@ GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, {}, REGION_MAP, TEXTURES, "sulfur cube genes", depth=0.4,
-                  keep=("#E8D040", "#A8C83A", "#A88A20"))
+                  keep=(HAZE, "#A8C83A", "#A88A20", SEAL))

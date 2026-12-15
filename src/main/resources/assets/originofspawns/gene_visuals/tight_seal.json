@@ -7,6 +7,20 @@
 				"texture": "originofspawns:textures/gene_marks/tight_seal_0.png",
 				"tint": "#F5F0D3"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tight_seal_1.png",
+				"tint": "#8A8458"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/tight_seal_2.png",
+				"tint": "#8A8458"
+			}
 		}
 	]
 }
