@@ -1,0 +1,15 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:player",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "hazard_avoid", "chance": 1 },
+		{ "type": "roost_wake", "radius": 8 },
+		{ "type": "dark_roost" },
+		{ "type": "roost_mushroom", "interval_seconds": 600, "depth": 4 },
+		{ "type": "colony_alarm", "radius": 16 },
+		{ "type": "speed_after", "action": "wake", "multiplier": 0.8, "seconds": 3 },
+		{ "type": "attribute", "attribute": "minecraft:movement_speed", "amount": 0.3, "operation": "add_multiplied_total" }
+	]
+}

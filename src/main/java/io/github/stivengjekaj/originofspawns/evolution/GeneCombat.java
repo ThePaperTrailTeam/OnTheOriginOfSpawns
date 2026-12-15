@@ -360,6 +360,7 @@ public final class GeneCombat {
 					.getFlow(entity.level(), entity.blockPosition()).dot(entity.getDeltaMovement()) < -1.0E-4;
 			case DARK_WATER -> entity.isInWater() && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) <= 7;
 			case BRIGHT_WATER -> entity.isInWater() && entity.level().getMaxLocalRawBrightness(entity.blockPosition()) > 7;
+			case RESTING -> entity instanceof net.minecraft.world.entity.ambient.Bat bat && bat.isResting();
 			case NEAR_CORAL -> nearCoral(entity, 8);
 			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);
 			case OVER_SAND -> overSand(entity);

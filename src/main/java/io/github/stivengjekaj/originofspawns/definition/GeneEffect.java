@@ -632,7 +632,12 @@ public sealed interface GeneEffect {
 			Map.entry("puff_time", PuffTime.CODEC),
 			Map.entry("sting", Sting.CODEC),
 			Map.entry("spine_scare", SpineScare.CODEC),
-			Map.entry("ink_cloud", InkCloud.CODEC)
+			Map.entry("ink_cloud", InkCloud.CODEC),
+			Map.entry("hazard_avoid", HazardAvoid.CODEC),
+			Map.entry("roost_wake", RoostWake.CODEC),
+			Map.entry("dark_roost", DarkRoost.CODEC),
+			Map.entry("roost_mushroom", RoostMushroom.CODEC),
+			Map.entry("colony_alarm", ColonyAlarm.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1298,7 +1303,11 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in water with a light level above 7.
 		 */
-		BRIGHT_WATER;
+		BRIGHT_WATER,
+		/**
+		 * The mob is a bat that hangs and rests.
+		 */
+		RESTING;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -6228,7 +6237,11 @@ public sealed interface GeneEffect {
 		/**
 		 * A player looks away from a creaking that the look held still.
 		 */
-		LOOK_AWAY;
+		LOOK_AWAY,
+		/**
+		 * A bat wakes and stops resting.
+		 */
+		WAKE;
 
 		public static final Codec<Action> CODEC = StringRepresentable.fromEnum(Action::values);
 
@@ -11246,6 +11259,80 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "ink_cloud";
+		}
+	}
+
+	/**
+	 * When a bat picks a flight target in lava, fire, or water, it picks a new one with the chance. Values from the
+	 * bat design: Echoers 0.5, 0.75, and 1. Wall Sense 1.
+	 */
+	record HazardAvoid(float chance) implements GeneEffect {
+		public static final MapCodec<HazardAvoid> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(HazardAvoid::chance)
+		).apply(instance, HazardAvoid::new));
+
+		@Override
+		public String type() {
+			return "hazard_avoid";
+		}
+	}
+
+	/**
+	 * A resting bat wakes when a player comes in the radius, also a player that sneaks, and it flies away from the
+	 * player. Vanilla wakes at 4 blocks. Values from the bat design: Sonar Ping 8.
+	 */
+	record RoostWake(float radius) implements GeneEffect {
+		public static final MapCodec<RoostWake> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(RoostWake::radius)
+		).apply(instance, RoostWake::new));
+
+		@Override
+		public String type() {
+			return "roost_wake";
+		}
+	}
+
+	/**
+	 * A bat roosts only where the light level is 0. Values from the bat design: Deep Roost.
+	 */
+	record DarkRoost() implements GeneEffect {
+		public static final MapCodec<DarkRoost> CODEC = MapCodec.unit(new DarkRoost());
+
+		@Override
+		public String type() {
+			return "dark_roost";
+		}
+	}
+
+	/**
+	 * While a bat rests, a brown or a red mushroom grows one time each interval on a block in {@code depth} blocks under
+	 * its roost where a mushroom can stay. Values from the bat design: Mushroom Bed 600 seconds and 4 blocks.
+	 */
+	record RoostMushroom(float intervalSeconds, int depth) implements GeneEffect {
+		public static final MapCodec<RoostMushroom> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 36000.0F).optionalFieldOf("interval_seconds", 600.0F).forGetter(RoostMushroom::intervalSeconds),
+				Codec.intRange(1, 16).optionalFieldOf("depth", 4).forGetter(RoostMushroom::depth)
+		).apply(instance, RoostMushroom::new));
+
+		@Override
+		public String type() {
+			return "roost_mushroom";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, the mobs of its species in the radius wake and fly away. With {@code sound_blocks},
+	 * players in that many blocks hear the alarm. Values from the bat design: Colony Alarm 16, and 32 as its downside.
+	 */
+	record ColonyAlarm(float radius, float soundBlocks) implements GeneEffect {
+		public static final MapCodec<ColonyAlarm> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 64.0F).optionalFieldOf("radius", 0.0F).forGetter(ColonyAlarm::radius),
+				Codec.floatRange(0.0F, 128.0F).optionalFieldOf("sound_blocks", 0.0F).forGetter(ColonyAlarm::soundBlocks)
+		).apply(instance, ColonyAlarm::new));
+
+		@Override
+		public String type() {
+			return "colony_alarm";
 		}
 	}
 }

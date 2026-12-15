@@ -36,6 +36,8 @@ public final class GeneWild {
 			switch (effect) {
 				case GeneEffect.SeekDepth depth -> seekDepth(mob, depth);
 				case GeneEffect.FinFlare flare -> finFlare(mob, level, flare);
+				case GeneEffect.RoostMushroom bed when level.getGameTime() % Math.max(20, Math.round(bed.intervalSeconds()
+						* 20.0F)) < 20L -> roostMushroom(mob, level, bed);
 				case GeneEffect.SpineScare scare -> spineScare(mob, level, scare);
 				case GeneEffect.FollowMobs follow -> followMobs(mob, follow);
 				case GeneEffect.CoralHome home -> coralHome(mob, home);
@@ -62,6 +64,8 @@ public final class GeneWild {
 				dart(mob, source, dart.distance());
 			} else if (effect instanceof GeneEffect.ShakeOff shake && source.getEntity() instanceof Mob attacker) {
 				shakeOff(attacker, mob, shake.seconds());
+			} else if (effect instanceof GeneEffect.ColonyAlarm alarm) {
+				colonyAlarm(mob, alarm);
 			}
 		}
 	}
@@ -557,5 +561,124 @@ public final class GeneWild {
 			}
 		}
 		return reached;
+	}
+
+	/**
+	 * Returns the push of a bat in flight, with the step toward its target scaled by its speed. A vanilla bat moves
+	 * 0.9 of its old push and a step toward its target each tick.
+	 */
+	public static Vec3 batFlight(Mob bat, Vec3 old, Vec3 vanilla) {
+		double ratio = speedRatio(bat);
+		if (Math.abs(ratio - 1.0) < 1.0E-6) {
+			return vanilla;
+		}
+		return vanilla.add(vanilla.subtract(old.scale(0.9)).scale(ratio - 1.0));
+	}
+
+	/**
+	 * Returns true if the bat drops its flight target, by its hazard avoid genes: the target is in lava, fire, or
+	 * water, and the chance rolls.
+	 */
+	public static boolean avoidsTarget(Mob bat, ServerLevel level, BlockPos target) {
+		var avoid = GeneEffects.of(bat).filter(GeneEffect.HazardAvoid.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.HazardAvoid) effect).chance()).max();
+		if (avoid.isEmpty()) {
+			return false;
+		}
+		boolean hazard = false;
+		for (BlockPos pos : List.of(target, target.below())) {
+			var state = level.getBlockState(pos);
+			hazard |= !state.getFluidState().isEmpty() || state.is(net.minecraft.tags.BlockTags.FIRE);
+		}
+		return hazard && bat.getRandom().nextDouble() < avoid.getAsDouble();
+	}
+
+	/**
+	 * Wakes a resting bat when a player is in the radius of its roost wake genes, also a player that sneaks, and sends
+	 * it away from the player.
+	 *
+	 * @return true if the bat woke
+	 */
+	public static boolean roostWake(net.minecraft.world.entity.ambient.Bat bat, ServerLevel level) {
+		if (!bat.isResting()) {
+			return false;
+		}
+		var radius = GeneEffects.of(bat).filter(GeneEffect.RoostWake.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.RoostWake) effect).radius()).max();
+		if (radius.isEmpty()) {
+			return false;
+		}
+		var player = level.getNearestPlayer(bat.getX(), bat.getY(), bat.getZ(), radius.getAsDouble(),
+				other -> other.isAlive() && !other.isSpectator());
+		if (player == null) {
+			return false;
+		}
+		bat.setResting(false);
+		Vec3 away = bat.position().subtract(player.position()).normalize().scale(0.4);
+		bat.setDeltaMovement(away.x, 0.2, away.z);
+		return true;
+	}
+
+	/**
+	 * Returns true if the bat may roost here, by its dark roost genes.
+	 */
+	public static boolean mayRoost(Mob bat) {
+		return !GeneEffects.of(bat).anyMatch(GeneEffect.DarkRoost.class::isInstance)
+				|| bat.level().getMaxLocalRawBrightness(bat.blockPosition()) == 0;
+	}
+
+	/**
+	 * Records the wake of a bat for its speed after wake genes.
+	 */
+	public static void onWake(Mob bat) {
+		if (bat.hasAttached(ModAttachments.GENES)) {
+			GeneBehaviors.selfEffectAfter(bat, GeneEffect.Action.WAKE);
+		}
+	}
+
+	/**
+	 * Wakes the mobs of the species of the mob in the radius, and lets players hear the alarm.
+	 *
+	 * @return the number of mobs that woke
+	 */
+	public static int colonyAlarm(Mob mob, GeneEffect.ColonyAlarm alarm) {
+		int woke = 0;
+		if (alarm.radius() > 0.0F) {
+			for (Mob other : mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(alarm.radius()),
+					other -> other != mob && other.getType() == mob.getType() && other.distanceTo(mob) <= alarm.radius())) {
+				if (other instanceof net.minecraft.world.entity.ambient.Bat bat && bat.isResting()) {
+					bat.setResting(false);
+					woke++;
+				}
+			}
+		}
+		if (alarm.soundBlocks() > 0.0F) {
+			// A sound with the volume v reaches 16 times v blocks.
+			mob.level().playSound(null, mob.getX(), mob.getY(), mob.getZ(), net.minecraft.sounds.SoundEvents.BAT_HURT,
+					mob.getSoundSource(), alarm.soundBlocks() / 16.0F, 1.5F);
+		}
+		return woke;
+	}
+
+	/**
+	 * Grows a brown or a red mushroom on a block under the roost of a resting bat, where a mushroom can stay.
+	 *
+	 * @return the place of the mushroom, or null
+	 */
+	public static @org.jspecify.annotations.Nullable BlockPos roostMushroom(Mob mob, ServerLevel level,
+			GeneEffect.RoostMushroom bed) {
+		if (!(mob instanceof net.minecraft.world.entity.ambient.Bat bat) || !bat.isResting()) {
+			return null;
+		}
+		var mushroom = (mob.getRandom().nextBoolean() ? net.minecraft.world.level.block.Blocks.BROWN_MUSHROOM
+				: net.minecraft.world.level.block.Blocks.RED_MUSHROOM).defaultBlockState();
+		for (int down = 1; down <= bed.depth(); down++) {
+			BlockPos pos = mob.blockPosition().below(down);
+			if (level.getBlockState(pos).isAir() && mushroom.canSurvive(level, pos)) {
+				level.setBlockAndUpdate(pos, mushroom);
+				return pos;
+			}
+		}
+		return null;
 	}
 }

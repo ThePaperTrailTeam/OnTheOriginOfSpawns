@@ -170,6 +170,7 @@
 		"AbstractVillagerInvoker",
 		"AbstractFishMixin",
 		"AbstractHorseInvoker",
+		"BatMixin",
 		"MoveToBlockGoalMixin",
 		"MushroomCowMixin",
 		"PanicGoalInvoker",
