@@ -284,14 +284,15 @@ def rider_shelter():
 # The Raincloak genes.
 
 def oily_skin():
-    # A glossy, dark sheen: the body is darker, with light glints on the top
-    # and the high rows of the sides.
-    dark = Mark("#3A1A2A", alpha=110, order=-1)
-    glint = Mark("#E8C8D8", alpha=140, order=-1)
+    # A glossy, dark sheen: the body is darker, enough to read by value,
+    # with light glints on the high rows of the sides. The glints sit at
+    # uneven places along the sides.
+    dark = Mark("#3A1A2A", alpha=150, order=-1)
+    glint = Mark("#E8C8D8", alpha=160, order=-1)
     for x, y in BODY.cells():
         dark.put((x, y))
     for c in range(16):
-        if c % 3 == 0:
+        if noise100(c, 1, 2231) < 35:
             for p in flank(c, 1):
                 del dark.pixels[p]
                 glint.put(p)
