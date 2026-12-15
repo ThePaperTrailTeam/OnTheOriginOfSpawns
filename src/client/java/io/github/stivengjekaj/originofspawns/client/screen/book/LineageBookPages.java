@@ -180,8 +180,8 @@ public class LineageBookPages {
 		y += 3;
 		if (one.worldCause().isPresent()) {
 			Identifier cause = one.worldCause().get();
-			y = BookArt.wrapped(graphics, font, Component.translatable(KEYS + "world_cause", Component.translatable(
-					"pressure." + cause.getNamespace() + "." + cause.getPath() + ".cause")), x, y, width, BookArt.INK, 2) + 3;
+			y = BookArt.wrapped(graphics, font, Component.translatable(KEYS + "world_cause",
+					io.github.stivengjekaj.originofspawns.evolution.WorldGenes.cause(cause)), x, y, width, BookArt.INK, 2) + 3;
 		}
 		String note = one.world().isPresent() ? "world" : one.level() == 0 ? "first" : "more";
 		int lines = Math.clamp((screen.contentBottom() - y + 1) / (font.lineHeight + 1), 0, 3);

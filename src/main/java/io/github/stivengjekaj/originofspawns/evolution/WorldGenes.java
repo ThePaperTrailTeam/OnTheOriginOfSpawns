@@ -195,8 +195,7 @@ public final class WorldGenes extends SavedData {
 		mob.setAttached(WORLD_GENE, picked.get().getKey());
 		String boss = mob.getType() == EntityTypes.WITHER ? "wither" : "dragon";
 		Component message = Component.translatable("message.originofspawns.world_gene." + boss,
-				Component.translatableWithFallback("pressure.originofspawns." + picked.get().getValue().identifier().getPath()
-						+ ".cause", picked.get().getValue().identifier().getPath()),
+				cause(picked.get().getValue().identifier()),
 				MobInfo.geneName(picked.get().getKey()));
 		for (ServerPlayer player : level.players()) {
 			if (player.distanceToSqr(mob) <= MESSAGE_RANGE * MESSAGE_RANGE) {
@@ -243,5 +242,14 @@ public final class WorldGenes extends SavedData {
 
 	public static Identifier id(EntityType<?> type) {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(type);
+	}
+
+	/**
+	 * Returns the cause text of a pressure: "from arrows", "in groups". A pressure with no cause text in the language
+	 * file uses its id with spaces.
+	 */
+	public static Component cause(Identifier pressure) {
+		return Component.translatableWithFallback("pressure." + pressure.getNamespace() + "." + pressure.getPath() + ".cause",
+				pressure.getPath().replace('_', ' '));
 	}
 }

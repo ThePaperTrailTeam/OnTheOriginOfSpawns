@@ -149,8 +149,8 @@ public class RedQueenPages {
 		if (Language.getInstance().has(key)) {
 			return I18n.get(key);
 		}
-		String cause = "pressure." + (id == null ? "originofspawns" : id.getNamespace()) + "." + path + ".cause";
-		return Language.getInstance().has(cause) ? I18n.get(cause).replaceFirst("^from ", "") : path.replace('_', ' ');
+		return id == null ? path.replace('_', ' ')
+				: io.github.stivengjekaj.originofspawns.evolution.WorldGenes.cause(id).getString().replaceFirst("^from ", "");
 	}
 
 	/**
