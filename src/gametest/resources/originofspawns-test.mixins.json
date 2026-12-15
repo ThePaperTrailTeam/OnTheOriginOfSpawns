@@ -3,6 +3,7 @@
 	"package": "io.github.stivengjekaj.originofspawns.test.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"EntityRandomAccessor",
 		"MissingKeyMixin"
 	],
 	"injectors": {

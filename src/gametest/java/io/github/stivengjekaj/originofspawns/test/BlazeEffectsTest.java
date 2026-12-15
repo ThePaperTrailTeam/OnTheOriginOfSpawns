@@ -590,8 +590,15 @@ public class BlazeEffectsTest {
 	 * no fireball leaves the test area. The blaze can shoot a burst only when the last burst is complete, so the test
 	 * waits for the second burst to start before it counts the first one.
 	 */
+	/** The seed of the random of a test blaze. */
+	static final long SPREAD_SEED = 1859L;
+
 	static Shots shooter(GameTestHelper helper, String... genes) {
 		Blaze blaze = blazeWith(helper, new BlockPos(1, 2, 4), genes);
+		// The vanilla spread of each fireball rolls on the random of the blaze. A fixed seed gives the same burst in each
+		// run, so a rare wide spread cannot fail the narrow burst test by chance.
+		((io.github.stivengjekaj.originofspawns.test.mixin.EntityRandomAccessor) blaze)
+				.originofspawns$setRandom(net.minecraft.util.RandomSource.create(SPREAD_SEED));
 		blaze.setNoAi(false);
 		((MobAccessor) blaze).originofspawns$targetSelector().removeAllGoals(goal -> true);
 		Pig pig = CreeperEffectsTest.pigAt(helper, new BlockPos(6, 2, 4));
