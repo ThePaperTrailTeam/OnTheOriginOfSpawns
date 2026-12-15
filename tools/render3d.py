@@ -47,9 +47,12 @@ def faces(cube, bone_pivot):
     turn = part_rotation(cube.get("rotation", (0, 0, 0)))
     w, h, d = (int(s) for s in cube["size"])
     u, v = cube["uv"]
+    # The inflate is one number, or one number for each axis, as a
+    # CubeDeformation with growX, growY, and growZ.
     i = cube["inflate"]
-    x0, y0, z0 = (cube["from"][n] - i for n in range(3))
-    x1, y1, z1 = (cube["from"][n] + cube["size"][n] + i for n in range(3))
+    i = tuple(i) if isinstance(i, (list, tuple)) else (i, i, i)
+    x0, y0, z0 = (cube["from"][n] - i[n] for n in range(3))
+    x1, y1, z1 = (cube["from"][n] + cube["size"][n] + i[n] for n in range(3))
     sx, sy, sz = x1 - x0, y1 - y0, z1 - z0
     rects = {
         "top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d),
