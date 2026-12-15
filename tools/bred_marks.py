@@ -96,6 +96,31 @@ def scatter(marks, cells, share, seed):
     return marks
 
 
+def vary(mark, amount, seed):
+    """Give the pixels of a mark an uneven gray, in place, so that it is not a flat area.
+
+    amount is the spread, 0 to 1: a pixel keeps from 1 - amount to 1 of its gray.
+    """
+    for (x, y), gray in list(mark.pixels.items()):
+        k = 1 - amount * noise100(x, y, seed) / 100
+        mark.pixels[(x, y)] = max(60, min(255, round(gray * k)))
+    return mark
+
+
+def blob(cc, cr, rc, rr, seed, rough=0.35):
+    """Return the (c, r) cells of a round blob with a ragged edge.
+
+    The blob is centered on (cc, cr), with the radii rc and rr. rough is how
+    far the edge moves in and out, as a part of the radius.
+    """
+    out = []
+    for c in range(int(cc - rc - 1), int(cc + rc + 2)):
+        for r in range(int(cr - rr - 1), int(cr + rr + 2)):
+            d = ((c - cc) / rc) ** 2 + ((r - cr) / rr) ** 2
+            if d <= 1 + rough * (noise100(c, r, seed) / 50 - 1):
+                out.append((c, r))
+    return out
+
 def ragged(cells, edge, share, seed):
     """Return the cells without some of the cells in edge, so that the edge is not straight."""
     edge = set(edge)
