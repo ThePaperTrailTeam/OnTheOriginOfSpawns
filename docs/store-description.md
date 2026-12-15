@@ -192,6 +192,24 @@ hybrid.
 A panel shows the genes and the family of the mob that you look
 at. Press I to change when it shows.
 
+## Populations
+
+A pool is not only a list of genes. It is a population, and populations have
+a history.
+
+- **Bottleneck:** kill 225 mobs of one kind in 3 days, and only a few genes
+  stay common.
+- **Founder effect:** lead 3 mobs far away, or take them through a portal,
+  and they start a local pool with only their own genes.
+- **Invasion:** a local pool in a different climate competes with the pool
+  that lives there. One of them wins.
+- **Genetic drift:** in a small population, genes rise and fall by chance.
+- **Mass extinction:** now and then, or when you kill a wither, a climate
+  loses its adapted genes. For 15 days after, the survivors evolve fast.
+
+The notebook keeps a World history of each extinction, return, and event,
+and a Pedigree chapter with the lines that you breed.
+
 ## Multiplayer
 
 All players in a world share the same gene pools.
@@ -200,8 +218,7 @@ Your fire build on a server forces your friends to adapt too.
 
 ## Coming later
 
-- The Pedigree and Family Tree chapters of the notebook.
-- Hybrids, bottlenecks, founder effects, invasive species, and genetic drift.
+- The Family Tree chapter of the notebook.
 - Arms races between mobs, such as wolves against skeletons.
 - Finches, the Galapagos islands, and the wreck of the HMS Beagle.
 - Fossils, a museum, and a lab that brings back extinct variants.
