@@ -1,0 +1,47 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "rare_gift",
+					"chance": 0.15
+				}
+			],
+			"debuffs": [
+				{
+					"type": "night_wander",
+					"blocks": 16
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "rare_gift",
+					"chance": 0.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "night_wander",
+					"blocks": 12
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "rare_gift",
+					"chance": 0.4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "night_wander",
+					"blocks": 8
+				}
+			]
+		}
+	]
+}

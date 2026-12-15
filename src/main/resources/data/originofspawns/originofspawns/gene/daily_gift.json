@@ -1,0 +1,18 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:cat/gifter",
+	"gains": [
+		{
+			"type": "daily_gift"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

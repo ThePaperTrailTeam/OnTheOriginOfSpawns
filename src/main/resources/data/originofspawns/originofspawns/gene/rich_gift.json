@@ -1,0 +1,19 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:player",
+	"family": "originofspawns:cat/gifter",
+	"gains": [
+		{
+			"type": "rare_gift",
+			"chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,68 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hunt_mobs",
+					"mobs": "#originofspawns:vermin",
+					"range": 6
+				},
+				{
+					"type": "damage_to",
+					"targets": "#originofspawns:vermin",
+					"extra": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "hunt_mobs",
+					"mobs": "minecraft:chicken",
+					"range": 8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hunt_mobs",
+					"mobs": "#originofspawns:vermin",
+					"range": 8
+				},
+				{
+					"type": "damage_to",
+					"targets": "#originofspawns:vermin",
+					"extra": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "hunt_mobs",
+					"mobs": "minecraft:chicken",
+					"range": 6
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hunt_mobs",
+					"mobs": "#originofspawns:vermin",
+					"range": 12
+				},
+				{
+					"type": "damage_to",
+					"targets": "#originofspawns:vermin",
+					"extra": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "hunt_mobs",
+					"mobs": "minecraft:chicken",
+					"range": 4
+				}
+			]
+		}
+	]
+}

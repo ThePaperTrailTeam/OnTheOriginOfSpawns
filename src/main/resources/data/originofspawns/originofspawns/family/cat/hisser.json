@@ -1,0 +1,56 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "scare",
+					"mobs": "minecraft:creeper",
+					"radius": 8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "scare",
+					"mobs": "minecraft:creeper",
+					"radius": 9
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "scare",
+					"mobs": "minecraft:creeper",
+					"radius": 12
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

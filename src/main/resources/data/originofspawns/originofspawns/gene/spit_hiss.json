@@ -1,0 +1,23 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cat/hisser",
+	"sub_family": "originofspawns:cat/hearthcat",
+	"gains": [
+		{
+			"type": "owner_aura",
+			"effect": "minecraft:slowness",
+			"seconds": 3,
+			"radius": 4,
+			"cooldown_seconds": 10
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

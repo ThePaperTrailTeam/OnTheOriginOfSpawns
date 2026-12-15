@@ -1,0 +1,17 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cat/gifter",
+	"sub_family": "originofspawns:cat/mouser",
+	"gains": [
+		{
+			"type": "kill_gift"
+		}
+	],
+	"downsides": [
+		{
+			"type": "night_wander",
+			"blocks": 16
+		}
+	]
+}

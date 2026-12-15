@@ -1,0 +1,19 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:player",
+	"family": "originofspawns:cat/hearthcat",
+	"gains": [
+		{
+			"type": "owner_teleport",
+			"blocks": 6
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

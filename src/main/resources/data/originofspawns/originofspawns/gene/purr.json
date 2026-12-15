@@ -1,0 +1,19 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:cat/hearthcat",
+	"gains": [
+		{
+			"type": "owner_regen",
+			"interval_seconds": 6,
+			"radius": 3,
+			"still": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "rest_rate",
+			"multiplier": 2
+		}
+	]
+}

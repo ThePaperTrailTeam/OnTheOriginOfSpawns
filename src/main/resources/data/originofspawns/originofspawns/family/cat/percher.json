@@ -1,0 +1,71 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:jump_strength",
+					"amount": 0.05,
+					"operation": "add_value"
+				},
+				{
+					"type": "strike_from_above",
+					"extra": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:jump_strength",
+					"amount": 0.13,
+					"operation": "add_value"
+				},
+				{
+					"type": "strike_from_above",
+					"extra": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:jump_strength",
+					"amount": 0.13,
+					"operation": "add_value"
+				},
+				{
+					"type": "strike_from_above",
+					"extra": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

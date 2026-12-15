@@ -1,0 +1,20 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cat/percher",
+	"sub_family": "originofspawns:cat/mouser",
+	"gains": [
+		{
+			"type": "strike_from_above",
+			"extra": 2,
+			"min_height": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "flat_ground",
+			"multiplier": 0.9
+		}
+	]
+}

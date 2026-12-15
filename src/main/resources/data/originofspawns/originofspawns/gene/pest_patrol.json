@@ -1,0 +1,21 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cat/mouser",
+	"sub_family": "originofspawns:cat/hisser",
+	"gains": [
+		{
+			"type": "scare",
+			"mobs": "#originofspawns:spiders",
+			"radius": 6
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cat/mouser",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "night",
+			"multiplier": 1.3
+		},
+		{
+			"type": "attribute_when",
+			"when": "night",
+			"attribute": "minecraft:follow_range",
+			"amount": 1,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

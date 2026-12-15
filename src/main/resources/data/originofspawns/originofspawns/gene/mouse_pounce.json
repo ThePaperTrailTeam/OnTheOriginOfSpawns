@@ -1,0 +1,19 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:cat/mouser",
+	"gains": [
+		{
+			"type": "hunt_mobs",
+			"mobs": "#originofspawns:vermin",
+			"range": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "hunt_mobs",
+			"mobs": "minecraft:chicken",
+			"range": 8
+		}
+	]
+}

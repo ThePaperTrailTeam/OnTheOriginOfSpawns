@@ -1,0 +1,56 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "owner_regen",
+					"interval_seconds": 10,
+					"radius": 4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "owner_regen",
+					"interval_seconds": 8,
+					"radius": 4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "owner_regen",
+					"interval_seconds": 6,
+					"radius": 4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}
