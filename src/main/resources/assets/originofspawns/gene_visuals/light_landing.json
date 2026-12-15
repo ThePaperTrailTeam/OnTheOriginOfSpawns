@@ -12,6 +12,13 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/light_landing_1.png",
+				"tint": "#2E2228"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/light_landing_2.png",
 				"tint": "#EADCC0"
 			}
 		}

@@ -43,7 +43,7 @@ Swift Blood and Desert Blood change the color of a whole part. They go
 under the marks of the other genes (order -1): the coat and the muzzle.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, write_species
+from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, vary, write_species
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import model_image
 
@@ -86,30 +86,34 @@ def legs(rows, faces=LEG_SIDES):
 # The Racer genes.
 
 def swift_blood():
-    # A fine, glossy sheen on the coat: a soft, light sheen runs along the
-    # high rows of the sides and along the back, where the light hits a
-    # glossy coat. It is strongest on row 1 and fades down the side.
-    sheen = Mark(SHEEN, alpha=110, order=-1)
+    # A fine, glossy sheen on the coat: soft, light streaks of sheen run
+    # along the high rows of the sides and along the back, where the light
+    # hits a glossy coat. The streaks break and wander between rows 1 and 2,
+    # and a soft shadow lies under some of them, so that the gloss also
+    # reads on a white coat.
+    sheen = Mark(SHEEN, alpha=120, order=-1)
     soft_sheen = Mark(SHEEN, alpha=60, order=-1)
+    shadow = Mark(DEEP, alpha=90, order=-1)
     for c in range(1, 21):
-        put(sheen, flank(c, 1))
-        if noise100(c, 2, 2101) < 70:
-            put(soft_sheen, flank(c, 2))
+        n = noise100(c // 3, 1, 2101)
+        r = 1 if n < 60 else 2
+        if noise100(c, r, 2103) < 80:
+            put(sheen, flank(c, r))
+            if noise100(c, r, 2104) < 55:
+                put(shadow, flank(c, r + 2))
+        if noise100(c, 3 - r, 2105) < 45:
+            put(soft_sheen, flank(c, 3 - r))
     for c in (2, 3, 6, 7):
         for r in range(1, 21):
             if noise100(c, r, 2102) < 55:
                 put(soft_sheen, back(c, r))
-    # Under the sheen, a soft shadow line, so that the gloss also reads on a
-    # white coat.
-    shadow = Mark(DEEP, alpha=100, order=-1)
-    for c in range(1, 21):
-        put(shadow, flank(c, 3))
-    return [sheen, soft_sheen, shadow]
+    return [vary(sheen, 0.3, 2106), soft_sheen, vary(shadow, 0.3, 2107)]
 
 
 def path_gait():
     # Long, dark lines down the backs of the legs: the two middle columns of
-    # the back of each leg are dark from the top of the leg down to the hock.
+    # the back of each leg are dark from the top of the leg down to the hock,
+    # unevenly.
     line = Mark(DARK, alpha=215)
     edge = Mark(DEEP, alpha=150)
     for r in range(4):
@@ -117,12 +121,13 @@ def path_gait():
         put(edge, [LEG.at("back", 0, r), LEG.at("back", 3, r)])
     # From the side, the line is on the back column of each side of the
     # leg, with a light column in front of it, so that it reads on a dark
-    # coat too.
+    # coat too. The light breaks up.
     lit = Mark(PALE, alpha=190)
     for r in range(4):
         put(line, [LEG.at("right", 0, r), LEG.at("left", 3, r)])
-        put(lit, [LEG.at("right", 1, r), LEG.at("left", 2, r)])
-    return [line, edge, lit]
+        if noise100(r, 1, 2111) < 70:
+            put(lit, [LEG.at("right", 1, r), LEG.at("left", 2, r)])
+    return [vary(line, 0.3, 2112), vary(edge, 0.3, 2113), vary(lit, 0.25, 2114)]
 
 
 def bolt():
@@ -163,17 +168,22 @@ def spring_hock():
 
 
 def light_landing():
-    # Dark bands over the hooves: rows 7 and 8 of each leg are dark, with a
-    # soft edge in row 6.
-    band = Mark(DARK, alpha=210)
-    put(band, legs((7, 8)))
-    # A light row over the band, so that it also reads on dark legs.
-    # The hock of Spring Hock has the back columns of row 6, so the light
-    # row stops before them.
-    lit = Mark(PALE, alpha=210)
-    put(lit, legs((6,), ("front",)) + [LEG.at("right", c, 6) for c in (2, 3)]
-        + [LEG.at("left", c, 6) for c in (0, 1)])
-    return [band, lit]
+    # Dark bands over the hooves: rows 7 and 8 of each leg darken, with a
+    # ragged high edge that reaches into row 6 in places. A few light hairs
+    # lie over the band, so that it also reads on dark legs.
+    band = Mark(DARK, alpha=200)
+    soft_band = Mark(DARK, alpha=120)
+    for p in legs((8,)):
+        band.put(p)
+    for p in legs((7,)):
+        (band if noise100(*p, 2201) < 70 else soft_band).put(p)
+    lit = Mark(PALE, alpha=200)
+    cells = legs((6,), ("front",)) + [LEG.at("right", c, 6) for c in (2, 3)] + [LEG.at("left", c, 6) for c in (0, 1)]
+    for p in cells:
+        n = noise100(*p, 2202)
+        if n < 85:
+            lit.put(p)
+    return [vary(band, 0.3, 2203), soft_band, vary(lit, 0.25, 2204)]
 
 
 def clean_jump():
@@ -189,18 +199,23 @@ def clean_jump():
 # The Drafter genes.
 
 def broad_chest():
-    # A broad, dark chest: the chest and the front columns of the sides are
-    # dark, and the dark fades back over the next column.
-    dark = Mark(DARK, alpha=170)
+    # A broad, dark chest: the chest is dark, and the dark fades back over
+    # the front columns of the sides in uneven steps. Behind it, a broken
+    # light line shows where the broad muscle of the chest turns, so that it
+    # also reads on a dark coat.
+    dark = Mark(DARK, alpha=160)
     edge = Mark(DEEP, alpha=110)
+    lit = Mark(PALE, alpha=170)
     put(dark, BODY.cells("front"))
-    # Behind the dark, a light line where the broad muscle of the chest
-    # turns, so that it also reads on a dark coat.
-    lit = Mark(PALE, alpha=180)
     for r in range(10):
-        put(dark, flank(0, r) + flank(1, r))
-        put(lit if 1 <= r <= 8 else edge, flank(2, r))
-    return [dark, edge, lit]
+        put(dark, flank(0, r))
+        put(dark if noise100(1, r, 2301) < 55 else edge, flank(1, r))
+        n = noise100(2, r, 2302)
+        if 1 <= r <= 8 and n < 55:
+            put(lit, flank(2, r))
+        elif n < 80:
+            put(edge, flank(2, r))
+    return [vary(dark, 0.3, 2303), vary(edge, 0.3, 2304), vary(lit, 0.25, 2305)]
 
 
 def feathered_fetlocks():
@@ -215,19 +230,23 @@ def feathered_fetlocks():
 
 def steady_load():
     # A dark stripe down the spine: the middle columns of the back are dark
-    # from the withers to the rump, with a softer edge on each side.
+    # from the withers to the rump, with a softer edge on each side. From
+    # the side, the stripe shows in uneven patches on the top row of the
+    # back half of the sides, over the loins, with a broken light row under
+    # it.
     stripe = Mark(DARK, alpha=210)
     edge = Mark(DEEP, alpha=130)
+    lit = Mark(PALE, alpha=170)
     for r in range(22):
         put(stripe, [back(4, r), back(5, r)])
         put(edge, [back(3, r), back(6, r)])
-    # From the side, the stripe shows on the top row of the back half of
-    # the sides, over the loins, with a light row under it.
-    lit = Mark(PALE, alpha=190)
-    for c in range(15, 22):
-        put(stripe, flank(c, 0))
-        put(lit, flank(c, 1))
-    return [stripe, edge, lit]
+    for c in range(14, 22):
+        n = noise100(c, 0, 2311)
+        if n < 85:
+            put(stripe if n < 55 else edge, flank(c, 0))
+            if noise100(c, 1, 2312) < 85:
+                put(lit, flank(c, 1))
+    return [vary(stripe, 0.25, 2313), vary(edge, 0.3, 2314), vary(lit, 0.3, 2315)]
 
 
 # The Warhorse genes.
@@ -281,14 +300,19 @@ def barding_frame():
 # The Stayer genes.
 
 def trail_hardy():
-    # A lean, dark line on the flanks: a thin, dark line runs along each
-    # side, from behind the shoulder to the hip, with a light row over it.
-    line = Mark(DARK, alpha=200)
-    lit = Mark(SHEEN, alpha=90)
+    # A lean, dark line on the flanks: a thin, dark line wanders along each
+    # side, from behind the shoulder to the hip, between rows 6 and 7, with
+    # a broken light row over it.
+    line = Mark(DARK, alpha=195)
+    lit = Mark(SHEEN, alpha=110)
     for c in range(5, 19):
-        put(line, flank(c, 6))
-        put(lit, flank(c, 5))
-    return [line, lit]
+        r = 6 if noise100(c // 3, 6, 2401) < 65 else 7
+        if c in (5, 18) and noise100(c, r, 2402) < 50:
+            continue
+        put(line, flank(c, r))
+        if noise100(c, r - 1, 2403) < 65:
+            put(lit, flank(c, r - 1))
+    return [vary(line, 0.3, 2404), vary(lit, 0.3, 2405)]
 
 
 def desert_blood():
