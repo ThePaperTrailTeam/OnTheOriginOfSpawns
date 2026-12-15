@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:ender_dragon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "crystal_heal",
+					"multiplier": 1.2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -40,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "crystal_heal",
+					"multiplier": 1.3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -30,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "crystal_heal",
+					"multiplier": 1.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -20,
+					"operation": "add_value"
+				}
+			]
+		}
+	]
+}

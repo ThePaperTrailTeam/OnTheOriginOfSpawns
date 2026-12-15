@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:ender_dragon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "flying",
+					"multiplier": 0.85,
+					"damage_types": "#minecraft:is_projectile"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flying_speed",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "flying",
+					"multiplier": 0.8,
+					"damage_types": "#minecraft:is_projectile"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flying_speed",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "flying",
+					"multiplier": 0.7,
+					"damage_types": "#minecraft:is_projectile"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flying_speed",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

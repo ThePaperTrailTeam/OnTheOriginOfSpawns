@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:shield",
+	"family": "originofspawns:ender_dragon/wingstorm",
+	"gains": [
+		{
+			"type": "wing_sweep",
+			"knockback": 2,
+			"lift": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "part_damage",
+			"divisor": 2
+		}
+	]
+}

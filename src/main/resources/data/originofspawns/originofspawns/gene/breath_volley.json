@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:ender_dragon/breathbearer",
+	"sub_family": "originofspawns:ender_dragon/wingstorm",
+	"gains": [
+		{
+			"type": "strafe",
+			"fireballs": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "breath_cloud",
+			"damage": 0.8
+		}
+	]
+}

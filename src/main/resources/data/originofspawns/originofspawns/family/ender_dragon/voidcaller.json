@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:ender_dragon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "call_on_hurt",
+					"radius": 16,
+					"mobs": "minecraft:enderman"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -40,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "call_on_hurt",
+					"radius": 24,
+					"mobs": "minecraft:enderman"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -30,
+					"operation": "add_value"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "call_on_hurt",
+					"radius": 32,
+					"mobs": "minecraft:enderman"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -20,
+					"operation": "add_value"
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:ender_dragon/crystalwarden",
+	"sub_family": "originofspawns:ender_dragon/voidcaller",
+	"gains": [
+		{
+			"type": "crystal_regrowth",
+			"seconds": 60
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -20,
+			"operation": "add_value"
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:ender_dragon/wingstorm",
+	"sub_family": "originofspawns:ender_dragon/scaleguard",
+	"gains": [
+		{
+			"type": "dive_strike",
+			"height": 30,
+			"damage": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -20,
+			"operation": "add_value"
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:ender_dragon/scaleguard",
+	"sub_family": "originofspawns:ender_dragon/voidcaller",
+	"gains": [
+		{
+			"type": "lift_roar",
+			"radius": 12,
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "sit_time",
+			"extra_seconds": 3
+		}
+	]
+}

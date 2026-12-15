@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns:ender_dragon/breathbearer",
+	"gains": [
+		{
+			"type": "breath_cloud",
+			"radius": 2,
+			"duration": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "strafe",
+			"rate": 0.5
+		}
+	]
+}

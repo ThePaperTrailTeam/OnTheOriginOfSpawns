@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:ender_dragon/voidcaller",
+	"sub_family": "originofspawns:ender_dragon/breathbearer",
+	"gains": [
+		{
+			"type": "breath_cloud",
+			"mites": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "breath_cloud",
+			"duration": 0.5
+		}
+	]
+}

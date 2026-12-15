@@ -1,0 +1,16 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:spotted",
+	"family": "originofspawns:ender_dragon/crystalwarden",
+	"gains": [
+		{
+			"type": "caged_crystals"
+		}
+	],
+	"downsides": [
+		{
+			"type": "crystal_heal",
+			"multiplier": 0.75
+		}
+	]
+}

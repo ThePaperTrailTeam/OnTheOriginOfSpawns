@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:ender_dragon/scaleguard",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "flying",
+			"multiplier": 0.5,
+			"damage_types": "#minecraft:is_projectile"
+		}
+	],
+	"downsides": [
+		{
+			"type": "flying_speed",
+			"multiplier": 0.9
+		}
+	]
+}

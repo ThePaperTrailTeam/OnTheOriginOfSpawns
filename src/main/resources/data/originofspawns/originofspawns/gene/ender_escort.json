@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:ender_dragon",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:ender_dragon/voidcaller",
+	"gains": [
+		{
+			"type": "call_on_hurt",
+			"radius": 48,
+			"mobs": "minecraft:enderman"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -20,
+			"operation": "add_value"
+		}
+	]
+}
