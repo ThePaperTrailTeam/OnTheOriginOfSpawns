@@ -506,7 +506,8 @@ public sealed interface GeneEffect {
 			Map.entry("sit_rate", SitRate.CODEC),
 			Map.entry("rider_protection", RiderProtection.CODEC),
 			Map.entry("rider_guard", RiderGuard.CODEC),
-			Map.entry("mount_lock", MountLock.CODEC)
+			Map.entry("mount_lock", MountLock.CODEC),
+			Map.entry("scare", Scare.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8825,6 +8826,23 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "mount_lock";
+		}
+	}
+
+	/**
+	 * The mobs of the list flee from the mob in the radius, as a creeper flees from a cat in vanilla. A phantom loses
+	 * its target and flies up. Hissers: creepers in 8, 9, 12 blocks. Pest Patrol: spiders in 6. Phantom Ward: phantoms
+	 * in 32.
+	 */
+	record Scare(HolderSet<EntityType<?>> mobs, float radius) implements GeneEffect {
+		public static final MapCodec<Scare> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(Scare::mobs),
+				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(Scare::radius)
+		).apply(instance, Scare::new));
+
+		@Override
+		public String type() {
+			return "scare";
 		}
 	}
 }

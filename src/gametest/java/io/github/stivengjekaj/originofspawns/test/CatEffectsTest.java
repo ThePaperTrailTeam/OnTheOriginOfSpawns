@@ -43,4 +43,19 @@ public class CatEffectsTest {
 		helper.assertFalse(other.isAlive(), "no save from a kill command");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHisserScaresCreepersAway(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cat cat = cat(helper, new BlockPos(1, 1, 1));
+		var creeper = helper.spawnWithNoFreeWill(EntityTypes.CREEPER, new BlockPos(4, 1, 4));
+		var scare = new GeneEffect.Scare(net.minecraft.core.HolderSet.direct(EntityTypes.CREEPER.builtInRegistryHolder()), 8.0F);
+		creeper.setTarget(cat);
+		// The place to flee to is often off the floor of the test, so the test checks the count and the target.
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.scare(cat, level, scare), 1, "the creeper is in 8 blocks");
+		helper.assertTrue(creeper.getTarget() == null, "the creeper stops its attack on the cat");
+		var far = new GeneEffect.Scare(net.minecraft.core.HolderSet.direct(EntityTypes.CREEPER.builtInRegistryHolder()), 2.0F);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.scare(cat, level, far), 0, "not in 2 blocks");
+		helper.succeed();
+	}
 }

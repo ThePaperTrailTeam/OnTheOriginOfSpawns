@@ -218,6 +218,10 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 10 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.Scare.class::isInstance).map(GeneEffect.Scare.class::cast)
+					.forEach(scare -> scare(mob, level, scare));
+		}
 		if (mob.tickCount % 20 == 0 && mob instanceof net.minecraft.world.entity.animal.camel.Camel camel) {
 			GeneEffects.of(mob).filter(GeneEffect.SitRate.class::isInstance).map(GeneEffect.SitRate.class::cast).findFirst()
 					.ifPresent(rate -> GeneBehaviors.extraSit(camel, rate, mob.getRandom().nextDouble()));
@@ -1179,5 +1183,35 @@ public final class GeneFarm {
 		double seconds = GeneEffects.of(mob).filter(GeneEffect.MountLock.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.MountLock) effect).seconds()).max().orElse(0.0);
 		return mob.level().getGameTime() - hurt < seconds * 20.0;
+	}
+
+	/**
+	 * Makes the mobs of the scare list in the radius flee from the mob. A phantom loses its target and flies up.
+	 *
+	 * @return the number of mobs that flee
+	 */
+	public static int scare(Mob mob, ServerLevel level, GeneEffect.Scare scare) {
+		int count = 0;
+		for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(scare.radius()),
+				other -> other != mob && other.isAlive() && scare.mobs().contains(other.getType().builtInRegistryHolder())
+						&& other.distanceTo(mob) <= scare.radius())) {
+			count++;
+			if (other instanceof net.minecraft.world.entity.monster.Phantom phantom) {
+				phantom.setTarget(null);
+				net.minecraft.world.phys.Vec3 away = phantom.position().subtract(mob.position()).normalize();
+				phantom.setDeltaMovement(away.x * 0.5, 0.5, away.z * 0.5);
+				phantom.needsSync = true;
+			} else if (other instanceof net.minecraft.world.entity.PathfinderMob walker) {
+				if (walker.getTarget() == mob) {
+					walker.setTarget(null);
+				}
+				net.minecraft.world.phys.Vec3 away = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(walker,
+						(int) Math.ceil(scare.radius()) + 4, 7, mob.position());
+				if (away != null) {
+					walker.getNavigation().moveTo(away.x, away.y, away.z, 1.2);
+				}
+			}
+		}
+		return count;
 	}
 }
