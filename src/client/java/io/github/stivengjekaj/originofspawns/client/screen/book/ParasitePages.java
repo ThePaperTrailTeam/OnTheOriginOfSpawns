@@ -25,8 +25,9 @@ public class ParasitePages {
 	private static final int BOX = 8;
 	/** A share of this part or more shows the note of the crowd. */
 	private static final float CROWD_NOTE = 0.2F;
-	/** The 4 specks of the sketch, as cells of a 2 x 2 stamp, drawn 4 times larger. */
-	private static final int SKETCH_SCALE = 4;
+	/** The size of the sketch of a kind. */
+	private static final int SKETCH_WIDTH = 48;
+	private static final int SKETCH_HEIGHT = 28;
 
 	private static int selected;
 
@@ -75,13 +76,7 @@ public class ParasitePages {
 		for (int i = 0; i < kinds.length; i++) {
 			int y = top + i * LINE_HEIGHT;
 			boolean seen = seen(kinds[i]).isPresent();
-			if (seen) {
-				graphics.fill(x, y, x + BOX, y + BOX, 0xFF808080);
-				graphics.fill(x + 2, y + 2, x + 4, y + 4, 0xFF523C18);
-				graphics.fill(x + 5, y + 4, x + 7, y + 6, 0xFF523C18);
-			} else {
-				BookArt.frame(graphics, x, y, BOX, BOX, BookArt.PENCIL);
-			}
+			BookArt.picture(graphics, BookArt.parasiteBox(kinds[i].getSerializedName(), seen), x, y, BOX, BOX);
 			Component name = seen ? Component.translatable(KEYS + "kind." + kinds[i].getSerializedName())
 					: Component.translatable(KEYS + "unknown");
 			int color = !seen ? BookArt.PENCIL : i == selected ? BookArt.INK : BookArt.FADED_INK;
@@ -104,15 +99,14 @@ public class ParasitePages {
 		String name = kind.getSerializedName();
 		graphics.text(font, Component.translatable(KEYS + "kind." + name), rx, y, BookArt.INK, false);
 		y += 12;
-		// The sketch: 4 specks on a gray patch of host skin, drawn 4 times larger.
-		graphics.fill(rx, y, rx + width, y + 24, 0xFF9A9A9A);
-		for (int i = 0; i < 4; i++) {
-			int sx = rx + 8 + i * (width - 24) / 4;
-			int sy = y + 4 + (i % 2) * 8;
-			graphics.fill(sx, sy, sx + SKETCH_SCALE * 2, sy + SKETCH_SCALE, 0xFF6E5A44);
-			graphics.fill(sx + SKETCH_SCALE, sy + SKETCH_SCALE, sx + SKETCH_SCALE * 2, sy + SKETCH_SCALE * 2, 0xFF3F2E18);
-		}
-		y += 28;
+		// The sketch: 4 specks of the kind on a gray patch of host skin, 4 times larger, in the plate frame.
+		int plateWidth = SKETCH_WIDTH + 2 * BookArt.PLATE_BORDER;
+		int plateX = rx + (width - plateWidth) / 2;
+		BookArt.nineSlice(graphics, BookArt.PLATE, BookArt.PLATE_SIZE, BookArt.PLATE_SIZE, BookArt.PLATE_BORDER, plateX, y,
+				plateWidth, SKETCH_HEIGHT + 2 * BookArt.PLATE_BORDER);
+		BookArt.picture(graphics, BookArt.parasiteSketch(name), plateX + BookArt.PLATE_BORDER, y + BookArt.PLATE_BORDER,
+				SKETCH_WIDTH, SKETCH_HEIGHT);
+		y += SKETCH_HEIGHT + 2 * BookArt.PLATE_BORDER + 4;
 		y = BookArt.wrapped(graphics, font, Component.translatable(KEYS + "hosts",
 				Component.translatable(KEYS + "hosts." + name)), rx, y, width, BookArt.FADED_INK, 2) + 4;
 		y = BookArt.wrapped(graphics, font, Component.translatable(KEYS + "effect." + name), rx, y, width, BookArt.INK, 3) + 4;

@@ -75,6 +75,13 @@ public class NotebookClientTest implements FabricClientGameTest {
 			if (ribbons != null) {
 				throw new AssertionError(ribbons);
 			}
+			// Each texture of the event icons, the arms races, and the parasites is in the resources.
+			String missing = context.computeOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.BookArt
+					.milestone8Textures().stream().filter(texture -> client.getResourceManager().getResource(texture).isEmpty())
+					.map(Object::toString).reduce((a, b) -> a + ", " + b).orElse(null));
+			if (missing != null) {
+				throw new AssertionError("The notebook has no texture for " + missing);
+			}
 			shootAll(context, "");
 			context.getInput().resizeWindow(1920, 1080);
 			context.runOnClient(client -> {

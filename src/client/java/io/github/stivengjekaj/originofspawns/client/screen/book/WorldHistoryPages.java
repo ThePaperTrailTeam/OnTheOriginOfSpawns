@@ -145,9 +145,13 @@ public class WorldHistoryPages {
 			WorldPages.HistoryEntry entry = entries.get(i);
 			int y = top + (i - spread * LINES) * LINE_HEIGHT;
 			int color = i == selected ? BookArt.INK : BookArt.FADED_INK;
-			graphics.text(font, Component.translatable(KEYS + "day", entry.day()), x, y, color, false);
+			Identifier icon = BookArt.eventIcon(entry.kind());
+			if (icon != null) {
+				BookArt.icon(graphics, icon, x, y, 8);
+			}
+			graphics.text(font, Component.translatable(KEYS + "day", entry.day()), x + 10, y, color, false);
 			graphics.text(font, BookArt.fit(font, Component.translatable(KEYS + "kind." + entry.kind()).getString(),
-					screen.pageWidth() - 58), x + 48, y, color, false);
+					screen.pageWidth() - 68), x + 58, y, color, false);
 			if (i == selected) {
 				graphics.text(font, ">", x + screen.pageWidth() - 6, y, BookArt.INK, false);
 			}
@@ -160,6 +164,10 @@ public class WorldHistoryPages {
 		WorldPages.HistoryEntry entry = entries.get(selected);
 		int rx = screen.rightX();
 		int y = screen.contentTop();
+		Identifier icon = BookArt.eventIcon(entry.kind());
+		if (icon != null) {
+			BookArt.icon(graphics, icon, rx + screen.pageWidth() - 16, y - 2, 16);
+		}
 		graphics.text(font, Component.translatable(KEYS + "day", entry.day()), rx, y, BookArt.INK, false);
 		y += 14;
 		y = BookArt.wrapped(graphics, font, entry.text(), rx, y, screen.pageWidth(), BookArt.INK, 6) + 6;

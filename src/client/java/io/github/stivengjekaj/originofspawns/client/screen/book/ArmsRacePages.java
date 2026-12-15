@@ -124,7 +124,7 @@ public class ArmsRacePages {
 		graphics.text(font, BookArt.fit(font, place.getString(), width), rx, y, BookArt.FADED_INK, false);
 		y += 12;
 		face(graphics, race.killer(), rx + 8, y);
-		graphics.text(font, Component.translatable(KEYS + "vs"), rx + width / 2 - 4, y + 4, BookArt.FADED_INK, false);
+		BookArt.picture(graphics, BookArt.VERSUS, rx + width / 2 - 8, y + 3, 17, 9);
 		face(graphics, race.prey(), rx + width - 8 - FACE, y);
 		y += FACE + 4;
 		graphics.text(font, Component.translatable(KEYS + "kills", race.kills()), rx, y, BookArt.INK, false);
@@ -151,7 +151,8 @@ public class ArmsRacePages {
 	 * leads.
 	 */
 	private static void drawChart(GuiGraphicsExtractor graphics, WorldPages.Race race, int x, int y, int width) {
-		BookArt.frame(graphics, x, y, width, CHART_HEIGHT, BookArt.PENCIL);
+		BookArt.nineSlice(graphics, BookArt.PLATE, BookArt.PLATE_SIZE, BookArt.PLATE_SIZE, BookArt.PLATE_BORDER, x, y, width,
+				CHART_HEIGHT);
 		int middle = y + CHART_HEIGHT / 2;
 		BookArt.line(graphics, x + 1, middle, x + width - 2, middle, BookArt.PENCIL);
 		List<Integer> leads = race.leads().subList(Math.max(0, race.leads().size() - CHART_DAYS), race.leads().size());

@@ -115,6 +115,66 @@ public final class BookArt {
 				innerH);
 	}
 
+	/** The plate frame of the charts and the sketches: 24 x 24, a 9-slice with a border of 4. */
+	public static final Identifier PLATE = texture("plate");
+	public static final int PLATE_SIZE = 24;
+	public static final int PLATE_BORDER = 4;
+	/** The "v" between the 2 faces of the right page of an arms race: 17 x 9. */
+	public static final Identifier VERSUS = texture("arms_race/vs");
+	/** The small "v" between the 2 faces of a list line: 7 x 8. */
+	public static final Identifier VERSUS_SMALL = texture("arms_race/vs_small");
+
+	/**
+	 * Returns the icon of a kind of World history entry, or null for a kind with no icon.
+	 */
+	public static Identifier eventIcon(String kind) {
+		String name = switch (kind) {
+			case "extinct" -> "extinction";
+			case "back" -> "return";
+			case "bottleneck", "founder", "invasion", "drift", "mass_extinction", "radiation" -> kind;
+			default -> null;
+		};
+		return name == null ? null : texture("event/" + name);
+	}
+
+	/**
+	 * Returns the box of a parasite kind in the list, or the pencil box of an unseen kind.
+	 */
+	public static Identifier parasiteBox(String kind, boolean seen) {
+		return texture("parasite/" + (seen ? kind : "unknown"));
+	}
+
+	/**
+	 * Returns the sketch of a parasite kind: 48 x 28.
+	 */
+	public static Identifier parasiteSketch(String kind) {
+		return texture("parasite/" + kind + "_sketch");
+	}
+
+	/**
+	 * Returns each texture of the notebook pages of milestones 7 and 8, for the check that none is missing.
+	 */
+	public static java.util.List<Identifier> milestone8Textures() {
+		java.util.List<Identifier> all = new java.util.ArrayList<>(java.util.List.of(PLATE, VERSUS, VERSUS_SMALL,
+				parasiteBox("", false)));
+		for (String kind : java.util.List.of("bottleneck", "founder", "invasion", "drift", "mass_extinction", "radiation",
+				"extinct", "back")) {
+			all.add(eventIcon(kind));
+		}
+		for (var kind : io.github.stivengjekaj.originofspawns.evolution.Parasites.Kind.values()) {
+			all.add(parasiteBox(kind.getSerializedName(), true));
+			all.add(parasiteSketch(kind.getSerializedName()));
+		}
+		return all;
+	}
+
+	/**
+	 * Draws a whole texture at its size.
+	 */
+	public static void picture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int width, int height) {
+		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, width, height, width, height, width, height);
+	}
+
 	public static void icon(GuiGraphicsExtractor graphics, Identifier texture, int x, int y, int size) {
 		graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0.0F, 0.0F, size, size, 16, 16, 16, 16);
 	}
