@@ -447,13 +447,27 @@ def quick_ram():
     return [pale, white]
 
 
+# The wet glint of Thick Ink keeps its tint, lighter than the dark body.
+INK_GLINT = "#A4AEC0"
+
+
 def thick_ink():
-    # Black ink round the eyes: thick bands of black ink over and under each
-    # eye, and along the top edge of the body near the shell.
-    ink = Mark("#26242C")
-    put_side(ink, BODY, [(c, r) for c in range(5, 12) for r in (1, 3)])
-    put_side(ink, BODY, [(c, 0) for c in range(8, 13)])
-    return [ink]
+    # Black ink round the eyes: thick smears of black ink over and under each
+    # eye, and along the top edge of the body near the shell. The smears
+    # have ragged ends. The ink is wet: pale gray blue glints lie in it, so
+    # that it reads by value on the dark body.
+    ink = Mark("#141218")
+    glint = Mark(INK_GLINT, alpha=220)
+    cells = [(c, r) for c in range(5, 12) for r in (1, 3)
+             if 6 <= c <= 10 or noise100(c, r, 6401) < 60]
+    cells += [(c, 0) for c in range(8, 13) if noise100(c, 0, 6402) < 80]
+    cells += [(c, 2) for c in (5, 11) if noise100(c, 2, 6403) < 60]
+    for c, r in cells:
+        if noise100(c, r, 6404) < 22:
+            put_side(glint, BODY, [(c, r)])
+        else:
+            put_side(ink, BODY, [(c, r)])
+    return [ink, glint]
 
 
 def dodge_jet():
@@ -731,4 +745,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="zombie nautilus genes",
-              texture="assets/minecraft/textures/entity/nautilus/zombie_nautilus.png")
+              texture="assets/minecraft/textures/entity/nautilus/zombie_nautilus.png", keep=(INK_GLINT,))
