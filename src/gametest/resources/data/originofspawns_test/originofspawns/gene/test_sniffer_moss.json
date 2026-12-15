@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "shove", "radius": 3 }, { "type": "moss_spread", "interval_seconds": 1 }, { "type": "scent_find", "radius": 6 }],
+	"mutation_rate": 0
+}

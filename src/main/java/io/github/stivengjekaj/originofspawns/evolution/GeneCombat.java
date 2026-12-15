@@ -316,6 +316,9 @@ public final class GeneCombat {
 			case WOKE_FROM_PLAY_DEAD -> entity instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl
 					&& !axolotl.isPlayingDead() && entity.level().getGameTime()
 							- entity.getAttachedOrElse(ModAttachments.PLAYED_DEAD_AT, -1000L) <= 200L;
+			case MOSSY_BIOME -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_JUNGLE)
+					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST);
 			case ON_LILY_PAD -> entity.level().getBlockState(entity.blockPosition()).is(net.minecraft.world.level.block.Blocks.LILY_PAD)
 					|| entity.level().getBlockState(entity.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.LILY_PAD);
 			case LUSH_CAVE -> entity.level().getBiome(entity.blockPosition())

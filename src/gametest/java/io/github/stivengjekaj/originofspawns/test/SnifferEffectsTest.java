@@ -77,4 +77,24 @@ public class SnifferEffectsTest {
 				"a pottery sherd");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 100)
+	public void aMossbackShovesSpreadsMossAndFindsSuspiciousSand(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 0, 3), Blocks.DIRT);
+		Sniffer sniffer = sniffer(helper, new BlockPos(3, 1, 3), "test_sniffer_moss");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(5, 1, 3));
+		var effects = io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(sniffer).toList();
+		var shove = (io.github.stivengjekaj.originofspawns.definition.GeneEffect.Shove) effects.get(0);
+		helper.assertTrue(GeneFarm.shove(sniffer, level, shove) == zombie, "it shoves the zombie");
+		helper.assertTrue(zombie.getDeltaMovement().x > 0.5, "away from it");
+		helper.assertTrue(GeneFarm.shove(sniffer, level, shove) == null, "one time each 4 seconds");
+		helper.setBlock(new BlockPos(1, 0, 6), Blocks.SUSPICIOUS_SAND);
+		var scent = (io.github.stivengjekaj.originofspawns.definition.GeneEffect.ScentFind) effects.get(2);
+		helper.assertTrue(helper.absolutePos(new BlockPos(1, 0, 6)).equals(GeneFarm.scentFind(sniffer, level, scent)),
+				"it finds the suspicious sand");
+		helper.assertTrue(helper.getBlockState(new BlockPos(1, 0, 6)).is(Blocks.SUSPICIOUS_SAND), "it does not dig it");
+		helper.succeedWhen(() -> helper.assertTrue(helper.getBlockState(new BlockPos(3, 0, 3)).is(Blocks.MOSS_BLOCK),
+				"the dirt under it turns to moss"));
+	}
 }

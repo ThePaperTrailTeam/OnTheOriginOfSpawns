@@ -681,6 +681,17 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Boolean> DIG_SCALED = AttachmentRegistry.create(OriginOfSpawns.id("dig_scaled"));
 
+	/**
+	 * The game time of the last moss spread of a mob.
+	 */
+	public static final AttachmentType<Long> MOSS_AT =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("moss_at"), com.mojang.serialization.Codec.LONG);
+
+	/**
+	 * The game time of the last shove of a mob. The game does not save it.
+	 */
+	public static final AttachmentType<Long> SHOVE_AT = AttachmentRegistry.create(OriginOfSpawns.id("shove_at"));
+
 	private ModAttachments() {
 	}
 

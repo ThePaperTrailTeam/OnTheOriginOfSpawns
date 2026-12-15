@@ -260,6 +260,17 @@ public final class GeneFarm {
 			GeneEffects.of(mob).filter(GeneEffect.DigIn.class::isInstance).map(GeneEffect.DigIn.class::cast).findFirst()
 					.ifPresent(dig -> digIn(mob, level, dig));
 		}
+		if (mob.tickCount % 10 == 0) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				switch (effect) {
+					case GeneEffect.Shove shove -> shove(mob, level, shove);
+					case GeneEffect.MossSpread moss -> mossSpread(mob, level, moss);
+					case GeneEffect.ScentFind scent when mob.tickCount % 40 == 0 -> scentFind(mob, level, scent);
+					default -> {
+					}
+				}
+			}
+		}
 		if (mob.tickCount % 60 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.CroakLure.class::isInstance).map(GeneEffect.CroakLure.class::cast)
 					.max(java.util.Comparator.comparingDouble(GeneEffect.CroakLure::radius))
@@ -2222,5 +2233,100 @@ public final class GeneFarm {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Shoves the nearest hostile mob in the radius away from the mob, one time in each cooldown.
+	 *
+	 * @return the mob that the shove moved, or null
+	 */
+	public static Mob shove(Mob mob, ServerLevel level, GeneEffect.Shove shove) {
+		long now = level.getGameTime();
+		Long last = mob.getAttached(ModAttachments.SHOVE_AT);
+		if (last != null && now - last < shove.cooldownSeconds() * 20.0F) {
+			return null;
+		}
+		Mob target = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(shove.radius()),
+				other -> other instanceof net.minecraft.world.entity.monster.Enemy && other.isAlive()
+						&& other.distanceTo(mob) <= shove.radius())
+				.stream().min(java.util.Comparator.comparingDouble(other -> other.distanceTo(mob))).orElse(null);
+		if (target == null) {
+			return null;
+		}
+		mob.setAttached(ModAttachments.SHOVE_AT, now);
+		net.minecraft.world.phys.Vec3 away = target.position().subtract(mob.position()).multiply(1.0, 0.0, 1.0);
+		if (away.lengthSqr() < 1.0E-4) {
+			away = new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0);
+		}
+		// A push of 0.3 for each block, as a knockback.
+		target.setDeltaMovement(away.normalize().scale(shove.push() * 0.3).add(0.0, 0.3, 0.0));
+		target.needsSync = true;
+		return target;
+	}
+
+	/**
+	 * Turns the dirt or stone block under the mob to moss, one time in each interval, if the block has sky above the
+	 * mob or the mob is in a cave.
+	 *
+	 * @return true if a block turned to moss now
+	 */
+	public static boolean mossSpread(Mob mob, ServerLevel level, GeneEffect.MossSpread moss) {
+		long now = level.getGameTime();
+		long last = mob.getAttachedOrElse(ModAttachments.MOSS_AT, -1L);
+		if (last < 0L) {
+			mob.setAttached(ModAttachments.MOSS_AT, now);
+			return false;
+		}
+		if (now - last < moss.intervalSeconds() * 20.0F) {
+			return false;
+		}
+		net.minecraft.core.BlockPos below = mob.blockPosition().below();
+		var state = level.getBlockState(below);
+		boolean ground = state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK)
+				|| state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD);
+		boolean open = level.canSeeSky(mob.blockPosition()) || mob.getY() < level.getSeaLevel();
+		mob.setAttached(ModAttachments.MOSS_AT, now);
+		if (ground && open) {
+			level.setBlockAndUpdate(below, net.minecraft.world.level.block.Blocks.MOSS_BLOCK.defaultBlockState());
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * Sends an idle sniffer to the nearest suspicious sand or gravel in the radius, and lets it sniff there.
+	 *
+	 * @return the place of the block that it found, or null
+	 */
+	public static net.minecraft.core.BlockPos scentFind(Mob mob, ServerLevel level, GeneEffect.ScentFind scent) {
+		if (!(mob instanceof net.minecraft.world.entity.animal.sniffer.Sniffer sniffer)) {
+			return null;
+		}
+		int r = (int) Math.ceil(scent.radius());
+		net.minecraft.core.BlockPos found = null;
+		double best = Double.MAX_VALUE;
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+				mob.blockPosition().offset(-r, -4, -r), mob.blockPosition().offset(r, 4, r))) {
+			var state = level.getBlockState(pos);
+			if (state.is(net.minecraft.world.level.block.Blocks.SUSPICIOUS_SAND)
+					|| state.is(net.minecraft.world.level.block.Blocks.SUSPICIOUS_GRAVEL)) {
+				double distance = pos.distToCenterSqr(mob.position());
+				if (distance < best && distance <= scent.radius() * scent.radius()) {
+					best = distance;
+					found = pos.immutable();
+				}
+			}
+		}
+		if (found == null) {
+			return null;
+		}
+		if (best > 6.25) {
+			mob.getNavigation().moveTo(found.getX() + 0.5, found.getY() + 1.0, found.getZ() + 0.5, 1.0);
+		} else {
+			mob.getNavigation().stop();
+			mob.getLookControl().setLookAt(found.getX() + 0.5, found.getY() + 0.5, found.getZ() + 0.5);
+			sniffer.transitionTo(net.minecraft.world.entity.animal.sniffer.Sniffer.State.SNIFFING);
+		}
+		return found;
 	}
 }

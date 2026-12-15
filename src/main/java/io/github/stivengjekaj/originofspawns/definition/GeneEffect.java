@@ -556,7 +556,10 @@ public sealed interface GeneEffect {
 			Map.entry("croak_lure", CroakLure.CODEC),
 			Map.entry("dig_wait", DigWait.CODEC),
 			Map.entry("dig_loot", DigLoot.CODEC),
-			Map.entry("dig_blocks", DigBlocks.CODEC)
+			Map.entry("dig_blocks", DigBlocks.CODEC),
+			Map.entry("scent_find", ScentFind.CODEC),
+			Map.entry("moss_spread", MossSpread.CODEC),
+			Map.entry("shove", Shove.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1086,7 +1089,11 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob sits on a lily pad.
 		 */
-		ON_LILY_PAD;
+		ON_LILY_PAD,
+		/**
+		 * The mob is in a lush cave, a jungle, or a forest.
+		 */
+		MOSSY_BIOME;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -9748,6 +9755,53 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "dig_blocks";
+		}
+	}
+
+	/**
+	 * A sniffer finds suspicious sand and suspicious gravel in the radius, walks to it, and sniffs at it, so a player sees
+	 * where it is. It does not dig the block. Ancient Scent of the sniffer design: 16 blocks.
+	 */
+	record ScentFind(float radius) implements GeneEffect {
+		public static final MapCodec<ScentFind> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(ScentFind::radius)
+		).apply(instance, ScentFind::new));
+
+		@Override
+		public String type() {
+			return "scent_find";
+		}
+	}
+
+	/**
+	 * Each interval, the mob turns one block of dirt or stone under it to moss, if the block has sky above it or is in a
+	 * cave. Moss Spread of the sniffer design: 300 seconds.
+	 */
+	record MossSpread(float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<MossSpread> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 36000.0F).fieldOf("interval_seconds").forGetter(MossSpread::intervalSeconds)
+		).apply(instance, MossSpread::new));
+
+		@Override
+		public String type() {
+			return "moss_spread";
+		}
+	}
+
+	/**
+	 * When a hostile mob comes in the radius, the mob shoves it away, one time in each cooldown. It hurts no mob. Shove
+	 * of the sniffer design: 2 blocks, a push of 3 blocks, each 4 seconds.
+	 */
+	record Shove(float radius, float push, float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<Shove> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 16.0F).fieldOf("radius").forGetter(Shove::radius),
+				Codec.floatRange(0.0F, 16.0F).optionalFieldOf("push", 3.0F).forGetter(Shove::push),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 4.0F).forGetter(Shove::cooldownSeconds)
+		).apply(instance, Shove::new));
+
+		@Override
+		public String type() {
+			return "shove";
 		}
 	}
 }
