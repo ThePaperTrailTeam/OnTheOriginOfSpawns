@@ -1,0 +1,14 @@
+{
+	"type": "originofspawns:fossil_bed",
+	"state": {
+		"id": "minecraft:suspicious_sand"
+	},
+	"replace": [
+		"minecraft:sand",
+		"minecraft:sandstone"
+	],
+	"min_depth": 1,
+	"max_depth": 4,
+	"min_count": 1,
+	"max_count": 3
+}

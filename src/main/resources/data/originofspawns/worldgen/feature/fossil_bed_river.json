@@ -1,0 +1,17 @@
+{
+	"type": "originofspawns:fossil_bed",
+	"state": {
+		"id": "minecraft:suspicious_gravel"
+	},
+	"replace": [
+		"minecraft:gravel",
+		"minecraft:sand",
+		"minecraft:dirt",
+		"minecraft:clay",
+		"minecraft:stone"
+	],
+	"min_depth": 1,
+	"max_depth": 2,
+	"min_count": 1,
+	"max_count": 3
+}
