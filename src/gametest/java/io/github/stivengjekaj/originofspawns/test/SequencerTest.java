@@ -1,0 +1,100 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
+import io.github.stivengjekaj.originofspawns.fossil.FossilData;
+import io.github.stivengjekaj.originofspawns.fossil.FossilItem;
+import io.github.stivengjekaj.originofspawns.fossil.FossilKind;
+import io.github.stivengjekaj.originofspawns.museum.DropGenes;
+import io.github.stivengjekaj.originofspawns.museum.SequencerBlock;
+import io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity;
+import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
+import io.github.stivengjekaj.originofspawns.registry.ModBlocks;
+import io.github.stivengjekaj.originofspawns.registry.ModComponents;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/**
+ * Checks the sequencer: a read takes 1 dust and 600 ticks, marks a fossil sequenced, gives the gene pages to the
+ * reader, uses up a mob drop, waits when the Out slot is full, and keeps the pages of a player that is away.
+ */
+public class SequencerTest {
+	private static final Identifier HEAT = Identifier.fromNamespaceAndPath("originofspawns_test", "test_zombie_heat");
+
+	private static ItemStack fossil() {
+		return FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "hot", 3L, FossilKind.COMMON,
+				List.of(HEAT), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false));
+	}
+
+	private static SequencerBlockEntity place(GameTestHelper helper, BlockPos pos) {
+		helper.setBlock(pos, ModBlocks.SEQUENCER);
+		return (SequencerBlockEntity) helper.getBlockEntity(pos, SequencerBlockEntity.class);
+	}
+
+	private static void run(GameTestHelper helper, BlockPos pos, SequencerBlockEntity sequencer, int ticks) {
+		BlockPos absolute = helper.absolutePos(pos);
+		for (int tick = 0; tick < ticks; tick++) {
+			SequencerBlockEntity.tick(helper.getLevel(), absolute, helper.getLevel().getBlockState(absolute), sequencer);
+		}
+	}
+
+	@GameTest
+	public void aReadMarksAFossilAndTeachesItsGenes(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 1, 1);
+		SequencerBlockEntity sequencer = place(helper, pos);
+		var player = helper.makeMockServerPlayerInLevel();
+		sequencer.setReader(player.getUUID());
+		sequencer.setItem(SequencerBlockEntity.IN, fossil());
+		sequencer.setItem(SequencerBlockEntity.DUST, new ItemStack(Items.REDSTONE, 2));
+		run(helper, pos, sequencer, 1);
+		helper.assertBlockProperty(pos, SequencerBlock.WORKING, true);
+		helper.assertValueEqual(sequencer.getItem(SequencerBlockEntity.DUST).getCount(), 1, "a read takes 1 dust");
+		run(helper, pos, sequencer, SequencerBlockEntity.READ_TICKS - 2);
+		helper.assertTrue(sequencer.getItem(SequencerBlockEntity.OUT).isEmpty(), "the read is not done before 600 ticks");
+		run(helper, pos, sequencer, 2);
+		ItemStack out = sequencer.getItem(SequencerBlockEntity.OUT);
+		helper.assertTrue(out.has(ModComponents.FOSSIL) && out.get(ModComponents.FOSSIL).sequenced(), "the fossil is sequenced");
+		helper.assertTrue(sequencer.getItem(SequencerBlockEntity.IN).isEmpty(), "the In slot is empty");
+		helper.assertBlockProperty(pos, SequencerBlock.WORKING, false);
+		helper.assertTrue(PlayerEvolution.of(player).knownGenes.contains(HEAT), "the reader gets the gene page");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aReadWaitsForTheOutSlotAndUsesUpADrop(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 1, 1);
+		SequencerBlockEntity sequencer = place(helper, pos);
+		UUID away = UUID.randomUUID();
+		sequencer.setReader(away);
+		sequencer.setItem(SequencerBlockEntity.IN, fossil());
+		sequencer.setItem(SequencerBlockEntity.DUST, new ItemStack(Items.REDSTONE, 4));
+		sequencer.setItem(SequencerBlockEntity.OUT, fossil());
+		run(helper, pos, sequencer, SequencerBlockEntity.READ_TICKS + 20);
+		helper.assertFalse(sequencer.getItem(SequencerBlockEntity.IN).isEmpty(), "a full Out slot holds the read");
+		helper.assertValueEqual(sequencer.progress(), SequencerBlockEntity.READ_TICKS, "the read waits at 100%");
+		sequencer.setItem(SequencerBlockEntity.OUT, ItemStack.EMPTY);
+		run(helper, pos, sequencer, 1);
+		helper.assertTrue(sequencer.pendingFor(away).isPresent(), "the pages of a player that is away wait in the block");
+		ItemStack drop = new ItemStack(Items.ROTTEN_FLESH, 3);
+		drop.set(ModComponents.DROP_GENES, new DropGenes.Carried(Identifier.withDefaultNamespace("zombie"),
+				new CarriedGenes(List.of(HEAT))));
+		helper.assertFalse(sequencer.canPlaceItem(SequencerBlockEntity.IN, new ItemStack(Items.ROTTEN_FLESH)),
+				"an item with no genes does not go in");
+		sequencer.setItem(SequencerBlockEntity.IN, drop);
+		run(helper, pos, sequencer, SequencerBlockEntity.READ_TICKS + 1);
+		helper.assertValueEqual(sequencer.getItem(SequencerBlockEntity.IN).getCount(), 2, "a read uses up 1 drop");
+		helper.assertTrue(sequencer.getItem(SequencerBlockEntity.OUT).is(Items.ROTTEN_FLESH) == false,
+				"a drop does not go to the Out slot");
+		helper.succeed();
+	}
+}

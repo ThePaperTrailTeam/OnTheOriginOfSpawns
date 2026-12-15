@@ -52,6 +52,18 @@ public final class ModBlocks {
 			Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("display_case"),
 					new BlockEntityType<>(io.github.stivengjekaj.originofspawns.museum.DisplayCaseBlockEntity::new, Set.of(DISPLAY_CASE)));
 
+	public static final ResourceKey<Block> SEQUENCER_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("sequencer"));
+	public static final Block SEQUENCER = Registry.register(BuiltInRegistries.BLOCK, SEQUENCER_KEY,
+			new io.github.stivengjekaj.originofspawns.museum.SequencerBlock(BlockBehaviour.Properties.of().setId(SEQUENCER_KEY)
+					.strength(5.0F, 6.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+					.lightLevel(state -> state.getValue(io.github.stivengjekaj.originofspawns.museum.SequencerBlock.WORKING) ? 4 : 0)));
+	public static final BlockEntityType<io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity> SEQUENCER_ENTITY =
+			Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("sequencer"),
+					new BlockEntityType<>(io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity::new, Set.of(SEQUENCER)));
+	public static final MenuType<io.github.stivengjekaj.originofspawns.museum.SequencerMenu> SEQUENCER_MENU = Registry.register(
+			BuiltInRegistries.MENU, OriginOfSpawns.id("sequencer"),
+			new MenuType<>(io.github.stivengjekaj.originofspawns.museum.SequencerMenu::new, FeatureFlags.VANILLA_SET));
+
 	private ModBlocks() {
 	}
 

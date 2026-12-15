@@ -1,0 +1,94 @@
+package io.github.stivengjekaj.originofspawns.museum;
+
+import java.util.Optional;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.fossil.FossilData;
+import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
+import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
+import io.github.stivengjekaj.originofspawns.player.PlayerKnowledge;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+import io.github.stivengjekaj.originofspawns.registry.ModComponents;
+import io.github.stivengjekaj.originofspawns.registry.ModItems;
+
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * What the sequencer reads from an item: the species and the genes of a fossil, of the mob in a jar, or of a mob drop.
+ */
+public final class Sequencing {
+	/** One read: the species and the genes. */
+	public record Read(Identifier species, CarriedGenes genes) {
+		public static final Codec<Read> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				Identifier.CODEC.fieldOf("species").forGetter(Read::species),
+				CarriedGenes.CODEC.fieldOf("genes").forGetter(Read::genes)).apply(instance, Read::new));
+	}
+
+	private Sequencing() {
+	}
+
+	/**
+	 * Returns the read of the item, or empty for an item with no genes.
+	 */
+	public static Optional<Read> read(ItemStack stack) {
+		FossilData fossil = stack.get(ModComponents.FOSSIL);
+		if (stack.is(ModItems.FOSSIL) && fossil != null) {
+			return Optional.of(new Read(fossil.species(), new CarriedGenes(fossil.genes(), fossil.family(),
+					java.util.List.of())));
+		}
+		if (stack.is(ModItems.SPECIMEN_JAR)) {
+			SpecimenData jar = SpecimenJars.data(stack);
+			return jar.hasMob() ? Optional.of(new Read(jar.type().get(), jar.genes())) : Optional.empty();
+		}
+		DropGenes.Carried carried = stack.get(ModComponents.DROP_GENES);
+		return carried == null ? Optional.empty() : Optional.of(new Read(carried.species(), carried.genes()));
+	}
+
+	/**
+	 * Returns true for an item that goes back to the Out slot after a read: a fossil or a jar. The sequencer uses up a
+	 * mob drop.
+	 */
+	public static boolean keeps(ItemStack stack) {
+		return stack.is(ModItems.FOSSIL) || stack.is(ModItems.SPECIMEN_JAR);
+	}
+
+	/**
+	 * Returns the item after the read: a fossil gets the sequenced mark.
+	 */
+	public static ItemStack afterRead(ItemStack stack) {
+		FossilData fossil = stack.get(ModComponents.FOSSIL);
+		if (fossil != null && !fossil.sequenced()) {
+			stack.set(ModComponents.FOSSIL, new FossilData(fossil.species(), fossil.place(), fossil.day(), fossil.kind(),
+					fossil.genes(), fossil.family(), fossil.beak(), fossil.color(), true, fossil.lost()));
+		}
+		return stack;
+	}
+
+	/**
+	 * Gives the read to the player: the gene pages of each gene, and the family page as seen. The action bar names the
+	 * species and the family.
+	 */
+	public static void give(ServerPlayer player, Read read) {
+		PlayerKnowledge.learnGenes(player, read.genes().genes());
+		String key = read.genes().family().translationKey();
+		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
+		if (found.knowledge(key) == Knowledge.NONE) {
+			player.setAttached(ModAttachments.DISCOVERED, found.withSeen(key));
+		}
+		PlayerKnowledge.update(player);
+		player.sendSystemMessage(Component.translatable("message.originofspawns.sequencer.done", species(read.species()),
+				Component.translatable(key)), true);
+	}
+
+	public static Component species(Identifier species) {
+		return BuiltInRegistries.ENTITY_TYPE.getOptional(species).<Component>map(type -> type.getDescription())
+				.orElse(Component.literal(species.toString()));
+	}
+}
