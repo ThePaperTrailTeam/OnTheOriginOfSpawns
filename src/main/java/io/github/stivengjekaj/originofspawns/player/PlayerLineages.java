@@ -177,6 +177,14 @@ public final class PlayerLineages extends SavedData {
 	}
 
 	/**
+	 * Sets the mode with no check. A test uses it, and sets the mode back before its end.
+	 */
+	public void setMode(Mode next) {
+		mode = next;
+		setDirty();
+	}
+
+	/**
 	 * Returns true when the world has lineage mode on.
 	 */
 	public static boolean on(MinecraftServer server) {

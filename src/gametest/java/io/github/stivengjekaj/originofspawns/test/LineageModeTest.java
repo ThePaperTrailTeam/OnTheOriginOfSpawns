@@ -160,4 +160,28 @@ public class LineageModeTest {
 		helper.assertValueEqual(Offspring.name("Alex", 1, 1).getString(), "Alex", "generation I has no number");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void inLineageModeTheItemsDropAlsoWithKeepInventory(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var server = level.getServer();
+		var player = PlayerPerksTest.player(helper);
+		player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+		player.getInventory().add(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+		PlayerLineages lineages = PlayerLineages.get(server);
+		PlayerLineages.Mode before = lineages.mode();
+		boolean keep = level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY);
+		// The test changes the world mode and the gamerule in one tick, and sets them back at once.
+		try {
+			lineages.setMode(PlayerLineages.Mode.ON);
+			level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, true, server);
+			player.hurtServer(level, level.damageSources().generic(), 1000.0F);
+			helper.assertTrue(player.isDeadOrDying(), "the player dies");
+			helper.assertTrue(player.getInventory().isEmpty(), "the inventory drops in lineage mode");
+		} finally {
+			level.getGameRules().set(net.minecraft.world.level.gamerules.GameRules.KEEP_INVENTORY, keep, server);
+			lineages.setMode(before);
+		}
+		helper.succeed();
+	}
 }
