@@ -96,7 +96,8 @@
 		"ZombieNautilusRendererMixin",
 		"ZombieVariantTextureMixin",
 		"ZombieVillagerRendererMixin",
-		"ZombifiedPiglinRendererMixin"
+		"ZombifiedPiglinRendererMixin",
+		"ToastManagerMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
