@@ -214,6 +214,10 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/armadillo/armadillo.png"), "armadillo");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.ARMADILLO, "test_armadillo_mark",
 					Identifier.withDefaultNamespace("textures/entity/armadillo/armadillo_baby.png"));
+			checkMark(context, singleplayer, EntityTypes.NAUTILUS, "test_nautilus_mark",
+					Identifier.withDefaultNamespace("textures/entity/nautilus/nautilus.png"), "nautilus", false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.NAUTILUS, "test_nautilus_mark",
+					Identifier.withDefaultNamespace("textures/entity/nautilus/nautilus_baby.png"));
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

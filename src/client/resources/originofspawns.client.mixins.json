@@ -37,6 +37,7 @@
 		"LlamaRendererMixin",
 		"MinecraftEchoGlowMixin",
 		"MinecraftPlaceSpeedMixin",
+		"NautilusRendererMixin",
 		"OcelotRendererMixin",
 		"PandaRendererMixin",
 		"PigRendererMixin",
