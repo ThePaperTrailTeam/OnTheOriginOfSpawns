@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cod/swiftfin",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "fleeing",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "dry_rate",
+			"multiplier": 0.8
+		}
+	]
+}

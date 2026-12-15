@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:cod/shorehugger",
+	"sub_family": "originofspawns:cod/swiftfin",
+	"gains": [
+		{
+			"type": "flop_to_water",
+			"radius": 6,
+			"blocks": 1,
+			"interval_seconds": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

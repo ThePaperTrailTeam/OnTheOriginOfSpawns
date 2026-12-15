@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cod/shadowback",
+	"sub_family": "originofspawns:cod/deepdweller",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 0,
+			"hunters": "#originofspawns:fish_hunters",
+			"when": "in_sea_plant"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_in_sea_plant",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cod/schooler",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "school",
+			"radius": 6,
+			"multiplier": 0.7
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "alone",
+			"multiplier": 0.9
+		}
+	]
+}

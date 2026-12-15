@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:cod/deepdweller",
+	"sub_family": "originofspawns:cod/schooler",
+	"gains": [
+		{
+			"type": "seek_depth",
+			"blocks": 10,
+			"when": "warm_day"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "near_surface",
+			"multiplier": 0.9
+		}
+	]
+}

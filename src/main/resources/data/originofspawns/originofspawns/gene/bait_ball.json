@@ -1,0 +1,30 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:cod/schooler",
+	"sub_family": "originofspawns:cod/swiftfin",
+	"gains": [
+		{
+			"type": "effect_on_hurt",
+			"effect": "minecraft:speed",
+			"seconds": 3,
+			"amplifier": 1,
+			"ally_radius": 8,
+			"attackers": "#originofspawns:fish_hunters"
+		},
+		{
+			"type": "self_effect_on_hurt",
+			"effect": "minecraft:speed",
+			"seconds": 3,
+			"amplifier": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

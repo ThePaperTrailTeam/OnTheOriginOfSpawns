@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:cod",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "school",
+					"radius": 6,
+					"multiplier": 0.85
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "alone",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "school",
+					"radius": 6,
+					"multiplier": 0.8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "alone",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "school",
+					"radius": 6,
+					"multiplier": 0.7
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "alone",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

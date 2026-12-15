@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:cod/shorehugger",
+	"gains": [
+		{
+			"type": "dry_rate",
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 0.9
+		}
+	]
+}

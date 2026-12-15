@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:cod/deepdweller",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "speed_when",
+			"when": "cold_ocean",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "warm_ocean",
+			"multiplier": 0.9
+		}
+	]
+}
