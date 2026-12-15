@@ -190,6 +190,14 @@ def case_sheet():
     save(row_sheet(rows, "display case"), "display_case")
 
 
+@sheet("sequencer")
+def sequencer_sheet():
+    rows = block_rows([("idle", "originofspawns:block/sequencer"), ("working", "originofspawns:block/sequencer_on")])
+    icon = block_icon("originofspawns:block/sequencer")
+    rows.append([("item icon", icon), ("item icon gray", gray(icon))])
+    save(row_sheet(rows, "sequencer"), "sequencer")
+
+
 # Each block in the world, next to its vanilla base: (label, model, vanilla
 # base model, the model state turns).
 WORLD = []
@@ -221,6 +229,7 @@ def main():
 
 WORLD.append(("specimen jar (empty, water)", "originofspawns:block/specimen_jar", "minecraft:block/glass"))
 WORLD.append(("display case", "originofspawns:block/display_case", "minecraft:block/dark_oak_planks"))
+WORLD.append(("sequencer (working)", "originofspawns:block/sequencer_on", "minecraft:block/iron_block"))
 
 if __name__ == "__main__":
     main()
