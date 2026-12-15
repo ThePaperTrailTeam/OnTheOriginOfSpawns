@@ -257,6 +257,8 @@ The states for `when` are:
 | `not_fits_color` | The color of the rabbit does not fit the biome |
 | `in_plant` | The mob is in tall grass, a fern, a bush, or a flower |
 | `not_desert` | The mob is not in a desert or a badlands biome |
+| `in_berry_bush` | The mob stands in a sweet berry bush |
+| `sleeping` | The mob sleeps, as a fox in the day |
 
 #### Hits
 
@@ -947,6 +949,23 @@ player).
 | `conspicuous` | `multiplier`, `hunters` (the wolf), `chance` (`0.1`), `when` (`always`) | Each second, a hunter with no target that sees the mob out of its follow range, but in the multiplier times that range, targets it with the chance |
 | `dig_in` | `seconds`, `cooldown_seconds` (`30`) | When the mob flees on a block of `#originofspawns:warren_ground` and a mob targets it, the mobs lose it, and no mob targets it for the seconds |
 | `feed_effect` | `item`, `effect`, `seconds`, `amplifier` (`0`) | When a player feeds the item to the mob, the player gets the effect |
+| `pounce` | `extra` (`0`), `range` (`0`) | The pounce of a fox does the extra damage, and it starts from 6 plus the range blocks |
+| `fetch` | `chance` (`1`) | A fox brings an item that it picks up to the player that it trusts, with the chance |
+| `fetch_kills` | none | The drops of each mob that the mob kills go to its owner |
+| `item_search` | `multiplier` (`1`), `prefer` (none) | A fox looks for items in the multiplier times 8 blocks, and it goes to the items of the tag first |
+| `steal_drops` | `radius` | The mob goes at once to an item that a player dropped in the radius, while its mouth is empty |
+| `berry_drop` | `count`, `chance` (`1`) | When the mob eats from a berry bush, more sweet berries drop |
+| `seed_spread` | `chance`, `radius` (`4`) | When the mob eats from a berry bush, it plants a new bush on a grass block in the radius, with the chance |
+| `den_cache` | none | Each morning, a fox leaves the item in its mouth at the bed of the player that it trusts |
+| `sleep_longer` | `hours` | A fox can sleep until the hours after dusk |
+| `light_sleep` | `radius` | A sleeping fox wakes when a player that it does not trust comes in the radius, also a player that sneaks |
+
+`crop_raid` also acts on the walks of a fox to a berry bush. For a fox, the
+owner is the nearest player in 32 blocks that it trusts.
+
+Changed type: `first_strike` takes `extra` (a damage that it adds before the
+multiplier), `any_target` (the first hit on any target counts, not only on a
+player), and `when`. Its `multiplier` is now optional, with the default 1.
 
 For an ocelot, the owner is the nearest player in 16 blocks that it trusts.
 
