@@ -614,6 +614,18 @@ public final class ModAttachments {
 	public static final AttachmentType<Long> UNDYING_AT =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("undying_at"), com.mojang.serialization.Codec.LONG);
 
+	/**
+	 * The last place of the owner of a mob, and the game time when the owner last moved. The game does not save them.
+	 */
+	public static final AttachmentType<net.minecraft.world.phys.Vec3> OWNER_POS = AttachmentRegistry.create(OriginOfSpawns.id("owner_pos"));
+	public static final AttachmentType<Long> OWNER_MOVED_AT = AttachmentRegistry.create(OriginOfSpawns.id("owner_moved_at"));
+
+	/**
+	 * The game time of the last heal and the last aura of the owner effects of a mob. The game does not save them.
+	 */
+	public static final AttachmentType<Long> OWNER_HEAL_AT = AttachmentRegistry.create(OriginOfSpawns.id("owner_heal_at"));
+	public static final AttachmentType<Long> OWNER_AURA_AT = AttachmentRegistry.create(OriginOfSpawns.id("owner_aura_at"));
+
 	private ModAttachments() {
 	}
 

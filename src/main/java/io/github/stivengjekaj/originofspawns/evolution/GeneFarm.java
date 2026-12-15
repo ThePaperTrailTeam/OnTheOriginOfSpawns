@@ -218,6 +218,9 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
+			ownerTick(mob, level);
+		}
 		if (mob.tickCount % 10 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.Scare.class::isInstance).map(GeneEffect.Scare.class::cast)
 					.forEach(scare -> scare(mob, level, scare));
@@ -1213,5 +1216,123 @@ public final class GeneFarm {
 			}
 		}
 		return count;
+	}
+
+	/**
+	 * Returns the owner of the mob: the owner of a tame mob, or for an ocelot that trusts players, the nearest player in
+	 * 16 blocks. Returns null for a mob with no owner.
+	 */
+	public static Player owner(Mob mob) {
+		if (mob instanceof net.minecraft.world.entity.TamableAnimal pet) {
+			return pet.getOwner() instanceof Player player ? player : null;
+		}
+		if (mob instanceof net.minecraft.world.entity.animal.feline.Ocelot ocelot
+				&& ((io.github.stivengjekaj.originofspawns.mixin.OcelotInvoker) ocelot).originofspawns$isTrusting()) {
+			return mob.level().getNearestPlayer(mob, 16.0);
+		}
+		return null;
+	}
+
+	/**
+	 * Runs the owner effects of the mob, two times each second.
+	 */
+	static void ownerTick(Mob mob, ServerLevel level) {
+		List<GeneEffect> effects = GeneEffects.of(mob).filter(effect -> effect instanceof GeneEffect.OwnerRegen
+				|| effect instanceof GeneEffect.OwnerAura || effect instanceof GeneEffect.NightWander).toList();
+		if (effects.isEmpty()) {
+			return;
+		}
+		Player owner = owner(mob);
+		if (owner == null || owner.level() != level) {
+			return;
+		}
+		trackOwnerMove(mob, owner, level.getGameTime());
+		for (GeneEffect effect : effects) {
+			if (effect instanceof GeneEffect.OwnerRegen regen) {
+				ownerRegen(mob, owner, regen, level.getGameTime());
+			} else if (effect instanceof GeneEffect.OwnerAura aura) {
+				ownerAura(mob, owner, level, aura);
+			} else if (effect instanceof GeneEffect.NightWander wander && mob.tickCount % 100 == 0
+					&& GeneCombat.test(mob, GeneEffect.When.NIGHT)) {
+				nightWander(mob, owner, wander);
+			}
+		}
+	}
+
+	/**
+	 * Keeps the time of the last move of the owner, for the effects that need a still owner.
+	 */
+	static void trackOwnerMove(Mob mob, Player owner, long time) {
+		net.minecraft.world.phys.Vec3 last = mob.getAttached(ModAttachments.OWNER_POS);
+		if (last == null || last.distanceToSqr(owner.position()) > 0.01) {
+			mob.setAttached(ModAttachments.OWNER_POS, owner.position());
+			mob.setAttached(ModAttachments.OWNER_MOVED_AT, time);
+		}
+	}
+
+	/**
+	 * Heals the owner in the radius each interval. A still regen needs an owner that did not move for 2 seconds.
+	 *
+	 * @return true if the owner healed now
+	 */
+	public static boolean ownerRegen(Mob mob, Player owner, GeneEffect.OwnerRegen regen, long time) {
+		if (owner.distanceTo(mob) > regen.radius()
+				|| regen.still() && time - mob.getAttachedOrElse(ModAttachments.OWNER_MOVED_AT, time) < 40L) {
+			return false;
+		}
+		Long last = mob.getAttached(ModAttachments.OWNER_HEAL_AT);
+		if (last != null && time - last < regen.intervalSeconds() * 20.0F) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.OWNER_HEAL_AT, time);
+		owner.heal(regen.amount());
+		return true;
+	}
+
+	/**
+	 * Gives the hostile mobs near the owner the status effect of the aura, one time each cooldown.
+	 *
+	 * @return the number of hostile mobs that got the effect
+	 */
+	public static int ownerAura(Mob mob, Player owner, ServerLevel level, GeneEffect.OwnerAura aura) {
+		long time = level.getGameTime();
+		Long last = mob.getAttached(ModAttachments.OWNER_AURA_AT);
+		if (owner.distanceTo(mob) > aura.ownerRange() || last != null && time - last < aura.cooldownSeconds() * 20.0F) {
+			return 0;
+		}
+		int count = 0;
+		for (Mob enemy : level.getEntitiesOfClass(Mob.class, owner.getBoundingBox().inflate(aura.radius()),
+				other -> other instanceof net.minecraft.world.entity.monster.Enemy && other.isAlive()
+						&& other.distanceTo(owner) <= aura.radius())) {
+			enemy.addEffect(new MobEffectInstance(aura.effect(), Math.round(aura.seconds() * 20.0F)), mob);
+			count++;
+		}
+		if (count > 0) {
+			mob.setAttached(ModAttachments.OWNER_AURA_AT, time);
+		}
+		return count;
+	}
+
+	/**
+	 * Sends a tame mob that does not sit to a random place near its owner, up to the blocks of its night wander.
+	 */
+	static void nightWander(Mob mob, Player owner, GeneEffect.NightWander wander) {
+		if (mob instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isOrderedToSit()
+				|| !(mob instanceof net.minecraft.world.entity.PathfinderMob walker)) {
+			return;
+		}
+		double angle = mob.getRandom().nextDouble() * Math.PI * 2.0;
+		double distance = wander.blocks() * (0.5 + mob.getRandom().nextDouble() * 0.5);
+		walker.getNavigation().moveTo(owner.getX() + Math.cos(angle) * distance, owner.getY(),
+				owner.getZ() + Math.sin(angle) * distance, 1.0);
+	}
+
+	/**
+	 * Gives the owner the wake effects of the cat, when the owner wakes up next to it.
+	 */
+	public static void onOwnerWakes(Mob cat, Player owner) {
+		GeneEffects.of(cat).filter(GeneEffect.WakeEffect.class::isInstance).map(GeneEffect.WakeEffect.class::cast)
+				.forEach(wake -> owner.addEffect(new MobEffectInstance(wake.effect(), Math.round(wake.seconds() * 20.0F),
+						wake.amplifier())));
 	}
 }

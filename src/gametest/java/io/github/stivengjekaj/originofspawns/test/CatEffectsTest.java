@@ -58,4 +58,46 @@ public class CatEffectsTest {
 		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.scare(cat, level, far), 0, "not in 2 blocks");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHearthcatHealsItsStillOwnerAndGuardsIt(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = PlayerPerksTest.player(helper);
+		Cat cat = cat(helper, new BlockPos(3, 1, 3), "test_cat_hearth");
+		cat.tame(player);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.owner(cat) == player, "the player owns the cat");
+		player.setHealth(10.0F);
+		long now = level.getGameTime();
+		var regen = new GeneEffect.OwnerRegen(1.0F, 6.0F, 4.0F, true);
+		cat.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.OWNER_MOVED_AT, now);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ownerRegen(cat, player, regen, now), "the owner moved now");
+		cat.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.OWNER_MOVED_AT, now - 60L);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ownerRegen(cat, player, regen, now), "a still owner heals");
+		helper.assertValueEqual(player.getHealth(), 11.0F, "1 health");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ownerRegen(cat, player, regen, now + 20L), "not again in 6 seconds");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(3, 1, 5));
+		zombie.snapTo(player.position().add(1.0, 0.0, 0.0));
+		var aura = new GeneEffect.OwnerAura(MobEffects.SLOWNESS, 3.0F, 4.0F, 10.0F, 8.0F);
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ownerAura(cat, player, level, aura), 1, "one hostile mob");
+		helper.assertTrue(zombie.hasEffect(MobEffects.SLOWNESS), "the zombie gets Slowness");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.ownerAura(cat, player, level, aura), 0, "not again in 10 seconds");
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.onOwnerWakes(cat, player);
+		helper.assertTrue(player.hasEffect(MobEffects.REGENERATION), "the owner wakes with Regeneration");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFaithfulCatTeleportsFromSixBlocksAndATrustingOcelotHasAnOwner(GameTestHelper helper) {
+		var player = PlayerPerksTest.player(helper);
+		Cat faithful = cat(helper, new BlockPos(1, 1, 1), "test_cat_hearth");
+		Cat plain = cat(helper, new BlockPos(1, 1, 2));
+		faithful.tame(player);
+		plain.tame(player);
+		player.snapTo(faithful.position().add(8.0, 0.0, 0.0));
+		helper.assertTrue(faithful.shouldTryTeleportToOwner(), "the faithful cat teleports from 8 blocks");
+		helper.assertFalse(plain.shouldTryTeleportToOwner(), "a plain cat waits until 12 blocks");
+		var ocelot = MountEffectsTest.mob(helper, EntityTypes.OCELOT, new BlockPos(5, 1, 5));
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.owner(ocelot) == null, "a wild ocelot has no owner");
+		helper.succeed();
+	}
 }

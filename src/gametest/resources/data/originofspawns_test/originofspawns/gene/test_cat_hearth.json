@@ -1,0 +1,10 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "owner_teleport", "blocks": 6 },
+		{ "type": "wake_effect", "effect": "minecraft:regeneration", "seconds": 30 }
+	],
+	"mutation_rate": 0
+}

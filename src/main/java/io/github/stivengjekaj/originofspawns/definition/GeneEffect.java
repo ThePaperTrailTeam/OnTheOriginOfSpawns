@@ -507,7 +507,12 @@ public sealed interface GeneEffect {
 			Map.entry("rider_protection", RiderProtection.CODEC),
 			Map.entry("rider_guard", RiderGuard.CODEC),
 			Map.entry("mount_lock", MountLock.CODEC),
-			Map.entry("scare", Scare.CODEC)
+			Map.entry("scare", Scare.CODEC),
+			Map.entry("owner_regen", OwnerRegen.CODEC),
+			Map.entry("owner_aura", OwnerAura.CODEC),
+			Map.entry("owner_teleport", OwnerTeleport.CODEC),
+			Map.entry("wake_effect", WakeEffect.CODEC),
+			Map.entry("night_wander", NightWander.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8843,6 +8848,91 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "scare";
+		}
+	}
+
+	/**
+	 * The owner of the mob heals the amount each interval while it is in the radius of the mob. With {@code still},
+	 * the owner must not move for 2 seconds. For an ocelot, the owner is a player near it that it trusts. Hearthcats:
+	 * 1 each 10, 8, 6 seconds in 4 blocks. Purr: 1 each 6 seconds in 3 blocks, still.
+	 */
+	record OwnerRegen(float amount, float intervalSeconds, float radius, boolean still) implements GeneEffect {
+		public static final MapCodec<OwnerRegen> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 20.0F).optionalFieldOf("amount", 1.0F).forGetter(OwnerRegen::amount),
+				Codec.floatRange(0.5F, 600.0F).fieldOf("interval_seconds").forGetter(OwnerRegen::intervalSeconds),
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 4.0F).forGetter(OwnerRegen::radius),
+				Codec.BOOL.optionalFieldOf("still", false).forGetter(OwnerRegen::still)
+		).apply(instance, OwnerRegen::new));
+
+		@Override
+		public String type() {
+			return "owner_regen";
+		}
+	}
+
+	/**
+	 * While the mob is in the owner range of its owner, each hostile mob that comes in the radius of the owner gets the
+	 * status effect, one time each cooldown. Spit Hiss: Slowness for 3 seconds, 4 blocks, each 10 seconds.
+	 */
+	record OwnerAura(Holder<MobEffect> effect, float seconds, float radius, float cooldownSeconds, float ownerRange)
+			implements GeneEffect {
+		public static final MapCodec<OwnerAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(OwnerAura::effect),
+				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(OwnerAura::seconds),
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 4.0F).forGetter(OwnerAura::radius),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 10.0F).forGetter(OwnerAura::cooldownSeconds),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("owner_range", 8.0F).forGetter(OwnerAura::ownerRange)
+		).apply(instance, OwnerAura::new));
+
+		@Override
+		public String type() {
+			return "owner_aura";
+		}
+	}
+
+	/**
+	 * A tame mob teleports to its owner from this many blocks. The vanilla distance is 12. Faithful: 6.
+	 */
+	record OwnerTeleport(float blocks) implements GeneEffect {
+		public static final MapCodec<OwnerTeleport> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(2.0F, 64.0F).fieldOf("blocks").forGetter(OwnerTeleport::blocks)
+		).apply(instance, OwnerTeleport::new));
+
+		@Override
+		public String type() {
+			return "owner_teleport";
+		}
+	}
+
+	/**
+	 * When the owner wakes up next to the cat on the bed, the owner gets the status effect. Bed Warmer: Regeneration
+	 * for 30 seconds.
+	 */
+	record WakeEffect(Holder<MobEffect> effect, float seconds, int amplifier) implements GeneEffect {
+		public static final MapCodec<WakeEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(WakeEffect::effect),
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(WakeEffect::seconds),
+				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(WakeEffect::amplifier)
+		).apply(instance, WakeEffect::new));
+
+		@Override
+		public String type() {
+			return "wake_effect";
+		}
+	}
+
+	/**
+	 * At night, a tame mob that does not sit wanders to places up to this many blocks from its owner. Gifters: 16, 12,
+	 * 8. Moonlit Gift: 16.
+	 */
+	record NightWander(float blocks) implements GeneEffect {
+		public static final MapCodec<NightWander> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(2.0F, 64.0F).fieldOf("blocks").forGetter(NightWander::blocks)
+		).apply(instance, NightWander::new));
+
+		@Override
+		public String type() {
+			return "night_wander";
 		}
 	}
 }
