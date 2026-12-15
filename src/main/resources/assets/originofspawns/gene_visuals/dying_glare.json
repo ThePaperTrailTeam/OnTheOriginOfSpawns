@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dying_glare_0.png",
-				"tint": "#E2C4BC"
+				"tint": "#D8A4A0"
 			}
 		},
 		{

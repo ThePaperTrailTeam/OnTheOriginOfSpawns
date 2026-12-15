@@ -191,12 +191,13 @@ def split_beam():
 
 
 def dying_glare():
-    # A bloodshot eye: the white of the eye turns a sore, pale pink, and thin,
-    # dark red veins run in from its ends toward the pupil.
-    sore = Mark("#E2C4BC")
+    # A bloodshot eye: the white of the eye turns a sore pink, darker than
+    # the white, and thin, dark red veins run in from its ends toward the
+    # pupil.
+    sore = Mark("#D8A4A0")
     vein = Mark("#9A3A3C")
     put_face(sore, EYE_WHITE)
-    put_face(vein, [(3, 5), (4, 6), (3, 7), (8, 5), (7, 6), (8, 7)])
+    put_face(vein, [(3, 5), (4, 6), (3, 7), (8, 5), (7, 6), (8, 7), (5, 5), (6, 7)])
     return [sore, vein]
 
 
@@ -517,23 +518,34 @@ def school_call():
 
 
 def shoal_ward():
-    blue = Mark("#2A70E0")
+    # Blue bands: deep blue bands go round the body, darker than the skin,
+    # so that they read by value. Each band breaks at uneven places.
+    blue = Mark("#1E4A9C")
+
+    def band(x, y):
+        if noise100(x, y, 6311) < 85:
+            blue.put((x, y), 215 + noise100(x, y, 6312) * 40 // 100)
     for x, y, f, col, row in pixels(SIDE_PLATE, ("right", "left")):
         if col in (2, 5, 8):
-            blue.put((x, y))
+            band(x, y)
     for x, y, f, col, row in pixels(FLAT_PLATE, ("top", "bottom")):
         if row in (2, 5, 8):
-            blue.put((x, y))
-    put(blue, SIDE_PLATE, ("front", "back"), rows=(2, 5, 8))
-    put(blue, CORE, ("back",), rows=(2, 5, 8))
+            band(x, y)
+    for x, y, f, col, row in pixels(SIDE_PLATE, ("front", "back")):
+        if row in (2, 5, 8):
+            band(x, y)
+    for x, y, f, col, row in pixels(CORE, ("back",)):
+        if row in (2, 5, 8):
+            band(x, y)
     return [blue]
 
 
 def pack_gaze():
-    # A blue eye, as the eyes of a shoal: the white of the eye turns a pale
-    # sea blue, darker at its ends.
-    pale = Mark("#BCD0DA")
-    deep = Mark("#7E9CB0")
+    # A blue eye, as the eyes of a shoal: the white of the eye turns a sea
+    # blue, darker than the white so that it reads by value, and darker at
+    # its ends.
+    pale = Mark("#98B8CC")
+    deep = Mark("#6A8AA2")
     put_face(pale, [(c, r) for c, r in EYE_WHITE if 4 <= c <= 7])
     put_face(deep, [(c, r) for c, r in EYE_WHITE if c in (3, 8)])
     return [pale, deep]

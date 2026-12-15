@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/shoal_ward_0.png",
-				"tint": "#2A70E0"
+				"tint": "#1E4A9C"
 			}
 		}
 	]
