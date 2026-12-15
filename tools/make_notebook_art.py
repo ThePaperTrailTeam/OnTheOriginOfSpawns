@@ -20,6 +20,8 @@ The script writes to textures/gui/notebook/:
   border of 4.
 - face/<species>.png: the face of each species, 16x16.
 - face/unknown/<species>.png: the gray silhouette of the face.
+- face/other_mod.png: the gray face of a mob of another mod. The mod has
+  no face for such a mob, so the export and the poster show this face.
 
 The art follows design/art-guidelines.md: no pure black or pure white,
 shadows move toward purple, lights move toward yellow, and each surface
@@ -582,7 +584,35 @@ def write_faces():
         face.save(os.path.join(OUT, "face", species + ".png"))
         silhouette(face).save(os.path.join(OUT, "face", "unknown", species + ".png"))
         faces[species] = face
+    other_mod_face().save(os.path.join(OUT, "face", "other_mod.png"))
     return faces
+
+
+# The gray face of a mob of another mod: a plain block head with two eyes
+# and a mouth, at 2 times. "L" is the light edge, "M" the face, "D" the
+# shadow edge, "E" the eyes and the mouth.
+OTHER_MOD_FACE = [
+    "LLLLLLLM",
+    "LMMMMMMD",
+    "LMMMMMMD",
+    "LEEMMEED",
+    "LMMMMMMD",
+    "LMMEEMMD",
+    "LMMMMMMD",
+    "MDDDDDDD",
+]
+
+
+def other_mod_face():
+    """Return the gray face of a mob of another mod, with a soft noise."""
+    gray = (142, 140, 138)
+    colors = {"L": shade(gray, 22), "M": gray, "D": shade(gray, -26), "E": shade(gray, -82)}
+    rng = random.Random(4100)
+    image = Image.new("RGBA", (8, 8), (0, 0, 0, 0))
+    for y, row in enumerate(OTHER_MOD_FACE):
+        for x, ch in enumerate(row):
+            image.putpixel((x, y), shade(colors[ch], rng.uniform(-5, 5)) + (255,))
+    return fit_face(image)
 
 
 def nine_slice(source, border, width, height):
