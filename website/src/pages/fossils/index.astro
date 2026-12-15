@@ -1,0 +1,283 @@
+---
+// Fossils and the museum, as a player meets them: where to brush, the lost
+// fossils, the museum and its curator, the specimen jar, the sets, the
+// sequencer, and the lab. The numbers, the recipes, and the trades come from
+// the Java constants and the data files through site.json. The pictures come
+// from the game.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Status from "../../components/Status.astro";
+import Recipe from "../../components/Recipe.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const m = site.museum;
+const ms = m.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const shot = (f) => url(`shots/museum/${f}.jpg`);
+const pct = (x) => `${Math.round(x * 100)}%`;
+const recipe = Object.fromEntries(m.recipes.map((r) => [r.id, r]));
+const fossilName = Object.fromEntries(m.fossilNames.map((f) => [f.kind, f.name]));
+---
+<Layout title="Fossils and the museum" description="Fossils, the museum, the curator, the specimen jar, the sequencer, and the lab in On the Origin of Spawns: where to find them and what to do with them.">
+  <PageHeader eyebrow="The world" title="Fossils and the museum">
+    Your world keeps a record of its mobs. Brush the past out of the sand, show it in a museum, read its genes, and bring a lost family back to life.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <ol class="route" aria-label="Fossils, step by step">
+      <li><a href="#brush"><span class="n">1</span>Brush fossils</a></li>
+      <li><a href="#museum"><span class="n">2</span>Find a museum</a></li>
+      <li><a href="#sets"><span class="n">3</span>Fill a set</a></li>
+      <li><a href="#sequencer"><span class="n">4</span>Read the genes</a></li>
+      <li><a href="#lab"><span class="n">5</span>Revive the past</a></li>
+    </ol>
+
+    <section class="part" id="record">
+      <h2>The fossil record</h2>
+      <div class="prose wide">
+        <p>The world writes down its mobs as they evolve. Each fossil that you find comes from this record, so it shows a mob that really lived in your world.</p>
+        <ul>
+          <li><strong>Each {m.commonDays} days</strong>, the record keeps the typical mob of each gene pool: its most common genes and its family.</li>
+          <li><strong>When a species goes extinct</strong> in a group of biomes, the record keeps its last pool. This gives a <strong>{fossilName.last}</strong>, "the last of its kind here".</li>
+          <li><strong>When a mass extinction strikes</strong>, the record keeps each species of that group of biomes. This gives a <strong>{fossilName.boundary}</strong>, "from a mass extinction".</li>
+        </ul>
+        <p>A new world has a short record. The longer you play, the more there is to find.</p>
+      </div>
+    </section>
+
+    <section class="part" id="brush">
+      <h2>1. Where to brush</h2>
+      <div class="two">
+        <div class="prose">
+          <p>Use a <strong>brush</strong> on suspicious sand and suspicious gravel, as you do for vanilla archaeology.</p>
+          <ul>
+            <li><strong>Fossil beds</strong> always hold a fossil. They are a few blocks of suspicious sand or gravel under the surface:
+              <ul>
+                <li>in deserts and badlands, 2 to 12 blocks down,</li>
+                <li>under beaches, 1 to 4 blocks down,</li>
+                <li>in the floor of rivers, 1 to 2 blocks down,</li>
+                <li>under the beach of each isle of the <a href={url("voyage/#galapagos")}>Galapagos</a>, 1 to 3 blocks down.</li>
+              </ul>
+            </li>
+            <li><strong>Vanilla sites</strong>: desert pyramids, desert wells, trail ruins, and ocean ruins. Here 1 block in {m.vanillaOneIn} gives a fossil in place of its usual loot.</li>
+          </ul>
+          <p><strong>Deeper is older.</strong> Near the surface, most fossils are young. Under y 0, most are from the first days of the world. A Last or a Boundary fossil comes up 2 times as often as a common fossil of the same age.</p>
+          <p>A fossil comes from the record of the place where you brush it. Brush in a desert and you find mobs of the hot biomes. Brush on an isle of the Galapagos and you find the mobs of that isle.</p>
+        </div>
+        <div class="prose">
+          <h3>Read a fossil</h3>
+          <p>The name of a fossil tells its species and its kind:</p>
+          <ul class="names">
+            <li><span class="fossil">{fossilName.common}</span> a typical mob of its day</li>
+            <li><span class="fossil">{fossilName.last}</span> the last of its kind in that place</li>
+            <li><span class="fossil">{fossilName.boundary}</span> from a mass extinction</li>
+            <li><span class="fossil lost">{fossilName.lost}</span> its family is gone today</li>
+          </ul>
+          <p>The tooltip gives the day, the place, and the family. The genes show only after a <a href="#sequencer">sequencer</a> reads the fossil.</p>
+          <h3 id="lost">Lost fossils</h3>
+          <p>A fossil is <strong>lost</strong> when the family that it shows is gone from its place today: no gene of that family is at {pct(m.lostFrequency)} or more in the pool, or the species is extinct there. A lost fossil has a <strong>gold name</strong>.</p>
+          <p>The game checks this in your inventory. A fossil can become lost, and it can stop being lost if the family comes back.</p>
+          <p>Lost fossils are worth the most: curators pay more for them, and only a lost fossil can <a href="#restore">restore</a> a family.</p>
+        </div>
+      </div>
+      <div class="two second">
+        <div class="prose">
+          <h3>The Fossils chapter</h3>
+          <p>The notebook gets a <strong>Fossils</strong> chapter when you pick up your first fossil. It lists each fossil that you found, by species, with its day, its place, and its family. A lost family gets its own line.</p>
+          <p>A fossil that a sequencer read shows its genes here too. Other fossils say "Not yet sequenced".</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-fossils")} alt="The Fossils chapter of the notebook: a list of zombie and skeleton fossils with their days, places, and families" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 1.</span> The Fossils chapter of the notebook.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="museum">
+      <h2>2. The museum</h2>
+      <div class="two">
+        <div class="prose">
+          <p><strong>Where:</strong> about 1 plains, savanna, or taiga village in 8 has a museum. It is a stone and wood hall of 15 by 14 blocks, with its door to the street.</p>
+          <p class="note">Desert and snowy villages have no museum yet. A smaller museum for them comes in a later release.</p>
+          <p><strong>Inside:</strong></p>
+          <ul>
+            <li>10 display cases. 2 of them already hold a fossil from the record of the place.</li>
+            <li>The empty case of the curator, next to a lectern with a book.</li>
+            <li>The bones of an unknown beast on a base with a sign.</li>
+            <li>A storage room with a chest.</li>
+          </ul>
+          <p>The 2 fossils in the cases are a free look at the past of the place. Take them, or leave them for the set.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("museum-outside")} alt="A museum of stone bricks and dark oak in a plains village, seen from the street" width="1280" height="720" loading="lazy" />
+          <figcaption><span class="no">Fig. 2.</span> The museum of a plains village.</figcaption>
+        </figure>
+      </div>
+      <figure class="plate full">
+        <img src={shot("museum-hall")} alt="The hall of the museum: rows of glass display cases with mobs in the colors of bone, and the bones of a large beast in the middle" width="1280" height="720" loading="lazy" />
+        <figcaption><span class="no">Fig. 3.</span> The hall, with full cases. A case shows its mob in the colors of bone.</figcaption>
+      </figure>
+
+      <div class="two second" id="cases">
+        <div class="prose">
+          <h3>Display cases</h3>
+          <p>Use a fossil or a full specimen jar on an empty case to put it in. Use the case with an empty hand to take it out.</p>
+          <ul>
+            <li>A case with a fossil shows the mob of the fossil, in the colors of bone.</li>
+            <li>A case with a jar shows the live mob, and it turns slowly.</li>
+            <li>Hold the notebook and look at a full case from 6 blocks or less. The mob info panel shows its label: the name, the day, the place, and the family. A sequenced fossil also shows its genes.</li>
+            <li>A comparator reads a case: 15 for a lost fossil, 10 for a fossil, 5 for a jar, and 0 for an empty case.</li>
+          </ul>
+          <p><strong>Craft a display case:</strong></p>
+          <Recipe r={recipe.display_case} />
+        </div>
+        <div>
+          <figure class="plate">
+            <img src={shot("museum-case")} alt="A glass display case on a dark oak base with a zombie fossil in it" width="1280" height="720" loading="lazy" />
+            <figcaption><span class="no">Fig. 4.</span> A case with a fossil.</figcaption>
+          </figure>
+          <figure class="plate">
+            <img src={shot("museum-case-label")} alt="The mob info panel in the top left: Zombie Fossil, day 25, the temperate biomes, no genes" width="1280" height="720" loading="lazy" />
+            <figcaption><span class="no">Fig. 5.</span> Hold the notebook and look at a case to read its label. This fossil is not sequenced, so the label shows no genes.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="two second" id="jar">
+        <div class="prose">
+          <h3>The specimen jar</h3>
+          <p>The jar catches a small mob, as a bucket catches an axolotl. The mob does not die, so it keeps all its genes, and no gene pool counts it as dead.</p>
+          <ul>
+            <li>Use the jar on a mob to catch it. The mob must be {m.jarSize} block wide and high or less. A baby counts with the size of its adult.</li>
+            <li>It does not take a boss, a player, a hostile mob that hunts you, or a pet of another player.</li>
+            <li>Fill the jar with water first to catch a water mob, as a fish or a tadpole.</li>
+            <li>Use a full jar on a block to let the mob out. It comes out with all its data.</li>
+            <li>Sneak and use the jar on the top of a block to put the jar down as a block.</li>
+          </ul>
+          <p>The tooltip of a full jar gives the family of the mob, and the day and the place of the catch.</p>
+          <p><strong>Craft a specimen jar:</strong></p>
+          <Recipe r={recipe.specimen_jar} />
+        </div>
+        <figure class="plate">
+          <img src={shot("museum-bench")} alt="A sequencer, a display case with a fossil, and a lab on a stone floor, with three specimen jars put down as blocks in front" width="1280" height="720" loading="lazy" />
+          <figcaption><span class="no">Fig. 6.</span> From left to right: the sequencer, a case, and the lab. In front: 3 jars put down as blocks. To show the mob of a jar, put the jar in a case.</figcaption>
+        </figure>
+      </div>
+
+      <div class="prose wide second" id="curator">
+        <h3>The curator</h3>
+        <p>A <a href={url("royal-society/")}>Naturalist</a> villager takes an empty display case in {m.curatorRange} blocks of its desk as a second job site. Then it is also a <strong>curator</strong>. It keeps its desk, its level, and its other trades, and it adds the curator trades.</p>
+        <p>The museum has a lectern and an empty case for this. Bring a Naturalist to a village with a museum, or put a desk and an empty case in your own building.</p>
+        <table class="trades">
+          <thead><tr><th>Level</th><th>You give</th><th>You get</th></tr></thead>
+          <tbody>
+            {m.curatorTrades.flatMap((l) => l.trades.map((tr, i) => (
+              <tr><td>{i === 0 ? l.level : ""}</td><td>{tr.wants}</td><td>{tr.gives}</td></tr>
+            )))}
+            <tr><td>5</td><td>20 emeralds</td><td>Rare field notes of a species of each <a href="#sets">full set</a></td></tr>
+          </tbody>
+        </table>
+        <p class="muted small">A rare fossil is a Last fossil, a Boundary fossil, or a lost fossil. A lost fossil also pays for a rare fossil.</p>
+      </div>
+    </section>
+
+    <section class="part" id="sets">
+      <h2>3. Sets</h2>
+      <div class="prose wide">
+        <p>A <strong>set</strong> is fossils of one species from one place, with {m.setFamilies} or more different major families. For example: a horde zombie, a tank zombie, and a stalker zombie, all from the temperate biomes.</p>
+        <ul>
+          <li>Put the fossils of the set in display cases in {m.galleryRange} blocks of the case of a curator. That is the gallery of the curator.</li>
+          <li>When a set is full for the first time, each player in 32 blocks gets the advancement <strong>{m.advancement.title}</strong>.</li>
+          <li>The world history of the notebook gets a line for the set.</li>
+          <li>The curator gets a master trade: rare field notes of that species. It keeps the trades of the last {m.masterSpecies} sets.</li>
+        </ul>
+        <p>Fossils from far apart in time often show different families. Brush deep and near the surface to fill a set fast.</p>
+      </div>
+    </section>
+
+    <section class="part" id="sequencer">
+      <h2>4. The sequencer</h2>
+      <div class="two">
+        <div class="prose">
+          <p>The sequencer reads the genes of a mob from an item and writes them into your notebook.</p>
+          <ul>
+            <li>It reads a <strong>fossil</strong>, a <strong>full specimen jar</strong>, or a <strong>mob drop with genes</strong>.</li>
+            <li>Each read takes {m.readSeconds} seconds and 1 redstone dust.</li>
+            <li>A fossil and a jar come back out. A fossil gets the sequenced mark, so its tooltip shows the genes. A mob drop is used up.</li>
+            <li>You get the page of each gene, and the family page of the mob. The action bar names the species and the family.</li>
+          </ul>
+          <p><strong>Mob drops with genes:</strong> when a mob with genes dies, 1 drop in {Math.round(1 / m.dropChance)} carries its genes. Its tooltip says so. This is a fast way to learn the genes of a mob that you kill often.</p>
+          <p><strong>Hoppers:</strong> put items in from the top, redstone from the sides, and take the results from the bottom.</p>
+          <p><strong>Craft a sequencer:</strong></p>
+          <Recipe r={recipe.sequencer} />
+        </div>
+        <figure class="plate">
+          <img src={shot("screen-sequencer")} alt="The screen of the sequencer with a fossil in the input slot, redstone dust, and the progress of the read" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 7.</span> The sequencer reads a lost zombie fossil.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="lab">
+      <h2>5. The lab</h2>
+      <div class="two">
+        <div class="prose">
+          <p>The lab brings the past back. It has two modes. A run takes {m.labMinutes} minutes. You pay when the run starts, and you lose the payment if you take the fossil out during the run.</p>
+          <h3>Revive</h3>
+          <p>Put in a fossil and {m.labEmeralds} emeralds. The lab makes a <strong>spawn egg of that exact mob</strong>, with the genes and the family of the fossil. A finch also gets the beak and the color of the fossil. The fossil stays.</p>
+          <p>A mob from a revived egg has a <strong>"Revived"</strong> mark in the mob info panel. The lab does not take boss fossils.</p>
+          <h3 id="restore">Restore</h3>
+          <p>Put in a <a href="#lost">lost fossil</a>, {m.labEmeralds} emeralds, and a nether star. The lab puts the genes of the fossil back into the gene pool of its place: each gene goes up to {pct(m.restoreLevel)} or more. If the species was extinct there, it comes back. Each player gets a message, and the world history gets a line. The fossil is used up.</p>
+          <p class="note">The game rule <code>lab_revival</code> turns Restore off. Revive still works.</p>
+          <p><strong>Craft a lab:</strong></p>
+          <Recipe r={recipe.lab} />
+        </div>
+        <figure class="plate">
+          <img src={shot("screen-lab")} alt="The screen of the lab with a fossil, emeralds, and a nether star, the Revive and Restore buttons, and the progress of the run" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 8.</span> The lab with a lost fossil. Choose Revive or Restore.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="advancements">
+      <h2>Advancement</h2>
+      <ul class="advs">
+        <li><strong>{m.advancement.title}</strong><span>{m.advancement.description}</span></li>
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .route { list-style: none; padding: 0; margin: var(--s-5) 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); font-family: var(--font-caps); }
+  .route a { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .route .n { display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border: 1px solid var(--border-strong); border-radius: 50%; }
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .second { margin-top: var(--s-7); }
+  .prose.wide { max-width: var(--measure); }
+  .prose li + li { margin-top: var(--s-2); }
+  .prose h3 + p { margin-top: var(--s-2); }
+  .prose h3:not(:first-child) { margin-top: var(--s-5); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .plate + .plate { margin-top: var(--s-4); }
+  .plate.full { margin-top: var(--s-6); }
+  .note { padding: var(--s-3) var(--s-4); background: var(--surface); border: 1px solid var(--border); }
+  .names { list-style: none; padding: 0; }
+  .names li { display: grid; grid-template-columns: 13em 1fr; gap: var(--s-3); margin: 0; }
+  .fossil { font-family: var(--font-caps); }
+  .fossil.lost { color: #b8860b; }
+  .trades { border-collapse: collapse; margin: var(--s-4) 0 var(--s-2); width: 100%; }
+  .trades th, .trades td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  .advs { list-style: none; padding: 0; display: grid; gap: var(--s-2); max-width: var(--measure); }
+  .advs li { display: grid; grid-template-columns: 22em 1fr; gap: var(--s-3); margin: 0; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .advs li, .names li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
+</style>
