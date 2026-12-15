@@ -1,0 +1,7 @@
+{
+	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "air_speed", "multiplier": 2.6 }],
+	"mutation_rate": 0
+}

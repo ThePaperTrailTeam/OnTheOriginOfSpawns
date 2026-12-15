@@ -81,4 +81,15 @@ public class HorseEffectsTest {
 		helper.assertTrue(plainRider.getHealth() < plainRider.getMaxHealth(), "the rider of a plain horse takes fall damage");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aCleanJumpHorsePushesHarderInTheAir(GameTestHelper helper) {
+		Horse clean = horse(helper, new BlockPos(2, 1, 2), "test_horse_clean");
+		Horse plain = horse(helper, new BlockPos(5, 1, 5));
+		float cleanAir = ((io.github.stivengjekaj.originofspawns.mixin.LivingEntityInvoker) clean).originofspawns$flyingSpeed();
+		float plainAir = ((io.github.stivengjekaj.originofspawns.mixin.LivingEntityInvoker) plain).originofspawns$flyingSpeed();
+		helper.assertTrue(Math.abs(cleanAir - 2.6F * plainAir) < 1.0E-4,
+				"the push in the air is 2.6 times as strong: " + cleanAir + " to " + plainAir);
+		helper.succeed();
+	}
 }

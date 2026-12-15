@@ -495,7 +495,8 @@ public sealed interface GeneEffect {
 			Map.entry("dawn_call", DawnCall.CODEC),
 			Map.entry("attribute_after", AttributeAfter.CODEC),
 			Map.entry("rear_chance", RearChance.CODEC),
-			Map.entry("rider_fall", RiderFall.CODEC)
+			Map.entry("rider_fall", RiderFall.CODEC),
+			Map.entry("air_speed", AirSpeed.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8591,6 +8592,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "rider_fall";
+		}
+	}
+
+	/**
+	 * Multiplies the push of the mob in the air. A ridden horse pushes with a tenth of its speed in the air, so it slows
+	 * down in a jump. A multiplier of 2.6 keeps the speed that it has on the ground. Clean Jump: 2.6.
+	 */
+	record AirSpeed(float multiplier) implements GeneEffect {
+		public static final MapCodec<AirSpeed> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(AirSpeed::multiplier)
+		).apply(instance, AirSpeed::new));
+
+		@Override
+		public String type() {
+			return "air_speed";
 		}
 	}
 }

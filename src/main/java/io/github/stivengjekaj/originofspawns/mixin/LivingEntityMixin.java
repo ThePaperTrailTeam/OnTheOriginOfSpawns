@@ -244,6 +244,22 @@ public abstract class LivingEntityMixin {
 	}
 
 	/**
+	 * An air speed gene multiplies the push of the mob in the air.
+	 */
+	@Inject(method = "getFlyingSpeed", at = @At("RETURN"), cancellable = true)
+	private void originofspawns$airSpeed(CallbackInfoReturnable<Float> info) {
+		LivingEntity self = (LivingEntity) (Object) this;
+		if (!self.hasAttached(ModAttachments.GENES)) {
+			return;
+		}
+		double multiplier = GeneEffects.of(self).filter(GeneEffect.AirSpeed.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.AirSpeed) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		if (multiplier != 1.0) {
+			info.setReturnValue((float) (info.getReturnValueF() * multiplier));
+		}
+	}
+
+	/**
 	 * A breath gene makes the mob lose its air more slowly: a part of the air losses do not happen.
 	 */
 	@Inject(method = "decreaseAirSupply", at = @At("RETURN"), cancellable = true)

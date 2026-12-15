@@ -87,6 +87,7 @@
 		"LargeFireballMixin",
 		"LavaFluidMixin",
 		"LeapAtTargetGoalMixin",
+		"LivingEntityInvoker",
 		"LivingEntityMixin",
 		"LlamaAccessor",
 		"LlamaHurtByTargetGoalMixin",
