@@ -1,6 +1,7 @@
 package io.github.stivengjekaj.originofspawns.test;
 
 import java.util.List;
+import java.util.Map;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
@@ -28,6 +29,9 @@ public class DawnTest {
 	@GameTest(environment = DAWN, maxTicks = 200)
 	public void eachDayOfTheClockRunsTheDawnOnce(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
+		// The dawns of the test change the pools of the world. The test puts the pools back at the end, so that the tests
+		// of the next batches roll the same genes as before.
+		BEFORE.set(snapshot(GenePools.get(server)));
 		GenePools.get(server).setFrequency(SPECIES, BiomeCategory.END, GENE, 0.5F);
 		// The clock of the test environment stands still. The count of frozen ticks starts at 0, so that no frozen
 		// day starts before the last step.
@@ -90,8 +94,28 @@ public class DawnTest {
 			helper.assertValueEqual(server.overworld().getOverworldClockTime(), clock, "the clock stands still");
 			assertDay(helper, start + 1L, "after 24000 ticks with a frozen clock");
 			helper.assertTrue(GenePools.get(server).frozenTicks() < 24000L, "the frozen count starts again");
+			restore(GenePools.get(server), BEFORE.get());
 			helper.succeed();
 		});
+	}
+
+	private static final java.util.concurrent.atomic.AtomicReference<Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>>>
+			BEFORE = new java.util.concurrent.atomic.AtomicReference<>(Map.of());
+
+	private static Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>> snapshot(GenePools pools) {
+		Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>> copy = new java.util.HashMap<>();
+		pools.pools().forEach((species, categories) -> categories.forEach(category -> copy
+				.computeIfAbsent(species, ignored -> new java.util.EnumMap<>(BiomeCategory.class))
+				.put(category, Map.copyOf(pools.pool(species, category)))));
+		return copy;
+	}
+
+	private static void restore(GenePools pools, Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>> before) {
+		pools.pools().forEach((species, categories) -> categories.forEach(category -> {
+			Map<Identifier, Float> old = before.getOrDefault(species, Map.of()).getOrDefault(category, Map.of());
+			java.util.List.copyOf(pools.pool(species, category).keySet()).forEach(gene -> pools.setFrequency(species, category, gene,
+					old.getOrDefault(gene, 0.0F)));
+		}));
 	}
 
 	private static void assertDay(GameTestHelper helper, long expected, String when) {
