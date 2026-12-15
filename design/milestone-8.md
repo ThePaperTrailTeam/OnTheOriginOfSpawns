@@ -20,7 +20,9 @@ off, and a parasite moves through the crowded mob farm.
   Examples: wolves and skeletons, foxes and chickens, axolotls and tropical
   fish, iron golems and zombies, cats and creepers that flee.
 - In an arms race, for as long as the kills go on:
-  - The killer genes and the prey counter genes rise two times faster.
+  - The killer genes rise 3 selection steps at each kill of the race, 12
+    times the normal step of a mob kill.
+  - The prey genes that counter `predator` count each death 2 times.
   - All players get a message when it starts:
     "An arms race starts in the cold biomes: wolves against skeletons."
 - The notebook has an "Arms races" page. It shows each race, the genes of
