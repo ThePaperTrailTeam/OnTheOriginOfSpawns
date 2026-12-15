@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/allay.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/shard_saver_0.png",
+				"tint": "#9060D8"
+			}
+		}
+	]
+}

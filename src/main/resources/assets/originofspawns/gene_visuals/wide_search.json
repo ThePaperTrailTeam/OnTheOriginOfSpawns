@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/allay.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_search_0.png",
+				"tint": "#FFFFFF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_search_1.png",
+				"tint": "#B8F0FF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_search_2.png",
+				"tint": "#1E3C9A"
+			}
+		}
+	]
+}

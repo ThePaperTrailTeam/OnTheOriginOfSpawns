@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/allay.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sky_escape_0.png",
+				"tint": "#1E3C9A"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/sky_escape_1.png",
+				"tint": "#4A6ACC"
+			},
+			"order": -1
+		}
+	]
+}

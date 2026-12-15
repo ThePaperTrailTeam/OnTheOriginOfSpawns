@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/allay.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/twin_chime_0.png",
+				"tint": "#7A50C8"
+			}
+		}
+	]
+}
