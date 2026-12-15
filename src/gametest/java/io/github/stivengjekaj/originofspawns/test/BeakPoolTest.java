@@ -107,4 +107,33 @@ public class BeakPoolTest {
 		helper.assertValueEqual(loaded.isle("test_cactus").orElseThrow().kind(), IsleKind.CACTUS, "the isle comes back");
 		helper.succeed();
 	}
+
+	/**
+	 * Playtest P9.2: each isle gets its own beaks in a few days. 20 hunger deaths a day on each isle, for 5 days,
+	 * with the decay of each dawn.
+	 */
+	@GameTest
+	public void eachIsleDriftsToItsOwnBeaksInAFewDays(GameTestHelper helper) {
+		BeakPools pools = new BeakPools();
+		Map<IsleKind, BeakShares> isles = new EnumMap<>(IsleKind.class);
+		for (IsleKind kind : IsleKind.values()) {
+			isles.put(kind, pools.isle("test_" + kind.getSerializedName(), kind));
+		}
+		for (int day = 0; day < 5; day++) {
+			for (int death = 0; death < 20; death++) {
+				isles.forEach((kind, shares) -> shares.select(java.util.Arrays.stream(Beak.values())
+						.filter(beak -> beak.fits(kind)).toList(), BeakPools.ISLE_SPEED));
+			}
+			pools.daily();
+		}
+		helper.assertTrue(isles.get(IsleKind.ROCK).share(Beak.VAMPIRE) > BeakPools.start(IsleKind.ROCK).share(Beak.VAMPIRE),
+				"the rock isle gets more vampire beaks");
+		helper.assertTrue(isles.get(IsleKind.CACTUS).share(Beak.CACTUS) > BeakPools.start(IsleKind.CACTUS).share(Beak.CACTUS),
+				"the cactus isle gets more cactus beaks");
+		float scrub = isles.get(IsleKind.SCRUB).share(Beak.WARBLER) + isles.get(IsleKind.SCRUB).share(Beak.TREE);
+		helper.assertTrue(scrub > 0.7F, "the scrub isle gets more warbler and tree beaks: " + scrub);
+		helper.assertTrue(isles.get(IsleKind.SCRUB).share(Beak.VAMPIRE) < isles.get(IsleKind.ROCK).share(Beak.VAMPIRE),
+				"the isles are not the same");
+		helper.succeed();
+	}
 }
