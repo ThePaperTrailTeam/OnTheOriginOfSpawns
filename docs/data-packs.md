@@ -157,7 +157,7 @@ Times are in seconds, and distances are in blocks.
 | `damage_from_front` | `multiplier`, `hits` (`any`) | Multiplies the damage from an attacker in front of the mob |
 | `damage_from_enchantment` | `enchantment`, `multiplier` | Multiplies the damage from a weapon with the enchantment, for example `minecraft:smite` |
 | `reassemble` | `seconds` (`3`), `health` (`0.5`) | One time in its life, the mob falls apart in place of its death, and stands up again after `seconds` with this part of its health. While it is down, only a weapon with Smite hurts it, and a Smite hit stops the return |
-| `thorns` | `damage` | An attacker that hits the mob in melee takes this damage |
+| `thorns` | `damage`, `when` (`always`), `attackers` (all) | An attacker that hits the mob in melee takes this damage. With `attackers`, only the mobs of the list take it |
 | `heal_once` | `threshold` (`0.5`), `amount` (none) | One time in its life, the mob heals when its health drops under this part of its maximum. With `amount`, it heals that much health. With no `amount`, it heals to full health |
 | `swim_vertical` | `down` (`1`), `up` (`1`) | In water, the mob sinks faster with a `down` above 1, and swims up slower with an `up` under 1 |
 
@@ -251,7 +251,7 @@ The states for `when` are:
 | `off_camel_sand` | The mob does not stand on a block of the tag `#originofspawns:camel_sand` |
 | `desert` | The mob is in a desert or a badlands biome |
 | `flat_ground` | The mob stands on the ground, and the four blocks next to the block under it are solid: it is not on an edge or a perch |
-| `fleeing` | The mob panics, or it runs from a mob or a player that it avoids |
+| `fleeing` | The mob panics, or it runs from a mob or a player that it avoids. A villager in its panic activity flees |
 | `not_fleeing` | The mob does not flee |
 | `fits_color` | The color of the rabbit fits the biome: white in a biome of white rabbits, gold in a biome of gold rabbits, an other color in an other biome. A mob that is not a rabbit does not fit |
 | `not_fits_color` | The color of the rabbit does not fit the biome |
@@ -278,6 +278,10 @@ The states for `when` are:
 | `angry` | The mob has a target, or it is angry at a mob in its brain |
 | `cold_ocean` | The mob is in a cold, a frozen, or a deep ocean |
 | `warm_ocean` | The mob is in a warm or a lukewarm ocean |
+| `in_village` | The mob is in a village: near a bed, a workstation, or a bell that a villager uses |
+| `near_raid` | An active raid is at the position of the mob |
+| `no_raid_near` | No active raid is at the position of the mob |
+| `under_roof` | A block above the mob hides the sky |
 
 #### Hits
 
@@ -348,7 +352,7 @@ The states for `when` are:
 | `translucent` | `max_light` (`7`), `opacity` (`0.1`), `blocks` (none), `night_only` (`false`), `when` (`always`), `also` (`always`) | The client draws the mob translucent at this light level or lower. With `blocks`, only while its feet or its eyes are in a block of this tag. With `night_only` (`false`), only while it is dark outside. With `when` (`always`) and `also` (`always`), only while both states are true. Other mobs still see it |
 | `glowing` | `when` (`always`) | The mob glows while the state is true, so that players see it through walls |
 | `aura` | `effect`, `amplifier` (`0`), `radius`, `interval_seconds` (`2`), `particles` (`false`), `in_water_only` (`false`), `seconds` (none), `allies` (`false`), `when` (`always`) | While the state is true, gives a status effect to the players near the mob. The effect lasts `seconds`, or until the next renewal when there is no `seconds`. With `in_water_only`, only the players in water get it. With `allies`, the mobs of its species get it instead of the players |
-| `ignored_by` | `mobs` | Mobs of these types do not target the mob |
+| `ignored_by` | `mobs`, `when` (`always`) | Mobs of these types do not target the mob while the state is true |
 | `see_invisible` | `radius` | The mob sees invisible entities in the radius as if they were visible |
 | `sneak_blind` | `radius` | The mob does not see a sneaking entity farther than the radius |
 | `lure` | `radius` (`6`), `reset_seconds` (`20`), `multiplier` (`2`) | A light hangs in front of the mob. When a player comes into the radius, the light goes out, and the next hit does more damage. The light shows again after `reset_seconds` with no player near |
@@ -963,7 +967,7 @@ player).
 | `kill_gift` | none | When the mob kills a mob at night, it keeps one drop of it. Its next morning gift is that drop |
 | `strike_from_above` | `extra`, `min_height` (`0.25`) | A hit in the air, from this height or more above the victim, does the extra damage |
 | `rest_rate` | `multiplier` | A cat rests on a bed, a chest, or a furnace this many times as often |
-| `flee_range` | `later` (`0`), `max` (`64`), `from_players` (`true`) | The mob runs from what it avoids only in the vanilla distance minus `later`, and not farther than `max`. With `from_players` false, it does not run from players |
+| `flee_range` | `later` (`0`), `max` (`64`), `from_players` (`true`), `mobs` (all) | The mob runs from what it avoids only in the vanilla distance minus `later`, and not farther than `max`. With `from_players` false, it does not run from players. With `mobs`, the effect acts only on the mobs of the list. For a villager, it acts on the zombies and the raiders that it runs from |
 | `crop_raid` | `multiplier` | A rabbit eats carrot crops this many times as often |
 | `conspicuous` | `multiplier`, `hunters` (the wolf), `chance` (`0.1`), `when` (`always`) | Each second, a hunter with no target that sees the mob out of its follow range, but in the multiplier times that range, targets it with the chance |
 | `dig_in` | `seconds`, `cooldown_seconds` (`30`) | When the mob flees on a block of `#originofspawns:warren_ground` and a mob targets it, the mobs lose it, and no mob targets it for the seconds |
@@ -1010,7 +1014,7 @@ player).
 | `roll_time` | `multiplier` | An armadillo stays rolled up this many times as long after the danger goes |
 | `roll_delay` | `seconds` | An armadillo needs this many seconds more to roll up |
 | `bug_lick` | `mobs`, `radius`, `damage` | The mob goes to the mobs in the radius and hits them, one time each second |
-| `mob_aura` | `mobs`, `effect`, `seconds`, `radius` | The mobs in the radius get the effect, each second |
+| `mob_aura` | `mobs`, `effect`, `seconds`, `radius`, `interval_seconds` (`1`), `when` (`always`) | While the state is true, the mobs in the radius get the effect, each interval |
 | `den_run` | `radius`, `seconds` (`10`), `blocks` (`#originofspawns:den_ground`) | Before an armadillo rolls up, it runs to a block of the tag in the radius. On such a block, it digs in |
 | `stay_warm` | `seconds` (`0`), `when` (none) | Out of lava, a strider gets cold only after the seconds, and never while the state is true |
 | `rider_effect` | `effect`, `seconds` (`3`), `when` (`always`) | While the state is true, a player that rides the mob gets the effect |
@@ -1078,7 +1082,7 @@ The action `hurt` counts each time something hurts the mob, for
 A species in the entity tag `#originofspawns:no_pool` has no pool. A mob of
 it gets genes only from its parents, and its death does not count. The mule
 is in the tag.
-| `growth_aura` | `radius` (`8`), `multiplier` | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it |
+| `growth_aura` | `radius` (`8`), `multiplier`, `all_animals` (`false`), `at_workstation` (`false`) | The babies of the same species in the radius grow this many times as fast. A baby takes the aura one time each second, also near more than one mob with it. With `all_animals`, the babies of all animals take it. With `at_workstation`, the radius is round the workstation of the villager, and a villager with no workstation gives no aura |
 | `calf_growth` | `multiplier` (`1`), `food_multiplier` (`1`) | A bred baby of the mob starts with its age divided by the multiplier. Food that a player gives to a baby with this effect makes it grow the food multiplier times as much |
 | `panic_time` | `multiplier` | Multiplies the time that the mob panics after a hurt. A vanilla mob panics while the hurt is less than 2 seconds old |
 | `panic_call` | `radius` (`12`), `speed` (`0`), `seconds` (`4`) | When something hurts the mob, the mobs of its species in the radius panic for the seconds, and run faster by the speed part |
@@ -1095,6 +1099,42 @@ rooted dirt. The item tag `#originofspawns:gleanable` holds carrots,
 potatoes, beetroots, and apples. The vanilla attribute `minecraft:tempt_range` sets how far a mob
 follows a player with its food.
 
+#### Villagers
+
+These types act on a villager. Some also act on other mobs.
+
+| Type | Fields (default) | Effect |
+|---|---|---|
+| `trade_price` | `items` (all), `others` (`false`), `multiplier` (`1`), `extra` (`0`) | Changes the price of the trades each time a player starts to trade. It acts on the trades whose first cost or result is in `items`, or with `others` on the other trades. The multiplier changes the count of the first cost. `extra` adds to the first cost when it is emeralds |
+| `trade_goods` | `items` (all), `others` (`false`), `extra_result` (`0`), `enchant_levels` (`0`), `enchantment` (none), `level` (`1`), `upgrade_chance` (`0`), `second_map_target` (`false`) | Changes the goods of a new trade when the villager gets it. The filter is as in `trade_price`. `extra_result` adds to the count of the result. `enchant_levels` enchants an enchanted result again with this many more levels. `enchantment` adds an enchantment at `level`. `upgrade_chance` is the chance that each enchantment of an enchanted book is one level higher. With `second_map_target`, an explorer map also shows the next structure of the same kind |
+| `extra_trade` | `count` (`1`) | The villager gets this many more trades at each level, from the vanilla trade list of its profession |
+| `restocks` | `extra`, `chance` (`1`) | Changes the count of restocks each day. Vanilla allows 2. The extra restocks come on a day with the chance. The minimum is 1 |
+| `demand_rate` | `multiplier` | Multiplies the price rise of the trades from demand |
+| `reputation_rate` | `multiplier`, `cure_only` (`false`) | Multiplies the price fall of the trades from a good name with the player. With `cure_only`, only the good name from a cure counts |
+| `heal_aura` | `mobs`, `amount`, `interval_seconds` (`4`), `radius` (`8`) | Heals the mobs of the list in the radius each interval |
+| `golem_call` | `villagers` (`1`) | The villager needs only this many villagers, itself included, to summon an iron golem when it panics. Vanilla needs 3 |
+| `cure_aid` | `radius` (`8`), `multiplier` | A zombie villager in the radius cures this many times as fast |
+| `turn_chance` | `chance` | The chance that a zombie turns the villager when it kills it on Normal. Vanilla is 0.5. On Hard, a zombie always turns it |
+| `cure_reward` | `item` (`minecraft:emerald`), `count` | When a player cures the zombie villager, the player gets the items |
+| `keep_profession` | none | The villager keeps its profession, its trades, and its level when it loses its workstation |
+| `raid_alarm` | `radius` (`32`) | When a raider is in the radius, the villagers in the radius go inside, as when a bell rings |
+| `ring_bell` | `radius` (`32`) | When the villager sees a raider in 16 blocks, it walks to the nearest bell in the radius and rings it |
+| `hide_in_raid` | none | While a raid is near, the villager hides in a house, as when a bell rings. It does no work while it hides |
+| `door_bar` | `radius` (`8`), `multiplier` (`2`) | While a raid is near, the villager closes the wooden doors in the radius. A raider needs this many times as long to break a door in the radius |
+| `replant` | `radius` (`16`) | While a raid is near, the villager remembers the crops on the farmland in the radius. After the raid, it plants them again where they are gone |
+| `harvest_bonus` | `extra` (`1`) | When the villager harvests a mature crop, it gets this many more crop items |
+| `share_food` | `interval_seconds` (`30`) | Each interval, a villager with too much food throws half of a food stack to a villager in 8 blocks that wants food. This comes in addition to the vanilla food share |
+| `morning_drop` | `items`, `chance` | Each morning, the mob drops one random item of the list with the chance |
+| `point_structure` | `structures`, `radius` (`256`), `seconds` (`10`) | One time each day, when a player talks to the villager, it points with particles to the nearest structure of the tag in the radius |
+
+A family can list the villager professions that give it 2 points, as the
+`professions` field of the family says. The item tags `#originofspawns:scholar_goods`,
+`#originofspawns:bulk_goods`, `#originofspawns:cooked_food`, `#originofspawns:smith_goods`,
+`#originofspawns:explorer_maps`, `#originofspawns:bows`, `#originofspawns:fletcher_goods`,
+`#originofspawns:leather_goods`, and `#originofspawns:lucky_finds` hold the goods of the villager genes.
+The entity tag `#originofspawns:villager_threats` holds the zombies and the raiders. The structure tag
+`#originofspawns:strange_tales` holds the structures that a villager tells of.
+
 #### Players
 
 These types act on a player. A perk, a player family, an inherited gene, or
@@ -1106,7 +1146,7 @@ and `swim_speed`, also act on a player.
 |---|---|---|
 | `place_speed` | `multiplier` | The player places blocks faster while it holds the use key. The multiplier divides the vanilla wait of 4 ticks |
 | `ore_glow` | `radius` (`4`), `seconds` (`2`) | After the player mines a block under the surface, the ores in the radius glow. Only that player sees the glow |
-| `crop_growth` | `radius` (`6`), `multiplier` | The crops in the radius grow faster. `0.15` gives 15% more random ticks |
+| `crop_growth` | `radius` (`6`), `multiplier`, `when` (`always`) | The crops in the radius grow faster. `0.15` gives 15% more random ticks. A mob can have it too, and for a mob it acts while the state is true |
 | `extra_harvest` | `chance` | A mature crop that the player harvests has this chance to drop one more item |
 | `hunger_rate` | `multiplier` | Multiplies the exhaustion of the player. `0.8` makes hunger drop 20% more slowly |
 | `night_vision_in_dark` | `max_light` (`7`) | The player has Night Vision while the light at its eyes is this level or lower. A Night Vision potion stays |
