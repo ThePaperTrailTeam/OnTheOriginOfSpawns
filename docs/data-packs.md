@@ -300,6 +300,10 @@ The states for `when` are:
 | `dark_water` | The mob is in water with a light level of 7 or less |
 | `bright_water` | The mob is in water with a light level above 7 |
 | `resting` | The mob is a bat that hangs and rests |
+| `dancing` | The mob is a parrot that dances: a jukebox plays in 4 blocks of it |
+| `flying` | The mob is a parrot or an allay that is not on the ground |
+| `in_jungle` | The mob is in a jungle biome |
+| `not_in_jungle` | The mob is not in a jungle biome |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
@@ -1146,6 +1150,15 @@ follows a player with its food.
 | `dark_roost` | none | A bat roosts only where the light level is 0 |
 | `roost_mushroom` | `interval_seconds` (`600`), `depth` (`4`) | While a bat rests, a brown or a red mushroom grows one time each interval on a block under its roost where a mushroom can stay |
 | `colony_alarm` | `radius` (`0`), `sound_blocks` (`0`) | When something hurts the mob, the resting bats of its species in the radius wake. Players in `sound_blocks` blocks hear the alarm |
+| `mimic_range` | `blocks` | A parrot mimics the hostile mobs in this many blocks. Vanilla mimics in 20 blocks. On a shoulder, it mimics in this range too |
+| `hiss_warning` | `radius` (`4`), `cooldown_seconds` (`5`) | When a player that is not its owner comes in the radius, the mob plays the hiss of a creeper, and a wild mob flies away |
+| `shoulder_guard` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the damage |
+| `shoulder_glow` | `radius` (`16`), `seconds` (`2`), `interval_seconds` (`10`) | While the parrot sits on the shoulder of a player, the hostile mobs in the radius glow for the seconds, one time each interval |
+| `feather_fall` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the fall damage, and the parrot stays on the shoulder in a fall |
+| `shoulder_mimic` | none | While the parrot sits on the shoulder of a player, it mimics each hostile mob that starts to target the player |
+| `seek_jukebox` | `radius` | The parrot flies to a jukebox that plays in the radius |
+| `dance_call` | `radius` (`24`) | While the parrot dances, the parrots in the radius fly to it |
+| `cookie_safe` | none | The parrot does not eat a cookie, and a cookie does not hurt it |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
 A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
@@ -1157,7 +1170,10 @@ holds the axolotl and the nautilus, and `#originofspawns:squid_hunters` holds th
 guardian and the axolotl. A squid swims with its own push, so its speed genes scale
 the push. A squid in its flee goal counts as `fleeing`. A bat flies with its own push
 too, and its speed genes scale its step toward its flight target. The action `wake`
-of `speed_after` is the moment that a bat stops resting. The entity tag `#originofspawns:fish_hunters`
+of `speed_after` is the moment that a bat stops resting. The genes of a parrot on a
+shoulder act for the player, and a `timed_drop` of a shoulder parrot goes to the
+player. A shoulder parrot shows no gene marks. The entity tag
+`#originofspawns:dance_friends` holds the player and the parrot. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
@@ -1173,7 +1189,7 @@ These types act on a villager. Some also act on other mobs.
 | `restocks` | `extra`, `chance` (`1`) | Changes the count of restocks each day. Vanilla allows 2. The extra restocks come on a day with the chance. The minimum is 1 |
 | `demand_rate` | `multiplier` | Multiplies the price rise of the trades from demand |
 | `reputation_rate` | `multiplier`, `cure_only` (`false`) | Multiplies the price fall of the trades from a good name with the player. With `cure_only`, only the good name from a cure counts |
-| `heal_aura` | `mobs`, `amount`, `interval_seconds` (`4`), `radius` (`8`) | Heals the mobs of the list in the radius each interval |
+| `heal_aura` | `mobs`, `amount`, `interval_seconds` (`4`), `radius` (`8`), `when` (`always`) | Heals the mobs of the list in the radius each interval, while the state is true |
 | `golem_call` | `villagers` (`1`) | The villager needs only this many villagers, itself included, to summon an iron golem when it panics. Vanilla needs 3 |
 | `cure_aid` | `radius` (`8`), `multiplier` | A zombie villager in the radius cures this many times as fast |
 | `turn_chance` | `chance` | The chance that a zombie turns the villager when it kills it on Normal. Vanilla is 0.5. On Hard, a zombie always turns it |
