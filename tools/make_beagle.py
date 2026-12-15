@@ -75,12 +75,41 @@ MIDSHIP = [
     "...##.##...",  # h 1
     "....###....",  # h 0, the keel
 ]
-# The part of the full width at each ship x. The hull is widest a little
-# before the middle and narrows to each end in a curve. The bow narrows to a
-# point and rises, the stern is a little narrower and flat.
-BOW = {0: 0.2, 1: 0.4, 2: 0.55, 3: 0.68, 4: 0.78, 5: 0.86}
-TAPER = {x: BOW.get(x, round(1 - 0.3 * ((x - 18) / 23) ** 2, 2)) for x in range(42)}
-BOW_RISE = {0: 4, 1: 3, 2: 2, 3: 1}
+# The part of the full width at each ship x. The bow narrows to a point
+# over its first 10 blocks, and the stern rounds in over its last 6. Between
+# them the hull bellies out a little before the middle.
+BOW = [0.12, 0.27, 0.4, 0.52, 0.62, 0.71, 0.79, 0.86, 0.92, 0.97]
+STERN = [0.97, 0.93, 0.87, 0.8, 0.71, 0.6]
+TAPER = {x: BOW[x] if x < 10 else STERN[x - 36] if x >= 36 else round(1 - 0.06 * ((x - 20) / 16) ** 2, 2)
+         for x in range(42)}
+# The keel curves up at both ends: the lowest h of the hull at each end.
+KEEL_RISE = {0: 5, 1: 4, 2: 3, 3: 2, 4: 2, 5: 1, 6: 1, 39: 1, 40: 1, 41: 2}
+
+# The strakes: the bands of the hull that run along the ship, one for each
+# h. Each strake has one or two woods. Under the water line of the ship the
+# copper sheets are weathered and oxidized. The wale, a strong strake of dark
+# oak, is at h 8.
+STRAKES = {
+    1: ("oxidized_cut_copper", "weathered_cut_copper"),
+    2: ("weathered_cut_copper",),
+    3: ("oxidized_cut_copper", "weathered_cut_copper"),
+    4: ("dark_oak_planks",),
+    5: ("spruce_planks",),
+    6: ("spruce_planks", "stripped_spruce_wood"),
+    7: ("spruce_planks",),
+    8: ("dark_oak_planks",),
+    9: ("spruce_planks", "stripped_spruce_wood"),
+}
+# The odd planks where the crew made repairs.
+REPAIRS = ("oak_planks", "birch_planks")
+# The ribs of the frame stand at each ship x that this divides.
+RIB_STEP = 3
+# The stairs and the slabs of each hull block, for the curves.
+SHAPES = {
+    "spruce_planks": "spruce", "stripped_spruce_wood": "spruce", "dark_oak_planks": "dark_oak",
+    "oak_planks": "oak", "birch_planks": "birch",
+    "weathered_cut_copper": "weathered_cut_copper", "oxidized_cut_copper": "oxidized_cut_copper",
+}
 
 # The rooms, as ship x ranges, and the walls between them.
 BULKHEADS = (7, 17, 29)
@@ -99,7 +128,7 @@ def inside_hull(x, s, h):
     """True when the ship cell is in the hull, the shell included."""
     if not 0 <= x < LENGTH or not 0 <= h <= DECK_H:
         return False
-    if h < BOW_RISE.get(x, 0):
+    if h < KEEL_RISE.get(x, 0):
         return False
     width = half_width(h) * TAPER.get(x, 1.0)
     return abs(s) <= width + 0.35
@@ -114,6 +143,8 @@ class Beagle:
         self.ship = Structure()
         self.rng = random.Random(SEED)
         self.keep = set()
+        self.shell = set()
+        self.rib = set()
 
     def put(self, x, s, h, block, nbt=None, **props):
         self.ship.set(*world(x, s, h), block, nbt, **props)
@@ -123,16 +154,24 @@ class Beagle:
 
     def plank(self):
         r = self.rng.random()
-        return "dark_oak_planks" if r < 0.15 else "stripped_spruce_wood" if r < 0.25 else "spruce_planks"
+        return "dark_oak_planks" if r < 0.12 else "spruce_planks"
 
-    def hull_block(self, h):
-        if h == 0:
-            return ("stripped_dark_oak_log", {"axis": "x"})
-        if h <= 3:
-            return ("weathered_cut_copper" if self.rng.random() < 0.5 else "oxidized_cut_copper", {})
-        if h == 4:
-            return ("dark_oak_planks", {})
-        return (self.plank(), {})
+    def strake(self, x, s, h):
+        """The block of the hull at a place: the wood of its strake.
+
+        A strake with 2 woods changes wood in runs of 3 to 6 planks, as
+        planks of different lengths lie end to end. A few planks are
+        repairs, in another wood.
+        """
+        if h == 0 or (h == KEEL_RISE.get(x, 0) and abs(s) <= 1 and h <= 2):
+            return "stripped_dark_oak_log", {"axis": "x"}
+        woods = STRAKES[min(h, 9)]
+        side = 0 if s < 0 else 1
+        run = (x + 7 * h + 3 * side) // (3 + (h * 7 + side * 3) % 4)
+        wood = woods[run % len(woods)]
+        if h >= 5 and self.rng.random() < 0.03:
+            wood = self.rng.choice(REPAIRS)
+        return wood, {}
 
     def hull(self):
         for x in range(LENGTH):
@@ -142,10 +181,35 @@ class Beagle:
                         continue
                     shell = any(not inside_hull(x + dx, s + ds, h + dh)
                                 for dx, ds, dh in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, -1)))
-                    if h == DECK_H or shell or x in BULKHEADS:
-                        name, props = self.hull_block(h) if shell else ((self.plank(), {}) if h == DECK_H
-                                                                       else ("spruce_planks", {}))
+                    if shell:
+                        name, props = self.strake(x, s, h)
                         self.put(x, s, h, name, **props)
+                        self.shell.add(world(x, s, h))
+                    elif h == DECK_H:
+                        # The deck boards run along the ship, in rows of 2 woods.
+                        self.put(x, s, h, "spruce_planks" if s % 2 else "stripped_spruce_wood")
+                    elif x in BULKHEADS:
+                        self.put(x, s, h, "spruce_planks")
+
+    def ribs(self):
+        """The frame: a rib inside the shell at each RIB_STEP blocks.
+
+        A rib is a ring of stripped spruce logs on the inner face of the
+        shell. It shows where the planks over it are gone.
+        """
+        for x in range(2, LENGTH - 1, RIB_STEP):
+            for h in range(1, DECK_H):
+                for s in range(-5, 6):
+                    if not inside_hull(x, s, h) or world(x, s, h) in self.shell:
+                        continue
+                    near = [(ds, dh) for ds, dh in ((1, 0), (-1, 0), (0, -1))
+                            if world(x, s + ds, h + dh) in self.shell]
+                    if near:
+                        # The rib runs along the shell: up the side (z in the
+                        # structure) or across the bottom (y).
+                        axis = "z" if near[0][1] == 0 else "y"
+                        self.put(x, s, h, "stripped_spruce_log", axis=axis)
+                        self.rib.add(world(x, s, h))
 
     def poop(self):
         x0, x1 = POOP
@@ -156,8 +220,11 @@ class Beagle:
                 edge = abs(abs(s) - half_width(DECK_H) * TAPER.get(x, 1.0)) < 1 or x in (x0, x1, CABIN_WALL)
                 for h in (10, 11):
                     if edge:
-                        self.put(x, s, h, self.plank())
-                self.put(x, s, POOP_H, self.plank())
+                        name, props = self.strake(x, s, h - 2)
+                        self.put(x, s, h, name, **props)
+                        if x not in (CABIN_WALL,):
+                            self.shell.add(world(x, s, h))
+                self.put(x, s, POOP_H, "spruce_planks" if s % 2 else "stripped_spruce_wood")
         # The door from the main deck into the poop cabin.
         for h in (10, 11):
             self.put(x0, 0, h, "air")
@@ -180,15 +247,30 @@ class Beagle:
             for s in (-5, 5):
                 width = half_width(DECK_H) * TAPER.get(x, 1.0)
                 ss = round(width) if s > 0 else -round(width)
-                if x % 7 == 3:
+                if x % 11 == 5 or (x % 13 == 8 and s > 0):
                     continue  # a gap where the rail is gone
                 self.put(x, ss, h, "spruce_fence", east="true", west="true", north="false", south="false",
                          waterlogged="false")
 
     def hatches(self):
-        for x, s in ((11, -1), (12, -1), (11, 0), (12, 0), (19, 0), (19, 1)):
-            self.put(x, s, DECK_H, "spruce_trapdoor", facing="south", half="top", open="false",
-                     powered="false", waterlogged="false")
+        hatches = [((11, 12), (-1, 0)), ((18, 19), (0, 1)), ((26, 27), (-1, 0))]
+        for (xa, xb), (sa, sb) in hatches:
+            for x in range(xa, xb + 1):
+                for s in range(sa, sb + 1):
+                    self.put(x, s, DECK_H, "spruce_trapdoor", facing="south", half="top", open="false",
+                             powered="false", waterlogged="false")
+            # The frame of the hatch: a raised rim of stripped logs round it,
+            # on the deck.
+            for x in range(xa - 1, xb + 2):
+                for s in range(sa - 1, sb + 2):
+                    if xa <= x <= xb and sa <= s <= sb:
+                        continue
+                    axis = "x" if s in (sa - 1, sb + 1) else "y"
+                    self.put(x, s, DECK_H + 1, "stripped_spruce_log", axis=axis)
+        # One hatch lies open.
+        self.put(26, -1, DECK_H, "air")
+        self.put(26, -1, DECK_H + 1, "spruce_trapdoor", facing="west", half="bottom", open="true",
+                 powered="false", waterlogged="false")
 
     def masts(self):
         log = {"axis": "z"}
@@ -226,6 +308,10 @@ class Beagle:
         zx = MASTS["mizzen"]
         for h in range(POOP_H + 1, POOP_H + 6):
             self.put(zx, 0, h, "stripped_spruce_log", **log)
+        # Its yard, broken short, with a torn sail.
+        for s in range(-3, 4):
+            self.put(zx, s, POOP_H + 5, "stripped_spruce_log", axis="y")
+        self.sail(zx, POOP_H + 5, 3)
         # The bowsprit: out of the bow, at an angle up.
         for i in range(8):
             self.ship.set(BOW_X - 1 - i, 5, 8 + i // 3, "stripped_spruce_log", axis="x")
@@ -350,31 +436,83 @@ class Beagle:
         return cells
 
     def weather(self):
-        """Remove 15% of the hull, cut the hole, fill with water and air."""
-        hull = [p for p, (name, _, _) in self.ship.blocks.items()
-                if name.endswith(("planks", "copper", "spruce_wood")) and p not in self.keep]
-        # The holes come in patches, as rot and the rocks break a hull, not
-        # one block here and one block there.
-        target, gone = round(0.15 * len(hull)), set()
-        hull_set = set(hull)
+        """Break 15% of the hull, cut the hole, fill with water and air.
+
+        A hole follows a strake: one to two planks along the ship between two
+        ribs, sometimes over 2 strakes. The ribs stay, so the hole reads as
+        broken planks over a frame. The captain's cabin keeps its blocks.
+        """
+        shell = [p for p in self.shell if p in self.ship.blocks and p not in self.keep
+                 and self.ship.get(*p) != "minecraft:stripped_dark_oak_log"]
+        shell_set = set(shell)
+        target, gone = round(0.15 * len(shell)), set()
         while len(gone) < target:
-            x, y, z = self.rng.choice(hull)
-            for d in ((0, 0, 0), (1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1),
-                      (2, 0, 0), (1, 1, 0), (-1, -1, 0)):
-                q = (x + d[0], y + d[1], z + d[2])
-                if q in hull_set and q not in gone and (d == (0, 0, 0) or self.rng.random() < 0.45):
+            x, y, z = self.rng.choice(shell)
+            ship_x = x - BOW_X
+            if ship_x % RIB_STEP == 2:
+                continue  # the planks over a rib hold best
+            # The planks of this strake, from one rib to the next.
+            start = ship_x - (ship_x - 2) % RIB_STEP + 1
+            run = [(BOW_X + sx, y, z) for sx in range(start, start + RIB_STEP - 1)]
+            if self.rng.random() < 0.45:
+                # The strake next to it breaks too.
+                dz = self.rng.choice((-1, 1))
+                run += [(px, py, pz + dz) for px, py, pz in run]
+            for q in run:
+                if q in shell_set and q not in gone:
                     gone.add(q)
                     self.ship.remove(*q)
-        # The hole of 5 x 4 in the deck of the main hold.
-        for x in range(20, 25):
-            for s in range(-1, 3):
-                self.ship.remove(*world(x, s, DECK_H))
+        # The hole of 5 x 4 in the deck of the main hold. The deck beams
+        # under it show: 2 beams of stripped logs across the ship.
+        hole = [world(x, s, DECK_H) for x in range(20, 25) for s in range(-1, 3)]
+        for p in hole:
+            self.ship.remove(*p)
+        for x in (20, 23):
+            for s in range(-4, 5):
+                self.put(x, s, DECK_H - 1, "stripped_spruce_log", axis="y")
+        for s in (-1, 1):
+            self.put(22, s, DECK_H - 1, "spruce_fence", north="false", south="false", east="true", west="true",
+                     waterlogged="false")
         inside = self.inside_cells()
-        holes = [p for p in hull if p not in self.ship.blocks]
-        for p in inside + holes + [world(x, s, DECK_H) for x in range(20, 25) for s in range(-1, 3)]:
+        for p in inside + sorted(gone) + hole:
             if p in self.ship.blocks:
                 continue
             self.ship.set(*p, "water" if p[1] <= WATER_Y else "air", **({"level": 0} if p[1] <= WATER_Y else {}))
+
+    def smooth(self):
+        """Round the curves of the hull with stairs and slabs.
+
+        Seen from above, as the ship lies, a block of the shell on the top
+        of the hull with a lower step on one side becomes a stair that rises
+        away from the step. With a lower step on two opposite sides, it
+        becomes a bottom slab.
+        """
+        blocks = self.ship.blocks
+        tops = {}
+        for (x, y, z) in self.shell:
+            if (x, y, z) in blocks and blocks[(x, y, z)][0].replace("minecraft:", "") in SHAPES:
+                if y > tops.get((x, z), (-1,))[0]:
+                    tops[(x, z)] = (y,)
+        changes = []
+        for (x, z), (y,) in tops.items():
+            if (x, y + 1, z) in blocks:
+                continue
+            name = blocks[(x, y, z)][0].replace("minecraft:", "")
+            low = {}
+            for facing, (dx, dz) in (("east", (1, 0)), ("west", (-1, 0)), ("south", (0, 1)), ("north", (0, -1))):
+                t = tops.get((x + dx, z + dz))
+                low[facing] = t is None or t[0] < y
+            opposite = {"east": "west", "west": "east", "south": "north", "north": "south"}
+            drops = [f for f, v in low.items() if v]
+            if len(drops) == 1:
+                changes.append(((x, y, z), SHAPES[name] + "_stairs",
+                                {"facing": opposite[drops[0]], "half": "bottom", "shape": "straight",
+                                 "waterlogged": "false"}))
+            elif len(drops) == 2 and opposite[drops[0]] == drops[1]:
+                changes.append(((x, y, z), SHAPES[name] + "_slab", {"type": "bottom", "waterlogged": "false"}))
+        for pos, name, props in changes:
+            self.ship.set(*pos, name, **props)
+        return len(changes)
 
     def growth(self):
         """Kelp and seagrass in the water, cobwebs in the dry rooms, moss on top."""
@@ -426,6 +564,7 @@ class Beagle:
 
     def build(self):
         self.hull()
+        self.ribs()
         self.poop()
         self.rails()
         self.hatches()
@@ -434,6 +573,7 @@ class Beagle:
         self.anchor()
         self.room_blocks()
         self.weather()
+        self.smoothed = self.smooth()
         self.growth()
         return self.ship
 
