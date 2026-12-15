@@ -498,8 +498,10 @@ def mud_coat():
 def frost_coat():
     # White tips on the fur: the fur of the rump has white, frosty tips, with
     # pale blue ice between them.
+    # The ice is a darker blue gray than a white coat, so that the frost
+    # reads by value on it.
     white = Mark("#EEF4F6")
-    ice = Mark("#D4E2EA")
+    ice = Mark("#8EA6B4")
     for x, y, f, col, row in pixels(BODY, ("bottom",)):
         (ice if noise100(x, y, 6631) < 35 else white).put((x, y))
     return [white, ice]
