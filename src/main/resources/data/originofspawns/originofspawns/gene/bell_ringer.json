@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/smith",
+	"sub_family": "originofspawns:villager/wanderer",
+	"gains": [
+		{
+			"type": "ring_bell",
+			"radius": 32
+		}
+	],
+	"downsides": [
+		{
+			"type": "flee_range",
+			"max": 4,
+			"mobs": "#minecraft:raiders"
+		}
+	]
+}

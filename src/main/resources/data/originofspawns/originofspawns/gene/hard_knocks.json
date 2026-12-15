@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:zombie",
+	"family": "originofspawns:villager/wanderer",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		},
+		{
+			"type": "turn_chance",
+			"chance": 0.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

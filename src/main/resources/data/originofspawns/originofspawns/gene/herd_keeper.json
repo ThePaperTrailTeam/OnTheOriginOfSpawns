@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns:villager/tiller",
+	"gains": [
+		{
+			"type": "growth_aura",
+			"radius": 16,
+			"multiplier": 1.25,
+			"all_animals": true,
+			"at_workstation": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

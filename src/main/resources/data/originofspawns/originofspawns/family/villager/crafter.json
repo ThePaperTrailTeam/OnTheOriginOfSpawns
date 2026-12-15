@@ -1,0 +1,54 @@
+{
+	"species": "minecraft:villager",
+	"professions": [
+		"minecraft:fletcher",
+		"minecraft:leatherworker"
+	],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "restocks",
+					"extra": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "demand_rate",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "restocks",
+					"extra": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "demand_rate",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "restocks",
+					"extra": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "demand_rate",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}

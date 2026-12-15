@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns:villager/tiller",
+	"gains": [
+		{
+			"type": "crop_growth",
+			"radius": 8,
+			"multiplier": 0.25,
+			"when": "in_village"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

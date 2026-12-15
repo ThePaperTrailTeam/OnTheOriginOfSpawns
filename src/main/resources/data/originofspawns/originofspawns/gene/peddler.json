@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns:villager/crafter",
+	"gains": [
+		{
+			"type": "extra_trade",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

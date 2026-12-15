@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:villager/scholar",
+	"gains": [
+		{
+			"type": "trade_price",
+			"items": "#originofspawns:explorer_maps",
+			"multiplier": 0.75
+		},
+		{
+			"type": "trade_goods",
+			"items": "#originofspawns:explorer_maps",
+			"second_map_target": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "restocks",
+			"extra": -1
+		}
+	]
+}

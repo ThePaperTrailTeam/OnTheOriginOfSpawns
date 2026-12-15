@@ -1,0 +1,65 @@
+{
+	"species": "minecraft:villager",
+	"professions": [
+		"minecraft:farmer",
+		"minecraft:fisherman",
+		"minecraft:shepherd",
+		"minecraft:butcher"
+	],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "crop_growth",
+					"radius": 8,
+					"multiplier": 0.15,
+					"when": "in_village"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "crop_growth",
+					"radius": 8,
+					"multiplier": 0.2,
+					"when": "in_village"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "crop_growth",
+					"radius": 8,
+					"multiplier": 0.3,
+					"when": "in_village"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

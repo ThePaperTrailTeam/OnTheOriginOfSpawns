@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:villager/tiller",
+	"sub_family": "originofspawns:villager/crafter",
+	"gains": [
+		{
+			"type": "trade_goods",
+			"items": "#originofspawns:cooked_food",
+			"extra_result": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "trade_price",
+			"items": "#originofspawns:cooked_food",
+			"others": true,
+			"extra": 1
+		}
+	]
+}

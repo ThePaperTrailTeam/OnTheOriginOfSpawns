@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:villager/tiller",
+	"gains": [
+		{
+			"type": "harvest_bonus",
+			"extra": 1
+		},
+		{
+			"type": "share_food",
+			"interval_seconds": 30
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

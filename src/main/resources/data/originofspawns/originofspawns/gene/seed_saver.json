@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/tiller",
+	"gains": [
+		{
+			"type": "replant",
+			"radius": 16
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:cure",
+	"family": "originofspawns:villager/wanderer",
+	"sub_family": "originofspawns:villager/scholar",
+	"gains": [
+		{
+			"type": "cure_reward",
+			"count": 3
+		},
+		{
+			"type": "reputation_rate",
+			"multiplier": 2,
+			"cure_only": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

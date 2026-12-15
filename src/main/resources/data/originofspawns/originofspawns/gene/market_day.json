@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns:villager/crafter",
+	"gains": [
+		{
+			"type": "restocks",
+			"extra": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

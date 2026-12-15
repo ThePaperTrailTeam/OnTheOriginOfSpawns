@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/smith",
+	"gains": [
+		{
+			"type": "door_bar",
+			"radius": 8,
+			"multiplier": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

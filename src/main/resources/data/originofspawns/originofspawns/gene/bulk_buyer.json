@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:villager/tiller",
+	"gains": [
+		{
+			"type": "trade_price",
+			"items": "#originofspawns:bulk_goods",
+			"multiplier": 0.75
+		}
+	],
+	"downsides": [
+		{
+			"type": "restocks",
+			"extra": -1
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns:villager/crafter",
+	"gains": [
+		{
+			"type": "trade_goods",
+			"items": "#originofspawns:leather_goods",
+			"enchantment": "minecraft:unbreaking",
+			"level": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "trade_price",
+			"extra": 1
+		}
+	]
+}

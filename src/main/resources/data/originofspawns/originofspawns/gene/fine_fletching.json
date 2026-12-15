@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/crafter",
+	"gains": [
+		{
+			"type": "trade_goods",
+			"items": "minecraft:arrow",
+			"extra_result": 4
+		},
+		{
+			"type": "trade_goods",
+			"items": "#originofspawns:bows",
+			"enchant_levels": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "trade_price",
+			"items": "#originofspawns:fletcher_goods",
+			"others": true,
+			"extra": 1
+		}
+	]
+}

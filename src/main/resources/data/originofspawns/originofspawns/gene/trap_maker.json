@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/crafter",
+	"sub_family": "originofspawns:villager/smith",
+	"gains": [
+		{
+			"type": "mob_aura",
+			"mobs": "#minecraft:raiders",
+			"effect": "minecraft:slowness",
+			"seconds": 3,
+			"radius": 8,
+			"interval_seconds": 10,
+			"when": "near_raid"
+		}
+	],
+	"downsides": [
+		{
+			"type": "flee_range",
+			"max": 4,
+			"mobs": "#minecraft:raiders"
+		}
+	]
+}

@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/wanderer",
+	"gains": [
+		{
+			"type": "ignored_by",
+			"mobs": "#minecraft:raiders",
+			"when": "under_roof"
+		}
+	],
+	"downsides": [
+		{
+			"type": "hide_in_raid"
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:zombie",
+	"family": "originofspawns:villager/scholar",
+	"gains": [
+		{
+			"type": "heal_aura",
+			"mobs": "minecraft:villager",
+			"amount": 1,
+			"interval_seconds": 4,
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

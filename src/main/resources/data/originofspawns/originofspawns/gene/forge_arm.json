@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:raid",
+	"family": "originofspawns:villager/smith",
+	"gains": [
+		{
+			"type": "thorns",
+			"damage": 3,
+			"attackers": "#originofspawns:villager_threats"
+		}
+	],
+	"downsides": [
+		{
+			"type": "flee_range",
+			"max": 4,
+			"mobs": "#minecraft:zombies"
+		}
+	]
+}

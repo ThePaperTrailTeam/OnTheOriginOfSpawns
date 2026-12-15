@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:protected",
+	"family": "originofspawns:villager/wanderer",
+	"gains": [
+		{
+			"type": "morning_drop",
+			"items": "#originofspawns:lucky_finds",
+			"chance": 0.05
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

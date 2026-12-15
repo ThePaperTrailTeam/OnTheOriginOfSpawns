@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:villager",
+	"professions": [
+		"minecraft:armorer",
+		"minecraft:weaponsmith",
+		"minecraft:toolsmith",
+		"minecraft:mason"
+	],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 3,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flee_range",
+					"max": 4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 4,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flee_range",
+					"max": 5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:armor",
+					"amount": 6,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flee_range",
+					"max": 6
+				}
+			]
+		}
+	]
+}

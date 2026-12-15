@@ -1,0 +1,61 @@
+{
+	"species": "minecraft:villager",
+	"professions": [
+		"minecraft:librarian",
+		"minecraft:cartographer",
+		"minecraft:cleric"
+	],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "trade_price",
+					"items": "#originofspawns:scholar_goods",
+					"multiplier": 0.9
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "trade_price",
+					"items": "#originofspawns:scholar_goods",
+					"multiplier": 0.85
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "trade_price",
+					"items": "#originofspawns:scholar_goods",
+					"multiplier": 0.75
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}
