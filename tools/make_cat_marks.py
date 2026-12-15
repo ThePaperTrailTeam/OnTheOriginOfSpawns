@@ -259,8 +259,8 @@ def bed_warmer():
     # The round belly shows on the low flanks from the side, with a soft,
     # darker edge of fur above it, so that it reads on a white cat too.
     put(pale, BODY.sides((0,), range(6, 12)) + BODY.sides((1,), range(7, 11)))
-    edge = Mark("#8C8074", alpha=165)
-    put(edge, [p for p in BODY.sides((1,), (6, 11)) + BODY.sides((2,), range(7, 11)) if noise100(*p, 1451) < 80])
+    edge = Mark("#7A6E64", alpha=200)
+    put(edge, [p for p in BODY.sides((1,), (6, 11)) + BODY.sides((2,), range(7, 11)) if noise100(*p, 1451) < 95])
     return [vary(pale, 0.12, 1452), soft(pale, [belly(c, r) for c in range(4) for r in range(5, 13)], 110),
             vary(edge, 0.3, 1453)]
 

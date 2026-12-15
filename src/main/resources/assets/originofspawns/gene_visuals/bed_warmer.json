@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bed_warmer_2.png",
-				"tint": "#8C8074"
+				"tint": "#7A6E64"
 			}
 		}
 	]
