@@ -131,7 +131,7 @@
 	"gene_effect.damage_from_item": "%2$s damage from %1$s",
 	"gene_effect.damage_taken": "%2$s damage from %1$s",
 	"gene_effect.damage_taken_when": "%2$s damage taken %1$s",
-	"gene_effect.damage_to": "%2$s damage to %1$s",
+	"gene_effect.damage_to": "%2$s%4$s damage to %1$s",
 	"gene_effect.dance_call": "Parrots in %1$s blocks join its dance",
 	"gene_effect.dark_eyes": "Its eyes do not glow while it moves",
 	"gene_effect.dark_heart": "Its heart does not glow at night",
