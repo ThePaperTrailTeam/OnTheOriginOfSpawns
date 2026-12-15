@@ -18,6 +18,7 @@ export const PAGES = [
   { path: "mobs/", title: "Mobs" },
   { path: "rivals/", title: "Rivals" },
   { path: "voyage/", title: "Voyage" },
+  { path: "fossils/", title: "Fossils" },
   { path: "player/", title: "Your evolution" },
   { path: "notebook/", title: "The notebook" },
   { path: "royal-society/", title: "Multiplayer" },
