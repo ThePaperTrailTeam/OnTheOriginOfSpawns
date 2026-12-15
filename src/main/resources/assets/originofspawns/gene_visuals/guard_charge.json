@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/guard_charge_0.png",
 				"tint": "#3A1E1A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/guard_charge_1.png",
+				"tint": "#3A1E1A"
+			}
 		}
 	]
 }

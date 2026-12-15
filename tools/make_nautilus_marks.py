@@ -33,7 +33,7 @@ part. They go under the marks of the other genes (order -1): the top of the
 shell, the bands of the shell, and the soft body.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, write_species
+from bred_marks import Box, Mark, noise100, put, vary, write_species
 from make_gene_marks import vanilla
 
 REGION_MAP = "originofspawns:textures/region/nautilus.png"
@@ -104,15 +104,22 @@ def quick_jet():
 def ram_jet():
     # A dark front edge of the shell: the rim of the front edge of the shell,
     # over the soft body, is dark.
+    # The dark is worn: it breaks up, and it is softer on the low rows.
     dark = Mark(DARK, alpha=190)
+    soft_dark = Mark(DARK, alpha=105)
     x0, y0, w, h = HIGH.faces["back"]
-    put(dark, opaque([(x0 + c, y0 + r) for c in range(w) for r in range(h) if r < 2 or c in (0, w - 1)]))
+    for c in range(w):
+        for r in range(h):
+            if r < 2 or c in (0, w - 1):
+                n = noise100(c, r, 3401)
+                if n < 85:
+                    put(dark if n < 60 and (r < 2 or r < h // 2) else soft_dark, opaque([(x0 + c, y0 + r)]))
     # From the side, the dark edge shows on the front column of the sides of
     # the shell, over the soft body.
     # The lines of Deep Chambers and the low row of Armor Fit stay theirs.
     taken = {p for m in deep_chambers() + armor_fit() for p in m.pixels}
     put(dark, opaque([p for r in range(9) for p in HIGH.side(0, r, "back") if p not in taken]))
-    return [dark]
+    return [vary(dark, 0.3, 3402), soft_dark]
 
 
 # The Chamberer genes.
@@ -193,10 +200,19 @@ def grudge_charge():
 def guard_charge():
     # Dark, wide stripes across the shell: wide, dark stripes cross the top
     # of the shell.
+    # Each stripe wanders by a row, breaks in places, and has a soft edge.
     dark = Mark(DARK, alpha=170)
+    soft_dark = Mark(DARK, alpha=95)
     x0, y0, w, h = HIGH.faces["top"]
-    put(dark, opaque([(x0 + c, y0 + r) for c in range(w) for r in (3, 4, 5, 10, 11, 12)]))
-    return [dark]
+    for rows in ((3, 4, 5), (10, 11, 12)):
+        for c in range(w):
+            shift = 1 if noise100(c // 3, rows[0], 3301) < 30 else 0
+            for r in rows:
+                n = noise100(c, r, 3302)
+                if n < 85:
+                    put(dark if r != rows[-1] or n < 50 else soft_dark, opaque([(x0 + c, y0 + r + shift)]))
+    soft_dark.pixels = {p: g for p, g in soft_dark.pixels.items() if p not in dark.pixels}
+    return [vary(dark, 0.3, 3303), soft_dark]
 
 
 # The Nacreshell genes.
