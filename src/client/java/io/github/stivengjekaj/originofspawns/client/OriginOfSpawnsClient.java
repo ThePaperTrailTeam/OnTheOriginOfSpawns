@@ -144,6 +144,8 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.VoyagePayload.TYPE,
 				(payload, context) -> context.client().gui.setScreen(
 						new io.github.stivengjekaj.originofspawns.client.screen.VoyagePagesScreen(payload.author(), payload.notebook())));
+		ClientPlayNetworking.registerGlobalReceiver(io.github.stivengjekaj.originofspawns.export.ExportReadyPayload.TYPE,
+				(payload, context) -> context.client().gui.hud.getChat().addClientSystemMessage(exportReady(payload)));
 		io.github.stivengjekaj.originofspawns.client.MobInfoOptions.register();
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
 			if (stack.has(io.github.stivengjekaj.originofspawns.registry.ModComponents.DROP_GENES)) {
@@ -277,5 +279,16 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 						(RenderLayerParent<LivingEntityRenderState, SpiderModel>) renderer));
 			}
 		});
+	}
+
+	/**
+	 * Returns the message of a ready export, with a link that opens the folder. A test reads it.
+	 */
+	public static net.minecraft.network.chat.Component exportReady(
+			io.github.stivengjekaj.originofspawns.export.ExportReadyPayload payload) {
+		net.minecraft.network.chat.Component link = net.minecraft.network.chat.Component.literal(payload.label())
+				.withStyle(style -> style.withUnderlined(true).withColor(net.minecraft.ChatFormatting.GOLD)
+						.withClickEvent(new net.minecraft.network.chat.ClickEvent.OpenFile(payload.folder())));
+		return net.minecraft.network.chat.Component.translatable("message.originofspawns.export.ready", link);
 	}
 }

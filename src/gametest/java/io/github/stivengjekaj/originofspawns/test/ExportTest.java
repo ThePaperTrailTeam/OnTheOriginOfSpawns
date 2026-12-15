@@ -170,11 +170,13 @@ public class ExportTest {
 	}
 
 	@GameTest
-	public void theReadyMessageOfADedicatedServerHasNoLink(GameTestHelper helper) {
+	public void theReadyMessageOfTheServerHasNoLink(GameTestHelper helper) {
 		Path folder = Path.of("originofspawns-export", "World");
 		var local = WorldExport.done(folder, "World", false);
 		var remote = WorldExport.done(folder, "World", true);
-		helper.assertTrue(hasClick(local), "a single player world links the folder");
+		// The game refuses a link that opens a file from a server, so no message of the server has one.
+		helper.assertFalse(hasClick(local), "the server message of a single player world has no link");
+		helper.assertTrue(local.getString().contains("originofspawns-export/World/"), "it names the folder");
 		helper.assertFalse(hasClick(remote), "a dedicated server gives no link");
 		helper.assertTrue(remote.getString().contains(folder.toAbsolutePath().normalize().toString()),
 				"a dedicated server shows the full path: " + remote.getString());

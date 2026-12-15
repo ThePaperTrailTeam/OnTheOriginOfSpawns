@@ -82,7 +82,7 @@ public final class PlayerActions {
 				now.sendSystemMessage(message);
 			}
 		};
-		io.github.stivengjekaj.originofspawns.export.WorldExport.request(server, send, send);
+		io.github.stivengjekaj.originofspawns.export.WorldExport.request(server, send, send, id);
 	}
 
 	private static PlayerPerks.Result pickInherited(ServerPlayer player, PlayerEvolution data, String value) {

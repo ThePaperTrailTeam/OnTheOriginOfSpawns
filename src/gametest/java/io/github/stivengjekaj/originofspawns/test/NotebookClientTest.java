@@ -159,6 +159,23 @@ public class NotebookClientTest implements FabricClientGameTest {
 							io.github.stivengjekaj.originofspawns.player.PlayerActionPayload.Action.EXPORT, 0, "")));
 			context.waitFor(client -> java.nio.file.Files.exists(exported.resolve("poster.png"))
 					&& java.nio.file.Files.exists(exported.resolve("data.js")), 600);
+			// The ready message reaches the chat with a link that opens the folder, not the red "Can't deliver" error.
+			context.waitFor(client -> chatLines(client).stream().anyMatch(line -> line.startsWith("The export is ready")), 200);
+			String chatFault = context.computeOnClient(client -> {
+				for (var message : chatMessages(client)) {
+					String text = message.getString();
+					if (text.contains("Can't deliver")) {
+						return "The chat shows an error: " + text;
+					}
+					if (text.startsWith("The export is ready") && !opensFile(message)) {
+						return "The ready message has no link: " + text;
+					}
+				}
+				return null;
+			});
+			if (chatFault != null) {
+				throw new AssertionError(chatFault);
+			}
 			io.github.stivengjekaj.originofspawns.evolution.Seasons.force(java.util.Optional.empty());
 			var missingKeys = MissingKeys.take();
 			if (!missingKeys.isEmpty()) {
@@ -555,5 +572,38 @@ public class NotebookClientTest implements FabricClientGameTest {
 						java.util.Optional.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id(family)),
 						java.util.Optional.empty()),
 				java.util.Optional.empty(), java.util.Optional.empty(), false, false);
+	}
+
+	/**
+	 * Returns the messages in the chat. The chat keeps them in a private list.
+	 */
+	@SuppressWarnings("unchecked")
+	static java.util.List<net.minecraft.network.chat.Component> chatMessages(net.minecraft.client.Minecraft client) {
+		try {
+			var field = net.minecraft.client.gui.components.ChatComponent.class.getDeclaredField("allMessages");
+			field.setAccessible(true);
+			var messages = (java.util.List<net.minecraft.client.multiplayer.chat.GuiMessage>) field.get(client.gui.hud.getChat());
+			return messages.stream().map(net.minecraft.client.multiplayer.chat.GuiMessage::content).toList();
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError("The chat has no message list", e);
+		}
+	}
+
+	static java.util.List<String> chatLines(net.minecraft.client.Minecraft client) {
+		return chatMessages(client).stream().map(net.minecraft.network.chat.Component::getString).toList();
+	}
+
+	private static boolean opensFile(net.minecraft.network.chat.Component component) {
+		if (component.getStyle().getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.OpenFile) {
+			return true;
+		}
+		if (component.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translatable) {
+			for (Object arg : translatable.getArgs()) {
+				if (arg instanceof net.minecraft.network.chat.Component part && opensFile(part)) {
+					return true;
+				}
+			}
+		}
+		return component.getSiblings().stream().anyMatch(NotebookClientTest::opensFile);
 	}
 }

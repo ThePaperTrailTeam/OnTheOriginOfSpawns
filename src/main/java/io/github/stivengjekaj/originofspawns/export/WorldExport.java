@@ -16,12 +16,13 @@ import javax.imageio.ImageIO;
 
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Writes the export of a world to {@code originofspawns-export/<world name>/} in the game folder: the page, its style,
@@ -66,6 +67,17 @@ public final class WorldExport {
 	 * @param reply gets the message at the end of the export
 	 */
 	public static Result start(MinecraftServer server, java.util.function.Consumer<Component> reply) {
+		return start(server, reply, null);
+	}
+
+	/**
+	 * Starts an export. When the player is the owner of a single player world and the client has the mod, the client
+	 * gets the folder and shows a link to it. Each other receiver gets the path as plain text.
+	 *
+	 * @param player the player that asked, or null for the server console
+	 */
+	public static Result start(MinecraftServer server, java.util.function.Consumer<Component> reply,
+			java.util.UUID player) {
 		long now = System.currentTimeMillis();
 		synchronized (LAST) {
 			Long last = LAST.get(server);
@@ -84,7 +96,14 @@ public final class WorldExport {
 						OriginOfSpawns.LOGGER.error("The export failed", error);
 						reply.accept(Component.translatable("message.originofspawns.export.failed"));
 					} else {
-						reply.accept(done(folder, snapshot.world(), dedicated));
+						ServerPlayer owner = player == null ? null : server.getPlayerList().getPlayer(player);
+						if (owner != null && !dedicated && server.isSingleplayerOwner(owner.nameAndId())
+								&& ServerPlayNetworking.canSend(owner, ExportReadyPayload.TYPE)) {
+							ServerPlayNetworking.send(owner, new ExportReadyPayload(
+									folder.toAbsolutePath().normalize().toString(), label(snapshot.world())));
+						} else {
+							reply.accept(done(folder, snapshot.world(), dedicated));
+						}
 					}
 				}));
 		return Result.STARTED;
@@ -113,7 +132,18 @@ public final class WorldExport {
 	 */
 	public static boolean request(MinecraftServer server, java.util.function.Consumer<Component> reply,
 			java.util.function.Consumer<Component> refuse) {
-		if (start(server, reply) == Result.BUSY) {
+		return request(server, reply, refuse, null);
+	}
+
+	/**
+	 * Starts an export for a player, and sends the messages.
+	 *
+	 * @param player the player that asked, or null for the server console
+	 * @return true if the export started
+	 */
+	public static boolean request(MinecraftServer server, java.util.function.Consumer<Component> reply,
+			java.util.function.Consumer<Component> refuse, java.util.UUID player) {
+		if (start(server, reply, player) == Result.BUSY) {
 			refuse.accept(Component.translatable("message.originofspawns.export.busy"));
 			return false;
 		}
@@ -131,17 +161,21 @@ public final class WorldExport {
 	}
 
 	/**
-	 * Returns the message at the end of an export. On a dedicated server, the folder is on the server, so a link would
-	 * open nothing on the computer of a player. The message then shows the full path as plain text.
+	 * Returns the text of the link to the export folder: the folder in the game folder.
+	 */
+	public static String label(String world) {
+		return FOLDER + "/" + safeName(world) + "/";
+	}
+
+	/**
+	 * Returns the message at the end of an export, with no link: the game does not let a server send a link that opens
+	 * a file. The owner of a single player world gets {@link ExportReadyPayload} instead, and its client makes the
+	 * link. On a dedicated server, the message shows the full path, because the folder is on the server.
 	 */
 	public static Component done(Path folder, String world, boolean dedicated) {
-		if (dedicated) {
-			return Component.translatable("message.originofspawns.export.ready",
-					Component.literal(folder.toAbsolutePath().normalize() + "/").withStyle(ChatFormatting.GOLD));
-		}
-		Component link = Component.literal(FOLDER + "/" + safeName(world) + "/").withStyle(style -> style
-				.withUnderlined(true).withColor(ChatFormatting.GOLD).withClickEvent(new ClickEvent.OpenFile(folder)));
-		return Component.translatable("message.originofspawns.export.ready", link);
+		String path = dedicated ? folder.toAbsolutePath().normalize() + "/" : label(world);
+		return Component.translatable("message.originofspawns.export.ready",
+				Component.literal(path).withStyle(ChatFormatting.GOLD));
 	}
 
 	/**

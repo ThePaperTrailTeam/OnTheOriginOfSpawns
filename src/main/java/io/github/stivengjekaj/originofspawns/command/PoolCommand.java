@@ -52,7 +52,8 @@ public final class PoolCommand {
 						.executes(command -> {
 					CommandSourceStack source = command.getSource();
 					return io.github.stivengjekaj.originofspawns.export.WorldExport.request(source.getServer(),
-							message -> source.sendSuccess(() -> message, false), source::sendFailure) ? 1 : 0;
+							message -> source.sendSuccess(() -> message, false), source::sendFailure,
+							source.getPlayer() == null ? null : source.getPlayer().getUUID()) ? 1 : 0;
 				}))
 				.then(Commands.literal("pool").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(Commands.literal("get")
