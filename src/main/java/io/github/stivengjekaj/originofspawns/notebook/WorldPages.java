@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.notebook;
 
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -103,7 +104,7 @@ public record WorldPages(List<HistoryEntry> history, List<Marker> markers, List<
 	 * Returns the world part of the notebook now. The local pools are the pools of the species in the list.
 	 */
 	public static WorldPages of(MinecraftServer server, Set<Identifier> species) {
-		long day = server.overworld().getGameTime() / 24000L;
+		long day = Evolution.today(server);
 		List<HistoryEntry> history = WorldHistory.get(server).entries().stream()
 				.map(entry -> new HistoryEntry(entry.day(), entry.kind(), entry.species(), entry.category(), entry.text()))
 				.toList();

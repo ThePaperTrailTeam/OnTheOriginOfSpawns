@@ -206,7 +206,7 @@ public final class Founders {
 			return Optional.empty();
 		}
 		var server = level.getServer();
-		long day = server.overworld().getGameTime() / 24000L;
+		long day = Evolution.today(server);
 		Identifier species = NeutralMobs.poolSpecies(first.getType());
 		Vec3 middle = founders.stream().map(Mob::position).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / founders.size());
 		BlockPos center = BlockPos.containing(middle);

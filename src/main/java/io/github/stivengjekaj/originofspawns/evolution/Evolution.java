@@ -310,7 +310,7 @@ public final class Evolution {
 		GenePools pools = GenePools.get(level.getServer());
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), mob.blockPosition());
 
-		long day = level.getServer().overworld().getGameTime() / TICKS_PER_DAY;
+		long day = today(level.getServer());
 		float mutation = PopulationEvents.get(level.getServer()).mutationMultiplier(local.map(PopulationEvents.PoolRef::of)
 				.orElseGet(() -> PopulationEvents.PoolRef.of(species, category)), day);
 		List<GeneRoller.Candidate> candidates = new ArrayList<>();
@@ -342,7 +342,7 @@ public final class Evolution {
 		}
 		if (carried.family().kind() != FamilyResult.Kind.NEUTRAL) {
 			io.github.stivengjekaj.originofspawns.notebook.SplitDays.get(level.getServer()).record(species, category,
-					carried.family().translationKey(), level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
+					carried.family().translationKey(), today(level.getServer()));
 		}
 	}
 
@@ -378,7 +378,7 @@ public final class Evolution {
 			}
 		}
 		if (source.getEntity() instanceof Player
-				&& Extinction.onPlayerKill(level, mob, level.getServer().overworld().getGameTime() / TICKS_PER_DAY)
+				&& Extinction.onPlayerKill(level, mob, today(level.getServer()))
 						== Extinction.Result.EXTINCT && source.getEntity() instanceof ServerPlayer slayer) {
 			io.github.stivengjekaj.originofspawns.notebook.Records.grant(slayer, io.github.stivengjekaj.originofspawns.notebook.Records.EXTINCTION);
 		}
@@ -487,7 +487,7 @@ public final class Evolution {
 	 * Raises each gene of the species that counters a pressure that the context matches.
 	 */
 	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context) {
-		long day = level.getServer().overworld().getGameTime() / TICKS_PER_DAY;
+		long day = today(level.getServer());
 		float events = PopulationEvents.get(level.getServer()).selectionMultiplier(
 				PopulationEvents.PoolRef.of(BuiltInRegistries.ENTITY_TYPE.getKey(type), category), day);
 		select(GenePools.get(level.getServer()), level.registryAccess(), type, category, context, speed(level) * events);
@@ -544,12 +544,12 @@ public final class Evolution {
 			select(level, type, category, context);
 			if (death) {
 				PopulationEvents.get(level.getServer()).countDeath(PopulationEvents.PoolRef.of(species, category),
-						level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
+						today(level.getServer()));
 			}
 			return;
 		}
 		LocalPool pool = local.get();
-		long day = level.getServer().overworld().getGameTime() / TICKS_PER_DAY;
+		long day = today(level.getServer());
 		PopulationEvents events = PopulationEvents.get(level.getServer());
 		float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(pool), day);
 		List<String> keys = new ArrayList<>(select(level.registryAccess(), type, context, speed(level) * multiplier,
@@ -811,8 +811,15 @@ public final class Evolution {
 		}
 	}
 
+	/**
+	 * Returns the number of the current day of the evolution. The dawn steps of a day use this number.
+	 */
+	public static long today(MinecraftServer server) {
+		return server.overworld().getGameTime() / TICKS_PER_DAY;
+	}
+
 	private static void decay(MinecraftServer server) {
-		long day = server.overworld().getGameTime() / TICKS_PER_DAY;
+		long day = today(server);
 		GenePools pools = GenePools.get(server);
 		if (day == pools.lastDecayDay()) {
 			return;

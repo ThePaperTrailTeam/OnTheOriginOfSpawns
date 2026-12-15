@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.notebook;
 
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -55,7 +56,7 @@ public final class NotebookPages {
 			pages.add(page(server, type, found));
 		}
 		return new NotebookPayload(pages, convergences(server, found), knowledge,
-				server.overworld().getGameTime() / TICKS_PER_DAY, readOnly, WorldPages.of(server,
+				Evolution.today(server), readOnly, WorldPages.of(server,
 						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())), PedigreePages.NONE);
 	}
 
@@ -140,7 +141,6 @@ public final class NotebookPages {
 	 * The number of genes in the history chart.
 	 */
 	public static final int HISTORY_GENES = 5;
-	private static final long TICKS_PER_DAY = 24000L;
 
 	/**
 	 * Returns the history of the 5 genes with the highest frequency now in the category. A day with no sample takes

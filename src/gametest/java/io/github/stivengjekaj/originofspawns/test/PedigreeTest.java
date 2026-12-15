@@ -105,7 +105,7 @@ public class PedigreeTest {
 		helper.assertTrue(tree.get(5).isEmpty(), "a parent from the pool has no parents");
 		child.kill(helper.getLevel());
 		helper.assertTrue(lines.tree(grandchild.getUUID()).get(1).orElseThrow().dead(), "a dead parent stays, marked dead");
-		lines.prune(helper.getLevel().getServer().overworld().getGameTime() / 24000L + BreedingLines.KEPT_DAYS + 1L);
+		lines.prune(Evolution.today(helper.getLevel().getServer()) + BreedingLines.KEPT_DAYS + 1L);
 		helper.assertTrue(lines.tree(grandchild.getUUID()).get(3).isPresent(), "the tree of a line stays after 40 days");
 		helper.succeed();
 	}

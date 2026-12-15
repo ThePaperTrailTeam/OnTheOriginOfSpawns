@@ -58,7 +58,6 @@ public final class Lineage extends SavedData {
 
 	/** A boss gene that counters the strongest pressure of the feeder pools is this many times more likely, plus one. */
 	public static final float STRONGEST_BONUS = 4.0F;
-	private static final long TICKS_PER_DAY = 24000L;
 
 	private final Map<Identifier, Integer> levels = new HashMap<>();
 	private final List<Fight> fights = new ArrayList<>();
@@ -128,7 +127,7 @@ public final class Lineage extends SavedData {
 		int now = lineage.level(boss.entity());
 		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
 		lineage.fights.add(new Fight(BuiltInRegistries.ENTITY_TYPE.getKey(boss.entity()),
-				server.overworld().getGameTime() / TICKS_PER_DAY, now,
+				Evolution.today(server), now,
 				carried == null ? List.of() : List.copyOf(carried.genes())));
 		lineage.setLevel(boss.entity(), Math.min(boss.maxLevel(), now + 1));
 	}

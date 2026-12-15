@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.notebook;
 
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -91,6 +92,6 @@ public final class WorldHistory extends SavedData {
 	 */
 	public static Entry record(MinecraftServer server, String kind, String key, Optional<Identifier> species,
 			Optional<BiomeCategory> category, Object... values) {
-		return get(server).add(server.overworld().getGameTime() / 24000L, kind, key, species, category, values);
+		return get(server).add(Evolution.today(server), kind, key, species, category, values);
 	}
 }

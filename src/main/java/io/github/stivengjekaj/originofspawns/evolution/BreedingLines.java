@@ -82,7 +82,6 @@ public final class BreedingLines extends SavedData {
 	public static final SavedDataType<BreedingLines> TYPE =
 			new SavedDataType<>(OriginOfSpawns.id("breeding_lines"), BreedingLines::new, CODEC, null);
 
-	private static final long TICKS_PER_DAY = 24000L;
 
 	private final List<Member> members = new ArrayList<>();
 	private final List<Bred> bred = new ArrayList<>();
@@ -104,7 +103,7 @@ public final class BreedingLines extends SavedData {
 		Bred record = new Bred(mob.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
 				pedigree == null ? 0 : pedigree.generation(), pedigree == null ? Optional.empty() : pedigree.first(),
 				pedigree == null ? Optional.empty() : pedigree.second(), genes == null ? List.of() : List.copyOf(genes.genes()),
-				level.getServer().overworld().getGameTime() / TICKS_PER_DAY, false);
+				Evolution.today(level.getServer()), false);
 		bred.removeIf(old -> old.id().equals(record.id()));
 		bred.add(record);
 		setDirty();
@@ -197,7 +196,7 @@ public final class BreedingLines extends SavedData {
 		Member member = new Member(pedigree.breeder().get(), pedigree.line().get(), mob.getUUID(),
 				BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()), pedigree.generation(), pedigree.first(),
 				pedigree.second(), genes == null ? List.of() : List.copyOf(genes.genes()),
-				level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
+				Evolution.today(level.getServer()));
 		members.removeIf(old -> old.id().equals(member.id()));
 		members.add(member);
 		setDirty();

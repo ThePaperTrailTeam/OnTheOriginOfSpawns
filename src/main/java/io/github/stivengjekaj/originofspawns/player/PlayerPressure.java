@@ -33,7 +33,6 @@ public final class PlayerPressure {
 	public static final float MAIN_FAMILY_WEIGHT = 3.0F;
 	public static final float SECOND_FAMILY_WEIGHT = 1.0F;
 	public static final float PERK_WEIGHT = 1.0F;
-	private static final long TICKS_PER_DAY = 24000L;
 
 	private PlayerPressure() {
 	}
@@ -48,7 +47,7 @@ public final class PlayerPressure {
 	 */
 	static void tick(MinecraftServer server) {
 		PlayerDays days = PlayerDays.get(server);
-		long now = server.overworld().getGameTime() / TICKS_PER_DAY;
+		long now = Evolution.today(server);
 		if (days.day() < 0L) {
 			days.setDay(now);
 		}

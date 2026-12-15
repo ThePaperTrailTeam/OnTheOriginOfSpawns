@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.test;
 
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.Extinction;
 import io.github.stivengjekaj.originofspawns.evolution.Extinctions;
@@ -163,7 +164,7 @@ public class ExtinctionTest {
 		// The zombie has no genes, so no gene saves it from the kill.
 		var zombie = MountEffectsTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 1));
 		var key = new Extinctions.Key(Identifier.withDefaultNamespace("zombie"), BiomeCategory.of(level.getBiome(zombie.blockPosition())));
-		long day = server.overworld().getGameTime() / 24000L;
+		long day = Evolution.today(server);
 		int before = Extinctions.get(server).kills(key, day);
 		var player = CreeperEffectsTest.survivalPlayer(helper).player();
 		zombie.hurtServer(level, level.damageSources().playerAttack(player), 1000.0F);

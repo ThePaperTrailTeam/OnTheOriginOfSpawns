@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.notebook;
 
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -31,7 +32,6 @@ public final class Predictions {
 	 * the balance simulation shows a steady rise on most days that it continues.
 	 */
 	public static final float MIN_RISE = 0.005F;
-	private static final long TICKS_PER_DAY = 24000L;
 
 	private Predictions() {
 	}
@@ -42,7 +42,7 @@ public final class Predictions {
 	public static Component of(MinecraftServer server, Identifier species, BiomeCategory category) {
 		Extinctions extinctions = Extinctions.get(server);
 		Extinctions.Key key = new Extinctions.Key(species, category);
-		long day = server.overworld().getGameTime() / TICKS_PER_DAY;
+		long day = Evolution.today(server);
 		var genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
 		List<PoolHistory.Sample> samples = PoolHistory.get(server).samples(species, category);
 		boolean drifting = io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.get(server).drifting(

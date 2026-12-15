@@ -52,7 +52,7 @@ public class RecordsTest {
 		PlayerActions.handle(player, new PlayerActionPayload(PlayerActionPayload.Action.INHERITED, 0,
 				"originofspawns:green_thumb"));
 		helper.assertTrue(done(player, Records.INSTINCT), "the pick of the inherited gene gives Instinct");
-		long day = helper.getLevel().getServer().overworld().getGameTime() / 24000L;
+		long day = Evolution.today(helper.getLevel().getServer());
 		helper.assertValueEqual(PlayerEvolution.of(player).notes.records().get(Records.INSTINCT), day, "the day of the record");
 		helper.succeed();
 	}

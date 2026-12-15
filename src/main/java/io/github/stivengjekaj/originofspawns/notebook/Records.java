@@ -1,5 +1,6 @@
 package io.github.stivengjekaj.originofspawns.notebook;
 
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -63,7 +64,6 @@ public final class Records {
 	 * The knowledge percentage that gives Recapitulation and Conclusion.
 	 */
 	public static final int FULL_KNOWLEDGE = 90;
-	private static final long TICKS_PER_DAY = 24000L;
 	private static final int CHECK_TICKS = 200;
 
 	public static final RecordTrigger TRIGGER =
@@ -90,7 +90,7 @@ public final class Records {
 		PlayerEvolution data = PlayerEvolution.of(player);
 		if (!data.notes.records().containsKey(record)) {
 			Map<String, Long> records = new HashMap<>(data.notes.records());
-			records.put(record, player.level().getServer().overworld().getGameTime() / TICKS_PER_DAY);
+			records.put(record, Evolution.today(player.level().getServer()));
 			data.notes = new PlayerEvolution.Notes(records, data.notes.observed());
 			data.save(player);
 		}

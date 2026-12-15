@@ -82,7 +82,7 @@ public final class MassExtinctions {
 			return false;
 		}
 		PopulationEvents events = PopulationEvents.get(server);
-		long day = server.overworld().getGameTime() / 24000L;
+		long day = Evolution.today(server);
 		if (events.lastWitherExtinction() >= 0L && day - events.lastWitherExtinction() < WITHER_COOLDOWN_DAYS
 				|| level.getRandom().nextFloat() >= WITHER_CHANCE) {
 			return false;
@@ -143,7 +143,7 @@ public final class MassExtinctions {
 	 */
 	public static boolean halvesSpawn(ServerLevel level, BlockPos pos) {
 		PopulationEvents events = PopulationEvents.get(level.getServer());
-		long day = level.getServer().overworld().getGameTime() / 24000L;
+		long day = Evolution.today(level.getServer());
 		return events.halfSpawn(BiomeCategory.of(level.getBiome(pos)), day) && level.getRandom().nextBoolean();
 	}
 
@@ -158,7 +158,7 @@ public final class MassExtinctions {
 		}
 		MinecraftServer server = player.level().getServer();
 		BiomeCategory category = BiomeCategory.of(mob.level().getBiome(mob.blockPosition()));
-		if (!PopulationEvents.get(server).radiating(category, server.overworld().getGameTime() / 24000L)) {
+		if (!PopulationEvents.get(server).radiating(category, Evolution.today(server))) {
 			return false;
 		}
 		io.github.stivengjekaj.originofspawns.notebook.Records.grant(player,
