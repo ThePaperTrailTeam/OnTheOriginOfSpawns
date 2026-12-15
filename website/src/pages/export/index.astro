@@ -87,7 +87,8 @@ const shot = (f) => url(`shots/sharing/${f}.jpg`);
         <div class="prose">
           <p>The page lets you look at the whole history of the world:</p>
           <ul>
-            <li>each species and each of its pools, with the share of each gene over the days,</li>
+            <li>each species and each of its pools, with a chart of the share of each gene over the days. Each gene line has the color of its family.</li>
+            <li>the beak pools of the finches on each isle of the <a href={url("voyage/")}>Galapagos</a>,</li>
             <li>the family tree of each species, and the history of the world,</li>
             <li>the arms races and the Red Queen meter,</li>
             <li>the bosses and their fights.</li>
@@ -117,10 +118,9 @@ const shot = (f) => url(`shots/sharing/${f}.jpg`);
     <section class="part" id="names">
       <h2>Player names</h2>
       <div class="prose wide">
-        <p>By default, the export shows no player names. Each name is "a player".</p>
-        <p>To show them, set the game rule:</p>
+        <p>By default, the export shows no player names. Each name of a player that the world knows, online or offline, becomes "a player".</p>
+        <p>To show the names, set the game rule:</p>
         <pre><code>/gamerule originofspawns:names_in_export true</code></pre>
-        <p>Then the export shows the names of the players that are online at the time of the export. The names of the other players stay "a player".</p>
       </div>
     </section>
   </div>

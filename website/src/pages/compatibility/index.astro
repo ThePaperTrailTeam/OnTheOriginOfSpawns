@@ -122,7 +122,12 @@ const shot = (f) => url(`shots/sharing/${f}.jpg`);
     <section class="part" id="other-mobs">
       <h2>Mobs of other mods</h2>
       <div class="prose wide">
-        <p>A mob of another mod gets no genes, no parasite, and no kin group. A <a href={url("data-packs/")}>data pack</a> can give it genes: then it gets a gene pool and joins kin groups. The export shows such a species with a gray face.</p>
+        <p>A mob of another mod gets no genes, no parasite, and no kin group. A <a href={url("data-packs/")}>data pack</a> can change this:</p>
+        <ul>
+          <li>A gene that names the mob gives it a gene pool. Then the mob also joins kin groups.</li>
+          <li>The entity type tag <code>originofspawns:parasite/&lt;kind&gt;</code> can give the mob a parasite kind.</li>
+        </ul>
+        <p>The export shows such a species with a gray face.</p>
       </div>
     </section>
   </div>
