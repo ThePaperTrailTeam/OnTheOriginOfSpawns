@@ -55,10 +55,10 @@ export const NEXT = [
       {
         title: "Species against species",
         text: "Mobs evolve against each other, also when no player is near. Packs defend their kin, bright mobs show off, and a parasite moves through a crowded mob farm.",
-        example: "When wolves kill 20 skeletons in the cold biomes in 3 days, an arms race starts. Both sides evolve two times faster until the kills stop.",
+        example: "When wolves kill 20 skeletons in the cold biomes in 3 days, an arms race starts. The killers evolve much faster until the kills stop, and the prey answer.",
       },
     ],
-    facts: ["kills 20 or more of another species in one category in 3 days", "rise two times faster", "wolves against skeletons", "a parasite moves through the crowded mob farm"],
+    facts: ["kills 20 or more of another species in one category in 3 days", "rise 3 selection steps at each kill of the race", "wolves against skeletons", "a parasite moves through the crowded mob farm"],
   },
   {
     key: "Milestone 9",
