@@ -50,15 +50,16 @@ public abstract class MobMixin {
 	}
 
 	/**
-	 * A piglin, a piglin brute, a hoglin, and a zoglin keep their target in their brain, and the field that this method
-	 * sets does not count for them. So a target that a gene gives them goes in the brain too.
+	 * A piglin, a piglin brute, a hoglin, a zoglin, and an axolotl keep their target in their brain, and the field that
+	 * this method sets does not count for them. So a target that a gene gives them goes in the brain too.
 	 */
 	@Inject(method = "setTarget", at = @At("TAIL"))
 	private void originofspawns$brainTarget(LivingEntity target, CallbackInfo info) {
 		Mob self = (Mob) (Object) this;
 		if (self instanceof net.minecraft.world.entity.monster.piglin.AbstractPiglin
 				|| self instanceof net.minecraft.world.entity.monster.hoglin.Hoglin
-				|| self instanceof net.minecraft.world.entity.monster.Zoglin) {
+				|| self instanceof net.minecraft.world.entity.monster.Zoglin
+				|| self instanceof net.minecraft.world.entity.animal.axolotl.Axolotl) {
 			if (target == null) {
 				self.getBrain().eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET);
 			} else if (self.canAttack(target)) {

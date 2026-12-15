@@ -665,6 +665,11 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> GRAZED_AT = AttachmentRegistry.create(OriginOfSpawns.id("grazed_at"));
 
+	/**
+	 * The last game time when an axolotl played dead. The game does not save it.
+	 */
+	public static final AttachmentType<Long> PLAYED_DEAD_AT = AttachmentRegistry.create(OriginOfSpawns.id("played_dead_at"));
+
 	private ModAttachments() {
 	}
 

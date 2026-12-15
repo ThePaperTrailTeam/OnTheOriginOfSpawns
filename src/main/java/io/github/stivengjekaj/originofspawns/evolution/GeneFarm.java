@@ -223,6 +223,9 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl && axolotl.isPlayingDead()) {
+			mob.setAttached(ModAttachments.PLAYED_DEAD_AT, level.getGameTime());
+		}
 		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
 			ownerTick(mob, level);
 		}

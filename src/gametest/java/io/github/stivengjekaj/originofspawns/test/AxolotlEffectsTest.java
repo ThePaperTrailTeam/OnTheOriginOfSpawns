@@ -1,0 +1,46 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
+import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GeneFarm;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * Tests the effects and the states of the axolotl genes.
+ */
+public class AxolotlEffectsTest {
+	/**
+	 * Makes an axolotl with the test genes and no AI.
+	 */
+	static Axolotl axolotl(GameTestHelper helper, BlockPos pos, String... genes) {
+		return MountEffectsTest.mob(helper, EntityTypes.AXOLOTL, pos, genes);
+	}
+
+	@GameTest
+	public void theStatesOfAnAxolotlAndItsBrainTarget(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Axolotl axolotl = axolotl(helper, new BlockPos(3, 1, 3));
+		helper.assertFalse(GeneCombat.test(axolotl, GeneEffect.When.PLAYING_DEAD), "awake");
+		axolotl.setPlayingDead(true);
+		helper.assertTrue(GeneCombat.test(axolotl, GeneEffect.When.PLAYING_DEAD), "it plays dead");
+		GeneFarm.tick(axolotl, level);
+		axolotl.setPlayingDead(false);
+		helper.assertTrue(GeneCombat.test(axolotl, GeneEffect.When.WOKE_FROM_PLAY_DEAD), "it just woke");
+		axolotl.setAttached(ModAttachments.PLAYED_DEAD_AT, level.getGameTime() - 300L);
+		helper.assertFalse(GeneCombat.test(axolotl, GeneEffect.When.WOKE_FROM_PLAY_DEAD), "it woke long ago");
+		var drowned = HabitatSocialTest.mob(helper, EntityTypes.DROWNED, new BlockPos(5, 1, 5));
+		axolotl.setTarget(drowned);
+		helper.assertTrue(axolotl.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == drowned,
+				"the target goes in the brain");
+		helper.succeed();
+	}
+}

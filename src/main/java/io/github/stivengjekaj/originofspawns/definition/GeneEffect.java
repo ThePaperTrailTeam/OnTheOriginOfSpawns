@@ -1054,7 +1054,19 @@ public sealed interface GeneEffect {
 		/**
 		 * A turtle goes to its home beach to lay its eggs.
 		 */
-		GOING_HOME;
+		GOING_HOME,
+		/**
+		 * An axolotl plays dead.
+		 */
+		PLAYING_DEAD,
+		/**
+		 * An axolotl stopped to play dead in the last 10 seconds.
+		 */
+		WOKE_FROM_PLAY_DEAD,
+		/**
+		 * The mob is in a lush cave.
+		 */
+		LUSH_CAVE;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 

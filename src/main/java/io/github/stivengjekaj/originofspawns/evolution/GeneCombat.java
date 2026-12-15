@@ -311,6 +311,13 @@ public final class GeneCombat {
 			case SLEEPING -> entity.isSleeping();
 			case BABY -> entity.isBaby();
 			case BABY_ON_LAND -> entity.isBaby() && !entity.isInWater();
+			case PLAYING_DEAD -> entity instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl
+					&& axolotl.isPlayingDead();
+			case WOKE_FROM_PLAY_DEAD -> entity instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl
+					&& !axolotl.isPlayingDead() && entity.level().getGameTime()
+							- entity.getAttachedOrElse(ModAttachments.PLAYED_DEAD_AT, -1000L) <= 200L;
+			case LUSH_CAVE -> entity.level().getBiome(entity.blockPosition())
+					.is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES);
 			case GOING_HOME -> entity instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle
 					&& ((io.github.stivengjekaj.originofspawns.mixin.TurtleAccessor) turtle).originofspawns$goingHome();
 			case DESERT -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.DESERT)
