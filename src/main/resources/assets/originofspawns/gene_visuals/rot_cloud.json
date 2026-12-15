@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rot_cloud_0.png",
-				"tint": "#8AB060"
+				"tint": "#5E8238"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rot_cloud_1.png",
-				"tint": "#4A6A2A"
+				"tint": "#3A5220"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rot_cloud_2.png",
-				"tint": "#8AB060"
+				"tint": "#5E8238"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rot_cloud_3.png",
-				"tint": "#4A6A2A"
+				"tint": "#3A5220"
 			}
 		}
 	]

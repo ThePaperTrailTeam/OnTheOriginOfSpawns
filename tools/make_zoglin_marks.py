@@ -262,8 +262,8 @@ def plague_breath_model():
 
 
 def rot_cloud():
-    green = Mark("#8AB060")
-    edge = Mark("#4A6A2A")
+    green = Mark("#5E8238")
+    edge = Mark("#3A5220")
     for x, y, f, col, row in pixels(BODY, FLANKS):
         dx, dy = (col - 12.5) / 9, (row - 13) / 6
         r = dx * dx + dy * dy
