@@ -305,12 +305,15 @@ public final class Evolution {
 		Identifier species = NeutralMobs.poolSpecies(mob.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
 		GenePools pools = GenePools.get(level.getServer());
+		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), mob.blockPosition());
 
 		List<GeneRoller.Candidate> candidates = new ArrayList<>();
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : registry.entrySet()) {
 			if (entry.getValue().carriedBy(mob.getType())) {
 				Identifier id = entry.getKey().identifier();
-				candidates.add(new GeneRoller.Candidate(id, pools.frequency(species, category, id),
+				float frequency = local.map(pool -> pool.genes().frequency(id))
+						.orElseGet(() -> pools.frequency(species, category, id));
+				candidates.add(new GeneRoller.Candidate(id, frequency,
 						entry.getValue().mutationRate()));
 			}
 		}
@@ -379,7 +382,8 @@ public final class Evolution {
 		}
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
-		select(level, mob.getType(), category, new DeathContext(source, facts(mob, source, level)));
+		selectAt(level, mob.getType(), mob.blockPosition(), new DeathContext(source, facts(mob, source, level)),
+				source.getEntity() instanceof Player);
 
 		List<CrowdTracker.Death> crowd = CROWDS.add(new CrowdTracker.Death(level.dimension(), species, category,
 				mob.position(), level.getGameTime(), false));
@@ -475,9 +479,17 @@ public final class Evolution {
 	 */
 	public static void select(GenePools pools, net.minecraft.core.RegistryAccess access, EntityType<?> type,
 			BiomeCategory category, DeathContext context, float speed) {
-		if (speed <= 0.0F) {
-			return;
-		}
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		select(access, type, context, speed, (gene, rate) -> pools.select(species, category, gene, rate));
+	}
+
+	/**
+	 * Raises each gene of the species that counters a pressure that the context matches, with the raise function.
+	 *
+	 * @return the ids of the pressures that the context matches
+	 */
+	public static List<String> select(net.minecraft.core.RegistryAccess access, EntityType<?> type, DeathContext context,
+			float speed, java.util.function.BiConsumer<Identifier, Float> raise) {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		Map<ResourceKey<Pressure>, Float> matched = new HashMap<>();
 		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry : access.lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
@@ -485,16 +497,41 @@ public final class Evolution {
 				matched.put(entry.getKey(), entry.getValue().weightFor(species));
 			}
 		}
-		if (matched.isEmpty()) {
-			return;
+		List<String> ids = matched.keySet().stream().map(key -> key.identifier().toString()).toList();
+		if (matched.isEmpty() || speed <= 0.0F) {
+			return ids;
 		}
 		for (Map.Entry<ResourceKey<Gene>, Gene> entry : genesOf(access.lookupOrThrow(ModRegistries.GENE), type)) {
 			Gene gene = entry.getValue();
 			Float weight = matched.get(gene.counters());
 			if (weight != null) {
-				pools.select(species, category, entry.getKey().identifier(), speed * gene.selectionRate() * weight);
+				raise.accept(entry.getKey().identifier(), speed * gene.selectionRate() * weight);
 			}
 		}
+		return ids;
+	}
+
+	/**
+	 * Counts a death or an event of a mob at its place: in the local pool of its species there, or else in the pool
+	 * of its category.
+	 */
+	public static void selectAt(ServerLevel level, EntityType<?> type, net.minecraft.core.BlockPos pos, DeathContext context,
+			boolean playerKill) {
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), pos);
+		if (local.isEmpty()) {
+			select(level, type, BiomeCategory.of(level.getBiome(pos)), context);
+			return;
+		}
+		LocalPool pool = local.get();
+		List<String> keys = new ArrayList<>(select(level.registryAccess(), type, context, speed(level),
+				(gene, rate) -> pool.genes().setFrequency(gene, pool.genes().frequency(gene)
+						+ Math.min(rate, 1.0F) * (1.0F - pool.genes().frequency(gene)))));
+		if (playerKill) {
+			keys.add("player");
+		}
+		pool.count(level.getServer().overworld().getGameTime() / TICKS_PER_DAY, keys);
+		LocalPools.get(level.getServer()).changed();
 	}
 
 	/**
@@ -503,7 +540,8 @@ public final class Evolution {
 	 * the pool belongs to the species.
 	 */
 	public static void selectEvent(ServerLevel level, net.minecraft.world.entity.LivingEntity mob, DeathCondition condition) {
-		selectEvent(level, mob.getType(), BiomeCategory.of(level.getBiome(mob.blockPosition())), condition);
+		selectAt(level, mob.getType(), mob.blockPosition(), new DeathContext(level.damageSources().generic(), Set.of(condition)),
+				false);
 	}
 
 	/**
@@ -755,6 +793,10 @@ public final class Evolution {
 		}
 		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
 		pools.decayTo(day, id -> {
+			Gene gene = genes.getValue(id);
+			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
+		});
+		LocalPools.get(server).daily(day, pools, id -> {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
 		});
