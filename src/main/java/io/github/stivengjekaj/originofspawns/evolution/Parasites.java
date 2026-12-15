@@ -71,6 +71,8 @@ public final class Parasites {
 	public static final float COUNTER_DIVISOR = 8.0F;
 	/** The ticks after which a mob with a counter gene loses its parasite. */
 	public static final long COUNTER_CURE_TICKS = 24000L;
+	/** A mob that loses a parasite cannot catch any parasite for this many ticks: one in-game day. */
+	public static final long IMMUNE_TICKS = 24000L;
 	/** The change of the maximum health. */
 	public static final double HEALTH = -0.2;
 	/** The change of the speeds. */
@@ -213,13 +215,14 @@ public final class Parasites {
 	}
 
 	/**
-	 * Gives the mob a parasite of its kind. A mob of a species with no kind, or with a parasite now, does not catch one.
+	 * Gives the mob a parasite of its kind. A mob of a species with no kind, with a parasite now, or immune, does not
+	 * catch one.
 	 *
 	 * @return true if the mob caught the parasite
 	 */
 	public static boolean infect(Mob mob, ServerLevel level) {
 		Optional<Kind> kind = Kind.of(mob.getType());
-		if (kind.isEmpty() || has(mob) || !mob.isAlive()) {
+		if (kind.isEmpty() || has(mob) || !mob.isAlive() || immune(mob)) {
 			return false;
 		}
 		mob.setAttached(ModAttachments.PARASITE, new State(kind.get(), level.getGameTime()));
@@ -239,13 +242,21 @@ public final class Parasites {
 	}
 
 	/**
-	 * Removes the parasite of the mob.
+	 * Returns true while the mob cannot catch a parasite, after it lost one.
+	 */
+	public static boolean immune(Mob mob) {
+		return mob.level().getGameTime() < mob.getAttachedOrElse(ModAttachments.PARASITE_IMMUNE_UNTIL, Long.MIN_VALUE);
+	}
+
+	/**
+	 * Removes the parasite of the mob. The mob cannot catch a parasite for {@link #IMMUNE_TICKS}.
 	 */
 	public static void cure(Mob mob) {
 		if (!has(mob)) {
 			return;
 		}
 		mob.removeAttached(ModAttachments.PARASITE);
+		mob.setAttached(ModAttachments.PARASITE_IMMUNE_UNTIL, mob.level().getGameTime() + IMMUNE_TICKS);
 		for (Holder<Attribute> attribute : List.of(Attributes.MAX_HEALTH, Attributes.MOVEMENT_SPEED, Attributes.FLYING_SPEED,
 				Attributes.WATER_MOVEMENT_EFFICIENCY)) {
 			AttributeInstance instance = mob.getAttribute(attribute);

@@ -63,6 +63,21 @@ public class ParasiteTest {
 	}
 
 	@GameTest
+	public void aCuredMobCannotCatchAParasiteForOneDay(GameTestHelper helper) {
+		var cow = mob(helper, EntityTypes.COW, new Vec3(2.5, 1.0, 2.5));
+		long now = helper.getLevel().getGameTime();
+		helper.assertTrue(Parasites.infect(cow, helper.getLevel()), "the cow catches a parasite");
+		Parasites.cure(cow);
+		helper.assertValueEqual(cow.getAttached(ModAttachments.PARASITE_IMMUNE_UNTIL), now + Parasites.IMMUNE_TICKS,
+				"the cow is immune for one day");
+		helper.assertFalse(Parasites.infect(cow, helper.getLevel()), "an immune cow catches no parasite");
+		// The day ends: the immunity ends now.
+		cow.setAttached(ModAttachments.PARASITE_IMMUNE_UNTIL, now);
+		helper.assertTrue(Parasites.infect(cow, helper.getLevel()), "after the day the cow can catch a parasite again");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aSpeciesWithNoKindCatchesNoParasite(GameTestHelper helper) {
 		var trader = mob(helper, EntityTypes.WANDERING_TRADER, new Vec3(2.5, 1.0, 2.5));
 		helper.assertFalse(Parasites.infect(trader, helper.getLevel()), "the wandering trader has no parasite kind");

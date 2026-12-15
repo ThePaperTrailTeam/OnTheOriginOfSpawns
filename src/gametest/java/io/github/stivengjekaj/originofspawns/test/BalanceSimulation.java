@@ -916,6 +916,9 @@ final class BalanceSimulation {
 		boolean[] counters = new boolean[FARM_COWS];
 		long[] since = new long[FARM_COWS];
 		java.util.Arrays.fill(since, -1L);
+		// A cow that loses its parasite cannot catch one until this minute.
+		long[] immuneUntil = new long[FARM_COWS];
+		long immune = io.github.stivengjekaj.originofspawns.evolution.Parasites.IMMUNE_TICKS * MINUTES_PER_DAY / 24000L;
 		for (int cow = 0; cow < FARM_COWS; cow++) {
 			counters[cow] = random.nextFloat() < counter;
 		}
@@ -927,17 +930,20 @@ final class BalanceSimulation {
 				if (minute % Math.max(1, MINUTES_PER_DAY / Math.max(1, turnover)) == 0 && turnover > 0) {
 					int replaced = random.nextInt(FARM_COWS);
 					since[replaced] = -1L;
+					immuneUntil[replaced] = 0L;
 					counters[replaced] = random.nextFloat() < counter;
 				}
 				for (int cow = 0; cow < FARM_COWS; cow++) {
 					if (since[cow] >= 0L && counters[cow] && now - since[cow] >= MINUTES_PER_DAY) {
 						since[cow] = -1L;
+						immuneUntil[cow] = now + immune;
 					}
 				}
 				boolean any = java.util.Arrays.stream(since).anyMatch(time -> time >= 0L);
 				if (!any) {
 					int member = random.nextInt(FARM_COWS);
-					if (random.nextFloat() < farmChance(io.github.stivengjekaj.originofspawns.evolution.Parasites.NEW_CHANCE,
+					if (now >= immuneUntil[member]
+							&& random.nextFloat() < farmChance(io.github.stivengjekaj.originofspawns.evolution.Parasites.NEW_CHANCE,
 							counters[member], divisor)) {
 						since[member] = now;
 					}
@@ -948,7 +954,8 @@ final class BalanceSimulation {
 						continue;
 					}
 					int target = random.nextInt(FARM_COWS);
-					if (since[target] < 0L && random.nextFloat() < farmChance(crowdJump, counters[target], divisor)) {
+					if (since[target] < 0L && now >= immuneUntil[target]
+							&& random.nextFloat() < farmChance(crowdJump, counters[target], divisor)) {
 						since[target] = now;
 					}
 				}

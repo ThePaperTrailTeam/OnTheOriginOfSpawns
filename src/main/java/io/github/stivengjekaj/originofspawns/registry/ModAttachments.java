@@ -818,6 +818,12 @@ public final class ModAttachments {
 							AttachmentSyncPredicate.all()));
 
 	/**
+	 * The game time until which the mob cannot catch a parasite. A mob that loses a parasite gets it.
+	 */
+	public static final AttachmentType<Long> PARASITE_IMMUNE_UNTIL =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("parasite_immune_until"), com.mojang.serialization.Codec.LONG);
+
+	/**
 	 * The game time of the last drop that a parasite made smaller, so that a loot table inside another one acts one
 	 * time. The game does not save it.
 	 */
