@@ -77,13 +77,14 @@ public final class WorldExport {
 		// The server thread takes only a snapshot. The worker builds the data and writes the files.
 		ExportData.Snapshot snapshot = ExportData.snapshot(server);
 		Path folder = folder(snapshot.world());
+		boolean dedicated = server.isDedicatedServer();
 		CompletableFuture.runAsync(() -> write(snapshot.build(), folder), net.minecraft.util.Util.ioPool())
 				.whenComplete((ignored, error) -> server.execute(() -> {
 					if (error != null) {
 						OriginOfSpawns.LOGGER.error("The export failed", error);
 						reply.accept(Component.translatable("message.originofspawns.export.failed"));
 					} else {
-						reply.accept(done(folder, snapshot.world()));
+						reply.accept(done(folder, snapshot.world(), dedicated));
 					}
 				}));
 		return Result.STARTED;
@@ -129,7 +130,15 @@ public final class WorldExport {
 		}
 	}
 
-	private static Component done(Path folder, String world) {
+	/**
+	 * Returns the message at the end of an export. On a dedicated server, the folder is on the server, so a link would
+	 * open nothing on the computer of a player. The message then shows the full path as plain text.
+	 */
+	public static Component done(Path folder, String world, boolean dedicated) {
+		if (dedicated) {
+			return Component.translatable("message.originofspawns.export.ready",
+					Component.literal(folder.toAbsolutePath().normalize() + "/").withStyle(ChatFormatting.GOLD));
+		}
 		Component link = Component.literal(FOLDER + "/" + safeName(world) + "/").withStyle(style -> style
 				.withUnderlined(true).withColor(ChatFormatting.GOLD).withClickEvent(new ClickEvent.OpenFile(folder)));
 		return Component.translatable("message.originofspawns.export.ready", link);

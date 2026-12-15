@@ -169,4 +169,29 @@ public class ExportTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void theReadyMessageOfADedicatedServerHasNoLink(GameTestHelper helper) {
+		Path folder = Path.of("originofspawns-export", "World");
+		var local = WorldExport.done(folder, "World", false);
+		var remote = WorldExport.done(folder, "World", true);
+		helper.assertTrue(hasClick(local), "a single player world links the folder");
+		helper.assertFalse(hasClick(remote), "a dedicated server gives no link");
+		helper.assertTrue(remote.getString().contains(folder.toAbsolutePath().normalize().toString()),
+				"a dedicated server shows the full path: " + remote.getString());
+		helper.succeed();
+	}
+
+	private static boolean hasClick(net.minecraft.network.chat.Component component) {
+		if (component.getStyle().getClickEvent() != null) {
+			return true;
+		}
+		if (component.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents translatable) {
+			for (Object arg : translatable.getArgs()) {
+				if (arg instanceof net.minecraft.network.chat.Component part && hasClick(part)) {
+					return true;
+				}
+			}
+		}
+		return component.getSiblings().stream().anyMatch(ExportTest::hasClick);
+	}
 }
