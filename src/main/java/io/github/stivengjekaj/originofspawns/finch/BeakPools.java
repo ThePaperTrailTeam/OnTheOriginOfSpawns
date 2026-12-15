@@ -20,6 +20,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 /**
  * The beak pools of the finch: one for each biome category, and one for each isle of each Galapagos. The world saves
  * them in {@code data/originofspawns/beak_pools.dat}.
+ * <p>
+ * With the pool scope {@code global}, the category pools merge into one global beak pool. The isle pools stay, with
+ * no flow, because the Vampire Beak lives only there.
  */
 public final class BeakPools extends SavedData {
 	/**
@@ -35,7 +38,8 @@ public final class BeakPools extends SavedData {
 	public static final Codec<BeakPools> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			Codec.unboundedMap(BiomeCategory.CODEC, BeakShares.CODEC).optionalFieldOf("categories", Map.of())
 					.forGetter(pools -> pools.categories),
-			Codec.unboundedMap(Codec.STRING, Isle.CODEC).optionalFieldOf("isles", Map.of()).forGetter(pools -> pools.isles)
+			Codec.unboundedMap(Codec.STRING, Isle.CODEC).optionalFieldOf("isles", Map.of()).forGetter(pools -> pools.isles),
+			BeakShares.CODEC.optionalFieldOf("global").forGetter(pools -> pools.global)
 	).apply(instance, BeakPools::new));
 
 	public static final SavedDataType<BeakPools> TYPE =
@@ -46,11 +50,14 @@ public final class BeakPools extends SavedData {
 
 	private final Map<BiomeCategory, BeakShares> categories = new EnumMap<>(BiomeCategory.class);
 	private final Map<String, Isle> isles = new HashMap<>();
+	/** The one category pool in the scope {@code global}. */
+	private Optional<BeakShares> global = Optional.empty();
 
 	public BeakPools() {
 	}
 
-	private BeakPools(Map<BiomeCategory, BeakShares> categories, Map<String, Isle> isles) {
+	private BeakPools(Map<BiomeCategory, BeakShares> categories, Map<String, Isle> isles, Optional<BeakShares> global) {
+		this.global = global.map(BeakShares::copy);
 		categories.forEach((category, shares) -> this.categories.put(category, shares.copy()));
 		isles.forEach((id, isle) -> this.isles.put(id, new Isle(isle.kind(), isle.shares().copy())));
 	}
@@ -87,6 +94,9 @@ public final class BeakPools extends SavedData {
 	 * Returns the pool of the category. It starts at the start shares.
 	 */
 	public BeakShares category(BiomeCategory category) {
+		if (global.isPresent()) {
+			return global.get();
+		}
 		return categories.computeIfAbsent(category, key -> {
 			setDirty();
 			return start(key);
@@ -116,6 +126,14 @@ public final class BeakPools extends SavedData {
 	 * The isle pools decay 3 times as strongly, and they have no flow.
 	 */
 	public void daily() {
+		if (global.isPresent()) {
+			global.get().decayTo(start(BiomeCategory.TEMPERATE), BeakShares.DECAY);
+			for (Isle isle : isles.values()) {
+				isle.shares().decayTo(start(isle.kind()), BeakShares.DECAY * ISLE_SPEED);
+			}
+			setDirty();
+			return;
+		}
 		for (BiomeCategory category : BiomeCategory.values()) {
 			category(category).decayTo(start(category), BeakShares.DECAY);
 		}
@@ -132,6 +150,50 @@ public final class BeakPools extends SavedData {
 		for (Isle isle : isles.values()) {
 			isle.shares().decayTo(start(isle.kind()), BeakShares.DECAY * ISLE_SPEED);
 		}
+		setDirty();
+	}
+
+	public boolean isGlobal() {
+		return global.isPresent();
+	}
+
+	/**
+	 * Merges the category pools into one global pool, with the weight of each category from the function. The
+	 * category pools stay as a saved copy. A category with no pool counts with its start shares.
+	 */
+	public void toGlobal(java.util.function.ToDoubleFunction<BiomeCategory> weight) {
+		Map<Beak, Float> sums = new EnumMap<>(Beak.class);
+		double total = 0.0;
+		for (BiomeCategory category : BiomeCategory.values()) {
+			double w = weight.applyAsDouble(category);
+			total += w;
+			BeakShares shares = categories.getOrDefault(category, start(category));
+			for (Beak beak : Beak.values()) {
+				sums.merge(beak, (float) (w * shares.share(beak)), Float::sum);
+			}
+		}
+		double sum = total;
+		sums.replaceAll((beak, value) -> sum > 0.0 ? (float) (value / sum) : 0.0F);
+		global = Optional.of(new BeakShares(sums));
+		setDirty();
+	}
+
+	/**
+	 * Splits the global pool into the category pools again: each is the mean of its saved copy and the global pool.
+	 */
+	public void toPerCategory() {
+		if (global.isEmpty()) {
+			return;
+		}
+		for (BiomeCategory category : BiomeCategory.values()) {
+			BeakShares saved = categories.getOrDefault(category, start(category));
+			Map<Beak, Float> mean = new EnumMap<>(Beak.class);
+			for (Beak beak : Beak.values()) {
+				mean.put(beak, 0.5F * (saved.share(beak) + global.get().share(beak)));
+			}
+			categories.put(category, new BeakShares(mean));
+		}
+		global = Optional.empty();
 		setDirty();
 	}
 
