@@ -2820,7 +2820,7 @@ for key, name in (("cat", "cat_tabby"), ("cat_black", "cat_black"), ("cat_white"
 RABBIT_FAMILIES = {
     "kindlers": ["big_kindle", "quick_kits", "warren_digger"],
     "bolters": ["long_bound", "jink", "hare_boxer"],
-    "shadecoats": ["snow_coat", "dust_coat", "still_freeze", "fox_ears"],
+    "shadecoats": ["snow_coat", "dust_coat", "still_freeze", "cat_ears"],
     "peltbearers": ["plush_pelt", "plump_haunch", "lop_ears"],
     "charmers": ["lucky_foot", "clover_charm", "moon_hare"],
 }

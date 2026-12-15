@@ -178,7 +178,7 @@ def still_freeze():
     return [ring, edge]
 
 
-def fox_ears():
+def cat_ears():
     # Orange ears with dark tips, as the ears of a fox: the backs and the
     # sides of the ears are orange, and their tops and high rows are dark.
     orange = Mark(ORANGE, alpha=225)
@@ -292,7 +292,7 @@ def moon_hare():
 GENES = {
     "big_kindle": big_kindle, "quick_kits": quick_kits, "warren_digger": warren_digger,
     "long_bound": long_bound, "jink": jink, "hare_boxer": hare_boxer,
-    "snow_coat": snow_coat, "dust_coat": dust_coat, "still_freeze": still_freeze, "fox_ears": fox_ears,
+    "snow_coat": snow_coat, "dust_coat": dust_coat, "still_freeze": still_freeze, "cat_ears": cat_ears,
     "plush_pelt": plush_pelt, "plump_haunch": plump_haunch, "lop_ears": lop_ears,
     "lucky_foot": lucky_foot, "clover_charm": clover_charm, "moon_hare": moon_hare,
 }
