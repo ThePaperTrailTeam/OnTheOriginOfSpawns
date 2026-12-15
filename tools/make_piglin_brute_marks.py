@@ -248,7 +248,7 @@ def thick_neck():
 def rage_plate():
     # Red marks on the plates: red slashes across the front and the back of
     # the body, three on each.
-    red = Mark("#D01818")
+    red = Mark("#EE4A36")
     dark = Mark("#6A0808")
     for f in ("front", "back"):
         for start in (0, 3, 6):
