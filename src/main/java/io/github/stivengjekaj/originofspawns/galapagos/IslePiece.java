@@ -142,9 +142,52 @@ public class IslePiece extends StructurePiece {
 				placePlant(level, pos, plant, topY(seaLevel, shape.heightAt(noise, plant.x(), plant.z())));
 			}
 		}
+		BlockPos bed = fossilBed();
+		if (bed != null && chunkBB.isInside(bed.getX(), chunkBB.minY(), bed.getZ())) {
+			placeFossilBed(level, bed, topY(seaLevel, shape.heightAt(noise, bed.getX(), bed.getZ())));
+		}
 		for (BlockPos flock : flocks()) {
 			if (chunkBB.isInside(flock.getX(), chunkBB.minY(), flock.getZ())) {
 				spawnFlock(level, flock, topY(seaLevel, shape.heightAt(noise, flock.getX(), flock.getZ())) + 1);
+			}
+		}
+	}
+
+	/**
+	 * Returns the column of the fossil bed of the isle: in its beach, or null when the seed finds no beach.
+	 */
+	public BlockPos fossilBed() {
+		RandomSource random = RandomSource.create(shape.seed() * 7L + 3L);
+		SimplexNoise noise = new SimplexNoise(RandomSource.create(shape.seed()));
+		for (int attempt = 0; attempt < 40; attempt++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double distance = shape.edge(angle) - 1.0 - random.nextDouble() * shape.beach();
+			int x = Mth.floor(shape.centerX() + Math.cos(angle) * distance);
+			int z = Mth.floor(shape.centerZ() + Math.sin(angle) * distance);
+			float land = shape.heightAt(noise, x, z);
+			if (land >= 0.0F && land <= 1.5F) {
+				return new BlockPos(x, 0, z);
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Puts 1 to 3 blocks of suspicious sand 1 to 3 blocks under the beach. A player brushes fossils of the record of
+	 * the isle out of them.
+	 */
+	private void placeFossilBed(WorldGenLevel level, BlockPos column, int top) {
+		RandomSource random = RandomSource.create(shape.seed() ^ column.asLong());
+		var replace = net.minecraft.core.HolderSet.direct(Blocks.SAND.builtInRegistryHolder(), Blocks.GRAVEL.builtInRegistryHolder(),
+				Blocks.SMOOTH_BASALT.builtInRegistryHolder(), Blocks.BASALT.builtInRegistryHolder(), Blocks.TUFF.builtInRegistryHolder());
+		BlockPos center = new BlockPos(column.getX(), top - 1 - random.nextInt(3), column.getZ());
+		int count = 1 + random.nextInt(3);
+		int placed = 0;
+		for (int attempt = 0; attempt < 12 && placed < count; attempt++) {
+			BlockPos pos = attempt == 0 ? center : center.offset(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+			if (io.github.stivengjekaj.originofspawns.fossil.FossilBedFeature.place(level, pos,
+					Blocks.SUSPICIOUS_SAND.defaultBlockState(), replace, random.nextLong())) {
+				placed++;
 			}
 		}
 	}

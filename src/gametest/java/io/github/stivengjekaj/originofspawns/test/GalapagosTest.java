@@ -203,6 +203,8 @@ public class GalapagosTest {
 			BlockPos top = new BlockPos(rock.shape().centerX(), IslePiece.topY(sea, rock.shape().heightAt(rock.shape().centerX(),
 					rock.shape().centerZ())), rock.shape().centerZ());
 			helper.assertFalse(level.getBlockState(top).isAir(), "the top of the rock isle is ground");
+			long beds = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockState(pos).is(Blocks.SUSPICIOUS_SAND)).count();
+			helper.assertTrue(beds >= 1 && beds <= 3, "the isle has a fossil bed of 1 to 3 blocks: " + beds);
 			helper.assertTrue(top.getY() >= sea + 6, "the rock isle stands high over the sea: " + (top.getY() - sea)
 					+ ", height " + rock.shape().height() + ", land " + rock.shape().heightAt(rock.shape().centerX(),
 					rock.shape().centerZ()) + ", radius " + rock.shape().radius() + ", cliff " + rock.shape().cliffAngle());
