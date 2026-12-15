@@ -3252,7 +3252,7 @@ public final class GeneBehaviors {
 	public static boolean flees(net.minecraft.world.entity.Mob mob, Class<?> avoidClass, float maxDist,
 			net.minecraft.world.entity.LivingEntity other) {
 		List<GeneEffect.FleeRange> ranges = GeneEffects.of(mob).filter(GeneEffect.FleeRange.class::isInstance)
-				.map(GeneEffect.FleeRange.class::cast).toList();
+				.map(GeneEffect.FleeRange.class::cast).filter(range -> range.actsOn(other)).toList();
 		if (ranges.isEmpty()) {
 			return true;
 		}

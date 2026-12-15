@@ -1,0 +1,13 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{
+			"type": "flee_range",
+			"max": 4,
+			"mobs": "minecraft:zombie"
+		}
+	]
+}

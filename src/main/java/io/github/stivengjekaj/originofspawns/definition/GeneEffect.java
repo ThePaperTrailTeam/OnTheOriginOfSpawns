@@ -9235,13 +9235,25 @@ public sealed interface GeneEffect {
 	 * 1. Charmers: later 4, 3, and 2.
 	 * 2. Still Freeze: later 2.
 	 * 3. Lop Ears: from_players false, and max 4 as its downside.
+	 * A villager uses the same effect for the zombies and the raiders that it runs from. With {@code mobs}, the effect
+	 * acts only on the mobs of the list.
 	 */
-	record FleeRange(float later, float max, boolean fromPlayers) implements GeneEffect {
+	record FleeRange(float later, float max, boolean fromPlayers, Optional<HolderSet<EntityType<?>>> mobs)
+			implements GeneEffect {
+		public FleeRange(float later, float max, boolean fromPlayers) {
+			this(later, max, fromPlayers, Optional.empty());
+		}
+
 		public static final MapCodec<FleeRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 32.0F).optionalFieldOf("later", 0.0F).forGetter(FleeRange::later),
 				Codec.floatRange(0.0F, 64.0F).optionalFieldOf("max", 64.0F).forGetter(FleeRange::max),
-				Codec.BOOL.optionalFieldOf("from_players", true).forGetter(FleeRange::fromPlayers)
+				Codec.BOOL.optionalFieldOf("from_players", true).forGetter(FleeRange::fromPlayers),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("mobs").forGetter(FleeRange::mobs)
 		).apply(instance, FleeRange::new));
+
+		public boolean actsOn(net.minecraft.world.entity.Entity other) {
+			return mobs.map(set -> set.contains(other.getType().builtInRegistryHolder())).orElse(true);
+		}
 
 		@Override
 		public String type() {

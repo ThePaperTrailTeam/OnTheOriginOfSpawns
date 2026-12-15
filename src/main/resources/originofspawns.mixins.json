@@ -206,6 +206,7 @@
 		"ThrownSplashPotionMixin",
 		"VexAccessor",
 		"VillagerMixin",
+		"VillagerHostilesSensorMixin",
 		"WitchAccessor",
 		"WitchMixin",
 		"WolfAccessor",
