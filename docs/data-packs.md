@@ -294,6 +294,9 @@ The states for `when` are:
 | `away_from_coral` | No coral is in 8 blocks of the mob |
 | `over_sand` | Sand, gravel, or mud is under the mob, in 3 blocks |
 | `mixed_school` | 3 or more other fish of the tag `#originofspawns:fish` are in the radius of the effect |
+| `on_sea_floor` | The mob is in water and touches the floor under the water |
+| `coral_nook` | A coral block, a coral, or a coral fan is in 2 blocks of the mob |
+| `against_flow` | The mob swims against the flow of the water |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
@@ -1130,13 +1133,18 @@ follows a player with its food.
 | `follow_mobs` | `radius`, `mobs` | The mob moves to the nearest mob of the list in the radius, and stays in 3 blocks of it |
 | `remove_effect_aura` | `effect`, `radius` (`3`), `interval_seconds` (`5`) | Each interval, the mobs and the players in the radius lose the status effect |
 | `coral_home` | `radius` (`16`) | The mob remembers the coral nearest to its spawn, and it swims back when it is farther than the radius |
+| `puff` | `radius` (`0`), `rate` (`1`) | A pufferfish puffs up when a mob or a player comes in the radius, with 0 for the vanilla 2 blocks, and it puffs up this many times as fast. The largest radius counts, and the rates multiply |
+| `puff_time` | `multiplier` | A pufferfish stays puffed up this many times as long |
+| `sting` | `duration_multiplier` (`1`), `amplifier` (`0`), `effect` (none), `seconds` (`3`) | The Poison of the sting of a pufferfish lasts this many times as long, at the amplifier, and the sting also gives the effect for the seconds |
+| `spine_scare` | `radius` (`4`), `hunters`, `seconds` (`3`) | While a pufferfish is puffed up fully, the hunters of the list in the radius lose it and flee from it |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
 A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
 shows the visual `originofspawns:run_red_ocean` in place of it in an ocean. The marks
 of a tropical fish go on its base texture, under its pattern. The entity tags
 `#originofspawns:cleaner_clients` and `#originofspawns:cleaner_hosts` hold the mobs
-that a cleaner fish heals and follows. The entity tag `#originofspawns:fish_hunters`
+that a cleaner fish heals and follows. The entity tag `#originofspawns:puffer_hunters`
+holds the axolotl and the nautilus. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
