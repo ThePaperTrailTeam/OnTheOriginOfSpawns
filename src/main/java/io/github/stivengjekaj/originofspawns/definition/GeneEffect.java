@@ -668,7 +668,16 @@ public sealed interface GeneEffect {
 			Map.entry("rending_charge", RendingCharge.CODEC),
 			Map.entry("quake", Quake.CODEC),
 			Map.entry("summon_at_health", SummonAtHealth.CODEC),
-			Map.entry("bone_command", BoneCommand.CODEC)
+			Map.entry("bone_command", BoneCommand.CODEC),
+			Map.entry("listen_range", ListenRange.CODEC),
+			Map.entry("deep_hearing", DeepHearing.CODEC),
+			Map.entry("dig_delay", DigDelay.CODEC),
+			Map.entry("sniff", Sniff.CODEC),
+			Map.entry("trail_scent", TrailScent.CODEC),
+			Map.entry("sonic_boom", SonicBoom.CODEC),
+			Map.entry("darkness_pulse", DarknessPulse.CODEC),
+			Map.entry("sculk_bloom", SculkBloom.CODEC),
+			Map.entry("burrow_ambush", BurrowAmbush.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -11893,6 +11902,147 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "bone_command";
+		}
+	}
+
+	/**
+	 * The mob hears vibrations in this many blocks. Vanilla is 16 for a warden. The largest range counts.
+	 */
+	record ListenRange(int blocks) implements GeneEffect {
+		public static final MapCodec<ListenRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 64).fieldOf("blocks").forGetter(ListenRange::blocks)
+		).apply(instance, ListenRange::new));
+
+		@Override
+		public String type() {
+			return "listen_range";
+		}
+	}
+
+	/**
+	 * Wool does not stop the vibrations that a warden hears, and the warden hears a player that sneaks and moves in the
+	 * radius.
+	 */
+	record DeepHearing(float sneakRadius) implements GeneEffect {
+		public static final MapCodec<DeepHearing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 32.0F).optionalFieldOf("sneak_radius", 4.0F).forGetter(DeepHearing::sneakRadius)
+		).apply(instance, DeepHearing::new));
+
+		@Override
+		public String type() {
+			return "deep_hearing";
+		}
+	}
+
+	/**
+	 * A warden digs back into the ground after this many seconds with no sound. Vanilla is 60. The shortest time
+	 * counts.
+	 */
+	record DigDelay(float seconds) implements GeneEffect {
+		public static final MapCodec<DigDelay> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 600.0F).fieldOf("seconds").forGetter(DigDelay::seconds)
+		).apply(instance, DigDelay::new));
+
+		@Override
+		public String type() {
+			return "dig_delay";
+		}
+	}
+
+	/**
+	 * A warden sniffs this many times as often, and its sniff angers it at a target in this many times the vanilla
+	 * range of 6 blocks. Values from the warden design: Scenters 1.25, 1.5, and 2.
+	 */
+	record Sniff(float rate, float range) implements GeneEffect {
+		public static final MapCodec<Sniff> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("rate", 1.0F).forGetter(Sniff::rate),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("range", 1.0F).forGetter(Sniff::range)
+		).apply(instance, Sniff::new));
+
+		@Override
+		public String type() {
+			return "sniff";
+		}
+	}
+
+	/**
+	 * When a warden loses its target, it walks to the last place where the target stood, for this many seconds.
+	 */
+	record TrailScent(float seconds) implements GeneEffect {
+		public static final MapCodec<TrailScent> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("seconds", 30.0F).forGetter(TrailScent::seconds)
+		).apply(instance, TrailScent::new));
+
+		@Override
+		public String type() {
+			return "trail_scent";
+		}
+	}
+
+	/**
+	 * Changes the sonic boom of a warden. A damage above 0 replaces the vanilla 10 damage, and the largest counts. The
+	 * boom comes this many times as often. A width above 0 makes the boom also hit each other player in a line of this
+	 * width. Values from the warden design: Resonators 12, 13, and 15. Double Boom rate 2. Wide Boom width 3.
+	 */
+	record SonicBoom(float damage, float rate, float width) implements GeneEffect {
+		public static final MapCodec<SonicBoom> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("damage", 0.0F).forGetter(SonicBoom::damage),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("rate", 1.0F).forGetter(SonicBoom::rate),
+				Codec.floatRange(0.0F, 16.0F).optionalFieldOf("width", 0.0F).forGetter(SonicBoom::width)
+		).apply(instance, SonicBoom::new));
+
+		@Override
+		public String type() {
+			return "sonic_boom";
+		}
+	}
+
+	/**
+	 * The Darkness pulse of a warden reaches this many blocks, and it comes each interval. 0 keeps the vanilla 20
+	 * blocks and 6 seconds. The largest radius and the shortest interval count.
+	 */
+	record DarknessPulse(float radius, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<DarknessPulse> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 128.0F).optionalFieldOf("radius", 0.0F).forGetter(DarknessPulse::radius),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("interval_seconds", 0.0F).forGetter(DarknessPulse::intervalSeconds)
+		).apply(instance, DarknessPulse::new));
+
+		@Override
+		public String type() {
+			return "darkness_pulse";
+		}
+	}
+
+	/**
+	 * Each second, the block under the mob turns to sculk when it is in the tag
+	 * {@code #originofspawns:sculk_bloom_blocks}. Each interval, a sculk shrieker grows in the radius. Both follow the
+	 * mob griefing rule.
+	 */
+	record SculkBloom(float radius, float shriekerSeconds) implements GeneEffect {
+		public static final MapCodec<SculkBloom> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 8.0F).forGetter(SculkBloom::radius),
+				Codec.floatRange(1.0F, 3600.0F).optionalFieldOf("shrieker_seconds", 60.0F).forGetter(SculkBloom::shriekerSeconds)
+		).apply(instance, SculkBloom::new));
+
+		@Override
+		public String type() {
+			return "sculk_bloom";
+		}
+	}
+
+	/**
+	 * When the target of the mob is out of reach for this many seconds, the mob digs into the ground and comes up in
+	 * the radius of the target.
+	 */
+	record BurrowAmbush(float seconds, float radius) implements GeneEffect {
+		public static final MapCodec<BurrowAmbush> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("seconds", 10.0F).forGetter(BurrowAmbush::seconds),
+				Codec.floatRange(0.0F, 8.0F).optionalFieldOf("radius", 2.0F).forGetter(BurrowAmbush::radius)
+		).apply(instance, BurrowAmbush::new));
+
+		@Override
+		public String type() {
+			return "burrow_ambush";
 		}
 	}
 }

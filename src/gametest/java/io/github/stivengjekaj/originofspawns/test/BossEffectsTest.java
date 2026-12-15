@@ -13,14 +13,18 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Unit;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
 import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.monster.Guardian;
 import net.minecraft.world.entity.monster.skeleton.Skeleton;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.level.block.Blocks;
 
@@ -104,6 +108,55 @@ public class BossEffectsTest {
 		helper.assertValueEqual(GeneBoss.summonAtHealth(wither, level, level.damageSources().generic()), 3, "3 more at 25%");
 		helper.assertValueEqual(level.getEntitiesOfClass(WitherSkeleton.class, wither.getBoundingBox().inflate(8.0)).size(), 9,
 				"9 wither skeletons came");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aHunterWardenHearsFarBoomsWideAndComesUpNearItsTarget(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 0, 3), Blocks.STONE);
+		Warden warden = MountEffectsTest.mob(helper, EntityTypes.WARDEN, new BlockPos(3, 1, 3), "test_warden_hunter");
+		warden.setNoAi(true);
+		helper.assertValueEqual(GeneBoss.listenRange(warden, 16), 24, "it hears in 24 blocks");
+		helper.assertTrue(GeneBoss.hearsThroughWool(warden), "wool does not stop the vibrations");
+		helper.assertValueEqual(GeneBoss.sniffCooldown(warden, 100), 50, "it sniffs two times as often");
+		helper.assertTrue(GeneBoss.sniffRange(warden, 6.0) == 12.0, "it sniffs two times as far");
+		helper.assertTrue(GeneBoss.boomDamage(warden, 10.0F) == 15.0F, "the boom does 15 damage");
+		helper.assertValueEqual(GeneBoss.boomCooldown(warden, 40), 20, "the boom comes two times as often");
+		helper.assertValueEqual(GeneBoss.darknessRadius(warden, 20), 40, "the Darkness reaches 40 blocks");
+		helper.assertValueEqual(GeneBoss.darknessTicks(warden, 120), 60, "the Darkness comes each 3 seconds");
+
+		var brain = warden.getBrain();
+		brain.setMemoryWithExpiry(MemoryModuleType.DIG_COOLDOWN, Unit.INSTANCE, 1200L);
+		GeneBoss.digDelay(warden, new GeneEffect.DigDelay(40.0F));
+		helper.assertTrue(brain.getTimeUntilExpiry(MemoryModuleType.DIG_COOLDOWN) <= 800L, "it digs after 40 seconds");
+
+		Cow cow = MountEffectsTest.mob(helper, EntityTypes.COW, new BlockPos(3, 1, 7));
+		brain.setMemory(MemoryModuleType.ATTACK_TARGET, cow);
+		helper.assertFalse(GeneBoss.followTrail(warden, level, new GeneEffect.TrailScent(30.0F)), "it sees its target");
+		brain.eraseMemory(MemoryModuleType.ATTACK_TARGET);
+		helper.assertTrue(GeneBoss.followTrail(warden, level, new GeneEffect.TrailScent(30.0F)), "it follows the trail");
+		helper.assertValueEqual(brain.getMemory(MemoryModuleType.DISTURBANCE_LOCATION).orElse(null), cow.blockPosition(),
+				"it walks to the last place of the target");
+
+		helper.assertTrue(GeneBoss.sculkBloom(warden, level, new GeneEffect.SculkBloom(8.0F, 60.0F)), "a block blooms");
+		helper.assertTrue(level.getBlockState(helper.absolutePos(new BlockPos(3, 0, 3))).is(Blocks.SCULK),
+				"the stone under it turns to sculk");
+
+		ServerPlayer player = CreeperEffectsTest.survivalPlayer(helper).player();
+		player.snapTo(warden.getX() + 0.6, warden.getY(), warden.getZ() + 2.0);
+		helper.assertValueEqual(GeneBoss.wideBoom(warden, level, warden.getEyePosition(), cow, 15.0F), 1,
+				"the wide boom hits the player in the line");
+		player.setShiftKeyDown(true);
+		helper.assertValueEqual(GeneBoss.hearSneakers(warden, level, new GeneEffect.DeepHearing(4.0F)), 0,
+				"it does not hear a player that does not move");
+		player.snapTo(player.getX() + 0.5, player.getY(), player.getZ());
+		helper.assertValueEqual(GeneBoss.hearSneakers(warden, level, new GeneEffect.DeepHearing(4.0F)), 1,
+				"it hears the player that sneaks");
+
+		helper.assertTrue(GeneBoss.emergeNear(warden, level, cow, 2.0F), "it comes up near the cow");
+		helper.assertTrue(warden.distanceTo(cow) <= 4.0F, "it is near the cow");
+		helper.assertTrue(warden.hasPose(Pose.EMERGING), "it emerges");
 		helper.succeed();
 	}
 }

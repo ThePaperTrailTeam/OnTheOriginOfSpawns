@@ -62,6 +62,9 @@ public final class GeneBoss {
 	 * Runs the boss effects that act each second.
 	 */
 	public static void everySecond(Mob mob, ServerLevel level) {
+		if (mob instanceof net.minecraft.world.entity.monster.warden.Warden warden) {
+			wardenSecond(warden, level);
+		}
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			switch (effect) {
 				case GeneEffect.SpikeReach reach -> spikeReach(mob, level, reach);
@@ -466,5 +469,314 @@ public final class GeneBoss {
 			obey++;
 		}
 		return obey;
+	}
+
+	/**
+	 * The last place of each player that a warden with deep hearing checks, to see if the player moved.
+	 */
+	private static final java.util.Map<Player, Vec3> SNEAK_PLACES = new java.util.WeakHashMap<>();
+
+	/**
+	 * The last target of each warden with trail scent, its last place, and the game time when the warden saw it.
+	 */
+	private static final java.util.Map<Mob, Trail> TRAILS = new java.util.WeakHashMap<>();
+
+	/**
+	 * The seconds that the target of each mob with burrow ambush is out of reach.
+	 */
+	private static final java.util.Map<Mob, Integer> OUT_OF_REACH = new java.util.WeakHashMap<>();
+
+	private record Trail(LivingEntity target, net.minecraft.core.BlockPos place, long time) {
+	}
+
+	/**
+	 * True while a wide sonic boom hits the other players, so that their hits do not boom again.
+	 */
+	private static boolean wideBooming;
+
+	/**
+	 * Returns the range in which the warden hears vibrations, by its listen range genes.
+	 */
+	public static int listenRange(Mob warden, int vanilla) {
+		return effects(warden, GeneEffect.ListenRange.class).stream().mapToInt(GeneEffect.ListenRange::blocks).max()
+				.orElse(vanilla);
+	}
+
+	/**
+	 * Returns true if the mob has a deep hearing gene, so wool does not stop the vibrations that it hears.
+	 */
+	public static boolean hearsThroughWool(Object mob) {
+		return mob instanceof Mob warden && !effects(warden, GeneEffect.DeepHearing.class).isEmpty();
+	}
+
+	/**
+	 * Returns the sniff cooldown of the warden, by its sniff genes.
+	 */
+	public static int sniffCooldown(LivingEntity warden, int vanilla) {
+		if (!(warden instanceof Mob mob)) {
+			return vanilla;
+		}
+		float rate = 1.0F;
+		for (GeneEffect.Sniff sniff : effects(mob, GeneEffect.Sniff.class)) {
+			rate *= sniff.rate();
+		}
+		return rate == 1.0F ? vanilla : Math.max(1, Math.round(vanilla / rate));
+	}
+
+	/**
+	 * Returns the range in which the sniff of the warden angers it at a target, by its sniff genes.
+	 */
+	public static double sniffRange(Mob warden, double vanilla) {
+		double result = vanilla;
+		for (GeneEffect.Sniff sniff : effects(warden, GeneEffect.Sniff.class)) {
+			result *= sniff.range();
+		}
+		return result;
+	}
+
+	/**
+	 * Returns the damage of the sonic boom of the warden, by its sonic boom genes.
+	 */
+	public static float boomDamage(Mob warden, float vanilla) {
+		return (float) effects(warden, GeneEffect.SonicBoom.class).stream().mapToDouble(GeneEffect.SonicBoom::damage)
+				.filter(damage -> damage > 0.0).max().orElse(vanilla);
+	}
+
+	/**
+	 * Returns the cooldown of the sonic boom of the warden, by its sonic boom genes.
+	 */
+	public static int boomCooldown(Mob warden, int vanilla) {
+		float rate = 1.0F;
+		for (GeneEffect.SonicBoom boom : effects(warden, GeneEffect.SonicBoom.class)) {
+			rate *= boom.rate();
+		}
+		return rate == 1.0F ? vanilla : Math.max(1, Math.round(vanilla / rate));
+	}
+
+	/**
+	 * Hits each other player in the line of the sonic boom, by the width of the sonic boom genes.
+	 *
+	 * @return the number of other players that the boom hit
+	 */
+	public static int wideBoom(Mob warden, ServerLevel level, Vec3 from, LivingEntity target, float damage) {
+		double width = effects(warden, GeneEffect.SonicBoom.class).stream().mapToDouble(GeneEffect.SonicBoom::width).max()
+				.orElse(0.0);
+		if (width <= 0.0 || wideBooming) {
+			return 0;
+		}
+		Vec3 to = target.getEyePosition();
+		Vec3 line = to.subtract(from);
+		double length = line.length() + 7.0;
+		Vec3 direction = line.normalize();
+		int hit = 0;
+		wideBooming = true;
+		try {
+			for (Player player : level.getEntitiesOfClass(Player.class, warden.getBoundingBox().inflate(length),
+					player -> player != target && !player.isCreative() && !player.isSpectator())) {
+				Vec3 offset = player.getBoundingBox().getCenter().subtract(from);
+				double along = offset.dot(direction);
+				if (along < 0.0 || along > length || offset.subtract(direction.scale(along)).length() > width / 2.0) {
+					continue;
+				}
+				if (player.hurtServer(level, level.damageSources().sonicBoom(warden), damage)) {
+					hit++;
+				}
+			}
+		} finally {
+			wideBooming = false;
+		}
+		return hit;
+	}
+
+	/**
+	 * Returns the radius of the Darkness pulse of the warden, by its darkness pulse genes.
+	 */
+	public static int darknessRadius(Mob warden, int vanilla) {
+		return (int) Math.round(effects(warden, GeneEffect.DarknessPulse.class).stream()
+				.mapToDouble(GeneEffect.DarknessPulse::radius).filter(radius -> radius > 0.0).max().orElse(vanilla));
+	}
+
+	/**
+	 * Returns the ticks between two Darkness pulses of the warden, by its darkness pulse genes.
+	 */
+	public static int darknessTicks(Mob warden, int vanilla) {
+		return effects(warden, GeneEffect.DarknessPulse.class).stream().filter(pulse -> pulse.intervalSeconds() > 0.0F)
+				.mapToInt(pulse -> Math.max(20, Math.round(pulse.intervalSeconds() * 20.0F))).min().orElse(vanilla);
+	}
+
+	/**
+	 * Runs the warden effects that act each second.
+	 */
+	public static void wardenSecond(net.minecraft.world.entity.monster.warden.Warden warden, ServerLevel level) {
+		for (GeneEffect effect : GeneEffects.of(warden).toList()) {
+			switch (effect) {
+				case GeneEffect.DeepHearing hearing -> hearSneakers(warden, level, hearing);
+				case GeneEffect.DigDelay delay -> digDelay(warden, delay);
+				case GeneEffect.TrailScent trail -> followTrail(warden, level, trail);
+				case GeneEffect.SculkBloom bloom -> sculkBloom(warden, level, bloom);
+				case GeneEffect.BurrowAmbush ambush -> burrowAmbush(warden, level, ambush);
+				default -> {
+				}
+			}
+		}
+	}
+
+	/**
+	 * Angers the warden at each player that sneaks and moves in the radius, as at a vibration.
+	 *
+	 * @return the number of players that the warden heard
+	 */
+	public static int hearSneakers(net.minecraft.world.entity.monster.warden.Warden warden, ServerLevel level,
+			GeneEffect.DeepHearing hearing) {
+		int heard = 0;
+		for (Player player : level.getEntitiesOfClass(Player.class, warden.getBoundingBox().inflate(hearing.sneakRadius()),
+				player -> player.isShiftKeyDown() && warden.canTargetEntity(player))) {
+			Vec3 last = SNEAK_PLACES.put(player, player.position());
+			if (last != null && last.distanceToSqr(player.position()) > 0.01) {
+				warden.increaseAngerAt(player);
+				net.minecraft.world.entity.monster.warden.WardenAi.setDisturbanceLocation(warden, player.blockPosition());
+				heard++;
+			}
+		}
+		return heard;
+	}
+
+	/**
+	 * Makes the dig cooldown of the warden shorter, by its dig delay gene. The vanilla cooldown is 1200 ticks.
+	 */
+	public static void digDelay(Mob warden, GeneEffect.DigDelay delay) {
+		var brain = warden.getBrain();
+		var memory = net.minecraft.world.entity.ai.memory.MemoryModuleType.DIG_COOLDOWN;
+		int ticks = Math.round(delay.seconds() * 20.0F);
+		if (!brain.hasMemoryValue(memory) || ticks >= net.minecraft.world.entity.monster.warden.WardenAi.DIGGING_COOLDOWN) {
+			return;
+		}
+		long left = brain.getTimeUntilExpiry(memory);
+		if (left > ticks) {
+			brain.setMemoryWithExpiry(memory, net.minecraft.util.Unit.INSTANCE,
+					Math.max(1L, ticks - (net.minecraft.world.entity.monster.warden.WardenAi.DIGGING_COOLDOWN - left)));
+		}
+	}
+
+	/**
+	 * Keeps the last place of the target of the warden. When the warden loses its target, it walks to that place.
+	 *
+	 * @return true if the warden starts to walk to the last place
+	 */
+	public static boolean followTrail(Mob warden, ServerLevel level, GeneEffect.TrailScent trail) {
+		var brain = warden.getBrain();
+		var target = brain.getMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.ATTACK_TARGET);
+		if (target.isPresent()) {
+			TRAILS.put(warden, new Trail(target.get(), target.get().blockPosition(), level.getGameTime()));
+			return false;
+		}
+		Trail last = TRAILS.remove(warden);
+		if (last == null || !last.target().isAlive() || level.getGameTime() - last.time() > trail.seconds() * 20.0F) {
+			return false;
+		}
+		long ticks = Math.max(20L, Math.round(trail.seconds() * 20.0F));
+		brain.setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.DISTURBANCE_LOCATION, last.place(), ticks);
+		brain.setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.LOOK_TARGET,
+				new net.minecraft.world.entity.ai.behavior.BlockPosTracker(last.place()), ticks);
+		brain.eraseMemory(net.minecraft.world.entity.ai.memory.MemoryModuleType.WALK_TARGET);
+		return true;
+	}
+
+	/**
+	 * Turns the block under the mob to sculk, and grows a sculk shrieker in the radius each interval.
+	 *
+	 * @return true if a block changed
+	 */
+	public static boolean sculkBloom(Mob mob, ServerLevel level, GeneEffect.SculkBloom bloom) {
+		if (!level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_GRIEFING)) {
+			return false;
+		}
+		boolean changed = false;
+		net.minecraft.core.BlockPos below = mob.getBlockPosBelowThatAffectsMyMovement();
+		if (level.getBlockState(below).is(SCULK_BLOOM_BLOCKS)) {
+			level.setBlockAndUpdate(below, net.minecraft.world.level.block.Blocks.SCULK.defaultBlockState());
+			changed = true;
+		}
+		int interval = Math.max(20, Math.round(bloom.shriekerSeconds() * 20.0F));
+		if (level.getGameTime() % interval < 20L) {
+			int radius = Math.max(1, Math.round(bloom.radius()));
+			for (int attempt = 0; attempt < 16; attempt++) {
+				net.minecraft.core.BlockPos pos = mob.blockPosition().offset(mob.getRandom().nextInt(2 * radius + 1) - radius,
+						mob.getRandom().nextInt(5) - 2, mob.getRandom().nextInt(2 * radius + 1) - radius);
+				var floor = level.getBlockState(pos.below());
+				if (level.getBlockState(pos).isAir() && (floor.is(SCULK_BLOOM_BLOCKS) || floor.is(net.minecraft.world.level.block.Blocks.SCULK))) {
+					level.setBlockAndUpdate(pos, net.minecraft.world.level.block.Blocks.SCULK_SHRIEKER.defaultBlockState());
+					changed = true;
+					break;
+				}
+			}
+		}
+		return changed;
+	}
+
+	/**
+	 * The blocks that the sculk bloom genes turn to sculk.
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> SCULK_BLOOM_BLOCKS =
+			net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+					io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("sculk_bloom_blocks"));
+
+	/**
+	 * Counts the seconds that the target of the mob is out of reach. After the seconds of the gene, the mob comes up
+	 * near the target, as a warden that emerges.
+	 *
+	 * @return true if the mob came up near its target
+	 */
+	public static boolean burrowAmbush(Mob mob, ServerLevel level, GeneEffect.BurrowAmbush ambush) {
+		LivingEntity target = mob.getTarget();
+		if (target == null || !target.isAlive() || target.level() != level || mob.hasPose(net.minecraft.world.entity.Pose.EMERGING)
+				|| mob.hasPose(net.minecraft.world.entity.Pose.DIGGING)) {
+			OUT_OF_REACH.remove(mob);
+			return false;
+		}
+		boolean reached = mob.distanceTo(target) <= 3.0F;
+		if (!reached) {
+			var path = mob.getNavigation().createPath(target, 0);
+			reached = path != null && path.canReach();
+		}
+		if (reached) {
+			OUT_OF_REACH.remove(mob);
+			return false;
+		}
+		int seconds = OUT_OF_REACH.merge(mob, 1, Integer::sum);
+		if (seconds < ambush.seconds()) {
+			return false;
+		}
+		OUT_OF_REACH.remove(mob);
+		return emergeNear(mob, level, target, ambush.radius());
+	}
+
+	/**
+	 * Moves the mob to a free place in the radius of the target and makes it emerge there.
+	 *
+	 * @return true if the mob found a place
+	 */
+	public static boolean emergeNear(Mob mob, ServerLevel level, LivingEntity target, float radius) {
+		int range = Math.max(1, Math.round(radius));
+		for (int attempt = 0; attempt < 24; attempt++) {
+			net.minecraft.core.BlockPos pos = target.blockPosition().offset(mob.getRandom().nextInt(2 * range + 1) - range,
+					mob.getRandom().nextInt(3) - 1, mob.getRandom().nextInt(2 * range + 1) - range);
+			if (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+				continue;
+			}
+			var box = mob.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(Vec3.atBottomCenterOf(pos));
+			if (!level.noCollision(mob, box)) {
+				continue;
+			}
+			level.playSound(null, mob.blockPosition(), net.minecraft.sounds.SoundEvents.WARDEN_DIG,
+					net.minecraft.sounds.SoundSource.HOSTILE, 5.0F, 1.0F);
+			mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, mob.getYRot(), 0.0F);
+			mob.getNavigation().stop();
+			mob.setPose(net.minecraft.world.entity.Pose.EMERGING);
+			mob.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_EMERGING,
+					net.minecraft.util.Unit.INSTANCE, net.minecraft.world.entity.monster.warden.WardenAi.EMERGE_DURATION);
+			return true;
+		}
+		return false;
 	}
 }

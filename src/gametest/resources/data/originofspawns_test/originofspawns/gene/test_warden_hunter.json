@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:warden",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "listen_range", "blocks": 24 },
+		{ "type": "deep_hearing", "sneak_radius": 4 },
+		{ "type": "dig_delay", "seconds": 40 },
+		{ "type": "sniff", "rate": 2, "range": 2 },
+		{ "type": "trail_scent", "seconds": 30 },
+		{ "type": "sonic_boom", "damage": 15, "rate": 2, "width": 3 },
+		{ "type": "darkness_pulse", "radius": 40, "interval_seconds": 3 },
+		{ "type": "sculk_bloom", "radius": 8, "shrieker_seconds": 60 },
+		{ "type": "burrow_ambush", "seconds": 10, "radius": 2 }
+	]
+}
