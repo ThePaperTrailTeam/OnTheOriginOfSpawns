@@ -592,6 +592,17 @@ public final class ModAttachments {
 	public static final AttachmentType<Long> DAWN_DAY =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("dawn_day"), com.mojang.serialization.Codec.LONG);
 
+	/**
+	 * The ticks that a ridden mob with the acceleration effect has run without a stop. The game does not save it.
+	 */
+	public static final AttachmentType<Integer> RUN_TICKS = AttachmentRegistry.create(OriginOfSpawns.id("run_ticks"));
+
+	/**
+	 * The fence where a mob with the homing effect last stood on a lead. The game saves it.
+	 */
+	public static final AttachmentType<net.minecraft.core.BlockPos> HOME_FENCE =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("home_fence"), net.minecraft.core.BlockPos.CODEC);
+
 	private ModAttachments() {
 	}
 

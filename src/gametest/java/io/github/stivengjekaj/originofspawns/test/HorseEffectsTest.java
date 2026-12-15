@@ -125,4 +125,39 @@ public class HorseEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aStayerStartsSlowWhenAPlayerRidesItAndReachesItsFullSpeed(GameTestHelper helper) {
+		Horse horse = horse(helper, new BlockPos(2, 1, 2));
+		horse.setTamed(true);
+		horse.setItemSlot(net.minecraft.world.entity.EquipmentSlot.SADDLE, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SADDLE));
+		var player = PlayerPerksTest.player(helper);
+		helper.assertTrue(player.startRiding(horse, true, false), "the player rides the horse");
+		helper.assertTrue(horse.getControllingPassenger() == player, "the player controls the horse");
+		double full = horse.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		var acceleration = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.Acceleration(2.0F);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.accelerate(horse, acceleration);
+		helper.assertTrue(Math.abs(horse.getAttributeValue(Attributes.MOVEMENT_SPEED) - full * 0.4) < 1.0E-4, "the horse starts at 40%");
+		horse.setDeltaMovement(0.3, 0.0, 0.0);
+		for (int i = 0; i < 40; i++) {
+			io.github.stivengjekaj.originofspawns.evolution.GeneFarm.accelerate(horse, acceleration);
+		}
+		helper.assertTrue(Math.abs(horse.getAttributeValue(Attributes.MOVEMENT_SPEED) - full) < 1.0E-4, "after 2 seconds, full speed");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aHomingHorseWalksBackToItsFence(GameTestHelper helper) {
+		// The path must stay on the floor of the test, so the fence is near and the range is small.
+		Horse horse = helper.spawnWithNoFreeWill(EntityTypes.HORSE, new BlockPos(1, 1, 1));
+		horse.setTamed(true);
+		horse.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.HOME_FENCE,
+				helper.absolutePos(new BlockPos(6, 1, 6)));
+		var homing = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.Homing(4.0F);
+		helper.runAfterDelay(20, () -> {
+			io.github.stivengjekaj.originofspawns.evolution.GeneFarm.home(horse, homing);
+			helper.assertTrue(horse.getNavigation().isInProgress(), "the horse walks to its fence");
+			helper.succeed();
+		});
+	}
 }

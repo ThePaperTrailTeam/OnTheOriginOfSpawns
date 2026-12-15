@@ -218,6 +218,13 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		GeneEffects.of(mob).filter(GeneEffect.Acceleration.class::isInstance).map(GeneEffect.Acceleration.class::cast)
+				.max(java.util.Comparator.comparingDouble(GeneEffect.Acceleration::seconds))
+				.ifPresent(acceleration -> accelerate(mob, acceleration));
+		if (mob.tickCount % 40 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.Homing.class::isInstance).map(GeneEffect.Homing.class::cast).findFirst()
+					.ifPresent(homing -> home(mob, homing));
+		}
 		if (mob.tickCount % 20 == 0) {
 			updateBarding(mob);
 		}
@@ -1091,5 +1098,54 @@ public final class GeneFarm {
 			armor.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(BARDING, extra,
 					net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE));
 		}
+	}
+
+	private static final Identifier ACCELERATION = Identifier.fromNamespaceAndPath("originofspawns", "acceleration");
+
+	/**
+	 * The part of the full speed at which a ridden mob with the acceleration effect starts.
+	 */
+	public static final double START_SPEED = 0.4;
+
+	/**
+	 * Slows a ridden mob at the start of its run, and lets it gain its full speed along the time of the effect.
+	 */
+	public static void accelerate(Mob mob, GeneEffect.Acceleration acceleration) {
+		var speed = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+		if (speed == null) {
+			return;
+		}
+		boolean running = mob.getControllingPassenger() instanceof Player && mob.getDeltaMovement().horizontalDistanceSqr() > 0.0025;
+		int ticks = running ? mob.getAttachedOrElse(ModAttachments.RUN_TICKS, 0) + 1 : 0;
+		mob.setAttached(ModAttachments.RUN_TICKS, ticks);
+		double part = Math.min(1.0, START_SPEED + (1.0 - START_SPEED) * ticks / (acceleration.seconds() * 20.0));
+		if (!(mob.getControllingPassenger() instanceof Player) || part >= 1.0) {
+			speed.removeModifier(ACCELERATION);
+		} else {
+			speed.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(ACCELERATION,
+					part - 1.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		}
+	}
+
+	/**
+	 * Keeps the fence where the mob stands on a lead, and walks a tame mob that is far from it back.
+	 */
+	public static void home(Mob mob, GeneEffect.Homing homing) {
+		if (mob.getLeashHolder() instanceof net.minecraft.world.entity.decoration.LeashFenceKnotEntity knot) {
+			mob.setAttached(ModAttachments.HOME_FENCE, knot.getPos());
+			return;
+		}
+		net.minecraft.core.BlockPos home = mob.getAttached(ModAttachments.HOME_FENCE);
+		boolean tamed = mob instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse && horse.isTamed()
+				|| mob instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isTame();
+		if (home == null || mob.isLeashed() || mob.isVehicle() || !tamed
+				|| !(mob instanceof net.minecraft.world.entity.PathfinderMob walker)
+				|| mob.position().distanceTo(net.minecraft.world.phys.Vec3.atBottomCenterOf(home)) <= homing.blocks()) {
+			return;
+		}
+		// A path can reach only so far, so the mob walks a part of the way at a time.
+		net.minecraft.world.phys.Vec3 toward = net.minecraft.world.phys.Vec3.atBottomCenterOf(home).subtract(mob.position());
+		net.minecraft.world.phys.Vec3 step = mob.position().add(toward.normalize().scale(Math.min(16.0, toward.length())));
+		walker.getNavigation().moveTo(step.x, step.y, step.z, 1.0);
 	}
 }

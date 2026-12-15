@@ -498,7 +498,9 @@ public sealed interface GeneEffect {
 			Map.entry("rider_fall", RiderFall.CODEC),
 			Map.entry("air_speed", AirSpeed.CODEC),
 			Map.entry("ram_path", RamPath.CODEC),
-			Map.entry("barding", Barding.CODEC)
+			Map.entry("barding", Barding.CODEC),
+			Map.entry("acceleration", Acceleration.CODEC),
+			Map.entry("homing", Homing.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8641,6 +8643,36 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "barding";
+		}
+	}
+
+	/**
+	 * While a player rides the mob, it needs this many seconds to reach its full speed: it starts at 40% of its speed and
+	 * gains the rest along the time. When it stops, it starts again. The longest time counts. Stayers: 4, 3, 2.
+	 */
+	record Acceleration(float seconds) implements GeneEffect {
+		public static final MapCodec<Acceleration> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 60.0F).fieldOf("seconds").forGetter(Acceleration::seconds)
+		).apply(instance, Acceleration::new));
+
+		@Override
+		public String type() {
+			return "acceleration";
+		}
+	}
+
+	/**
+	 * When a tame mob is farther than the blocks from the fence where it last stood on a lead, it walks back to that
+	 * fence. It does not walk back while a player rides it or while it is on a lead. Homing Sense: 64.
+	 */
+	record Homing(float blocks) implements GeneEffect {
+		public static final MapCodec<Homing> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(4.0F, 256.0F).optionalFieldOf("blocks", 64.0F).forGetter(Homing::blocks)
+		).apply(instance, Homing::new));
+
+		@Override
+		public String type() {
+			return "homing";
 		}
 	}
 }
