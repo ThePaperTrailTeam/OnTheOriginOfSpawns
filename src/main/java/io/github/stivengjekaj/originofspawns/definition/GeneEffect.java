@@ -545,7 +545,9 @@ public sealed interface GeneEffect {
 			Map.entry("play_dead_time", PlayDeadTime.CODEC),
 			Map.entry("support_regen", SupportRegen.CODEC),
 			Map.entry("support_effect", SupportEffect.CODEC),
-			Map.entry("dry_rate", DryRate.CODEC)
+			Map.entry("dry_rate", DryRate.CODEC),
+			Map.entry("pack_hunt", PackHunt.CODEC),
+			Map.entry("guard_players", GuardPlayers.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9553,6 +9555,36 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "dry_rate";
+		}
+	}
+
+	/**
+	 * When the mob hurts a mob, the mobs of its species in the radius that have no target attack that mob. It does not act
+	 * on a player. Pack Hunt of the axolotl design: 8 blocks.
+	 */
+	record PackHunt(float radius) implements GeneEffect {
+		public static final MapCodec<PackHunt> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(PackHunt::radius)
+		).apply(instance, PackHunt::new));
+
+		@Override
+		public String type() {
+			return "pack_hunt";
+		}
+	}
+
+	/**
+	 * When a mob hurts a player in the radius, the mob attacks that mob. It does not attack players. Guard Swim of the
+	 * axolotl design: 16 blocks.
+	 */
+	record GuardPlayers(float radius) implements GeneEffect {
+		public static final MapCodec<GuardPlayers> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(GuardPlayers::radius)
+		).apply(instance, GuardPlayers::new));
+
+		@Override
+		public String type() {
+			return "guard_players";
 		}
 	}
 }

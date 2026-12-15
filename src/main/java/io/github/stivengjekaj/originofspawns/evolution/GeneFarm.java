@@ -444,6 +444,15 @@ public final class GeneFarm {
 	 * Runs the panic call of a mob that something hurt.
 	 */
 	public static void onHurt(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+		if (source.getEntity() instanceof Mob attacker && !(entity instanceof Player)
+				&& entity.level() instanceof ServerLevel huntLevel) {
+			GeneEffects.of(attacker).filter(GeneEffect.PackHunt.class::isInstance).map(GeneEffect.PackHunt.class::cast)
+					.findFirst().ifPresent(pack -> packHunt(attacker, huntLevel, entity, pack));
+		}
+		if (entity instanceof Player player && source.getEntity() instanceof Mob attacker
+				&& player.level() instanceof ServerLevel guardLevel) {
+			guardPlayer(player, guardLevel, attacker);
+		}
 		if (entity instanceof Mob mob && mob.isInWater()) {
 			GeneEffects.of(mob).filter(GeneEffect.DiveOnHurt.class::isInstance).map(GeneEffect.DiveOnHurt.class::cast)
 					.findFirst().ifPresent(dive -> diveOnHurt(mob, dive));
@@ -1919,6 +1928,44 @@ public final class GeneFarm {
 			if (parent instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle
 					&& GeneEffects.of(turtle).anyMatch(GeneEffect.BreedHome.class::isInstance)) {
 				turtle.setHomePos(turtle.blockPosition());
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/**
+	 * Sends the mobs of the species of the hunter in the radius, that have no target, to attack the prey.
+	 *
+	 * @return the count of mobs that attack now
+	 */
+	public static int packHunt(Mob hunter, ServerLevel level, net.minecraft.world.entity.LivingEntity prey,
+			GeneEffect.PackHunt pack) {
+		int count = 0;
+		for (Mob other : level.getEntitiesOfClass(Mob.class, hunter.getBoundingBox().inflate(pack.radius()),
+				other -> other != hunter && other != prey && other.getType() == hunter.getType() && other.getTarget() == null
+						&& other.distanceTo(hunter) <= pack.radius())) {
+			other.setTarget(prey);
+			count++;
+		}
+		return count;
+	}
+
+	/**
+	 * Sends the mobs with the guard players effect that have the player in their radius to attack the mob that hurt
+	 * the player.
+	 *
+	 * @return the count of mobs that attack now
+	 */
+	public static int guardPlayer(Player player, ServerLevel level, Mob attacker) {
+		int count = 0;
+		for (Mob guard : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(32.0),
+				other -> other != attacker && other.hasAttached(ModAttachments.GENES))) {
+			var guardEffect = GeneEffects.of(guard).filter(GeneEffect.GuardPlayers.class::isInstance)
+					.map(GeneEffect.GuardPlayers.class::cast).findFirst();
+			if (guardEffect.isPresent() && guard.distanceTo(player) <= guardEffect.get().radius()
+					&& guard.getTarget() != attacker) {
+				guard.setTarget(attacker);
 				count++;
 			}
 		}

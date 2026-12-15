@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:axolotl",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "pack_hunt", "radius": 8 }, { "type": "guard_players", "radius": 16 }],
+	"mutation_rate": 0
+}

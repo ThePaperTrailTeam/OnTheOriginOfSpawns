@@ -78,4 +78,20 @@ public class AxolotlEffectsTest {
 		helper.assertTrue(kept > 400 && kept < 600, "it dries out on about half of the ticks: " + kept);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPackHunterCallsItsPackAndAGuardDefendsAPlayer(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Axolotl hunter = axolotl(helper, new BlockPos(1, 1, 1), "test_axolotl_pack");
+		Axolotl mate = axolotl(helper, new BlockPos(3, 1, 1));
+		var fish = HabitatSocialTest.mob(helper, EntityTypes.COD, new BlockPos(1, 1, 3));
+		fish.hurtServer(level, level.damageSources().mobAttack(hunter), 1.0F);
+		helper.assertTrue(mate.getTarget() == fish, "the mate attacks the prey");
+		helper.assertTrue(mate.getBrain().getMemory(MemoryModuleType.ATTACK_TARGET).orElse(null) == fish, "in its brain");
+		var player = PlayerPerksTest.player(helper);
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(5, 1, 5));
+		player.hurtServer(level, level.damageSources().mobAttack(zombie), 1.0F);
+		helper.assertTrue(hunter.getTarget() == zombie, "the guard attacks the zombie");
+		helper.succeed();
+	}
 }
