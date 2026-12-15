@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:salmon",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:salmon/bulkfin",
+	"sub_family": "originofspawns:salmon/skyleaper",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

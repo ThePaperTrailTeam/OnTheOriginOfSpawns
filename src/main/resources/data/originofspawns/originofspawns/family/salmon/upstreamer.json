@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:salmon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "current_push",
+					"multiplier": 0.75
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "still_water",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "current_push",
+					"multiplier": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "still_water",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "current_push",
+					"multiplier": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "still_water",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

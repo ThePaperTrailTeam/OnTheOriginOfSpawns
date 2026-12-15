@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:salmon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 11,
+					"hunters": "#originofspawns:fish_hunters",
+					"when": "in_ocean"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 9,
+					"hunters": "#originofspawns:fish_hunters",
+					"when": "in_ocean"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 6,
+					"hunters": "#originofspawns:fish_hunters",
+					"when": "in_ocean"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

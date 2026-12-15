@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:salmon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 1,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.5,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 2,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.4,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 3,
+					"operation": "add_value"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.25,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			]
+		}
+	]
+}

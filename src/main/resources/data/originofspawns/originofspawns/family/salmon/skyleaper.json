@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:salmon",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "breach",
+					"height": 1,
+					"distance": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dry_rate",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "breach",
+					"height": 1.5,
+					"distance": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dry_rate",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "breach",
+					"height": 2,
+					"distance": 4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "dry_rate",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

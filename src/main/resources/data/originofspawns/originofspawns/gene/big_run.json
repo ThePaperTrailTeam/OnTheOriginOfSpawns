@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:salmon",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:salmon/bulkfin",
+	"gains": [
+		{
+			"type": "big_spawn",
+			"chance": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "conspicuous",
+			"multiplier": 1.25,
+			"hunters": "#originofspawns:fish_hunters"
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:salmon",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:salmon/silverskin",
+	"sub_family": "originofspawns:salmon/upstreamer",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "river_school",
+			"radius": 6,
+			"multiplier": 0.8
+		}
+	],
+	"downsides": [
+		{
+			"type": "conspicuous",
+			"multiplier": 1.25,
+			"hunters": "#originofspawns:fish_hunters",
+			"when": "in_river"
+		}
+	]
+}

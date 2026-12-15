@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:salmon",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:salmon/searunner",
+	"sub_family": "originofspawns:salmon/bulkfin",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "seek_depth",
+			"blocks": 10,
+			"hunters": "#originofspawns:fish_hunters"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "near_surface",
+			"multiplier": 0.9
+		}
+	]
+}

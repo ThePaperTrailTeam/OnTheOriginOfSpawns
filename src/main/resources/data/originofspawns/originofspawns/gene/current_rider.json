@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:salmon",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:salmon/upstreamer",
+	"gains": [
+		{
+			"type": "current_push",
+			"multiplier": 0
+		},
+		{
+			"type": "climb_water",
+			"blocks": 64
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "still_water",
+			"multiplier": 0.9
+		}
+	]
+}
