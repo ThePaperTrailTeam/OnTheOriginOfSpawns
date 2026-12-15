@@ -522,7 +522,8 @@ public sealed interface GeneEffect {
 			Map.entry("crop_raid", CropRaid.CODEC),
 			Map.entry("conspicuous", Conspicuous.CODEC),
 			Map.entry("dig_in", DigIn.CODEC),
-			Map.entry("feed_effect", FeedEffect.CODEC)
+			Map.entry("feed_effect", FeedEffect.CODEC),
+			Map.entry("pounce", Pounce.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9158,6 +9159,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "feed_effect";
+		}
+	}
+
+	/**
+	 * The pounce of a fox does the extra damage, and the fox pounces from the range more blocks. A vanilla fox pounces from
+	 * 6 blocks. Values from the fox design: Snowdivers 1, 2, and 3 extra. High Pounce: 2 extra and 2 blocks.
+	 */
+	record Pounce(float extra, float range) implements GeneEffect {
+		public static final MapCodec<Pounce> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("extra", 0.0F).forGetter(Pounce::extra),
+				Codec.floatRange(0.0F, 16.0F).optionalFieldOf("range", 0.0F).forGetter(Pounce::range)
+		).apply(instance, Pounce::new));
+
+		@Override
+		public String type() {
+			return "pounce";
 		}
 	}
 }

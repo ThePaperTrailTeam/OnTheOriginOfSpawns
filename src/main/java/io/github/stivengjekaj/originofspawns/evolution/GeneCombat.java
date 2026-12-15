@@ -903,6 +903,8 @@ public final class GeneCombat {
 					case GeneEffect.FangDamage fang when source.getDirectEntity() instanceof EvokerFangs
 							&& fang.targets().map(tag -> victim.getType().builtInRegistryHolder().is(tag)).orElse(true) ->
 							result *= fang.multiplier();
+					case GeneEffect.Pounce pounce when attacker instanceof net.minecraft.world.entity.animal.fox.Fox fox
+							&& fox.isPouncing() -> result += pounce.extra();
 					case GeneEffect.StrikeFromAbove strike when source.getDirectEntity() == attacker && !attacker.onGround()
 							&& attacker.getY() - victim.getY() >= strike.minHeight() -> result += strike.extra();
 					case GeneEffect.DamageTo damageTo when victim.getType().builtInRegistryHolder().is(damageTo.targets()) -> {

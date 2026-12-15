@@ -40,4 +40,21 @@ public class FoxEffectsTest {
 		helper.assertTrue(GeneCombat.test(villager, GeneEffect.When.SLEEPING), "asleep");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aHighPounceFoxPouncesFromFartherAndHarder(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Fox fox = fox(helper, new BlockPos(1, 1, 1), "test_fox_pounce");
+		var chicken = HabitatSocialTest.mob(helper, EntityTypes.CHICKEN, new BlockPos(1, 1, 3));
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.pounceDistance(fox), 8.0,
+				"it pounces from 8 blocks");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.pounceDistance(
+				fox(helper, new BlockPos(3, 1, 3))), 6.0, "a plain fox pounces from 6 blocks");
+		helper.assertValueEqual(GeneCombat.modifyDamage(chicken, level.damageSources().mobAttack(fox), 2.0F), 2.0F,
+				"a bite with no pounce");
+		fox.setIsPouncing(true);
+		helper.assertValueEqual(GeneCombat.modifyDamage(chicken, level.damageSources().mobAttack(fox), 2.0F), 4.0F,
+				"a pounce does 2 more damage");
+		helper.succeed();
+	}
 }

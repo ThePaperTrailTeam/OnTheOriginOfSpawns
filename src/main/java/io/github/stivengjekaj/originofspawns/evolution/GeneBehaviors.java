@@ -3278,4 +3278,17 @@ public final class GeneBehaviors {
 		}
 		return Math.max(1, (int) Math.round(result));
 	}
+
+	/**
+	 * The distance in blocks from which a vanilla fox pounces.
+	 */
+	public static final double VANILLA_POUNCE = 6.0;
+
+	/**
+	 * Returns the distance in blocks from which the fox pounces: the vanilla 6 plus the ranges of its pounce genes.
+	 */
+	public static double pounceDistance(net.minecraft.world.entity.Mob fox) {
+		return VANILLA_POUNCE + GeneEffects.of(fox).filter(GeneEffect.Pounce.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.Pounce) effect).range()).sum();
+	}
 }
