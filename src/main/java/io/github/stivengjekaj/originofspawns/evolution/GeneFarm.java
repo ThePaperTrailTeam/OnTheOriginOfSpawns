@@ -1840,7 +1840,8 @@ public final class GeneFarm {
 	 */
 	public static void forgetNest(ServerLevel level, net.minecraft.core.BlockPos pos) {
 		var state = level.getBlockState(pos);
-		if (!state.is(net.minecraft.world.level.block.Blocks.TURTLE_EGG) && !state.is(net.minecraft.world.level.block.Blocks.FROGSPAWN)) {
+		if (!state.is(net.minecraft.world.level.block.Blocks.TURTLE_EGG) && !state.is(net.minecraft.world.level.block.Blocks.FROGSPAWN)
+				&& !state.is(net.minecraft.world.level.block.Blocks.SNIFFER_EGG)) {
 			EggNests.get(level.getServer()).remove(level, pos);
 		}
 	}
@@ -2083,5 +2084,73 @@ public final class GeneFarm {
 			count++;
 		}
 		return count;
+	}
+
+	/**
+	 * The key of the parents and the hatch rate of a sniffer egg item in its custom data.
+	 */
+	public static final String EGG_KEY = "originofspawns_egg";
+
+	/**
+	 * Writes the parents and the hatch rate on the egg item that the sniffer laid, and lays a second egg with the extra
+	 * eggs effects.
+	 */
+	public static void onSnifferEgg(Mob mother, Mob partner, net.minecraft.world.entity.Entity egg, ServerLevel level) {
+		if (!(egg instanceof net.minecraft.world.entity.item.ItemEntity item)) {
+			return;
+		}
+		Breeding.Parents parents = Breeding.Parents.ofEgg(mother, partner);
+		float hatchRate = (float) GeneEffects.of(mother).filter(GeneEffect.HatchRate.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.HatchRate) effect).multiplier()).max().orElse(1.0);
+		var tag = new net.minecraft.nbt.CompoundTag();
+		Breeding.Parents.CODEC.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, parents).result()
+				.ifPresent(encoded -> tag.put("parents", encoded));
+		tag.putFloat("hatch_rate", hatchRate);
+		ItemStack stack = item.getItem();
+		net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, stack, data -> data.put(EGG_KEY, tag));
+		item.setItem(stack);
+		int extra = 0;
+		for (GeneEffect effect : GeneEffects.of(mother).toList()) {
+			if (effect instanceof GeneEffect.ExtraEggs eggs && mother.getRandom().nextFloat() < eggs.chance()) {
+				extra += eggs.count();
+			}
+		}
+		for (int i = 0; i < extra; i++) {
+			var twin = new net.minecraft.world.entity.item.ItemEntity(level, item.getX(), item.getY(), item.getZ(), stack.copy());
+			twin.setDefaultPickUpDelay();
+			level.addFreshEntity(twin);
+		}
+	}
+
+	/**
+	 * Keeps the parents of an egg item that a player placed as an egg block, as a nest.
+	 */
+	public static void onEggPlaced(ServerLevel level, net.minecraft.core.BlockPos pos, ItemStack stack) {
+		var data = stack.get(DataComponents.CUSTOM_DATA);
+		if (data == null) {
+			return;
+		}
+		var tag = data.copyTag().getCompound(EGG_KEY).orElse(null);
+		if (tag == null || tag.get("parents") == null) {
+			return;
+		}
+		Breeding.Parents.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag.get("parents")).result()
+				.ifPresent(parents -> EggNests.get(level.getServer()).put(level, pos, parents, false,
+						tag.getFloatOr("hatch_rate", 1.0F)));
+	}
+
+	/**
+	 * Returns the wait of one hatch stage of a sniffer egg with the hatch rate of its nest. The nest exists only after
+	 * the first stage starts, so the two later stages are shorter, and the whole hatch takes the vanilla time divided
+	 * by the hatch rate.
+	 */
+	public static int hatchStageDelay(ServerLevel level, net.minecraft.core.BlockPos pos, int delay) {
+		float rate = EggNests.get(level.getServer()).find(level, pos).map(EggNests.Entry::hatchRate).orElse(1.0F);
+		if (rate <= 1.0F) {
+			return delay;
+		}
+		// The first stage takes s, the two later stages take s / x each: s + 2 s / x = 3 s / rate.
+		double rest = 3.0 / rate - 1.0;
+		return rest <= 0.05 ? 1 : (int) Math.max(1, Math.round(delay * rest / 2.0));
 	}
 }
