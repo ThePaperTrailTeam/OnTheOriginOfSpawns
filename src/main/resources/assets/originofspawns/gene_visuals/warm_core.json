@@ -8,6 +8,13 @@
 				"tint": "#B8302E"
 			},
 			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/warm_core_1.png",
+				"tint": "#F08848"
+			}
 		}
 	]
 }

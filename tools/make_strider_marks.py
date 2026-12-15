@@ -22,7 +22,9 @@ Each gene keeps to its own zone, so that the marks stack:
   Fungus Rush has flecks round the eyes, rows 8 to 10. Lava Bath has cracks
   on rows 10 to 13 of the sides and on row 13 of the face.
 - The body. Rider Shelter has a band round rows 6 and 7. Ash Hide has
-  patches on rows 1 to 5 of the sides. Steady Saddle has the middle of the
+  patches on columns 2 to 15 of rows 1 to 5 of the sides, and Trail Blazer
+  columns 0 and 1 there. Warm Core has a glow on rows 8 and 9 of the sides,
+  and Fungus Rush flecks on the front columns there. Steady Saddle has the middle of the
   top, and Fever Blood spots on the outer part of the top.
 - The bristles. Shed Hair has the tips, columns 0 to 3. Thick Mane has the
   roots, columns 8 to 11, and dark tufts on row 0 of the sides of the body.
@@ -55,6 +57,9 @@ ORANGE = "#F08A2A"
 
 def face(c, r):
     return BODY.at("front", c, r)
+
+
+GLOW = "#F08848"
 
 
 def flank(c, r):
@@ -98,6 +103,9 @@ def trail_blazer():
     stripe = Mark(PALE, alpha=215)
     put(stripe, [face(c, r) for c in (7, 8) for r in range(6)])
     put(stripe, [BODY.at("top", c, 15) for c in (7, 8)])
+    # From the side, the blaze shows on the front columns of the high rows
+    # of the sides.
+    put(stripe, [p for c in (0, 1) for r in range(1, 6) for p in flank(c, r)])
     return [stripe]
 
 
@@ -108,7 +116,12 @@ def warm_core():
     # the legs have a warm red tint, so the cold texture stays red.
     red = Mark("#B8302E", alpha=120, order=-1)
     put(red, BODY.cells() + [p for b in LEGS for p in b.cells()])
-    return [red]
+    # A warm glow shows through the skin on rows 8 and 9 of the sides,
+    # behind the flecks of Fungus Rush. It is lighter than the skin, so that
+    # it reads in value.
+    glow = Mark(GLOW, alpha=200)
+    put(glow, [p for c in range(3, 16) for r in (8, 9) if noise100(c, r, 2201) < 70 for p in flank(c, r)])
+    return [red, glow]
 
 
 def soul_warmth():
@@ -198,6 +211,8 @@ def fungus_rush():
     fleck = Mark("#8AD8A0", alpha=215)
     for c, r in ((0, 8), (3, 8), (0, 10), (3, 10), (12, 8), (15, 8), (12, 10), (15, 10), (1, 8), (14, 10)):
         fleck.put(face(c, r))
+    # Some flecks lie on the front columns of rows 8 and 9 of the sides.
+    put(fleck, flank(0, 8) + flank(1, 9) + flank(2, 8) + flank(0, 9))
     return [fleck]
 
 
@@ -229,9 +244,9 @@ def oily_skin():
 def ash_hide():
     # Gray, rough patches on the sides: rough, gray patches of ash lie on
     # the high rows of the sides.
-    ash = Mark("#7A7478", alpha=205)
+    ash = Mark("#B8B0B4", alpha=210)
     rough = Mark("#4E4A4E", alpha=200)
-    for c in range(16):
+    for c in range(2, 16):
         for r in range(1, 6):
             n = noise100(c // 2, r // 2, 2301)
             if n < 60:
@@ -266,4 +281,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "strider genes", depth=0.5,
-                  keep=(ORANGE, "#7ACCD8", "#8AD8A0", "#F8ECDC"))
+                  keep=(ORANGE, "#7ACCD8", "#8AD8A0", "#F8ECDC", GLOW, "#B8B0B4"))
