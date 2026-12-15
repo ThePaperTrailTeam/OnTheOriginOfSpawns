@@ -563,7 +563,10 @@ public sealed interface GeneEffect {
 			Map.entry("shed_rate", ShedRate.CODEC),
 			Map.entry("brush_drops", BrushDrops.CODEC),
 			Map.entry("roll_time", RollTime.CODEC),
-			Map.entry("roll_delay", RollDelay.CODEC)
+			Map.entry("roll_delay", RollDelay.CODEC),
+			Map.entry("bug_lick", BugLick.CODEC),
+			Map.entry("mob_aura", MobAura.CODEC),
+			Map.entry("den_run", DenRun.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9223,13 +9226,18 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * When the mob flees on grass or dirt and a mob targets it, it digs in. The mobs that target it lose it, and no mob
-	 * targets it for the seconds. It digs in one time in each cooldown. Warren Digger of the rabbit design: 5 seconds.
+	 * When the mob flees on a block of the tag and a mob targets it, it digs in. The mobs that target it lose it, and no
+	 * mob targets it for the seconds. It digs in one time in each cooldown. The default blocks are grass and dirt. Warren
+	 * Digger of the rabbit design: 5 seconds. Denners of the armadillo: 4, 6, and 10 seconds on sand or dirt.
 	 */
-	record DigIn(float seconds, float cooldownSeconds) implements GeneEffect {
+	record DigIn(float seconds, float cooldownSeconds, TagKey<net.minecraft.world.level.block.Block> blocks)
+			implements GeneEffect {
 		public static final MapCodec<DigIn> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.5F, 600.0F).fieldOf("seconds").forGetter(DigIn::seconds),
-				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 30.0F).forGetter(DigIn::cooldownSeconds)
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 30.0F).forGetter(DigIn::cooldownSeconds),
+				TagKey.hashedCodec(Registries.BLOCK).optionalFieldOf("blocks",
+						TagKey.create(Registries.BLOCK, io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("warren_ground")))
+						.forGetter(DigIn::blocks)
 		).apply(instance, DigIn::new));
 
 		@Override
@@ -9882,6 +9890,62 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "roll_delay";
+		}
+	}
+
+	/**
+	 * The mob goes to the mobs in the radius and hits them for the damage, one time each second. It attacks no other mob.
+	 * Values from the armadillo design: Grubbers silverfish and endermites in 4, 6, and 8 blocks, for 2, 2, and 3. Bug
+	 * Lick: 6 blocks, 2.
+	 */
+	record BugLick(HolderSet<EntityType<?>> mobs, float radius, float damage) implements GeneEffect {
+		public static final MapCodec<BugLick> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(BugLick::mobs),
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(BugLick::radius),
+				Codec.floatRange(0.0F, 100.0F).fieldOf("damage").forGetter(BugLick::damage)
+		).apply(instance, BugLick::new));
+
+		@Override
+		public String type() {
+			return "bug_lick";
+		}
+	}
+
+	/**
+	 * The mobs in the radius get the effect, renewed each second. Spider Scent of the armadillo design: spiders glow for
+	 * 5 seconds in 8 blocks.
+	 */
+	record MobAura(HolderSet<EntityType<?>> mobs, Holder<MobEffect> effect, float seconds, float radius) implements GeneEffect {
+		public static final MapCodec<MobAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(MobAura::mobs),
+				MobEffect.CODEC.fieldOf("effect").forGetter(MobAura::effect),
+				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(MobAura::seconds),
+				Codec.floatRange(0.5F, 64.0F).fieldOf("radius").forGetter(MobAura::radius)
+		).apply(instance, MobAura::new));
+
+		@Override
+		public String type() {
+			return "mob_aura";
+		}
+	}
+
+	/**
+	 * When a threat makes an armadillo roll up, it runs to a block of the tag in the radius first, and digs in there: the
+	 * mobs that target it lose it, and no mob targets it for the seconds. It rolls up only when it stands on such a block
+	 * or cannot find one. Den Run of the armadillo design: 8 blocks.
+	 */
+	record DenRun(float radius, float seconds, TagKey<net.minecraft.world.level.block.Block> blocks) implements GeneEffect {
+		public static final MapCodec<DenRun> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(DenRun::radius),
+				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("seconds", 10.0F).forGetter(DenRun::seconds),
+				TagKey.hashedCodec(Registries.BLOCK).optionalFieldOf("blocks",
+						TagKey.create(Registries.BLOCK, io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("den_ground")))
+						.forGetter(DenRun::blocks)
+		).apply(instance, DenRun::new));
+
+		@Override
+		public String type() {
+			return "den_run";
 		}
 	}
 }

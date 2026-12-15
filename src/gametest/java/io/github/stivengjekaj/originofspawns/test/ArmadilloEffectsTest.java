@@ -54,4 +54,27 @@ public class ArmadilloEffectsTest {
 		helper.assertTrue(GeneCombat.test(armadillo, GeneEffect.When.JUST_UNROLLED), "it just unrolled");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDennerLicksBugsLightsSpidersAndRunsToItsDen(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Armadillo armadillo = armadillo(helper, new BlockPos(1, 1, 1), "test_armadillo_denner");
+		var effects = io.github.stivengjekaj.originofspawns.evolution.GeneEffects.of(armadillo).toList();
+		var silverfish = HabitatSocialTest.mob(helper, EntityTypes.SILVERFISH, new BlockPos(1, 1, 2));
+		helper.assertTrue(GeneFarm.bugLick(armadillo, level, (GeneEffect.BugLick) effects.get(0)) == silverfish, "it licks the bug");
+		helper.assertTrue(silverfish.getHealth() < silverfish.getMaxHealth(), "for damage");
+		var spider = HabitatSocialTest.mob(helper, EntityTypes.SPIDER, new BlockPos(5, 1, 5));
+		helper.assertValueEqual(GeneFarm.mobAura(armadillo, level, (GeneEffect.MobAura) effects.get(1)), 1, "one spider");
+		helper.assertTrue(spider.hasEffect(net.minecraft.world.effect.MobEffects.GLOWING), "the spider glows");
+		helper.setBlock(new BlockPos(1, 0, 1), net.minecraft.world.level.block.Blocks.STONE);
+		helper.setBlock(new BlockPos(4, 0, 1), net.minecraft.world.level.block.Blocks.SAND);
+		armadillo.rollUp();
+		helper.assertTrue(armadillo.getState() == Armadillo.ArmadilloState.IDLE, "it runs to the sand, and does not roll up");
+		helper.setBlock(new BlockPos(1, 0, 1), net.minecraft.world.level.block.Blocks.SAND);
+		spider.setTarget(armadillo);
+		armadillo.rollUp();
+		helper.assertTrue(armadillo.getState() == Armadillo.ArmadilloState.ROLLING, "on sand, it rolls up");
+		helper.assertTrue(spider.getTarget() == null && GeneCombat.ignores(spider, armadillo), "and digs in: the spider loses it");
+		helper.succeed();
+	}
 }

@@ -263,6 +263,15 @@ public final class GeneFarm {
 			GeneEffects.of(mob).filter(GeneEffect.DigIn.class::isInstance).map(GeneEffect.DigIn.class::cast).findFirst()
 					.ifPresent(dig -> digIn(mob, level, dig));
 		}
+		if (mob.tickCount % 20 == 0) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.BugLick lick) {
+					bugLick(mob, level, lick);
+				} else if (effect instanceof GeneEffect.MobAura aura) {
+					mobAura(mob, level, aura);
+				}
+			}
+		}
 		if (mob.tickCount % 10 == 0) {
 			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 				switch (effect) {
@@ -1513,13 +1522,6 @@ public final class GeneFarm {
 	}
 
 	/**
-	 * The blocks that a mob with the dig in effect digs into: dirt, grass blocks, podzol, and mycelium.
-	 */
-	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> WARREN_GROUND =
-			net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
-					io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("warren_ground"));
-
-	/**
 	 * Lets the mob dig in when it flees on grass or dirt and a mob targets it.
 	 *
 	 * @return the count of the mobs that lost the mob as their target
@@ -1533,7 +1535,7 @@ public final class GeneFarm {
 			below = below.below();
 		}
 		if (last != null && now - last < dig.cooldownSeconds() * 20.0F || !GeneCombat.fleeing(mob)
-				|| !level.getBlockState(below).is(WARREN_GROUND)) {
+				|| !level.getBlockState(below).is(dig.blocks())) {
 			return 0;
 		}
 		List<Mob> hunters = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(32.0),
@@ -2375,5 +2377,87 @@ public final class GeneFarm {
 					.forEach(brush -> armadillo.spawnAtLocation(level,
 							new ItemStack(net.minecraft.world.item.Items.ARMADILLO_SCUTE, brush.count())));
 		}
+	}
+
+	/**
+	 * Sends the mob to the nearest of the mobs in the radius, and hits it when it is in 1.5 blocks.
+	 *
+	 * @return the mob that took a hit now, or null
+	 */
+	public static net.minecraft.world.entity.LivingEntity bugLick(Mob mob, ServerLevel level, GeneEffect.BugLick lick) {
+		var bug = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, mob.getBoundingBox().inflate(lick.radius()),
+				other -> other.isAlive() && lick.mobs().contains(other.getType().builtInRegistryHolder())
+						&& other.distanceTo(mob) <= lick.radius())
+				.stream().min(java.util.Comparator.comparingDouble(other -> other.distanceTo(mob))).orElse(null);
+		if (bug == null) {
+			return null;
+		}
+		if (bug.distanceTo(mob) > 1.5F) {
+			mob.getNavigation().moveTo(bug, 1.2);
+			return null;
+		}
+		bug.hurtServer(level, level.damageSources().mobAttack(mob), lick.damage());
+		return bug;
+	}
+
+	/**
+	 * Gives the effect to the mobs of the aura in its radius.
+	 *
+	 * @return the count of mobs that got the effect now
+	 */
+	public static int mobAura(Mob mob, ServerLevel level, GeneEffect.MobAura aura) {
+		int count = 0;
+		for (var other : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+				mob.getBoundingBox().inflate(aura.radius()), other -> other != mob
+						&& aura.mobs().contains(other.getType().builtInRegistryHolder()) && other.distanceTo(mob) <= aura.radius())) {
+			other.addEffect(new MobEffectInstance(aura.effect(), Math.round(aura.seconds() * 20.0F)), mob);
+			count++;
+		}
+		return count;
+	}
+
+	/**
+	 * Decides what an armadillo with a den run gene does when a threat makes it roll up: it runs to den ground in the
+	 * radius, or digs in when it stands on den ground.
+	 *
+	 * @return true if the armadillo rolls up as in vanilla
+	 */
+	public static boolean denRun(Mob armadillo) {
+		if (!(armadillo.level() instanceof ServerLevel level)) {
+			return true;
+		}
+		GeneEffect.DenRun run = GeneEffects.of(armadillo).filter(GeneEffect.DenRun.class::isInstance)
+				.map(GeneEffect.DenRun.class::cast).findFirst().orElse(null);
+		if (run == null) {
+			return true;
+		}
+		net.minecraft.core.BlockPos below = armadillo.blockPosition().below();
+		if (level.getBlockState(below).is(run.blocks())) {
+			for (Mob hunter : level.getEntitiesOfClass(Mob.class, armadillo.getBoundingBox().inflate(32.0),
+					other -> other.getTarget() == armadillo)) {
+				hunter.setTarget(null);
+			}
+			armadillo.setAttached(ModAttachments.DUG_IN_UNTIL, level.getGameTime() + Math.round(run.seconds() * 20.0F));
+			level.levelEvent(2001, below, net.minecraft.world.level.block.Block.getId(level.getBlockState(below)));
+			return true;
+		}
+		int r = (int) Math.ceil(run.radius());
+		net.minecraft.core.BlockPos found = null;
+		double best = Double.MAX_VALUE;
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+				armadillo.blockPosition().offset(-r, -2, -r), armadillo.blockPosition().offset(r, 1, r))) {
+			if (level.getBlockState(pos).is(run.blocks()) && level.getBlockState(pos.above()).isAir()) {
+				double distance = pos.distToCenterSqr(armadillo.position());
+				if (distance < best && distance <= run.radius() * run.radius()) {
+					best = distance;
+					found = pos.immutable();
+				}
+			}
+		}
+		if (found == null) {
+			return true;
+		}
+		armadillo.getNavigation().moveTo(found.getX() + 0.5, found.getY() + 1.0, found.getZ() + 0.5, 1.5);
+		return false;
 	}
 }

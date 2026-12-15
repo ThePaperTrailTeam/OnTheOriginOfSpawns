@@ -1,0 +1,11 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "bug_lick", "mobs": "#originofspawns:vermin", "radius": 6, "damage": 2 },
+		{ "type": "mob_aura", "mobs": "minecraft:spider", "effect": "minecraft:glowing", "seconds": 5, "radius": 8 },
+		{ "type": "den_run", "radius": 8 }
+	],
+	"mutation_rate": 0
+}

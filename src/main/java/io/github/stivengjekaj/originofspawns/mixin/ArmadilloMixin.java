@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Lets the armadillo genes change its scute time, its brush drops, and the time it needs to roll up.
+ * Lets the armadillo genes change its scute time, its brush drops, the time it needs to roll up, and its run to a den
+ * before it rolls up.
  */
 @Mixin(Armadillo.class)
 public abstract class ArmadilloMixin {
@@ -38,6 +39,13 @@ public abstract class ArmadilloMixin {
 		if (info.getReturnValueZ() && inStateTicks <= Armadillo.ArmadilloState.ROLLING.animationDuration()
 				+ GeneBehaviors.rollDelayTicks((Armadillo) (Object) this)) {
 			info.setReturnValue(false);
+		}
+	}
+
+	@Inject(method = "rollUp", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$denRun(org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+		if (!GeneFarm.denRun((Armadillo) (Object) this)) {
+			info.cancel();
 		}
 	}
 }
