@@ -266,6 +266,7 @@ The states for `when` are:
 | `woke_from_play_dead` | An axolotl stopped to play dead in the last 10 seconds |
 | `lush_cave` | The mob is in a lush cave |
 | `on_lily_pad` | The mob sits on a lily pad |
+| `mossy_biome` | The mob is in a lush cave, a jungle, or a forest |
 
 #### Hits
 
@@ -987,6 +988,16 @@ player).
 | `kill_drop_bonus` | `mobs`, `count`, `chance` (`1`) | When the mob kills one of the mobs, each drop comes the count more |
 | `ember_charge` | `mobs`, `hits`, `seconds` | After the mob kills one of the mobs, its next hits set the target on fire |
 | `croak_lure` | `radius` | Each 3 seconds, the small slimes and magma cubes in the radius move to the mob |
+| `dig_wait` | `multiplier` | The wait of a sniffer between two digs is this many times the vanilla 8 minutes |
+| `dig_loot` | `sherd_chance` (`0`), `double_chance` (`0`), `pitcher_weight` (`1`) | A dig of a sniffer gives a pottery sherd, a second item, or more pitcher pods |
+| `dig_blocks` | `blocks` | A sniffer also digs in the blocks of the tag |
+| `scent_find` | `radius` | A sniffer walks to suspicious sand or gravel in the radius and sniffs at it. It does not dig it |
+| `moss_spread` | `interval_seconds` | Each interval, the dirt or stone under the mob turns to moss, under the sky or in a cave |
+| `shove` | `radius`, `push` (`3`), `cooldown_seconds` (`4`) | The mob shoves a hostile mob in the radius away. It hurts no mob |
+
+A sniffer egg item keeps its parents and its hatch rate. When a player places
+it, the egg block keeps them, and the snifflet takes their genes.
+`extra_eggs` lays more egg items, and `hatch_rate` makes the hatch faster.
 
 A frog records the parents of its frogspawn. Each tadpole takes their genes,
 and `extra_eggs` adds tadpoles to the frogspawn. `calf_growth` also acts on a
