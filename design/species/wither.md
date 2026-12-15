@@ -116,7 +116,7 @@ gene likely. The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Triple Volley | Skullcaster | `spotted` | Each head shoots 2 skulls in each volley | Its skulls do 20% less damage | Heads: dark cracks that run out from the eyes of all three heads |
-| Seeker Skulls | Skullcaster, sub Ruiner | `unreached` | Its skulls turn in flight to follow their target | It flies 20% slower | Heads: pale blue fire in the eye sockets |
+| Seeker Skulls | Skullcaster, sub Ruiner | `unreached` | Its skulls turn in flight to follow their target | It flies 20% slower | Heads: pale blue, glowing fire in the eye sockets. This changes the model |
 
 ### Ashshield genes
 
@@ -130,7 +130,7 @@ gene likely. The visual column gives the region and the mark.
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
 | Withering Curse | Soulburner | `critical` | Its Wither is one level higher and lasts two times as long | Its skulls explode with 20% less power | Body: black, dripping stains under the ribs |
-| Soul Fire Aura | Soulburner, sub Legionlord | `player_death` | Players in 6 blocks of it catch soul fire for 3 seconds, one time each 5 seconds | Rain and water do 2 damage each second to it | Heads: soul fire on the crowns of the three heads |
+| Soul Fire Aura | Soulburner, sub Legionlord | `player_death` | Players in 6 blocks of it catch soul fire for 3 seconds, one time each 5 seconds | Rain and water do 2 damage each second to it | Heads: glowing soul fire on the crowns of the three heads. This changes the model |
 
 ### Ruiner genes
 
