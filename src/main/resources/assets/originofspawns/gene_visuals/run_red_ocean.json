@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/salmon.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/run_red_ocean_0.png",
+				"tint": "#E4E8EC"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/run_red_ocean_1.png",
+				"tint": "#E4E8EC"
+			},
+			"order": -1
+		}
+	]
+}
