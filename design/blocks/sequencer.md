@@ -71,9 +71,15 @@ of the player under it.
    more in the Dust slot.
 2. The sequencer takes 1 dust and starts. `working` becomes true.
 3. After 30 seconds (600 ticks), the read ends:
-   - The player that put the item in gets the gene pages of each gene of the
-     mob, and the family page of its family, as "seen" in the notebook. The
-     rules of "seen" are in [notebook.md](../notebook.md).
+   - The player that put the item in gets what a sight of the mob gives,
+     as [notebook.md](../notebook.md) says: the family is "seen", the
+     species counts as observed in the category of the item, and the record
+     "Variation under Nature" comes.
+   - The notebook has no "seen" state for a gene. Thus, the read also makes
+     each gene of the mob "known". This is what a sight cannot give, and the
+     reason to use a sequencer.
+   - The family does not become "known". Only a kill of the mob, or a death
+     of the player to the mob, makes a family known.
    - A fossil gets the `sequenced` mark. Its tooltip now shows its genes.
    - A fossil or a jar goes to the Out slot.
    - The sequencer uses up a mob drop. It does not go to the Out slot.
