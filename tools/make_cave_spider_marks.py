@@ -187,25 +187,27 @@ def lightsnuffer():
 
 
 def shade_skin():
-    # Dark blue patches on the body: patches of deep blue, with paler blue
-    # edges, on all the faces of the body, and on the front of the abdomen
-    # and the first rows of its top next to the body.
-    deep = Mark("#1E2A4E")
-    edge = Mark("#34466E")
-    for x, y, face, col, row in pixels(BODY, ALL):
-        n = noise100(x // 2, y // 2, 611)
-        if n < 45:
-            deep.put((x, y))
-        elif n < 60:
-            edge.put((x, y))
-    for x, y, face, col, row in pixels(ABDOMEN, ("front", "top")):
-        if face == "top" and row < 9:
-            continue
-        n = noise100(x // 2, y // 2, 613)
-        if n < 40:
-            deep.put((x, y))
-        elif n < 55:
-            edge.put((x, y))
+    # Dark blue patches on the body: ragged patches of deep blue on all the
+    # faces of the body, and on the front of the abdomen and the first rows
+    # of its top next to the body. Each patch has a paler blue edge on some
+    # sides, so that the patches read by value on the dark spider. The
+    # noise is smooth over 3 pixels, so the patches are round, not square.
+    deep = Mark("#1A2448")
+    edge = Mark("#5A72A8")
+
+    def smooth(x, y, seed):
+        return sum(noise100(x + dx, y + dy, seed) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) // 9
+
+    cells = [(x, y) for x, y, face, col, row in pixels(BODY, ALL)]
+    cells += [(x, y) for x, y, face, col, row in pixels(ABDOMEN, ("front", "top"))
+              if not (face == "top" and row < 9)]
+    inside = {p for p in cells if smooth(*p, 611) < 46}
+    for x, y in cells:
+        if (x, y) in inside:
+            deep.put((x, y), 225 + noise100(x, y, 612) * 30 // 100)
+        elif any(q in inside for q in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))) \
+                and noise100(x, y, 613) < 60:
+            edge.put((x, y), 210 + noise100(x, y, 614) * 45 // 100)
     return [deep, edge]
 
 
