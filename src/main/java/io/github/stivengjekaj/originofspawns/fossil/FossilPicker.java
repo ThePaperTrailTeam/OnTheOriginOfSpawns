@@ -43,16 +43,29 @@ public final class FossilPicker {
 	 * 2 times the weight of a Common entry of its third.
 	 */
 	public static Optional<FossilEntry> pickEntry(List<FossilEntry> entries, int y, RandomSource random) {
+		return pickEntry(entries, thirdWeights(y), random);
+	}
+
+	/** The weights of the thirds for a bed next to a vanilla fossil: the oldest third only. */
+	public static final int[] OLDEST = {1, 0, 0};
+
+	/**
+	 * Picks an entry of the record with the weights of the 3 thirds. A record with fewer than 3 entries has all of
+	 * them in its first third and later.
+	 */
+	public static Optional<FossilEntry> pickEntry(List<FossilEntry> entries, int[] thirds, RandomSource random) {
 		if (entries.isEmpty()) {
 			return Optional.empty();
 		}
-		int[] thirds = thirdWeights(y);
 		int total = 0;
 		int[] weights = new int[entries.size()];
 		for (int i = 0; i < entries.size(); i++) {
 			int third = 3 * i / entries.size();
 			weights[i] = thirds[third] * (entries.get(i).kind() == FossilKind.COMMON ? 1 : 2);
 			total += weights[i];
+		}
+		if (total == 0) {
+			return Optional.of(entries.getFirst());
 		}
 		int roll = random.nextInt(total);
 		for (int i = 0; i < entries.size(); i++) {
@@ -93,6 +106,13 @@ public final class FossilPicker {
 	 * Picks a fossil for a block, or returns empty when the record of the place has no entry.
 	 */
 	public static Optional<ItemStack> pick(ServerLevel level, BlockPos pos, RandomSource random) {
+		return pick(level, pos, random, thirdWeights(pos.getY()));
+	}
+
+	/**
+	 * Picks a fossil with the weights of the 3 thirds of the entries.
+	 */
+	public static Optional<ItemStack> pick(ServerLevel level, BlockPos pos, RandomSource random, int[] thirds) {
 		String place = place(level, pos);
 		FossilRecord record = FossilRecord.get(level.getServer());
 		List<Identifier> species = record.species(place);
@@ -116,7 +136,7 @@ public final class FossilPicker {
 			}
 		}
 		Identifier picked = chosen;
-		return pickEntry(record.entries(picked, place), pos.getY(), random)
+		return pickEntry(record.entries(picked, place), thirds, random)
 				.map(entry -> FossilItem.of(picked, place, entry));
 	}
 }

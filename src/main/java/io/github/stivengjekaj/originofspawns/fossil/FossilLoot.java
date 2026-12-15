@@ -38,6 +38,8 @@ public final class FossilLoot {
 			Identifier.withDefaultNamespace("archaeology/ocean_ruin_cold"));
 	/** The table of a fossil bed. */
 	public static final Identifier FOSSIL_BED = OriginOfSpawns.id("archaeology/fossil_bed");
+	/** The table of the gravel next to a vanilla fossil: the oldest entries. */
+	public static final Identifier OLD_FOSSIL_BED = OriginOfSpawns.id("archaeology/old_fossil_bed");
 
 	/**
 	 * The loot function {@code originofspawns:fossil_from_record}: it makes the item a fossil of the record of the
@@ -45,10 +47,15 @@ public final class FossilLoot {
 	 */
 	public static class FromRecord extends LootItemConditionalFunction {
 		public static final MapCodec<FromRecord> MAP_CODEC = com.mojang.serialization.codecs.RecordCodecBuilder.mapCodec(
-				instance -> commonFields(instance).apply(instance, FromRecord::new));
+				instance -> commonFields(instance).and(com.mojang.serialization.Codec.BOOL.optionalFieldOf("oldest", false)
+						.forGetter(function -> function.oldest)).apply(instance, FromRecord::new));
 
-		private FromRecord(Optional<Holder<LootItemCondition>> condition) {
+		/** True for a bed next to a vanilla fossil: only the oldest third of the entries. */
+		private final boolean oldest;
+
+		private FromRecord(Optional<Holder<LootItemCondition>> condition, boolean oldest) {
 			super(condition);
+			this.oldest = oldest;
 		}
 
 		@Override
@@ -67,7 +74,9 @@ public final class FossilLoot {
 			if (origin == null) {
 				return stack;
 			}
-			return FossilPicker.pick(context.getLevel(), BlockPos.containing(origin), context.getRandom()).orElse(stack);
+			BlockPos pos = BlockPos.containing(origin);
+			return FossilPicker.pick(context.getLevel(), pos, context.getRandom(),
+					oldest ? FossilPicker.OLDEST : FossilPicker.thirdWeights(pos.getY())).orElse(stack);
 		}
 	}
 

@@ -55,4 +55,43 @@ public class FossilBedTest {
 				"the plains do not");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aVanillaFossilGetsGravelWithTheOldestFossils(GameTestHelper helper) {
+		var level = helper.getLevel();
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 1, 0), new BlockPos(6, 7, 6))) {
+			helper.setBlock(pos, Blocks.STONE);
+		}
+		BlockPos center = helper.absolutePos(new BlockPos(3, 4, 3));
+		var bones = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(center, center);
+		var allowed = net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(
+				helper.absolutePos(new BlockPos(1, 2, 1)), helper.absolutePos(new BlockPos(5, 6, 5)));
+		int placed = io.github.stivengjekaj.originofspawns.fossil.OldFossilBeds.around(level, bones, allowed,
+				net.minecraft.util.RandomSource.create(4L));
+		helper.assertTrue(placed >= 2 && placed <= 4, "2 to 4 blocks of gravel, not " + placed);
+		int found = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 2, 1), new BlockPos(5, 6, 5))) {
+			if (helper.getBlockState(pos).is(Blocks.SUSPICIOUS_GRAVEL)) {
+				found++;
+				var entity = (BrushableBlockEntity) helper.getBlockEntity(pos, BrushableBlockEntity.class);
+				helper.assertValueEqual(entity.saveWithoutMetadata(level.registryAccess()).getStringOr("LootTable", ""),
+						"originofspawns:archaeology/old_fossil_bed", "the gravel has the table of the oldest fossils");
+			}
+		}
+		helper.assertValueEqual(found, placed, "the gravel is round the bones");
+		var entries = new java.util.ArrayList<io.github.stivengjekaj.originofspawns.fossil.FossilEntry>();
+		for (long day = 0; day < 9; day++) {
+			entries.add(new io.github.stivengjekaj.originofspawns.fossil.FossilEntry(day,
+					io.github.stivengjekaj.originofspawns.fossil.FossilKind.COMMON, java.util.List.of(),
+					io.github.stivengjekaj.originofspawns.evolution.FamilyResult.NEUTRAL, java.util.Optional.empty(),
+					java.util.Optional.empty()));
+		}
+		var random = net.minecraft.util.RandomSource.create(9L);
+		for (int roll = 0; roll < 200; roll++) {
+			long day = io.github.stivengjekaj.originofspawns.fossil.FossilPicker.pickEntry(entries,
+					io.github.stivengjekaj.originofspawns.fossil.FossilPicker.OLDEST, random).orElseThrow().day();
+			helper.assertTrue(day < 3, "only the oldest third, not day " + day);
+		}
+		helper.succeed();
+	}
 }

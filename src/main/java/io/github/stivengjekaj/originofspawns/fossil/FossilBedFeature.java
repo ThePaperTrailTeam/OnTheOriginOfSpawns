@@ -77,8 +77,19 @@ public record FossilBedFeature(BlockState state, HolderSet<Block> replace, int m
 	 * @return true if the block went in
 	 */
 	public static boolean place(WorldGenLevel level, BlockPos pos, BlockState state, HolderSet<Block> replace, long seed) {
+		return place(level, pos, state, old -> old.is(replace), TABLE, seed);
+	}
+
+	/**
+	 * Puts one suspicious block with the loot table, when the block there passes the test and each side is solid.
+	 *
+	 * @return true if the block went in
+	 */
+	public static boolean place(WorldGenLevel level, BlockPos pos, BlockState state,
+			java.util.function.Predicate<BlockState> replace, net.minecraft.resources.ResourceKey<
+					net.minecraft.world.level.storage.loot.LootTable> table, long seed) {
 		BlockState old = level.getBlockState(pos);
-		if (!old.is(replace) || old.is(state.getBlock())) {
+		if (!replace.test(old) || old.is(state.getBlock())) {
 			return false;
 		}
 		for (Direction direction : Direction.values()) {
@@ -89,7 +100,7 @@ public record FossilBedFeature(BlockState state, HolderSet<Block> replace, int m
 		}
 		level.setBlock(pos, state, 2);
 		if (level.getBlockEntity(pos) instanceof BrushableBlockEntity brushable) {
-			brushable.setLootTable(TABLE, seed);
+			brushable.setLootTable(table, seed);
 		}
 		return true;
 	}

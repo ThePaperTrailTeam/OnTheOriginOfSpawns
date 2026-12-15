@@ -178,6 +178,7 @@
 		"AgeableMobMixin",
 		"AbstractVillagerMixin",
 		"EntityTypeMixin",
+		"FossilFeatureMixin",
 		"ItemCostMixin",
 		"AbstractVillagerInvoker",
 		"AbstractFishMixin",
