@@ -42,7 +42,7 @@ read on a red and on a white fox. Snow Ear (large, dark ears) and Light
 Sleeper (tall, pale ears) are gene models over the vanilla ears.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, write_species
+from bred_marks import Box, Mark, blob, noise100, put, vary, write_species
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import model_image
 
@@ -106,14 +106,25 @@ def snow_ear():
 
 
 def coop_raider():
-    # A dark saddle on the back: a dark patch lies on the middle of the back,
-    # on each side of the spine, and over the spine column of the sides.
-    dark = Mark(DARK, alpha=200)
-    edge = Mark(DEEP, alpha=140)
+    # Dark, ragged patches on the shoulders and the flanks, as from a fight
+    # in a coop: round, uneven dark patches lie on the back and on the high
+    # column of the sides, with soft edges.
+    dark = Mark(DARK, alpha=190)
+    edge = Mark(DEEP, alpha=120)
+    for cc, cr in ((0.8, 4.5), (5.0, 6.5)):
+        core = set(blob(cc, cr, 1.2, 1.8, 5001, 0.4))
+        for c, r in blob(cc, cr, 1.9, 2.6, 5002, 0.4):
+            # Columns 2 to 4 of the back are the stripe of Moon Trot.
+            if c in (0, 1, 5) and 3 <= r < 9:
+                put(dark if (c, r) in core else edge, back(c, r))
     for r in range(3, 9):
-        put(dark, [back(c, r) for c in (0, 1, 4, 5)])
-        put(dark if 4 <= r <= 7 else edge, flank(0, r))
-    return [dark, edge]
+        n = noise100(0, r, 5003)
+        if 4 <= r <= 7 and n < 80:
+            put(dark, flank(0, r))
+        elif n < 60:
+            put(edge, flank(0, r))
+    edge.pixels = {p: g for p, g in edge.pixels.items() if p not in dark.pixels}
+    return [vary(dark, 0.3, 5004), vary(edge, 0.3, 5005)]
 
 
 # The Fetcher genes.
@@ -141,14 +152,23 @@ def magpie_eye():
 
 
 def den_cache():
-    # A pale band near the base of the tail: rows 1 and 2 of the tail are
-    # pale all round.
+    # A pale band near the base of the tail: the fur of rows 1 and 2 of the
+    # tail is pale, with a ragged edge, and a soft dark fur lies at its
+    # base, so that it also reads on a white fox.
     pale = Mark(PALE, alpha=210)
-    put(pale, TAIL.cells(SIDES, rows=(1, 2)))
-    # Dark edges round the band, so that it also reads on a white fox.
-    edge = Mark(DEEP, alpha=160)
-    put(edge, TAIL.cells(SIDES, rows=(0,)) + TAIL.cells(("front", "back"), rows=(3,)))
-    return [pale, edge]
+    soft_pale = Mark(PALE, alpha=120)
+    edge = Mark(DEEP, alpha=150)
+    for p in TAIL.cells(SIDES, rows=(1,)):
+        pale.put(p)
+    for p in TAIL.cells(SIDES, rows=(2,)):
+        (pale if noise100(*p, 5201) < 70 else soft_pale).put(p)
+    for p in TAIL.cells(SIDES, rows=(0,)):
+        if noise100(*p, 5202) < 75:
+            edge.put(p)
+    for p in TAIL.cells(("front", "back"), rows=(3,)):
+        if noise100(*p, 5203) < 50:
+            edge.put(p)
+    return [vary(pale, 0.2, 5204), soft_pale, vary(edge, 0.3, 5205)]
 
 
 # The Berrypicker genes.
@@ -175,13 +195,16 @@ def seed_spreader():
 
 
 def bramble_hide():
-    # Dark, rough fur on the legs: the legs are dark, with lighter, rough
-    # tufts.
-    dark = Mark(DARK, alpha=170, order=-1)
-    tuft = Mark(DEEP, alpha=170, order=-1)
-    for x, y in legs(range(5)) + [p for b in LEGS for p in b.cells("top")]:
+    # Dark, rough fur on the legs, as from brambles: the high rows of the
+    # legs are darker, in rough tufts, and the dark fades out down the leg.
+    dark = Mark(DARK, alpha=165, order=-1)
+    tuft = Mark(DEEP, alpha=160, order=-1)
+    for x, y in legs(range(4)) + [p for b in LEGS for p in b.cells("top")]:
         (tuft if noise100(x, y, 5201) < 30 else dark).put((x, y))
-    return [dark, tuft]
+    for x, y in legs((4,)):
+        if noise100(x, y, 5206) < 55:
+            tuft.put((x, y))
+    return [vary(dark, 0.3, 5207), vary(tuft, 0.3, 5208)]
 
 
 # The Dusker genes.
@@ -209,15 +232,28 @@ def light_sleeper():
 
 
 def moon_trot():
-    # A dark stripe down the back: the two middle columns of the back are
-    # dark from the shoulders to the tail.
-    stripe = Mark(DARK, alpha=210)
-    put(stripe, [back(c, r) for c in (2, 3) for r in range(11)])
-    # From the side, the stripe shows on the high row of the sides, in front
-    # of and behind the dark of Coop Raider.
+    # A dark stripe down the back: a dark stripe runs down the middle of
+    # the back. It wanders, it is wider in some places, and it thins out at
+    # both ends. From the side, it shows in uneven patches on the high row
+    # of the sides, in front of and behind the dark of Coop Raider.
+    stripe = Mark(DARK, alpha=200)
+    soft_stripe = Mark(DARK, alpha=110)
+    for r in range(11):
+        end = r in (0, 10)
+        shift = 1 if noise100(r // 2, 0, 5101) < 35 else 0
+        for c in (2 + shift, 3 + shift):
+            if c < 6:
+                put(soft_stripe if end else stripe, back(c, r))
+        if not end and noise100(r, 1, 5102) < 35:
+            c = 1 + shift if noise100(r, 2, 5103) < 50 else 4 + shift
+            if c < 6:
+                put(soft_stripe, back(c, r))
     for r in (0, 1, 2, 9, 10):
-        put(stripe, flank(0, r))
-    return [stripe]
+        n = noise100(0, r, 5104)
+        if n < 85:
+            put(stripe if n < 55 else soft_stripe, flank(0, r))
+    soft_stripe.pixels = {p: g for p, g in soft_stripe.pixels.items() if p not in stripe.pixels}
+    return [vary(stripe, 0.25, 5105), soft_stripe]
 
 
 # The Brushtail genes.
