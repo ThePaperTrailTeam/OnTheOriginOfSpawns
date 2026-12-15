@@ -177,6 +177,19 @@ def water_bottle():
     return bottle
 
 
+def block_icon(ref):
+    """The item icon of a block: the model in the standard block view of the GUI."""
+    return view(faces_of(ref), 225 - 180, 30, 8)
+
+
+@sheet("case")
+def case_sheet():
+    rows = block_rows([("case", "originofspawns:block/display_case")])
+    icon = block_icon("originofspawns:block/display_case")
+    rows.append([("item icon", icon), ("item icon gray", gray(icon))])
+    save(row_sheet(rows, "display case"), "display_case")
+
+
 # Each block in the world, next to its vanilla base: (label, model, vanilla
 # base model, the model state turns).
 WORLD = []
@@ -207,6 +220,7 @@ def main():
 
 
 WORLD.append(("specimen jar (empty, water)", "originofspawns:block/specimen_jar", "minecraft:block/glass"))
+WORLD.append(("display case", "originofspawns:block/display_case", "minecraft:block/dark_oak_planks"))
 
 if __name__ == "__main__":
     main()
