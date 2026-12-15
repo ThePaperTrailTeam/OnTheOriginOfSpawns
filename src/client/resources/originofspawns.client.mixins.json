@@ -71,6 +71,8 @@
 		"SulfurCubeRendererMixin",
 		"TurtleRendererMixin",
 		"UndeadHorseTextureMixin",
+		"VillagerProfessionLayerMixin",
+		"VillagerRendererMixin",
 		"VindicatorRendererMixin",
 		"WitchRendererMixin",
 		"WolfRendererMixin",

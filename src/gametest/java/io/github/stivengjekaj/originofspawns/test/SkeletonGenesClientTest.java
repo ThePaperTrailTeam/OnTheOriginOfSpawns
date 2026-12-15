@@ -227,6 +227,18 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					io.github.stivengjekaj.originofspawns.visual.VisualLayer.Target.INNER)).equals(inner)) {
 				throw new AssertionError("The inner layer of the sulfur cube does not change its inner texture");
 			}
+			// A villager has its marks on the skin and on the type of its biome, under its profession.
+			checkMark(context, singleplayer, EntityTypes.VILLAGER, "test_villager_mark",
+					Identifier.withDefaultNamespace("textures/entity/villager/villager.png"), "villager", false);
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.VILLAGER, "test_villager_mark",
+					Identifier.withDefaultNamespace("textures/entity/villager/villager_baby.png"));
+			Identifier plains = Identifier.withDefaultNamespace("textures/entity/villager/type/plains.png");
+			String typeFailure = context.computeOnClient(client -> checkRegionMark(client, plains,
+					GeneTextures.textureFor(plains, List.of(Identifier.fromNamespaceAndPath("originofspawns_test",
+							"test_villager_mark")), GeneTextures.Layout.ADULT), "villager"));
+			if (typeFailure != null) {
+				throw new AssertionError("The villager type texture: " + typeFailure);
+			}
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
