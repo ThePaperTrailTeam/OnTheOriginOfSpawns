@@ -2780,6 +2780,9 @@ RABBIT_PIVOTS = {
     "right_foot": child_pivot((-3, 23.5, 4), (0, -0.5, 0), (0, 22.5, 0)),
     "left_foot": child_pivot((3, 23.5, 4), (0, -0.5, 0), (0, -22.5, 0)),
 }
+# The vanilla names of the bones of the hind feet, for the gene models.
+RABBIT_PIVOTS["right_haunch"] = RABBIT_PIVOTS["right_foot"]
+RABBIT_PIVOTS["left_haunch"] = RABBIT_PIVOTS["left_foot"]
 RABBIT_CUBES = [
     ("body", (0, 0), (-4, -6, -9), (8, 6, 10), False),
     ("tail", (20, 16), (-2, -3.0084, -1.0125), (4, 4, 4), False),
