@@ -107,6 +107,21 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
       </section>
     )}
 
+    {sp.kin.length > 0 && (
+      <section class="section" id="kin">
+        <div class="section-head">
+          <h2>Kin of the {name}</h2>
+          <p>{sp.kin.length === 1 ? "This mob uses" : "These mobs use"} the genes of the {name}.</p>
+        </div>
+        {sp.kin.map((k) => (
+          <div class="kin" id={`kin-${k.name.toLowerCase().replace(/\W+/g, "-")}`}>
+            <h3>{k.name}</h3>
+            <ul class="notes prose">{k.notes.map((x) => <li>{x}</li>)}</ul>
+          </div>
+        ))}
+      </section>
+    )}
+
     {genes.length > 0 && <section class="section" id="genes">
       <details class="all-genes">
         <summary><h2>Full gene list</h2><span class="muted">All {genes.length} genes of the {name}, with their gains and costs</span></summary>
@@ -188,6 +203,7 @@ const cap = (x) => x.charAt(0).toUpperCase() + x.slice(1);
   .look { color: var(--text-muted); font-style: italic; }
 
   .notes { display: grid; gap: var(--s-2); }
+  .kin + .kin { margin-top: var(--s-5); }
 
   .all-genes > summary { list-style: none; display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-top: 3px double var(--line); border-bottom: 1px solid var(--border); }
   .all-genes > summary::-webkit-details-marker { display: none; }

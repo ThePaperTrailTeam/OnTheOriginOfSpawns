@@ -16,7 +16,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { NEXT } from "./src/lib/roadmap-text.js";
 import { makeGroups } from "./src/lib/groups.js";
-import { playerText } from "./src/lib/voice.js";
+import { playerText, kinNames } from "./src/lib/voice.js";
 
 const SITE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(SITE);
@@ -407,11 +407,26 @@ for (const sp of speciesIds) {
   // gives it the voice of a player.
   const voice = (x) => playerText(plain(x), { done: doneMilestones });
   const notes = (sec) => (sec ? bullets(sec.lines).map((x) => voice(x.text)).filter(Boolean) : []);
+  // A kin species uses the genes of this species. The design file names its
+  // section with 'See "Mooshroom".'.
+  const kin = kinNames(intro.join(" ")).map((title) => ({ name: title, notes: notes(section(md, title)) }))
+    .filter((k) => k.notes.length);
+  // A kin species can also have its own design file, as the zombie villager.
+  for (const f of fs.readdirSync(path.join(ROOT, "design/species"))) {
+    const kinId = f.replace(/\.md$/, "");
+    if (speciesIds.includes(kinId)) continue;
+    const kinMd = sections(read(`design/species/${f}`));
+    const head = kinMd.find((x) => x.level === 1);
+    if (!head || !head.lines.some((l) => l.includes(`[${sp}.md](${sp}.md) defines`))) continue;
+    const text = paragraphs(head.lines).filter((x) => !/^This document|\.md\b|first drafts/.test(x)).map(voice).filter(Boolean);
+    kin.push({ name: head.title, notes: [...text, ...notes(section(kinMd, "Genes"))] });
+  }
   species.push({
     id: sp,
     entity,
     name: md.find((x) => x.level === 1)?.title || sp,
     intro: voice(intro.join(" ")),
+    kin,
     families: order,
     status: released ? "released" : "development",
     milestone: milestone ? milestone.key : null,
