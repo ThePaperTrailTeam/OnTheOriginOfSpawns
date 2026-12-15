@@ -35,6 +35,9 @@ public final class GeneWild {
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			switch (effect) {
 				case GeneEffect.SeekDepth depth -> seekDepth(mob, depth);
+				case GeneEffect.ClimbWater climb -> climbWater(mob, climb);
+				case GeneEffect.Breach breach when GeneCombat.ready(mob, breach, breach.cooldownSeconds())
+						&& breach(mob, breach) -> GeneCombat.startCooldown(mob, breach);
 				case GeneEffect.FlopToWater flop when level.getGameTime() % Math.max(20, Math.round(flop.intervalSeconds()
 						* 20.0F)) < 20L -> flopToWater(mob, level, flop);
 				default -> {
@@ -161,5 +164,73 @@ public final class GeneWild {
 				.map(entry -> entry.asString().map(Identifier::tryParse).orElse(null))
 				.filter(java.util.Objects::nonNull).toList();
 		LivingEvolution.setGenes(mob, level, genes);
+	}
+
+	/**
+	 * Returns the multiplier of the push of flowing water on the entity, by its current push genes.
+	 */
+	public static double currentPush(net.minecraft.world.entity.Entity entity) {
+		if (!(entity instanceof Mob mob) || !mob.hasAttached(ModAttachments.GENES)) {
+			return 1.0;
+		}
+		return GeneEffects.of(mob).filter(GeneEffect.CurrentPush.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.CurrentPush) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
+	 * Pushes the mob up a column of water above it, as far as the blocks of the effect.
+	 *
+	 * @return the blocks of water above the mob that it climbs, or 0
+	 */
+	public static int climbWater(Mob mob, GeneEffect.ClimbWater climb) {
+		if (!mob.isInWater()) {
+			return 0;
+		}
+		BlockPos pos = mob.blockPosition();
+		int up = 0;
+		while (up < climb.blocks() && mob.level().getFluidState(pos.above(up + 1)).is(FluidTags.WATER)) {
+			up++;
+		}
+		if (up == 0) {
+			return 0;
+		}
+		// A push of v up in water carries the mob about 10 v blocks.
+		mob.setDeltaMovement(mob.getDeltaMovement().x, Math.min(1.0, (up + 1) / 10.0 + 0.1), mob.getDeltaMovement().z);
+		mob.needsSync = true;
+		return up;
+	}
+
+	/**
+	 * Lets the mob leap out of the water when a mob that targets it is near.
+	 *
+	 * @return true if the mob leapt
+	 */
+	public static boolean breach(Mob mob, GeneEffect.Breach breach) {
+		if (!mob.isInWater() || mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(16.0),
+				other -> other.getTarget() == mob).isEmpty()) {
+			return false;
+		}
+		Vec3 ahead = Vec3.directionFromRotation(0.0F, mob.getYRot()).multiply(1.0, 0.0, 1.0).normalize();
+		// A jump of v up reaches about v * v / 0.16 blocks; a push of h goes about h / 0.09 blocks in the air.
+		double up = Math.sqrt(0.16 * (breach.height() + 0.5));
+		double forward = breach.distance() * 0.09;
+		mob.setDeltaMovement(ahead.x * forward, up, ahead.z * forward);
+		mob.needsSync = true;
+		return true;
+	}
+
+	/**
+	 * Runs the wild mob effects that act when the mob spawns.
+	 */
+	public static void onSpawn(Mob mob, net.minecraft.world.entity.EntitySpawnReason reason) {
+		if (!(mob instanceof net.minecraft.world.entity.animal.fish.Salmon salmon)
+				|| reason == net.minecraft.world.entity.EntitySpawnReason.LOAD
+				|| reason == net.minecraft.world.entity.EntitySpawnReason.BUCKET) {
+			return;
+		}
+		GeneEffects.of(mob).filter(GeneEffect.BigSpawn.class::isInstance).map(GeneEffect.BigSpawn.class::cast).findFirst()
+				.filter(big -> mob.getRandom().nextFloat() < big.chance())
+				.ifPresent(big -> salmon.setComponent(net.minecraft.core.component.DataComponents.SALMON_SIZE,
+						net.minecraft.world.entity.animal.fish.Salmon.Variant.LARGE));
 	}
 }

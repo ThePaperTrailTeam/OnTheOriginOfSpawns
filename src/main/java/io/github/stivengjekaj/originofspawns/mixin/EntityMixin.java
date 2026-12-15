@@ -23,6 +23,16 @@ public abstract class EntityMixin {
 	 * The vanilla strike sets the entity on fire and hurts it. A mob with lightning immunity skips both. The creeper
 	 * calls this before it becomes charged, so it still becomes charged.
 	 */
+	/**
+	 * The current push genes of a mob change the push of flowing water on it.
+	 */
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "updateFluidInteraction", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/EntityFluidInteraction;applyCurrentTo(Lnet/minecraft/tags/TagKey;Lnet/minecraft/world/entity/Entity;D)V",
+			ordinal = 0), index = 2)
+	private double originofspawns$currentPush(double scale) {
+		return scale * io.github.stivengjekaj.originofspawns.evolution.GeneWild.currentPush((Entity) (Object) this);
+	}
+
 	@Inject(method = "thunderHit", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$lightningImmunity(ServerLevel level, LightningBolt bolt, CallbackInfo info) {
 		if (GeneCombat.has((Entity) (Object) this, GeneEffect.LightningImmunity.class)) {

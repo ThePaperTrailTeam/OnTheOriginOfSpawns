@@ -346,6 +346,11 @@ public final class GeneCombat {
 			case NO_RAID_NEAR -> !nearRaid(entity);
 			case WARM_DAY -> test(entity, When.DAY, groupRadius)
 					&& entity.level().getBiome(entity.blockPosition()).value().getBaseTemperature() >= 0.8F;
+			case IN_RIVER -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_RIVER);
+			case IN_OCEAN -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_OCEAN);
+			case STILL_WATER -> entity.isInWater() && entity.level().getFluidState(entity.blockPosition())
+					.getFlow(entity.level(), entity.blockPosition()).lengthSqr() < 1.0E-6;
+			case RIVER_SCHOOL -> test(entity, When.IN_RIVER, groupRadius) && test(entity, When.SCHOOL, groupRadius);
 			case SCHOOL -> sameSpeciesNear(entity, groupRadius) >= 3;
 			case IN_SEA_PLANT -> inSeaPlant(entity);
 			case NOT_IN_SEA_PLANT -> !inSeaPlant(entity);

@@ -1,0 +1,12 @@
+{
+	"species": "minecraft:salmon",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "current_push", "multiplier": 0.5 },
+		{ "type": "climb_water", "blocks": 3 },
+		{ "type": "breach", "height": 2, "distance": 4 },
+		{ "type": "big_spawn", "chance": 1 }
+	]
+}

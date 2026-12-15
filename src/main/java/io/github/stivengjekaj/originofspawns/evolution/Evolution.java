@@ -211,6 +211,7 @@ public final class Evolution {
 			if (mob.hasAttached(ModAttachments.GENES)) {
 				EntitySpawnReason reason = mob.getAttachedOrElse(ModAttachments.SPAWN_REASON, EntitySpawnReason.LOAD);
 				GeneBehaviors.onSpawn(mob, level, reason);
+				GeneWild.onSpawn(mob, reason);
 			}
 		}
 		// The genes exist now, so the captain of a new patrol or raid wave can be chosen.

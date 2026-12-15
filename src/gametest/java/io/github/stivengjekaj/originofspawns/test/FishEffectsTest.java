@@ -11,15 +11,22 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import java.util.List;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.HolderSet;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.commands.FillBiomeCommand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.fish.Salmon;
 import net.minecraft.world.entity.animal.fish.Cod;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -97,6 +104,54 @@ public class FishEffectsTest {
 		fresh.loadFromBucketTag(bucket.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag());
 		helper.assertValueEqual(fresh.getAttached(ModAttachments.GENES).genes(),
 				List.of(Identifier.fromNamespaceAndPath("originofspawns_test", "test_cod_moves")), "the genes in the bucket");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSalmonRidesTheCurrentClimbsBreachesAndRunsBig(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Salmon salmon = MountEffectsTest.mob(helper, EntityTypes.SALMON, new BlockPos(3, 1, 3), "test_salmon_run");
+		helper.assertValueEqual(GeneWild.currentPush(salmon), 0.5, "half the push of the current");
+		GeneWild.onSpawn(salmon, EntitySpawnReason.NATURAL);
+		helper.assertValueEqual(salmon.get(DataComponents.SALMON_SIZE), Salmon.Variant.LARGE, "a large salmon");
+
+		for (int y = 1; y <= 4; y++) {
+			helper.setBlock(new BlockPos(3, y, 3), Blocks.WATER);
+		}
+		salmon.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(3.5, 1.1, 3.5)), 0.0F, 0.0F);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(salmon.isInWater(), "the salmon is in water");
+			helper.assertValueEqual(GeneWild.climbWater(salmon, new GeneEffect.ClimbWater(3)), 3, "it climbs 3 blocks");
+			helper.assertFalse(GeneWild.breach(salmon, new GeneEffect.Breach(2.0F, 4.0F, 4.0F)), "nothing chases it");
+			var axolotl = HabitatSocialTest.mob(helper, EntityTypes.AXOLOTL, new BlockPos(6, 1, 3));
+			axolotl.setTarget(salmon);
+			helper.assertTrue(GeneWild.breach(salmon, new GeneEffect.Breach(2.0F, 4.0F, 4.0F)), "it leaps");
+			helper.assertTrue(salmon.getDeltaMovement().y > 0.5, "up out of the water");
+		});
+	}
+
+	@GameTest
+	public void riverAndOceanStatesFollowTheBiome(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Salmon salmon = MountEffectsTest.mob(helper, EntityTypes.SALMON, new BlockPos(3, 1, 3));
+		BlockPos from = salmon.blockPosition().offset(-8, -8, -8);
+		BlockPos to = salmon.blockPosition().offset(8, 8, 8);
+		Holder<Biome> biome = level.getBiome(salmon.blockPosition());
+		var biomes = level.registryAccess().lookupOrThrow(Registries.BIOME);
+		try {
+			FillBiomeCommand.fill(level, from, to, biomes.getOrThrow(Biomes.RIVER));
+			helper.assertTrue(GeneCombat.test(salmon, GeneEffect.When.IN_RIVER), "in a river");
+			helper.assertFalse(GeneCombat.test(salmon, GeneEffect.When.IN_OCEAN), "not in an ocean");
+			helper.assertFalse(GeneCombat.test(salmon, GeneEffect.When.RIVER_SCHOOL, 6.0), "no school");
+			for (int i = 0; i < 3; i++) {
+				MountEffectsTest.mob(helper, EntityTypes.SALMON, new BlockPos(4 + i, 1, 3));
+			}
+			helper.assertTrue(GeneCombat.test(salmon, GeneEffect.When.RIVER_SCHOOL, 6.0), "a school in a river");
+			FillBiomeCommand.fill(level, from, to, biomes.getOrThrow(Biomes.WARM_OCEAN));
+			helper.assertTrue(GeneCombat.test(salmon, GeneEffect.When.IN_OCEAN), "in an ocean");
+		} finally {
+			FillBiomeCommand.fill(level, from, to, biome);
+		}
 		helper.succeed();
 	}
 }

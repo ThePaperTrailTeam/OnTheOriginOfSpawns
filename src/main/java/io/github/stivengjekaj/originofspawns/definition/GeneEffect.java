@@ -615,7 +615,11 @@ public sealed interface GeneEffect {
 			Map.entry("veil_on_hurt", VeilOnHurt.CODEC),
 			Map.entry("dart_on_hurt", DartOnHurt.CODEC),
 			Map.entry("seek_depth", SeekDepth.CODEC),
-			Map.entry("flop_to_water", FlopToWater.CODEC)
+			Map.entry("flop_to_water", FlopToWater.CODEC),
+			Map.entry("current_push", CurrentPush.CODEC),
+			Map.entry("climb_water", ClimbWater.CODEC),
+			Map.entry("breach", Breach.CODEC),
+			Map.entry("big_spawn", BigSpawn.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1229,7 +1233,23 @@ public sealed interface GeneEffect {
 		/**
 		 * It is day, and the mob is in a warm or a hot biome.
 		 */
-		WARM_DAY;
+		WARM_DAY,
+		/**
+		 * The mob is in a river biome.
+		 */
+		IN_RIVER,
+		/**
+		 * The mob is in an ocean biome.
+		 */
+		IN_OCEAN,
+		/**
+		 * The mob is in water that does not flow.
+		 */
+		STILL_WATER,
+		/**
+		 * The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect.
+		 */
+		RIVER_SCHOOL;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -10891,6 +10911,68 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "flop_to_water";
+		}
+	}
+
+	/**
+	 * Multiplies the push of flowing water on the mob. Values from the salmon design: Upstreamers 0.75, 0.5, and 0.
+	 * Current Rider 0.
+	 */
+	record CurrentPush(float multiplier) implements GeneEffect {
+		public static final MapCodec<CurrentPush> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(CurrentPush::multiplier)
+		).apply(instance, CurrentPush::new));
+
+		@Override
+		public String type() {
+			return "current_push";
+		}
+	}
+
+	/**
+	 * When the mob in water is under a column of water, it swims up the column, as far as {@code blocks}. Values from
+	 * the salmon design: Rapids Leap 3. Current Rider 64.
+	 */
+	record ClimbWater(int blocks) implements GeneEffect {
+		public static final MapCodec<ClimbWater> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 64).fieldOf("blocks").forGetter(ClimbWater::blocks)
+		).apply(instance, ClimbWater::new));
+
+		@Override
+		public String type() {
+			return "climb_water";
+		}
+	}
+
+	/**
+	 * When a mob that targets it is in 16 blocks, the mob in water leaps out of the water, {@code height} blocks up
+	 * and {@code distance} blocks ahead, one time each cooldown. Values from the salmon design: Skyleapers 1 and 2,
+	 * 1.5 and 3, 2 and 4. High Breach 2 and 4.
+	 */
+	record Breach(float height, float distance, float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<Breach> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 8.0F).fieldOf("height").forGetter(Breach::height),
+				Codec.floatRange(0.5F, 16.0F).fieldOf("distance").forGetter(Breach::distance),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 4.0F).forGetter(Breach::cooldownSeconds)
+		).apply(instance, Breach::new));
+
+		@Override
+		public String type() {
+			return "breach";
+		}
+	}
+
+	/**
+	 * A mob that spawns in a natural way is a large salmon with the chance. Values from the salmon design: Big Run 0.5.
+	 */
+	record BigSpawn(float chance) implements GeneEffect {
+		public static final MapCodec<BigSpawn> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(BigSpawn::chance)
+		).apply(instance, BigSpawn::new));
+
+		@Override
+		public String type() {
+			return "big_spawn";
 		}
 	}
 }
