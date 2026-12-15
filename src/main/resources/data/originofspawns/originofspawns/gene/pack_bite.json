@@ -2,6 +2,7 @@
 	"species": "minecraft:endermite",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:endermite/swarmer",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_dealt_when",

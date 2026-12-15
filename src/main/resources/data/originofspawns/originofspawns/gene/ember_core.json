@@ -2,6 +2,7 @@
 	"species": "minecraft:sulfur_cube",
 	"counters": "originofspawns:heat",
 	"family": "originofspawns:sulfur_cube/brimstoner",
+	"display": true,
 	"gains": [
 		{
 			"type": "contact_burn",

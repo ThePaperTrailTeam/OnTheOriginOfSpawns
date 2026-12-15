@@ -3,6 +3,7 @@
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:phantom/swarmwing",
 	"sub_family": "originofspawns:phantom/swooper",
+	"display": true,
 	"gains": [
 		{
 			"type": "swoop_call",

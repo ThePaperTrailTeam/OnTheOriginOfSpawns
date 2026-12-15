@@ -2,6 +2,7 @@
 	"species": "minecraft:iron_golem",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:iron_golem/smasher",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_dealt_when",

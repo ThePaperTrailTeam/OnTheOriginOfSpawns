@@ -2,6 +2,7 @@
 	"species": "minecraft:witch",
 	"counters": "originofspawns:day",
 	"family": "originofspawns:witch/alchemist",
+	"display": true,
 	"gains": [
 		{
 			"type": "drink",

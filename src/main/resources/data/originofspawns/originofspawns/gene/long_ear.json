@@ -2,6 +2,7 @@
 	"species": "minecraft:warden",
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:warden/listener",
+	"display": true,
 	"gains": [
 		{
 			"type": "listen_range",

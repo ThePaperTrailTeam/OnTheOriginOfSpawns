@@ -2,6 +2,7 @@
 	"species": "minecraft:magma_cube",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:magma_cube/erupter",
+	"display": true,
 	"gains": [
 		{
 			"type": "death_burst",

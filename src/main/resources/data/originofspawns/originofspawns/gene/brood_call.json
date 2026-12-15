@@ -2,6 +2,7 @@
 	"species": "minecraft:cave_spider",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:cave_spider/broodkeeper",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

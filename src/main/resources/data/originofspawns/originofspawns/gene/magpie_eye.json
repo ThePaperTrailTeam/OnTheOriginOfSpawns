@@ -2,6 +2,7 @@
 	"species": "minecraft:fox",
 	"counters": "originofspawns:hunger",
 	"family": "originofspawns:fox/fetcher",
+	"display": true,
 	"gains": [
 		{
 			"type": "item_search",

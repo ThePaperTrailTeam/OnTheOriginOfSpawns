@@ -2,6 +2,7 @@
 	"species": "minecraft:zoglin",
 	"counters": "originofspawns:critical",
 	"family": "originofspawns:zoglin/boneback",
+	"display": true,
 	"gains": [
 		{
 			"type": "attribute_when",

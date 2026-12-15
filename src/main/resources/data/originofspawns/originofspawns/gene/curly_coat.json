@@ -2,6 +2,7 @@
 	"species": "minecraft:pig",
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:pig/wallower",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken",

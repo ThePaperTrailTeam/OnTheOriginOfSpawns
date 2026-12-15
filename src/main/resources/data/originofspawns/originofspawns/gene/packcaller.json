@@ -2,6 +2,7 @@
 	"species": "minecraft:zombie",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:zombie/horde",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

@@ -5,6 +5,7 @@
 	],
 	"counters": "originofspawns:cure",
 	"family": "originofspawns:villager/scholar",
+	"display": true,
 	"gains": [
 		{
 			"type": "cure_aid",

@@ -2,6 +2,7 @@
 	"species": "minecraft:dolphin",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:dolphin/podkin",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

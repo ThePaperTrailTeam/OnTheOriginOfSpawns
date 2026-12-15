@@ -2,6 +2,7 @@
 	"species": ["minecraft:cat", "minecraft:ocelot"],
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:cat/hisser",
+	"display": true,
 	"gains": [
 		{
 			"type": "scare",

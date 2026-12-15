@@ -2,6 +2,7 @@
 	"species": "minecraft:bogged",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:bogged/sporecap",
+	"display": true,
 	"gains": [
 		{
 			"type": "death_cloud",

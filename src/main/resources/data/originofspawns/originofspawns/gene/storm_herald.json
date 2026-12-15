@@ -2,6 +2,7 @@
 	"species": "minecraft:skeleton_horse",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:skeleton_horse/thunderhoof",
+	"display": true,
 	"gains": [
 		{
 			"type": "trap_lightning",

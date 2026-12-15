@@ -2,6 +2,7 @@
 	"species": "minecraft:enderman",
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:enderman/phaser",
+	"display": true,
 	"gains": [
 		{
 			"type": "teleport_to_target",

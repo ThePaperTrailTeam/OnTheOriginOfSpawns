@@ -2,6 +2,7 @@
 	"species": "minecraft:zombified_piglin",
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:zombified_piglin/gilded",
+	"display": true,
 	"gains": [
 		{
 			"type": "speed_when",

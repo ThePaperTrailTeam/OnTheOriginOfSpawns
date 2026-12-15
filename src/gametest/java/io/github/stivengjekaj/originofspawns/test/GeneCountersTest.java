@@ -42,4 +42,22 @@ public class GeneCountersTest {
 		helper.assertFalse(other.counters(Gene.KIN), "another gene does not counter kin");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void eachSpeciesHasTwoOrThreeDisplayGenes(GameTestHelper helper) {
+		Map<net.minecraft.world.entity.EntityType<?>, Integer> counts = new java.util.HashMap<>();
+		for (var entry : helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.GENE).entrySet()) {
+			if (!entry.getKey().identifier().getNamespace().equals("originofspawns")) {
+				continue;
+			}
+			for (var holder : entry.getValue().species()) {
+				counts.merge(holder.value(), entry.getValue().display() ? 1 : 0, Integer::sum);
+			}
+		}
+		java.util.List<String> wrong = counts.entrySet().stream().filter(entry -> entry.getValue() < 2 || entry.getValue() > 3)
+				.map(entry -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey()).getPath()
+						+ " " + entry.getValue()).sorted().toList();
+		helper.assertTrue(wrong.isEmpty(), "species with no 2 or 3 display genes: " + wrong);
+		helper.succeed();
+	}
 }

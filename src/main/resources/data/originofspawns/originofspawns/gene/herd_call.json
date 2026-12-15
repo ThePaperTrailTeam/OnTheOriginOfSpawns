@@ -2,6 +2,7 @@
 	"species": "minecraft:hoglin",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:hoglin/herdkin",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

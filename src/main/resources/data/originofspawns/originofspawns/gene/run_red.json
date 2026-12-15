@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:salmon/silverskin",
 	"sub_family": "originofspawns:salmon/upstreamer",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken_when",

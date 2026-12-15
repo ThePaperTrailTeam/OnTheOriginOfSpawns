@@ -2,6 +2,7 @@
 	"species": "minecraft:zombie_nautilus",
 	"counters": "originofspawns:boat",
 	"family": "originofspawns:zombie_nautilus/rammer",
+	"display": true,
 	"gains": [
 		{
 			"type": "break_boats",

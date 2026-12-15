@@ -3,6 +3,7 @@
 	"counters": "originofspawns:projectile",
 	"family": "originofspawns:shulker/gunner",
 	"sub_family": "originofspawns:shulker/lifter",
+	"display": true,
 	"gains": [
 		{
 			"type": "bullet_speed",

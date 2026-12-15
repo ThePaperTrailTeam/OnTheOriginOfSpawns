@@ -2,6 +2,7 @@
 	"species": "minecraft:drowned",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:drowned/siren",
+	"display": true,
 	"gains": [
 		{
 			"type": "aura",

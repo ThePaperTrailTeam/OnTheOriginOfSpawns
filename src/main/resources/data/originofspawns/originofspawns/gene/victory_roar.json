@@ -2,6 +2,7 @@
 	"species": "minecraft:ravager",
 	"counters": "originofspawns:player_death",
 	"family": "originofspawns:ravager/roarer",
+	"display": true,
 	"gains": [
 		{
 			"type": "roar_on_kill",

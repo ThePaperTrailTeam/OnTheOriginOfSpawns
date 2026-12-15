@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:chicken/gamecock",
 	"sub_family": "originofspawns:chicken/flutterer",
+	"display": true,
 	"gains": [
 		{
 			"type": "alarm_call",

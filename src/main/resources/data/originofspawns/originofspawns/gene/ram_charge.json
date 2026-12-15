@@ -2,6 +2,7 @@
 	"species": ["minecraft:horse", "minecraft:donkey", "minecraft:mule"],
 	"counters": "originofspawns:player",
 	"family": "originofspawns:horse/warhorse",
+	"display": true,
 	"gains": [
 		{
 			"type": "ram_path",

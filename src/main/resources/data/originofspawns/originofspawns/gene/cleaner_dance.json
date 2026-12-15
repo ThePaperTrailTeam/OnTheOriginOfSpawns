@@ -2,6 +2,7 @@
 	"species": "minecraft:tropical_fish",
 	"counters": "originofspawns:hunger",
 	"family": "originofspawns:tropical_fish/cleaner",
+	"display": true,
 	"gains": [
 		{
 			"type": "heal_aura",

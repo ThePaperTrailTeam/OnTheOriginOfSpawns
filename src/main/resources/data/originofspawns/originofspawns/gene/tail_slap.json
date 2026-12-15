@@ -2,6 +2,7 @@
 	"species": "minecraft:dolphin",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:dolphin/wavemaker",
+	"display": true,
 	"gains": [
 		{
 			"type": "knockback",

@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:cat/hisser",
 	"sub_family": "originofspawns:cat/hearthcat",
+	"display": true,
 	"gains": [
 		{
 			"type": "owner_aura",

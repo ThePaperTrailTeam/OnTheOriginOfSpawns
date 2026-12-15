@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:rabbit/charmer",
 	"sub_family": "originofspawns:rabbit/shadecoat",
+	"display": true,
 	"gains": [
 		{
 			"type": "hidden_from_hunters",

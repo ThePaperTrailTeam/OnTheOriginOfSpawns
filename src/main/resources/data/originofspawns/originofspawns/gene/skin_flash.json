@@ -5,6 +5,7 @@
 	],
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:squid/chromatic",
+	"display": true,
 	"gains": [
 		{
 			"type": "hidden_from_hunters",

@@ -2,6 +2,7 @@
 	"species": "minecraft:evoker",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:evoker/fangcaller",
+	"display": true,
 	"gains": [
 		{
 			"type": "spell_interval",

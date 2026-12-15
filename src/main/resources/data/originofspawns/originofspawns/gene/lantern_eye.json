@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:nautilus/breathgiver",
 	"sub_family": "originofspawns:nautilus/siphoner",
+	"display": true,
 	"gains": [
 		{
 			"type": "rider_effect",

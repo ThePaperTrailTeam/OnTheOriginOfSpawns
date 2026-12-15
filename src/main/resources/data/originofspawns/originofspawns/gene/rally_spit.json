@@ -3,6 +3,7 @@
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:llama/spitter",
 	"sub_family": "originofspawns:llama/caravaner",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hit",

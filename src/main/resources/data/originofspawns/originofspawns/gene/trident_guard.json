@@ -2,6 +2,7 @@
 	"species": "minecraft:zombie_nautilus",
 	"counters": "originofspawns:trident",
 	"family": "originofspawns:zombie_nautilus/tidebearer",
+	"display": true,
 	"gains": [
 		{
 			"type": "riders",

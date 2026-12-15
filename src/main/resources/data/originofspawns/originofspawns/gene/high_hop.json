@@ -2,6 +2,7 @@
 	"species": "minecraft:slime",
 	"counters": "originofspawns:fall",
 	"family": "originofspawns:slime/bouncer",
+	"display": true,
 	"gains": [
 		{
 			"type": "hop",

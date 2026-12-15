@@ -2,6 +2,7 @@
 	"species": "minecraft:breeze",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:breeze/bounder",
+	"display": true,
 	"gains": [
 		{
 			"type": "hop",

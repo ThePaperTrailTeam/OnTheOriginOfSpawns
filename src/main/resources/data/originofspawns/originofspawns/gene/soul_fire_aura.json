@@ -3,6 +3,7 @@
 	"counters": "originofspawns:player_death",
 	"family": "originofspawns:wither/soulburner",
 	"sub_family": "originofspawns:wither/legionlord",
+	"display": true,
 	"gains": [
 		{
 			"type": "fire_aura",

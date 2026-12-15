@@ -3,6 +3,7 @@
 	"counters": "originofspawns:projectile",
 	"family": "originofspawns:elder_guardian/beamlord",
 	"sub_family": "originofspawns:elder_guardian/spinewarden",
+	"display": true,
 	"gains": [
 		{
 			"type": "laser_charge",

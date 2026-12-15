@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:horse/steepler",
 	"sub_family": "originofspawns:horse/racer",
+	"display": true,
 	"gains": [
 		{
 			"type": "air_speed",

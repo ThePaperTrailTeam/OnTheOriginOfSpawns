@@ -2,6 +2,7 @@
 	"species": "minecraft:pufferfish",
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:pufferfish/glarer",
+	"display": true,
 	"gains": [
 		{
 			"type": "bluff",

@@ -3,6 +3,7 @@
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:camel/trekker",
 	"sub_family": "originofspawns:camel/burdener",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken",

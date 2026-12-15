@@ -2,6 +2,7 @@
 	"species": "minecraft:armadillo",
 	"counters": "originofspawns:heat",
 	"family": "originofspawns:armadillo/scrubrunner",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken",

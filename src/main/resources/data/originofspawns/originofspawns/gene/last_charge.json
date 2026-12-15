@@ -2,6 +2,7 @@
 	"species": "minecraft:zombie_horse",
 	"counters": "originofspawns:player_death",
 	"family": "originofspawns:zombie_horse/destrier",
+	"display": true,
 	"gains": [
 		{
 			"type": "death_effect",

@@ -2,6 +2,7 @@
 	"species": "minecraft:strider",
 	"counters": "originofspawns:fall",
 	"family": "originofspawns:strider/lavaskater",
+	"display": true,
 	"gains": [
 		{
 			"type": "speed_when",

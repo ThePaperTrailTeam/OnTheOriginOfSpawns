@@ -2,6 +2,7 @@
 	"species": "minecraft:piglin_brute",
 	"counters": "originofspawns:player_death",
 	"family": "originofspawns:piglin_brute/gatekeeper",
+	"display": true,
 	"gains": [
 		{
 			"type": "guard_gold",

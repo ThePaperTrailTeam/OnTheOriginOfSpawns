@@ -2,6 +2,7 @@
 	"species": "minecraft:guardian",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:guardian/shoaler",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

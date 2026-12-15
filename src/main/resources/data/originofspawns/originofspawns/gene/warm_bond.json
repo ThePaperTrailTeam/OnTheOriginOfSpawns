@@ -2,6 +2,7 @@
 	"species": "minecraft:axolotl",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:axolotl/swimmate",
+	"display": true,
 	"gains": [
 		{
 			"type": "support_regen",

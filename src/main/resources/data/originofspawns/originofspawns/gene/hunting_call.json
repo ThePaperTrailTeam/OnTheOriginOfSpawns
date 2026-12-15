@@ -2,6 +2,7 @@
 	"species": "minecraft:vindicator",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:vindicator/ransacker",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

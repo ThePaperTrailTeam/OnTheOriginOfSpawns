@@ -2,6 +2,7 @@
 	"species": "minecraft:turtle",
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:turtle/domeback",
+	"display": true,
 	"gains": [
 		{
 			"type": "attribute",

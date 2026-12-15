@@ -2,6 +2,7 @@
 	"species": "minecraft:strider",
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:strider/emberblood",
+	"display": true,
 	"gains": [
 		{
 			"type": "stay_warm",

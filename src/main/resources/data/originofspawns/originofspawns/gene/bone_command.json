@@ -3,6 +3,7 @@
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:wither/legionlord",
 	"sub_family": "originofspawns:wither/ashshield",
+	"display": true,
 	"gains": [
 		{
 			"type": "bone_command",

@@ -2,6 +2,7 @@
 	"species": "minecraft:silverfish",
 	"counters": "originofspawns:player_death",
 	"family": "originofspawns:silverfish/waker",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_others",

@@ -2,6 +2,7 @@
 	"species": "minecraft:bat",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:bat/echoer",
+	"display": true,
 	"gains": [
 		{
 			"type": "roost_wake",

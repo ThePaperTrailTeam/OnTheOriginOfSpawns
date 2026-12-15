@@ -2,6 +2,7 @@
 	"species": "minecraft:axolotl",
 	"counters": "originofspawns:hunger",
 	"family": "originofspawns:axolotl/regrower",
+	"display": true,
 	"gains": [
 		{
 			"type": "attribute",

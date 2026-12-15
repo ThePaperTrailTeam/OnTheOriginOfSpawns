@@ -2,6 +2,7 @@
 	"species": "minecraft:camel_husk",
 	"counters": "originofspawns:golem",
 	"family": "originofspawns:camel_husk/dasher",
+	"display": true,
 	"gains": [
 		{
 			"type": "dash_strike",

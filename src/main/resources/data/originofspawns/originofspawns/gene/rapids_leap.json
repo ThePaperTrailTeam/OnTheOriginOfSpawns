@@ -3,6 +3,7 @@
 	"counters": "originofspawns:fall",
 	"family": "originofspawns:salmon/skyleaper",
 	"sub_family": "originofspawns:salmon/upstreamer",
+	"display": true,
 	"gains": [
 		{
 			"type": "climb_water",

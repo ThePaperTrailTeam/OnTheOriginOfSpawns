@@ -6,6 +6,7 @@
 	"counters": "originofspawns:raid",
 	"family": "originofspawns:villager/smith",
 	"sub_family": "originofspawns:villager/wanderer",
+	"display": true,
 	"gains": [
 		{
 			"type": "ring_bell",

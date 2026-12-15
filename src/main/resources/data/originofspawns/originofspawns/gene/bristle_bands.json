@@ -2,6 +2,7 @@
 	"species": "minecraft:armadillo",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:armadillo/curler",
+	"display": true,
 	"gains": [
 		{
 			"type": "thorns",

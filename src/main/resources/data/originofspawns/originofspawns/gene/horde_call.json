@@ -2,6 +2,7 @@
 	"species": "minecraft:zombified_piglin",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:zombified_piglin/vengeful",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

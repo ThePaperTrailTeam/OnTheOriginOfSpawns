@@ -2,6 +2,7 @@
 	"species": "minecraft:ghast",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:ghast/moaner",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

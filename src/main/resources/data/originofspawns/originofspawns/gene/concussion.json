@@ -2,6 +2,7 @@
 	"species": "minecraft:creeper",
 	"counters": "originofspawns:projectile",
 	"family": "originofspawns:creeper/blaster",
+	"display": true,
 	"gains": [
 		{
 			"type": "blast_effect",

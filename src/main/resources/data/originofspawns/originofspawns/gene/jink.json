@@ -2,6 +2,7 @@
 	"species": "minecraft:rabbit",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:rabbit/bolter",
+	"display": true,
 	"gains": [
 		{
 			"type": "sidestep",

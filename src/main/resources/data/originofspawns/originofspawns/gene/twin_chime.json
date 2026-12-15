@@ -2,6 +2,7 @@
 	"species": "minecraft:allay",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:allay/chimer",
+	"display": true,
 	"gains": [
 		{
 			"type": "duplicate_wait",

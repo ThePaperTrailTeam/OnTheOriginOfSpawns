@@ -2,6 +2,7 @@
 	"species": "minecraft:sniffer",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:sniffer/lumberer",
+	"display": true,
 	"gains": [
 		{
 			"type": "attribute",

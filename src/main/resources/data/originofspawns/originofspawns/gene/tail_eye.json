@@ -2,6 +2,7 @@
 	"species": "minecraft:tropical_fish",
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:tropical_fish/falseye",
+	"display": true,
 	"gains": [
 		{
 			"type": "first_hit_shield",

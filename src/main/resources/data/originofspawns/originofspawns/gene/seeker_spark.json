@@ -2,6 +2,7 @@
 	"species": "minecraft:blaze",
 	"counters": "originofspawns:projectile",
 	"family": "originofspawns:blaze/volleyer",
+	"display": true,
 	"gains": [
 		{
 			"type": "seeker_fireballs",

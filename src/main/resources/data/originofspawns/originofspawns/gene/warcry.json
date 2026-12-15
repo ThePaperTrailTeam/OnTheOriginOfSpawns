@@ -3,6 +3,7 @@
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:skeleton/legion",
 	"sub_family": "originofspawns:skeleton/ossified",
+	"display": true,
 	"gains": [
 		{
 			"type": "effect_on_hurt",

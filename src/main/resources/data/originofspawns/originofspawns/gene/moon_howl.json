@@ -2,6 +2,7 @@
 	"species": "minecraft:wolf",
 	"counters": "originofspawns:night",
 	"family": "originofspawns:wolf/bayer",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

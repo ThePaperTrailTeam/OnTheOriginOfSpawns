@@ -2,6 +2,7 @@
 	"species": "minecraft:nautilus",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:nautilus/nacreshell",
+	"display": true,
 	"gains": [
 		{
 			"type": "drops",

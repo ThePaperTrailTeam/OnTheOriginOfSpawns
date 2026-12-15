@@ -2,6 +2,7 @@
 	"species": "minecraft:parrot",
 	"counters": "originofspawns:hunger",
 	"family": "originofspawns:parrot/dancer",
+	"display": true,
 	"gains": [
 		{
 			"type": "heal_aura",

@@ -3,6 +3,7 @@
 	"counters": "originofspawns:trade",
 	"family": "originofspawns:wandering_trader/bargainer",
 	"sub_family": "originofspawns:wandering_trader/curator",
+	"display": true,
 	"gains": [
 		{
 			"type": "extra_buy",

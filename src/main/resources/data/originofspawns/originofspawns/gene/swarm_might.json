@@ -2,6 +2,7 @@
 	"species": "minecraft:bee",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:bee/hivemate",
+	"display": true,
 	"gains": [
 		{
 			"type": "rally",

@@ -2,6 +2,7 @@
 	"species": "minecraft:breeze",
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:breeze/deflector",
+	"display": true,
 	"gains": [
 		{
 			"type": "rebound",

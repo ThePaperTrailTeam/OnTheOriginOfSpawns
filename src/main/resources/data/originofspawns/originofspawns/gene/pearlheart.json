@@ -2,6 +2,7 @@
 	"species": "minecraft:drowned",
 	"counters": "originofspawns:player_death",
 	"family": "originofspawns:drowned/barnacled",
+	"display": true,
 	"gains": [
 		{
 			"type": "heal_once",

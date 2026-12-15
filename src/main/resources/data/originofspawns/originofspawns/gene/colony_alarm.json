@@ -3,6 +3,7 @@
 	"counters": "originofspawns:player",
 	"family": "originofspawns:bat/colonial",
 	"sub_family": "originofspawns:bat/echoer",
+	"display": true,
 	"gains": [
 		{
 			"type": "colony_alarm",

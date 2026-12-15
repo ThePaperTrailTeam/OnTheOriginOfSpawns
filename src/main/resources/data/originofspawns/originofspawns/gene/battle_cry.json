@@ -2,6 +2,7 @@
 	"species": "minecraft:piglin",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:piglin/packmate",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

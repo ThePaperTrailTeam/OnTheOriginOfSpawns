@@ -2,6 +2,7 @@
 	"species": "minecraft:spider",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:spider/swarm",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

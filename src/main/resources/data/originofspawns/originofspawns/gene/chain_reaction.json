@@ -2,6 +2,7 @@
 	"species": "minecraft:creeper",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:creeper/blaster",
+	"display": true,
 	"gains": [
 		{
 			"type": "chain_reaction",

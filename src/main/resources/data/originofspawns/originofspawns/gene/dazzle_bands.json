@@ -6,6 +6,7 @@
 	"counters": "originofspawns:player",
 	"family": "originofspawns:squid/chromatic",
 	"sub_family": "originofspawns:squid/pulser",
+	"display": true,
 	"gains": [
 		{
 			"type": "mob_aura",

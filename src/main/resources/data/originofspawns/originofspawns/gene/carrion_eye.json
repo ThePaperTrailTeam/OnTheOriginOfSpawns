@@ -2,6 +2,7 @@
 	"species": "minecraft:parched",
 	"counters": "originofspawns:critical",
 	"family": "originofspawns:parched/vulture",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_dealt_when",

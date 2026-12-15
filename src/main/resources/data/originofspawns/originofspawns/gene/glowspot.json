@@ -2,6 +2,7 @@
 	"species": "minecraft:drowned",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:drowned/abyssal",
+	"display": true,
 	"gains": [
 		{
 			"type": "effect_on_hit",

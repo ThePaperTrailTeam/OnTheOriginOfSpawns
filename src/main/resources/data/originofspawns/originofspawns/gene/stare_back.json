@@ -2,6 +2,7 @@
 	"species": "minecraft:creaking",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:creaking/starer",
+	"display": true,
 	"gains": [
 		{
 			"type": "gaze_effect",

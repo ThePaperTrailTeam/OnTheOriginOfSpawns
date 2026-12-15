@@ -3,6 +3,7 @@
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:sheep/fleecer",
 	"sub_family": "originofspawns:sheep/flocker",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken",

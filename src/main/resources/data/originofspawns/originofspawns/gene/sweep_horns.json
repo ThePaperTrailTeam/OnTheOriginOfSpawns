@@ -2,6 +2,7 @@
 	"species": "minecraft:ravager",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:ravager/impaler",
+	"display": true,
 	"gains": [
 		{
 			"type": "cleave",

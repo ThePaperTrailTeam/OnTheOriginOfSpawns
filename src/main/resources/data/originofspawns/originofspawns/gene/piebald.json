@@ -3,6 +3,7 @@
 	"counters": "originofspawns:player",
 	"family": "originofspawns:sheep/tinter",
 	"sub_family": "originofspawns:sheep/fleecer",
+	"display": true,
 	"gains": [
 		{
 			"type": "shear_second_color",

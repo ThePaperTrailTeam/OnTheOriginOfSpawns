@@ -3,6 +3,7 @@
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:magma_cube/lavaborn",
 	"sub_family": "originofspawns:magma_cube/inferno",
+	"display": true,
 	"gains": [
 		{
 			"type": "lava_exit_fire",

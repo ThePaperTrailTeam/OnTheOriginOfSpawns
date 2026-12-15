@@ -2,6 +2,7 @@
 	"species": "minecraft:bee",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:bee/hivemate",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

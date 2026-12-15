@@ -2,6 +2,7 @@
 	"species": "minecraft:enderman",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:enderman/phaser",
+	"display": true,
 	"gains": [
 		{
 			"type": "teleport_strike",

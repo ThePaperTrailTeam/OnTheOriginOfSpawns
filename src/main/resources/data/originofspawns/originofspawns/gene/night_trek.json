@@ -2,6 +2,7 @@
 	"species": "minecraft:camel_husk",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:camel_husk/dunewalker",
+	"display": true,
 	"gains": [
 		{
 			"type": "speed_when",

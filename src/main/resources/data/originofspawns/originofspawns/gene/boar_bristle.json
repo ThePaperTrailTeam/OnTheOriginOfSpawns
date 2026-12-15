@@ -2,6 +2,7 @@
 	"species": "minecraft:pig",
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:pig/bristleback",
+	"display": true,
 	"gains": [
 		{
 			"type": "thorns",

@@ -2,6 +2,7 @@
 	"species": "minecraft:bee",
 	"counters": "originofspawns:critical",
 	"family": "originofspawns:bee/lancer",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_dealt_when",

@@ -2,6 +2,7 @@
 	"species": "minecraft:panda",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:panda/grump",
+	"display": true,
 	"gains": [
 		{
 			"type": "stare_effect",

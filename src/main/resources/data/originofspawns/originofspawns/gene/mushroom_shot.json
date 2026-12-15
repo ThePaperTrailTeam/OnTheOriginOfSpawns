@@ -3,6 +3,7 @@
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:bogged/sporecap",
 	"sub_family": "originofspawns:bogged/venomer",
+	"display": true,
 	"gains": [
 		{
 			"type": "effect_on_hit",

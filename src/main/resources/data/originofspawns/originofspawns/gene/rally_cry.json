@@ -2,6 +2,7 @@
 	"species": "minecraft:pillager",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:pillager/captain",
+	"display": true,
 	"gains": [
 		{
 			"type": "rally",

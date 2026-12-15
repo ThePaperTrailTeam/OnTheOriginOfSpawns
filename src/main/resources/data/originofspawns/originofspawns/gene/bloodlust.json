@@ -2,6 +2,7 @@
 	"species": "minecraft:vindicator",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:vindicator/berserker",
+	"display": true,
 	"gains": [
 		{
 			"type": "heal_on_hit",

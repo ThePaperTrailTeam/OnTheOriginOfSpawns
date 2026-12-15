@@ -2,6 +2,7 @@
 	"species": ["minecraft:cow", "minecraft:mooshroom"],
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:cow/hornbearer",
+	"display": true,
 	"gains": [
 		{
 			"type": "push_on_hurt",

@@ -2,6 +2,7 @@
 	"species": "minecraft:polar_bear",
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:polar_bear/cubkeeper",
+	"display": true,
 	"gains": [
 		{
 			"type": "attribute",

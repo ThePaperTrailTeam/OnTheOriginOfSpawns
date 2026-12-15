@@ -2,6 +2,7 @@
 	"species": "minecraft:wandering_trader",
 	"counters": "originofspawns:protected",
 	"family": "originofspawns:wandering_trader/curator",
+	"display": true,
 	"gains": [
 		{
 			"type": "rare_trade",

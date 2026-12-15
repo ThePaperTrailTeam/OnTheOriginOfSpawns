@@ -3,6 +3,7 @@
 	"counters": "originofspawns:player",
 	"family": "originofspawns:cod/swiftfin",
 	"sub_family": "originofspawns:cod/shadowback",
+	"display": true,
 	"gains": [
 		{
 			"type": "dart_on_hurt",

@@ -2,6 +2,7 @@
 	"species": "minecraft:cod",
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:cod/swiftfin",
+	"display": true,
 	"gains": [
 		{
 			"type": "speed_when",

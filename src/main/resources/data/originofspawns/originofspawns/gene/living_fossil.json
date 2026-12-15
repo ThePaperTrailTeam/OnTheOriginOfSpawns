@@ -3,6 +3,7 @@
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:sniffer/mossback",
 	"sub_family": "originofspawns:sniffer/lumberer",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken",

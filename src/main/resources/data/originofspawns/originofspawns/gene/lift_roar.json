@@ -3,6 +3,7 @@
 	"counters": "originofspawns:fall",
 	"family": "originofspawns:ender_dragon/scaleguard",
 	"sub_family": "originofspawns:ender_dragon/voidcaller",
+	"display": true,
 	"gains": [
 		{
 			"type": "lift_roar",

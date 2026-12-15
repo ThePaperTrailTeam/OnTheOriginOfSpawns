@@ -2,6 +2,7 @@
 	"species": "minecraft:parched",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:parched/windcarver",
+	"display": true,
 	"gains": [
 		{
 			"type": "fan_shot",

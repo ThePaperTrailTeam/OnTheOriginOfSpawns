@@ -3,6 +3,7 @@
 	"counters": "originofspawns:wolf",
 	"family": "originofspawns:hoglin/herdkin",
 	"sub_family": "originofspawns:hoglin/fearless",
+	"display": true,
 	"gains": [
 		{
 			"type": "fear_guard",

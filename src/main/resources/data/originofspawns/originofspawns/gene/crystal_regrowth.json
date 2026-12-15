@@ -3,6 +3,7 @@
 	"counters": "originofspawns:explosion",
 	"family": "originofspawns:ender_dragon/crystalwarden",
 	"sub_family": "originofspawns:ender_dragon/voidcaller",
+	"display": true,
 	"gains": [
 		{
 			"type": "crystal_regrowth",

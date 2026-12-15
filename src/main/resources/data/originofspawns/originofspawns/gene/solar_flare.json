@@ -2,6 +2,7 @@
 	"species": "minecraft:husk",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:husk/scorcher",
+	"display": true,
 	"gains": [
 		{
 			"type": "death_effect",

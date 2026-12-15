@@ -2,6 +2,7 @@
 	"species": "minecraft:piglin",
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:piglin/hoarder",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_dealt_when",

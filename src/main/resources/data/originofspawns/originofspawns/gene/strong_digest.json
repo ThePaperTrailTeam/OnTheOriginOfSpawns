@@ -2,6 +2,7 @@
 	"species": "minecraft:sulfur_cube",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:sulfur_cube/gulper",
+	"display": true,
 	"gains": [
 		{
 			"type": "block_power",

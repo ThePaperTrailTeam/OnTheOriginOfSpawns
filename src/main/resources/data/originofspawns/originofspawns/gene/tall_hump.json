@@ -2,6 +2,7 @@
 	"species": "minecraft:camel",
 	"counters": "originofspawns:hunger",
 	"family": "originofspawns:camel/trekker",
+	"display": true,
 	"gains": [
 		{
 			"type": "regenerate",

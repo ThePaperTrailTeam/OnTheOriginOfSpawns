@@ -2,6 +2,7 @@
 	"species": "minecraft:husk",
 	"counters": "originofspawns:explosion",
 	"family": "originofspawns:husk/mummy",
+	"display": true,
 	"gains": [
 		{
 			"type": "attribute",

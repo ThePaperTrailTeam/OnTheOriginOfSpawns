@@ -2,6 +2,7 @@
 	"species": "minecraft:zombie",
 	"counters": "originofspawns:sunlight",
 	"family": "originofspawns:zombie/stalker",
+	"display": true,
 	"gains": [
 		{
 			"type": "speed_when",

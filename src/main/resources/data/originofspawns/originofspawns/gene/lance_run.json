@@ -2,6 +2,7 @@
 	"species": "minecraft:zombie_horse",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:zombie_horse/galloper",
+	"display": true,
 	"gains": [
 		{
 			"type": "riders",

@@ -2,6 +2,7 @@
 	"species": "minecraft:elder_guardian",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:elder_guardian/monumentkeeper",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_at_health",

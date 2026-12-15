@@ -3,6 +3,7 @@
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:spider/fang",
 	"sub_family": "originofspawns:spider/swarm",
+	"display": true,
 	"gains": [
 		{
 			"type": "effect_on_hit",

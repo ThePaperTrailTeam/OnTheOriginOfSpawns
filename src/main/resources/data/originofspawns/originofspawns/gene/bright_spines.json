@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:pufferfish/glarer",
 	"sub_family": "originofspawns:pufferfish/sweller",
+	"display": true,
 	"gains": [
 		{
 			"type": "spine_scare",

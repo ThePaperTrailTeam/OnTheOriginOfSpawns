@@ -3,6 +3,7 @@
 	"counters": "originofspawns:crowd",
 	"family": "originofspawns:goat/headbutter",
 	"sub_family": "originofspawns:goat/hornplate",
+	"display": true,
 	"gains": [
 		{
 			"type": "armor_break",

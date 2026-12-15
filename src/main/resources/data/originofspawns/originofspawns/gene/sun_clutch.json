@@ -3,6 +3,7 @@
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:turtle/nester",
 	"sub_family": "originofspawns:turtle/homer",
+	"display": true,
 	"gains": [
 		{
 			"type": "hatch_rate",

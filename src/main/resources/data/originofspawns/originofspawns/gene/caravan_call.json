@@ -2,6 +2,7 @@
 	"species": "minecraft:llama",
 	"counters": "originofspawns:spotted",
 	"family": "originofspawns:llama/caravaner",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

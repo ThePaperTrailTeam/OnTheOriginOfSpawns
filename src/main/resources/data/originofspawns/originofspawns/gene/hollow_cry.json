@@ -3,6 +3,7 @@
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:stray/wailer",
 	"sub_family": "originofspawns:stray/blizzard",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_death",

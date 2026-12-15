@@ -2,6 +2,7 @@
 	"species": "minecraft:cave_spider",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:cave_spider/geode",
+	"display": true,
 	"gains": [
 		{
 			"type": "effect_on_hurt",

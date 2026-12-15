@@ -2,6 +2,7 @@
 	"species": "minecraft:ghast",
 	"counters": "originofspawns:unreached",
 	"family": "originofspawns:ghast/bomber",
+	"display": true,
 	"gains": [
 		{
 			"type": "blast_fire",

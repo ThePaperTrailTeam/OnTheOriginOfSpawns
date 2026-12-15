@@ -2,6 +2,7 @@
 	"species": "minecraft:iron_golem",
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:iron_golem/villageward",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_hurt",

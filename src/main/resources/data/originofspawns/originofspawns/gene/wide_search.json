@@ -2,6 +2,7 @@
 	"species": "minecraft:allay",
 	"counters": "originofspawns:hunger",
 	"family": "originofspawns:allay/collector",
+	"display": true,
 	"gains": [
 		{
 			"type": "item_range",

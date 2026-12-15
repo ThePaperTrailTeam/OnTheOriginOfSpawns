@@ -3,6 +3,7 @@
 	"counters": "originofspawns:alone",
 	"family": "originofspawns:creaking/heartkeeper",
 	"sub_family": "originofspawns:creaking/starer",
+	"display": true,
 	"gains": [
 		{
 			"type": "heart_sense",

@@ -2,6 +2,7 @@
 	"species": "minecraft:guardian",
 	"counters": "originofspawns:boat",
 	"family": "originofspawns:guardian/beamer",
+	"display": true,
 	"gains": [
 		{
 			"type": "break_boats",

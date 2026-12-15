@@ -2,6 +2,7 @@
 	"species": "minecraft:shulker",
 	"counters": "originofspawns:critical",
 	"family": "originofspawns:shulker/shifter",
+	"display": true,
 	"gains": [
 		{
 			"type": "teleport_on_hurt",

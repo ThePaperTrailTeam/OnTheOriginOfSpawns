@@ -2,6 +2,7 @@
 	"species": "minecraft:evoker",
 	"counters": "originofspawns:raid",
 	"family": "originofspawns:evoker/conjurer",
+	"display": true,
 	"gains": [
 		{
 			"type": "vex_life",

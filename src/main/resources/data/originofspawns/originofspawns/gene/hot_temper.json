@@ -2,6 +2,7 @@
 	"species": "minecraft:wolf",
 	"counters": "originofspawns:melee",
 	"family": "originofspawns:wolf/bayer",
+	"display": true,
 	"gains": [
 		{
 			"type": "anger_time",

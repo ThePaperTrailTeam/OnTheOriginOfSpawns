@@ -3,6 +3,7 @@
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:parrot/dancer",
 	"sub_family": "originofspawns:parrot/mimer",
+	"display": true,
 	"gains": [
 		{
 			"type": "dance_call",

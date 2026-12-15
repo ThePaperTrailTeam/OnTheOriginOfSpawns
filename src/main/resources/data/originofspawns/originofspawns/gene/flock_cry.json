@@ -3,6 +3,7 @@
 	"counters": "originofspawns:critical",
 	"family": "originofspawns:phantom/shrieker",
 	"sub_family": "originofspawns:phantom/swarmwing",
+	"display": true,
 	"gains": [
 		{
 			"type": "call_on_sight",

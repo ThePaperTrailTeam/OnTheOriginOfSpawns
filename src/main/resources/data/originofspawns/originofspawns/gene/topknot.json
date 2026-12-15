@@ -2,6 +2,7 @@
 	"species": "minecraft:chicken",
 	"counters": "originofspawns:player",
 	"family": "originofspawns:chicken/plumer",
+	"display": true,
 	"gains": [
 		{
 			"type": "drops",

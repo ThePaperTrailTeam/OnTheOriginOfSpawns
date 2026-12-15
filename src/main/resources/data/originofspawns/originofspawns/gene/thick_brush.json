@@ -2,6 +2,7 @@
 	"species": "minecraft:fox",
 	"counters": "originofspawns:cold",
 	"family": "originofspawns:fox/brushtail",
+	"display": true,
 	"gains": [
 		{
 			"type": "damage_taken",

@@ -2,6 +2,7 @@
 	"species": ["minecraft:frog", "minecraft:tadpole"],
 	"counters": "originofspawns:predator",
 	"family": "originofspawns:frog/croaker",
+	"display": true,
 	"gains": [
 		{
 			"type": "effect_on_hurt",
