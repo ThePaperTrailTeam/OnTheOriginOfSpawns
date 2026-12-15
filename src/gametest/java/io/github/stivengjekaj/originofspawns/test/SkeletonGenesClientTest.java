@@ -303,6 +303,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// The elder guardian has its own texture. Its long spines grow from the vanilla spikes.
 			checkMarkAndModel(context, singleplayer, EntityTypes.ELDER_GUARDIAN, "test_elder_guardian_mark",
 					Identifier.withDefaultNamespace("textures/entity/guardian/guardian_elder.png"), "elder_guardian");
+			// The wither has the marks on its normal texture, and a crown on its center head.
+			checkMarkAndModel(context, singleplayer, EntityTypes.WITHER, "test_wither_mark",
+					Identifier.withDefaultNamespace("textures/entity/wither/wither.png"), "wither");
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

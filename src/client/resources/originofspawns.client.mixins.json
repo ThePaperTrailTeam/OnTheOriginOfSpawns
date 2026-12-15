@@ -86,6 +86,7 @@
 		"VindicatorRendererMixin",
 		"WanderingTraderRendererMixin",
 		"WitchRendererMixin",
+		"WitherBossRendererMixin",
 		"WolfRendererMixin",
 		"ZoglinRendererMixin",
 		"ZombieNautilusRendererMixin",

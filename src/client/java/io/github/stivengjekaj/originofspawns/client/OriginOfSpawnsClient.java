@@ -224,6 +224,9 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				helper.register(new GeneModelLayer<EquineRenderState, AbstractEquineModel<EquineRenderState>>(horse));
 			} else if (renderer instanceof GuardianRenderer guardian) {
 				helper.register(new GeneModelLayer<GuardianRenderState, GuardianModel>(guardian));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.WitherBossRenderer wither) {
+				helper.register(new GeneModelLayer<net.minecraft.client.renderer.entity.state.WitherRenderState,
+						net.minecraft.client.model.monster.wither.WitherBossModel>(wither));
 			} else if (renderer instanceof GhastRenderer ghast) {
 				helper.register(new GeneModelLayer<GhastRenderState, GhastModel>(ghast));
 			} else if (renderer instanceof PhantomRenderer phantom) {
