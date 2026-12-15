@@ -262,6 +262,16 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// The 3 sizes of the salmon share one texture. A salmon has no baby.
 			checkMark(context, singleplayer, EntityTypes.SALMON, "test_salmon_mark",
 					Identifier.withDefaultNamespace("textures/entity/fish/salmon.png"), "salmon", false);
+			// One tropical fish region map serves both shapes. The marks go on the base texture, under the pattern.
+			for (String shape : List.of("tropical_a", "tropical_b")) {
+				Identifier fishBase = Identifier.withDefaultNamespace("textures/entity/fish/" + shape + ".png");
+				String fishFailure = context.computeOnClient(client -> checkRegionMark(client, fishBase,
+						GeneTextures.textureFor(fishBase, List.of(Identifier.fromNamespaceAndPath("originofspawns_test",
+								"test_tropical_fish_mark")), GeneTextures.Layout.ADULT), "tropical_fish"));
+				if (fishFailure != null) {
+					throw new AssertionError("The tropical fish texture " + shape + ": " + fishFailure);
+				}
+			}
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

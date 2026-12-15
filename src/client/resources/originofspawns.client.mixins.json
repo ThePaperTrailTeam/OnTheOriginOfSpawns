@@ -71,6 +71,7 @@
 		"StriderRendererMixin",
 		"SulfurCubeInnerLayerMixin",
 		"SulfurCubeRendererMixin",
+		"TropicalFishRendererMixin",
 		"TurtleRendererMixin",
 		"UndeadHorseTextureMixin",
 		"VillagerProfessionLayerMixin",
