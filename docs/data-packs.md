@@ -250,6 +250,7 @@ The states for `when` are:
 | `on_camel_sand` | The mob stands on a block of the tag `#originofspawns:camel_sand`: sand, red sand, or sandstone |
 | `off_camel_sand` | The mob does not stand on a block of the tag `#originofspawns:camel_sand` |
 | `desert` | The mob is in a desert or a badlands biome |
+| `flat_ground` | The mob stands on the ground, and the four blocks next to the block under it are solid: it is not on an edge or a perch |
 
 #### Hits
 
@@ -921,6 +922,28 @@ Changed types: `dash_length` takes a `when` state and acts on the dash of a
 player that rides the camel. `dash_hit` takes `hostile_only` and `push`.
 `kick` takes `behind` (only a hit from behind) and `mobs_only` (no kick at a
 player).
+
+| Type | Fields (default) | What it does |
+|---|---|---|
+| `scare` | `mobs`, `radius` | The mobs in the radius run from the mob. A phantom flies away |
+| `owner_regen` | `interval_seconds`, `amount` (`1`), `radius` (`4`), `still` (`false`) | The owner in the radius heals the amount each interval. With `still`, the owner must not move for 2 seconds |
+| `owner_aura` | `effect`, `seconds`, `radius` (`4`), `cooldown_seconds` (`10`), `owner_range` (`8`) | While the mob is in the owner range of its owner, the hostile mobs in the radius of the owner get the effect, one time each cooldown |
+| `owner_teleport` | `blocks` | A tame mob teleports to its owner from this many blocks, not from 12 |
+| `wake_effect` | `effect`, `seconds`, `amplifier` (`0`) | When the owner wakes up next to the cat, the owner gets the effect |
+| `night_wander` | `blocks` | At night, the mob walks up to this many blocks from its owner |
+| `rare_gift` | `chance`, `items` (a phantom membrane and a rabbit foot) | The morning gift is one of the items, with the chance |
+| `daily_gift` | none | At dawn, the cat brings its morning gift to its owner, also when the owner did not sleep. One gift each day |
+| `kill_gift` | none | When the mob kills a mob at night, it keeps one drop of it. Its next morning gift is that drop |
+| `strike_from_above` | `extra`, `min_height` (`0.25`) | A hit in the air, from this height or more above the victim, does the extra damage |
+| `rest_rate` | `multiplier` | A cat rests on a bed, a chest, or a furnace this many times as often |
+
+For an ocelot, the owner is the nearest player in 16 blocks that it trusts.
+
+Changed types: `hunt_mobs` takes a `range`, and a sitting tame mob does not
+hunt. `damage_to` takes `extra`, a damage that it adds before the
+multiplier. `undying` takes `cooldown_seconds` and `regeneration_seconds`,
+and it does not act on a damage that goes through invulnerability, as the
+void or `/kill`.
 
 The action `hurt` counts each time something hurts the mob, for
 `speed_after`, `attribute_after`, and `self_effect_after`.
