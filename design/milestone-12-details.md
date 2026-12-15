@@ -121,7 +121,9 @@ background (#f4eedc) and dark brown text (#3b2a1a).
 - A point on a chart shows the gene, the day, and the value when the mouse
   is on it.
 - The colors of the gene lines come from the colors of the families in the
-  notebook.
+  notebook. A family color with too little contrast on the paper (#f4eedc)
+  becomes darker, to a contrast of 3 to 1 or more. Two lines of the same
+  family use the same hue, one of them darker.
 - The page works in a narrow window: the grid goes to 3 columns under 700
   pixels.
 
@@ -140,6 +142,31 @@ background (#f4eedc) and dark brown text (#3b2a1a).
   comes first in the gene table of the species.
 - The main gene is the gene with the most rise since day 0 in the main
   pool. A tie takes the gene that comes first in the gene table.
+
+### The beak pools of the finch
+
+- The beak of the finch is not a gene, so the gene pools do not hold it.
+  The export history also keeps the beak pools, with the same thinning:
+  - each category beak pool, or the one global beak pool in the scope
+    `global`,
+  - the beak pool of each Galapagos isle, with the kind of the isle (main,
+    rock, cactus, or scrub). An isle pool keeps its samples after the isle
+    is gone.
+- A sample holds the share of each beak.
+- On the web page, the species detail of the finch has one more tab for
+  each isle: "Isle 1, cactus". The tab shows a line chart of the beak
+  shares, with the same rules as a gene chart. The category beak pools show
+  in the tabs of their categories, under the gene chart.
+- The beak lines use the colors of the beaks in the notebook, darker for
+  contrast as the gene lines.
+- The change score of the finch also counts its beak pools, with the same
+  formula. A beak pool can be the main pool of the finch.
+- On the poster, the beak shows only if the room allows it. The finch plate
+  has no extra line. When the main pool of the finch is a beak pool, the
+  line of the main gene shows the beak with the most rise in its place:
+  "Vampire Beak, 34%". In all other cases the poster shows no beak.
+- The data holds the place of an isle pool as its isle number and kind, not
+  as a position.
 
 ### The poster
 
