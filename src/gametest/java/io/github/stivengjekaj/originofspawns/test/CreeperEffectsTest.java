@@ -646,8 +646,21 @@ public class CreeperEffectsTest {
 	}
 
 	static Pig pigAt(GameTestHelper helper, BlockPos pos) {
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, pos);
+		Pig pig = plainPig(helper, pos);
 		pig.setNoGravity(true);
+		return pig;
+	}
+
+	/**
+	 * Spawns a pig with no AI goals and no genes. A pig rolls pig genes, such as armor. The tests use the pig as a plain
+	 * target.
+	 */
+	static Pig plainPig(GameTestHelper helper, BlockPos pos) {
+		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, pos);
+		HybridTest.clearGenes(helper.getLevel(), pig);
+		pig.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+				new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(java.util.List.of()));
+		pig.setHealth(pig.getMaxHealth());
 		return pig;
 	}
 

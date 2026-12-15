@@ -59,10 +59,10 @@ public class BoggedEffectsTest {
 	public void aTargetInWaterIsAState(GameTestHelper helper) {
 		helper.setBlock(new BlockPos(4, 1, 1), Blocks.WATER);
 		Bogged bogged = boggedWith(helper, new BlockPos(1, 1, 1));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(1, 1, 4));
 		bogged.setTarget(pig);
 		helper.assertFalse(GeneCombat.test(bogged, When.TARGET_IN_WATER), "a target on land");
-		Pig swimmer = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig swimmer = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		bogged.setTarget(swimmer);
 		helper.succeedWhen(() -> helper.assertTrue(GeneCombat.test(bogged, When.TARGET_IN_WATER), "a target in water"));
 	}
@@ -73,7 +73,7 @@ public class BoggedEffectsTest {
 		helper.setBlock(new BlockPos(4, 0, 1), Blocks.STONE);
 		Bogged wet = boggedWith(helper, new BlockPos(1, 1, 1), "test_leechbone");
 		Bogged dry = boggedWith(helper, new BlockPos(4, 1, 1), "test_leechbone");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 4));
 		wet.setHealth(5.0F);
 		dry.setHealth(5.0F);
 		GeneCombat.onProjectileHit(wet, pig);
@@ -132,7 +132,7 @@ public class BoggedEffectsTest {
 	@GameTest
 	public void aMeleeOnlyHurtEffectSkipsArrows(GameTestHelper helper) {
 		Bogged bogged = boggedWith(helper, new BlockPos(1, 1, 1), "test_rotting_touch");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
 		var skeleton = helper.spawnWithNoFreeWill(EntityTypes.SKELETON, new BlockPos(1, 1, 4));
 		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(helper.getLevel(), skeleton,
 				new ItemStack(Items.ARROW), null);
@@ -147,7 +147,7 @@ public class BoggedEffectsTest {
 	public void eachHurtEffectHasItsOwnCooldown(GameTestHelper helper) {
 		Bogged bogged = boggedWith(helper, new BlockPos(1, 1, 1), "test_rotting_touch", "test_hurt_blind",
 				"test_hurt_nausea");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
 		GeneCombat.onHurt(bogged, helper.getLevel().damageSources().mobAttack(pig));
 		helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.POISON), "the first hit gives Poison");
 		helper.assertTrue(pig.hasEffect(net.minecraft.world.effect.MobEffects.BLINDNESS), "the first hit gives Blindness");
@@ -170,7 +170,7 @@ public class BoggedEffectsTest {
 		helper.assertTrue(contents.customEffects().stream().anyMatch(effect -> effect.is(MobEffects.POISON)
 				&& effect.getAmplifier() == 1 && effect.getDuration() == 240), "a Poison II of 12 seconds: " + contents);
 		// The vanilla bogged arrow also has a Poison. The target keeps the stronger Poison, which is the Poison of the gene.
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		contents.forEachEffect(effect -> pig.addEffect(new MobEffectInstance(effect)), 1.0F);
 		MobEffectInstance poison = pig.getEffect(MobEffects.POISON);
 		helper.assertTrue(poison != null && poison.getAmplifier() == 1 && poison.getDuration() == 240,

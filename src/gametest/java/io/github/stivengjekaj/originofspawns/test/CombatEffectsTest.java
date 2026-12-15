@@ -32,7 +32,7 @@ public class CombatEffectsTest {
 	@GameTest
 	public void ambushDoublesOnlyTheFirstHit(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_ambush");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		var source = helper.getLevel().damageSources().mobAttack(zombie);
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, source, 4.0F), 8.0F, "first hit");
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, source, 4.0F), 4.0F, "second hit");
@@ -43,7 +43,7 @@ public class CombatEffectsTest {
 	public void playersOnlyBonusSkipsOtherTargets(GameTestHelper helper) {
 		Zombie atPig = zombieWith(helper, new BlockPos(1, 1, 1), "test_ambush_players");
 		Zombie atPlayer = zombieWith(helper, new BlockPos(1, 1, 3), "test_ambush_players");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		var sources = helper.getLevel().damageSources();
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, sources.mobAttack(atPig), 4.0F), 4.0F, "the first hit on a pig");
@@ -55,7 +55,7 @@ public class CombatEffectsTest {
 	@GameTest
 	public void aloneWeakensTheDamage(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_alone_weak");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		var source = helper.getLevel().damageSources().mobAttack(zombie);
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, source, 4.0F), 2.0F, "alone");
 		helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 1));
@@ -68,7 +68,7 @@ public class CombatEffectsTest {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_rally");
 		helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(2, 1, 1));
 		helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE, new BlockPos(1, 1, 2));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		float damage = GeneCombat.modifyDamage(pig, helper.getLevel().damageSources().mobAttack(zombie), 10.0F);
 		helper.assertTrue(Math.abs(damage - 12.0F) < 0.001F, "2 allies give 20% more, was " + damage);
 		helper.succeed();

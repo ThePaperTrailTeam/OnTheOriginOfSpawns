@@ -92,7 +92,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void aFreezingTargetIsAState(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 1, 1));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		stray.setTarget(pig);
 		helper.assertFalse(GeneCombat.test(stray, When.TARGET_FROZEN), "a warm target");
 		pig.setTicksFrozen(40);
@@ -103,7 +103,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void frostArrowsFreezeTheTarget(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 1, 1), "test_frost_arrows");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		GeneCombat.onHit(stray, pig);
 		helper.assertValueEqual(pig.getTicksFrozen(), 0, "a melee hit does not freeze");
 		GeneCombat.onProjectileHit(stray, pig);
@@ -125,7 +125,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void aMeleeHitOnRimeFreezesTheAttacker(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 1, 1), "test_rime_shell");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
 		GeneCombat.onHurt(stray, helper.getLevel().damageSources().mobAttack(pig));
 		helper.assertTrue(pig.isFullyFrozen(), "the attacker freezes");
 		helper.succeed();
@@ -154,7 +154,7 @@ public class StrayEffectsTest {
 		helper.setBlock(new BlockPos(4, 0, 1), Blocks.STONE);
 		Stray onSnow = strayWith(helper, new BlockPos(1, 1, 1), "test_snow_range", "test_snow_shade");
 		Stray onStone = strayWith(helper, new BlockPos(4, 1, 1), "test_snow_range", "test_snow_shade");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 4));
 		helper.assertValueEqual(GeneBehaviors.throwRangeMultiplier(onSnow, pig), 1.5F, "the range on snow");
 		helper.assertValueEqual(GeneBehaviors.throwRangeMultiplier(onStone, pig), 1.0F, "the range on stone");
 		helper.assertTrue(GeneEffects.translucentOpacity(onSnow).isPresent(), "see-through on snow");
@@ -179,7 +179,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void aFanShotAddsArrowsOnceEachCooldown(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 1, 1), "test_fan_shot");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 6));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(1, 1, 6));
 		stray.performRangedAttack(pig, 1.0F);
 		helper.assertValueEqual(arrows(helper), 3, "the first shot is a fan of 3");
 		stray.performRangedAttack(pig, 1.0F);
@@ -190,7 +190,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void galeArrowsPushTheTargetBack(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 1, 1), "test_gale");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(1, 1, 4));
 		pig.setDeltaMovement(Vec3.ZERO);
 		GeneCombat.onProjectileHit(stray, pig);
 		helper.assertTrue(pig.getDeltaMovement().z > 0.3, "the pig moves away from the stray: " + pig.getDeltaMovement());
@@ -306,7 +306,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void anAvalancheLeapsOnlyAtALowerTarget(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 4, 1));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		stray.setTarget(pig);
 		// A stray with no AI does not update its ground state, so the test sets it.
 		stray.setOnGround(true);
@@ -321,7 +321,7 @@ public class StrayEffectsTest {
 	@GameTest
 	public void aWailWeakensThePlayersNear(GameTestHelper helper) {
 		Stray stray = strayWith(helper, new BlockPos(1, 1, 1), "test_wail");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
 		ServerPlayer near = helper.makeMockServerPlayerInLevel();
 		near.snapTo(helper.absoluteVec(new Vec3(1.5, 1.0, 5.5)));
 		GeneCombat.onHurt(stray, helper.getLevel().damageSources().mobAttack(pig));

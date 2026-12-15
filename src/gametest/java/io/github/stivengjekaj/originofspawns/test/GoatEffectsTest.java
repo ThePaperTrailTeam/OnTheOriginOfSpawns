@@ -96,7 +96,7 @@ public class GoatEffectsTest {
 	}
 
 	static net.minecraft.world.entity.animal.pig.Pig standingPig(GameTestHelper helper, BlockPos pos) {
-		return helper.spawnWithNoFreeWill(EntityTypes.PIG, pos);
+		return CreeperEffectsTest.plainPig(helper, pos);
 	}
 
 	@GameTest(maxTicks = 400)

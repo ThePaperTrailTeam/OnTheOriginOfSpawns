@@ -37,7 +37,7 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void throwRangeCanCountForAnyTarget(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(1, 1, 1), "test_eagle_eye");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		helper.assertValueEqual(GeneBehaviors.throwRangeMultiplier(skeleton, pig), 1.5F, "a target on land");
 		helper.succeed();
 	}
@@ -45,7 +45,7 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void keepDistanceWalksBackFromANearTarget(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(1, 1, 1), "test_backpedal");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		skeleton.setTarget(pig);
 		helper.assertTrue(GeneBehaviors.keepsDistance(skeleton), "a target 3 blocks away");
 		pig.setPos(skeleton.position().add(0.0, 0.0, 10.0));
@@ -56,7 +56,7 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void noSpreadShootsEachArrowTheSameWay(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(1, 1, 1), "test_deadeye");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 5));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(1, 1, 5));
 		skeleton.performRangedAttack(pig, 1.0F);
 		skeleton.performRangedAttack(pig, 1.0F);
 		List<AbstractArrow> arrows = helper.getLevel().getEntitiesOfClass(AbstractArrow.class,
@@ -70,7 +70,7 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void arrowDamageCountsOnlyForArrows(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(1, 1, 1), "test_longdraw");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		var sources = helper.getLevel().damageSources();
 		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(helper.getLevel(), skeleton,
 				new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
@@ -82,8 +82,8 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void fireArrowsSetTheTargetOnFire(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(1, 1, 1), "test_soulfire");
-		Pig shot = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
-		Pig punched = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 4));
+		Pig shot = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
+		Pig punched = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 4));
 		var arrow = new net.minecraft.world.entity.projectile.arrow.Arrow(helper.getLevel(), skeleton,
 				new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
 		shot.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, skeleton), 1.0F);
@@ -126,7 +126,7 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void heightAndHealthStatesFollowTheMob(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(2, 2, 2));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		skeleton.setTarget(pig);
 		pig.setPos(pig.getX(), skeleton.getY() - 2.0, pig.getZ());
 		helper.assertTrue(GeneCombat.test(skeleton, When.TARGET_BELOW), "a target 2 blocks lower");
@@ -238,7 +238,7 @@ public class SkeletonEffectsTest {
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		Skeleton marker = skeletonWith(helper, new BlockPos(1, 1, 1), "test_call_on_hit");
 		Skeleton ally = skeletonWith(helper, new BlockPos(5, 1, 5));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		GeneCombat.onHit(marker, player);
 		helper.assertTrue(ally.getTarget() == null, "a melee hit does not call");
 		GeneCombat.onProjectileHit(marker, pig);
@@ -251,7 +251,7 @@ public class SkeletonEffectsTest {
 	@GameTest
 	public void aBlockedArrowGivesNoEffect(GameTestHelper helper) {
 		Skeleton skeleton = skeletonWith(helper, new BlockPos(1, 1, 1), "test_arrow_weakness");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 4));
 		Arrow arrow = new Arrow(helper.getLevel(), skeleton, new ItemStack(Items.ARROW), null);
 		var source = helper.getLevel().damageSources().arrow(arrow, skeleton);
 		ServerLivingEntityEvents.AFTER_DAMAGE.invoker().afterDamage(pig, source, 4.0F, 0.0F, true);
@@ -279,7 +279,7 @@ public class SkeletonEffectsTest {
 
 	@GameTest
 	public void barrageNeedsAPlayerTarget(GameTestHelper helper) {
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 6));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 6));
 		Skeleton leader = skeletonWith(helper, new BlockPos(0, 1, 0), "test_barrage");
 		List<Skeleton> others = List.of(skeletonWith(helper, new BlockPos(2, 1, 0)),
 				skeletonWith(helper, new BlockPos(4, 1, 0)));
@@ -298,7 +298,7 @@ public class SkeletonEffectsTest {
 	public void warcrySpeedsUpTheAllies(GameTestHelper helper) {
 		Skeleton crier = skeletonWith(helper, new BlockPos(1, 1, 1), "test_warcry");
 		Skeleton ally = skeletonWith(helper, new BlockPos(4, 1, 4));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 1));
 		GeneCombat.onHurt(crier, helper.getLevel().damageSources().mobAttack(pig));
 		helper.assertTrue(ally.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "the ally gets Speed");
 		helper.assertFalse(pig.hasEffect(net.minecraft.world.effect.MobEffects.SPEED), "the attacker does not");

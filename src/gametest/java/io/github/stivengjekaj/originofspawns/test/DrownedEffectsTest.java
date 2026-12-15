@@ -150,8 +150,8 @@ public class DrownedEffectsTest {
 	@GameTest
 	public void projectileHitsGiveTheirEffect(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_barbed");
-		Pig hand = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
-		Pig spear = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 1, 1));
+		Pig hand = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
+		Pig spear = CreeperEffectsTest.plainPig(helper, new BlockPos(5, 1, 1));
 		GeneCombat.onHit(drowned, hand);
 		helper.assertFalse(hand.hasEffect(MobEffects.SLOWNESS), "a hit of the hand");
 		ThrownTrident trident = new ThrownTrident(helper.getLevel(), drowned, new ItemStack(Items.TRIDENT));
@@ -246,8 +246,8 @@ public class DrownedEffectsTest {
 	@GameTest
 	public void throwRangeFollowsTheTarget(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_spearfisher");
-		Pig walker = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
-		Pig rower = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig walker = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
+		Pig rower = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		var boat = helper.spawn(EntityTypes.OAK_BOAT, new BlockPos(3, 1, 3));
 		rower.startRiding(boat);
 		helper.assertValueEqual(GeneBehaviors.throwRangeMultiplier(drowned, walker), 0.7F, "a target on land");
@@ -274,7 +274,7 @@ public class DrownedEffectsTest {
 	@GameTest(maxTicks = 20)
 	public void lightningFollowsTheTridentHit(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_storm_spear");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		ThrownTrident trident = new ThrownTrident(helper.getLevel(), drowned, new ItemStack(Items.TRIDENT));
 		pig.hurtServer(helper.getLevel(), helper.getLevel().damageSources().trident(trident, drowned), 1.0F);
 		helper.assertFalse(helper.getLevel().getEntitiesOfClass(LightningBolt.class, pig.getBoundingBox().inflate(2.0))
@@ -289,7 +289,7 @@ public class DrownedEffectsTest {
 			fill(helper, new BlockPos(x, 1, 1), 2);
 		}
 		Drowned drowned = drownedWith(helper, start);
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(6, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(6, 1, 1));
 		drowned.setTarget(pig);
 		LeapGoal dash = new LeapGoal(drowned, new GeneEffect.Leap(4.0F, 8.0F, 5.0F, 1.0F, GeneEffect.Leap.Medium.WATER));
 		helper.runAfterDelay(5, () -> {
@@ -308,7 +308,7 @@ public class DrownedEffectsTest {
 		fill(helper, new BlockPos(1, 1, 1), 2);
 		helper.setBlock(new BlockPos(4, 1, 1), Blocks.STONE);
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 2, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 2, 1));
 		drowned.setTarget(pig);
 		LeapGoal breach = new LeapGoal(drowned, new GeneEffect.Leap(0.0F, 6.0F, 5.0F, 1.0F, GeneEffect.Leap.Medium.BREACH));
 		LeapGoal ground = new LeapGoal(drowned, new GeneEffect.Leap(0.0F, 6.0F, 5.0F, 1.0F));
@@ -326,8 +326,8 @@ public class DrownedEffectsTest {
 		Drowned drowned = drownedWith(helper, new BlockPos(2, 1, 2), "test_shellback");
 		drowned.setYBodyRot(0.0F);
 		// A body rotation of 0 faces the south, to positive z.
-		Pig front = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 4));
-		Pig back = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 0));
+		Pig front = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 4));
+		Pig back = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 0));
 		var sources = helper.getLevel().damageSources();
 		helper.assertValueEqual(GeneCombat.modifyDamage(drowned, sources.mobAttack(back), 4.0F), 2.0F, "from behind");
 		helper.assertValueEqual(GeneCombat.modifyDamage(drowned, sources.mobAttack(front), 4.0F), 4.0F, "from the front");
@@ -337,7 +337,7 @@ public class DrownedEffectsTest {
 	@GameTest
 	public void thornsHurtOnlyMeleeAttackers(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_coral");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 1));
 		float full = pig.getHealth();
 		drowned.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(pig), 1.0F);
 		helper.assertValueEqual(pig.getHealth(), full - 1.0F, "a melee attacker");
@@ -359,7 +359,7 @@ public class DrownedEffectsTest {
 	@GameTest
 	public void inkBlindsTheAttackerAfterItsCooldown(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_ink");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 1));
 		var source = helper.getLevel().damageSources().mobAttack(pig);
 		GeneCombat.onHurt(drowned, source);
 		helper.assertTrue(pig.hasEffect(MobEffects.BLINDNESS), "the first ink");
@@ -382,7 +382,7 @@ public class DrownedEffectsTest {
 	@GameTest
 	public void capsizerBreaksTheBoatOnTheLastHit(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_capsizer");
-		Pig rower = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		Pig rower = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		var boat = helper.spawn(EntityTypes.OAK_BOAT, new BlockPos(3, 1, 3));
 		rower.startRiding(boat);
 		GeneCombat.onHit(drowned, rower);
@@ -415,7 +415,7 @@ public class DrownedEffectsTest {
 	@GameTest
 	public void lureArmsOneHitWhenAPlayerComes(GameTestHelper helper) {
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1), "test_lure");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 1));
 		var lure = new GeneEffect.Lure(6.0F, 20.0F, 2.0F);
 		var source = helper.getLevel().damageSources().mobAttack(drowned);
 		GeneBehaviors.lure(drowned, helper.getLevel(), lure);
@@ -437,7 +437,7 @@ public class DrownedEffectsTest {
 			helper.setBlock(new BlockPos(3, y, 1), Blocks.STONE);
 		}
 		Drowned drowned = drownedWith(helper, new BlockPos(1, 1, 1));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 6, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 6, 1));
 		drowned.setTarget(pig);
 		LeapGoal breach = new LeapGoal(drowned, new GeneEffect.Leap(0.0F, 8.0F, 5.0F, 0.0F, GeneEffect.Leap.Medium.BREACH));
 		helper.runAfterDelay(5, () -> {

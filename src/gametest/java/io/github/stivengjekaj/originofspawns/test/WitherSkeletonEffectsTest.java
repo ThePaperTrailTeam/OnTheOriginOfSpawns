@@ -72,7 +72,7 @@ public class WitherSkeletonEffectsTest {
 	@GameTest
 	public void parryBlocksOneMeleeHitEachCooldown(GameTestHelper helper) {
 		WitherSkeleton wither = witherWith(helper, new BlockPos(1, 1, 1), "test_parry");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 1));
 		var hit = helper.getLevel().damageSources().mobAttack(pig);
 		helper.assertTrue(GeneCombat.parries(wither, hit), "the first hit is parried");
 		helper.assertFalse(GeneCombat.parries(wither, hit), "the next hit in the cooldown is not");
@@ -133,7 +133,7 @@ public class WitherSkeletonEffectsTest {
 	@GameTest
 	public void aVengefulSpiritAttacksTheKiller(GameTestHelper helper) {
 		WitherSkeleton wither = witherWith(helper, new BlockPos(1, 1, 1), "test_spirit");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		GeneCombat.onDeath(wither, helper.getLevel(), helper.getLevel().damageSources().mobAttack(pig));
 		var vexes = helper.getLevel().getEntitiesOfClass(Vex.class, new AABB(helper.absolutePos(BlockPos.ZERO)).inflate(8.0));
 		helper.assertValueEqual(vexes.size(), 1, "one vex");
@@ -144,7 +144,7 @@ public class WitherSkeletonEffectsTest {
 	@GameTest
 	public void soulHungerGrowsWithEachPlayerHit(GameTestHelper helper) {
 		WitherSkeleton wither = witherWith(helper, new BlockPos(1, 1, 1), "test_soul_hunger");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 1));
 		var hit = helper.getLevel().damageSources().mobAttack(wither);
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "no player hit yet");
 		GeneCombat.onHit(wither, helper.makeMockPlayer(GameType.SURVIVAL));
@@ -162,7 +162,7 @@ public class WitherSkeletonEffectsTest {
 	public void damageToATagHitsGolemsHarder(GameTestHelper helper) {
 		WitherSkeleton wither = witherWith(helper, new BlockPos(1, 1, 1), "test_golem_bane");
 		var golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 1));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(1, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(1, 1, 4));
 		var hit = helper.getLevel().damageSources().mobAttack(wither);
 		helper.assertValueEqual(GeneCombat.modifyDamage(pig, hit, 10.0F), 10.0F, "a pig is not in the tag");
 		helper.assertValueEqual(GeneCombat.modifyDamage(golem, hit, 10.0F), 15.0F, "50% more to a golem");

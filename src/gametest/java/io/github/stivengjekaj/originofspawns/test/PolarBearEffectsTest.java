@@ -193,7 +193,7 @@ public class PolarBearEffectsTest {
 		PolarBear swimmer = bear(helper, new BlockPos(1, 1, 1));
 		// The bear on land is in the range of the leap, so only the water decides.
 		PolarBear walker = bear(helper, new BlockPos(2, 1, 5));
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 2, 1));
+		var pig = CreeperEffectsTest.plainPig(helper, new BlockPos(5, 2, 1));
 		swimmer.setTarget(pig);
 		walker.setTarget(pig);
 		var leap = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.Leap(3.0F, 6.0F, 5.0F, 1.0F,
@@ -394,8 +394,8 @@ public class PolarBearEffectsTest {
 		PolarBear guard = bear(helper, new BlockPos(3, 1, 3), "test_bear_front_guard");
 		guard.setYBodyRot(0.0F);
 		// A body rotation of 0 faces the south, to positive z.
-		var front = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 6));
-		var back = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 0));
+		var front = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 6));
+		var back = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 0));
 		var sources = helper.getLevel().damageSources();
 		helper.assertTrue(Math.abs(GeneCombat.modifyDamage(guard, sources.mobAttack(front), 10.0F) - 7.0F) < 0.001F,
 				"30% less damage from the front");

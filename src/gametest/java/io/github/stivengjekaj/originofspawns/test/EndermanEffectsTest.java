@@ -374,7 +374,7 @@ public class EndermanEffectsTest {
 		// The test gene teleports at each hit, in 3 blocks, so each place is in the test area.
 		Enderman enderman = endermanWith(helper, new BlockPos(1, 1, 1), "test_void_punch");
 		Enderman plain = endermanWith(helper, new BlockPos(1, 1, 6));
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 4));
 		Vec3 before = pig.position();
 		GeneCombat.onHit(plain, pig);
 		helper.assertValueEqual(pig.position(), before, "a plain hit does not teleport the pig");

@@ -187,7 +187,7 @@ public class BehaviorEffectsTest {
 	@GameTest(maxTicks = 100)
 	public void frenzyTargetsAnotherSpecies(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_frenzy_target");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(4, 1, 4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(4, 1, 4));
 		// A husk is nearer, but it is zombie kin, so the zombie does not target it.
 		helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(2, 1, 1));
 		helper.runAfterDelay(45, () -> {
@@ -242,7 +242,7 @@ public class BehaviorEffectsTest {
 		BlockPos pos = new BlockPos(1, 1, 1);
 		Zombie zombie = zombieWith(helper, pos, "test_siege");
 		helper.setBlock(pos.east(), Blocks.GLASS);
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, pos.east(4));
+		Pig pig = CreeperEffectsTest.plainPig(helper, pos.east(4));
 		zombie.setTarget(pig);
 		SiegeGoal goal = new SiegeGoal(zombie, new GeneEffect.Siege(10.0F));
 		helper.assertTrue(goal.canUse(), "the goal finds the glass");
@@ -254,7 +254,7 @@ public class BehaviorEffectsTest {
 	@GameTest
 	public void leapStartsInItsRange(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_leap");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(5, 1, 1));
 		zombie.setTarget(pig);
 		// A zombie with no AI does not update its ground state, so the test sets it.
 		zombie.setOnGround(true);
@@ -422,7 +422,7 @@ public class BehaviorEffectsTest {
 		BlockPos ground = new BlockPos(1, 0, 1);
 		helper.setBlock(ground, Blocks.STONE);
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_sand_hit");
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(3, 1, 3));
+		var pig = CreeperEffectsTest.plainPig(helper, new BlockPos(3, 1, 3));
 		GeneCombat.onHit(zombie, pig);
 		helper.assertFalse(pig.hasEffect(MobEffects.SLOWNESS), "a hit off sand");
 		helper.setBlock(ground, Blocks.SAND);
@@ -557,7 +557,7 @@ public class BehaviorEffectsTest {
 	@GameTest
 	public void leapHitsTheTargetItReaches(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_leap");
-		Pig pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(2, 1, 1));
+		Pig pig = CreeperEffectsTest.plainPig(helper, new BlockPos(2, 1, 1));
 		zombie.setTarget(pig);
 		float health = pig.getHealth();
 		LeapGoal goal = new LeapGoal(zombie, new GeneEffect.Leap(0.0F, 5.0F, 5.0F, 1.0F));
@@ -591,7 +591,7 @@ public class BehaviorEffectsTest {
 	@GameTest
 	public void throwEffectHitsTheTargetOnce(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_throw");
-		var pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, new BlockPos(5, 1, 1));
+		var pig = CreeperEffectsTest.plainPig(helper, new BlockPos(5, 1, 1));
 		zombie.setTarget(pig);
 		var thrown = new GeneEffect.ThrowEffect(MobEffects.BLINDNESS, 2.0F, 0, 8.0F, 8.0F);
 		helper.assertTrue(GeneBehaviors.throwEffect(zombie, helper.getLevel(), thrown), "the first throw");
