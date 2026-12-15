@@ -408,4 +408,18 @@ public final class PopulationEvents extends SavedData {
 		}
 		return Math.min(result, MAX_MUTATION);
 	}
+
+	/**
+	 * Forgets the counts and the timers of the events, after a change of the pool scope: the deaths, the drift days,
+	 * the founder days, the invasion wins, and the bottleneck and radiation timers.
+	 */
+	public void resetCounts() {
+		bottlenecks.clear();
+		radiations.clear();
+		founderDays.clear();
+		wins.clear();
+		deaths.clear();
+		driftDays.clear();
+		setDirty();
+	}
 }

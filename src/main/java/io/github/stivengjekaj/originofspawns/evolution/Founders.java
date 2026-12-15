@@ -198,7 +198,8 @@ public final class Founders {
 	 * @return the new pool, if one starts
 	 */
 	public static Optional<LocalPool> found(ServerLevel level, List<Mob> founders) {
-		if (founders.isEmpty()) {
+		// The pool scope global has no local pools, so no founder effect and no invasion.
+		if (founders.isEmpty() || PoolScopes.isGlobal(level.getServer())) {
 			return Optional.empty();
 		}
 		Mob first = founders.getFirst();

@@ -187,4 +187,13 @@ public final class Extinctions extends SavedData {
 		}
 		return ended;
 	}
+
+	/**
+	 * Forgets the kill counts, after a change of the pool scope. The extinct species stay extinct.
+	 */
+	public void resetCounts() {
+		kills.clear();
+		warned.clear();
+		setDirty();
+	}
 }

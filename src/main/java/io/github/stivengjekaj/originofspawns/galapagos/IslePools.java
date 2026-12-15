@@ -41,7 +41,8 @@ public final class IslePools {
 	 */
 	public static Optional<LocalPool> ensure(ServerLevel level, Identifier species, EntityType<?> type, BlockPos pos) {
 		Optional<IslePiece> isle = Galapagos.isleAt(level, pos, Galapagos.POOL_MARGIN);
-		if (isle.isEmpty()) {
+		// The pool scope global has no local pools. The zombies and the spiders of an isle use the global pool.
+		if (isle.isEmpty() || io.github.stivengjekaj.originofspawns.evolution.PoolScopes.isGlobal(level.getServer())) {
 			return Optional.empty();
 		}
 		LocalPools locals = LocalPools.get(level.getServer());
