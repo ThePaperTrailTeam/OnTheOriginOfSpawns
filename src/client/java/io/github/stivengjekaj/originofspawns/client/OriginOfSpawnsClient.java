@@ -164,6 +164,10 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 			if (renderer instanceof AbstractZombieRenderer<?, ?, ?>) {
 				helper.register(new GeneModelLayer<>(
 						(RenderLayerParent<ZombieRenderState, HumanoidModel<ZombieRenderState>>) renderer));
+				if (renderer instanceof net.minecraft.client.renderer.entity.HuskRenderer) {
+					helper.register(new io.github.stivengjekaj.originofspawns.client.render.MirageWaterLayer<>(
+							(RenderLayerParent<ZombieRenderState, HumanoidModel<ZombieRenderState>>) renderer));
+				}
 			} else if (renderer instanceof AbstractSkeletonRenderer<?, ?>) {
 				helper.register(new GeneModelLayer<>(
 						(RenderLayerParent<SkeletonRenderState, SkeletonModel<SkeletonRenderState>>) renderer));

@@ -28,6 +28,9 @@ public abstract class AbstractZombieRendererMixin {
 		state.setData(GeneTextures.GENES, genes == null ? List.of() : genes.forVisuals());
 		state.setData(GeneTextures.OPACITY, null);
 		state.setData(GeneTextures.SPLIT_LIMBS, zombie instanceof Drowned);
+		state.setData(io.github.stivengjekaj.originofspawns.client.render.MirageWater.POOL,
+				zombie instanceof net.minecraft.world.entity.monster.zombie.Husk && !state.isBaby
+						? io.github.stivengjekaj.originofspawns.client.render.MirageWater.of(zombie, partialTick) : null);
 		if (genes != null) {
 			GeneEffects.translucentOpacity(zombie).ifPresent(opacity -> state.setData(GeneTextures.OPACITY, opacity));
 		}

@@ -83,6 +83,7 @@ public class GeneTextureClientTest implements FabricClientGameTest {
 					+ "[originofspawns:ram_charge] true")) {
 				throw new AssertionError("Ram Charge of the equines: " + species);
 			}
+			mirageWater(context, singleplayer);
 			if (!again.equals(baked)) {
 				throw new AssertionError("The same genes give a second texture");
 			}
@@ -112,5 +113,82 @@ public class GeneTextureClientTest implements FabricClientGameTest {
 		zombie.setYBodyRot(180.0F);
 		zombie.setAttached(ModAttachments.GENES, new CarriedGenes(genes));
 		player.level().addFreshEntity(zombie);
+	}
+
+	/**
+	 * A husk with Mirage Water on sand at noon: a player 15 blocks away sees the false pool, and a player 5 blocks away
+	 * sees none.
+	 */
+	private static void mirageWater(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext context,
+			net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext singleplayer) {
+		String fades = context.computeOnClient(client -> {
+			float[] values = {io.github.stivengjekaj.originofspawns.client.render.MirageWater.fade(5.0),
+					io.github.stivengjekaj.originofspawns.client.render.MirageWater.fade(8.5),
+					io.github.stivengjekaj.originofspawns.client.render.MirageWater.fade(15.0),
+					io.github.stivengjekaj.originofspawns.client.render.MirageWater.fade(30.0)};
+			return java.util.Arrays.toString(values);
+		});
+		if (!fades.equals("[0.0, 0.5, 1.0, 0.0]")) {
+			throw new AssertionError("The fade of the Mirage Water pool: " + fades);
+		}
+		singleplayer.getServer().runCommand("time set noon");
+		singleplayer.getServer().runCommand("weather clear");
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			var level = player.level();
+			// The husk stands behind the player, away from the zombies of the other checks, and the player turns to it.
+			net.minecraft.core.BlockPos feet = net.minecraft.core.BlockPos.containing(player.position().add(0.0, 0.0, -15.0));
+			player.connection.teleport(player.getX(), player.getY(), player.getZ(), 180.0F, 25.0F);
+			for (int x = -1; x <= 1; x++) {
+				for (int z = -1; z <= 1; z++) {
+					level.setBlockAndUpdate(feet.offset(x, -1, z), net.minecraft.world.level.block.Blocks.SAND.defaultBlockState());
+					level.setBlockAndUpdate(feet.offset(x, 0, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+					level.setBlockAndUpdate(feet.offset(x, 1, z), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+				}
+			}
+			var husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
+			husk.setNoAi(true);
+			husk.setPersistenceRequired();
+			husk.setPos(Vec3.atBottomCenterOf(feet));
+			husk.setAttached(ModAttachments.GENES, new CarriedGenes(List.of(
+					io.github.stivengjekaj.originofspawns.client.render.MirageWater.GENE)));
+			level.addFreshEntity(husk);
+		});
+		context.waitTicks(40);
+		String far = context.computeOnClient(client -> {
+			var husks = client.level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Husk.class,
+					client.player.getBoundingBox().inflate(20.0));
+			if (husks.isEmpty()) {
+				return "the husk is not on the client";
+			}
+			return io.github.stivengjekaj.originofspawns.client.render.MirageWater.of(husks.getFirst(), 0.0F) != null ? null
+					: "a player 15 blocks away sees no pool";
+		});
+		if (far != null) {
+			throw new AssertionError(far);
+		}
+		context.waitTicks(5);
+		context.takeScreenshot("mirage_water");
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.connection.teleport(player.getX(), player.getY(), player.getZ() - 10.0, 180.0F, 25.0F);
+		});
+		context.waitTicks(10);
+		context.takeScreenshot("mirage_water_near");
+		String near = context.computeOnClient(client -> {
+			var husk = client.level.getEntitiesOfClass(net.minecraft.world.entity.monster.zombie.Husk.class,
+					client.player.getBoundingBox().inflate(20.0)).getFirst();
+			return io.github.stivengjekaj.originofspawns.client.render.MirageWater.of(husk, 0.0F) == null ? null
+					: "a player 5 blocks away still sees the pool";
+		});
+		if (near != null) {
+			throw new AssertionError(near);
+		}
+		// The checks after this one look at the zombies in front of the first place.
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			player.connection.teleport(player.getX(), player.getY(), player.getZ() + 10.0, 0.0F, 10.0F);
+		});
+		context.waitTicks(10);
 	}
 }
