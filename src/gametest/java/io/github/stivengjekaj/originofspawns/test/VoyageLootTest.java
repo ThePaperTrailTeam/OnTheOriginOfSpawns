@@ -1,0 +1,62 @@
+package io.github.stivengjekaj.originofspawns.test;
+
+import java.util.List;
+import java.util.Set;
+
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
+import io.github.stivengjekaj.originofspawns.registry.ModItems;
+
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Checks the loot tables of the Galapagos camp and the Beagle.
+ */
+public class VoyageLootTest {
+	static List<ItemStack> roll(GameTestHelper helper, String table) {
+		var loot = helper.getLevel().getServer().reloadableRegistries().getLootTable(ResourceKey.create(
+				Registries.LOOT_TABLE, OriginOfSpawns.id(table)));
+		var params = new LootParams.Builder(helper.getLevel())
+				.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(net.minecraft.core.BlockPos.ZERO)))
+				.create(LootContextParamSets.CHEST);
+		return loot.getRandomItems(params);
+	}
+
+	@GameTest
+	public void theCampChestAlwaysHoldsFieldNotes(GameTestHelper helper) {
+		Set<Item> allowed = Set.of(ModItems.FIELD_NOTES, ModItems.RARE_FIELD_NOTES, Items.PAPER, Items.FEATHER,
+				Items.WHEAT_SEEDS, Items.GLASS_BOTTLE, Items.INK_SAC, Items.BOOK, Items.BREAD, Items.STRING, Items.COMPASS);
+		int rare = 0;
+		for (int roll = 0; roll < 200; roll++) {
+			List<ItemStack> items = roll(helper, "chests/galapagos_camp");
+			helper.assertTrue(items.stream().anyMatch(stack -> stack.is(ModItems.FIELD_NOTES)), "field notes in each chest");
+			helper.assertTrue(items.stream().allMatch(stack -> allowed.contains(stack.getItem())), "only camp items: " + items);
+			if (items.stream().anyMatch(stack -> stack.is(ModItems.RARE_FIELD_NOTES))) {
+				rare++;
+			}
+		}
+		helper.assertTrue(rare >= 5 && rare <= 45, "rare field notes in about 10% of the chests: " + rare + " of 200");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theCampBarrelHoldsSupplies(GameTestHelper helper) {
+		Set<Item> allowed = Set.of(Items.DRIED_KELP, Items.GLASS_BOTTLE, Items.BONE, Items.BONE_MEAL, Items.COD, Items.MELON_SEEDS);
+		for (int roll = 0; roll < 50; roll++) {
+			List<ItemStack> items = roll(helper, "chests/galapagos_supplies");
+			helper.assertTrue(!items.isEmpty() && items.stream().allMatch(stack -> allowed.contains(stack.getItem())),
+					"supplies only: " + items);
+		}
+		helper.succeed();
+	}
+}

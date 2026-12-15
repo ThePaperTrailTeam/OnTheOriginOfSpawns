@@ -111,6 +111,7 @@
 			"io.github.stivengjekaj.originofspawns.test.FinchBeaksTest",
 			"io.github.stivengjekaj.originofspawns.test.FinchSpawnTest",
 			"io.github.stivengjekaj.originofspawns.test.GalapagosTest",
+			"io.github.stivengjekaj.originofspawns.test.VoyageLootTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",
