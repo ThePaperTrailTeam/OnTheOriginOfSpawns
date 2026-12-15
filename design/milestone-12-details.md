@@ -121,7 +121,8 @@ background (#f4eedc) and dark brown text (#3b2a1a).
 - A point on a chart shows the gene, the day, and the value when the mouse
   is on it.
 - The colors of the gene lines come from the colors of the families in the
-  notebook. A family color with too little contrast on the paper (#f4eedc)
+  notebook. [family-colors.md](family-colors.md) gives the color of each
+  family. A family color with too little contrast on the paper (#f4eedc)
   becomes darker, to a contrast of 3 to 1 or more. Two lines of the same
   family use the same hue, one of them darker.
 - The page works in a narrow window: the grid goes to 3 columns under 700
