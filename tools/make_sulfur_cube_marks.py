@@ -33,7 +33,7 @@ whole part. They go under the marks of the other genes (order -1): the
 middle of the shell, the bottom, and the core.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, write_species
+from bred_marks import Box, Mark, noise100, put, vary, write_species
 from make_gene_marks import vanilla
 
 REGION_MAP = "originofspawns:textures/region/sulfur_cube.png"
@@ -76,9 +76,14 @@ def inner(tint, alpha):
 def deep_gulp():
     # A wide, dark mouth line: a dark line runs across the face, in rows 14
     # and 15, from column 4 to column 13, over the vanilla mouth.
+    # The line is widest in the middle and thins at its corners, which turn
+    # up a little.
     line = Mark("#2A2410", alpha=230)
-    put(line, area(("front",), range(4, 14), (14, 15)))
-    return [line]
+    soft_line = Mark("#2A2410", alpha=130)
+    put(line, area(("front",), range(5, 13), (14,)) + area(("front",), range(6, 12), (15,)))
+    put(soft_line, area(("front",), (4, 13), (13,)) + area(("front",), (4, 13), (14,))
+        + area(("front",), (5, 12), (15,)))
+    return [vary(line, 0.2, 4501), soft_line]
 
 
 def strong_digest():
@@ -109,7 +114,11 @@ def tight_seal():
         # The line is broken, so that it is not a flat band.
         for p in area((face,), range(1, 17), (1, 16)) + area((face,), (1, 16), range(2, 16)):
             if p not in rim.pixels:
-                (line if noise100(p[0], p[1], 4001) < 65 else soft_line).put(p)
+                n = noise100(p[0], p[1], 4001)
+                if n < 50:
+                    line.put(p)
+                elif n < 85:
+                    soft_line.put(p)
     return [rim, line, soft_line]
 
 
