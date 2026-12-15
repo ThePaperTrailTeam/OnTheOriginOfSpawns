@@ -90,7 +90,7 @@ public class MobInfoClientTest implements FabricClientGameTest {
 	 */
 	private static void keyChangesTheMode(ClientGameTestContext context) {
 		for (MobInfoMode expected : List.of(MobInfoMode.NOTEBOOK, MobInfoMode.OFF, MobInfoMode.ALWAYS)) {
-			context.getInput().pressKey(InputConstants.KEY_I);
+			context.getInput().pressKey(io.github.stivengjekaj.originofspawns.client.MobInfoOptions.defaultKey());
 			context.waitTick();
 			MobInfoMode mode = context.computeOnClient(client -> MobInfoOptions.mode());
 			check(mode == expected, "the key I changes the mode to " + expected + ", not " + mode);

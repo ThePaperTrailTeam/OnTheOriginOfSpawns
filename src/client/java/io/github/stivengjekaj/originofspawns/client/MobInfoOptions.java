@@ -38,7 +38,7 @@ public final class MobInfoOptions {
 	 */
 	public static void register() {
 		KeyMapping key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.originofspawns.mob_info",
-				InputConstants.Type.KEYBOARD, InputConstants.KEY_I,
+				InputConstants.Type.KEYBOARD, defaultKey(),
 				KeyMapping.Category.register(OriginOfSpawns.id("originofspawns"))));
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			while (key.consumeClick()) {
@@ -49,6 +49,14 @@ public final class MobInfoOptions {
 				}
 			}
 		});
+	}
+
+	/**
+	 * Returns the default key of the mode: I, or J when Iris is present, because Iris opens its shader pack screen with
+	 * I. A player can change the key in the vanilla controls screen.
+	 */
+	public static int defaultKey() {
+		return FabricLoader.getInstance().isModLoaded("iris") ? InputConstants.KEY_J : InputConstants.KEY_I;
 	}
 
 	/**
