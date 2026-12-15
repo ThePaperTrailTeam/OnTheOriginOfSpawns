@@ -145,6 +145,11 @@ kind("ague", {"light": "#c5956a", "dark": "#b44420"},
      regions=["face", "hands"])
 
 
+# Fuzzy patches of 3 to 6 pixels with uneven edges.
+kind("rot_mold", {"light": "#647233", "dark": "#495e27"},
+     [["LD.", ".DL"], ["L.", "DD", ".L"], ["DLD", "L.."], ["LL", "D."]], True,
+     ["creaking", "creeper", "slime", "sulfur_cube"], ["creeper", "creaking"])
+
 
 
 def luma(color):
