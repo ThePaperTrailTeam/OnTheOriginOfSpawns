@@ -247,14 +247,25 @@ def bone_mend():
 
 
 def wraith_veil():
-    # Pale, faded bones: the bones fade to a cold, pale gray blue. The layers
+    # Dim, smoky bones: the bones fade to a dim, cold, smoky gray, so that
+    # the horse is near invisible in the dark. The smoke is thicker in
+    # uneven patches, and the bones keep their noise under it. The gray is
+    # darker than the pale bone, so that the mark reads by value. The layers
     # go under the marks of the other genes.
-    pale = Mark("#C8D4E0", alpha=140, order=-1, regions=["torso", "face", "scalp"])
+    smoke = Mark("#6A6C74", alpha=175, order=-1, regions=["torso", "face", "scalp"])
     for part in (BODY, NECK, HEAD, SNOUT):
         for x, y, f, col, row in pixels(part):
-            pale.put((x, y), 220 + noise100(x, y, 7801) // 4)
+            thick = sum(noise100(x + dx, y + dy, 7802) for dx in (-1, 0, 1) for dy in (-1, 0, 1)) // 9
+            smoke.put((x, y), 195 + thick * 60 // 100)
+    # The smoke thins on the legs and on the spine of the neck, so that the
+    # legs do not stay bright as socks.
+    thin = Mark("#6A6C74", alpha=125, order=-1, regions=["legs", "lower_legs", "feet", "spine"])
+    for part in (LEG, NECK, BODY):
+        for x, y, f, col, row in pixels(part):
+            if (x, y) not in smoke.pixels:
+                thin.put((x, y), 205 + noise100(x, y, 7803) * 50 // 100)
     return [{"regions": ["torso", "face", "scalp"], "effect": {"type": "desaturate", "amount": 0.7}, "order": -2},
-            pale]
+            smoke, thin]
 
 
 def storm_cloak():

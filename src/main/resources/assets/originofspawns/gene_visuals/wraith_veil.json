@@ -22,7 +22,21 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/wraith_veil_0.png",
-				"tint": "#C8D4E0"
+				"tint": "#6A6C74"
+			},
+			"order": -1
+		},
+		{
+			"regions": [
+				"legs",
+				"lower_legs",
+				"feet",
+				"spine"
+			],
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wraith_veil_1.png",
+				"tint": "#6A6C74"
 			},
 			"order": -1
 		}
