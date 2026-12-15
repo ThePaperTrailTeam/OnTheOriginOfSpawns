@@ -1,0 +1,11 @@
+{
+	"species": "minecraft:sniffer",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "dig_wait", "multiplier": 0.5 },
+		{ "type": "dig_loot", "sherd_chance": 1, "double_chance": 1, "pitcher_weight": 10 },
+		{ "type": "dig_blocks", "blocks": "#minecraft:sand" }
+	],
+	"mutation_rate": 0
+}

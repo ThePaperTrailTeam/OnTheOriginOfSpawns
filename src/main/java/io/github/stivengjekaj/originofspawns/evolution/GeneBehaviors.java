@@ -3418,4 +3418,11 @@ public final class GeneBehaviors {
 		}
 		return false;
 	}
+
+	/**
+	 * Returns true if a dig block gene of the sniffer lets it dig in the block.
+	 */
+	public static boolean digsIn(net.minecraft.world.entity.Mob sniffer, net.minecraft.world.level.block.state.BlockState state) {
+		return GeneEffects.of(sniffer).anyMatch(effect -> effect instanceof GeneEffect.DigBlocks dig && state.is(dig.blocks()));
+	}
 }

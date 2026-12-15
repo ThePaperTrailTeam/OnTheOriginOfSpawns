@@ -676,6 +676,11 @@ public final class ModAttachments {
 	public static final AttachmentType<Integer> EMBER_HITS =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("ember_hits"), com.mojang.serialization.Codec.INT);
 
+	/**
+	 * True when the engine changed the dig wait of a sniffer for its current wait. The game does not save it.
+	 */
+	public static final AttachmentType<Boolean> DIG_SCALED = AttachmentRegistry.create(OriginOfSpawns.id("dig_scaled"));
+
 	private ModAttachments() {
 	}
 

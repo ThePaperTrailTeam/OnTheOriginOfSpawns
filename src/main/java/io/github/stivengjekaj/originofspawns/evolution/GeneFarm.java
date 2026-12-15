@@ -226,6 +226,9 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob instanceof net.minecraft.world.entity.animal.sniffer.Sniffer sniffer) {
+			scaleDigWait(sniffer);
+		}
 		if (mob instanceof net.minecraft.world.entity.animal.frog.Frog frog && mob.hasAttached(ModAttachments.EGG_PARENTS)
 				&& !frog.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PREGNANT)) {
 			onFrogspawnLaid(frog, level);
@@ -940,6 +943,9 @@ public final class GeneFarm {
 	 * Marks the eggs that the mob lays, as a gift of the game, with the hatch chance of its egg hatch effect.
 	 */
 	public static void giftDrops(Mob mob, List<ItemStack> drops) {
+		if (mob instanceof net.minecraft.world.entity.animal.sniffer.Sniffer) {
+			digDrops(mob, drops);
+		}
 		catGift(mob, drops);
 		GeneEffects.of(mob).filter(GeneEffect.EggHatch.class::isInstance).map(GeneEffect.EggHatch.class::cast)
 				.max(java.util.Comparator.comparingDouble(GeneEffect.EggHatch::chance)).ifPresent(hatch -> {
@@ -2152,5 +2158,69 @@ public final class GeneFarm {
 		// The first stage takes s, the two later stages take s / x each: s + 2 s / x = 3 s / rate.
 		double rest = 3.0 / rate - 1.0;
 		return rest <= 0.05 ? 1 : (int) Math.max(1, Math.round(delay * rest / 2.0));
+	}
+
+	/**
+	 * Multiplies a new dig wait of the sniffer by its dig wait genes, one time for each wait.
+	 *
+	 * @return true if the wait changed now
+	 */
+	public static boolean scaleDigWait(net.minecraft.world.entity.animal.sniffer.Sniffer sniffer) {
+		var brain = sniffer.getBrain();
+		var cooldown = net.minecraft.world.entity.ai.memory.MemoryModuleType.SNIFF_COOLDOWN;
+		if (!brain.hasMemoryValue(cooldown)) {
+			sniffer.removeAttached(ModAttachments.DIG_SCALED);
+			return false;
+		}
+		if (sniffer.getAttachedOrElse(ModAttachments.DIG_SCALED, false)) {
+			return false;
+		}
+		sniffer.setAttached(ModAttachments.DIG_SCALED, true);
+		double multiplier = 1.0;
+		for (GeneEffect effect : GeneEffects.of(sniffer).toList()) {
+			if (effect instanceof GeneEffect.DigWait wait) {
+				multiplier *= wait.multiplier();
+			}
+		}
+		if (multiplier == 1.0) {
+			return false;
+		}
+		long left = brain.getTimeUntilExpiry(cooldown);
+		brain.setMemoryWithExpiry(cooldown, net.minecraft.util.Unit.INSTANCE, Math.max(1L, Math.round(left * multiplier)));
+		return true;
+	}
+
+	/**
+	 * Changes the items of a sniffer dig with its dig loot genes: a pitcher pod in place of a torchflower seed, a second
+	 * item, and a pottery sherd.
+	 */
+	static void digDrops(Mob sniffer, List<ItemStack> drops) {
+		var random = sniffer.getRandom();
+		for (GeneEffect effect : GeneEffects.of(sniffer).toList()) {
+			if (!(effect instanceof GeneEffect.DigLoot loot)) {
+				continue;
+			}
+			if (loot.pitcherWeight() > 1.0F) {
+				// A torchflower seed turns into a pitcher pod with the chance that makes the pods weight times as common.
+				float swap = (loot.pitcherWeight() - 1.0F) / (loot.pitcherWeight() + 1.0F);
+				for (int i = 0; i < drops.size(); i++) {
+					if (drops.get(i).is(net.minecraft.world.item.Items.TORCHFLOWER_SEEDS) && random.nextFloat() < swap) {
+						drops.set(i, new ItemStack(net.minecraft.world.item.Items.PITCHER_POD, drops.get(i).getCount()));
+					}
+				}
+			}
+			if (random.nextFloat() < loot.doubleChance() && !drops.isEmpty()) {
+				drops.add(new ItemStack(random.nextBoolean() ? net.minecraft.world.item.Items.TORCHFLOWER_SEEDS
+						: net.minecraft.world.item.Items.PITCHER_POD));
+			}
+			if (random.nextFloat() < loot.sherdChance()) {
+				List<net.minecraft.world.item.Item> sherds = net.minecraft.core.registries.BuiltInRegistries.ITEM.stream()
+						.filter(item -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath()
+								.endsWith("_pottery_sherd")).toList();
+				if (!sherds.isEmpty()) {
+					drops.add(new ItemStack(sherds.get(random.nextInt(sherds.size()))));
+				}
+			}
+		}
 	}
 }

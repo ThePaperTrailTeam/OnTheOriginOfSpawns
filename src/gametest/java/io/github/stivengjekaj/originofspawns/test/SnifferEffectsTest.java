@@ -56,4 +56,25 @@ public class SnifferEffectsTest {
 		helper.assertTrue(EggNests.get(level.getServer()).find(level, pos).isEmpty(), "the nest is gone");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDiggerWaitsLessDigsInSandAndFindsMore(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Sniffer sniffer = sniffer(helper, new BlockPos(3, 1, 3), "test_sniffer_digger");
+		var cooldown = net.minecraft.world.entity.ai.memory.MemoryModuleType.SNIFF_COOLDOWN;
+		sniffer.getBrain().setMemoryWithExpiry(cooldown, net.minecraft.util.Unit.INSTANCE, 9600L);
+		helper.assertTrue(GeneFarm.scaleDigWait(sniffer), "the wait changes");
+		helper.assertValueEqual(sniffer.getBrain().getTimeUntilExpiry(cooldown), 4800L, "it waits 4 minutes");
+		helper.assertFalse(GeneFarm.scaleDigWait(sniffer), "one time for each wait");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.digsIn(sniffer,
+				Blocks.SAND.defaultBlockState()), "it digs in sand");
+		java.util.List<net.minecraft.world.item.ItemStack> drops = new java.util.ArrayList<>();
+		sniffer.dropFromGiftLootTable(level, net.minecraft.world.level.storage.loot.BuiltInLootTables.SNIFFER_DIGGING,
+				(server, stack) -> drops.add(stack));
+		helper.assertValueEqual(drops.size(), 3, "a seed, a second item, and a sherd: " + drops);
+		helper.assertTrue(drops.stream().anyMatch(stack -> stack.getItem().toString().contains("pottery_sherd")
+				|| net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().endsWith("_pottery_sherd")),
+				"a pottery sherd");
+		helper.succeed();
+	}
 }

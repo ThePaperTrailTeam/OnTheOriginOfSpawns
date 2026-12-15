@@ -553,7 +553,10 @@ public sealed interface GeneEffect {
 			Map.entry("prey_preference", PreyPreference.CODEC),
 			Map.entry("kill_drop_bonus", KillDropBonus.CODEC),
 			Map.entry("ember_charge", EmberCharge.CODEC),
-			Map.entry("croak_lure", CroakLure.CODEC)
+			Map.entry("croak_lure", CroakLure.CODEC),
+			Map.entry("dig_wait", DigWait.CODEC),
+			Map.entry("dig_loot", DigLoot.CODEC),
+			Map.entry("dig_blocks", DigBlocks.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9697,6 +9700,54 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "croak_lure";
+		}
+	}
+
+	/**
+	 * The wait of a sniffer between two digs is the multiplier times the vanilla 8 minutes. Values from the sniffer
+	 * design: Seedfinders 0.75, 0.625, and 0.5. Keen Snout: 0.5. Relicseekers 1.5, 1.375, and 1.25. Sherd Sniff: 1.33.
+	 */
+	record DigWait(float multiplier) implements GeneEffect {
+		public static final MapCodec<DigWait> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 10.0F).fieldOf("multiplier").forGetter(DigWait::multiplier)
+		).apply(instance, DigWait::new));
+
+		@Override
+		public String type() {
+			return "dig_wait";
+		}
+	}
+
+	/**
+	 * Changes what a dig of a sniffer gives. A random pottery sherd comes with the sherd chance. A second item comes with
+	 * the double chance. The pitcher weight is how many times as often a pitcher pod comes as a torchflower seed.
+	 * Values from the sniffer design: Relicseekers sherd 0.02, 0.03, and 0.05. Sherd Sniff: 0.05. Double Find: double
+	 * 0.25. Old Bloom: pitcher weight 2.
+	 */
+	record DigLoot(float sherdChance, float doubleChance, float pitcherWeight) implements GeneEffect {
+		public static final MapCodec<DigLoot> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("sherd_chance", 0.0F).forGetter(DigLoot::sherdChance),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("double_chance", 0.0F).forGetter(DigLoot::doubleChance),
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("pitcher_weight", 1.0F).forGetter(DigLoot::pitcherWeight)
+		).apply(instance, DigLoot::new));
+
+		@Override
+		public String type() {
+			return "dig_loot";
+		}
+	}
+
+	/**
+	 * A sniffer also digs in the blocks of the tag. Deep Dig of the sniffer design: sand, red sand, gravel, and clay.
+	 */
+	record DigBlocks(TagKey<net.minecraft.world.level.block.Block> blocks) implements GeneEffect {
+		public static final MapCodec<DigBlocks> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				TagKey.hashedCodec(Registries.BLOCK).fieldOf("blocks").forGetter(DigBlocks::blocks)
+		).apply(instance, DigBlocks::new));
+
+		@Override
+		public String type() {
+			return "dig_blocks";
 		}
 	}
 }
