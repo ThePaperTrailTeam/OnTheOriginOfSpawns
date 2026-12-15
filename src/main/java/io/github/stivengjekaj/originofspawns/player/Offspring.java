@@ -36,7 +36,7 @@ public final class Offspring {
 	 * The perks that go on to the offspring.
 	 *
 	 * @param slots the slots of the offspring
-	 * @param passed the kept perks, as they were before a mutation
+	 * @param passed the perks that the offspring gets, after a mutation
 	 * @param mutations the perks that came from a mutation, as pairs of the old and the new perk
 	 */
 	public record Inheritance(List<PlayerEvolution.Slot> slots, List<Identifier> passed,
@@ -75,13 +75,14 @@ public final class Offspring {
 				continue;
 			}
 			Identifier perk = slot.perk().orElseThrow();
-			passed.add(perk);
 			Optional<Identifier> pair = pairOf(perks, perk);
 			if (pair.isPresent() && random.nextFloat() < MUTATION_CHANCE) {
 				mutations.add(new Identifier[] {perk, pair.get()});
 				slots.add(new PlayerEvolution.Slot(pair, 0L));
+				passed.add(pair.get());
 			} else {
 				slots.add(slot);
+				passed.add(perk);
 			}
 		}
 		return new Inheritance(slots, passed, mutations);

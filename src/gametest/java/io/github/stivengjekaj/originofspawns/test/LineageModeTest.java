@@ -59,6 +59,8 @@ public class LineageModeTest {
 			helper.assertValueEqual(inheritance.passed().size(), 1, "3 perks give 1 kept perk, rounded down");
 			long filled = inheritance.slots().stream().filter(slot -> slot.perk().isPresent()).count();
 			helper.assertValueEqual(filled, 1L, "1 slot keeps a perk");
+			helper.assertValueEqual(inheritance.passed(), inheritance.slots().stream()
+					.flatMap(slot -> slot.perk().stream()).toList(), "the record names the perks that the offspring got");
 			for (int i = 0; i < 3; i++) {
 				var slot = inheritance.slots().get(i);
 				Identifier before = data.slots.get(i).perk().orElseThrow();

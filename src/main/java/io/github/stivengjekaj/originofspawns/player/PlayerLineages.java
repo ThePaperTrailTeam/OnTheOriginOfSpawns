@@ -49,7 +49,7 @@ public final class PlayerLineages extends SavedData {
 	 * @param tier the tier of the inherited gene at the death
 	 * @param perks the perks at the death
 	 * @param mutations the perks that came to this generation from a mutation
-	 * @param passed the perks that went on to the next generation, as they were before a mutation
+	 * @param passed the perks that the next generation got, after a mutation
 	 * @param death the vanilla death message
 	 * @param killer the species of the mob that killed the generation
 	 * @param killerFamily the lang key of the family of that mob
