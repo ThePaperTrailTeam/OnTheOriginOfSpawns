@@ -47,6 +47,7 @@ VARIANTS = {
 STREAK = "#33241A"
 LEGS = "#3E3634"
 EYE = "#0A0A0A"
+EYE_RING = "#A39C90"
 
 
 def rgb(color):
@@ -102,6 +103,16 @@ def paint_bird(p, name):
     # The eye: the middle row, one pixel back from the front.
     for x, y in hb.side(1, 1):
         p.put(x, y, rgb(EYE), 0.0)
+    if name == "sooty":
+        # A black eye does not read on a black head. A thin pale ring of
+        # bare skin goes round it. It is palest above and behind the eye,
+        # faint below and in front, so it is not a clean cross. The noise
+        # sets how pale each pixel is.
+        ring = rgb(EYE_RING)
+        for (c, r), base in (((1, 0), 0.8), ((2, 1), 0.75), ((2, 0), 0.4), ((1, 2), 0.5), ((0, 1), 0.3)):
+            for x, y in hb.side(c, r):
+                t = base + 0.3 * (noise100(x, y, 9401) - 50) / 100
+                p.put(x, y, mix(head, ring, t), 0.18)
 
     for spec in (BODY,):
         bb = box(spec)
