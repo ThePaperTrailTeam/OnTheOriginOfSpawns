@@ -121,6 +121,41 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.SLOTS));
 			context.waitTicks(5);
 			context.takeScreenshot("player_darwin");
+			// The longest perk name, at a strength under 100%, goes on 2 lines left of the percent and the remove button.
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.school = Optional.of(PlayerEvolution.School.LAMARCK);
+				data.slots.set(2, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id("survival_of_the_fittest")), 0L));
+				data.save(player);
+			});
+			context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).playerPage().show(PlayerPage.Section.SLOTS));
+			context.waitTicks(5);
+			context.takeScreenshot("player_long_name");
+			String overlap = context.computeOnClient(client -> {
+				NotebookScreen screen = (NotebookScreen) client.gui.screen();
+				var font = client.font;
+				int nameX = screen.rightX() + 14 + 20;
+				int right = screen.rightX() + screen.pageWidth();
+				var percent = net.minecraft.network.chat.Component.literal("99%");
+				var perks = client.level.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.PERK);
+				io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts();
+				// The perks of the test data pack have no English names, so only the perks of the mod count.
+				for (var id : perks.keySet().stream().filter(id -> id.getNamespace().equals(OriginOfSpawns.MOD_ID)).toList()) {
+					var name = net.minecraft.network.chat.Component.translatable(
+							io.github.stivengjekaj.originofspawns.player.PlayerNames.perkKey(id));
+					var lines = PlayerPage.nameLines(font, name, nameX, right, percent);
+					int widest = lines.stream().mapToInt(font::width).max().orElse(0);
+					if (lines.size() > 2 || nameX + widest >= PlayerPage.percentX(font, right, percent)) {
+						return "The name " + name.getString() + " runs into the percent";
+					}
+				}
+				var cuts = io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts();
+				return cuts.isEmpty() ? null : "These perk names are cut: " + cuts;
+			});
+			if (overlap != null) {
+				throw new AssertionError(overlap);
+			}
 			String failure = context.computeOnClient(client -> {
 				NotebookScreen screen = (NotebookScreen) client.gui.screen();
 				for (var child : screen.children()) {

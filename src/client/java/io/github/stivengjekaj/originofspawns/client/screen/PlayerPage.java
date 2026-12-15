@@ -27,6 +27,7 @@ import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 
@@ -341,6 +342,44 @@ public class PlayerPage {
 		return y + 2;
 	}
 
+	/** The space between the name of a perk in a slot and the text at its right. */
+	private static final int NAME_GAP = 3;
+	/** The width of the remove button of a slot and its gap. */
+	private static final int REMOVE_WIDTH = 14;
+
+	/**
+	 * Returns the x of the strength percent of a slot: at the right, before the remove button.
+	 */
+	public static int percentX(Font font, int right, Component percent) {
+		return right - REMOVE_WIDTH - font.width(percent);
+	}
+
+	/**
+	 * Returns the lines of the name of a perk in a slot. The name stops before the percent and the remove button. A
+	 * long name goes on 2 lines, and a name longer than 2 lines is cut with a dot.
+	 */
+	public static List<FormattedCharSequence> nameLines(Font font, Component name, int nameX, int right,
+			Component percent) {
+		int end = font.width(percent) > 0 ? percentX(font, right, percent) : right - REMOVE_WIDTH;
+		int width = end - NAME_GAP - nameX;
+		List<FormattedCharSequence> lines = font.split(name, width);
+		if (lines.size() <= 2) {
+			return lines;
+		}
+		String rest = name.getString().substring(lineLength(lines.getFirst())).strip();
+		return List.of(lines.getFirst(), FormattedCharSequence.forward(BookArt.fit(font, rest, width),
+				net.minecraft.network.chat.Style.EMPTY));
+	}
+
+	private static int lineLength(FormattedCharSequence line) {
+		int[] count = {0};
+		line.accept((index, style, codePoint) -> {
+			count[0] += Character.charCount(codePoint);
+			return true;
+		});
+		return count[0];
+	}
+
 	private void drawSlots(GuiGraphicsExtractor graphics, Font font, PlayerEvolution data) {
 		boolean darwin = data.school.orElse(null) == PlayerEvolution.School.DARWIN;
 		for (int index = 0; index < PlayerEvolution.PERK_SLOTS; index++) {
@@ -355,13 +394,21 @@ public class PlayerPage {
 			} else if (slot.perk().isPresent()) {
 				Identifier id = slot.perk().get();
 				FirstStartScreen.icon(graphics, "perk", id.getPath(), x, y + 1);
-				MutableComponent name = Component.translatable(PlayerNames.perkKey(id));
+				Component name = Component.translatable(PlayerNames.perkKey(id));
 				double strength = PlayerPerks.strength(data, slot);
+				int right = screen.rightX() + screen.pageWidth();
+				Component percent = Component.empty();
 				if (strength < 1.0) {
-					name.append(" ").append(Component.translatable("screen.originofspawns.notebook.player.strength",
-							(int) Math.round(strength * 100.0)));
+					percent = Component.translatable("screen.originofspawns.notebook.player.strength",
+							(int) Math.round(strength * 100.0));
+					graphics.text(font, percent, percentX(font, right, percent), y + 5, FADED_INK, false);
 				}
-				graphics.text(font, name, x + 20, y + 5, INK, false);
+				List<FormattedCharSequence> lines = nameLines(font, name, x + 20, right, percent);
+				int lineY = lines.size() == 1 ? y + 5 : y + 1;
+				for (FormattedCharSequence line : lines) {
+					graphics.text(font, line, x + 20, lineY, INK, false);
+					lineY += font.lineHeight + 1;
+				}
 			} else if (darwin) {
 				List<Identifier> offer = data.offers.getOrDefault(PlayerPerks.offerKey(index), List.<Identifier>of()).stream()
 						.filter(PlayerPage::named).toList();
