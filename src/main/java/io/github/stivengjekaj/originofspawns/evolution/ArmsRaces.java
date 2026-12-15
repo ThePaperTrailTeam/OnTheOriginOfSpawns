@@ -81,15 +81,19 @@ public final class ArmsRaces extends SavedData {
 	 * A race. An active race has an end of -1.
 	 *
 	 * @param killerStart the frequencies of the killer genes in the category on the day of the start
+	 * @param preyStart the frequencies of the prey genes in the category on the day of the start
 	 * @param leads the lead of each day of the race, from -100 to 100
 	 */
-	public record Race(Pair pair, long start, long end, Map<Identifier, Float> killerStart, List<Integer> leads) {
+	public record Race(Pair pair, long start, long end, Map<Identifier, Float> killerStart, Map<Identifier, Float> preyStart,
+			List<Integer> leads) {
 		public static final Codec<Race> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Pair.CODEC.fieldOf("pair").forGetter(Race::pair),
 				Codec.LONG.fieldOf("start").forGetter(Race::start),
 				Codec.LONG.optionalFieldOf("end", -1L).forGetter(Race::end),
 				Codec.unboundedMap(Identifier.CODEC, Codec.FLOAT).optionalFieldOf("killer_start", Map.of())
 						.forGetter(Race::killerStart),
+				Codec.unboundedMap(Identifier.CODEC, Codec.FLOAT).optionalFieldOf("prey_start", Map.of())
+						.forGetter(Race::preyStart),
 				Codec.INT.listOf().optionalFieldOf("leads", List.of()).forGetter(Race::leads)
 		).apply(instance, Race::new));
 
@@ -107,11 +111,11 @@ public final class ArmsRaces extends SavedData {
 		Race withLead(int lead) {
 			List<Integer> all = new ArrayList<>(leads);
 			all.add(lead);
-			return new Race(pair, start, end, killerStart, List.copyOf(all));
+			return new Race(pair, start, end, killerStart, preyStart, List.copyOf(all));
 		}
 
 		Race ended(long day) {
-			return new Race(pair, start, day, killerStart, leads);
+			return new Race(pair, start, day, killerStart, preyStart, leads);
 		}
 	}
 
@@ -203,7 +207,8 @@ public final class ArmsRaces extends SavedData {
 			running.stream().min(Comparator.<Race>comparingInt(race -> kills(race.pair(), day))
 					.thenComparingLong(Race::start)).ifPresent(race -> end(server, race, day));
 		}
-		Race race = new Race(pair, day, -1L, Map.copyOf(pools.pool(pair.killer(), pair.category())), List.of());
+		Race race = new Race(pair, day, -1L, Map.copyOf(pools.pool(pair.killer(), pair.category())),
+				Map.copyOf(pools.pool(pair.prey(), pair.category())), List.of());
 		races.add(race);
 		server.getPlayerList().broadcastSystemMessage(Component.translatable("message.originofspawns.event.arms_race.start",
 				Extinction.biomes(pair.category()), Extinction.plural(pair.killer()), Extinction.plural(pair.prey())), false);
@@ -246,25 +251,37 @@ public final class ArmsRaces extends SavedData {
 		setDirty();
 	}
 
+	/** The smallest start share for the relative rise. A gene that starts under it counts from it. */
+	public static final float RISE_FLOOR = 0.01F;
+
 	/**
-	 * Returns the lead of the race: 100 x (K - P) / (K + P). K is the mean frequency of the {@link #LEAD_GENES} killer
-	 * genes with the most rise since the start. P is the mean frequency of the prey genes that counter predators.
+	 * Returns the rise of a gene since the start of the race, relative to its start share: (now - start) / start. A
+	 * fall counts as 0. A start under {@link #RISE_FLOOR} counts as the floor.
+	 */
+	public static float relativeRise(float now, float start) {
+		return Math.max(0.0F, now - start) / Math.max(start, RISE_FLOOR);
+	}
+
+	/**
+	 * Returns the lead of the race: 100 x (K - P) / (K + P). The race is about who adapts faster, so each side counts
+	 * the relative rise of its genes since the start. K is the mean relative rise of the {@link #LEAD_GENES} killer
+	 * genes that rose the most. P is the mean relative rise of the prey genes that counter predators.
 	 */
 	public static int lead(Registry<Gene> genes, GenePools pools, Race race) {
 		Pair pair = race.pair();
 		Map<Identifier, Float> killer = pools.pool(pair.killer(), pair.category());
-		List<Float> top = killer.entrySet().stream()
-				.sorted(Comparator.<Map.Entry<Identifier, Float>>comparingDouble(
-						entry -> entry.getValue() - race.killerStart().getOrDefault(entry.getKey(), 0.0F)).reversed()
-						.thenComparing(entry -> entry.getKey().toString()))
-				.limit(LEAD_GENES).map(Map.Entry::getValue).toList();
-		float k = top.isEmpty() ? 0.0F : (float) top.stream().mapToDouble(Float::doubleValue).average().orElse(0.0);
+		float k = (float) killer.entrySet().stream()
+				.mapToDouble(entry -> relativeRise(entry.getValue(), race.killerStart().getOrDefault(entry.getKey(), 0.0F)))
+				.boxed().sorted(Comparator.reverseOrder()).limit(LEAD_GENES).mapToDouble(Double::doubleValue)
+				.average().orElse(0.0);
 		List<Float> counters = new ArrayList<>();
 		for (var entry : genes.entrySet()) {
 			Gene gene = entry.getValue();
 			if (gene.counters(PREDATOR) && gene.species().stream().anyMatch(holder ->
 					net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.value()).equals(pair.prey()))) {
-				counters.add(pools.frequency(pair.prey(), pair.category(), entry.getKey().identifier()));
+				Identifier id = entry.getKey().identifier();
+				counters.add(relativeRise(pools.frequency(pair.prey(), pair.category(), id),
+						race.preyStart().getOrDefault(id, 0.0F)));
 			}
 		}
 		float p = counters.isEmpty() ? 0.0F : (float) counters.stream().mapToDouble(Float::doubleValue).average().orElse(0.0);
@@ -272,13 +289,13 @@ public final class ArmsRaces extends SavedData {
 	}
 
 	/**
-	 * Returns the killer genes that the lead looks at: the {@link #LEAD_GENES} genes with the most rise since the
-	 * start of the race.
+	 * Returns the killer genes that the lead looks at: the {@link #LEAD_GENES} genes with the most relative rise since
+	 * the start of the race.
 	 */
 	public static List<Identifier> leadGenes(GenePools pools, Race race) {
 		Map<Identifier, Float> killer = pools.pool(race.pair().killer(), race.pair().category());
 		Map<Identifier, Float> rise = new HashMap<>();
-		killer.forEach((gene, value) -> rise.put(gene, value - race.killerStart().getOrDefault(gene, 0.0F)));
+		killer.forEach((gene, value) -> rise.put(gene, relativeRise(value, race.killerStart().getOrDefault(gene, 0.0F))));
 		return rise.entrySet().stream().sorted(Map.Entry.<Identifier, Float>comparingByValue().reversed()
 				.thenComparing(entry -> entry.getKey().toString())).limit(LEAD_GENES).map(Map.Entry::getKey).toList();
 	}

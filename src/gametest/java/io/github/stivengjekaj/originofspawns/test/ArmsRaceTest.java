@@ -87,7 +87,7 @@ public class ArmsRaceTest {
 	}
 
 	@GameTest
-	public void theLeadComparesTheKillerGenesAndThePreyCounters(GameTestHelper helper) {
+	public void theLeadComparesTheRelativeRiseOfBothSides(GameTestHelper helper) {
 		var genes = helper.getLevel().registryAccess().lookupOrThrow(ModRegistries.GENE);
 		ResourceKey<io.github.stivengjekaj.originofspawns.definition.Pressure> predator =
 				ResourceKey.create(ModRegistries.PRESSURE, OriginOfSpawns.id("predator"));
@@ -96,16 +96,27 @@ public class ArmsRaceTest {
 		// The prey is a species with genes against predators.
 		var preyType = genes.stream().filter(gene -> gene.counters(predator)).findFirst().orElseThrow().species().get(0).value();
 		Identifier prey = BuiltInRegistries.ENTITY_TYPE.getKey(preyType);
-		var race = new ArmsRaces.Race(new ArmsRaces.Pair(WOLF, prey, BiomeCategory.COLD), 1L, -1L, Map.of(), List.of());
-		helper.assertValueEqual(ArmsRaces.lead(genes, pools, race), 0, "no genes on either side: even");
-		pools.setFrequency(WOLF, BiomeCategory.COLD, bite, 0.4F);
-		helper.assertValueEqual(ArmsRaces.lead(genes, pools, race), 100, "only the killer has genes: it leads by 100");
+		Map<Identifier, Float> preyStart = new java.util.HashMap<>();
 		for (var entry : Evolution.genesOf(genes, preyType)) {
 			if (entry.getValue().counters(predator)) {
-				pools.setFrequency(prey, BiomeCategory.COLD, entry.getKey().identifier(), 0.4F);
+				preyStart.put(entry.getKey().identifier(), 0.1F);
+				pools.setFrequency(prey, BiomeCategory.COLD, entry.getKey().identifier(), 0.1F);
 			}
 		}
-		helper.assertValueEqual(ArmsRaces.lead(genes, pools, race), 0, "the same mean on both sides: even");
+		pools.setFrequency(WOLF, BiomeCategory.COLD, bite, 0.4F);
+		var race = new ArmsRaces.Race(new ArmsRaces.Pair(WOLF, prey, BiomeCategory.COLD), 1L, -1L, Map.of(bite, 0.4F),
+				Map.copyOf(preyStart), List.of());
+		helper.assertValueEqual(ArmsRaces.lead(genes, pools, race), 0, "no rise on either side: even");
+		pools.setFrequency(WOLF, BiomeCategory.COLD, bite, 0.8F);
+		helper.assertValueEqual(ArmsRaces.lead(genes, pools, race), 100, "only the killer rose: it leads by 100");
+		// The killer rose by its start share, 0.4 to 0.8. The prey counters rise by their start share, 0.1 to 0.2.
+		preyStart.keySet().forEach(id -> pools.setFrequency(prey, BiomeCategory.COLD, id, 0.2F));
+		helper.assertValueEqual(ArmsRaces.lead(genes, pools, race), 0,
+				"the same relative rise on both sides is even, though the killer share is higher");
+		preyStart.keySet().forEach(id -> pools.setFrequency(prey, BiomeCategory.COLD, id, 0.4F));
+		helper.assertTrue(ArmsRaces.lead(genes, pools, race) < 0, "the prey rose 3 times its start: it leads");
+		helper.assertValueEqual(ArmsRaces.relativeRise(0.05F, 0.0F), 5.0F, "a start under the floor counts as 1%");
+		helper.assertValueEqual(ArmsRaces.relativeRise(0.1F, 0.3F), 0.0F, "a fall counts as no rise");
 		helper.succeed();
 	}
 

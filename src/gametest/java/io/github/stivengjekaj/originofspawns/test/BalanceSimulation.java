@@ -1000,6 +1000,31 @@ final class BalanceSimulation {
 			}
 			return false;
 		}
+
+		/**
+		 * Returns the number of days on which the side that leads changes. A lead of 0 has no side.
+		 */
+		int swings() {
+			int swings = 0;
+			int side = 0;
+			for (int lead : leads) {
+				int now = Integer.signum(lead);
+				if (now != 0 && side != 0 && now != side) {
+					swings++;
+				}
+				if (now != 0) {
+					side = now;
+				}
+			}
+			return swings;
+		}
+
+		/**
+		 * Returns the mean of the size of the lead over the days of the race.
+		 */
+		double meanSize() {
+			return leads.stream().mapToInt(Math::abs).average().orElse(0.0);
+		}
 	}
 
 	/**
@@ -1008,16 +1033,24 @@ final class BalanceSimulation {
 	 * kill is a predator death of a skeleton, 2 times in the race.
 	 */
 	RaceRun raceRun(EntityType<?> killer, EntityType<?> prey, long seed) {
+		return raceRun(killer, prey, seed, 1.0F, 1.0F);
+	}
+
+	/**
+	 * Plays the arms race run with the killer step and the prey selection times the scales.
+	 */
+	RaceRun raceRun(EntityType<?> killer, EntityType<?> prey, long seed, float killerScale, float preyScale) {
 		RandomSource random = RandomSource.create(seed);
 		Identifier killerId = BuiltInRegistries.ENTITY_TYPE.getKey(killer);
 		Identifier preyId = BuiltInRegistries.ENTITY_TYPE.getKey(prey);
 		var killerGenes = genesOf(killer);
 		GenePools pools = new GenePools();
+		// Both pools start at their base: each gene at the share of new mobs that get it by mutation alone.
 		for (var entry : killerGenes) {
-			pools.setFrequency(killerId, BiomeCategory.COLD, entry.getKey().identifier(), 0.0F);
+			pools.setFrequency(killerId, BiomeCategory.COLD, entry.getKey().identifier(), entry.getValue().mutationRate());
 		}
 		for (var entry : genesOf(prey)) {
-			pools.setFrequency(preyId, BiomeCategory.COLD, entry.getKey().identifier(), 0.0F);
+			pools.setFrequency(preyId, BiomeCategory.COLD, entry.getKey().identifier(), entry.getValue().mutationRate());
 		}
 		pools.decayTo(0L, id -> decayRate(id));
 		io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.Race race = null;
@@ -1036,20 +1069,21 @@ final class BalanceSimulation {
 				if (race == null && count >= io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.START_KILLS) {
 					race = new io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.Race(
 							new io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.Pair(killerId, preyId, BiomeCategory.COLD),
-							day, -1L, Map.copyOf(pools.pool(killerId, BiomeCategory.COLD)), List.of());
+							day, -1L, Map.copyOf(pools.pool(killerId, BiomeCategory.COLD)),
+							Map.copyOf(pools.pool(preyId, BiomeCategory.COLD)), List.of());
 					startDay = day;
 				}
 				List<Identifier> wolf = roll(pools, killerId, BiomeCategory.COLD, killerGenes, random);
 				float step = race != null ? io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.RACE_KILLER_STEP
 						: io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.KILLER_STEP;
-				Evolution.raiseKiller(pools, genes, killerId, BiomeCategory.COLD, wolf, speed * step);
+				Evolution.raiseKiller(pools, genes, killerId, BiomeCategory.COLD, wolf, speed * step * killerScale);
 				Set<DeathCondition> facts = categoryFacts(BiomeCategory.COLD, aquatic, random);
 				facts.add(DeathCondition.PREDATOR);
 				Evolution.select(pools, level.registryAccess(), prey, BiomeCategory.COLD,
-						new DeathContext(level.damageSources().generic(), facts), speed);
+						new DeathContext(level.damageSources().generic(), facts), speed * preyScale);
 				if (race != null) {
 					Evolution.select(pools, level.registryAccess(), prey, BiomeCategory.COLD,
-							new DeathContext(level.damageSources().generic(), Set.of(DeathCondition.PREDATOR)), speed);
+							new DeathContext(level.damageSources().generic(), Set.of(DeathCondition.PREDATOR)), speed * preyScale);
 				}
 			}
 			pools.decayTo(day, id -> decayRate(id));

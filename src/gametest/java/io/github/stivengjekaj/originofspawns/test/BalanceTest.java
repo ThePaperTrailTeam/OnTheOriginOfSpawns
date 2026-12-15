@@ -141,13 +141,18 @@ public class BalanceTest {
 		out.append("\n## The arms race of wolves and skeletons\n\n");
 		out.append("Wolves kill ").append(BalanceSimulation.RACE_KILLS_PER_DAY)
 				.append(" skeletons each day in the cold category. A cell gives the lead on the day of the race.\n\n");
-		out.append("| Seed | Start | day 1 | day 5 | day 10 | day 30 | day 60 | Result |\n|---|---|---|---|---|---|---|---|\n");
+		out.append("The lead compares the relative rise of the genes of each side since the start of the race.\n\n");
+		out.append("| Seed | Start | day 1 | day 5 | day 10 | day 30 | day 60 | day 99 | Lowest | Highest | Swings | Mean size | Result |\n")
+				.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|\n");
 		for (long seed = 1L; seed <= 3L; seed++) {
 			var race = simulation.raceRun(EntityTypes.WOLF, EntityTypes.SKELETON, seed);
 			out.append("| ").append(seed).append(" | day ").append(race.startDay()).append(" |");
-			for (int day : List.of(1, 5, 10, 30, 60)) {
+			for (int day : List.of(1, 5, 10, 30, 60, 99)) {
 				out.append(' ').append(day <= race.leads().size() ? String.valueOf(race.leads().get(day - 1)) : "-").append(" |");
 			}
+			out.append(' ').append(race.leads().stream().mapToInt(Integer::intValue).min().orElse(0)).append(" | ")
+					.append(race.leads().stream().mapToInt(Integer::intValue).max().orElse(0)).append(" | ")
+					.append(race.swings()).append(String.format(Locale.ROOT, " | %.0f |", race.meanSize()));
 			out.append(' ').append(race.fails() ? "fail" : "pass").append(" |\n");
 		}
 		out.append("\n## A display gene\n\nThe gene Moon Howl of the wolf in the temperate pool. A cell gives its frequency.\n\n")
@@ -457,6 +462,44 @@ public class BalanceTest {
 			Files.writeString(dir.resolve("farm.md"), out.toString());
 		} catch (java.io.IOException exception) {
 			throw new IllegalStateException("Cannot write the farm sweep", exception);
+		}
+		helper.succeed();
+	}
+
+	/**
+	 * Runs the arms race of wolves and skeletons with other killer steps and prey selections, and writes
+	 * build/balance/race.md. It runs only when the environment variable ORIGINOFSPAWNS_RACE has a value.
+	 */
+	@GameTest(maxTicks = 1_000_000)
+	public void writeTheRaceSweep(GameTestHelper helper) {
+		if (System.getenv("ORIGINOFSPAWNS_RACE") == null) {
+			helper.succeed();
+			return;
+		}
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		StringBuilder out = new StringBuilder("# Race sweep\n\nWolves against skeletons in the cold category, 3 seeds.\n\n")
+				.append("| Killer step x | Prey selection x | Day 99 leads | Swings | Mean size |\n|---|---|---|---|---|\n");
+		for (float killer : List.of(1.0F / 6.0F, 0.5F, 1.0F, 2.0F, 4.0F)) {
+			for (float prey : List.of(1.0F, 0.5F)) {
+				List<String> last = new ArrayList<>();
+				List<String> swings = new ArrayList<>();
+				List<String> sizes = new ArrayList<>();
+				for (long seed = 1L; seed <= 3L; seed++) {
+					var race = simulation.raceRun(EntityTypes.WOLF, EntityTypes.SKELETON, seed, killer, prey);
+					last.add(String.valueOf(race.leads().getLast()));
+					swings.add(String.valueOf(race.swings()));
+					sizes.add(String.format(Locale.ROOT, "%.0f", race.meanSize()));
+				}
+				out.append(String.format(Locale.ROOT, "| %.2f | %.2f | %s | %s | %s |\n", killer, prey, String.join(", ", last),
+						String.join(", ", swings), String.join(", ", sizes)));
+			}
+		}
+		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
+		try {
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("race.md"), out.toString());
+		} catch (java.io.IOException exception) {
+			throw new IllegalStateException("Cannot write the race sweep", exception);
 		}
 		helper.succeed();
 	}
