@@ -177,13 +177,13 @@ Messages and text:
 | Item | Value |
 |---|---|
 | Trigger | Each mass extinction, in the same category |
-| Duration | 10 days |
-| Selection | 2 times stronger |
-| Mutation | 3 times stronger |
+| Duration | 15 days |
+| Selection | 3 times stronger, the full cap |
+| Mutation | 4 times stronger, the full cap |
 | Founder group | 2 mobs |
 | Founder cooldown | 2 founder pools for each species each day |
 | Advancement | "Endless Forms": the player sees a mob of a radiating category with a family at tier 3, a pure family |
-| After a second mass extinction | The radiation timer goes back to 10 days |
+| After a second mass extinction | The radiation timer goes back to 15 days |
 
 - "Sees" uses the rule of the notebook: the player looks at the mob in 16
   blocks for 1 second.
@@ -214,4 +214,4 @@ Messages and text:
   - A forced mass extinction on day 50. The run shows the days until a family
     reaches tier 3 again.
 - The run fails when a founder pool wins in fewer than 15 days, or when no
-  family reaches tier 3 in the 10 days of radiation.
+  family reaches tier 3 in the 15 days of radiation.
