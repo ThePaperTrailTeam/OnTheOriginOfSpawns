@@ -13,7 +13,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/hard_feather_1.png",
-				"tint": "#5A7078"
+				"tint": "#D0D3D7"
 			},
 			"order": -1
 		}

@@ -21,6 +21,13 @@
 				"texture": "originofspawns:textures/gene_marks/plump_breast_2.png",
 				"tint": "#5E4E4E"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/plump_breast_3.png",
+				"tint": "#5E4E4E"
+			}
 		}
 	]
 }

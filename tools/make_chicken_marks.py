@@ -56,7 +56,7 @@ import os
 
 from PIL import Image
 
-from bred_marks import Box, Mark, noise100, put, scatter, soft, write_species
+from bred_marks import Box, Mark, blob, noise100, put, scatter, soft, vary, write_species
 from make_husk_marks import MODEL_DIR, paint_box, save_model
 
 REGION_MAP = "originofspawns:textures/region/chicken.png"
@@ -78,6 +78,7 @@ PALE = "#F2E6D0"
 RED = "#B8202A"
 DEEP_RED = "#7A1420"
 YELLOW = "#E8B030"
+TABBY = "#7A6A5A"
 
 
 def face(c, r):
@@ -116,9 +117,13 @@ def daily_clutch():
     # it reads on a white and on a brown chicken.
     skin = Mark("#FAD8CC", alpha=240)
     rim = Mark("#9A4E44", alpha=230)
+    # The patch is round: its rim is strong in the middle and soft at its
+    # ends, so it makes no corner.
+    soft_rim = Mark("#9A4E44", alpha=120)
     put(skin, flank(5, 5) + flank(5, 6) + flank(5, 7))
-    put(rim, flank(4, 4) + flank(4, 5) + flank(4, 6) + flank(4, 7) + flank(5, 4))
-    return [bare, edge, skin, rim]
+    put(rim, flank(4, 5) + flank(4, 6))
+    put(soft_rim, flank(4, 4) + flank(4, 7) + flank(5, 4))
+    return [bare, edge, vary(skin, 0.2, 1101), vary(rim, 0.25, 1102), soft_rim]
 
 
 def double_yolk():
@@ -161,24 +166,28 @@ def plump_breast():
     # A shade line over the pale on the side, where the round breast turns
     # away, so the bulge reads on a white chicken.
     shade = Mark(DEEP, alpha=200)
-    for r in range(1, 4):
-        put(shade, flank(4, r))
-    put(shade, flank(5, 1))
-    return [pale, edge, shade]
+    soft_shade = Mark(DEEP, alpha=110)
+    put(shade, flank(4, 2) + flank(4, 3))
+    put(soft_shade, flank(4, 1) + flank(5, 1))
+    return [pale, edge, vary(shade, 0.25, 1103), soft_shade]
 
 
 # The Broiler genes.
 
 def quick_feathering():
-    # Short, neat feathers with pale edges: the front part of each wing has
-    # short feathers in neat rows. The low edge of each feather is pale.
-    edge = Mark(PALE, alpha=215)
-    shade = Mark(DEEP, alpha=110)
-    for c in range(4):
-        for r in (1, 3):
-            put(edge, wing(c, r))
-        put(shade, wing(c, 0) if c % 2 else wing(c, 2))
-    return [edge, shade]
+    # Short, pale pin feathers, new on the wing: short pale strokes, one or
+    # two pixels long, are scattered unevenly on the low rows of the wing,
+    # each with a soft shade under its tip.
+    pin = Mark(PALE, alpha=215)
+    shade = Mark(DEEP, alpha=100)
+    for c, r, long in ((0, 2, True), (2, 3, False), (3, 2, False), (1, 2, False)):
+        put(pin, wing(c, r))
+        if long and r + 1 < 4:
+            put(pin, wing(c, r + 1))
+        elif r + 1 < 4:
+            put(shade, wing(c, r + 1))
+    shade.pixels = {p: g for p, g in shade.pixels.items() if p not in pin.pixels}
+    return [vary(pin, 0.2, 1905), shade]
 
 
 def heavy_shank():
@@ -191,15 +200,16 @@ def heavy_shank():
 def heavy_shank_model():
     # A thick shank of 2x4x2 on each leg bone, round the vanilla line (x 0 to
     # 1, z 0). The foot, row 4 of the leg, stays vanilla. The shank is a
-    # deep, warm yellow, with dark lines of scales across it and a shade on
+    # deep, warm yellow, with uneven, broken scales across it and a shade on
     # its back half.
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
 
     def color(face, x, y):
+        n = noise100(x + 7 * len(face), y, 1501)
         if face in ("top", "bottom"):
             return YELLOW
-        if y % 2 == 1:
-            return "#9A6A20"
+        if y % 2 == 1 and n < 75:
+            return "#8A5E1C" if n < 40 else "#A87420"
         return "#C8901E" if face == "back" or (face in ("right", "left") and x == 0) else YELLOW
     paint_box(im, 0, 0, 2, 4, 2, color)
     parts = [{"bone": bone, "uv": [0, 0], "from": [-0.5, 0, -1.5], "size": [2, 4, 2]}
@@ -210,28 +220,35 @@ def heavy_shank_model():
 # The Flutterer genes.
 
 def long_wing():
-    # Long, dark flight feathers: the back part of each wing is dark, with
-    # long feathers that run back to the edge.
-    dark = Mark(DARK, alpha=215)
-    vane = Mark(DEEP, alpha=190)
-    for r in range(4):
-        put(dark, wing(5, r))
-        put(vane if r % 2 else dark, wing(4, r))
-    put(dark, WING.cells("back"))
-    return [dark, vane]
+    # Long, dark flight feathers: the back of each wing darkens toward its
+    # low edge, unevenly, and the gene model long_wing_feathers adds a few
+    # dark feather tips past the back edge of the wing.
+    dark = Mark(DARK, alpha=190)
+    vane = Mark(DEEP, alpha=150)
+    for c, r in ((5, 1), (5, 2), (5, 3), (4, 3)):
+        put(dark, wing(c, r))
+    for c, r in ((4, 2), (5, 0)):
+        put(vane, wing(c, r))
+    put(vane, WING.cells("back", rows=(2, 3)))
+    return [vary(dark, 0.25, 1602), vary(vane, 0.25, 1603)]
 
 
 def high_roost():
-    # A dark, upright tail on the back: the back rows of the back and the
-    # tail end are dark, and on the cold chicken the tail is dark too.
-    dark = Mark(DARK, alpha=215)
-    deep = Mark(DEEP, alpha=170)
+    # A dark, upright tail on the back: the back rows of the back darken
+    # toward the tail, unevenly, and on the cold chicken the tail is dark
+    # too. The gene model high_roost_tail is the tail itself.
+    dark = Mark(DARK, alpha=160)
+    deep = Mark(DEEP, alpha=120)
     for c in range(6):
-        put(deep, back(c, 5))
-        put(dark, [back(c, 6), back(c, 7)])
-    put(dark, BODY.cells("bottom"))
+        for r in (5, 6, 7):
+            n = noise100(c, r, 1701)
+            if r == 7 and n < 70:
+                put(dark if n < 45 else deep, back(c, r))
+            elif r == 6 and n < 50:
+                put(deep, back(c, r))
+    put(deep, [p for p in BODY.cells("bottom") if noise100(*p, 1702) < 45])
     put(dark, TAIL.cells(("right", "left")))
-    return [dark, deep]
+    return [vary(dark, 0.3, 1703), vary(deep, 0.3, 1704)]
 
 
 def flap_escape():
@@ -264,32 +281,34 @@ def game_peck():
 
 
 def hard_feather():
-    # Tight, glossy feathers with a dark sheen: the body is darker, with a
-    # blue-green sheen on the high part of the sides, where the light hits.
-    dark = Mark("#3E3A48", alpha=120, order=-1)
-    sheen = Mark("#5A7078", alpha=140, order=-1)
+    # Tight, glossy feathers: each feather of the body is a small cell with a
+    # soft sheen on its high pixel and a slightly darker low edge. The cells
+    # are uneven, so they make no grid and no outline.
+    sheen = Mark("#E8ECF0", alpha=90, order=-1)
+    edge = Mark("#3E3A48", alpha=100, order=-1)
     for x, y in BODY.cells():
-        dark.put((x, y))
-    for r in range(8):
-        for c in (1, 2):
-            if (r + c) % 3 != 0:
-                for p in flank(c, r):
-                    del dark.pixels[p]
-                    sheen.put(p)
-    return [dark, sheen]
+        n = noise100(x, y, 1901)
+        if (x + 2 * y + noise100(x // 2, y // 2, 1902) % 2) % 4 == 0:
+            edge.put((x, y))
+        elif n < 30:
+            sheen.put((x, y))
+    return [vary(edge, 0.3, 1903), sheen]
 
 
 def cat_spots():
-    # Dark spots and stripes, as on the coat of a cat: dark stripes run down
-    # the front part of each wing, and dark spots lie on the back end of the
-    # sides, behind the wings.
-    dark = Mark(DARK, alpha=185)
-    for c in (0, 2):
-        for r in range(4):
-            put(dark, wing(c, r))
-    for c in (1, 3):
-        put(dark, flank(c, 7))
-    return [dark]
+    # Spots and stripes as on the coat of a tabby cat, in a warm brown
+    # gray: soft, uneven stripes wave across the high rows of each wing, and
+    # soft blotches lie on the back end of the sides, behind the wings.
+    stripe = Mark(TABBY, alpha=185)
+    soft_stripe = Mark(TABBY, alpha=110)
+    for c, r in ((0, 0), (1, 1), (3, 0), (4, 1)):
+        put(stripe, wing(c, r))
+    for c, r in ((0, 1), (3, 1)):
+        put(soft_stripe, wing(c, r))
+    for c, r in blob(2.5, 7, 1.6, 0.8, 1801):
+        if 0 <= c < 4 and r == 7:
+            put(stripe if noise100(c, r, 1802) < 65 else soft_stripe, flank(c, r))
+    return [vary(stripe, 0.3, 1803), soft_stripe]
 
 
 def dawn_crow():
@@ -360,14 +379,23 @@ def broody_hen_model():
 
 
 def high_roost_model():
-    # The upright tail stands up at the back end of the body: a dark fan,
-    # 4x1x3, with lighter lines of feathers. On the bone body, +z is up and
-    # +y is to the tail. The back is at z 3, and the tail end at y 4.
+    # Longer, darker tail feathers that stand up at the back end of the
+    # body and taper: a middle feather, 2x1x4, and two shorter ones, 1x1x3,
+    # that lean out to the sides. On the bone body, +z is up and +y is to
+    # the tail. The back is at z 3, and the tail end at y 4.
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 4, 3, 1, lambda f, x, y: DEEP if x % 2 == 1 else DARK)
-    save_model("high_roost_tail", im,
-               [{"bone": "body", "uv": [0, 0], "from": [-2, 2.6, 2.9], "size": [4, 1, 3],
-                 "pivot": [0, 3, 3], "rotation": [-20, 0, 0]}])
+
+    def color(face, x, y):
+        n = noise100(x + 5 * len(face), y, 1705)
+        return "#8A7A80" if n < 15 else DEEP if n < 45 else DARK
+    paint_box(im, 0, 0, 2, 1, 4, color)
+    paint_box(im, 0, 8, 1, 1, 3, color)
+    parts = [{"bone": "body", "uv": [0, 0], "from": [-1, 2.6, 2.9], "size": [2, 1, 4],
+              "pivot": [0, 3, 3], "rotation": [-25, 0, 0]}]
+    for x, lean in ((-2, -20), (1, 20)):
+        parts.append({"bone": "body", "uv": [0, 8], "from": [x, 2.8, 2.9], "size": [1, 1, 3],
+                      "pivot": [x + 0.5, 3, 3], "rotation": [-20, lean, 0]})
+    save_model("high_roost_tail", im, parts)
 
 
 def dawn_crow_model():
@@ -441,6 +469,25 @@ def frizzle_model():
         fh.write("\n")
 
 
+def long_wing_model():
+    # Two long feather tips go back past the back edge of each wing: a long
+    # tip, 1x1x3, at the low edge, and a short one, 1x1x2, over it. On the
+    # bones of the wings, each wing is 1x4x6, from y 0 to 4 and z -3 to 3,
+    # at x 0 to 1 (the right wing) or -1 to 0 (the left wing). The tips sink
+    # 0.6 pixel into the wing.
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+
+    def color(face, x, y):
+        return DEEP if noise100(x + 5 * len(face), y, 1604) < 35 else DARK
+    paint_box(im, 0, 0, 1, 1, 3, color)
+    paint_box(im, 0, 6, 1, 1, 2, color)
+    parts = []
+    for bone, x in (("right_wing", 0), ("left_wing", -1)):
+        parts.append({"bone": bone, "uv": [0, 0], "from": [x, 3, 2.4], "size": [1, 1, 3]})
+        parts.append({"bone": bone, "uv": [0, 6], "from": [x, 2, 2.4], "size": [1, 1, 2]})
+    save_model("long_wing_feathers", im, parts)
+
+
 GENES = {
     "daily_clutch": daily_clutch, "double_yolk": double_yolk, "broody_hen": broody_hen,
     "plump_breast": plump_breast, "quick_feathering": quick_feathering, "heavy_shank": heavy_shank,
@@ -452,6 +499,7 @@ GENES = {
 MODEL_GENES = {
     "topknot": (topknot_model, "topknot_crest"),
     "heavy_shank": (heavy_shank_model, "heavy_shank_shanks"),
+    "long_wing": (long_wing_model, "long_wing_feathers"),
     "double_yolk": (double_yolk_model, "double_yolk_wattle"),
     "broody_hen": (broody_hen_model, "broody_hen_puff"),
     "high_roost": (high_roost_model, "high_roost_tail"),
