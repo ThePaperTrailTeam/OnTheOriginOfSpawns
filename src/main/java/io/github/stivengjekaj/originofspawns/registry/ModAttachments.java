@@ -707,6 +707,12 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> WARM_AT = AttachmentRegistry.create(OriginOfSpawns.id("warm_at"));
 
+	/**
+	 * The count of shear cuts on a sulfur cube before the last cut.
+	 */
+	public static final AttachmentType<Integer> SHEAR_CUTS =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("shear_cuts"), com.mojang.serialization.Codec.INT);
+
 	private ModAttachments() {
 	}
 

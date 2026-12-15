@@ -3510,4 +3510,20 @@ public final class GeneBehaviors {
 				.mapToDouble(effect -> ((GeneEffect.AngerTime) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
 		return Math.round(ticks * multiplier);
 	}
+
+	/**
+	 * Returns the product of the push power genes of the mob.
+	 */
+	public static double pushPower(net.minecraft.world.entity.Mob mob) {
+		return GeneEffects.of(mob).filter(GeneEffect.PushPower.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.PushPower) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+	}
+
+	/**
+	 * Returns the steady fuse multiplier of the mob, or 1 with no such gene.
+	 */
+	public static double steadyFuse(net.minecraft.world.entity.Mob mob) {
+		return GeneEffects.of(mob).filter(GeneEffect.SteadyFuse.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.SteadyFuse) effect).multiplier()).max().orElse(1.0);
+	}
 }

@@ -571,7 +571,15 @@ public sealed interface GeneEffect {
 			Map.entry("rider_effect", RiderEffect.CODEC),
 			Map.entry("fever_run", FeverRun.CODEC),
 			Map.entry("dismount_effect", DismountEffect.CODEC),
-			Map.entry("charge_swimmers", ChargeSwimmers.CODEC)
+			Map.entry("charge_swimmers", ChargeSwimmers.CODEC),
+			Map.entry("push_power", PushPower.CODEC),
+			Map.entry("block_power", BlockPower.CODEC),
+			Map.entry("shear_cuts", ShearCuts.CODEC),
+			Map.entry("seal_block", SealBlock.CODEC),
+			Map.entry("buoyant", Buoyant.CODEC),
+			Map.entry("breed_cost", BreedCost.CODEC),
+			Map.entry("contact_burn", ContactBurn.CODEC),
+			Map.entry("steady_fuse", SteadyFuse.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -4322,12 +4330,14 @@ public sealed interface GeneEffect {
 	/**
 	 * Changes the number of pieces when a cube splits. Vanilla makes 2 to 4 pieces. With {@code count}, the split
 	 * always makes this many. Else the split makes {@code extra} more than vanilla. With more than one effect, the
-	 * fixed count counts first, and the extras add up.
+	 * fixed count counts first, and the extras add up. Each effect acts with its chance. Fissioners of the sulfur cube:
+	 * 1 extra with 0.3, 0.5, and 1.
 	 */
-	record SplitCount(Optional<Integer> count, int extra) implements GeneEffect {
+	record SplitCount(Optional<Integer> count, int extra, float chance) implements GeneEffect {
 		public static final MapCodec<SplitCount> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.intRange(1, 16).optionalFieldOf("count").forGetter(SplitCount::count),
-				Codec.intRange(0, 16).optionalFieldOf("extra", 0).forGetter(SplitCount::extra)
+				Codec.intRange(0, 16).optionalFieldOf("extra", 0).forGetter(SplitCount::extra),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(SplitCount::chance)
 		).apply(instance, SplitCount::new));
 
 		@Override
@@ -6631,7 +6641,8 @@ public sealed interface GeneEffect {
 
 	/**
 	 * A shulker that splits off this shulker gets its genes, not genes from the pool. It acts on each split, also the
-	 * vanilla split from a bullet. Heir Shell.
+	 * vanilla split from a bullet. Heir Shell. The babies of the split of a sulfur cube with it take its genes; with no
+	 * such gene, they take genes from the pool. Heir Split.
 	 */
 	record SplitHeir() implements GeneEffect {
 		public static final MapCodec<SplitHeir> CODEC = MapCodec.unit(new SplitHeir());
@@ -9021,14 +9032,19 @@ public sealed interface GeneEffect {
 
 	/**
 	 * The mobs of the list flee from the mob in the radius, as a creeper flees from a cat in vanilla. A phantom loses
-	 * its target and flies up. Hissers: creepers in 8, 9, 12 blocks. Pest Patrol: spiders in 6. Phantom Ward: phantoms
-	 * in 32.
+	 * its target and flies up. With {@code hostile}, all hostile mobs flee too. Hissers: creepers in 8, 9, 12 blocks.
+	 * Pest Patrol: spiders in 6. Phantom Ward: phantoms in 32. Brimstoners of the sulfur cube: hostile mobs in 3, 4, 6.
 	 */
-	record Scare(HolderSet<EntityType<?>> mobs, float radius) implements GeneEffect {
+	record Scare(HolderSet<EntityType<?>> mobs, float radius, boolean hostile) implements GeneEffect {
 		public static final MapCodec<Scare> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(Scare::mobs),
-				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(Scare::radius)
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("mobs", HolderSet.empty()).forGetter(Scare::mobs),
+				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(Scare::radius),
+				Codec.BOOL.optionalFieldOf("hostile", false).forGetter(Scare::hostile)
 		).apply(instance, Scare::new));
+
+		public Scare(HolderSet<EntityType<?>> mobs, float radius) {
+			this(mobs, radius, false);
+		}
 
 		@Override
 		public String type() {
@@ -10060,6 +10076,119 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "charge_swimmers";
+		}
+	}
+
+	/**
+	 * A push or a hit sends a sulfur cube the multiplier times as far. Values from the sulfur cube design: Rebounders
+	 * 1.2, 1.3, and 1.5. Slick Skin: 1.5. Crusters 0.8, 0.85, and 0.9. Hard Rind: 0.8.
+	 */
+	record PushPower(float multiplier) implements GeneEffect {
+		public static final MapCodec<PushPower> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(PushPower::multiplier)
+		).apply(instance, PushPower::new));
+
+		@Override
+		public String type() {
+			return "push_power";
+		}
+	}
+
+	/**
+	 * The attribute changes of the block that a sulfur cube holds are the multiplier times as strong. Values from the
+	 * sulfur cube design: Gulpers 1.2, 1.3, and 1.5. Strong Digest: 1.5.
+	 */
+	record BlockPower(float multiplier) implements GeneEffect {
+		public static final MapCodec<BlockPower> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(BlockPower::multiplier)
+		).apply(instance, BlockPower::new));
+
+		@Override
+		public String type() {
+			return "block_power";
+		}
+	}
+
+	/**
+	 * Shears need this many cuts to take the block out of a sulfur cube. Each cut plays the vanilla sound. Values from
+	 * the sulfur cube design: Gulpers 5, 4, and 3. Strong Digest: 3.
+	 */
+	record ShearCuts(int cuts) implements GeneEffect {
+		public static final MapCodec<ShearCuts> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).fieldOf("cuts").forGetter(ShearCuts::cuts)
+		).apply(instance, ShearCuts::new));
+
+		@Override
+		public String type() {
+			return "shear_cuts";
+		}
+	}
+
+	/**
+	 * When an explosive sulfur cube explodes, it drops its block. Tight Seal of the sulfur cube design.
+	 */
+	record SealBlock() implements GeneEffect {
+		public static final MapCodec<SealBlock> CODEC = MapCodec.unit(new SealBlock());
+
+		@Override
+		public String type() {
+			return "seal_block";
+		}
+	}
+
+	/**
+	 * A sulfur cube floats in water with any block, as a cube with wool. Air Pocket of the sulfur cube design.
+	 */
+	record Buoyant() implements GeneEffect {
+		public static final MapCodec<Buoyant> CODEC = MapCodec.unit(new Buoyant());
+
+		@Override
+		public String type() {
+			return "buoyant";
+		}
+	}
+
+	/**
+	 * A breed of the mob takes this many of its food. Slime Fed of the sulfur cube design: 2 slimeballs.
+	 */
+	record BreedCost(int count) implements GeneEffect {
+		public static final MapCodec<BreedCost> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 64).fieldOf("count").forGetter(BreedCost::count)
+		).apply(instance, BreedCost::new));
+
+		@Override
+		public String type() {
+			return "breed_cost";
+		}
+	}
+
+	/**
+	 * A sulfur cube with no block burns the mobs and the players that touch it for the damage, each second, as a hot
+	 * cube does. Ember Core of the sulfur cube design: 1.
+	 */
+	record ContactBurn(float damage) implements GeneEffect {
+		public static final MapCodec<ContactBurn> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 100.0F).fieldOf("damage").forGetter(ContactBurn::damage)
+		).apply(instance, ContactBurn::new));
+
+		@Override
+		public String type() {
+			return "contact_burn";
+		}
+	}
+
+	/**
+	 * The fuse of an explosive sulfur cube burns the multiplier times as long, and fire does not prime it. Redstone and
+	 * explosions still prime it. Steady Fuse of the sulfur cube design: 2.
+	 */
+	record SteadyFuse(float multiplier) implements GeneEffect {
+		public static final MapCodec<SteadyFuse> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(SteadyFuse::multiplier)
+		).apply(instance, SteadyFuse::new));
+
+		@Override
+		public String type() {
+			return "steady_fuse";
 		}
 	}
 }

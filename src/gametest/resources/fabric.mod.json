@@ -82,6 +82,7 @@
 			"io.github.stivengjekaj.originofspawns.test.ArmadilloEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.StriderEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.NautilusEffectsTest",
+			"io.github.stivengjekaj.originofspawns.test.SulfurCubeEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.DolphinEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.PandaEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.LlamaEffectsTest",

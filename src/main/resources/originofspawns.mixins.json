@@ -177,6 +177,8 @@
 		"SnifferEggBlockMixin",
 		"SnifferMixin",
 		"StriderMixin",
+		"SulfurCubeMixin",
+		"SulfurCubeSearchMixin",
 		"TadpoleAccessor",
 		"TamableAnimalMixin",
 		"TurtleAccessor",

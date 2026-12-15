@@ -189,7 +189,7 @@ public final class GeneCubes {
 		Optional<Integer> fixed = Optional.empty();
 		int extra = 0;
 		for (GeneEffect effect : GeneEffects.of(cube).toList()) {
-			if (effect instanceof GeneEffect.SplitCount split) {
+			if (effect instanceof GeneEffect.SplitCount split && cube.getRandom().nextFloat() < split.chance()) {
 				if (fixed.isEmpty()) {
 					fixed = split.count();
 				}

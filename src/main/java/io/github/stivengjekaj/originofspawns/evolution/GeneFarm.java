@@ -32,7 +32,15 @@ public final class GeneFarm {
 	 */
 	public static void register() {
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.MOB_CONVERSION.register(
-				(previous, converted, params) -> keepGenes(previous, converted));
+				(previous, converted, params) -> {
+					// The babies of a sulfur cube split take genes from the pool, unless the cube has a split heir gene.
+					if (params.type() == net.minecraft.world.entity.ConversionType.SPLIT_ON_DEATH
+							&& previous instanceof net.minecraft.world.entity.monster.cubemob.SulfurCube
+							&& GeneEffects.of(previous).noneMatch(GeneEffect.SplitHeir.class::isInstance)) {
+						return;
+					}
+					keepGenes(previous, converted);
+				});
 		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			if (context.hasParameter(LootContextParams.DAMAGE_SOURCE)
 					&& context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof Mob killer) {
@@ -262,6 +270,9 @@ public final class GeneFarm {
 		if (mob.tickCount % 5 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.DigIn.class::isInstance).map(GeneEffect.DigIn.class::cast).findFirst()
 					.ifPresent(dig -> digIn(mob, level, dig));
+		}
+		if (mob.tickCount % 20 == 0 && mob instanceof net.minecraft.world.entity.monster.cubemob.SulfurCube cube) {
+			sulfurTick(cube, level);
 		}
 		if (mob.tickCount % 20 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.ChargeSwimmers.class::isInstance).map(GeneEffect.ChargeSwimmers.class::cast)
@@ -1312,7 +1323,8 @@ public final class GeneFarm {
 	public static int scare(Mob mob, ServerLevel level, GeneEffect.Scare scare) {
 		int count = 0;
 		for (Mob other : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(scare.radius()),
-				other -> other != mob && other.isAlive() && scare.mobs().contains(other.getType().builtInRegistryHolder())
+				other -> other != mob && other.isAlive() && (scare.mobs().contains(other.getType().builtInRegistryHolder())
+						|| scare.hostile() && other instanceof net.minecraft.world.entity.monster.Enemy)
 						&& other.distanceTo(mob) <= scare.radius())) {
 			count++;
 			if (other instanceof net.minecraft.world.entity.monster.Phantom phantom) {
@@ -1576,6 +1588,11 @@ public final class GeneFarm {
 	public static int onFed(Mob mob, Player player, ItemStack stack) {
 		if (mob.level().isClientSide()) {
 			return 0;
+		}
+		if (mob instanceof net.minecraft.world.entity.animal.Animal animal && animal.isFood(stack) && animal.getAge() == 0
+				&& animal.canFallInLove() && !player.hasInfiniteMaterials()) {
+			GeneEffects.of(mob).filter(GeneEffect.BreedCost.class::isInstance).map(GeneEffect.BreedCost.class::cast)
+					.mapToInt(GeneEffect.BreedCost::count).max().ifPresent(cost -> stack.shrink(Math.min(cost - 1, stack.getCount() - 1)));
 		}
 		int count = 0;
 		for (GeneEffect.FeedEffect feed : GeneEffects.of(mob).filter(GeneEffect.FeedEffect.class::isInstance)
@@ -2529,6 +2546,60 @@ public final class GeneFarm {
 			GeneEffects.of(mob).filter(GeneEffect.DismountEffect.class::isInstance).map(GeneEffect.DismountEffect.class::cast)
 					.forEach(dismount -> player.addEffect(new MobEffectInstance(dismount.effect(),
 							Math.round(dismount.seconds() * 20.0F)), mob));
+		}
+	}
+
+	/**
+	 * Runs the sulfur cube genes each second: the block power and the contact burn.
+	 */
+	public static void sulfurTick(net.minecraft.world.entity.monster.cubemob.SulfurCube cube, ServerLevel level) {
+		ItemStack block = cube.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY);
+		for (GeneEffect effect : GeneEffects.of(cube).toList()) {
+			if (effect instanceof GeneEffect.BlockPower power && !block.isEmpty()) {
+				for (var archetype : cube.matchingArchetypes(block)) {
+					for (var entry : archetype.attributeModifiers()) {
+						var attribute = cube.getAttribute(entry.attribute());
+						var modifier = entry.modifier();
+						if (attribute != null) {
+							attribute.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(
+									modifier.id(), modifier.amount() * power.multiplier(), modifier.operation()));
+						}
+					}
+				}
+			} else if (effect instanceof GeneEffect.ContactBurn burn && block.isEmpty()) {
+				for (var other : level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+						cube.getBoundingBox().inflate(0.2), other -> other != cube && other.isAlive())) {
+					other.hurtServer(level, level.damageSources().hotFloor(), burn.damage());
+				}
+			}
+		}
+	}
+
+	/**
+	 * Returns true if the shears take the block out now. With shear cuts, each cut before the last only plays the sound.
+	 */
+	public static boolean shearCut(Mob cube) {
+		int cuts = GeneEffects.of(cube).filter(GeneEffect.ShearCuts.class::isInstance)
+				.mapToInt(effect -> ((GeneEffect.ShearCuts) effect).cuts()).max().orElse(1);
+		int done = cube.getAttachedOrElse(ModAttachments.SHEAR_CUTS, 0) + 1;
+		if (done < cuts) {
+			cube.setAttached(ModAttachments.SHEAR_CUTS, done);
+			cube.playSound(net.minecraft.sounds.SoundEvents.SHEEP_SHEAR);
+			return false;
+		}
+		cube.removeAttached(ModAttachments.SHEAR_CUTS);
+		return true;
+	}
+
+	/**
+	 * Drops the block of an explosive sulfur cube with a seal gene when it explodes.
+	 */
+	public static void sealBlock(Mob cube) {
+		ItemStack block = cube.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.BODY);
+		if (!block.isEmpty() && cube.level() instanceof ServerLevel level
+				&& GeneEffects.of(cube).anyMatch(GeneEffect.SealBlock.class::isInstance)) {
+			cube.spawnAtLocation(level, block.copy());
+			cube.setItemSlot(net.minecraft.world.entity.EquipmentSlot.BODY, ItemStack.EMPTY);
 		}
 	}
 }

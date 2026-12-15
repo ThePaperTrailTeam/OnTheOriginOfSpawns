@@ -1,0 +1,14 @@
+{
+	"species": "minecraft:sulfur_cube",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "push_power", "multiplier": 1.5 },
+		{ "type": "shear_cuts", "cuts": 3 },
+		{ "type": "split_count", "count": 3 },
+		{ "type": "steady_fuse", "multiplier": 2 },
+		{ "type": "breed_cost", "count": 2 },
+		{ "type": "scare", "radius": 6, "hostile": true }
+	],
+	"mutation_rate": 0
+}
