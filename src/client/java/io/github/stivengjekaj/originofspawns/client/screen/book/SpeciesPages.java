@@ -139,6 +139,12 @@ public class SpeciesPages {
 		if (screen.speciesTab() == NotebookScreen.SpeciesTab.FAMILIES) {
 			initFamilies(page);
 		}
+		if (screen.speciesTab() == NotebookScreen.SpeciesTab.HISTORY && screen.visible(NotebookScreen.Chapter.WORLD)) {
+			screen.add(Button.builder(Component.translatable(WorldPages.KEYS + "world_history.back_link"), ignored -> {
+				WorldHistoryPages.select(WorldHistoryPages.Filter.SPECIES, 0);
+				screen.show(NotebookScreen.Chapter.WORLD);
+			}).bounds(screen.rightX(), screen.contentBottom() - 12, screen.pageWidth(), 12).build());
+		}
 	}
 
 	/**
