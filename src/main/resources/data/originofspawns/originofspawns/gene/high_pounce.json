@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:fox/snowdiver",
+	"gains": [
+		{
+			"type": "pounce",
+			"extra": 2,
+			"range": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

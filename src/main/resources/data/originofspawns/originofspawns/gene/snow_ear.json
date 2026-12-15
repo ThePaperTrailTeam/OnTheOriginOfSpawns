@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:fox/snowdiver",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:follow_range",
+			"amount": 1,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "day",
+			"multiplier": 0.9
+		}
+	]
+}

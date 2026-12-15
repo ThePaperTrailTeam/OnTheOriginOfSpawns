@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:fox/brushtail",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hunters": "#originofspawns:fox_hunters",
+			"when": "cold_biome"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

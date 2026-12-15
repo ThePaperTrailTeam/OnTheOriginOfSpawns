@@ -1,0 +1,26 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:fox/dusker",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "night",
+			"multiplier": 1.2
+		},
+		{
+			"type": "attribute_when",
+			"when": "night",
+			"attribute": "minecraft:follow_range",
+			"amount": 1,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "day",
+			"multiplier": 0.9
+		}
+	]
+}

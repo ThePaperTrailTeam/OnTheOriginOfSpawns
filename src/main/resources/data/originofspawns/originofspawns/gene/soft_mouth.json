@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:fox/fetcher",
+	"gains": [
+		{
+			"type": "fetch",
+			"chance": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

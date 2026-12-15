@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:fox/dusker",
+	"sub_family": "originofspawns:fox/snowdiver",
+	"gains": [
+		{
+			"type": "first_strike",
+			"extra": 3,
+			"any_target": true,
+			"when": "night"
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_dealt_when",
+			"when": "day",
+			"multiplier": 0.9
+		}
+	]
+}

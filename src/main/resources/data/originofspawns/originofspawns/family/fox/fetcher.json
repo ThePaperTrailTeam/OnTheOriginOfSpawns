@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:fox",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "fetch",
+					"chance": 0.3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "steal_drops",
+					"radius": 8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "fetch",
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "steal_drops",
+					"radius": 6
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "fetch",
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "steal_drops",
+					"radius": 4
+				}
+			]
+		}
+	]
+}

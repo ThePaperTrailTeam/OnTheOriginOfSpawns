@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:fox/brushtail",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "hot_biome",
+			"multiplier": 0.9
+		}
+	]
+}

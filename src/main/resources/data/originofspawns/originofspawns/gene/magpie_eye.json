@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:fox/fetcher",
+	"gains": [
+		{
+			"type": "item_search",
+			"multiplier": 2,
+			"prefer": "#originofspawns:valuables"
+		}
+	],
+	"downsides": [
+		{
+			"type": "steal_drops",
+			"radius": 12
+		}
+	]
+}

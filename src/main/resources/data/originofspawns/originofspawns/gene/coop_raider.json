@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:fox/snowdiver",
+	"sub_family": "originofspawns:fox/fetcher",
+	"gains": [
+		{
+			"type": "fetch_kills"
+		}
+	],
+	"downsides": [
+		{
+			"type": "hunt_mobs",
+			"mobs": "minecraft:chicken",
+			"range": 16
+		}
+	]
+}

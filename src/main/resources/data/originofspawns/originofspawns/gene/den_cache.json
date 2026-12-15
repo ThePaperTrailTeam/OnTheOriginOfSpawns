@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:fox/fetcher",
+	"sub_family": "originofspawns:fox/dusker",
+	"gains": [
+		{
+			"type": "den_cache"
+		}
+	],
+	"downsides": [
+		{
+			"type": "sleep_longer",
+			"hours": 2
+		}
+	]
+}

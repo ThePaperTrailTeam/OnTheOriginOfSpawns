@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:fox/brushtail",
+	"sub_family": "originofspawns:fox/dusker",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 3,
+			"idle_seconds": 0,
+			"when": "sleeping"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
