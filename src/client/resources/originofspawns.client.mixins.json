@@ -37,6 +37,7 @@
 		"PandaRendererMixin",
 		"PigRendererMixin",
 		"PolarBearRendererMixin",
+		"RabbitRendererMixin",
 		"RavagerRendererMixin",
 		"SheepRendererMixin",
 		"SheepWoolLayerMixin",
