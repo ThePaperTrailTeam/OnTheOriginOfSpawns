@@ -46,7 +46,7 @@ This script needs Pillow.
 import json
 import os
 
-from bred_marks import Box, Mark, noise100, put, ragged, scatter, soft, vary, write_species
+from bred_marks import Box, Mark, blob, noise100, put, ragged, scatter, soft, vary, write_species
 from PIL import Image
 
 from make_husk_marks import MODEL_DIR, paint_box, save_model
@@ -71,6 +71,8 @@ SAND = "#D8B878"
 GRAY = "#8E8478"
 BLEACH = "#FAF2E2"
 WORN = "#FAF0DC"
+# The pale patches of Sand Coat, lighter than the coat.
+SAND_PALE = "#F6E6C2"
 
 
 def flank(c, r):
@@ -265,19 +267,26 @@ def sand_pads():
 
 
 def sand_coat():
-    # Sand-colored patches that break the outline: round patches of sand
-    # color lie on the low rows of the sides, and some run over the edge
-    # onto the belly.
-    sand = Mark("#E6CFA0", alpha=215)
-    cells = []
-    for cc, cr, rc, rr in ((4, 7, 2.5, 2), (11, 9, 3, 2.2), (19, 6.5, 2.5, 1.8), (24, 9.5, 2, 2)):
-        for c in range(27):
-            for r in range(5, 11):
-                if ((c - cc) / rc) ** 2 + ((r - cr) / rr) ** 2 <= 1:
-                    cells += flank(c, r)
-    put(sand, cells)
-    near = [p for c in range(27) for r in range(5, 11) for p in flank(c, r)]
-    return [sand, soft(sand, near, 110, 3501, 75)]
+    # Sand-colored patches that break the outline: ragged patches of pale
+    # sand lie on the low rows of the sides, and some run over the edge onto
+    # the belly. Each patch has a darker ochre edge on its low side, as a
+    # shadow, so that the patches break the outline by value, not only by
+    # hue. The pale is lighter than the coat and keeps its tint.
+    sand = Mark(SAND_PALE, alpha=215)
+    ochre = Mark("#9A6E36", alpha=170)
+    cells = set()
+    for n, (cc, cr, rc, rr) in enumerate(((4, 7, 2.5, 1.8), (11, 8.5, 3, 2), (19, 6.5, 2.5, 1.6), (24, 9, 2, 1.8))):
+        cells |= {(c, r) for c, r in blob(cc, cr, rc, rr, 3510 + n) if 0 <= c < 27 and 5 <= r < 11}
+    for c, r in cells:
+        sand.put(flank(c, r), 215 + noise100(c, r, 3502) * 40 // 100)
+    for c, r in cells:
+        below = (c, r + 1)
+        if below not in cells and r + 1 < 11 and noise100(c, r, 3503) < 75:
+            ochre.put(flank(*below), 205 + noise100(c, r, 3504) * 50 // 100)
+        back = (c + 1, r)
+        if back not in cells and c + 1 < 27 and noise100(c, r, 3505) < 35:
+            ochre.put(flank(*back), 200)
+    return [sand, ochre]
 
 
 def dune_stride():
@@ -372,4 +381,4 @@ if __name__ == "__main__":
     # The bleached and the worn pale marks are lighter than the lightest
     # pixel of the camel, so that they read on its light coat.
     write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "camel genes", depth=0.5,
-                  keep=(BLEACH, WORN))
+                  keep=(BLEACH, WORN, SAND_PALE))
