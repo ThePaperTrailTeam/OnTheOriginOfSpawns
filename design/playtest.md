@@ -416,9 +416,9 @@ does not depend on one world generator.
 - Setup: a world of day 30 or more. The gamerule
   `originofspawns:mass_extinction` stays on. Kill a wither to force the
   trigger with its 25% chance, or play on until the random strike.
-- Steps: after the strike, play 10 days in the struck category.
+- Steps: after the strike, play 15 days in the struck category.
 - Notice: the chat message, the bare mobs, then new forms in the radiation.
-- Time: 3 hours.
+- Time: 5 hours.
 - Pass: a family reaches tier 3 in the radiation, and the World history
   tells the story in order.
 - Gametest: **Auto** (MassExtinctionTest, WorldHistoryTest).
@@ -724,7 +724,7 @@ server, as players use it.
 | P7.2 | Founders through a portal | 1 h | Auto |
 | P7.3 | An invasion | 1.5 h | Auto |
 | P7.4 | Drift in a quiet place | 30 min | Auto |
-| P7.5 | Mass extinction and radiation | 3 h | Auto |
+| P7.5 | Mass extinction and radiation | 5 h | Auto |
 | P8.1 | An arms race | 2 h | Auto, new |
 | P8.2 | Kin defend kin | 30 min | Part, new |
 | P8.3 | Bright mobs in quiet lands | 1 h | Auto, new |
