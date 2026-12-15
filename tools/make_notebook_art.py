@@ -331,16 +331,74 @@ FACE_LOOKS = {
     "zombified_piglin": {"crop": (1, 0, 8, 8)},
     "bogged": {"crop": "bottom8"},
     "breeze": {"crop": "center8"},
+    # The neutral species and the bosses.
+    # The armadillo shows its side, so that the plates of its shell read.
+    "armadillo": {"bones": ALL_BONES, "turn": -90, "crop": (2, 0, 16, 10)},
+    # The camel: the top of the long head, with the eyes and the snout.
+    "camel": {"crop": "top"},
+    # The fish show the head from the side, with the eye and the gill.
+    # The pale faces (the cod, the sulfur cube, the elder guardian) get a
+    # darker edge, as the goat does.
+    "cod": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 8, 6), "edge": True},
+    "salmon": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 8, 8)},
+    "tropical_fish": {"bones": ALL_BONES, "turn": 90, "crop": (0, 0, 8, 4)},
+    "pufferfish": {"bones": ALL_BONES},
+    "ender_dragon": {"crop": "center"},
+    # The horse: the same parts of the texture as the other horses.
+    "horse": {"compose": [(None, (8, 20, 4, 5), (2, 0)), (None, (3, 20, 2, 5), (0, 0)), (None, (15, 20, 2, 5), (6, 0)),
+                          (None, (5, 30, 4, 3), (2, 5)), (None, (4, 30, 1, 3), (1, 5)), (None, (9, 30, 1, 3), (6, 5))],
+              "size": (8, 8)},
+    "nautilus": {"bones": ALL_BONES, "turn": 90, "crop": (13, 9, 8, 8)},
+    # The parrot is small. Its whole side shows, so that the colors read.
+    "parrot": {"bones": ALL_BONES, "turn": -90},
+    # The sniffer: the side of the head, with the eye and the start of the
+    # beak.
+    "sniffer": {"bones": ALL_BONES, "turn": -90, "crop": (38, 12, 16, 16)},
+    "squid": {"bones": ALL_BONES, "crop": (2, 4, 8, 8)},
+    "strider": {"bones": ALL_BONES, "crop": (0, 0, 16, 16)},
+    "sulfur_cube": {"bones": ALL_BONES, "crop": "center", "edge": True},
+    "elder_guardian": {"edge": True},
+    # The rabbit: the face and the lower part of the ears, at 2 times.
+    "rabbit": {"crop": (0, 2, 5, 8)},
+    # The wither: the middle head, which is the largest.
+    "wither": {"crop": "center8"},
+    # The finch has no families, so it is not in the family folder. Its head
+    # is 3 texels, too small for a face, so the face is drawn by hand pixels
+    # with the colors of the finch spawn egg: the brown variant, the ground
+    # beak, and the eye ring.
+    "finch": {"grid": [
+        "................",
+        ".......oooo.....",
+        ".....oHHHhhkO...",
+        "....oHHhhshkkO..",
+        "...oHhhhkhskkKO.",
+        "...ohEErhhksKkO.",
+        "..gghEErhkkskKO.",
+        ".gggvhhhkkkwwKO.",
+        "TgggvuvhkkwewwO.",
+        ".GGGuuuvkwwewO..",
+        "..GGuUuuvwwewO..",
+        "...buUuuuvwwO...",
+        "....bvuuuvwO....",
+        ".....BBBBOO.....",
+        "................",
+        "................",
+    ]},
 }
+
+# The species with genes that have no family file.
+EXTRA_SPECIES = ("finch",)
 
 
 def species_ids():
-    return sorted(os.listdir(SPECIES_DIR))
+    return sorted(set(os.listdir(SPECIES_DIR)) | set(EXTRA_SPECIES))
 
 
 def face_view(preview, render3d, species):
     """Return the view of the face of a species, with one pixel for each texel."""
     look = FACE_LOOKS.get(species, {})
+    if "grid" in look:
+        return grid_face(look["grid"]), None
     preview.set_mob(species)
     if "compose" in look:
         return compose_face(preview, species, look), look.get("crop")
@@ -373,6 +431,17 @@ def face_view(preview, render3d, species):
             sy = min(view.height - 1, int((y + 0.5) * block))
             texels.putpixel((x, y), view.getpixel((sx, sy)))
     return texels, look.get("crop")
+
+
+def grid_face(grid):
+    """Return a face drawn by hand pixels, in the palette of the finch spawn egg."""
+    from make_finch_spawn_egg import PALETTE
+    image = Image.new("RGBA", (len(grid[0]), len(grid)), (0, 0, 0, 0))
+    for y, row in enumerate(grid):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                image.putpixel((x, y), PALETTE[ch] + (255,))
+    return image
 
 
 def compose_face(preview, species, look):
