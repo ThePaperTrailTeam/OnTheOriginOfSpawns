@@ -112,7 +112,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Tight Curl | Curler | `predator` | While it is rolled up, it takes 50% less damage after the vanilla cut | It stays rolled up two times as long | Shell: a dark seam where the bands meet |
 | Bristle Bands | Curler | `player` | A mob or a player that hits it while it is rolled up takes 2 damage | 10% less speed | Shell: stiff, pale hairs between the bands |
-| Quick Unroll | Curler, sub Scrubrunner | `predator` | It unrolls two times as fast, and then it has 30% more speed for 3 seconds | 10% less maximum health | Legs: pale lines down the legs |
+| Quick Unroll | Curler, sub Scrubrunner | `predator` | It has 30% more speed for 3 seconds after it unrolls | 10% less maximum health | Legs: pale lines down the legs |
 
 ### Denner genes
 
@@ -262,7 +262,7 @@ These genes and families need parts that the mod does not have yet.
 |---|---|
 | An armadillo region map, and the gene textures for each state | All visuals |
 | The time between two scute drops, more scutes from a brush, and a scute when a pup grows up | Shedders, Scrubrunners, Thick Bands, Quick Shed, Young Plates |
-| The damage while it is rolled up, the time it stays rolled up, the time to roll up, and the time to unroll | Curlers, Grubbers, Tight Curl, Quick Unroll |
+| The damage while it is rolled up, the time it stays rolled up, the time to roll up, and a speed after it unrolls | Curlers, Grubbers, Tight Curl, Quick Unroll |
 | A dig in the ground that drops the target of mobs, and a run to a dig block | Denners, Burrow Dig, Den Run |
 | New targets for the armadillo: silverfish and endermites | Grubbers, Bug Lick |
 | A Glowing aura on spiders | Spider Scent |
