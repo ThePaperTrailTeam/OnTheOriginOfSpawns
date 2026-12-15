@@ -39,6 +39,7 @@ import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.FarmlandBlock;
 
 /**
  * Tests the effects and the states of the villager genes.
@@ -100,7 +101,12 @@ public class VillagerEffectsTest {
 	public void aTillerGrowsCropsAndTheAnimalsAtItsWorkstation(GameTestHelper helper) {
 		var level = helper.getLevel();
 		Villager villager = villager(helper, new BlockPos(1, 1, 1), "test_villager_tiller");
-		helper.setBlock(new BlockPos(2, 0, 1), Blocks.FARMLAND);
+		// Wet farmland round the wheat makes each random tick likely to grow it.
+		for (int x = 1; x <= 3; x++) {
+			for (int z = 0; z <= 2; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.FARMLAND.defaultBlockState().setValue(FarmlandBlock.MOISTURE, 7));
+			}
+		}
 		helper.setBlock(new BlockPos(2, 1, 1), Blocks.WHEAT);
 		// A crop needs light to grow.
 		helper.setBlock(new BlockPos(2, 2, 1), Blocks.LIGHT);
