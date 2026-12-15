@@ -21,7 +21,8 @@ import net.minecraft.world.entity.Mob;
 /**
  * The fights of the bosses that are still on. A fight starts when a player hurts a boss. The boss wins the fight when
  * it lives and no player that hurt it is alive in 128 blocks for 60 seconds, or when it unloads or despawns. The death
- * of the boss ends the fight as a defeat.
+ * of the boss ends the fight as a defeat. When the server stops, each fight that is on goes into the data of its boss,
+ * and it goes on when the boss loads again.
  */
 public final class BossFights {
 	/** A player that hurt the boss counts as near in this many blocks. */
@@ -36,6 +37,17 @@ public final class BossFights {
 	}
 
 	private static final Map<Mob, Fight> ACTIVE = new IdentityHashMap<>();
+
+	/**
+	 * A fight in the data of its boss: the players that hurt the boss, and the ticks with none of them near.
+	 */
+	public record Saved(List<UUID> players, int away) {
+		public static final com.mojang.serialization.Codec<Saved> CODEC =
+				com.mojang.serialization.codecs.RecordCodecBuilder.create(instance -> instance.group(
+						net.minecraft.core.UUIDUtil.CODEC.listOf().fieldOf("players").forGetter(Saved::players),
+						com.mojang.serialization.Codec.INT.optionalFieldOf("away", 0).forGetter(Saved::away)
+				).apply(instance, Saved::new));
+	}
 
 	private BossFights() {
 	}
@@ -52,6 +64,13 @@ public final class BossFights {
 			}
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register(BossFights::onUnload);
+		ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+			if (entity instanceof Mob mob) {
+				restore(mob);
+			}
+		});
+		// The server saves the entities after this event, so each fight that is on goes into the save.
+		ServerLifecycleEvents.SERVER_STOPPING.register(server -> List.copyOf(ACTIVE.keySet()).forEach(BossFights::store));
 		ServerLifecycleEvents.SERVER_STOPPED.register(server -> ACTIVE.clear());
 	}
 
@@ -109,8 +128,42 @@ public final class BossFights {
 		}
 	}
 
-	private static void onUnload(Entity entity, ServerLevel level) {
+	/**
+	 * Puts the fight of the boss into its data, for the stop of the server. The unload of the boss then does not end the
+	 * fight.
+	 */
+	public static void store(Mob mob) {
+		Fight fight = ACTIVE.get(mob);
+		if (fight != null && mob.isAlive()) {
+			mob.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT,
+					new Saved(List.copyOf(fight.players), fight.away));
+		}
+	}
+
+	/**
+	 * Gives a boss that loads its fight back from its data.
+	 */
+	public static void restore(Mob mob) {
+		Saved saved = mob.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT);
+		if (saved == null) {
+			return;
+		}
+		mob.removeAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT);
+		Fight fight = ACTIVE.computeIfAbsent(mob, ignored -> new Fight());
+		fight.players.addAll(saved.players());
+		fight.away = saved.away();
+	}
+
+	/**
+	 * Ends or keeps the fight of a boss that unloads. The world calls it. A test calls it too.
+	 */
+	public static void onUnload(Entity entity, ServerLevel level) {
 		if (entity instanceof Mob mob && ACTIVE.containsKey(mob)) {
+			// A boss with its fight in its data unloads for the stop of the server. Its fight goes on after the start.
+			if (mob.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT)) {
+				ACTIVE.remove(mob);
+				return;
+			}
 			// A removed entity is not alive, so the health tells a death from a despawn.
 			if (mob.getRemovalReason() == Entity.RemovalReason.KILLED || mob.isDeadOrDying()) {
 				ACTIVE.remove(mob);

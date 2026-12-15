@@ -435,6 +435,13 @@ public final class ModAttachments {
 			builder -> builder.persistent(net.minecraft.core.UUIDUtil.CODEC));
 
 	/**
+	 * The fight of a boss that is on when the server stops. The boss gets its fight back when it loads again.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.BossFights.Saved> BOSS_FIGHT =
+			AttachmentRegistry.create(OriginOfSpawns.id("boss_fight"),
+					builder -> builder.persistent(io.github.stivengjekaj.originofspawns.evolution.BossFights.Saved.CODEC));
+
+	/**
 	 * The damage multiplier of the projectiles of a horseman after a horseman of its trap died.
 	 */
 	public static final AttachmentType<Float> SHOT_BOOST = AttachmentRegistry.create(OriginOfSpawns.id("shot_boost"));

@@ -237,6 +237,47 @@ public class LineageTest {
 	}
 
 	@GameTest
+	public void aFightThatIsOnGoesOnAfterARestartOfTheServer(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Lineage lineage = Lineage.get(level.getServer());
+		var player = PlayerPerksTest.player(helper);
+		WitherBoss wither = spawnWither(helper);
+		wither.hurtServer(level, level.damageSources().playerAttack(player), 1.0F);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.BossFights.fighters(wither).contains(player.getUUID()),
+				"the fight is on");
+		// The stop of the server puts the fight into the data of the boss, and then the boss unloads.
+		io.github.stivengjekaj.originofspawns.evolution.BossFights.store(wither);
+		var saved = wither.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT);
+		helper.assertTrue(saved != null && saved.players().contains(player.getUUID()), "the boss keeps its fight");
+		var encoded = io.github.stivengjekaj.originofspawns.evolution.BossFights.Saved.CODEC
+				.encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, saved).getOrThrow();
+		var decoded = io.github.stivengjekaj.originofspawns.evolution.BossFights.Saved.CODEC
+				.parse(net.minecraft.nbt.NbtOps.INSTANCE, encoded).getOrThrow();
+		helper.assertValueEqual(decoded, saved, "the fight goes through the save");
+		// The unload at the stop keeps the fight, and it is not a win of the boss.
+		io.github.stivengjekaj.originofspawns.evolution.BossFights.onUnload(wither, level);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.BossFights.fighters(wither).isEmpty(),
+				"the fight leaves the world with the boss");
+		helper.assertFalse(lineage.bossesOf(player.getUUID()).contains(Identifier.withDefaultNamespace("wither")),
+				"the unload at the stop is not a win of the boss");
+		wither.discard();
+		// The boss loads again with its data after the start of the server.
+		WitherBoss again = EntityTypes.WITHER.create(level, EntitySpawnReason.LOAD);
+		again.setNoAi(true);
+		again.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT, decoded);
+		again.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(2, 1, 2))), 0.0F, 0.0F);
+		level.addFreshEntity(again);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.BossFights.fighters(again)
+				.contains(player.getUUID()), "the fight goes on with the same player");
+		helper.assertFalse(again.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.BOSS_FIGHT),
+				"the saved fight is used one time");
+		// The end of the test: the boss leaves with no fight, so that it gives no win to the lineage of the world.
+		io.github.stivengjekaj.originofspawns.evolution.BossFights.endByDefeat(again);
+		again.discard();
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aGeneAgainstTheStrongestPressureOfTheFeedersIsTheMostLikely(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
 		var registry = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
