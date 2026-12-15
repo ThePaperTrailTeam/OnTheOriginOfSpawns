@@ -29,6 +29,13 @@ public final class Poster {
 	static final Color FRAME = new Color(0x6F4D1B);
 	static final Color PLATE_FRAME = new Color(0x9C795A);
 	private static final int[] ROW_TOPS = {180, 610};
+	/**
+	 * The top of the caption: in the middle of the space between the plates of the second row (they end at y 1020)
+	 * and the inner frame line (it starts at y 1054).
+	 */
+	public static final int CAPTION_Y = 1027;
+	/** The top of the inner frame line at the bottom. */
+	public static final int INNER_FRAME_BOTTOM = HEIGHT - 24 - 2;
 	private static final String OTHER_FACE = "/assets/originofspawns/textures/gui/notebook/face/other_mod.png";
 
 	private Poster() {
@@ -61,7 +68,7 @@ public final class Poster {
 		}
 		String caption = shown.size() == 1 ? "Plate I. The species that changed the most."
 				: "Plate I. The " + words(shown.size()) + " species that changed the most.";
-		PixelFont.drawCentered(graphics, caption, WIDTH / 2, 1040, 3, INK);
+		PixelFont.drawCentered(graphics, caption, WIDTH / 2, CAPTION_Y, 3, INK);
 		graphics.dispose();
 		return image;
 	}

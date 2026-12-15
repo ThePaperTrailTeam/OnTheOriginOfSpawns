@@ -196,4 +196,30 @@ public class ExportTest {
 		}
 		return component.getSiblings().stream().anyMatch(ExportTest::hasClick);
 	}
+
+	@GameTest
+	public void theCaptionKeepsOffTheFrame(GameTestHelper helper) {
+		List<ExportData.SpeciesEntry> ten = new java.util.ArrayList<>();
+		for (int i = 0; i < 10; i++) {
+			String family = i == 3 ? "Dreadnought Wingspan family, temperate, local" : "Stalkers, hot";
+			ten.add(new ExportData.SpeciesEntry(Identifier.withDefaultNamespace("zombie"), "Zombies", Optional.empty(),
+					10.0F - i, "Fuse Hiss, 61%", family));
+		}
+		BufferedImage poster = Poster.draw("Test", 0, 10, ten);
+		int frame = 0x6F4D1B;
+		int ink = 0x3B2A1A;
+		boolean captionInk = false;
+		for (int x = 30; x < Poster.WIDTH - 30; x++) {
+			for (int y = Poster.INNER_FRAME_BOTTOM; y < Poster.INNER_FRAME_BOTTOM + 2; y++) {
+				helper.assertValueEqual(poster.getRGB(x, y) & 0xFFFFFF, frame, "the inner frame line at " + x + ", " + y);
+			}
+			for (int y = Poster.CAPTION_Y; y < Poster.CAPTION_Y + 21; y++) {
+				captionInk |= (poster.getRGB(x, y) & 0xFFFFFF) == ink;
+			}
+		}
+		helper.assertTrue(captionInk, "the caption is in its place");
+		helper.assertTrue(Poster.CAPTION_Y > 610 + Poster.PLATE_HEIGHT
+				&& Poster.CAPTION_Y + 21 < Poster.INNER_FRAME_BOTTOM, "the caption is between the plates and the frame");
+		helper.succeed();
+	}
 }
