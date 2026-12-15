@@ -290,6 +290,10 @@ The states for `when` are:
 | `in_river` | The mob is in a river biome |
 | `in_ocean` | The mob is in an ocean biome |
 | `still_water` | The mob is in water that does not flow |
+| `near_coral` | A coral block, a coral, or a coral fan is in 8 blocks of the mob |
+| `away_from_coral` | No coral is in 8 blocks of the mob |
+| `over_sand` | Sand, gravel, or mud is under the mob, in 3 blocks |
+| `mixed_school` | 3 or more other fish of the tag `#originofspawns:fish` are in the radius of the effect |
 | `river_school` | The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect |
 
 #### Hits
@@ -1118,10 +1122,21 @@ follows a player with its food.
 | `climb_water` | `blocks` | Each second, the mob in water swims up the column of water above it, as far as this many blocks |
 | `breach` | `height`, `distance`, `cooldown_seconds` (`4`) | When a mob that targets it is in 16 blocks, the mob in water leaps out of the water, `height` blocks up and `distance` blocks ahead, one time each cooldown |
 | `big_spawn` | `chance` | A salmon that spawns in a natural way is large with the chance |
+| `fish_colors` | `base` (none), `pattern` (none), `from_coral` (`false`) | Sets the dye colors of a tropical fish when it spawns. Each field takes one dye color or a list, and the fish takes one of the list. With `from_coral`, the base color comes from the nearest coral in 8 blocks: tube blue, brain pink, bubble purple, fire red, and horn yellow. The first gene that sets a color wins |
+| `first_hit_shield` | `multiplier`, `hunters` | The first hit of each hunter of the list does this many times its damage |
+| `bluff` | `chance`, `hunters`, `seconds` (`30`) | When a hunter of the list first targets the mob, it gives up with the chance, and it does not target the mob for the seconds |
+| `shake_off` | `seconds` | When something hurts the mob, the attacker loses it as target and does not target it for the seconds |
+| `fin_flare` | `radius` (`2`), `chance`, `hunters`, `seconds` (`3`) | Each second, each hunter of the list in the radius that targets the mob loses it with the chance, for the seconds |
+| `follow_mobs` | `radius`, `mobs` | The mob moves to the nearest mob of the list in the radius, and stays in 3 blocks of it |
+| `remove_effect_aura` | `effect`, `radius` (`3`), `interval_seconds` (`5`) | Each interval, the mobs and the players in the radius lose the status effect |
+| `coral_home` | `radius` (`16`) | The mob remembers the coral nearest to its spawn, and it swims back when it is farther than the radius |
 | `flop_to_water` | `radius` (`6`), `blocks` (`1`), `interval_seconds` (`1`) | Out of water, the mob jumps toward the nearest water in the radius, one time each interval |
 
 A fish in a bucket keeps its genes. A salmon with the gene `originofspawns:run_red`
-shows the visual `originofspawns:run_red_ocean` in place of it in an ocean. The entity tag `#originofspawns:fish_hunters`
+shows the visual `originofspawns:run_red_ocean` in place of it in an ocean. The marks
+of a tropical fish go on its base texture, under its pattern. The entity tags
+`#originofspawns:cleaner_clients` and `#originofspawns:cleaner_hosts` hold the mobs
+that a cleaner fish heals and follows. The entity tag `#originofspawns:fish_hunters`
 holds the axolotl and the fox, and `#originofspawns:fish` holds the cod, the
 salmon, the tropical fish, and the pufferfish.
 
