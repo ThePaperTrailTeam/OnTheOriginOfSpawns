@@ -131,17 +131,18 @@ def grave_bond():
 
 
 def grave_bond_model():
-    # A thin, dark leather strap goes round the muzzle, with thin cheek
+    # A thin strap of worn, pale leather goes round the muzzle, lighter than
+    # the dark green head so that it reads by value, with thin cheek
     # straps up the sides of the head, and one small, dull green charm hangs
     # under the muzzle. On the bone head, the snout is from x -2 to 2, y -11
     # to -6, and z -7 to -2. The head is from x -3 to 3 and z -2 to 5.
     im = model_image(32, 16)
 
     def leather(f, x, y):
-        return "#4A3422" if (x + y) % 4 == 0 else "#2A1C12"
+        return "#6E5236" if (x + 2 * y) % 5 == 0 else "#A88A62"
     paint_box(im, 0, 0, 4, 5, 1, leather)
     paint_box(im, 12, 0, 0, 5, 1, leather)
-    paint_box(im, 20, 0, 1, 1, 1, lambda f, x, y: "#5A7A4A")
+    paint_box(im, 20, 0, 1, 1, 1, lambda f, x, y: "#8CB070")
     parts = [{"bone": "head", "uv": [0, 0], "from": [-2, -11, -5], "size": [4, 5, 1], "inflate": 0.2},
              {"bone": "head", "uv": [12, 0], "from": [3.05, -11, -1.5], "size": [0, 5, 1]},
              {"bone": "head", "uv": [12, 0], "from": [-3.05, -11, -1.5], "size": [0, 5, 1]},
