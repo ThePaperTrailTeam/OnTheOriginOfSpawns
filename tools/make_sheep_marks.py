@@ -372,15 +372,6 @@ def bellwether():
     return [vary(band, 0.35, 8992), vary(soft_edge, 0.35, 8993)]
 
 
-def roman_nose_model():
-    # The arched nose stands out of the face: a bump, 2x3x1, on the middle
-    # columns of rows 0 to 2 of the face. On the bone head, -y is up, the
-    # face is at z -6, from x -3 to 3 and y -4 to 2. The bump uses the face
-    # of the sheep under it, with the dark ridge, so it keeps the skin.
-    save_model_mob("roman_nose_bump", [
-        {"bone": "head", "uv": [9, 7], "from": [-1, -3.5, -6.9], "size": [2, 3, 1]}])
-
-
 def early_lamb_model():
     # The pale, pink muzzle of a lamb stands out a little under the nose: a
     # soft muzzle, 2x2x1, on rows 4 and 5 of the face. Its front is pink,
@@ -407,7 +398,6 @@ GENES = {
 }
 
 MODEL_GENES = {
-    "roman_nose": (roman_nose_model, "roman_nose_bump"),
     "early_lamb": (early_lamb_model, "early_lamb_muzzle"),
 }
 
