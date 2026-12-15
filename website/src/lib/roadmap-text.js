@@ -94,10 +94,10 @@ export const NEXT = [
       {
         title: "The end game",
         text: "Who leads the race, the players or the mobs? The Red Queen meter in the notebook tells you. If one side leads too long, selection changes to help the other side. The wither and the ender dragon read the pools of the whole world, and a complete species in your notebook opens the last perks.",
-        example: "In a world where the players fight with fire, the dragon spawns with its fire gene.",
+        example: "In a world where the players fight with bows, the dragon spawns with Arrow Scales.",
       },
     ],
-    facts: ["The Red Queen meter shows who leads the arms race of the world", "in a world where the players fight with fire, the dragon spawns with its fire gene", "opens the last perk tier"],
+    facts: ["The Red Queen meter shows who leads the arms race of the world", "in a world where the players fight with bows, the dragon spawns with Arrow Scales", "opens the last perk tier"],
   },
   {
     key: "Milestone 12",
