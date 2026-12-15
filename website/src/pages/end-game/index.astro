@@ -1,0 +1,267 @@
+---
+// The end game, as a player meets it: bosses that read the world, the
+// Lineage chapter, the complete notebook and the last perk tier, the Red
+// Queen meter, and lineage mode with the Family Tree. The numbers come from
+// the Java constants, the data files, and the language file through
+// site.json. The pictures come from the game.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const e = site.endGame;
+const q = e.queen;
+const ms = e.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const shot = (f) => url(`shots/endgame/${f}.jpg`);
+const lastTier = e.lastTier.map((id) => site.player.perks.find((p) => p.id === id)).filter(Boolean);
+const boss = Object.fromEntries(e.bosses.map((b) => [b.id, b]));
+const fill = (text, ...parts) => parts.reduce((s, p, i) => s.replace(`%${i + 1}$s`, p), text);
+---
+<Layout title="The end game" description="Bosses that read your world, the complete notebook and the last perk tier, the Red Queen meter, and lineage mode in On the Origin of Spawns.">
+  <PageHeader eyebrow="The world" title="The end game">
+    The bosses read your world and come back with an answer. The notebook rewards a full study. A meter shows who leads the race, and in lineage mode your death is not the end.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <ol class="route" aria-label="The end game, part by part">
+      <li><a href="#bosses"><span class="n">1</span>Bosses</a></li>
+      <li><a href="#complete"><span class="n">2</span>The complete notebook</a></li>
+      <li><a href="#red-queen"><span class="n">3</span>The Red Queen</a></li>
+      <li><a href="#lineage-mode"><span class="n">4</span>Lineage mode</a></li>
+    </ol>
+
+    <section class="part" id="bosses">
+      <h2>1. Bosses that read the world</h2>
+      <div class="prose wide">
+        <p>The {e.bosses.length} bosses are the <a href={url("mobs/wither/")}>wither</a>, the <a href={url("mobs/ender_dragon/")}>ender dragon</a>, the <a href={url("mobs/warden/")}>warden</a>, and the <a href={url("mobs/elder_guardian/")}>elder guardian</a>. Each boss has a <strong>line</strong>.</p>
+        <ul>
+          <li>Each defeat of a boss raises the level of its line by 1, to level {boss.wither?.maxLevel ?? 5} at most. A boss spawns with as many genes as its level. A fight that the boss wins does not change the level.</li>
+          <li>The genes of the line come from the mobs that feed the boss. A gene that counters the strongest pressure on these mobs is more likely.</li>
+          <li>The game rule <code>originofspawns:boss_lineage</code> turns the lines off.</li>
+        </ul>
+      </div>
+      <figure class="plate full">
+        <img src={shot("endgame-wither")} alt="A wither over soul sand. The boss bar names its genes, with the world gene last in gold, and the chat says that most deaths come from arrows" width="1280" height="720" loading="lazy" />
+        <figcaption><span class="no">Fig. 1.</span> A wither of level 2. The bar names its 2 genes of the line and, in gold, its world gene. The chat gives the cause.</figcaption>
+      </figure>
+
+      <div class="two second" id="world-gene">
+        <div class="prose">
+          <h3>The world gene</h3>
+          <p>When a <strong>wither</strong> or an <strong>ender dragon</strong> spawns, it reads the deaths of all the mobs of the world in the last {e.worldGeneDays} days. It finds the way that killed the most mobs, and it takes the gene of its list that counters it. This is the <strong>world gene</strong>. It comes on top of the genes of the line.</p>
+          <ul>
+            <li>Each player in {e.messageRange} blocks gets a message with the cause, for example: "{fill(e.messages.wither, "from arrows", "Early Armor")}"</li>
+            <li>The boss bar names the genes of the boss. The world gene shows last, in gold. With more than 3 genes, the bar shows "+" and the number of the other genes. The mob info panel shows all of them.</li>
+            <li>A boss that already has the gene from its line takes the gene of the next way.</li>
+          </ul>
+          <p><strong>No world gene comes when:</strong></p>
+          <ul>
+            <li>the world has fewer than {e.worldGeneMinDeaths} deaths of these kinds in the last {e.worldGeneDays} days,</li>
+            <li>the dragon is the first dragon of the world, or</li>
+            <li>the game rule <code>originofspawns:boss_world_gene</code> is off. It is on by default, and it works apart from <code>boss_lineage</code>.</li>
+          </ul>
+          <p>The warden and the elder guardian guard one place, so they do not read the world. They keep only the genes of their line.</p>
+        </div>
+        <div class="prose">
+          <h3>What the boss answers</h3>
+          <p>If you burn, shoot, or blast most of your mobs, the next boss comes ready for it. Change how you fight, and the answer changes with you.</p>
+          <table class="causes">
+            <thead><tr><th>Most deaths come</th><th>The wither takes</th><th>The dragon takes</th></tr></thead>
+            <tbody>
+              {e.causes.wither.map((c) => {
+                const d = e.causes.ender_dragon.find((x) => x.pressure === c.pressure);
+                return <tr><td>{c.cause}</td><td>{c.genes.join(", ")}</td><td>{d ? d.genes.join(", ") : "nothing"}</td></tr>;
+              })}
+              {e.causes.ender_dragon.filter((d) => !e.causes.wither.some((c) => c.pressure === d.pressure)).map((d) => (
+                <tr><td>{d.cause}</td><td>nothing</td><td>{d.genes.join(", ")}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two second" id="lineage-chapter">
+        <div class="prose">
+          <h3>The Lineage chapter</h3>
+          <p>The notebook keeps each boss fight that you took part in. You take part when you hurt the boss, or when you are in {e.witnessRange} blocks at its defeat.</p>
+          <ul>
+            <li>Each boss has its own tab. The tab shows the level of the line and the genes of the next boss.</li>
+            <li>Each fight shows its day, the level, the genes of the boss, and its family.</li>
+            <li>The world gene has the word "world", with the cause.</li>
+            <li>Each fight shows whether the boss fell or won.</li>
+          </ul>
+          <p>A boss wins when it lives and no player that hurt it is in {e.fightRange} blocks for {e.fightAwaySeconds} seconds.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-lineage")} alt="The Lineage chapter of the notebook with the fights of the wither" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 2.</span> The Lineage chapter: 3 withers fell, and the fourth won.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="complete">
+      <h2>2. The complete notebook</h2>
+      <div class="two">
+        <div class="prose">
+          <p>Record all the families and all the genes of one species to <strong>complete</strong> it:</p>
+          <ul>
+            <li>all its major families,</li>
+            <li>all its minor families and hybrids, and</li>
+            <li>all its genes.</li>
+          </ul>
+          <p>A family that you only saw does not count. Kill or study a mob of the family to record it. See <a href={url("notebook/")}>the notebook</a>.</p>
+          <p>A complete species gets a <strong>gold frame</strong> on its page and the word "Complete". If a data pack adds genes later, the frame goes until you record them.</p>
+          <p>The first complete species gives the advancement <strong>{e.advancement.title}</strong> and opens the <strong>last perk tier</strong> for good.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-species-complete")} alt="The species page of the spider with a gold frame and the word Complete" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 3.</span> A complete species: the spider.</figcaption>
+        </figure>
+      </div>
+
+      <div class="two second" id="last-tier">
+        <div class="prose">
+          <h3>The last perk tier</h3>
+          <p>The {lastTier.length} perks of the last tier take a slot, as the other <a href={url("player/#perks")}>perks</a> do. The Darwin offers never hold them. Pick one from the list under "Last tier" on the perk page.</p>
+          <table class="causes">
+            <thead><tr><th>Perk</th><th>XP</th><th>Gain</th><th>Cost</th></tr></thead>
+            <tbody>
+              {lastTier.map((p) => <tr><td><strong>{p.name}</strong></td><td>{p.xp}</td><td>{p.gain}</td><td>{p.cost}</td></tr>)}
+            </tbody>
+          </table>
+          <p>The Lamarck school pays no XP. Each perk grows to full strength with play, as the other perks do. Natural Philosopher has no number, so it acts in full at once. These perks have no pair, so you can have all 3.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-player-perks")} alt="The perk page of the notebook with the last tier open" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 4.</span> The perk page with the last tier open.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="red-queen">
+      <h2>3. The Red Queen meter</h2>
+      <blockquote class="quote">{q.quote}<cite>{q.quoteSource}</cite></blockquote>
+      <div class="two">
+        <div class="prose">
+          <p>The meter is one value for the world, from <strong>-100</strong> (the mobs lead) to <strong>+100</strong> (the players lead). At each dawn, it looks at the last {q.days} days and moves {q.step}% of the way to the new value.</p>
+          <p><strong>The players gain</strong> with:</p>
+          <ul>
+            <li>kills of strong mobs, as a share of all your kills. A mob of a tier 2 family counts 1, and a mob of a tier 3 family counts 2.</li>
+            <li>perks. The meter takes the mean of the filled slots of the active players, out of {q.perkDivisor}.</li>
+          </ul>
+          <p><strong>The mobs gain</strong> with:</p>
+          <ul>
+            <li>counter genes: the share of the genes that counter the way you kill the most.</li>
+            <li>the deaths of players to mobs.</li>
+          </ul>
+          <p>The kills and the counter genes count more than the perks and the deaths. Only players with {q.activeHours} hour of play or more in the {q.days} days count. With no active player, the meter falls back toward 0.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-red-queen")} alt="The Red Queen tab of the World chapter: a balance scale and a chart of 30 days" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 5.</span> The Red Queen tab of the World chapter. The mobs led first, and now the players lead.</figcaption>
+        </figure>
+      </div>
+
+      <div class="two second">
+        <div class="prose">
+          <h3>Who leads</h3>
+          <ul>
+            <li><strong>The mobs lead</strong> after {q.streak} dawns in a row at -{q.start} or less. Selection gets {q.weaker}% weaker in all pools, so the mobs adapt more slowly. This ends when the meter rises over -{q.end}.</li>
+            <li><strong>The players lead</strong> after {q.streak} dawns in a row at +{q.start} or more. Selection gets {q.stronger}% stronger in all pools, so the mobs adapt faster. This ends when the meter falls under +{q.end}.</li>
+          </ul>
+          <p>All players get a message when a state starts or ends: "{q.messages[1]}"</p>
+          <p>The race never ends. When you lead, the mobs catch up faster. When they lead, they slow down.</p>
+          <h3>In the notebook</h3>
+          <p>The <a href={url("notebook/")}>World chapter</a> has a Red Queen tab. It shows the meter as a scale, the state, the 4 values, your main damage, and a chart of the last {q.historyDays} days. The Contents page shows a small scale.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-contents")} alt="The Contents page of the notebook with a small balance scale" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 6.</span> The Contents page with the small scale.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="lineage-mode">
+      <h2>4. Lineage mode</h2>
+      <div class="two">
+        <div class="prose">
+          <p>The host turns lineage mode on at the first start of a world, on the last page of the first start screens. The choice does not change later, and it is the same for all players. The default is off.</p>
+          <p><strong>When you die, you go on as your own offspring.</strong></p>
+          <ul>
+            <li>You keep your notebook and all your knowledge, your family, your inherited gene, and your school.</li>
+            <li>You keep half of your perks, rounded down, at random. Each kept perk keeps its slot.</li>
+            <li>A kept perk with a pair changes into the other perk of its pair, with a chance of {e.mutationChance}%. For the Lamarck school, a changed perk starts to grow again.</li>
+            <li>You lose your second family, your epigenetic buff, and your parked perks.</li>
+            <li>You start again with no items. Your items drop where you died, also with <code>keepInventory</code>.</li>
+          </ul>
+          <p><strong>The lineage ends</strong> when you die with no perk to pass on.</p>
+          <ul>
+            <li>In a hardcore world, a death does not end the game while your lineage goes on. The end of the lineage ends the game.</li>
+            <li>In other worlds, a new lineage starts. You pick a new inherited gene and a new school.</li>
+          </ul>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-family-tree")} alt="The Family Tree tab of the Breeding chapter with 3 generations" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 7.</span> The Family Tree: 3 generations of one lineage.</figcaption>
+        </figure>
+      </div>
+
+      <div class="two second" id="family-tree">
+        <div class="prose">
+          <h3>The Family Tree</h3>
+          <p>The Breeding chapter has a <strong>Family Tree</strong> tab. Each generation has a number: "Alex", "Alex II", "Alex III". A new lineage adds its number: "Alex (lineage 2) II".</p>
+          <p>Select a generation to see:</p>
+          <ul>
+            <li>its day of birth and its days of life,</li>
+            <li>its inherited family and its tier,</li>
+            <li>its perks at death, with a mark on each perk that changed,</li>
+            <li>its cause of death, and the family of the mob that killed it.</li>
+          </ul>
+          <p>A line joins each generation to the next, with the perks that went on.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("book-family-tree-generation")} alt="One generation of the Family Tree with its perks and its cause of death" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 8.</span> Generation II: one perk changed into its pair, and a zombie of the Ambushers family killed it.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="advancements">
+      <h2>Advancement</h2>
+      <ul class="advs">
+        <li><strong>{e.advancement.title}</strong><span>{e.advancement.description}</span></li>
+      </ul>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .route { list-style: none; padding: 0; margin: var(--s-5) 0 var(--s-2); display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-6); font-family: var(--font-caps); }
+  .route a { display: inline-flex; align-items: center; gap: var(--s-2); }
+  .route .n { display: inline-grid; place-items: center; width: 1.8em; height: 1.8em; border: 1px solid var(--border-strong); border-radius: 50%; }
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .second { margin-top: var(--s-7); }
+  .prose.wide { max-width: var(--measure); }
+  .prose li + li { margin-top: var(--s-2); }
+  .prose h3 + p { margin-top: var(--s-2); }
+  .prose h3:not(:first-child) { margin-top: var(--s-5); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .plate.full { margin-top: var(--s-6); }
+  .quote { margin: 0 0 var(--s-5); font-style: italic; max-width: var(--measure); }
+  .quote cite { display: block; margin-top: var(--s-1); font-style: normal; font-size: 0.9em; color: var(--muted, inherit); }
+  .causes { border-collapse: collapse; margin: var(--s-4) 0 var(--s-2); width: 100%; }
+  .causes th, .causes td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  .advs { list-style: none; padding: 0; display: grid; gap: var(--s-2); max-width: var(--measure); }
+  .advs li { display: grid; grid-template-columns: 22em 1fr; gap: var(--s-3); margin: 0; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    .advs li { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  }
+</style>
