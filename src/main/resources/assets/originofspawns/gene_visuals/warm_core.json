@@ -15,6 +15,13 @@
 				"texture": "originofspawns:textures/gene_marks/warm_core_1.png",
 				"tint": "#F08848"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/warm_core_2.png",
+				"tint": "#F8B868"
+			}
 		}
 	]
 }

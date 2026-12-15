@@ -60,6 +60,8 @@ def face(c, r):
 
 
 GLOW = "#F08848"
+# The bright core of the cracks of Warm Core.
+EMBER = "#F8B868"
 
 
 def flank(c, r):
@@ -124,15 +126,48 @@ def trail_blazer():
 
 def warm_core():
     # Its body stays red out of lava and does not turn purple: the body and
-    # the legs have a warm red tint, so the cold texture stays red.
+    # the legs have a warm red tint, so the cold texture stays red. The tint
+    # changes the hue only, on purpose.
     red = Mark("#B8302E", alpha=120, order=-1)
     put(red, BODY.cells() + [p for b in LEGS for p in b.cells()])
-    # A warm glow shows through the skin on rows 8 and 9 of the sides,
-    # behind the flecks of Fungus Rush. It is lighter than the skin, so that
-    # it reads in value.
-    glow = Mark(GLOW, alpha=200)
-    put(glow, [p for c in range(3, 16) for r in (8, 9) if noise100(c, r, 2201) < 70 for p in flank(c, r)])
-    return [red, glow]
+    # A warm glow shows through cracks in the skin of the sides, behind the
+    # flecks of Fungus Rush. The cracks run down and wander, as cracks in
+    # cooling lava, and they are lighter than the skin, so that they read in
+    # value. Each crack has a bright core and a softer glow beside it.
+    core = Mark(EMBER, alpha=225)
+    halo = Mark(GLOW, alpha=110)
+    cells = set()
+    # The bristles hang over the high rows of the sides, so the cracks are
+    # on the low rows.
+    for n, start in enumerate((2, 5, 8, 11, 14)):
+        c = start + noise100(n, 0, 2202) % 2
+        r = 8 + noise100(n, 1, 2203) % 2
+        for step in range(4 + noise100(n, 2, 2204) % 4):
+            if 0 <= c < 16 and r < 14:
+                cells.add((c, r))
+            r += 1
+            turn = noise100(n, step, 2205)
+            c += -1 if turn < 30 else 1 if turn > 70 else 0
+    for c, r in cells:
+        core.put(flank(c, r), 215 + noise100(c, r, 2206) * 40 // 100)
+    for c, r in cells:
+        for dc in (-1, 1):
+            q = (c + dc, r)
+            if q not in cells and 0 <= q[0] < 16 and noise100(q[0], r, 2207) < 50:
+                halo.put(flank(*q), 200 + noise100(q[0], r, 2208) * 40 // 100)
+    # Two cracks on the back face, in the same way.
+    x0, y0, w, h = BODY.faces["back"]
+    for n, start in enumerate((4, 11)):
+        c, r = start, 5 + noise100(n, 7, 2209) % 3
+        for step in range(5 + noise100(n, 8, 2210) % 3):
+            if 0 <= c < w and r < h:
+                core.put((x0 + c, y0 + r), 215 + noise100(c, r, 2211) * 40 // 100)
+                if noise100(c, r, 2212) < 50 and c + 1 < w:
+                    halo.put((x0 + c + 1, y0 + r), 210)
+            r += 1
+            turn = noise100(n, step, 2213)
+            c += -1 if turn < 30 else 1 if turn > 70 else 0
+    return [red, halo, core]
 
 
 def soul_warmth():
@@ -303,4 +338,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "strider genes", depth=0.5,
-                  keep=(ORANGE, "#7ACCD8", "#8AD8A0", "#F8ECDC", GLOW, "#B8B0B4"))
+                  keep=(ORANGE, "#7ACCD8", "#8AD8A0", "#F8ECDC", GLOW, EMBER, "#B8B0B4"))
