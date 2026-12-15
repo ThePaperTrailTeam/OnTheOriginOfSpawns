@@ -1,0 +1,6 @@
+{
+	"species": "minecraft:snow_golem",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:pair_a",
+	"mutation_rate": 0
+}

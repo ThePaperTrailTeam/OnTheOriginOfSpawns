@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
@@ -243,7 +244,28 @@ public final class Evolution {
 						pools.frequency(species, category, id)));
 			}
 		}
-		return new CarriedGenes(genes, FamilyResult.of(tagged));
+		return new CarriedGenes(genes, FamilyResult.of(tagged, new FamilyResult.Rules(
+				twoPerFamily(registry, mob.getType(), tagged), Optional.empty())));
+	}
+
+	/**
+	 * Returns true when each family of the carried genes has at most 2 genes for the species.
+	 * A species with 10 genes has 2 genes in each family, and its pure rule is different.
+	 */
+	private static boolean twoPerFamily(Registry<Gene> registry, EntityType<?> type,
+			List<FamilyResult.TaggedGene> tagged) {
+		Map<Identifier, Integer> counts = new HashMap<>();
+		for (Gene gene : registry) {
+			if (gene.carriedBy(type)) {
+				counts.merge(gene.family(), 1, Integer::sum);
+			}
+		}
+		for (FamilyResult.TaggedGene gene : tagged) {
+			if (counts.getOrDefault(gene.family(), 0) > 2) {
+				return false;
+			}
+		}
+		return !tagged.isEmpty();
 	}
 
 	public static void rollGenes(Mob mob, ServerLevel level) {

@@ -8,6 +8,7 @@ import com.mojang.serialization.JsonOps;
 
 import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
+import io.github.stivengjekaj.originofspawns.evolution.Evolution;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult.Kind;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult.TaggedGene;
@@ -21,6 +22,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.monster.Giant;
 
 public class FamilyTest {
@@ -154,6 +156,21 @@ public class FamilyTest {
 				FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.4F), gene(A, 0.3F), gene(B, 0.2F)), bonusB),
 				new FamilyResult(Kind.PURE, Optional.of(A), Optional.empty()),
 				"the bonus does not stop a pure family");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void carriedGenesOfATwoPerFamilySpeciesUseItsPureRule(GameTestHelper helper) {
+		SnowGolem golem = helper.spawnWithNoFreeWill(EntityTypes.SNOW_GOLEM, new BlockPos(2, 1, 2));
+
+		CarriedGenes pair = Evolution.carry(helper.getLevel(), golem, List.of(id("test_pair_a"), id("test_pair_a_2")));
+		helper.assertValueEqual(pair.family(),
+				new FamilyResult(Kind.PURE, Optional.of(id("pair_a")), Optional.empty()),
+				"two genes of a family with 2 genes are pure");
+		CarriedGenes big = Evolution.carry(helper.getLevel(), golem, List.of(id("test_big_a"), id("test_big_a_2")));
+		helper.assertValueEqual(big.family(),
+				new FamilyResult(Kind.MAJOR, Optional.of(id("big_a")), Optional.empty()),
+				"two genes of a family with 3 genes are a major alone");
 		helper.succeed();
 	}
 
