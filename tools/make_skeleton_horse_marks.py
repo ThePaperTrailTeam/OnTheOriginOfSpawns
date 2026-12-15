@@ -495,8 +495,10 @@ def bone_dodge():
 def bone_dodge_model():
     # A short, stiff mane: a row of short, stiff spikes of bone stand up
     # along the front of the mane.
-    mane_strands("bone_dodge_spikes", lambda f, x, y: "#F4F0E4" if y == 0 else "#B8B0A0",
-                 [(-1, y, 5) for y in (-10, -7, -4, -1, 2, 5)], size=(2, 3, 1), turn=-120)
+    # Each spike is dark at its base, where it leaves the neck, and pale at
+    # its tip, so that the row reads by value against the pale neck bones.
+    mane_strands("bone_dodge_spikes", lambda f, x, y: "#5E564C" if y == 0 else "#9A9284" if y == 1 else "#F4F0E4",
+                 [(-0.5, y, 5) for y in (-10, -7.5, -5, -2.5, 0, 2.5, 5)], size=(1, 4, 1), turn=-120)
 
 
 # The tail.
