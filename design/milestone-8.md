@@ -77,7 +77,7 @@ off, and a parasite moves through the crowded mob farm.
 | Spider | Eye Shine | The purple eyes of an enderman: players that look at it hear the enderman stare |
 | Chicken | Cat Spots | The spots of a cat. Creepers and phantoms keep away from it, as they do from cats |
 | Bat | Phantom Wing | The look and the cry of a phantom. Cats scare it, as they scare phantoms |
-| Rabbit | Fox Ears | The ears of a fox. Wolves do not hunt it |
+| Rabbit | Cat Ears | The pointed ears and the face mask of a cat. Wolves and foxes do not hunt it, as they do not hunt cats |
 
 - A mimic gene counters `unreached`: a player that runs from the mimic does
   not kill it.
