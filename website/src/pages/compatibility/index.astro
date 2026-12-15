@@ -1,0 +1,143 @@
+---
+// The mods that On the Origin of Spawns works with, and what each one shows.
+// The versions come from gradle.properties through site.json: the
+// compatibility run of the project starts the game with these builds.
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Status from "../../components/Status.astro";
+import site from "../../data/site.json";
+import { url } from "../../lib/site.js";
+
+const s = site.sharing;
+const ms = s.milestone;
+const status = ms?.done ? "released" : "development";
+const statusLabel = ms?.done ? undefined : `${ms?.key}, in development`;
+const shot = (f) => url(`shots/sharing/${f}.jpg`);
+---
+<Layout title="Compatibility" description="The mods that work with On the Origin of Spawns: Jade, REI, Mod Menu, AppleSkin, Iris, Sodium, Lithium, and Serene Seasons. EMI and Fabric Seasons are not supported yet.">
+  <PageHeader eyebrow="Mods" title="Compatibility">
+    On the Origin of Spawns works with the most used mods of Fabric packs. None of them is needed. When one is present, the mod uses it.
+  </PageHeader>
+
+  <div class="page container">
+    <div class="row"><Status status={status} text={statusLabel} /><span class="muted small">{ms?.title}</span></div>
+
+    <section class="part" id="list">
+      <h2>At a glance</h2>
+      <table class="grid">
+        <thead><tr><th>Mod</th><th>What you get</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><a href="#jade">Jade</a></td><td>The mob info of the mod in the Jade panel.</td><td>Supported</td></tr>
+          <tr><td><a href="#rei">REI</a></td><td>The sequencer, the lab, and an info page for each item.</td><td>Supported</td></tr>
+          <tr><td><a href="#mod-menu">Mod Menu</a></td><td>The options screen of the mod.</td><td>Supported</td></tr>
+          <tr><td><a href="#appleskin">AppleSkin</a></td><td>The real food values of the food perks.</td><td>Supported</td></tr>
+          <tr><td><a href="#iris">Iris</a></td><td>The mob info key moves from I to J.</td><td>Supported</td></tr>
+          <tr><td>Sodium, Lithium</td><td>Nothing to see. The mod runs with them.</td><td>Supported</td></tr>
+          <tr><td><a href={url("seasons/#seasons")}>Serene Seasons</a></td><td>The season adds pressure to evolution.</td><td>Supported</td></tr>
+          <tr><td><a href="#not-yet">EMI</a></td><td>No build for Minecraft {s.minecraft}.</td><td><strong>Not supported yet</strong></td></tr>
+          <tr><td><a href="#not-yet">Fabric Seasons</a></td><td>No build for Minecraft {s.minecraft}.</td><td><strong>Not supported yet</strong></td></tr>
+        </tbody>
+      </table>
+      <p class="muted small">Each supported mod is tested in one game with all the others, on Minecraft {s.minecraft}.</p>
+    </section>
+
+    <section class="part" id="jade">
+      <h2>Jade</h2>
+      <div class="two">
+        <div class="prose">
+          <p>With Jade, the mob info of this mod shows in the Jade panel, under the health of the mob: the family, the genes, the parasite, and the world gene of a boss. The own panel of the mod does not show a mob while Jade is present.</p>
+          <ul>
+            <li>The <a href={url("notebook/")}>mob info mode</a> still applies: off, with the notebook in the hand, or always.</li>
+            <li>The Jade settings have the row "Origin of Spawns: mob info" to turn it off.</li>
+          </ul>
+        </div>
+        <figure class="plate">
+          <img src={shot("compat-jade")} alt="The Jade panel over a zombie with its family and its genes" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 1.</span> A zombie in the Jade panel.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="rei">
+      <h2>Roughly Enough Items (REI)</h2>
+      <div class="two">
+        <div class="prose">
+          <p>REI shows the crafting recipes of the mod, and adds:</p>
+          <ul>
+            <li>a page for the <strong>sequencer</strong>, and 2 pages for the <strong>lab</strong>: Revive and Restore. They show what goes in and what comes out.</li>
+            <li>an info page for each item of the mod.</li>
+          </ul>
+          <p>The pages only show. They do not move items for you. See <a href={url("fossils/#sequencer")}>the sequencer and the lab</a>.</p>
+        </div>
+        <figure class="plate">
+          <img src={shot("compat-rei")} alt="The REI page of the sequencer" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 2.</span> The sequencer in REI.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="mod-menu">
+      <h2>Mod Menu</h2>
+      <div class="two">
+        <div class="prose">
+          <p>Mod Menu gives the mod a button that opens its options screen:</p>
+          <ul>
+            <li><strong>{s.options.mobInfo}:</strong> {s.options.mobInfoValues.join(", ")}.</li>
+            <li><strong>{s.options.scope}:</strong> {s.options.scopeValues.join(" or ")}. {s.options.scopeNote} See <a href={url("seasons/#pool-scope")}>the pool scope</a>. On a server, the file of the server sets it, so the row is gray.</li>
+          </ul>
+        </div>
+        <figure class="plate">
+          <img src={shot("compat-options")} alt="The options screen of the mod with the mob info mode and the pool scope" width="854" height="480" loading="lazy" />
+          <figcaption><span class="no">Fig. 3.</span> The options screen from Mod Menu.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="part" id="appleskin">
+      <h2>AppleSkin</h2>
+      <div class="prose wide">
+        <p>Some <a href={url("player/#perks")}>perks</a> change the food that you get: Carnivore, Ruminant, Tough stomach, and others. With AppleSkin, its tooltip and its hunger bar show the food that you really get with your perks, not the vanilla value.</p>
+      </div>
+    </section>
+
+    <section class="part" id="iris">
+      <h2>Iris and the J key</h2>
+      <div class="prose wide">
+        <p>The key "{s.mobInfoKey}" changes the mode of the mob info panel. Its default is <kbd>I</kbd>. Iris also uses <kbd>I</kbd>, so with Iris the default of this mod is <kbd>J</kbd>.</p>
+        <p>You can set another key in Options, Controls, Key Binds.</p>
+      </div>
+    </section>
+
+    <section class="part" id="not-yet">
+      <h2>Not supported yet</h2>
+      <div class="prose wide">
+        <ul>
+          <li><strong>EMI</strong> has no build for Minecraft {s.minecraft}. The mod has no EMI plugin. Use REI.</li>
+          <li><strong>Fabric Seasons</strong> has no build for Minecraft {s.minecraft}. The mod has no support for it. Use <a href={url("seasons/#seasons")}>Serene Seasons</a>.</li>
+        </ul>
+        <p>When these mods get a build for this version of the game, support can come in a later release.</p>
+      </div>
+    </section>
+
+    <section class="part" id="other-mobs">
+      <h2>Mobs of other mods</h2>
+      <div class="prose wide">
+        <p>A mob of another mod gets no genes, no parasite, and no kin group. A <a href={url("data-packs/")}>data pack</a> can give it genes: then it gets a gene pool and joins kin groups. The export shows such a species with a gray face.</p>
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<style>
+  .part { padding: var(--s-6) 0; border-top: 1px solid var(--line); }
+  .part h2 { margin-bottom: var(--s-4); }
+  .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+  .prose.wide { max-width: var(--measure); }
+  .prose li + li { margin-top: var(--s-2); }
+  .plate img { display: block; width: 100%; height: auto; }
+  .grid { border-collapse: collapse; margin: var(--s-4) 0 var(--s-2); width: 100%; }
+  .grid th, .grid td { text-align: left; padding: var(--s-2) var(--s-3); border-bottom: 1px solid var(--line); vertical-align: top; }
+  @media (max-width: 860px) {
+    .two { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  }
+</style>
