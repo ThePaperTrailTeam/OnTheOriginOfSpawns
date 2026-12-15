@@ -146,7 +146,7 @@ The visual column gives the region and the mark.
 | Thirstbite | Parcher | `in_water` | Each hit takes 1 food point from the player and heals the husk by 1 | Water and rain do 1 damage each 3 seconds | Teeth: long and yellow |
 | Desiccate | Parcher | `alone` | Players in 4 blocks get Hunger, renewed each 2 seconds | It glows, so players see it through walls | Skin: flakes that fall as particles |
 | Salt Crust | Parcher, sub Mummy | `in_water` | It does not convert to a zombie in water | 50% less speed in water | Body: white salt crystals |
-| Mirage Water | Parcher | `contact` | Players in 12 blocks see a false pool of water at its feet, and the husk is 50% harder to see | 10% less maximum health | Feet: a wet shimmer |
+| Mirage Water | Parcher | `contact` | Players 7 to 24 blocks away see a false pool of water at its feet. The pool vanishes when a player comes near. The husk is 50% harder to see | 10% less maximum health | Feet: a wet shimmer |
 | Dust Lung | Parcher | `cold` | When it dies, it leaves a cloud of Hunger, 3 blocks wide | 4 less maximum health | Chest: a sunken, dusty ribcage |
 
 ## Display and parasite genes
@@ -169,7 +169,30 @@ The visual column gives the region and the mark.
 | Signal Fire | It can make smoke again after 30 seconds |
 | Sandling | Baby husks spawn only through this gene |
 | Salt Crust | It stops the vanilla conversion of a husk to a zombie in water |
-| Mirage Water | The false water is a client effect. It is not a block |
+| Mirage Water | See "Mirage Water" under this table |
+
+### Mirage Water
+
+The false water is a mirage: a player sees it from far, and it vanishes as
+the player comes near. It is a client effect only. It is not a block, it
+holds no water, and the server sends nothing for it.
+
+| Item | Value |
+|---|---|
+| When | In the day (sky light 12 or more at the husk), and when the husk stands on a block of the tags `#minecraft:sand` or `#minecraft:terracotta`, or on sandstone. Not in rain, not in water |
+| Full view | A player 10 to 24 blocks from the husk sees the pool at its full look |
+| Fade | From 10 blocks down to 7 blocks, the pool fades out: its alpha goes from the full value to 0, in a straight line |
+| Gone | In 7 blocks, the player sees no pool. Over 24 blocks, the player sees no pool, so far husks cost nothing to draw |
+| Each player | Each client uses the distance of its own player. One player can see the pool while a near player sees none |
+| Shape | A flat disc, 3 blocks wide, at the feet of the husk, 0.05 blocks over the top of the ground. It follows the husk. It does not go over the edge of a block that is 1 block lower, so it does not hang in the air |
+| Look | The vanilla still water texture, tinted with the water color of the biome, mixed 50% with the sky color of that moment, so it looks like the sky in water. Alpha 0.6 in the middle, down to 0 at the edge |
+| Shimmer | The alpha waves by 0.15 up and down, one wave each 2 seconds. The texture moves slowly, as still water does. A thin band, 0.5 blocks wide, at the far side of the disc from the player is 30% brighter, like a hot shine |
+| Walls | The pool draws with the normal depth test. A wall hides it |
+| Light | The pool gives no light and casts no shadow |
+| Option | The client option "Mob info: Off" does not hide it. It is a part of the gene |
+
+- The husk stays 50% translucent at all times, as now.
+- The mark of the gene on the texture stays: "Feet: a wet shimmer".
 
 ### Limits of the first version
 
