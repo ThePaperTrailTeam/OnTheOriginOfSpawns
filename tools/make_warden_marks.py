@@ -29,6 +29,9 @@ Each gene keeps to its own zone:
 Only the soul glows, as the design says: Double Boom and Wide Boom.
 This script needs Pillow.
 """
+import json
+import os
+
 from PIL import Image
 
 from bred_marks import Box, Mark, blob, noise100, put, vary, write_species
@@ -338,5 +341,27 @@ MODELS = {
 KEEP = (PALE, DARK, CYAN, SCULK, STONE, "#C8C8C0", "#4A6A74")
 
 
+def write_glow_masks():
+    """Name the glow mask of Deep Pulse in its visual.
+
+    The dark patches of Deep Pulse cover the glowing spots of the warden.
+    Its first pattern, deep_pulse_0.png, has the pixels of the patches, so
+    it is the glow mask too: the game clears the spot glow there. The key
+    goes after "region_map", as the game files keep it.
+    """
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        "../src/main/resources/assets/originofspawns/gene_visuals/deep_pulse.json")
+    with open(path) as f:
+        visual = json.load(f)
+    ordered = {"region_map": visual.pop("region_map"),
+               "glow_mask": "originofspawns:textures/gene_marks/deep_pulse_0.png"}
+    visual.pop("glow_mask", None)
+    ordered.update(visual)
+    with open(path, "w") as f:
+        json.dump(ordered, f, indent="\t")
+        f.write("\n")
+
+
 if __name__ == "__main__":
     write_species(GENES, MODELS, REGION_MAP, TEXTURES, "warden genes", depth=0.5, keep=KEEP)
+    write_glow_masks()
