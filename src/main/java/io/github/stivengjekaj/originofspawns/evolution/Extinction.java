@@ -57,7 +57,8 @@ public final class Extinction {
 	 */
 	public static Result onPlayerKill(ServerLevel level, Mob mob, long day) {
 		MinecraftServer server = level.getServer();
-		if (!enabled(server) || NeutralMobs.outsidePool(mob) || !hasGenes(server, mob.getType())) {
+		if (!enabled(server) || NeutralMobs.outsidePool(mob) || NeutralMobs.borrowsPool(mob)
+				|| !hasGenes(server, mob.getType())) {
 			return Result.IGNORED;
 		}
 		Extinctions.Key key = new Extinctions.Key(BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),

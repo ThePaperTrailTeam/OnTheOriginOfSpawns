@@ -65,6 +65,26 @@ public final class NeutralMobs {
 		return entity.getType().builtInRegistryHolder().is(NO_POOL);
 	}
 
+	/**
+	 * Returns the species whose pool the mob uses. A zombie villager uses the pool of the villager. Other mobs use the
+	 * pool of their own species.
+	 */
+	public static net.minecraft.resources.Identifier poolSpecies(net.minecraft.world.entity.EntityType<?> type) {
+		if (type == net.minecraft.world.entity.EntityTypes.ZOMBIE_VILLAGER) {
+			return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(net.minecraft.world.entity.EntityTypes.VILLAGER);
+		}
+		return net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type);
+	}
+
+	/**
+	 * Returns true if the mob uses the pool of another species. Its death, its kills, and its life do not count in
+	 * that pool, and it does not change its genes toward that pool.
+	 */
+	public static boolean borrowsPool(Entity entity) {
+		return !poolSpecies(entity.getType()).equals(
+				net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()));
+	}
+
 	public static boolean outsidePool(Entity entity) {
 		return isTame(entity) || hasNoPool(entity) || entity.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PEDIGREE)
 				|| isNeutralFighter(entity) && entity instanceof IronGolem golem && golem.isPlayerCreated();

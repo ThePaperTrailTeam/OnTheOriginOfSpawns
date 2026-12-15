@@ -237,7 +237,7 @@ public final class Evolution {
 	 */
 	public static CarriedGenes carry(ServerLevel level, Mob mob, List<Identifier> genes) {
 		Registry<Gene> registry = level.registryAccess().lookupOrThrow(ModRegistries.GENE);
-		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+		Identifier species = NeutralMobs.poolSpecies(mob.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
 		GenePools pools = GenePools.get(level.getServer());
 		List<FamilyResult.TaggedGene> tagged = new ArrayList<>();
@@ -301,7 +301,7 @@ public final class Evolution {
 
 	public static void rollGenes(Mob mob, ServerLevel level) {
 		Registry<Gene> registry = level.registryAccess().lookupOrThrow(ModRegistries.GENE);
-		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
+		Identifier species = NeutralMobs.poolSpecies(mob.getType());
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
 		GenePools pools = GenePools.get(level.getServer());
 
@@ -373,7 +373,7 @@ public final class Evolution {
 		Lineage.bossOf(level.getServer(), mob.getType()).ifPresent(boss -> Lineage.onDefeat(mob, level, boss));
 		GeneCombat.onDeath(mob, level, source);
 		// The death of a tame mob does not count in the pool.
-		if (NeutralMobs.outsidePool(mob)) {
+		if (NeutralMobs.outsidePool(mob) || NeutralMobs.borrowsPool(mob)) {
 			return;
 		}
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType());
@@ -417,7 +417,7 @@ public final class Evolution {
 			killer.setAttached(ModAttachments.LASER_READY, true);
 		}
 		// The kill of a tame mob does not count in the pool.
-		if (NeutralMobs.outsidePool(killer)) {
+		if (NeutralMobs.outsidePool(killer) || NeutralMobs.borrowsPool(killer)) {
 			return;
 		}
 		CarriedGenes carried = killer.getAttached(ModAttachments.GENES);

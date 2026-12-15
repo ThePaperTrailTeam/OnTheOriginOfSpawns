@@ -86,7 +86,8 @@ public final class LivingEvolution {
 	 * player is near, and no player can see it.
 	 */
 	public static boolean canChange(Mob mob, ServerLevel level) {
-		if (!mob.isAlive() || mob.hasCustomName() || !mob.hasAttached(ModAttachments.GENES) || NeutralMobs.outsidePool(mob)) {
+		if (!mob.isAlive() || mob.hasCustomName() || !mob.hasAttached(ModAttachments.GENES) || NeutralMobs.outsidePool(mob)
+				|| NeutralMobs.borrowsPool(mob)) {
 			return false;
 		}
 		Long born = mob.getAttached(ModAttachments.BORN);

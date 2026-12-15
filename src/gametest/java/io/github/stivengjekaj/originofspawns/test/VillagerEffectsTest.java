@@ -1,9 +1,13 @@
 package io.github.stivengjekaj.originofspawns.test;
 
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
+import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
 import io.github.stivengjekaj.originofspawns.evolution.GeneFarm;
+import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.evolution.GeneVillager;
+import io.github.stivengjekaj.originofspawns.evolution.NeutralMobs;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -16,6 +20,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.StructureTags;
 import net.minecraft.server.level.ServerPlayer;
@@ -279,6 +284,28 @@ public class VillagerEffectsTest {
 		helper.assertFalse(GeneVillager.addSecondMapTarget(lucky, level, new ItemStack(Items.FILLED_MAP)),
 				"a map with no target gets no second target");
 		helper.assertTrue(hungry.isAlive(), "the hungry villager is there");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aZombieVillagerTakesItsGenesFromTheVillagerPool(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos pos = new BlockPos(3, 1, 3);
+		BiomeCategory category = BiomeCategory.of(level.getBiome(helper.absolutePos(pos)));
+		GenePools pools = GenePools.get(level.getServer());
+		Identifier gene = Identifier.fromNamespaceAndPath("originofspawns_test", "test_villager_guard");
+		pools.setFrequency(Identifier.withDefaultNamespace("villager"), category, gene, 1.0F);
+		ZombieVillager zombie = helper.spawnWithNoFreeWill(EntityTypes.ZOMBIE_VILLAGER, pos);
+		helper.assertTrue(zombie.getAttachedOrElse(ModAttachments.GENES, CarriedGenes.NONE).genes().contains(gene),
+				"the zombie villager rolls the gene of the villager pool");
+		helper.assertTrue(NeutralMobs.borrowsPool(zombie), "it uses the pool of the villager");
+		helper.assertValueEqual(NeutralMobs.poolSpecies(EntityTypes.ZOMBIE_VILLAGER), Identifier.withDefaultNamespace("villager"),
+				"the pool species");
+		zombie.kill(level);
+		helper.assertValueEqual(pools.frequency(Identifier.withDefaultNamespace("villager"), category, gene), 1.0F,
+				"its death does not count");
+		helper.assertValueEqual(pools.frequency(Identifier.withDefaultNamespace("zombie_villager"), category, gene), 0.0F,
+				"it has no pool of its own");
 		helper.succeed();
 	}
 }
