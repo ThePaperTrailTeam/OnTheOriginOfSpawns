@@ -484,7 +484,10 @@ public sealed interface GeneEffect {
 			Map.entry("egg_rate", EggRate.CODEC),
 			Map.entry("no_egg_near_young", NoEggNearYoung.CODEC),
 			Map.entry("egg_hatch", EggHatch.CODEC),
-			Map.entry("timed_drop", TimedDrop.CODEC)
+			Map.entry("timed_drop", TimedDrop.CODEC),
+			Map.entry("flee_flight", FleeFlight.CODEC),
+			Map.entry("no_flap", NoFlap.CODEC),
+			Map.entry("glide", Glide.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8388,6 +8391,49 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "timed_drop";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, it flies this many blocks up and away from the attacker. The largest height counts.
+	 * Flutterers: 1.5, 2, 3. Flap Escape: 3.
+	 */
+	record FleeFlight(float blocks) implements GeneEffect {
+		public static final MapCodec<FleeFlight> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 8.0F).fieldOf("blocks").forGetter(FleeFlight::blocks)
+		).apply(instance, FleeFlight::new));
+
+		@Override
+		public String type() {
+			return "flee_flight";
+		}
+	}
+
+	/**
+	 * A chicken does not flap its wings: it falls at the speed of other mobs. Heavy Shank.
+	 */
+	record NoFlap() implements GeneEffect {
+		public static final MapCodec<NoFlap> CODEC = MapCodec.unit(new NoFlap());
+
+		@Override
+		public String type() {
+			return "no_flap";
+		}
+	}
+
+	/**
+	 * A chicken falls slower by the fall multiplier, and it glides forward this many blocks for each block down. Long
+	 * Wing: 0.5 and 3.
+	 */
+	record Glide(float fallMultiplier, float forward) implements GeneEffect {
+		public static final MapCodec<Glide> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 1.0F).optionalFieldOf("fall_multiplier", 0.5F).forGetter(Glide::fallMultiplier),
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("forward", 3.0F).forGetter(Glide::forward)
+		).apply(instance, Glide::new));
+
+		@Override
+		public String type() {
+			return "glide";
 		}
 	}
 }

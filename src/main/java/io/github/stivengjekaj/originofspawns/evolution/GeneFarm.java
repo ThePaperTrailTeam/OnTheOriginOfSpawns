@@ -366,6 +366,9 @@ public final class GeneFarm {
 		}
 		GeneEffects.of(mob).filter(GeneEffect.PanicCall.class::isInstance).map(GeneEffect.PanicCall.class::cast)
 				.findFirst().ifPresent(call -> panicCall(mob, level, call));
+		GeneEffects.of(mob).filter(GeneEffect.FleeFlight.class::isInstance).map(GeneEffect.FleeFlight.class::cast)
+				.max(java.util.Comparator.comparingDouble(GeneEffect.FleeFlight::blocks))
+				.ifPresent(flight -> fleeFlight(mob, flight, source.getEntity()));
 	}
 
 	static void panicCall(Mob mob, ServerLevel level, GeneEffect.PanicCall call) {
@@ -846,5 +849,44 @@ public final class GeneFarm {
 		mob.setAttached(ModAttachments.DROPPED_AT, time);
 		mob.spawnAtLocation(level, new ItemStack(drop.item()));
 		return true;
+	}
+
+	/**
+	 * Sends the mob up by the blocks of its flee flight, and away from the attacker.
+	 */
+	public static void fleeFlight(Mob mob, GeneEffect.FleeFlight flight, net.minecraft.world.entity.Entity attacker) {
+		net.minecraft.world.phys.Vec3 away = attacker == null ? net.minecraft.world.phys.Vec3.ZERO
+				: mob.position().subtract(attacker.position()).multiply(1.0, 0.0, 1.0);
+		net.minecraft.world.phys.Vec3 push = away.lengthSqr() > 1.0E-6 ? away.normalize().scale(0.4) : net.minecraft.world.phys.Vec3.ZERO;
+		double up = Math.sqrt(2.0 * 0.08 * flight.blocks()) + 0.04;
+		mob.setDeltaMovement(push.x, up, push.z);
+		mob.needsSync = true;
+	}
+
+	/**
+	 * Changes the slow fall of a chicken with its flight genes. A chicken with no flap falls as other mobs. A gliding
+	 * chicken falls slower and moves forward.
+	 *
+	 * @param slowed the speed after the vanilla slow fall
+	 * @param before the speed before the vanilla slow fall
+	 */
+	public static net.minecraft.world.phys.Vec3 chickenFall(Mob chicken, net.minecraft.world.phys.Vec3 slowed,
+			net.minecraft.world.phys.Vec3 before) {
+		if (!chicken.hasAttached(ModAttachments.GENES)) {
+			return slowed;
+		}
+		if (GeneEffects.of(chicken).anyMatch(GeneEffect.NoFlap.class::isInstance)) {
+			return before;
+		}
+		var glide = GeneEffects.of(chicken).filter(GeneEffect.Glide.class::isInstance).map(GeneEffect.Glide.class::cast).findFirst();
+		if (glide.isEmpty()) {
+			return slowed;
+		}
+		double down = slowed.y * glide.get().fallMultiplier();
+		net.minecraft.world.phys.Vec3 facing = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, chicken.getYRot());
+		double forward = -down * glide.get().forward();
+		double along = slowed.x * facing.x + slowed.z * facing.z;
+		double add = Math.max(0.0, forward - along);
+		return new net.minecraft.world.phys.Vec3(slowed.x + facing.x * add, down, slowed.z + facing.z * add);
 	}
 }

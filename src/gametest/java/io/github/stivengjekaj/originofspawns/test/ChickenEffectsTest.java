@@ -80,4 +80,45 @@ public class ChickenEffectsTest {
 		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.timedDrop(plumer, level, drop), "no second feather now");
 		helper.succeed();
 	}
+
+	/**
+	 * Spawns a chicken that falls: it has AI with no goals, so it moves, and it has only the test genes.
+	 */
+	static Chicken faller(GameTestHelper helper, BlockPos pos, String... genes) {
+		Chicken chicken = helper.spawnWithNoFreeWill(EntityTypes.CHICKEN, pos);
+		HybridTest.clearGenes(helper.getLevel(), chicken);
+		chicken.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+				new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(java.util.Arrays.stream(genes)
+						.map(gene -> net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns_test", gene)).toList()));
+		chicken.setYRot(0.0F);
+		return chicken;
+	}
+
+	@GameTest
+	public void aFlutterFlierFliesUpWhenSomethingHurtsIt(GameTestHelper helper) {
+		Chicken chicken = chicken(helper, new BlockPos(2, 1, 2), "test_chicken_flap");
+		chicken.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(PlayerPerksTest.player(helper)), 1.0F);
+		helper.assertTrue(chicken.getDeltaMovement().y > 0.7, "the chicken flies up about 3 blocks: " + chicken.getDeltaMovement().y);
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 60)
+	public void aHeavyShankFallsFasterAndALongWingGlides(GameTestHelper helper) {
+		Chicken shank = faller(helper, new BlockPos(1, 8, 1), "test_chicken_shank");
+		Chicken wing = faller(helper, new BlockPos(1, 8, 4), "test_chicken_wing");
+		Chicken plain = faller(helper, new BlockPos(5, 8, 1));
+		var shankStart = shank.position();
+		var wingStart = wing.position();
+		var plainStart = plain.position();
+		helper.runAfterDelay(8, () -> {
+			double shankDrop = shankStart.y - shank.getY();
+			double wingDrop = wingStart.y - wing.getY();
+			double plainDrop = plainStart.y - plain.getY();
+			double wingForward = wing.position().subtract(wingStart).horizontalDistance();
+			helper.assertTrue(shankDrop > plainDrop + 0.5, "the heavy shank falls faster: " + shankDrop + " to " + plainDrop);
+			helper.assertTrue(wingDrop < plainDrop, "the long wing falls slower: " + wingDrop + " to " + plainDrop);
+			helper.assertTrue(wingForward > wingDrop, "the long wing glides forward: " + wingForward + " for " + wingDrop);
+			helper.succeed();
+		});
+	}
 }

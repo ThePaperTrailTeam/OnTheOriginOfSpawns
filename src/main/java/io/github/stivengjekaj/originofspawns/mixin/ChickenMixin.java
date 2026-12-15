@@ -5,6 +5,11 @@ import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.minecraft.world.entity.animal.chicken.Chicken;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+
+import net.minecraft.world.phys.Vec3;
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -45,5 +50,15 @@ public abstract class ChickenMixin {
 			chicken.eggTime = GeneFarm.eggTime(chicken, chicken.eggTime);
 		}
 		originofspawns$lastEggTime = chicken.eggTime;
+	}
+
+	/**
+	 * The flight genes change the slow fall of the chicken.
+	 */
+	@WrapOperation(method = "aiStep", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/world/entity/animal/chicken/Chicken;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V", ordinal = 0))
+	private void originofspawns$fall(Chicken chicken, Vec3 slowed, Operation<Void> original) {
+		original.call(chicken, chicken.level().isClientSide() ? slowed
+				: GeneFarm.chickenFall(chicken, slowed, chicken.getDeltaMovement()));
 	}
 }
