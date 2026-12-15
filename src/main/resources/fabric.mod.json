@@ -27,6 +27,9 @@
 		],
 		"modmenu": [
 			"io.github.stivengjekaj.originofspawns.client.compat.ModMenuPlugin"
+		],
+		"rei_client": [
+			"io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin"
 		]
 	},
 	"mixins": [
