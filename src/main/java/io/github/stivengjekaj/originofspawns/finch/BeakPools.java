@@ -122,6 +122,21 @@ public final class BeakPools extends SavedData {
 	}
 
 	/**
+	 * Returns the category pools that exist now: the one global pool under the key {@code null} is not here. Use
+	 * {@link #global()} for it.
+	 */
+	public Map<BiomeCategory, BeakShares> categories() {
+		return Map.copyOf(categories);
+	}
+
+	/**
+	 * Returns the one pool of the scope {@code global}, if the scope is global.
+	 */
+	public Optional<BeakShares> global() {
+		return global;
+	}
+
+	/**
 	 * Runs the daily work: each pool decays toward its start shares, and the category pools flow between neighbors.
 	 * The isle pools decay 3 times as strongly, and they have no flow.
 	 */

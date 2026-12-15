@@ -153,20 +153,37 @@
 		box.appendChild(tabs);
 		box.appendChild(plot);
 		var buttons = [];
+		// The beak pools of a category of the finch show under the gene chart of their category. Each isle has a tab.
+		var beaks = {};
 		species.pools.forEach(function (pool) {
-			var label = pool.place === "global" ? "All biomes" : pool.place.indexOf("local:") === 0 ? pool.name
-				: CATEGORY_NAMES[pool.category] || pool.name;
+			if (pool.beak === "category") {
+				beaks[pool.place.substring("beak:".length)] = pool;
+			}
+		});
+		function beaksOf(pool) {
+			if (pool.beak) {
+				return null;
+			}
+			return pool.place === "global" ? beaks.global : pool.place.indexOf("local:") === 0 ? null : beaks[pool.category];
+		}
+		species.pools.forEach(function (pool) {
+			if (pool.beak === "category") {
+				return;
+			}
+			var label = pool.beak === "isle" ? pool.name : pool.place === "global" ? "All biomes"
+				: pool.place.indexOf("local:") === 0 ? pool.name : CATEGORY_NAMES[pool.category] || pool.name;
 			var button = element("button", {type: "button"}, label);
 			button.addEventListener("click", function () {
 				buttons.forEach(function (other) { other.classList.remove("open"); });
 				button.classList.add("open");
-				showPool(plot, pool);
+				showPool(plot, pool, beaksOf(pool));
 			});
 			buttons.push(button);
 			tabs.appendChild(button);
-			if (pool.place === species.mainPool) {
+			var beakPool = beaksOf(pool);
+			if (pool.place === species.mainPool || (beakPool && beakPool.place === species.mainPool)) {
 				button.classList.add("open");
-				showPool(plot, pool);
+				showPool(plot, pool, beakPool);
 			}
 		});
 		box.appendChild(element("h2", {style: "margin-top: 16px"}, "Family tree"));
@@ -174,8 +191,15 @@
 		box.scrollIntoView({behavior: "smooth", block: "start"});
 	}
 
-	function showPool(plot, pool) {
+	function showPool(plot, pool, beakPool) {
 		plot.textContent = "";
+		drawPool(plot, pool);
+		if (beakPool) {
+			drawPool(plot, beakPool);
+		}
+	}
+
+	function drawPool(plot, pool) {
 		var place = pool.name.charAt(0).toUpperCase() + pool.name.slice(1);
 		plot.appendChild(element("p", {"class": "faded"}, place + ". Change score " + pool.score + "%."));
 		plot.appendChild(chart(pool.days, pool.genes.map(function (gene) {

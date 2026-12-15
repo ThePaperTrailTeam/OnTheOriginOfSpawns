@@ -246,4 +246,45 @@ public class ExportTest {
 				"only the whole name goes");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theBeakPoolsOfTheFinchAreInTheExport(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		// The finch has no genes, only beaks. A gene line of its own still makes a gene pool to check.
+		Identifier gene = Identifier.fromNamespaceAndPath("originofspawns_test", "export_finch_gene");
+		var cactus = ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.CACTUS);
+		var ground = ExportHistory.beakId(io.github.stivengjekaj.originofspawns.finch.Beak.GROUND);
+		ExportHistory history = new ExportHistory();
+		// The gene pool changes by 10%, the hot beak pool by 20%, and the isle beak pool by 40%.
+		history.sample(ExportHistory.FINCH, "hot", BiomeCategory.HOT, Map.of(gene, 0.3F), 0);
+		history.sample(ExportHistory.FINCH, "hot", BiomeCategory.HOT, Map.of(gene, 0.5F), 9);
+		history.sample(ExportHistory.FINCH, "beak:hot", BiomeCategory.HOT, Map.of(ground, 0.6F, cactus, 0.4F), 0);
+		history.sample(ExportHistory.FINCH, "beak:hot", BiomeCategory.HOT, Map.of(ground, 0.4F, cactus, 0.6F), 9);
+		String isle = "isle:cactus:galapagos_123_-456_0";
+		history.sample(ExportHistory.FINCH, isle, BiomeCategory.HOT, Map.of(ground, 0.7F, cactus, 0.3F), 2);
+		history.sample(ExportHistory.FINCH, isle, BiomeCategory.HOT, Map.of(ground, 0.3F, cactus, 0.7F), 9);
+		ExportData data = ExportData.snapshot(server, history, 9).build();
+		String json = data.json().toString();
+		helper.assertFalse(json.contains("123") || json.contains("galapagos_"), "the data holds no isle position");
+		var species = data.json().getAsJsonArray("species").get(0).getAsJsonObject();
+		helper.assertValueEqual(species.get("mainPool").getAsString(), "isle:1:cactus", "the isle pool is the main pool");
+		var pools = species.getAsJsonArray("pools");
+		boolean category = false;
+		boolean isleTab = false;
+		for (var element : pools) {
+			var pool = element.getAsJsonObject();
+			if (pool.has("beak") && pool.get("beak").getAsString().equals("category")) {
+				category = pool.get("place").getAsString().equals("beak:hot");
+			}
+			if (pool.has("beak") && pool.get("beak").getAsString().equals("isle")) {
+				isleTab = pool.get("name").getAsString().equals("Isle 1, cactus") && pool.get("isle").getAsInt() == 1;
+			}
+		}
+		helper.assertTrue(category, "the hot beak pool is in the data");
+		helper.assertTrue(isleTab, "the isle pool is in the data as Isle 1, cactus");
+		ExportData.SpeciesEntry entry = data.species().getFirst();
+		helper.assertValueEqual(entry.mainGene(), "Cactus Beak, 70%", "the poster shows the beak with the most rise");
+		helper.assertValueEqual(entry.mainFamily(), "", "a beak is in no family");
+		helper.succeed();
+	}
 }

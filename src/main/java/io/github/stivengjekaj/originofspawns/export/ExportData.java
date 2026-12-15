@@ -172,6 +172,12 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		if (line.place().equals("global")) {
 			return "all biomes";
 		}
+		if (line.place().equals(ExportHistory.BEAK_PLACE + "global")) {
+			return "beaks of all biomes";
+		}
+		if (line.place().startsWith(ExportHistory.BEAK_PLACE)) {
+			return "beaks of " + text(Extinction.biomes(line.category()));
+		}
 		if (line.place().startsWith("local:")) {
 			int id = Integer.parseInt(line.place().substring("local:".length()));
 			return LocalPools.get(server).byId(id).map(pool -> "local pool near " + pool.center().getX() + ", "
@@ -199,9 +205,13 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 				table.add(gene.getKey().identifier());
 				majors.put(gene.getKey().identifier(), gene.getValue().family());
 			}
-			// The main pool: the pool with the highest change score.
+			Map<String, Integer> isles = isleNumbers(entry.getValue());
+			// The main pool: the pool with the highest change score. A beak pool of the finch can be the main pool.
 			ExportHistory.Line main = null;
 			float best = -1.0F;
+			// The gene pool with the highest change score gives the main family.
+			ExportHistory.Line familyPool = null;
+			float familyBest = -1.0F;
 			JsonArray pools = new JsonArray();
 			for (ExportHistory.Line line : entry.getValue()) {
 				java.util.TreeMap<Long, Map<Identifier, Float>> samples = new java.util.TreeMap<>(line.samples());
@@ -213,7 +223,12 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 					best = score;
 					main = line;
 				}
-				pools.add(pool(line, samples, table, score, snapshot));
+				boolean beak = ExportHistory.isBeakPlace(line.place());
+				if (!beak && score > familyBest) {
+					familyBest = score;
+					familyPool = line;
+				}
+				pools.add(pool(line, samples, beak ? BEAK_TABLE : table, score, snapshot, isles));
 			}
 			if (main == null) {
 				continue;
@@ -221,13 +236,16 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 			java.util.TreeMap<Long, Map<Identifier, Float>> mainSamples = new java.util.TreeMap<>(main.samples());
 			Map<Identifier, Float> dayZero = mainSamples.firstEntry().getValue();
 			Map<Identifier, Float> now = mainSamples.lastEntry().getValue();
-			Optional<Identifier> mainGene = ChangeScore.mainGene(table, dayZero, now);
-			Optional<Identifier> mainFamily = ChangeScore.mainFamily(table, majors, now);
+			List<Identifier> mainTable = ExportHistory.isBeakPlace(main.place()) ? BEAK_TABLE : table;
+			Optional<Identifier> mainGene = ChangeScore.mainGene(mainTable, dayZero, now);
+			Map<Identifier, Float> familyNow = familyPool == null ? Map.of()
+					: new java.util.TreeMap<>(familyPool.samples()).lastEntry().getValue();
+			Optional<Identifier> mainFamily = ChangeScore.mainFamily(table, majors, familyNow);
 			String name = capital(text(Extinction.plural(id)));
-			String geneText = mainGene.map(gene -> text(MobInfo.geneName(gene)) + ", "
+			String geneText = mainGene.map(gene -> lineName(gene) + ", "
 					+ Math.round(now.getOrDefault(gene, 0.0F) * 100.0F) + "%").orElse("");
 			String familyName = mainFamily.map(ExportData::familyName).orElse("");
-			String familyText = familyName.isEmpty() ? "" : familyName + ", " + shortPlace(main);
+			String familyText = familyName.isEmpty() || familyPool == null ? "" : familyName + ", " + shortPlace(familyPool);
 			boolean ownFace = id.getNamespace().equals("minecraft") || id.getNamespace().equals("originofspawns");
 			Optional<String> face = ownFace ? Optional.of("/assets/originofspawns/textures/gui/notebook/face/"
 					+ id.getPath() + ".png") : Optional.empty();
@@ -237,7 +255,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 			one.addProperty("name", name);
 			one.addProperty("face", "faces/" + faceFile(id));
 			one.addProperty("score", Math.round(best * 10.0F) / 10.0F);
-			one.addProperty("mainPool", main.place());
+			one.addProperty("mainPool", publicPlace(main, isles));
 			one.addProperty("mainGene", geneText);
 			one.addProperty("mainFamily", familyText);
 			one.add("pools", pools);
@@ -278,13 +296,68 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		return id.getNamespace() + "_" + id.getPath().replace('/', '_') + ".png";
 	}
 
+	/** The beaks of the finch, in their order, as the ids of the beak samples. */
+	private static final List<Identifier> BEAK_TABLE = java.util.Arrays.stream(
+			io.github.stivengjekaj.originofspawns.finch.Beak.values()).map(ExportHistory::beakId).toList();
+
+	/**
+	 * Returns the name of a line of a chart: the name of a gene, or the name of a beak.
+	 */
+	private static String lineName(Identifier id) {
+		if (id.getNamespace().equals(io.github.stivengjekaj.originofspawns.OriginOfSpawns.MOD_ID)
+				&& id.getPath().startsWith("beak/")) {
+			return text(Component.translatable("beak.originofspawns." + id.getPath().substring("beak/".length())));
+		}
+		return text(MobInfo.geneName(id));
+	}
+
+	/**
+	 * Gives each isle line a number, from 1, in the order of its first sample, so that the data holds no position.
+	 */
+	static Map<String, Integer> isleNumbers(List<ExportHistory.Line> lines) {
+		List<ExportHistory.Line> isles = lines.stream()
+				.filter(line -> line.place().startsWith(ExportHistory.ISLE_PLACE) && !line.samples().isEmpty())
+				.sorted(Comparator.comparingLong((ExportHistory.Line line) -> java.util.Collections.min(
+						line.samples().keySet())).thenComparing(ExportHistory.Line::place)).toList();
+		Map<String, Integer> numbers = new HashMap<>();
+		for (int i = 0; i < isles.size(); i++) {
+			numbers.put(isles.get(i).place(), i + 1);
+		}
+		return numbers;
+	}
+
+	private static String isleKind(ExportHistory.Line line) {
+		String rest = line.place().substring(ExportHistory.ISLE_PLACE.length());
+		return rest.substring(0, rest.indexOf(':'));
+	}
+
+	/**
+	 * Returns the place of a pool for the data. An isle pool shows as "isle:<number>:<kind>", with no position.
+	 */
+	private static String publicPlace(ExportHistory.Line line, Map<String, Integer> isles) {
+		return line.place().startsWith(ExportHistory.ISLE_PLACE)
+				? ExportHistory.ISLE_PLACE + isles.get(line.place()) + ":" + isleKind(line) : line.place();
+	}
+
+	private static String isleName(ExportHistory.Line line, Map<String, Integer> isles) {
+		return "Isle " + isles.get(line.place()) + ", " + isleKind(line);
+	}
+
 	private static JsonObject pool(ExportHistory.Line line, java.util.TreeMap<Long, Map<Identifier, Float>> samples,
-			List<Identifier> table, float score, Snapshot snapshot) {
+			List<Identifier> table, float score, Snapshot snapshot, Map<String, Integer> isles) {
 		JsonObject pool = new JsonObject();
-		pool.addProperty("place", line.place());
+		pool.addProperty("place", publicPlace(line, isles));
 		pool.addProperty("category", line.category().getSerializedName());
 		pool.addProperty("name", line.place().startsWith("local:") ? snapshot.localNames().get(line.place())
+				: line.place().startsWith(ExportHistory.ISLE_PLACE) ? isleName(line, isles)
 				: placeName(line, null));
+		if (line.place().startsWith(ExportHistory.ISLE_PLACE)) {
+			pool.addProperty("beak", "isle");
+			pool.addProperty("isle", isles.get(line.place()));
+			pool.addProperty("kind", isleKind(line));
+		} else if (line.place().startsWith(ExportHistory.BEAK_PLACE)) {
+			pool.addProperty("beak", "category");
+		}
 		pool.addProperty("score", Math.round(score * 10.0F) / 10.0F);
 		JsonArray days = new JsonArray();
 		samples.keySet().forEach(days::add);
@@ -297,7 +370,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		for (int i = 0; i < top.size(); i++) {
 			Identifier gene = top.get(i);
 			JsonObject geneLine = new JsonObject();
-			geneLine.addProperty("gene", text(MobInfo.geneName(gene)));
+			geneLine.addProperty("gene", lineName(gene));
 			geneLine.addProperty("color", LINE_COLORS[i % LINE_COLORS.length]);
 			JsonArray values = new JsonArray();
 			samples.values().forEach(sample -> values.add(Math.round(sample.getOrDefault(gene, 0.0F) * 1000.0F) / 10.0F));

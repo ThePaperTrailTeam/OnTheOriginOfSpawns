@@ -16,6 +16,9 @@ import io.github.stivengjekaj.originofspawns.evolution.GenePools;
 import io.github.stivengjekaj.originofspawns.evolution.LocalPool;
 import io.github.stivengjekaj.originofspawns.evolution.LocalPools;
 import io.github.stivengjekaj.originofspawns.evolution.RedQueen;
+import io.github.stivengjekaj.originofspawns.finch.Beak;
+import io.github.stivengjekaj.originofspawns.finch.BeakPools;
+import io.github.stivengjekaj.originofspawns.finch.BeakShares;
 
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -191,6 +194,7 @@ public final class ExportHistory extends SavedData {
 		for (LocalPool local : LocalPools.get(server).pools()) {
 			sample(local.species(), "local:" + local.id(), local.category(), local.genes().frequencies(), day);
 		}
+		sampleBeaks(server, day);
 		RedQueen queen = RedQueen.get(server);
 		if (!queen.history().isEmpty()) {
 			meter.put(day, queen.meter());
@@ -208,6 +212,50 @@ public final class ExportHistory extends SavedData {
 		}
 		thin(day);
 		setDirty();
+	}
+
+	/** The species of the beak pools. */
+	public static final Identifier FINCH = OriginOfSpawns.id("finch");
+	/** The start of the place of a category beak pool: "beak:hot", or "beak:global" in the scope global. */
+	public static final String BEAK_PLACE = "beak:";
+	/** The start of the place of an isle beak pool: "isle:cactus:<isle id>". */
+	public static final String ISLE_PLACE = "isle:";
+
+	/**
+	 * Returns the id under which a sample keeps the share of a beak: {@code originofspawns:beak/<beak>}.
+	 */
+	public static Identifier beakId(Beak beak) {
+		return OriginOfSpawns.id("beak/" + beak.getSerializedName());
+	}
+
+	/**
+	 * Returns true if the place is a beak pool of the finch.
+	 */
+	public static boolean isBeakPlace(String place) {
+		return place.startsWith(BEAK_PLACE) || place.startsWith(ISLE_PLACE);
+	}
+
+	private static Map<Identifier, Float> shares(BeakShares shares) {
+		Map<Identifier, Float> map = new HashMap<>();
+		shares.asMap().forEach((beak, share) -> map.put(beakId(beak), share));
+		return map;
+	}
+
+	/**
+	 * Takes the sample of each beak pool of the finch: the category pools, or the one global pool, and the pool of
+	 * each isle. An isle line stays after the isle is gone.
+	 */
+	private void sampleBeaks(MinecraftServer server, long day) {
+		BeakPools beaks = BeakPools.get(server);
+		if (beaks.global().isPresent()) {
+			sample(FINCH, BEAK_PLACE + "global", BiomeCategory.TEMPERATE, shares(beaks.global().get()), day);
+		} else {
+			beaks.categories().forEach((category, shares) ->
+					sample(FINCH, BEAK_PLACE + category.getSerializedName(), category, shares(shares), day));
+		}
+		// The Galapagos isles lie in the warm ocean, so their lines have the category hot.
+		beaks.isles().forEach((id, isle) -> sample(FINCH, ISLE_PLACE + isle.kind().getSerializedName() + ":" + id,
+				BiomeCategory.HOT, shares(isle.shares()), day));
 	}
 
 	/**
