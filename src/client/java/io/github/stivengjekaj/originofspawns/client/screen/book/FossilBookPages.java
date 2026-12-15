@@ -158,35 +158,74 @@ public class FossilBookPages {
 		graphics.text(font, Component.translatable(KEYS + "species_title", ContentsPages.name(species)), x, y, BookArt.INK, false);
 		y += 12;
 		y = drawTimeLine(graphics, fossils, x, y, width) + 4;
-		int bottom = screen.contentBottom() - 32;
+		// The note takes the last 3 lines. The fossils and the lost families share the space above it, and each text
+		// that does not fit gives a line "and N more", so no text runs into the note.
+		int noteTop = screen.contentBottom() - 30;
+		List<FossilData> lost = new ArrayList<>(lostFamilies(fossils).values());
+		int lostReserve = lost.isEmpty() ? 0 : height(font, lostLine(lost.getFirst()), width, 3) + 2
+				+ (lost.size() > 1 ? LINE_HEIGHT : 0);
+		int shown = 0;
 		for (FossilData fossil : fossils) {
-			if (y > bottom - LINE_HEIGHT * 2) {
+			Component detail = detail(fossil);
+			int needed = LINE_HEIGHT + height(font, detail, width - 4, 2);
+			// A fossil that is not the last one keeps a line free for "and N more".
+			int more = shown < fossils.size() - 1 ? LINE_HEIGHT : 0;
+			if (y + needed + more > noteTop - lostReserve) {
 				break;
 			}
 			Component kind = fossil.kind() == FossilKind.BOUNDARY ? Component.translatable(KEYS + "entry.boundary") : family(fossil);
 			graphics.text(font, BookArt.fit(font, Component.translatable(KEYS + "entry", fossil.day(), place(fossil), kind)
 					.getString(), width), x, y, fossil.lost() ? BookArt.GOLD_INK : BookArt.INK, false);
 			y += LINE_HEIGHT;
-			Component detail = fossil.sequenced() ? genes(fossil) : Component.translatable(KEYS + "entry.unread");
-			if (fossil.lost()) {
-				detail = Component.translatable(KEYS + "entry.lost", detail);
-			} else if (fossil.kind() == FossilKind.LAST) {
-				detail = Component.translatable(KEYS + "entry.last");
-			}
 			y = BookArt.wrapped(graphics, font, detail, x + 4, y, width - 4, BookArt.FADED_INK, 2);
+			shown++;
+		}
+		if (shown < fossils.size()) {
+			graphics.text(font, Component.translatable(KEYS + "more", fossils.size() - shown), x + 4, y, BookArt.PENCIL, false);
+			y += LINE_HEIGHT;
 		}
 		y += 4;
-		for (FossilData lost : lostFamilies(fossils).values()) {
-			if (y > bottom) {
+		for (int i = 0; i < lost.size(); i++) {
+			Component line = lostLine(lost.get(i));
+			int needed = height(font, line, width, 3) + 2;
+			int rest = lost.size() - i - 1;
+			if (y + needed + (rest > 0 ? LINE_HEIGHT : 0) > noteTop) {
+				if (y + LINE_HEIGHT <= noteTop) {
+					graphics.text(font, Component.translatable(KEYS + "lost_more", lost.size() - i), x, y, BookArt.INK, false);
+					y += LINE_HEIGHT;
+				}
 				break;
 			}
-			y = BookArt.wrapped(graphics, font, Component.translatable(KEYS + "lost_line", family(lost), place(lost),
-					lost.day()), x, y, width, BookArt.INK, 3) + 2;
+			y = BookArt.wrapped(graphics, font, line, x, y, width, BookArt.INK, 3) + 2;
 		}
+		lastTextBottom = y;
+		lastNoteTop = noteTop;
 		String note = fossils.stream().anyMatch(fossil -> fossil.kind() == FossilKind.BOUNDARY) ? "boundary"
 				: fossils.stream().anyMatch(FossilData::lost) ? "lost" : fossils.size() >= 3 ? "many" : "one";
-		BookArt.wrapped(graphics, font, Component.translatable(KEYS + "note." + note), x, screen.contentBottom() - 30, width,
-				BookArt.PENCIL, 3);
+		BookArt.wrapped(graphics, font, Component.translatable(KEYS + "note." + note), x, noteTop, width, BookArt.PENCIL, 3);
+	}
+
+	/** The bottom of the last text over the note, and the top of the note, of the last page that this screen drew. */
+	public static int lastTextBottom;
+	public static int lastNoteTop;
+
+	private static Component lostLine(FossilData lost) {
+		return Component.translatable(KEYS + "lost_line", family(lost), place(lost), lost.day());
+	}
+
+	private static Component detail(FossilData fossil) {
+		Component detail = fossil.sequenced() ? genes(fossil) : Component.translatable(KEYS + "entry.unread");
+		if (fossil.lost()) {
+			return Component.translatable(KEYS + "entry.lost", detail);
+		}
+		return fossil.kind() == FossilKind.LAST ? Component.translatable(KEYS + "entry.last") : detail;
+	}
+
+	/**
+	 * Returns the height of a wrapped text, with at most the given count of lines.
+	 */
+	private static int height(Font font, Component text, int width, int maxLines) {
+		return Math.min(maxLines, Math.max(1, font.split(text, width).size())) * LINE_HEIGHT;
 	}
 
 	private static String capital(String text) {

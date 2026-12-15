@@ -75,6 +75,9 @@ public class NotebookClientTest implements FabricClientGameTest {
 						new io.github.stivengjekaj.originofspawns.fossil.FossilData(zombie, "cold", 3L,
 								io.github.stivengjekaj.originofspawns.fossil.FossilKind.LAST, java.util.List.of(), family,
 								java.util.Optional.empty(), java.util.Optional.empty(), true, false),
+						// 3 families of the End, where zombies have no pool: 3 lost families on one page.
+						endFossil(zombie, "zombie/horde", 1L), endFossil(zombie, "zombie/blight", 2L),
+						endFossil(zombie, "zombie/predator", 5L),
 						new io.github.stivengjekaj.originofspawns.fossil.FossilData(
 								net.minecraft.resources.Identifier.withDefaultNamespace("skeleton"), "wet", 4L,
 								io.github.stivengjekaj.originofspawns.fossil.FossilKind.BOUNDARY, java.util.List.of(),
@@ -270,6 +273,14 @@ public class NotebookClientTest implements FabricClientGameTest {
 		}
 		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.FOSSILS));
 		shoot(context, "book_fossils" + suffix);
+		String overlap = context.computeOnClient(client -> {
+			int bottom = io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages.lastTextBottom;
+			int note = io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages.lastNoteTop;
+			return bottom <= note ? null : "The fossils and the lost families run into the note: " + bottom + " > " + note;
+		});
+		if (overlap != null) {
+			throw new AssertionError(overlap);
+		}
 		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.CONTENTS));
 		shoot(context, "book_contents" + suffix);
 		context.runOnClient(client -> book(client).showContentsSpread(1));
@@ -406,5 +417,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 			throw new AssertionError(failure);
 		}
 		context.takeScreenshot(name);
+	}
+
+	private static io.github.stivengjekaj.originofspawns.fossil.FossilData endFossil(net.minecraft.resources.Identifier species,
+			String family, long day) {
+		return new io.github.stivengjekaj.originofspawns.fossil.FossilData(species, "end", day,
+				io.github.stivengjekaj.originofspawns.fossil.FossilKind.COMMON, java.util.List.of(),
+				new io.github.stivengjekaj.originofspawns.evolution.FamilyResult(
+						io.github.stivengjekaj.originofspawns.evolution.FamilyResult.Kind.MAJOR,
+						java.util.Optional.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id(family)),
+						java.util.Optional.empty()),
+				java.util.Optional.empty(), java.util.Optional.empty(), false, false);
 	}
 }

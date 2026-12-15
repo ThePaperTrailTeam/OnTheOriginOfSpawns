@@ -7361,6 +7361,8 @@
 	"screen.originofspawns.notebook.fossils.entry.boundary": "Boundary",
 	"screen.originofspawns.notebook.fossils.entry.unread": "Not yet sequenced",
 	"screen.originofspawns.notebook.fossils.lost_line": "A lost family: %1$s of %2$s, last seen on day %3$s.",
+	"screen.originofspawns.notebook.fossils.lost_more": "And %s more lost families.",
+	"screen.originofspawns.notebook.fossils.more": "And %s more fossils.",
 	"screen.originofspawns.notebook.fossils.category.hot": "hot",
 	"screen.originofspawns.notebook.fossils.category.cold": "cold",
 	"screen.originofspawns.notebook.fossils.category.wet": "wet",
