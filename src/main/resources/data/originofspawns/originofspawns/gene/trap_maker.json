@@ -1,5 +1,8 @@
 {
-	"species": "minecraft:villager",
+	"species": [
+		"minecraft:villager",
+		"minecraft:zombie_villager"
+	],
 	"counters": "originofspawns:raid",
 	"family": "originofspawns:villager/crafter",
 	"sub_family": "originofspawns:villager/smith",

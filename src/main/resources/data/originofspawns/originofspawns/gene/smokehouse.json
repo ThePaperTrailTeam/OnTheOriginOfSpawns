@@ -1,5 +1,8 @@
 {
-	"species": "minecraft:villager",
+	"species": [
+		"minecraft:villager",
+		"minecraft:zombie_villager"
+	],
 	"counters": "originofspawns:trade",
 	"family": "originofspawns:villager/tiller",
 	"sub_family": "originofspawns:villager/crafter",

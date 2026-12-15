@@ -1,5 +1,8 @@
 {
-	"species": "minecraft:villager",
+	"species": [
+		"minecraft:villager",
+		"minecraft:zombie_villager"
+	],
 	"professions": [
 		"minecraft:nitwit",
 		"minecraft:none"
