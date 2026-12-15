@@ -6,6 +6,9 @@
 	"license": "GPL-3.0-or-later",
 	"environment": "*",
 	"entrypoints": {
+		"main": [
+			"io.github.stivengjekaj.originofspawns.test.TestWorld"
+		],
 		"fabric-gametest": [
 			"io.github.stivengjekaj.originofspawns.test.DefinitionTest",
 			"io.github.stivengjekaj.originofspawns.test.MobInfoTest",
