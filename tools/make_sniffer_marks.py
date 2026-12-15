@@ -37,7 +37,7 @@ Snifflet Guide and Heavy Step change the color of a whole part. They go
 under the marks of the other genes (order -1): the ears and the legs.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, soft, write_species
+from bred_marks import Box, Mark, blob, noise100, put, soft, vary, write_species
 
 REGION_MAP = "originofspawns:textures/region/sniffer.png"
 TEXTURES = ["assets/minecraft/textures/entity/sniffer/sniffer.png"]
@@ -135,14 +135,19 @@ def sherd_sniff():
 
 
 def old_bloom():
-    # Faded, pale stripes along the sides: two faded, pale stripes run along
-    # the low rows of the moss coat.
-    stripe = Mark(PALE, alpha=130)
-    for r in (17, 19):
+    # Faded, pale streaks in the moss, as old blooms: two pale streaks run
+    # along the low moss. Each wanders by a row, breaks into dashes of
+    # uneven length, and thins out at its ends.
+    stripe = Mark(PALE, alpha=135)
+    soft_stripe = Mark(PALE, alpha=75)
+    for r0, seed in ((17, 9301), (19, 9302)):
         for c in range(2, 38):
-            if noise100(c, r, 9301) < 85:
-                put(stripe, moss_side(c, r))
-    return [stripe]
+            r = r0 + (1 if noise100(c // 4, r0, seed) < 35 else 0)
+            n = noise100(c, r, seed + 10)
+            end = c < 5 or c > 34
+            if n < 70:
+                put(soft_stripe if end or n > 55 else stripe, moss_side(c, r))
+    return [vary(stripe, 0.3, 9303), soft_stripe]
 
 
 def ancient_scent():
@@ -176,19 +181,24 @@ def moss_spread():
 
 def living_fossil():
     # Long, gray-green fur that hangs from the belly: the low rows of the
-    # red fur, with its fringe, are gray green.
+    # red fur, with its fringe, are gray green, in long, hanging strands of
+    # darker and lighter green. The top of the fur is ragged.
     fur = Mark("#7A8A6A", alpha=200)
     strand = Mark("#5A6A4E", alpha=190)
+    light = Mark("#9AAA88", alpha=190)
     for c in range(40):
-        for r in range(23, 29):
+        kind = noise100(c, 0, 9401)
+        top = 23 + (1 if noise100(c, 1, 9402) < 30 else 0)
+        for r in range(top, 29):
             if (c, r) in CLUTCH:
                 continue
-            (strand if (c + r) % 3 == 0 else fur).put(flank(c, r)[0])
-            (strand if (c + r) % 3 == 0 else fur).put(flank(c, r)[1])
+            mark = strand if kind < 30 else light if kind > 80 else fur
+            for p in flank(c, r):
+                mark.put(p)
     for c in range(25):
         for r in (23, 24, 25, 26, 27, 28):
             put(fur, [FUR.at("front", c, r), FUR.at("back", c, r)])
-    return [fur, strand]
+    return [vary(fur, 0.2, 9403), vary(strand, 0.2, 9404), vary(light, 0.2, 9405)]
 
 
 # The Broodsitter genes.
@@ -208,44 +218,42 @@ def warm_clutch():
 
 
 def twin_egg():
-    # A round, full body with pale flanks: a large, pale oval lies on the
-    # middle of each side, with a soft edge.
+    # A broad, pale patch on each side, where two eggs grow: a soft, pale
+    # patch lies on the middle of the moss, with a ragged, uneven edge.
     pale = Mark(PALE, alpha=105)
     cells = []
-    for c in range(10, 33):
-        for r in range(4, 15):
-            if ((c - 21) / 11) ** 2 + ((r - 9.5) / 5.2) ** 2 <= 1:
-                cells += moss_side(c, r)
+    for c, r in blob(21, 9.5, 11, 5.2, 9551, 0.35):
+        if 10 <= c < 33 and 4 <= r < 15 and noise100(c, r, 9552) < 88:
+            cells += moss_side(c, r)
     put(pale, cells)
     near = [p for c in range(9, 34) for r in range(4, 15) for p in moss_side(c, r)]
-    pale.pixels = {p: g for p, g in pale.pixels.items() if noise100(p[0], p[1], 9551) < 85}
-    return [pale, soft(pale, near, 60)]
+    return [vary(pale, 0.3, 9553), soft(pale, near, 60)]
 
 
 def snifflet_guide():
-    # Pale ears: the ears are pale.
     pale = Mark(PALE, alpha=170, order=-1)
     for b in EARS:
         put(pale, b.cells())
-    return [pale]
+    return [vary(pale, 0.3, 9701)]
 
 
 # The Lumberer genes.
 
 def great_frame():
-    # A broad, dark band on the shoulders: the front columns of the sides of
-    # the moss coat are darker, and the band fades out with a ragged back
-    # edge.
-    dark = Mark(DARK, alpha=150)
+    # A great, dark frame of the shoulders: the moss over the shoulders is
+    # darker, most at the front, and the dark fades back over uneven steps,
+    # so that it has no straight edge.
+    dark = Mark(DARK, alpha=145)
     edge = Mark(DARK, alpha=85)
-    for c in range(12):
+    for c in range(13):
         for r in range(17):
             n = noise100(c, r, 9501)
-            if c < 8 or c < 10 and n < 60:
+            reach = 7 + 3 * noise100(r // 3, 0, 9502) / 100 - (2 if r > 13 else 0)
+            if c < reach - 1.5:
                 put(dark, moss_side(c, r))
-            elif n < 45:
+            elif c < min(reach + 1.5, 10) and n < 60:
                 put(edge, moss_side(c, r))
-    return [dark, edge]
+    return [vary(dark, 0.3, 9503), vary(edge, 0.3, 9504)]
 
 
 def heavy_step():
@@ -256,13 +264,19 @@ def heavy_step():
 
 
 def shove():
-    # A dark, wide brow: the top of the head and the high rows of its sides
-    # are dark.
+    # A heavy, dark brow: the top of the head and the high rows of its sides
+    # are dark, darkest on row 0, and the dark breaks up into row 1.
     brow = Mark(DARK, alpha=200)
+    soft_brow = Mark(DARK, alpha=120)
     put(brow, HEAD.cells("top"))
     for c in range(11):
-        put(brow, HEAD.side(c, 0, "front") + HEAD.side(c, 1, "front"))
-    return [brow]
+        put(brow, HEAD.side(c, 0, "front"))
+        n = noise100(c, 1, 9601)
+        if n < 50:
+            put(brow, HEAD.side(c, 1, "front"))
+        elif n < 85:
+            put(soft_brow, HEAD.side(c, 1, "front"))
+    return [vary(brow, 0.3, 9602), soft_brow]
 
 
 GENES = {
