@@ -1,0 +1,58 @@
+{
+	"texture": "originofspawns:textures/entity/early_armor_shell.png",
+	"texture_width": 64,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "ribcage",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4.5,
+				1,
+				0
+			],
+			"size": [
+				12,
+				3,
+				3
+			]
+		},
+		{
+			"bone": "ribcage",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4.5,
+				3.5,
+				0
+			],
+			"size": [
+				12,
+				3,
+				3
+			]
+		},
+		{
+			"bone": "ribcage",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4.5,
+				6,
+				0
+			],
+			"size": [
+				12,
+				3,
+				3
+			]
+		}
+	]
+}

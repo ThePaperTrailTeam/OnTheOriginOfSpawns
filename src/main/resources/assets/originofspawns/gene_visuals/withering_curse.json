@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/wither.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/withering_curse_0.png",
+				"tint": "#0A080A"
+			}
+		}
+	]
+}

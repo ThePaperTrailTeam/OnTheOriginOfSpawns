@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/wither.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rending_charge_0.png",
+				"tint": "#D8D2C4"
+			}
+		}
+	],
+	"model": "originofspawns:rending_charge_spikes"
+}

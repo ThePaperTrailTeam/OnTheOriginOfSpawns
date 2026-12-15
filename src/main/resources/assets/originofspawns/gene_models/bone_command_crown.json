@@ -1,0 +1,161 @@
+{
+	"texture": "originofspawns:textures/entity/bone_command_crown.png",
+	"texture_width": 64,
+	"texture_height": 32,
+	"parts": [
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				16
+			],
+			"from": [
+				-4.5,
+				-5,
+				-4.5
+			],
+			"size": [
+				9,
+				1,
+				9
+			],
+			"inflate": 0.0
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-9,
+				-4
+			],
+			"size": [
+				1,
+				4,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-0.5,
+				-7,
+				-4.5
+			],
+			"size": [
+				1,
+				2,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				3,
+				-9,
+				-4
+			],
+			"size": [
+				1,
+				4,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				3.5,
+				-7,
+				-0.5
+			],
+			"size": [
+				1,
+				2,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				3,
+				-9,
+				3
+			],
+			"size": [
+				1,
+				4,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-0.5,
+				-7,
+				3.5
+			],
+			"size": [
+				1,
+				2,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-9,
+				3
+			],
+			"size": [
+				1,
+				4,
+				1
+			]
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-4.5,
+				-7,
+				-0.5
+			],
+			"size": [
+				1,
+				2,
+				1
+			]
+		}
+	]
+}

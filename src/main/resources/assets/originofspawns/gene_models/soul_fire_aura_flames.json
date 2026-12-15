@@ -1,0 +1,145 @@
+{
+	"texture": "originofspawns:textures/entity/soul_fire_aura_flames.png",
+	"texture_width": 32,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-9,
+				0
+			],
+			"size": [
+				8,
+				5,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-9,
+				0
+			],
+			"size": [
+				8,
+				5,
+				0
+			],
+			"glow": true,
+			"pivot": [
+				0,
+				-4,
+				0
+			],
+			"rotation": [
+				0,
+				90,
+				0
+			]
+		},
+		{
+			"bone": "right_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-4,
+				-8,
+				-1
+			],
+			"size": [
+				6,
+				4,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "right_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-4,
+				-8,
+				-1
+			],
+			"size": [
+				6,
+				4,
+				0
+			],
+			"glow": true,
+			"pivot": [
+				-1,
+				-4,
+				-1
+			],
+			"rotation": [
+				0,
+				90,
+				0
+			]
+		},
+		{
+			"bone": "left_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-4,
+				-8,
+				-1
+			],
+			"size": [
+				6,
+				4,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "left_head",
+			"uv": [
+				0,
+				8
+			],
+			"from": [
+				-4,
+				-8,
+				-1
+			],
+			"size": [
+				6,
+				4,
+				0
+			],
+			"glow": true,
+			"pivot": [
+				-1,
+				-4,
+				-1
+			],
+			"rotation": [
+				0,
+				90,
+				0
+			]
+		}
+	]
+}

@@ -1,0 +1,115 @@
+{
+	"texture": "originofspawns:textures/entity/seeker_skulls_fire.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-3,
+				-1,
+				-4.1
+			],
+			"size": [
+				2,
+				2,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "center_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				1,
+				-1,
+				-4.1
+			],
+			"size": [
+				2,
+				2,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "right_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-3,
+				-4.1
+			],
+			"size": [
+				2,
+				2,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "right_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				0,
+				-3,
+				-4.1
+			],
+			"size": [
+				2,
+				2,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "left_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-4,
+				-3,
+				-4.1
+			],
+			"size": [
+				2,
+				2,
+				0
+			],
+			"glow": true
+		},
+		{
+			"bone": "left_head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				0,
+				-3,
+				-4.1
+			],
+			"size": [
+				2,
+				2,
+				0
+			],
+			"glow": true
+		}
+	]
+}

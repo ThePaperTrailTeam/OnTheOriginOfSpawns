@@ -1,0 +1,14 @@
+{
+	"region_map": "originofspawns:textures/region/wither.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/early_armor_0.png",
+				"tint": "#8A8884"
+			},
+			"order": -1
+		}
+	],
+	"model": "originofspawns:early_armor_shell"
+}
