@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bell_ringer_0.png",
+				"tint": "#B07838"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bell_ringer_1.png",
+				"tint": "#F0C878"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/bell_ringer_2.png",
+				"tint": "#5C3A1A"
+			}
+		}
+	]
+}

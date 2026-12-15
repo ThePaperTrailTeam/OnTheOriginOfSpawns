@@ -1,0 +1,20 @@
+{
+	"region_map": "originofspawns:textures/region/villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hide_away_0.png",
+				"tint": "#E8D0BC"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/hide_away_1.png",
+				"tint": "#7A5444"
+			}
+		}
+	]
+}

@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/golem_caller_0.png",
+				"tint": "#8C9096"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/golem_caller_1.png",
+				"tint": "#4C5056"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/golem_caller_2.png",
+				"tint": "#D4D8DC"
+			}
+		}
+	]
+}

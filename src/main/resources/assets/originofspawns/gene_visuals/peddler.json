@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peddler_0.png",
+				"tint": "#E4D8BC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peddler_1.png",
+				"tint": "#8C7C60"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peddler_2.png",
+				"tint": "#4A3828"
+			}
+		}
+	]
+}

@@ -1,0 +1,35 @@
+{
+	"region_map": "originofspawns:textures/region/villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/supple_leather_0.png",
+				"tint": "#7A4A28"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/supple_leather_1.png",
+				"tint": "#7A4A28"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/supple_leather_2.png",
+				"tint": "#3E2210"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/supple_leather_3.png",
+				"tint": "#B07A50"
+			}
+		}
+	]
+}
