@@ -64,6 +64,18 @@ public final class ModBlocks {
 			BuiltInRegistries.MENU, OriginOfSpawns.id("sequencer"),
 			new MenuType<>(io.github.stivengjekaj.originofspawns.museum.SequencerMenu::new, FeatureFlags.VANILLA_SET));
 
+	public static final ResourceKey<Block> LAB_KEY = ResourceKey.create(Registries.BLOCK, OriginOfSpawns.id("lab"));
+	public static final Block LAB = Registry.register(BuiltInRegistries.BLOCK, LAB_KEY,
+			new io.github.stivengjekaj.originofspawns.museum.LabBlock(BlockBehaviour.Properties.of().setId(LAB_KEY)
+					.strength(5.0F, 1200.0F).requiresCorrectToolForDrops().sound(SoundType.METAL)
+					.lightLevel(state -> state.getValue(io.github.stivengjekaj.originofspawns.museum.LabBlock.WORKING) ? 7 : 0)));
+	public static final BlockEntityType<io.github.stivengjekaj.originofspawns.museum.LabBlockEntity> LAB_ENTITY =
+			Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, OriginOfSpawns.id("lab"),
+					new BlockEntityType<>(io.github.stivengjekaj.originofspawns.museum.LabBlockEntity::new, Set.of(LAB)));
+	public static final MenuType<io.github.stivengjekaj.originofspawns.museum.LabMenu> LAB_MENU = Registry.register(
+			BuiltInRegistries.MENU, OriginOfSpawns.id("lab"),
+			new MenuType<>(io.github.stivengjekaj.originofspawns.museum.LabMenu::new, FeatureFlags.VANILLA_SET));
+
 	private ModBlocks() {
 	}
 

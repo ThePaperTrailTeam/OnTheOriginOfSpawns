@@ -43,6 +43,26 @@ public final class BeakShares {
 		return new BeakShares(map);
 	}
 
+	/**
+	 * Raises the share of the beak to the least share, if it is lower. The other shares fall in proportion, so the
+	 * shares still make 1.
+	 */
+	public void raise(Beak beak, float least) {
+		float now = shares.get(beak);
+		if (now >= least) {
+			return;
+		}
+		float rest = 1.0F - now;
+		float scale = rest <= 0.0F ? 0.0F : (1.0F - least) / rest;
+		for (Beak other : Beak.values()) {
+			if (other != beak) {
+				shares.put(other, shares.get(other) * scale);
+			}
+		}
+		shares.put(beak, least);
+		normalize();
+	}
+
 	public BeakShares copy() {
 		return new BeakShares(shares);
 	}

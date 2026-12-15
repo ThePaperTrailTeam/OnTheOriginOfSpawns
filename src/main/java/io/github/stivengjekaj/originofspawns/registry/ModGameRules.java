@@ -41,6 +41,12 @@ public final class ModGameRules {
 	public static final GameRule<Boolean> PARASITES = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("parasites"));
 
+	/**
+	 * True if the lab can restore the genes of a lost fossil into a pool. It does not stop a revive. The default is true.
+	 */
+	public static final GameRule<Boolean> LAB_REVIVAL = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("lab_revival"));
+
 	private ModGameRules() {
 	}
 

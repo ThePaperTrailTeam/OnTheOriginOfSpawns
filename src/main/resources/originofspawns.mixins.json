@@ -177,6 +177,7 @@
 		"AbstractCowMixin",
 		"AgeableMobMixin",
 		"AbstractVillagerMixin",
+		"EntityTypeMixin",
 		"ItemCostMixin",
 		"AbstractVillagerInvoker",
 		"AbstractFishMixin",

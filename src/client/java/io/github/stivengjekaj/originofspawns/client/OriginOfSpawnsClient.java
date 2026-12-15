@@ -129,6 +129,8 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(
 				io.github.stivengjekaj.originofspawns.registry.ModEntities.FINCH,
 				io.github.stivengjekaj.originofspawns.client.render.finch.FinchRenderer::new);
+		net.minecraft.client.gui.screens.MenuScreens.register(io.github.stivengjekaj.originofspawns.registry.ModBlocks.LAB_MENU,
+				io.github.stivengjekaj.originofspawns.client.screen.LabScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(io.github.stivengjekaj.originofspawns.registry.ModBlocks.SEQUENCER_MENU,
 				io.github.stivengjekaj.originofspawns.client.screen.SequencerScreen::new);
 		net.minecraft.client.gui.screens.MenuScreens.register(io.github.stivengjekaj.originofspawns.registry.ModBlocks.DESK_MENU,

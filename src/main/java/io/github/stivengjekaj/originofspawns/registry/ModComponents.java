@@ -81,6 +81,16 @@ public final class ModComponents {
 							.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(
 									io.github.stivengjekaj.originofspawns.museum.DropGenes.Carried.CODEC)).build());
 
+	/**
+	 * The fossil of a revived spawn egg. The mob from the egg takes its genes.
+	 */
+	public static final DataComponentType<io.github.stivengjekaj.originofspawns.fossil.FossilData> REVIVED = Registry.register(
+			BuiltInRegistries.DATA_COMPONENT_TYPE, OriginOfSpawns.id("revived"),
+			DataComponentType.<io.github.stivengjekaj.originofspawns.fossil.FossilData>builder()
+					.persistent(io.github.stivengjekaj.originofspawns.fossil.FossilData.CODEC)
+					.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodecWithRegistries(
+							io.github.stivengjekaj.originofspawns.fossil.FossilData.CODEC)).build());
+
 	private ModComponents() {
 	}
 

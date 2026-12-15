@@ -54,6 +54,10 @@ public final class ModItems {
 			new net.minecraft.world.item.BlockItem(ModBlocks.SEQUENCER, new Item.Properties().setId(SEQUENCER_KEY)
 					.useBlockDescriptionPrefix()));
 
+	public static final ResourceKey<Item> LAB_KEY = ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("lab"));
+	public static final Item LAB = Registry.register(BuiltInRegistries.ITEM, LAB_KEY,
+			new net.minecraft.world.item.BlockItem(ModBlocks.LAB, new Item.Properties().setId(LAB_KEY).useBlockDescriptionPrefix()));
+
 	public static final ResourceKey<Item> FINCH_SPAWN_EGG_KEY =
 			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("finch_spawn_egg"));
 	public static final Item FINCH_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, FINCH_SPAWN_EGG_KEY,
@@ -80,6 +84,7 @@ public final class ModItems {
 			output.accept(SPECIMEN_JAR);
 			output.accept(DISPLAY_CASE);
 			output.accept(SEQUENCER);
+			output.accept(LAB);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL).register(output -> output.accept(DESK));
 		CreativeModeTabEvents.modifyOutputEvent(SPAWN_EGGS).register(output -> output.accept(FINCH_SPAWN_EGG));

@@ -71,7 +71,9 @@ public class MobInfoHud implements HudElement {
 		if (carried == null) {
 			return;
 		}
-		draw(graphics, minecraft.font, info(minecraft, carried), List.of());
+		List<Component> extra = mob.getAttachedOrElse(io.github.stivengjekaj.originofspawns.museum.Labs.REVIVED, false)
+				? List.of(Component.translatable("mob_info.originofspawns.revived")) : List.of();
+		draw(graphics, minecraft.font, info(minecraft, carried), extra);
 	}
 
 	private static MobInfo info(Minecraft minecraft, CarriedGenes carried) {

@@ -128,6 +128,7 @@
 			"io.github.stivengjekaj.originofspawns.test.GalleryTest",
 			"io.github.stivengjekaj.originofspawns.test.DropGenesTest",
 			"io.github.stivengjekaj.originofspawns.test.SequencerTest",
+			"io.github.stivengjekaj.originofspawns.test.LabTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",
