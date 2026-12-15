@@ -223,6 +223,10 @@ public final class GeneFarm {
 	 * Runs the farm effects that act each tick.
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
+		if (mob instanceof net.minecraft.world.entity.animal.frog.Frog frog && mob.hasAttached(ModAttachments.EGG_PARENTS)
+				&& !frog.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PREGNANT)) {
+			onFrogspawnLaid(frog, level);
+		}
 		if (mob instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl && axolotl.isPlayingDead()) {
 			mob.setAttached(ModAttachments.PLAYED_DEAD_AT, level.getGameTime());
 		}
@@ -1827,7 +1831,8 @@ public final class GeneFarm {
 	 * Forgets the nest at the place when no egg block is there.
 	 */
 	public static void forgetNest(ServerLevel level, net.minecraft.core.BlockPos pos) {
-		if (!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.TURTLE_EGG)) {
+		var state = level.getBlockState(pos);
+		if (!state.is(net.minecraft.world.level.block.Blocks.TURTLE_EGG) && !state.is(net.minecraft.world.level.block.Blocks.FROGSPAWN)) {
 			EggNests.get(level.getServer()).remove(level, pos);
 		}
 	}
@@ -1850,6 +1855,14 @@ public final class GeneFarm {
 	 * world, so its own genes count.
 	 */
 	public static void afterHatch(net.minecraft.world.entity.Entity baby) {
+		if (baby instanceof net.minecraft.world.entity.animal.frog.Tadpole tadpole) {
+			double multiplier = growthMultiplier(GeneEffects.of(tadpole).toList());
+			if (multiplier > 1.0) {
+				((io.github.stivengjekaj.originofspawns.mixin.TadpoleAccessor) tadpole).originofspawns$setAge(
+						(int) Math.round(net.minecraft.world.entity.animal.frog.Tadpole.ticksToBeFrog * (1.0 - 1.0 / multiplier)));
+			}
+			return;
+		}
 		if (baby instanceof net.minecraft.world.entity.AgeableMob young && young.getAge() < 0) {
 			double multiplier = growthMultiplier(GeneEffects.of(young).toList());
 			if (multiplier != 1.0) {
@@ -1970,5 +1983,37 @@ public final class GeneFarm {
 			}
 		}
 		return count;
+	}
+
+	/**
+	 * Keeps the parents of the frogspawn that the frog just laid next to it, as a nest, with its extra tadpoles.
+	 *
+	 * @return the place of the frogspawn, or null
+	 */
+	public static net.minecraft.core.BlockPos onFrogspawnLaid(Mob frog, ServerLevel level) {
+		Breeding.Parents parents = frog.getAttached(ModAttachments.EGG_PARENTS);
+		frog.removeAttached(ModAttachments.EGG_PARENTS);
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+				frog.blockPosition().offset(-2, -2, -2), frog.blockPosition().offset(2, 1, 2))) {
+			if (level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.FROGSPAWN)
+					&& EggNests.get(level.getServer()).find(level, pos).isEmpty()) {
+				int extra = 0;
+				for (GeneEffect effect : GeneEffects.of(frog).toList()) {
+					if (effect instanceof GeneEffect.ExtraEggs eggs && frog.getRandom().nextFloat() < eggs.chance()) {
+						extra += eggs.count();
+					}
+				}
+				EggNests.get(level.getServer()).put(level, pos, parents, false, 1.0F, extra);
+				return pos.immutable();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Returns the count of babies more that hatch from the nest at the place.
+	 */
+	public static int extraHatch(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		return EggNests.get(level.getServer()).find(level, pos).map(EggNests.Entry::extra).orElse(0);
 	}
 }

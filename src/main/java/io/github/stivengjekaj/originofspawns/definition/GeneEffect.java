@@ -9365,7 +9365,9 @@ public sealed interface GeneEffect {
 
 	/**
 	 * A turtle lays the count of eggs more, with the chance. A block of turtle eggs holds 4 eggs, so the extra eggs go to
-	 * a second block next to the first. Values from the turtle design: Nesters 1 with 0.5, 1, and 2. Large Clutch: 2.
+	 * a second block next to the first. The frogspawn of a frog hatches the count of tadpoles more. Values from the
+	 * turtle design: Nesters 1 with 0.5, 1, and 2. Large Clutch: 2. From the frog design: Spawnkeepers 1, 2, and 3. Big
+	 * Spawn: 2.
 	 */
 	record ExtraEggs(int count, float chance) implements GeneEffect {
 		public static final MapCodec<ExtraEggs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
