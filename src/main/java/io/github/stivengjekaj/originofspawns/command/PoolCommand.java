@@ -48,8 +48,13 @@ public final class PoolCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher, CommandBuildContext context) {
 		dispatcher.register(Commands.literal(OriginOfSpawns.MOD_ID)
-				.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-				.then(Commands.literal("pool")
+				.then(Commands.literal("export").requires(io.github.stivengjekaj.originofspawns.export.WorldExport::mayExport)
+						.executes(command -> {
+					CommandSourceStack source = command.getSource();
+					return io.github.stivengjekaj.originofspawns.export.WorldExport.request(source.getServer(),
+							message -> source.sendSuccess(() -> message, false), source::sendFailure) ? 1 : 0;
+				}))
+				.then(Commands.literal("pool").requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
 						.then(Commands.literal("get")
 								.then(Commands.argument("species", ResourceArgument.resource(context, Registries.ENTITY_TYPE))
 										.then(category().executes(PoolCommand::get))))

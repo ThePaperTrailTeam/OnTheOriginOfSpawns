@@ -1,17 +1,22 @@
 package io.github.stivengjekaj.originofspawns.test;
 
 import java.awt.image.BufferedImage;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import javax.imageio.ImageIO;
 
 import io.github.stivengjekaj.originofspawns.export.ChangeScore;
 import io.github.stivengjekaj.originofspawns.export.ExportData;
 import io.github.stivengjekaj.originofspawns.export.ExportHistory;
 import io.github.stivengjekaj.originofspawns.export.Poster;
+import io.github.stivengjekaj.originofspawns.export.WorldExport;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.loader.api.FabricLoader;
 
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
@@ -63,6 +68,33 @@ public class ExportTest {
 	}
 
 	@GameTest
+	public void theExportWritesThePageTheDataTheFacesAndThePoster(GameTestHelper helper) throws Exception {
+		var server = helper.getLevel().getServer();
+		ExportData data = ExportData.of(server);
+		Path folder = FabricLoader.getInstance().getGameDir().resolve("originofspawns-export-test");
+		WorldExport.write(data, folder);
+		for (String file : List.of("index.html", "style.css", "export.js", "data.js", "poster.png")) {
+			helper.assertTrue(Files.exists(folder.resolve(file)), "the export has " + file);
+		}
+		String script = Files.readString(folder.resolve("data.js"));
+		helper.assertTrue(script.startsWith("window.ORIGIN_EXPORT = {"), "the data is a script");
+		long seed = server.overworld().getSeed();
+		helper.assertFalse(data.json().has("seed"), "the data has no seed field");
+		// A short seed, as 0 in a test world, can be in the data as another number.
+		helper.assertTrue(Math.abs(seed) < 100_000L || !script.contains(String.valueOf(seed)), "the data has no seed");
+		String page = Files.readString(folder.resolve("index.html"));
+		helper.assertFalse(page.contains("http"), "the page loads nothing from a server");
+		helper.assertTrue(!data.species().isEmpty(), "the test world has species with genes");
+		BufferedImage face = ImageIO.read(folder.resolve("faces").resolve(ExportData.faceFile(data.species().getFirst().id()))
+				.toFile());
+		helper.assertValueEqual(face.getWidth(), 64, "a face is 64 pixels wide");
+		BufferedImage poster = ImageIO.read(folder.resolve("poster.png").toFile());
+		helper.assertValueEqual(poster.getWidth(), Poster.WIDTH, "the poster is 1920 wide");
+		helper.assertValueEqual(poster.getHeight(), Poster.HEIGHT, "the poster is 1080 high");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aPosterWithFewSpeciesCentersThem(GameTestHelper helper) {
 		ExportData.SpeciesEntry one = new ExportData.SpeciesEntry(Identifier.withDefaultNamespace("zombie"), "Zombies",
 				Optional.of("/assets/originofspawns/textures/gui/notebook/face/zombie.png"), 20.0F, "Fuse Hiss, 61%",
@@ -74,4 +106,14 @@ public class ExportTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void aSecondExportWaitsOneMinute(GameTestHelper helper) {
+		var server = helper.getLevel().getServer();
+		helper.assertValueEqual(WorldExport.safeName("My: World/1?"), "My_ World_1_", "the folder name is safe");
+		WorldExport.resetCooldown(server);
+		helper.assertValueEqual(WorldExport.start(server, message -> { }), WorldExport.Result.STARTED, "the first starts");
+		helper.assertValueEqual(WorldExport.start(server, message -> { }), WorldExport.Result.BUSY, "the second waits");
+		WorldExport.resetCooldown(server);
+		helper.succeed();
+	}
 }

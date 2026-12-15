@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On the Origin of Spawns</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="page">
+	<header>
+		<h1><span>On the Origin of Spawns:</span> <span id="world"></span></h1>
+		<p id="day"></p>
+		<nav>
+			<a href="#species">Species</a>
+			<a href="#history">History</a>
+			<a href="#races">Arms races</a>
+			<a href="#bosses">Bosses</a>
+		</nav>
+	</header>
+	<section id="meter" class="box"></section>
+	<section id="species" class="box">
+		<h2>Species</h2>
+		<div id="grid"></div>
+		<div id="detail"></div>
+	</section>
+	<section id="history" class="box">
+		<h2>History</h2>
+		<ol id="events"></ol>
+	</section>
+	<section id="races" class="box">
+		<h2>Arms races</h2>
+		<div id="race-list"></div>
+	</section>
+	<section id="bosses" class="box">
+		<h2>Bosses</h2>
+		<div id="boss-list"></div>
+	</section>
+	<footer><img src="poster.png" alt="The poster of the world" id="poster"><p id="version"></p></footer>
+</main>
+<script src="data.js"></script>
+<script src="export.js"></script>
+</body>
+</html>
