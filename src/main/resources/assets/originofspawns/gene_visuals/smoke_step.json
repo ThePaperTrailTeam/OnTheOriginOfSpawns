@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/wandering_trader.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/smoke_step_0.png",
+				"tint": "#3A3836"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/smoke_step_1.png",
+				"tint": "#6A6866"
+			}
+		}
+	]
+}

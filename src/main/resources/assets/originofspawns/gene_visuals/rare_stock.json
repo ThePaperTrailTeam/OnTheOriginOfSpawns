@@ -1,0 +1,33 @@
+{
+	"region_map": "originofspawns:textures/region/wandering_trader.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rare_stock_0.png",
+				"tint": "#D0402E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rare_stock_1.png",
+				"tint": "#F0D040"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rare_stock_2.png",
+				"tint": "#48B040"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/rare_stock_3.png",
+				"tint": "#2A2018"
+			}
+		}
+	]
+}

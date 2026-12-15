@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/wandering_trader.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fast_escape_0.png",
+				"tint": "#A8B4C8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fast_escape_1.png",
+				"tint": "#D4C4A0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fast_escape_2.png",
+				"tint": "#D4C4A0"
+			}
+		}
+	]
+}

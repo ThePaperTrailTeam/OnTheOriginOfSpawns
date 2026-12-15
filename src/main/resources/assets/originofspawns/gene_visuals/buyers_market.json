@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/wandering_trader.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/buyers_market_0.png",
+				"tint": "#F0C440"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/buyers_market_1.png",
+				"tint": "#FFF4B0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/buyers_market_2.png",
+				"tint": "#8A5A10"
+			}
+		}
+	]
+}
