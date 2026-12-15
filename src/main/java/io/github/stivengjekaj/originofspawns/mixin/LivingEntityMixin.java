@@ -42,7 +42,8 @@ public abstract class LivingEntityMixin {
 		LivingEntity self = (LivingEntity) (Object) this;
 		if (self.hasAttached(ModAttachments.GENES)
 				&& (GeneCombat.dodges(self, source) || GeneCombat.protectedWhileDown(self, source)
-						|| GeneCombat.parries(self, source) || GeneCombat.dodgesMelee(self, source) || GeneTeleports.fromBlast(self, source)
+						|| GeneCombat.parries(self, source) || GeneCombat.dodgesMelee(self, source)
+						|| io.github.stivengjekaj.originofspawns.evolution.GeneWild.evades(self, source) || GeneTeleports.fromBlast(self, source)
 						|| GeneCombat.blastHeals(self, source, amount) || GeneCombat.sunShaded(self, source))) {
 			info.setReturnValue(false);
 		}

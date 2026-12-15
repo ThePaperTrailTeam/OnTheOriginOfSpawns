@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:allay",
+	"counters": "originofspawns:player",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "item_range", "blocks": 64 },
+		{ "type": "kin_sorter", "tags": ["#minecraft:logs", "#minecraft:wool"] },
+		{ "type": "duplicate_wait", "seconds": 120 },
+		{ "type": "copy_health", "multiplier": 0.9 },
+		{ "type": "shard_saver", "chance": 1 },
+		{ "type": "note_range", "blocks": 32 },
+		{ "type": "heal_interval", "seconds": 2 },
+		{ "type": "evade", "cooldown_seconds": 6 },
+		{ "type": "escape_flight", "blocks": 8 }
+	]
+}

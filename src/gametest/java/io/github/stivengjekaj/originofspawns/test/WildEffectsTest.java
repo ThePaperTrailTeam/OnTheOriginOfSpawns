@@ -13,7 +13,10 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ambient.Bat;
+import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.animal.parrot.Parrot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -87,6 +90,33 @@ public class WildEffectsTest {
 				"30% less fall damage on top");
 		helper.assertTrue(GeneWild.staysInFall(player), "the parrot stays in a fall");
 		helper.assertValueEqual(GeneWild.mimicRange(player, 20.0), 40.0, "the shoulder parrot mimics from 40 blocks");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aKeeperAllaySortsKinWaitsLessHealsSlowAndEvades(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Allay allay = MountEffectsTest.mob(helper, EntityTypes.ALLAY, new BlockPos(3, 1, 3), "test_allay_keeper");
+		helper.assertValueEqual(GeneWild.itemRange(allay, 32.0), 64.0, "it finds items in 64 blocks");
+		helper.assertTrue(GeneWild.kinEqual(allay, new ItemStack(Items.OAK_LOG), new ItemStack(Items.BIRCH_LOG)),
+				"all logs are one kind");
+		helper.assertFalse(GeneWild.kinEqual(allay, new ItemStack(Items.OAK_LOG), new ItemStack(Items.STONE)),
+				"a log and stone are not");
+		helper.assertValueEqual(GeneWild.duplicateWait(allay, 6000L), 2400L, "it waits 2 minutes");
+		helper.assertTrue(GeneWild.keepsShard(allay), "the player keeps the shard");
+		helper.assertValueEqual(GeneWild.noteRange(allay, 16), 32, "it hears note blocks in 32 blocks");
+		helper.assertValueEqual(GeneWild.healTicks(allay, 10), 40, "it heals 1 each 2 seconds");
+
+		Allay copy = MountEffectsTest.mob(helper, EntityTypes.ALLAY, new BlockPos(5, 1, 3));
+		float health = copy.getMaxHealth();
+		GeneWild.onDuplicate(allay, copy);
+		helper.assertTrue(Math.abs(copy.getMaxHealth() - health * 0.9F) < 1.0E-4, "the copy has 10% less health");
+		helper.assertTrue(copy.hasAttached(ModAttachments.PARENTS), "the copy takes the genes of the allay");
+
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+		var hit = level.damageSources().mobAttack(zombie);
+		helper.assertTrue(GeneWild.evades(allay, hit), "the first hit misses");
+		helper.assertFalse(GeneWild.evades(allay, hit), "a cooldown");
 		helper.succeed();
 	}
 }

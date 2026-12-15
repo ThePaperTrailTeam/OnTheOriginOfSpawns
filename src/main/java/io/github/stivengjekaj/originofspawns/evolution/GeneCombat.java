@@ -365,6 +365,9 @@ public final class GeneCombat {
 					|| entity instanceof net.minecraft.world.entity.animal.allay.Allay) && !entity.onGround();
 			case IN_JUNGLE -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_JUNGLE);
 			case NOT_IN_JUNGLE -> !entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_JUNGLE);
+			case HOLDING_ITEM -> !entity.getMainHandItem().isEmpty();
+			case MUSIC_NEAR -> GeneWild.nearPlayingJukebox(entity, 16);
+			case NO_MUSIC -> !GeneWild.nearPlayingJukebox(entity, 16);
 			case RESTING -> entity instanceof net.minecraft.world.entity.ambient.Bat bat && bat.isResting();
 			case NEAR_CORAL -> nearCoral(entity, 8);
 			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);

@@ -70,6 +70,8 @@ public final class GeneWild {
 				shakeOff(attacker, mob, shake.seconds());
 			} else if (effect instanceof GeneEffect.ColonyAlarm alarm) {
 				colonyAlarm(mob, alarm);
+			} else if (effect instanceof GeneEffect.EscapeFlight flight) {
+				escapeFlight(mob, source, flight.blocks());
 			}
 		}
 	}
@@ -691,10 +693,25 @@ public final class GeneWild {
 	 */
 	public static boolean nearPlayingJukebox(net.minecraft.world.entity.Entity entity, int radius) {
 		BlockPos center = entity.blockPosition();
-		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius), center.offset(radius, radius, radius))) {
-			if (entity.level().getBlockEntity(pos) instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox
-					&& jukebox.getSongPlayer().isPlaying()) {
-				return true;
+		int minX = (center.getX() - radius) >> 4;
+		int maxX = (center.getX() + radius) >> 4;
+		int minZ = (center.getZ() - radius) >> 4;
+		int maxZ = (center.getZ() + radius) >> 4;
+		// The block entities of each chunk are few, so a look at them is faster than a look at each block.
+		for (int x = minX; x <= maxX; x++) {
+			for (int z = minZ; z <= maxZ; z++) {
+				if (!entity.level().hasChunk(x, z)) {
+					continue;
+				}
+				for (var blockEntity : entity.level().getChunk(x, z).getBlockEntities().values()) {
+					if (blockEntity instanceof net.minecraft.world.level.block.entity.JukeboxBlockEntity jukebox
+							&& jukebox.getSongPlayer().isPlaying()
+							&& Math.abs(jukebox.getBlockPos().getX() - center.getX()) <= radius
+							&& Math.abs(jukebox.getBlockPos().getY() - center.getY()) <= radius
+							&& Math.abs(jukebox.getBlockPos().getZ() - center.getZ()) <= radius) {
+						return true;
+					}
+				}
 			}
 		}
 		return false;
@@ -877,5 +894,116 @@ public final class GeneWild {
 			called++;
 		}
 		return called;
+	}
+
+	/**
+	 * Returns the range in which an allay finds items, by its item range genes.
+	 */
+	public static double itemRange(net.minecraft.world.entity.LivingEntity mob, double vanilla) {
+		return GeneEffects.of(mob).filter(GeneEffect.ItemRange.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.ItemRange) effect).blocks()).max().orElse(vanilla);
+	}
+
+	/**
+	 * Returns true if the allay takes the item as the same kind as its own item, by its kin sorter genes.
+	 */
+	public static boolean kinEqual(Mob allay, net.minecraft.world.item.ItemStack own, net.minecraft.world.item.ItemStack other) {
+		for (GeneEffect effect : GeneEffects.of(allay).toList()) {
+			if (effect instanceof GeneEffect.KinSorter kin) {
+				for (var tag : kin.tags()) {
+					if (own.is(tag) && other.is(tag)) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns the wait of the allay between two copies, in ticks, by its duplicate wait genes.
+	 */
+	public static long duplicateWait(Mob allay, long vanilla) {
+		return GeneEffects.of(allay).filter(GeneEffect.DuplicateWait.class::isInstance)
+				.mapToLong(effect -> Math.round(((GeneEffect.DuplicateWait) effect).seconds() * 20.0F)).min().orElse(vanilla);
+	}
+
+	private static final Identifier COPY_HEALTH = io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("copy_health");
+
+	/**
+	 * Lets the copy of an allay take the genes of the allay, as a baby of the allay and itself, and gives it the
+	 * maximum health of the copy health genes of the allay.
+	 */
+	public static void onDuplicate(Mob parent, Mob copy) {
+		if (parent.hasAttached(ModAttachments.GENES)) {
+			copy.setAttached(ModAttachments.PARENTS, Breeding.Parents.ofEgg(parent, parent));
+			copy.setAttached(ModAttachments.SPAWN_REASON, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
+		}
+		double multiplier = GeneEffects.of(parent).filter(GeneEffect.CopyHealth.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.CopyHealth) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
+		var health = copy.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+		if (health != null && Math.abs(multiplier - 1.0) > 1.0E-6) {
+			health.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(COPY_HEALTH,
+					multiplier - 1.0, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+			copy.setHealth(copy.getMaxHealth());
+		}
+	}
+
+	/**
+	 * Returns true if the player keeps the amethyst shard of a copy, by the shard saver genes of the allay.
+	 */
+	public static boolean keepsShard(Mob allay) {
+		return GeneEffects.of(allay).filter(GeneEffect.ShardSaver.class::isInstance)
+				.anyMatch(effect -> allay.getRandom().nextFloat() < ((GeneEffect.ShardSaver) effect).chance());
+	}
+
+	/**
+	 * Returns the range in which an allay hears a note block, by its note range genes.
+	 */
+	public static int noteRange(Mob allay, int vanilla) {
+		return GeneEffects.of(allay).filter(GeneEffect.NoteRange.class::isInstance)
+				.mapToInt(effect -> ((GeneEffect.NoteRange) effect).blocks()).max().orElse(vanilla);
+	}
+
+	/**
+	 * Returns the ticks between two heals of an allay, by its heal interval genes whose state is true.
+	 */
+	public static int healTicks(Mob allay, int vanilla) {
+		return GeneEffects.of(allay).filter(GeneEffect.HealInterval.class::isInstance).map(GeneEffect.HealInterval.class::cast)
+				.filter(heal -> GeneCombat.test(allay, heal.when()))
+				.mapToInt(heal -> Math.max(1, Math.round(heal.seconds() * 20.0F))).min().orElse(vanilla);
+	}
+
+	/**
+	 * Returns true if the hit misses the mob, by its evade genes, and moves the mob aside.
+	 */
+	public static boolean evades(net.minecraft.world.entity.LivingEntity entity, DamageSource source) {
+		if (!(entity instanceof Mob mob) || source.getEntity() == null) {
+			return false;
+		}
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.Evade evade && GeneCombat.ready(mob, evade, evade.cooldownSeconds())) {
+				GeneCombat.startCooldown(mob, evade);
+				dart(mob, source, 2.0F);
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Sends the mob up and away from the source of the damage.
+	 */
+	public static void escapeFlight(Mob mob, DamageSource source, float blocks) {
+		Vec3 from = source.getSourcePosition();
+		Vec3 away = from == null ? Vec3.directionFromRotation(0.0F, mob.getYRot()).scale(-1.0)
+				: mob.position().subtract(from).multiply(1.0, 0.0, 1.0);
+		if (away.lengthSqr() < 1.0E-6) {
+			away = new Vec3(1.0, 0.0, 0.0);
+		}
+		Vec3 target = mob.position().add(away.normalize().scale(blocks)).add(0.0, blocks, 0.0);
+		mob.getNavigation().moveTo(target.x, target.y, target.z, 1.5);
+		mob.setDeltaMovement(away.normalize().scale(0.4).add(0.0, 0.6, 0.0));
+		mob.needsSync = true;
 	}
 }

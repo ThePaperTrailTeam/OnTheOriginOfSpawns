@@ -646,7 +646,16 @@ public sealed interface GeneEffect {
 			Map.entry("shoulder_mimic", ShoulderMimic.CODEC),
 			Map.entry("seek_jukebox", SeekJukebox.CODEC),
 			Map.entry("dance_call", DanceCall.CODEC),
-			Map.entry("cookie_safe", CookieSafe.CODEC)
+			Map.entry("cookie_safe", CookieSafe.CODEC),
+			Map.entry("item_range", ItemRange.CODEC),
+			Map.entry("kin_sorter", KinSorter.CODEC),
+			Map.entry("duplicate_wait", DuplicateWait.CODEC),
+			Map.entry("copy_health", CopyHealth.CODEC),
+			Map.entry("shard_saver", ShardSaver.CODEC),
+			Map.entry("note_range", NoteRange.CODEC),
+			Map.entry("heal_interval", HealInterval.CODEC),
+			Map.entry("evade", Evade.CODEC),
+			Map.entry("escape_flight", EscapeFlight.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1332,7 +1341,19 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is not in a jungle biome. This is the opposite of {@code in_jungle}.
 		 */
-		NOT_IN_JUNGLE;
+		NOT_IN_JUNGLE,
+		/**
+		 * The mob holds an item in its main hand.
+		 */
+		HOLDING_ITEM,
+		/**
+		 * A jukebox plays in 16 blocks of the mob.
+		 */
+		MUSIC_NEAR,
+		/**
+		 * No jukebox plays in 16 blocks of the mob. This is the opposite of {@code music_near}.
+		 */
+		NO_MUSIC;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -11496,6 +11517,142 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "cookie_safe";
+		}
+	}
+
+	/**
+	 * An allay finds items in this many blocks. Vanilla finds them in 32 blocks. Values from the allay design:
+	 * Collectors 40, 48, and 64. Wide Search 64.
+	 */
+	record ItemRange(float blocks) implements GeneEffect {
+		public static final MapCodec<ItemRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 128.0F).fieldOf("blocks").forGetter(ItemRange::blocks)
+		).apply(instance, ItemRange::new));
+
+		@Override
+		public String type() {
+			return "item_range";
+		}
+	}
+
+	/**
+	 * An allay also collects the items that share an item tag of the list with its item. Values from the allay design:
+	 * Kin Sorter with logs, wool, planks, and more.
+	 */
+	record KinSorter(List<TagKey<Item>> tags) implements GeneEffect {
+		public static final MapCodec<KinSorter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				TagKey.hashedCodec(Registries.ITEM).listOf().fieldOf("tags").forGetter(KinSorter::tags)
+		).apply(instance, KinSorter::new));
+
+		@Override
+		public String type() {
+			return "kin_sorter";
+		}
+	}
+
+	/**
+	 * An allay waits this many seconds between two copies. Vanilla waits 300 seconds. Values from the allay design:
+	 * Chimers 240, 180, and 120. Twin Chime 120.
+	 */
+	record DuplicateWait(float seconds) implements GeneEffect {
+		public static final MapCodec<DuplicateWait> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 3600.0F).fieldOf("seconds").forGetter(DuplicateWait::seconds)
+		).apply(instance, DuplicateWait::new));
+
+		@Override
+		public String type() {
+			return "duplicate_wait";
+		}
+	}
+
+	/**
+	 * The copies of an allay have this many times their maximum health. Values from the allay design: Chimers 0.8,
+	 * 0.85, and 0.9. Twin Chime 0.9.
+	 */
+	record CopyHealth(float multiplier) implements GeneEffect {
+		public static final MapCodec<CopyHealth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(CopyHealth::multiplier)
+		).apply(instance, CopyHealth::new));
+
+		@Override
+		public String type() {
+			return "copy_health";
+		}
+	}
+
+	/**
+	 * When an allay makes a copy, the player keeps the amethyst shard with the chance. Values from the allay design:
+	 * Shard Saver 0.5.
+	 */
+	record ShardSaver(float chance) implements GeneEffect {
+		public static final MapCodec<ShardSaver> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(ShardSaver::chance)
+		).apply(instance, ShardSaver::new));
+
+		@Override
+		public String type() {
+			return "shard_saver";
+		}
+	}
+
+	/**
+	 * An allay hears a note block in this many blocks. Vanilla hears it in 16 blocks. Values from the allay design:
+	 * Songkeepers 20, 24, and 32. Note Follower 32.
+	 */
+	record NoteRange(int blocks) implements GeneEffect {
+		public static final MapCodec<NoteRange> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 64).fieldOf("blocks").forGetter(NoteRange::blocks)
+		).apply(instance, NoteRange::new));
+
+		@Override
+		public String type() {
+			return "note_range";
+		}
+	}
+
+	/**
+	 * While the state is true, an allay heals 1 health each this many seconds, in place of the vanilla 0.5 seconds.
+	 * The shortest wait of the effects that act counts. Values from the allay design: Wisps 4, 3, and 2. Lullaby
+	 * 0.25 near music.
+	 */
+	record HealInterval(float seconds, When when) implements GeneEffect {
+		public static final MapCodec<HealInterval> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(HealInterval::seconds),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(HealInterval::when)
+		).apply(instance, HealInterval::new));
+
+		@Override
+		public String type() {
+			return "heal_interval";
+		}
+	}
+
+	/**
+	 * One hit, melee or projectile, misses the mob each cooldown, and the mob steps aside. Values from the allay
+	 * design: Phase Dodge 6.
+	 */
+	record Evade(float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<Evade> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("cooldown_seconds", 6.0F).forGetter(Evade::cooldownSeconds)
+		).apply(instance, Evade::new));
+
+		@Override
+		public String type() {
+			return "evade";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, it flies this many blocks up and away. Values from the allay design: Sky Escape 8.
+	 */
+	record EscapeFlight(float blocks) implements GeneEffect {
+		public static final MapCodec<EscapeFlight> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("blocks").forGetter(EscapeFlight::blocks)
+		).apply(instance, EscapeFlight::new));
+
+		@Override
+		public String type() {
+			return "escape_flight";
 		}
 	}
 }
