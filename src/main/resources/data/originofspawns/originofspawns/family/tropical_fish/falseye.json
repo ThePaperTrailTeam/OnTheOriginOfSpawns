@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:tropical_fish",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "first_hit_shield",
+					"multiplier": 0.7,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "first_hit_shield",
+					"multiplier": 0.6,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "first_hit_shield",
+					"multiplier": 0.4,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

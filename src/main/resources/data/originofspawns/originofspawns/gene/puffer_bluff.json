@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:tropical_fish/bluffer",
+	"gains": [
+		{
+			"type": "bluff",
+			"chance": 0.5,
+			"hunters": "#originofspawns:fish_hunters"
+		},
+		{
+			"type": "fish_colors",
+			"base": "yellow",
+			"pattern": "white"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

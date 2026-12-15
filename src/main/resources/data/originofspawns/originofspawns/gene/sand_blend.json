@@ -1,0 +1,30 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:tropical_fish/reefblender",
+	"sub_family": "originofspawns:tropical_fish/reefschooler",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hunters": "#originofspawns:fish_hunters",
+			"when": "over_sand"
+		},
+		{
+			"type": "fish_colors",
+			"base": [
+				"white",
+				"light_gray",
+				"yellow"
+			]
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:tropical_fish/falseye",
+	"gains": [
+		{
+			"type": "first_hit_shield",
+			"multiplier": 0.4,
+			"hunters": "#originofspawns:fish_hunters"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

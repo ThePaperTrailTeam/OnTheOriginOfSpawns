@@ -1,0 +1,29 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:tropical_fish/cleaner",
+	"gains": [
+		{
+			"type": "heal_aura",
+			"mobs": "#originofspawns:cleaner_clients",
+			"amount": 1,
+			"interval_seconds": 6,
+			"radius": 3
+		},
+		{
+			"type": "ignored_by",
+			"mobs": "minecraft:axolotl"
+		},
+		{
+			"type": "fish_colors",
+			"pattern": "light_blue"
+		}
+	],
+	"downsides": [
+		{
+			"type": "follow_mobs",
+			"radius": 8,
+			"mobs": "#originofspawns:cleaner_hosts"
+		}
+	]
+}

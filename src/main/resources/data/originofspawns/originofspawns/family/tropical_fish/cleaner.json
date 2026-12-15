@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:tropical_fish",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "heal_aura",
+					"mobs": "#originofspawns:cleaner_clients",
+					"amount": 1,
+					"interval_seconds": 10,
+					"radius": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "follow_mobs",
+					"radius": 16,
+					"mobs": "#originofspawns:cleaner_hosts"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "heal_aura",
+					"mobs": "#originofspawns:cleaner_clients",
+					"amount": 1,
+					"interval_seconds": 8,
+					"radius": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "follow_mobs",
+					"radius": 12,
+					"mobs": "#originofspawns:cleaner_hosts"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "heal_aura",
+					"mobs": "#originofspawns:cleaner_clients",
+					"amount": 1,
+					"interval_seconds": 6,
+					"radius": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "follow_mobs",
+					"radius": 8,
+					"mobs": "#originofspawns:cleaner_hosts"
+				}
+			]
+		}
+	]
+}

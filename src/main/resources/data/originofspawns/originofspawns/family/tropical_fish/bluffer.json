@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:tropical_fish",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "bluff",
+					"chance": 0.2,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "bluff",
+					"chance": 0.3,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "bluff",
+					"chance": 0.5,
+					"hunters": "#originofspawns:fish_hunters"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

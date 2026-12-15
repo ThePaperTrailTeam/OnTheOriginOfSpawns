@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:tropical_fish/reefschooler",
+	"sub_family": "originofspawns:tropical_fish/reefblender",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "near_coral",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "coral_home",
+			"radius": 16
+		}
+	]
+}

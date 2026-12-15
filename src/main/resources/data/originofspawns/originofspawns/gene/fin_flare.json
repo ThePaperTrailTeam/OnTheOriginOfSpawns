@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:tropical_fish/bluffer",
+	"sub_family": "originofspawns:tropical_fish/falseye",
+	"gains": [
+		{
+			"type": "fin_flare",
+			"radius": 2,
+			"chance": 0.25,
+			"hunters": "#originofspawns:fish_hunters"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

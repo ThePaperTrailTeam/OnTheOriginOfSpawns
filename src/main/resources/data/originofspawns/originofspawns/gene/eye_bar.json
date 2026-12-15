@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:tropical_fish/falseye",
+	"sub_family": "originofspawns:tropical_fish/bluffer",
+	"gains": [
+		{
+			"type": "shake_off",
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

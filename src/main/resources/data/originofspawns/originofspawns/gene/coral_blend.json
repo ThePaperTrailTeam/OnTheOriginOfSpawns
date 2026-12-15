@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:tropical_fish/reefblender",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 4,
+			"hunters": "#originofspawns:fish_hunters",
+			"when": "near_coral"
+		},
+		{
+			"type": "fish_colors",
+			"from_coral": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "conspicuous",
+			"multiplier": 1.25,
+			"hunters": "#originofspawns:fish_hunters",
+			"when": "away_from_coral"
+		}
+	]
+}
