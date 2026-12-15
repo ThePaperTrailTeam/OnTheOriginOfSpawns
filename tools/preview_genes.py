@@ -3493,6 +3493,35 @@ add_bred("elder_guardian", "assets/minecraft/textures/entity/guardian/guardian_e
          wild_extra(ELDER_GUARDIAN_FAMILIES), [(-30, 15), (150, 20), (-90, 5)])
 
 
+# The wither, from WitherBossModel: three heads, the shoulders, the rib
+# cage (the spine with three ribs), and the tail. The game draws it 2 times
+# larger. It has a normal and a blue (invulnerable) texture.
+WITHER_FAMILIES = {
+    "skullcasters": ["triple_volley", "seeker_skulls"], "ashshields": ["early_armor", "soul_plating"],
+    "soulburners": ["withering_curse", "soul_fire_aura"], "ruiners": ["rending_charge", "quake_birth"],
+    "legionlords": ["skeleton_host", "bone_command"],
+}
+WITHER_PIVOTS = {
+    "shoulders": (0, 0, 0), "ribcage": (-2, 6.9, -0.5, 11.7, 0, 0), "tail": (-2, 16.69, 1.53, 47.7, 0, 0),
+    "center_head": (0, 0, 0), "right_head": (-8, 4, 0), "left_head": (10, 4, 0),
+}
+WITHER_CUBES = [
+    ("shoulders", (0, 16), (-10, 3.9, -0.5), (20, 3, 3), False),
+    ("ribcage", (0, 22), (0, 0, 0), (3, 10, 3), False),
+    ("ribcage", (24, 22), (-4, 1.5, 0.5), (11, 2, 2), False),
+    ("ribcage", (24, 22), (-4, 4, 0.5), (11, 2, 2), False),
+    ("ribcage", (24, 22), (-4, 6.5, 0.5), (11, 2, 2), False),
+    ("tail", (12, 22), (0, 0, 0), (3, 6, 3), False),
+    ("center_head", (0, 0), (-4, -4, -4), (8, 8, 8), False),
+    ("right_head", (32, 0), (-4, -4, -4), (6, 6, 6), False),
+    ("left_head", (32, 0), (-4, -4, -4), (6, 6, 6), False),
+]
+for key, name in (("wither", "wither"), ("wither_blue", "wither_invulnerable")):
+    add_bred(key, "assets/minecraft/textures/entity/wither/" + name + ".png", WITHER_CUBES, WITHER_PIVOTS,
+             (20, 12, 40, 36), ((42, 38), (0, 6)), WITHER_FAMILIES, wild_extra(WITHER_FAMILIES),
+             [(-30, 10), (150, 15), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
