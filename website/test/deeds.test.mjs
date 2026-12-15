@@ -33,3 +33,9 @@ test("the words use no em-dash and no last stop", () => {
     assert.doesNotMatch(text, /\.$/, id);
   }
 });
+
+test("a fish or a squid has a predator of the water", () => {
+  const p = { id: "predator", when: "data text" };
+  for (const sp of ["cod", "squid"]) assert.match(deed(p, sp), /axolotl/);
+  assert.match(deed(p, "rabbit"), /wolf/);
+});

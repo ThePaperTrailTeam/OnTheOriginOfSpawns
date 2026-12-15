@@ -53,7 +53,13 @@ const VILLAGE = new Set(["villager", "wandering_trader", "zombie_villager"]);
 const VILLAGE_DEEDS = {
   raid: "A raider kills it, or a raid starts in its village",
 };
-export const deed = (p, sp) => (VILLAGE.has(sp) && VILLAGE_DEEDS[p.id]) || DEEDS[p.id] || p.when;
+// A wolf or a fox does not catch a fish. In the water, other mobs hunt.
+const SWIMMERS = new Set(["cod", "salmon", "pufferfish", "tropical_fish", "squid", "glow_squid"]);
+const SWIMMER_DEEDS = {
+  predator: "Another mob catches it, as an axolotl or a guardian does",
+};
+export const deed = (p, sp) => (VILLAGE.has(sp) && VILLAGE_DEEDS[p.id])
+  || (SWIMMERS.has(sp) && SWIMMER_DEEDS[p.id]) || DEEDS[p.id] || p.when;
 
 // Each pressure as a short noun, for a list such as "arrows, falls, and fire".
 const CAUSES = {
