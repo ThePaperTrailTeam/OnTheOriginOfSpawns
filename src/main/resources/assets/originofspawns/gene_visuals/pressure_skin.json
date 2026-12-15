@@ -1,0 +1,21 @@
+{
+	"region_map": "originofspawns:textures/region/squid.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pressure_skin_0.png",
+				"tint": "#6A1A22"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/pressure_skin_1.png",
+				"tint": "#6A1A22"
+			},
+			"order": -1
+		}
+	]
+}

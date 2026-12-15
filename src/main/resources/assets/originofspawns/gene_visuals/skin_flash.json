@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/squid.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/skin_flash_0.png",
+				"tint": "#3A78D0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/skin_flash_1.png",
+				"tint": "#3AB090"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/skin_flash_2.png",
+				"tint": "#F0F8FF"
+			}
+		}
+	]
+}
