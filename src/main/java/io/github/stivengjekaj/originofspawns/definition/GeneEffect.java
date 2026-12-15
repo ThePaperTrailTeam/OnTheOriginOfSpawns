@@ -11009,9 +11009,10 @@ public sealed interface GeneEffect {
 	record FishColors(List<net.minecraft.world.item.DyeColor> base, List<net.minecraft.world.item.DyeColor> pattern,
 			boolean fromCoral) implements GeneEffect {
 		public static final MapCodec<FishColors> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				net.minecraft.world.item.DyeColor.CODEC.listOf().optionalFieldOf("base", List.of()).forGetter(FishColors::base),
-				net.minecraft.world.item.DyeColor.CODEC.listOf().optionalFieldOf("pattern", List.of())
-						.forGetter(FishColors::pattern),
+				net.minecraft.util.ExtraCodecs.compactListCodec(net.minecraft.world.item.DyeColor.CODEC)
+						.optionalFieldOf("base", List.of()).forGetter(FishColors::base),
+				net.minecraft.util.ExtraCodecs.compactListCodec(net.minecraft.world.item.DyeColor.CODEC)
+						.optionalFieldOf("pattern", List.of()).forGetter(FishColors::pattern),
 				Codec.BOOL.optionalFieldOf("from_coral", false).forGetter(FishColors::fromCoral)
 		).apply(instance, FishColors::new));
 
