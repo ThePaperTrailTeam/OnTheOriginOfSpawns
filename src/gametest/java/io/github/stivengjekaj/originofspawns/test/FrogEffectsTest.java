@@ -45,7 +45,12 @@ public class FrogEffectsTest {
 		helper.assertTrue(tadpoles.size() >= 5, "2 to 5 tadpoles and 3 more: " + tadpoles.size());
 		long withGene = tadpoles.stream().filter(tadpole -> tadpole.getAttachedOrElse(ModAttachments.GENES, CarriedGenes.NONE)
 				.genes().contains(gene)).count();
-		helper.assertTrue(withGene >= tadpoles.size() - 2, "the tadpoles take the gene: " + withGene);
+		// Each baby swaps its gene for a gene of the pool with a chance of 5% (Breeding.MUTATION_CHANCE), so a count of
+		// babies with the gene fails by chance. A swap keeps one gene, so each tadpole has exactly the one gene of its
+		// parents or its swap, and a tadpole with no parents would roll more genes from the pool.
+		helper.assertTrue(tadpoles.stream().allMatch(tadpole -> tadpole.getAttachedOrElse(ModAttachments.GENES,
+				CarriedGenes.NONE).genes().size() == 1), "each tadpole takes the one gene of its parents, or its swap");
+		helper.assertTrue(withGene >= 1, "the tadpoles take the gene: " + withGene + " of " + tadpoles.size());
 		helper.assertTrue(tadpoles.stream().anyMatch(tadpole -> ((io.github.stivengjekaj.originofspawns.mixin.TadpoleAccessor) tadpole)
 				.originofspawns$age() == 12000), "a tadpole with the gene starts at half of its growth");
 		helper.assertTrue(EggNests.get(level.getServer()).find(level, spawn).isEmpty(), "the nest is gone");
