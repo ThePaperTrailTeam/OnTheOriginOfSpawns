@@ -1,12 +1,15 @@
 package io.github.stivengjekaj.originofspawns.test;
 
+import java.awt.image.BufferedImage;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
 
 import io.github.stivengjekaj.originofspawns.export.ChangeScore;
+import io.github.stivengjekaj.originofspawns.export.ExportData;
 import io.github.stivengjekaj.originofspawns.export.ExportHistory;
+import io.github.stivengjekaj.originofspawns.export.Poster;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -56,6 +59,18 @@ public class ExportTest {
 		helper.assertValueEqual(days.stream().filter(day -> day > 100).count(), 100L, "100 daily samples");
 		helper.assertValueEqual(days.stream().filter(day -> day > 3 && day <= 100).count(), 14L,
 				"one sample each 7 days before");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aPosterWithFewSpeciesCentersThem(GameTestHelper helper) {
+		ExportData.SpeciesEntry one = new ExportData.SpeciesEntry(Identifier.withDefaultNamespace("zombie"), "Zombies",
+				Optional.of("/assets/originofspawns/textures/gui/notebook/face/zombie.png"), 20.0F, "Fuse Hiss, 61%",
+				"Stalker family, temperate");
+		BufferedImage poster = Poster.draw("Test", 0, 10, List.of(one));
+		// One plate in the middle: its left frame line is at (1920 - 320) / 2 = 800.
+		int frame = poster.getRGB(801, (180 + 610 + Poster.PLATE_HEIGHT) / 2) & 0xFFFFFF;
+		helper.assertValueEqual(frame, 0x9C795A, "the one plate is in the middle");
 		helper.succeed();
 	}
 
