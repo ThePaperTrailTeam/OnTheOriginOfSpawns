@@ -63,6 +63,7 @@ const fossilName = Object.fromEntries(m.fossilNames.map((f) => [f.kind, f.name])
                 <li>under the beach of each isle of the <a href={url("voyage/#galapagos")}>Galapagos</a>, 1 to 3 blocks down.</li>
               </ul>
             </li>
+            <li><strong>Vanilla fossils</strong>: the bones of a vanilla fossil have 2 to 4 blocks of suspicious gravel near them. This gravel gives the oldest fossils of the record.</li>
             <li><strong>Vanilla sites</strong>: desert pyramids, desert wells, trail ruins, and ocean ruins. Here 1 block in {m.vanillaOneIn} gives a fossil in place of its usual loot.</li>
           </ul>
           <p><strong>Deeper is older.</strong> Near the surface, most fossils are young. Under y 0, most are from the first days of the world. A Last or a Boundary fossil comes up 2 times as often as a common fossil of the same age.</p>
@@ -156,7 +157,7 @@ const fossilName = Object.fromEntries(m.fossilNames.map((f) => [f.kind, f.name])
             <li>It does not take a boss, a player, a hostile mob that hunts you, or a pet of another player.</li>
             <li>Fill the jar with water first to catch a water mob, as a fish or a tadpole.</li>
             <li>Use a full jar on a block to let the mob out. It comes out with all its data.</li>
-            <li>Sneak and use the jar on the top of a block to put the jar down as a block.</li>
+            <li>Sneak and use the jar on the top of a block to put the jar down as a block. The jar shows its mob.</li>
           </ul>
           <p>The tooltip of a full jar gives the family of the mob, and the day and the place of the catch.</p>
           <p><strong>Craft a specimen jar:</strong></p>
@@ -164,7 +165,7 @@ const fossilName = Object.fromEntries(m.fossilNames.map((f) => [f.kind, f.name])
         </div>
         <figure class="plate">
           <img src={shot("museum-bench")} alt="A sequencer, a display case with a fossil, and a lab on a stone floor, with three specimen jars put down as blocks in front" width="1280" height="720" loading="lazy" />
-          <figcaption><span class="no">Fig. 6.</span> From left to right: the sequencer, a case, and the lab. In front: 3 jars put down as blocks. To show the mob of a jar, put the jar in a case.</figcaption>
+          <figcaption><span class="no">Fig. 6.</span> From left to right: the sequencer, a case, and the lab. In front: 3 jars put down as blocks, each with its mob.</figcaption>
         </figure>
       </div>
 
@@ -208,7 +209,7 @@ const fossilName = Object.fromEntries(m.fossilNames.map((f) => [f.kind, f.name])
             <li>It reads a <strong>fossil</strong>, a <strong>full specimen jar</strong>, or a <strong>mob drop with genes</strong>.</li>
             <li>Each read takes {m.readSeconds} seconds and 1 redstone dust.</li>
             <li>A fossil and a jar come back out. A fossil gets the sequenced mark, so its tooltip shows the genes. A mob drop is used up.</li>
-            <li>You get the page of each gene, and the family page of the mob. The action bar names the species and the family.</li>
+            <li>You learn each gene of the mob, and its family shows as seen in the notebook. The action bar names the species and the family.</li>
           </ul>
           <p><strong>Mob drops with genes:</strong> when a mob with genes dies, 1 drop in {Math.round(1 / m.dropChance)} carries its genes. Its tooltip says so. This is a fast way to learn the genes of a mob that you kill often.</p>
           <p><strong>Hoppers:</strong> put items in from the top, redstone from the sides, and take the results from the bottom.</p>
