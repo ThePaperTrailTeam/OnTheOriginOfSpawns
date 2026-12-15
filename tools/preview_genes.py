@@ -2745,7 +2745,7 @@ CAT_CUBES = [
     ("left_front_leg", (40, 0), (-1, 0, 0), (2, 10, 2), False),
     ("right_front_leg", (40, 0), (-1, 0, 0), (2, 10, 2), False),
 ]
-CAT_FRAME, CAT_CLOSEUP = (16, -7, 32, 20), ((34, 22), (0, 17))
+CAT_FRAME, CAT_CLOSEUP = (26, -7, 52, 24), ((34, 22), (0, 17))
 for key, name in (("cat", "cat_tabby"), ("cat_black", "cat_black"), ("cat_white", "cat_white"),
                   ("cat_siamese", "cat_siamese"), ("cat_calico", "cat_calico"), ("ocelot", "ocelot")):
     add_bred(key, "assets/minecraft/textures/entity/cat/" + name + ".png", CAT_CUBES, CAT_PIVOTS, CAT_FRAME,
