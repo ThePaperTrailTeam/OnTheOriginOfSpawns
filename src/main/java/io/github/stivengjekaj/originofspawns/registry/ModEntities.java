@@ -29,5 +29,7 @@ public final class ModEntities {
 		FabricDefaultAttributeRegistry.register(FINCH, Finch.createAttributes());
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(
 				io.github.stivengjekaj.originofspawns.finch.FinchFlock::addHunterGoals);
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(
+				io.github.stivengjekaj.originofspawns.finch.FinchBeaks::addInsectGoals);
 	}
 }

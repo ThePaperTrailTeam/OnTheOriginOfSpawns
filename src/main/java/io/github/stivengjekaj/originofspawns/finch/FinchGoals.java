@@ -139,7 +139,7 @@ public final class FinchGoals {
 			if (finch.getRandom().nextInt(60) != 0) {
 				return false;
 			}
-			target = FinchFlock.findPerch(finch, 3, 8);
+			target = FinchFlock.findPerch(finch, 3, FinchBeaks.longestFlight(finch));
 			return target != null;
 		}
 

@@ -82,6 +82,9 @@ public class Finch extends Animal {
 	private @Nullable Vec3 fleeFrom;
 	private long fleeUntil;
 	private boolean settled;
+	private long lastDrop = Long.MIN_VALUE / 2;
+	private long lastEat = Long.MIN_VALUE / 2;
+	private long lastPeck = Long.MIN_VALUE / 2;
 	/** A flock flees for this many ticks after an alarm. */
 	public static final int FLEE_TICKS = 60;
 
@@ -137,6 +140,33 @@ public class Finch extends Animal {
 
 	public void setBeak(Beak beak) {
 		this.entityData.set(DATA_BEAK, beak.ordinal());
+		if (!level().isClientSide()) {
+			FinchBeaks.applyModifiers(this);
+		}
+	}
+
+	public long lastDrop() {
+		return lastDrop;
+	}
+
+	public void setLastDrop(long time) {
+		lastDrop = time;
+	}
+
+	public long lastEat() {
+		return lastEat;
+	}
+
+	public void setLastEat(long time) {
+		lastEat = time;
+	}
+
+	public long lastPeck() {
+		return lastPeck;
+	}
+
+	public void setLastPeck(long time) {
+		lastPeck = time;
 	}
 
 	public FeatherColor color() {
@@ -302,6 +332,9 @@ public class Finch extends Animal {
 
 	@Override
 	public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+		if (FinchBeaks.ignores(this, source)) {
+			return false;
+		}
 		if (source.is(DamageTypeTags.IS_FREEZING) && hungry()) {
 			amount *= COLD_DAMAGE;
 		}
@@ -365,8 +398,9 @@ public class Finch extends Animal {
 			if (!perching()) {
 				settled = false;
 			}
-			if ((tickCount + getId()) % 20 == 0) {
+			if ((tickCount + getId()) % 20 == 0 && level() instanceof ServerLevel server) {
 				FinchFlock.join(this);
+				FinchBeaks.everySecond(this, server);
 			}
 		}
 		oFlap = flap;
