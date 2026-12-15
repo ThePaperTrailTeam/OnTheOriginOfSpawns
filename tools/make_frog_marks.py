@@ -39,7 +39,7 @@ Heat Skin and Lily Hop change the color of a whole part. They go under the
 marks of the other genes (order -1): the limbs and the feet.
 This script needs Pillow.
 """
-from bred_marks import Box, Mark, noise100, put, write_species
+from bred_marks import Box, Mark, noise100, put, vary, write_species
 from make_husk_marks import paint_box, save_model
 from make_zombified_piglin_marks import model_image
 
@@ -118,12 +118,18 @@ def slime_gulp():
 # The Hopper genes.
 
 def spring_legs():
-    # Dark bands across the hind legs: a dark band goes round the middle of
-    # each hind leg.
-    band = Mark(DARK, alpha=210)
+    # Dark, uneven bands on the legs, as on a strong jumper: row 1 of each
+    # leg is dark, broken in places, and the dark reaches into row 2 here
+    # and there.
+    band = Mark(DARK, alpha=200)
+    soft_band = Mark(DARK, alpha=110)
     for b in LEGS:
-        put(band, b.cells(SIDES, rows=[1]))
-    return [band]
+        for p in b.cells(SIDES, rows=[1]):
+            (band if noise100(*p, 8601) < 80 else soft_band).put(p)
+        for p in b.cells(SIDES, rows=[2]):
+            if noise100(*p, 8602) < 30:
+                soft_band.put(p)
+    return [vary(band, 0.3, 8603), soft_band]
 
 
 def soft_fall():
@@ -150,17 +156,17 @@ def lily_hop():
 # The Spawnkeeper genes.
 
 def big_spawn():
-    # A full, round body with pale sides: the high rows of the sides of the
-    # body are pale.
-    # The pale sides have a shade on the high row, where the round body
-    # turns, so that they also read on a pale frog. The front columns are
-    # the throat of Long Tongue.
+    # A full, round body with pale sides: the pale lies unevenly on row 1 of
+    # the sides, and a soft shade lies over it where the round body turns,
+    # broken in places. The front columns are the throat of Long Tongue.
     pale = Mark(PALE, alpha=200)
-    shade = Mark(DARK, alpha=150)
+    shade = Mark(DARK, alpha=140)
     for c in range(2, 9):
-        put(shade, flank(c, 0))
-        put(pale, flank(c, 1))
-    return [pale, shade]
+        if noise100(c, 0, 8701) < 75:
+            put(shade, flank(c, 0))
+        if noise100(c, 1, 8702) < 90:
+            put(pale, flank(c, 1))
+    return [vary(pale, 0.25, 8703), vary(shade, 0.35, 8704)]
 
 
 def quick_tadpoles():
@@ -233,11 +239,12 @@ def bright_catch():
 
 
 def heat_skin():
-    # Orange-red legs: the arms and the legs are orange red.
+    # Orange-red legs: the limbs are a deep orange red, uneven, with the
+    # noise of the skin.
     red = Mark("#A03018", alpha=200, order=-1)
     for b in ARMS + LEGS:
         put(red, b.cells())
-    return [red]
+    return [vary(red, 0.3, 8801)]
 
 
 def ember_gulp():
