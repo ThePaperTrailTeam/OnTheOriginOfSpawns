@@ -141,6 +141,27 @@ def eagle_eye():
     return [ring, core, halo]
 
 
+def houndshot():
+    # Bite scars across both forearms, from wolves: 2 bands of dark tooth
+    # pits round the forearm, the marks of the upper and the lower jaw, with
+    # a pale, healed rim next to some pits. The 2 arms share the pixels, so
+    # both arms have the scars. It is a shift of value on the bone only.
+    pit = Mark("#4A443C", alpha=225)
+    rim = Mark("#F0ECE0", alpha=170)
+    for i, face in enumerate(SIDES):
+        for band, top in ((0, 6), (1, 9)):
+            # The teeth of a jaw do not sit in a clean row: each pit is a
+            # row higher or lower at random, and one in each band is long.
+            for col in (0, 1):
+                r = top + (noise100(face + col, top, 6401) * 3) // 100
+                pit.put(arm(face, col, r), 205 + noise100(face, r, 6403) * 50 // 100)
+                if noise100(face + col, top, 6404) < 35 and r + 1 < top + 3:
+                    pit.put(arm(face, col, r + 1), 190)
+                elif noise100(face + col, r, 6402) < 60:
+                    rim.put(arm(face, col, r + 1 if r + 1 < 12 else r - 1))
+    return [pit, rim]
+
+
 def deadeye():
     # A crack over the right eye (x 9 and 10 of the face): a dark, jagged
     # line from the top of the head down to the brow, with a pale chipped
@@ -985,6 +1006,7 @@ def rime_bones():
 
 
 GENES = {
+    "houndshot": houndshot,
     "eagle_eye": eagle_eye,
     "deadeye": deadeye,
     "longdraw": longdraw,

@@ -237,7 +237,7 @@ DROWNED_EXTRA = {
 }
 # The families of the skeleton, from design/species/skeleton.md.
 SKELETON_FAMILIES = {
-    "marksmen": ["eagle_eye", "deadeye", "longdraw", "quickdraw", "shieldbreaker", "high_ground"],
+    "marksmen": ["eagle_eye", "deadeye", "longdraw", "quickdraw", "shieldbreaker", "high_ground", "houndshot"],
     "rattlers": ["skitter", "backpedal", "bonedash", "hollow_bones", "lightfoot", "fleetbone", "rime_bones"],
     "ossified": ["thickbone", "calcified", "marrowmend", "reassemble", "bonewall", "holy_ward", "bleached_bone"],
     "legions": ["barrage", "bugler", "phalanx", "muster", "warcry", "spider_rider"],
