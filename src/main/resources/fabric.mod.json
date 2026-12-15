@@ -21,6 +21,9 @@
 		],
 		"client": [
 			"io.github.stivengjekaj.originofspawns.client.OriginOfSpawnsClient"
+		],
+		"jade": [
+			"io.github.stivengjekaj.originofspawns.client.compat.JadePlugin"
 		]
 	},
 	"mixins": [

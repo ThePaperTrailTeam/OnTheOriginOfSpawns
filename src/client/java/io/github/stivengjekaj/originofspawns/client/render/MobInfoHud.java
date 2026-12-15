@@ -52,6 +52,8 @@ public class MobInfoHud implements HudElement {
 	private static final int TOP = 4;
 	/** A player sees the label of a display case from this many blocks. */
 	private static final double CASE_RANGE = 6.0;
+	/** True when Jade is present. */
+	private static final boolean JADE = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jade");
 
 	@Override
 	public void extractRenderState(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
@@ -59,7 +61,8 @@ public class MobInfoHud implements HudElement {
 		if (minecraft.level == null || minecraft.player == null || !MobInfoOptions.visible(minecraft)) {
 			return;
 		}
-		Mob mob = minecraft.crosshairPickEntity instanceof Mob picked ? picked : farDisplayMob(minecraft);
+		// While Jade is present, the Jade panel shows the mob info, and Jade sets the range.
+		Mob mob = JADE ? null : minecraft.crosshairPickEntity instanceof Mob picked ? picked : farDisplayMob(minecraft);
 		if (mob == null) {
 			drawCase(graphics, minecraft);
 			return;
@@ -76,7 +79,10 @@ public class MobInfoHud implements HudElement {
 		draw(graphics, minecraft.font, info(minecraft, carried), extra);
 	}
 
-	private static MobInfo info(Minecraft minecraft, CarriedGenes carried) {
+	/**
+	 * Returns the info of the genes that the player knows. The Jade plugin uses it too.
+	 */
+	public static MobInfo info(Minecraft minecraft, CarriedGenes carried) {
 		var genes = minecraft.level.registryAccess().lookup(ModRegistries.GENE);
 		Knowledge knowledge = minecraft.player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE)
 				.knowledge(carried.family().translationKey());
