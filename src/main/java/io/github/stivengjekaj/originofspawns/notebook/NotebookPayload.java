@@ -28,7 +28,7 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 	/**
 	 * The frequency of one gene in one biome category.
 	 */
-	public record Entry(BiomeCategory category, Identifier gene, float frequency) {
+	public record Entry(BiomeCategory category, Identifier gene, float frequency, long vestigialEnd) {
 		static final StreamCodec<RegistryFriendlyByteBuf, BiomeCategory> CATEGORY_CODEC =
 				ByteBufCodecs.VAR_INT.map(index -> BiomeCategory.values()[index], BiomeCategory::ordinal).cast();
 
@@ -36,7 +36,19 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 				CATEGORY_CODEC, Entry::category,
 				Identifier.STREAM_CODEC.cast(), Entry::gene,
 				ByteBufCodecs.FLOAT.cast(), Entry::frequency,
+				ByteBufCodecs.VAR_LONG.cast(), Entry::vestigialEnd,
 				Entry::new);
+
+		public Entry(BiomeCategory category, Identifier gene, float frequency) {
+			this(category, gene, frequency, -1L);
+		}
+
+		/**
+		 * Returns true if the gene is vestigial in the pool of the category.
+		 */
+		public boolean vestigial() {
+			return vestigialEnd >= 0L;
+		}
 	}
 
 	/**
@@ -102,7 +114,7 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 	 * extinct now, the prediction of each category, the history of each category, and the split days.
 	 */
 	public record Page(Identifier species, List<Entry> entries, List<FamilyEntry> families, List<BiomeCategory> extinct,
-			List<Component> predictions, List<History> history, List<Split> splits) {
+			List<Component> predictions, List<History> history, List<Split> splits, List<Component> parasites) {
 		public static final StreamCodec<RegistryFriendlyByteBuf, Page> STREAM_CODEC = StreamCodec.composite(
 				Identifier.STREAM_CODEC.cast(), Page::species,
 				Entry.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::entries,
@@ -111,7 +123,15 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 				ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::predictions,
 				History.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::history,
 				Split.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::splits,
+				ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::parasites,
 				Page::new);
+
+		/**
+		 * Returns the parasite line of the category, or an empty text when no mob of the pool had a parasite.
+		 */
+		public Component parasite(BiomeCategory category) {
+			return parasites.size() > category.ordinal() ? parasites.get(category.ordinal()) : Component.empty();
+		}
 
 		/**
 		 * Returns the prediction of the category.

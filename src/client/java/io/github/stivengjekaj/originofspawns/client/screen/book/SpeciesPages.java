@@ -360,6 +360,9 @@ public class SpeciesPages {
 
 	// The Genes tab: a bar for each category, with the genes in the order of the selected category.
 
+	/** The gray of a vestigial gene. */
+	private static final int VESTIGIAL_INK = 0xFF9A9A9A;
+
 	private void drawGenes(GuiGraphicsExtractor graphics, Font font, NotebookPayload.Page page, int mouseX, int mouseY) {
 		Optional<WorldPages.Local> pool = locals(page).stream().filter(one -> one.id() == local).findFirst();
 		if (pool.isPresent()) {
@@ -372,14 +375,22 @@ public class SpeciesPages {
 			y = BookArt.wrapped(graphics, font, Component.literal("[" + marker.getString() + "]"), x, y, screen.pageWidth(),
 					BookArt.GOLD_INK, 2);
 		}
+		Component parasite = page.parasite(screen.category());
+		if (!parasite.getString().isEmpty()) {
+			y = BookArt.wrapped(graphics, font, parasite, x, y, screen.pageWidth(), BookArt.RED_INK, 3) + 2;
+		}
 		int width = screen.pageWidth();
 		int count = BiomeCategory.values().length;
 		int cell = 12;
 		int nameWidth = width - cell * count - 2;
 		List<Map.Entry<Identifier, Float>> rows = ranked(page, screen.category());
 		Map<Identifier, Map<BiomeCategory, Float>> all = new HashMap<>();
+		Map<Identifier, Long> vestigial = new HashMap<>();
 		for (NotebookPayload.Entry entry : page.entries()) {
 			all.computeIfAbsent(entry.gene(), gene -> new EnumMap<>(BiomeCategory.class)).put(entry.category(), entry.frequency());
+			if (entry.vestigial() && entry.category() == screen.category()) {
+				vestigial.put(entry.gene(), entry.vestigialEnd());
+			}
 		}
 		graphics.text(font, Component.translatable("screen.originofspawns.notebook.section.genes"), x, y, BookArt.FADED_INK,
 				false);
@@ -408,6 +419,10 @@ public class SpeciesPages {
 			if (mouseX >= x && mouseX < x + width && mouseY >= rowY && mouseY < rowY + ROW_HEIGHT) {
 				graphics.fill(x - 2, rowY - 1, x + width, rowY + ROW_HEIGHT - 1, BookArt.HIGHLIGHT);
 				MutableComponent tip = geneName(gene).copy();
+				if (vestigial.containsKey(gene)) {
+					tip.append("\n").append(Component.translatable("screen.originofspawns.notebook.vestigial.until",
+							vestigial.get(gene)));
+				}
 				for (BiomeCategory category : BiomeCategory.values()) {
 					tip.append("\n").append(Component.translatable("biome_category.originofspawns."
 							+ category.getSerializedName() + ".short")).append(": " + Math.round(
@@ -415,8 +430,11 @@ public class SpeciesPages {
 				}
 				graphics.setTooltipForNextFrame(font, tip, mouseX, mouseY);
 			}
-			graphics.text(font, BookArt.fit(font, geneName(gene).getString(), nameWidth), x, rowY,
-					known ? BookArt.INK : BookArt.PENCIL, false);
+			// A vestigial gene is gray, with the word "vestigial".
+			Component shown = vestigial.containsKey(gene)
+					? Component.translatable("screen.originofspawns.notebook.vestigial", geneName(gene)) : geneName(gene);
+			graphics.text(font, BookArt.fit(font, shown.getString(), nameWidth), x, rowY,
+					vestigial.containsKey(gene) ? VESTIGIAL_INK : known ? BookArt.INK : BookArt.PENCIL, false);
 			for (BiomeCategory category : BiomeCategory.values()) {
 				int cx = x + nameWidth + 2 + category.ordinal() * cell + 1;
 				float frequency = all.get(gene).getOrDefault(category, 0.0F);

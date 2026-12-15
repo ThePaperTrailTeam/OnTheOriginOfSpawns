@@ -61,6 +61,40 @@ public final class NotebookPages {
 	}
 
 	/**
+	 * Returns the parasite line of each category: "Warble Fly: 14% of the cows of the temperate biomes. Oxhide and
+	 * Marbled Flank resist it." A pool with no parasite death in the last 3 days has an empty line.
+	 */
+	private static List<Component> parasiteLines(MinecraftServer server, EntityType<?> type, DiscoveredFamilies found) {
+		var kind = io.github.stivengjekaj.originofspawns.evolution.Parasites.Kind.of(type);
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		List<Component> lines = new ArrayList<>();
+		var counts = io.github.stivengjekaj.originofspawns.evolution.ParasiteCounts.get(server);
+		long day = Evolution.today(server);
+		var pressure = ResourceKey.create(ModRegistries.PRESSURE, io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("parasite"));
+		List<Component> resist = new ArrayList<>();
+		for (Map.Entry<ResourceKey<Gene>, Gene> gene : server.registryAccess().lookupOrThrow(ModRegistries.GENE).entrySet()) {
+			if (gene.getValue().carriedBy(type) && gene.getValue().counters(pressure)) {
+				resist.add(io.github.stivengjekaj.originofspawns.evolution.MobInfo.geneName(gene.getKey().identifier()));
+			}
+		}
+		for (BiomeCategory category : BiomeCategory.values()) {
+			float share = kind.isEmpty() ? 0.0F : counts.share(species, category, day);
+			if (share <= 0.0F) {
+				lines.add(Component.empty());
+				continue;
+			}
+			Component names = resist.isEmpty() ? Component.translatable(WorldPages.KEYS + "parasites.resist.nothing")
+					: resist.size() == 1 ? resist.getFirst() : Component.translatable(
+							"screen.originofspawns.notebook.list.two", resist.get(0), resist.get(1));
+			lines.add(Component.translatable(WorldPages.KEYS + "parasites.species_line",
+					Component.translatable(WorldPages.KEYS + "parasites.kind." + kind.get().getSerializedName()),
+					Math.round(share * 100.0F), io.github.stivengjekaj.originofspawns.evolution.Extinction.plural(species),
+					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(category), names));
+		}
+		return lines;
+	}
+
+	/**
 	 * Returns the matches of convergent evolution of the world now, with only the species that the player
 	 * discovered.
 	 */
@@ -107,6 +141,7 @@ public final class NotebookPages {
 	public static NotebookPayload.Page page(MinecraftServer server, EntityType<?> type, DiscoveredFamilies found) {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		GenePools pools = GenePools.get(server);
+		var vestigial = io.github.stivengjekaj.originofspawns.evolution.VestigialGenes.get(server);
 		List<NotebookPayload.Entry> entries = new ArrayList<>();
 		for (Map.Entry<ResourceKey<Gene>, Gene> gene : server.registryAccess().lookupOrThrow(ModRegistries.GENE).entrySet()) {
 			if (!gene.getValue().carriedBy(type)) {
@@ -114,7 +149,10 @@ public final class NotebookPages {
 			}
 			Identifier id = gene.getKey().identifier();
 			for (BiomeCategory category : BiomeCategory.values()) {
-				entries.add(new NotebookPayload.Entry(category, id, pools.frequency(species, category, id)));
+				long end = vestigial.entries().stream().filter(one -> one.species().equals(species) && one.category() == category
+						&& one.gene().equals(id)).mapToLong(io.github.stivengjekaj.originofspawns.evolution.VestigialGenes.Entry::end)
+						.findFirst().orElse(-1L);
+				entries.add(new NotebookPayload.Entry(category, id, pools.frequency(species, category, id), end));
 			}
 		}
 		entries.sort((a, b) -> a.gene().compareTo(b.gene()));
@@ -134,7 +172,8 @@ public final class NotebookPages {
 		for (BiomeCategory category : BiomeCategory.values()) {
 			splitDays.days(species, category).forEach((family, day) -> splits.add(new NotebookPayload.Split(category, family, day)));
 		}
-		return new NotebookPayload.Page(species, entries, families, extinct, predictions, lines, splits);
+		return new NotebookPayload.Page(species, entries, families, extinct, predictions, lines, splits,
+				parasiteLines(server, type, found));
 	}
 
 	/**
