@@ -402,6 +402,9 @@ public final class Evolution {
 		BiomeCategory category = BiomeCategory.of(level.getBiome(mob.blockPosition()));
 		selectAt(level, mob.getType(), mob.blockPosition(), new DeathContext(source, facts(mob, source, level)),
 				source.getEntity() instanceof Player, true);
+		if (source.getEntity() instanceof Mob killer && isMobKill(killer, mob)) {
+			onMobKill(level, killer, mob, category, source);
+		}
 
 		List<CrowdTracker.Death> crowd = CROWDS.add(new CrowdTracker.Death(level.dimension(), species, category,
 				mob.position(), level.getGameTime(), false));
@@ -451,6 +454,58 @@ public final class Evolution {
 					species, category, carried.genes(), speed(level));
 		}
 		select(level, killer.getType(), category, new DeathContext(source, Set.of(DeathCondition.PLAYER_DEATH)));
+	}
+
+	/**
+	 * Returns true if a player controls the mob: it is tame, a player leads it, or a player rides it.
+	 */
+	public static boolean playerControls(Mob mob) {
+		return mob instanceof net.minecraft.world.entity.TamableAnimal tame && tame.isTame()
+				|| mob instanceof net.minecraft.world.entity.animal.equine.AbstractHorse horse && horse.isTamed()
+				|| mob.getLeashHolder() instanceof Player
+				|| mob.getControllingPassenger() instanceof Player;
+	}
+
+	/**
+	 * Returns true for a mob kill: a kill of a mob by a mob of another species that no player controls.
+	 */
+	public static boolean isMobKill(Mob killer, Mob prey) {
+		return killer != prey && killer.getType() != prey.getType() && !playerControls(killer);
+	}
+
+	/**
+	 * Counts a mob kill for the arms races. The genes of the killer rise by a part of the selection step, and in a race
+	 * the predator death of the prey counts 2 times for the prey genes against predators.
+	 */
+	public static void onMobKill(ServerLevel level, Mob killer, Mob prey, BiomeCategory preyCategory, DamageSource source) {
+		if (NeutralMobs.outsidePool(killer) || NeutralMobs.borrowsPool(killer)) {
+			return;
+		}
+		MinecraftServer server = level.getServer();
+		long day = today(server);
+		Identifier killerId = BuiltInRegistries.ENTITY_TYPE.getKey(killer.getType());
+		Identifier preyId = BuiltInRegistries.ENTITY_TYPE.getKey(prey.getType());
+		GenePools pools = GenePools.get(server);
+		Optional<ArmsRaces.Race> race = ArmsRaces.get(server).onKill(server, pools,
+				new ArmsRaces.Pair(killerId, preyId, preyCategory), day);
+		CarriedGenes carried = killer.getAttached(ModAttachments.GENES);
+		BiomeCategory killerCategory = BiomeCategory.of(level.getBiome(killer.blockPosition()));
+		PopulationEvents events = PopulationEvents.get(server);
+		if (carried != null) {
+			float step = race.isPresent() ? ArmsRaces.RACE_KILLER_STEP : ArmsRaces.KILLER_STEP;
+			float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(killerId, killerCategory), day);
+			raiseKiller(pools, level.registryAccess().lookupOrThrow(ModRegistries.GENE), killerId, killerCategory,
+					carried.genes(), speed(level) * step * multiplier);
+		}
+		if (race.isPresent()) {
+			// The race doubles the predator death of the prey, inside the cap of the event multipliers.
+			float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(preyId, preyCategory), day);
+			float extra = Math.min(multiplier * ArmsRaces.RACE_PREY_MULTIPLIER, PopulationEvents.MAX_SELECTION) - multiplier;
+			if (extra > 0.0F) {
+				select(pools, level.registryAccess(), prey.getType(), preyCategory,
+						new DeathContext(source, Set.of(DeathCondition.PREDATOR)), speed(level) * extra);
+			}
+		}
 	}
 
 	private static void raiseVictim(LivingEntity entity, DamageSource source) {
@@ -635,10 +690,10 @@ public final class Evolution {
 		if (source.getEntity() instanceof IronGolem) {
 			facts.add(DeathCondition.GOLEM);
 		}
-		if (source.getEntity() instanceof Mob killer && killer != mob) {
+		if (source.getEntity() instanceof Mob killer && killer != mob && isMobKill(killer, mob)) {
 			facts.add(DeathCondition.PREDATOR);
 		}
-		if (source.getEntity() instanceof Player) {
+		if (source.getEntity() instanceof Player || source.getEntity() instanceof Mob killer && playerControls(killer)) {
 			facts.add(DeathCondition.PLAYER);
 		}
 		if (source.getEntity() instanceof net.minecraft.world.entity.monster.zombie.Zombie) {
@@ -862,6 +917,8 @@ public final class Evolution {
 	}
 
 	private static void dawn(MinecraftServer server, GenePools pools, long day) {
+		// The kill counts of the last days move on, and the arms races start or end.
+		ArmsRaces.get(server).daily(server, pools, day);
 		// One time each day: the extinct species come back, then the pools decay and flow, then the matches change.
 		Extinction.tick(server, day);
 		// The villagers that lived the day in a protected village count before the decay.

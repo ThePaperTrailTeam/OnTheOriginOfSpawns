@@ -7172,6 +7172,8 @@
 	"screen.originofspawns.notebook.event.founder.marker": "Founder pool, from %1$s %2$s",
 	"screen.originofspawns.notebook.world_history.entry.founder": "Day %1$s: %2$s %3$s of %4$s found a population at %5$s.",
 	"screen.originofspawns.notebook.world_history.note.founder": "A handful of travelers start a new people. Their children carry only what the few brought.",
+	"message.originofspawns.event.arms_race.start": "An arms race starts in %1$s: %2$s against %3$s.",
+	"message.originofspawns.event.arms_race.end": "The arms race of %1$s ends: %2$s against %3$s.",
 	"message.originofspawns.event.invasion.start": "%1$s of %2$s invade %3$s.",
 	"message.originofspawns.event.invasion.win": "The invading %1$s take over %2$s.",
 	"message.originofspawns.event.invasion.fail": "The %1$s invasion of %2$s fails.",

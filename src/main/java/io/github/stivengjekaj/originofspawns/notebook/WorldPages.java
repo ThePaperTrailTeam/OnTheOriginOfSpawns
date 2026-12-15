@@ -50,10 +50,11 @@ public record WorldPages(List<HistoryEntry> history, List<Marker> markers, List<
 				HistoryEntry::new);
 
 		/**
-		 * Returns true for an event of milestone 7, for the Events filter.
+		 * Returns true for a population event or an arms race, for the Events filter.
 		 */
 		public boolean event() {
-			return Set.of("bottleneck", "founder", "invasion", "drift", "mass_extinction", "radiation").contains(kind);
+			return Set.of("bottleneck", "founder", "invasion", "drift", "mass_extinction", "radiation", "arms_race")
+					.contains(kind);
 		}
 	}
 

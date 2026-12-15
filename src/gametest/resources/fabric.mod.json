@@ -98,6 +98,7 @@
 			"io.github.stivengjekaj.originofspawns.test.DawnTest",
 			"io.github.stivengjekaj.originofspawns.test.EffectTextTest",
 			"io.github.stivengjekaj.originofspawns.test.GeneCountersTest",
+			"io.github.stivengjekaj.originofspawns.test.ArmsRaceTest",
 			"io.github.stivengjekaj.originofspawns.test.InvasionTest",
 			"io.github.stivengjekaj.originofspawns.test.FounderTest",
 			"io.github.stivengjekaj.originofspawns.test.BottleneckTest",
