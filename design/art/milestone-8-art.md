@@ -56,7 +56,7 @@ The colors come from the vanilla 26.3 textures. Light is first.
 | Spore Blight | Soft clusters of 3 to 5 pixels, a light pixel in a ring of mid pixels | `block/mycelium_top` | #8b7173, #736162, #5a5952 |
 | Ember Tick | Single dark pixels with one red pixel next to each | `block/nether_wart_block` | #941818, #5a0000 |
 | Void Louse | Single dark pixels with a violet pixel on top | `block/crying_obsidian` | #8308e4, #3b2754 |
-| Ague | Red flecks of 1 pixel in groups of 3 on the face and the hands only | `item/rotten_flesh` | #b44420, #c5956a |
+| Ague | Red flecks of 1 pixel in groups of 3 on the face, the sides of the head, and the hands only. The face region is the front of the head only, so the sides of the head get their own flecks | `item/rotten_flesh` | #b44420, #c5956a |
 | Rot Mold | Fuzzy patches of 3 to 6 pixels with uneven edges | `block/moss_block` | #647233, #495e27 |
 | Rust Bloom | Streaks of 1 x 3 pixels that run down, as rust runs | `block/podzol_top` | #ac6520, #6a4418 |
 
