@@ -541,13 +541,28 @@ def iron_grip():
 
 
 def uppercut():
-    # Bright iron knuckles: the fronts of the hands are bright, new iron.
+    # Bright iron knuckles: the fronts of the hands are bright, new iron,
+    # and the bright iron wraps onto the low rows of the sides. The golem
+    # is pale, so dark creases between the knuckles give the mark its
+    # value. The creases run across the hand and break at uneven places.
     bright = Mark("#FFFFFF")
     shine = Mark("#C8D8E8")
-    for r in range(22, 28):
+    crease = Mark("#5E5A56")
+    cells = [p for r in range(22, 28) for p in arm(("front",), r)]
+    cells += [p for r in range(25, 28) for p in arm(ARM_SIDES, r)]
+    for x, y in cells:
+        (shine if noise100(x, y, 7101) < 30 else bright).put((x, y), 225 + noise100(x, y, 7102) * 30 // 100)
+    for r in (23, 25):
         for x, y in arm(("front",), r):
-            (shine if (x + y) % 3 == 0 else bright).put((x, y))
-    return [bright, shine]
+            if noise100(x, y, 7103) < 70:
+                crease.put((x, y), 200 + noise100(x, y, 7104) * 55 // 100)
+    for x, y in arm(ARM_SIDES, 26):
+        if noise100(x, y, 7105) < 55:
+            crease.put((x, y), 200 + noise100(x, y, 7106) * 55 // 100)
+    for p in crease.pixels:
+        bright.pixels.pop(p, None)
+        shine.pixels.pop(p, None)
+    return [bright, shine, crease]
 
 
 def plate_breaker():
