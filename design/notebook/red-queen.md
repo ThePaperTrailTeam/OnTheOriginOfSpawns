@@ -41,7 +41,11 @@ also shows a small scale.
 - The chart has dashed lines at +60 and -60, and dotted lines at +40 and
   -40. A band in gold ink marks the days of a state.
 - The small scale on the Contents chapter is 32 x 16 pixels, with the value
-  under it. A click on it opens this tab.
+  under it. It sits at the right of the knowledge text. A click on it opens
+  this tab.
+- The source of the quote shows as a tooltip on the quote, not as a line.
+- "Day N" goes to the bottom row of the right page. The left page has no
+  room for it under a note of 3 lines.
 
 ## Text
 
@@ -73,8 +77,8 @@ also shows a small scale.
 | `red_queen.note.players` | We hunt them well now. But each of our wins teaches them, and they learn fast. |
 | `red_queen.note.even` | We push, and they push back. Neither side can rest. |
 | `red_queen.note.mobs` | They have answers for each of our tricks. We must find a new way, or fall behind. |
-| `message.originofspawns.red_queen.mobs` | The Red Queen runs. The mobs lead the race. |
-| `message.originofspawns.red_queen.players` | The Red Queen runs. The players lead the race, and the mobs adapt faster. |
+| `message.originofspawns.red_queen.mobs_lead` | The Red Queen runs. The mobs lead the race. |
+| `message.originofspawns.red_queen.players_lead` | The Red Queen runs. The players lead the race, and the mobs adapt faster. |
 | `message.originofspawns.red_queen.even` | The Red Queen runs. The race is even again. |
 
 - The value text uses these bands: +60 or more "lead", +20 to +59 "lead a
