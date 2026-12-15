@@ -1,0 +1,14 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:trade",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "trade_price", "multiplier": 0.5 },
+		{ "type": "extra_trade", "count": 1 },
+		{ "type": "extra_buy", "count": 2, "extra_pay": 1 },
+		{ "type": "rare_trade", "items": "minecraft:nautilus_shell", "price": 8 },
+		{ "type": "biome_map_trade", "biomes": "#minecraft:is_overworld", "price": 12 },
+		{ "type": "leave_sooner", "seconds": 600 }
+	]
+}

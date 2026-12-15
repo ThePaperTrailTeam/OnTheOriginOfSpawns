@@ -601,7 +601,11 @@ public sealed interface GeneEffect {
 			Map.entry("harvest_bonus", HarvestBonus.CODEC),
 			Map.entry("share_food", ShareFood.CODEC),
 			Map.entry("morning_drop", MorningDrop.CODEC),
-			Map.entry("point_structure", PointStructure.CODEC)
+			Map.entry("point_structure", PointStructure.CODEC),
+			Map.entry("extra_buy", ExtraBuy.CODEC),
+			Map.entry("rare_trade", RareTrade.CODEC),
+			Map.entry("biome_map_trade", BiomeMapTrade.CODEC),
+			Map.entry("leave_sooner", LeaveSooner.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -10333,12 +10337,18 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * Gives a villager this many more trades at each level, from the vanilla trade list of its profession.
-	 * Values from the villager design: Peddler 1.
+	 * Gives a villager this many more trades at each level, from the vanilla trade list of its profession. A wandering
+	 * trader gets them from its own trade lists. Each extra trade comes with the chance. Values from the designs:
+	 * Peddler 1. Curators 1 at 0.5, 1, and 2.
 	 */
-	record ExtraTrade(int count) implements GeneEffect {
+	record ExtraTrade(int count, float chance) implements GeneEffect {
+		public ExtraTrade(int count) {
+			this(count, 1.0F);
+		}
+
 		public static final MapCodec<ExtraTrade> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.intRange(1, 8).optionalFieldOf("count", 1).forGetter(ExtraTrade::count)
+				Codec.intRange(1, 8).optionalFieldOf("count", 1).forGetter(ExtraTrade::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(ExtraTrade::chance)
 		).apply(instance, ExtraTrade::new));
 
 		@Override
@@ -10624,6 +10634,70 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "point_structure";
+		}
+	}
+
+	/**
+	 * A wandering trader buys this many more kinds of goods, from the vanilla list of goods that a trader buys, and it
+	 * pays {@code extra_pay} more emeralds for each good that it buys. Values from the trader design: Buyers Market 2
+	 * and 1.
+	 */
+	record ExtraBuy(int count, int extraPay) implements GeneEffect {
+		public static final MapCodec<ExtraBuy> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(0, 8).optionalFieldOf("count", 2).forGetter(ExtraBuy::count),
+				Codec.intRange(0, 16).optionalFieldOf("extra_pay", 1).forGetter(ExtraBuy::extraPay)
+		).apply(instance, ExtraBuy::new));
+
+		@Override
+		public String type() {
+			return "extra_buy";
+		}
+	}
+
+	/**
+	 * The trader gets one more trade that sells one random item of the list for the price in emeralds. Values from the
+	 * trader design: Rare Stock with the tag {@code #originofspawns:trader_rare_goods}.
+	 */
+	record RareTrade(HolderSet<Item> items, int price) implements GeneEffect {
+		public static final MapCodec<RareTrade> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ITEM).fieldOf("items").forGetter(RareTrade::items),
+				Codec.intRange(1, 64).optionalFieldOf("price", 8).forGetter(RareTrade::price)
+		).apply(instance, RareTrade::new));
+
+		@Override
+		public String type() {
+			return "rare_trade";
+		}
+	}
+
+	/**
+	 * The trader gets one more trade that sells a map to the nearest biome of the tag, for the price in emeralds and a
+	 * compass. Values from the trader design: Map Trade, with mushroom fields, badlands, and ice spikes.
+	 */
+	record BiomeMapTrade(TagKey<net.minecraft.world.level.biome.Biome> biomes, int price) implements GeneEffect {
+		public static final MapCodec<BiomeMapTrade> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				TagKey.hashedCodec(Registries.BIOME).fieldOf("biomes").forGetter(BiomeMapTrade::biomes),
+				Codec.intRange(1, 64).optionalFieldOf("price", 12).forGetter(BiomeMapTrade::price)
+		).apply(instance, BiomeMapTrade::new));
+
+		@Override
+		public String type() {
+			return "biome_map_trade";
+		}
+	}
+
+	/**
+	 * A wandering trader leaves this many seconds sooner. Values from the trader design: Bargainers 600, 480, and 300.
+	 * Fair Price 600.
+	 */
+	record LeaveSooner(int seconds) implements GeneEffect {
+		public static final MapCodec<LeaveSooner> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(0, 3600).fieldOf("seconds").forGetter(LeaveSooner::seconds)
+		).apply(instance, LeaveSooner::new));
+
+		@Override
+		public String type() {
+			return "leave_sooner";
 		}
 	}
 }

@@ -39,7 +39,7 @@ public final class GeneVillager {
 	private GeneVillager() {
 	}
 
-	private static <T extends GeneEffect> List<T> effects(Villager villager, Class<T> type) {
+	static <T extends GeneEffect> List<T> effects(net.minecraft.world.entity.Mob villager, Class<T> type) {
 		return GeneEffects.of(villager).filter(type::isInstance).map(type::cast).toList();
 	}
 
@@ -98,11 +98,17 @@ public final class GeneVillager {
 	 * @param from the index of the first new trade
 	 * @param extra makes a list of new trades of the level of the villager
 	 */
-	public static void onNewOffers(Villager villager, ServerLevel level, int from,
+	public static void onNewOffers(net.minecraft.world.entity.npc.villager.AbstractVillager villager, ServerLevel level, int from,
 			java.util.function.Supplier<MerchantOffers> extra) {
 		MerchantOffers offers = villager.getOffers();
-		int extraCount = effects(villager, GeneEffect.ExtraTrade.class).stream().mapToInt(GeneEffect.ExtraTrade::count)
-				.sum();
+		int extraCount = 0;
+		for (GeneEffect.ExtraTrade trade : effects(villager, GeneEffect.ExtraTrade.class)) {
+			for (int i = 0; i < trade.count(); i++) {
+				if (villager.getRandom().nextFloat() < trade.chance()) {
+					extraCount++;
+				}
+			}
+		}
 		for (int i = 0; i < extraCount; i++) {
 			for (MerchantOffer offer : extra.get()) {
 				boolean known = offers.stream().anyMatch(old -> ItemStack.isSameItemSameComponents(old.getResult(),
@@ -127,7 +133,7 @@ public final class GeneVillager {
 	/**
 	 * Changes the result of one trade by a trade goods effect.
 	 */
-	public static void changeGoods(Villager villager, ServerLevel level, ItemStack result,
+	public static void changeGoods(net.minecraft.world.entity.npc.villager.AbstractVillager villager, ServerLevel level, ItemStack result,
 			GeneEffect.TradeGoods effect) {
 		if (effect.extraResult() > 0) {
 			result.setCount(Math.min(result.getMaxStackSize(), result.getCount() + effect.extraResult()));
@@ -204,7 +210,7 @@ public final class GeneVillager {
 	 *
 	 * @return true if the map got a second target
 	 */
-	public static boolean addSecondMapTarget(Villager villager, ServerLevel level, ItemStack map) {
+	public static boolean addSecondMapTarget(net.minecraft.world.entity.npc.villager.AbstractVillager villager, ServerLevel level, ItemStack map) {
 		var decorations = map.get(net.minecraft.core.component.DataComponents.MAP_DECORATIONS);
 		if (decorations == null || !decorations.decorations().containsKey("+")) {
 			return false;

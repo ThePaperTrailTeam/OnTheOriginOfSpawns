@@ -66,6 +66,20 @@ public final class Social {
 	}
 
 	/**
+	 * Counts a wandering trader that stayed its full time in a village with an iron golem near it.
+	 *
+	 * @return true if the stay counts
+	 */
+	public static boolean onTraderLeave(net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader trader) {
+		if (!(trader.level() instanceof ServerLevel level) || !level.isVillage(trader.blockPosition())
+				|| level.getEntitiesOfClass(IronGolem.class, trader.getBoundingBox().inflate(GOLEM_RADIUS)).isEmpty()) {
+			return false;
+		}
+		Evolution.selectEvent(level, trader, DeathCondition.PROTECTED);
+		return true;
+	}
+
+	/**
 	 * At the end of a day, counts each villager that lived in a protected village.
 	 */
 	public static void endDay(MinecraftServer server) {

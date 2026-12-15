@@ -209,6 +209,7 @@
 		"VillagerMixin",
 		"VillagerHostilesSensorMixin",
 		"VillagerPanicTriggerMixin",
+		"WanderingTraderMixin",
 		"DoorInteractGoalAccessor",
 		"BreakDoorGoalMixin",
 		"HarvestFarmlandMixin",

@@ -633,6 +633,12 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
 
 	/**
+	 * True when the leave sooner genes of a wandering trader have shortened its stay.
+	 */
+	public static final AttachmentType<Boolean> STAY_SHORTENED =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("stay_shortened"), com.mojang.serialization.Codec.BOOL);
+
+	/**
 	 * The day when a villager with the point structure effect last pointed to a structure.
 	 */
 	public static final AttachmentType<Long> TALE_DAY =

@@ -81,6 +81,7 @@
 			"io.github.stivengjekaj.originofspawns.test.SnifferEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.ArmadilloEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.VillagerEffectsTest",
+			"io.github.stivengjekaj.originofspawns.test.TraderEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.StriderEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.NautilusEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.SulfurCubeEffectsTest",
