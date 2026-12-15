@@ -34,7 +34,7 @@ public class BeakPoolTest {
 		BeakShares shares = BeakShares.of(0.3F, 0.2F, 0.1F, 0.3F, 0.1F, 0.0F);
 		helper.assertTrue(Math.abs(sum(shares) - 1.0F) < 1.0E-5F, "the shares make 1");
 		shares.select(List.of(Beak.CACTUS), 1.0F);
-		helper.assertTrue(Math.abs(shares.share(Beak.CACTUS) - (0.1F + 0.001F * 0.9F) / (1.0F + 0.001F * 0.9F)) < 1.0E-6F,
+		helper.assertTrue(Math.abs(shares.share(Beak.CACTUS) - (0.1F + 0.001F * 0.9F)) < 1.0E-6F,
 				"the cactus beak rises by 0.1% of its distance to 1: " + shares.share(Beak.CACTUS));
 		helper.assertTrue(shares.share(Beak.GROUND) < 0.3F, "the other beaks fall in proportion");
 		helper.assertTrue(Math.abs(sum(shares) - 1.0F) < 1.0E-5F, "the shares still make 1");

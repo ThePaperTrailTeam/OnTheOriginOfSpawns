@@ -86,12 +86,29 @@ public final class BeakShares {
 		if (fitting.isEmpty() || speed <= 0.0F) {
 			return;
 		}
-		float each = SELECTION_STEP * speed / fitting.size();
-		for (Beak beak : fitting) {
+		float each = Math.min(1.0F, SELECTION_STEP * speed / fitting.size());
+		float risen = 0.0F;
+		float others = 0.0F;
+		for (Beak beak : Beak.values()) {
 			float share = shares.get(beak);
-			shares.put(beak, share + Math.min(1.0F, each) * (1.0F - share));
+			if (fitting.contains(beak)) {
+				share += each * (1.0F - share);
+				shares.put(beak, share);
+				risen += share;
+			} else {
+				others += share;
+			}
 		}
-		normalize();
+		if (risen >= 1.0F || others <= 0.0F) {
+			normalize();
+			return;
+		}
+		float scale = (1.0F - risen) / others;
+		for (Beak beak : Beak.values()) {
+			if (!fitting.contains(beak)) {
+				shares.put(beak, shares.get(beak) * scale);
+			}
+		}
 	}
 
 	/**
