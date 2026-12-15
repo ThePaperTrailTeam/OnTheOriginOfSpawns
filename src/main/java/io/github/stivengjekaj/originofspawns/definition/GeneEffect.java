@@ -520,7 +520,8 @@ public sealed interface GeneEffect {
 			Map.entry("rest_rate", RestRate.CODEC),
 			Map.entry("flee_range", FleeRange.CODEC),
 			Map.entry("crop_raid", CropRaid.CODEC),
-			Map.entry("conspicuous", Conspicuous.CODEC)
+			Map.entry("conspicuous", Conspicuous.CODEC),
+			Map.entry("dig_in", DigIn.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9109,6 +9110,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "conspicuous";
+		}
+	}
+
+	/**
+	 * When the mob flees on grass or dirt and a mob targets it, it digs in. The mobs that target it lose it, and no mob
+	 * targets it for the seconds. It digs in one time in each cooldown. Warren Digger of the rabbit design: 5 seconds.
+	 */
+	record DigIn(float seconds, float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<DigIn> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 600.0F).fieldOf("seconds").forGetter(DigIn::seconds),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 30.0F).forGetter(DigIn::cooldownSeconds)
+		).apply(instance, DigIn::new));
+
+		@Override
+		public String type() {
+			return "dig_in";
 		}
 	}
 }

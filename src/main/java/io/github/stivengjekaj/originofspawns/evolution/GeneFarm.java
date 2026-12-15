@@ -225,6 +225,10 @@ public final class GeneFarm {
 		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
 			ownerTick(mob, level);
 		}
+		if (mob.tickCount % 5 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.DigIn.class::isInstance).map(GeneEffect.DigIn.class::cast).findFirst()
+					.ifPresent(dig -> digIn(mob, level, dig));
+		}
 		if (mob.tickCount % 20 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.Conspicuous.class::isInstance).map(GeneEffect.Conspicuous.class::cast)
 					.forEach(conspicuous -> conspicuous(mob, level, conspicuous));
@@ -1423,5 +1427,43 @@ public final class GeneFarm {
 			}
 		}
 		return count;
+	}
+
+	/**
+	 * The blocks that a mob with the dig in effect digs into: dirt, grass blocks, podzol, and mycelium.
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> WARREN_GROUND =
+			net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,
+					io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("warren_ground"));
+
+	/**
+	 * Lets the mob dig in when it flees on grass or dirt and a mob targets it.
+	 *
+	 * @return the count of the mobs that lost the mob as their target
+	 */
+	public static int digIn(Mob mob, ServerLevel level, GeneEffect.DigIn dig) {
+		long now = level.getGameTime();
+		Long last = mob.getAttached(ModAttachments.DIG_AT);
+		// A fleeing rabbit hops, so the ground can be up to 2 blocks under it.
+		net.minecraft.core.BlockPos below = mob.blockPosition().below();
+		for (int i = 0; i < 2 && level.getBlockState(below).isAir(); i++) {
+			below = below.below();
+		}
+		if (last != null && now - last < dig.cooldownSeconds() * 20.0F || !GeneCombat.fleeing(mob)
+				|| !level.getBlockState(below).is(WARREN_GROUND)) {
+			return 0;
+		}
+		List<Mob> hunters = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(32.0),
+				other -> other.getTarget() == mob);
+		if (hunters.isEmpty()) {
+			return 0;
+		}
+		for (Mob hunter : hunters) {
+			hunter.setTarget(null);
+		}
+		mob.setAttached(ModAttachments.DIG_AT, now);
+		mob.setAttached(ModAttachments.DUG_IN_UNTIL, now + Math.round(dig.seconds() * 20.0F));
+		level.levelEvent(2001, below, net.minecraft.world.level.block.Block.getId(level.getBlockState(below)));
+		return hunters.size();
 	}
 }

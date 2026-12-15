@@ -638,6 +638,16 @@ public final class ModAttachments {
 	public static final AttachmentType<net.minecraft.world.item.ItemStack> KILL_DROP =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("kill_drop"), net.minecraft.world.item.ItemStack.CODEC);
 
+	/**
+	 * The game time until which no mob targets a mob that dug in. The game does not save it.
+	 */
+	public static final AttachmentType<Long> DUG_IN_UNTIL = AttachmentRegistry.create(OriginOfSpawns.id("dug_in_until"));
+
+	/**
+	 * The game time of the last dig of a mob with the dig in effect. The game does not save it.
+	 */
+	public static final AttachmentType<Long> DIG_AT = AttachmentRegistry.create(OriginOfSpawns.id("dig_at"));
+
 	private ModAttachments() {
 	}
 

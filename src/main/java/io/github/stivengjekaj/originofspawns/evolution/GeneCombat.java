@@ -1697,6 +1697,9 @@ public final class GeneCombat {
 	 * Returns true if the target has an effect that makes mobs of the type of the mob ignore it.
 	 */
 	public static boolean ignores(Mob mob, LivingEntity target) {
+		if (target.getAttachedOrElse(ModAttachments.DUG_IN_UNTIL, 0L) > target.level().getGameTime()) {
+			return true;
+		}
 		return GeneEffects.of(target).anyMatch(effect -> effect instanceof GeneEffect.IgnoredBy ignored
 				&& ignored.mobs().contains(mob.getType().builtInRegistryHolder())
 				|| effect instanceof GeneEffect.HiddenFromHunters hidden && hiddenFrom(mob, target, hidden));

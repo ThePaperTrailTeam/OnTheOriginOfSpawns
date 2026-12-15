@@ -170,4 +170,21 @@ public class RabbitEffectsTest {
 		helper.assertTrue(wolf.getTarget() == rabbit, "the wolf targets the rabbit");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aDiggerDigsInWhenItFleesOnGrass(GameTestHelper helper) {
+		for (int x = 0; x < 8; x++) {
+			for (int z = 0; z < 8; z++) {
+				helper.setBlock(new BlockPos(x, 0, z), Blocks.GRASS_BLOCK);
+			}
+		}
+		Rabbit rabbit = liveRabbit(helper, new BlockPos(3, 1, 3), "test_rabbit_digger");
+		var wolf = MountEffectsTest.mob(helper, EntityTypes.WOLF, new BlockPos(1, 1, 1));
+		wolf.setTarget(rabbit);
+		rabbit.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(wolf), 0.5F);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(wolf.getTarget() == null, "the wolf loses the rabbit");
+			helper.assertTrue(GeneCombat.ignores(wolf, rabbit), "and does not target it again for 5 seconds");
+		});
+	}
 }
