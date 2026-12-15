@@ -2544,6 +2544,11 @@ public final class GeneBehaviors {
 			} else if (effect instanceof GeneEffect.AttributeWhen when) {
 				toggle(mob, mob.getAttribute(when.attribute()), OriginOfSpawns.id("attribute_when/" + attributeIndex++),
 						GeneCombat.test(mob, when.when()), when.amount(), when.operation());
+			} else if (effect instanceof GeneEffect.AttributeAfter after) {
+				Long time = mob.getAttachedOrElse(ModAttachments.ACTION_TIMES, java.util.Map.of()).get(after.action());
+				toggle(mob, mob.getAttribute(after.attribute()), OriginOfSpawns.id("attribute_after/" + afterIndex++),
+						time != null && mob.level().getGameTime() - time <= Math.round(after.seconds() * 20.0F),
+						after.amount(), after.operation());
 			}
 		}
 	}

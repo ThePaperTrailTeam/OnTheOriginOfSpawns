@@ -377,6 +377,11 @@ public final class GeneFarm {
 		if (!(entity instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || !mob.hasAttached(ModAttachments.GENES)) {
 			return;
 		}
+		if (GeneEffects.of(mob).anyMatch(effect -> effect instanceof GeneEffect.SpeedAfter speed && speed.action() == GeneEffect.Action.HURT
+				|| effect instanceof GeneEffect.AttributeAfter attribute && attribute.action() == GeneEffect.Action.HURT
+				|| effect instanceof GeneEffect.SelfEffectAfter self && self.action() == GeneEffect.Action.HURT)) {
+			GeneBehaviors.selfEffectAfter(mob, GeneEffect.Action.HURT);
+		}
 		GeneEffects.of(mob).filter(GeneEffect.PanicCall.class::isInstance).map(GeneEffect.PanicCall.class::cast)
 				.findFirst().ifPresent(call -> panicCall(mob, level, call));
 		if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && source.getDirectEntity() == attacker) {

@@ -492,7 +492,8 @@ public sealed interface GeneEffect {
 			Map.entry("peck_back", PeckBack.CODEC),
 			Map.entry("alarm_call", AlarmCall.CODEC),
 			Map.entry("predator_sight", PredatorSight.CODEC),
-			Map.entry("dawn_call", DawnCall.CODEC)
+			Map.entry("dawn_call", DawnCall.CODEC),
+			Map.entry("attribute_after", AttributeAfter.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -5778,6 +5779,10 @@ public sealed interface GeneEffect {
 	 */
 	enum Action implements StringRepresentable {
 		/**
+		 * Something hurts the mob.
+		 */
+		HURT,
+		/**
 		 * The vanilla charge attack of a nautilus ends.
 		 */
 		CHARGE,
@@ -8521,6 +8526,31 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "dawn_call";
+		}
+	}
+
+	/**
+	 * After the action, the attribute of the mob changes by the amount for the seconds. A new action starts the time
+	 * again. Bolt: 20% more jump strength for 5 seconds after a hurt.
+	 */
+	record AttributeAfter(Action action, Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation,
+			float seconds) implements GeneEffect {
+		public static final MapCodec<AttributeAfter> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Action.CODEC.fieldOf("action").forGetter(AttributeAfter::action),
+				Attribute.CODEC.fieldOf("attribute").forGetter(AttributeAfter::attribute),
+				Codec.DOUBLE.fieldOf("amount").forGetter(AttributeAfter::amount),
+				AttributeModifier.Operation.CODEC.fieldOf("operation").forGetter(AttributeAfter::operation),
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(AttributeAfter::seconds)
+		).apply(instance, AttributeAfter::new));
+
+		@Override
+		public GeneEffect scaled(double factor) {
+			return new AttributeAfter(action, attribute, amount * factor, operation, seconds);
+		}
+
+		@Override
+		public String type() {
+			return "attribute_after";
 		}
 	}
 }
