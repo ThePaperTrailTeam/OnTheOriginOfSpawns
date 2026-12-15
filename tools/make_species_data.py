@@ -175,7 +175,8 @@ def build(sp, design, docs, types, skip=()):
     gene_doc = {r[0]: r for r in rows(docs, "Gene | Gains")}
     assert set(fam_doc) == set(fam_plural), set(fam_doc) ^ set(fam_plural)
     assert set(gene_doc) == {g[0] for g in gene_rows}, set(gene_doc) ^ {g[0] for g in gene_rows}
-    assert len(gene_rows) in (15, 30) and len(fam_plural) == 5
+    assert 15 <= len(gene_rows) <= 30 and len(fam_plural) == 5
+    # Each family has the same count of genes, or one family has more. The rabbit has 4 Shadecoat genes.
     per = len(gene_rows) // len(fam_plural)
 
     files = {}
@@ -213,7 +214,7 @@ def build(sp, design, docs, types, skip=()):
         d["downsides"] = [l[0] for l, n in downs]
         files[f"{DATA}/gene/{snake(name)}.json"] = d
         lang[f"gene.originofspawns.{snake(name)}"] = name
-    assert all(c == per for c in counts.values()), counts
+    assert all(c >= per for c in counts.values()) and sum(counts.values()) == len(gene_rows), counts
     assert sum(1 for g in gene_rows if "sub" in g[1]) == 5
 
     for s in singulars:
