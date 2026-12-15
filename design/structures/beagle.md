@@ -24,8 +24,8 @@ copper sheets covered its hull under the water line.
 | Biomes | Ocean, lukewarm ocean, warm ocean, and cold ocean, near a beach |
 | Rarity | At most one in 2,000 blocks |
 | Size of the hull | 42 blocks long, 11 blocks wide, 10 blocks from keel to deck |
-| Size as it lies | About 31 blocks long on the ground, 11 blocks wide, and 37 blocks from the buried bow to the top of the stern. The stump of the mizzenmast goes 7 blocks higher |
-| Buried part | The bow and the first 10 blocks of the hull are under the sea floor |
+| Size as it lies | 42 blocks long on the ground, because a slope of 1 to 1 does not make the ship shorter. 11 blocks wide. 37 blocks high from the sea floor to the top of the mizzen stump, and 16 more blocks under the sea floor. With the masts, it is 45 blocks long |
+| Buried part | The bow and the first 20 blocks of the hull, the forecastle and the fore hold, are under the sea floor |
 | Water depth | 4 to 9 blocks |
 | Chests | 4: the captain's chest, the map chest, and 2 supply chests |
 | Advancement | "On the Voyage", at the first visit |
@@ -40,7 +40,7 @@ copper sheets covered its hull under the water line.
   structure tries 8 places in the chunk, and it does not generate when no
   place fits.
 - The bow points away from the beach, down into the sea floor. The stern
-  points to the beach. Thus, a player on the beach sees the stern windows
+  points to the beach, at +x of the template. Thus, a player on the beach sees the stern windows
   high over the water, and the deck that slopes down into the sea.
 - The sea floor under the bow must be sand, gravel, or clay. The structure
   turns the blocks round the buried bow into sand.
@@ -60,11 +60,11 @@ on their side, so this pose makes the Beagle easy to tell apart.
                               ___  /
                             /  C ]/   <- stern windows, captain's cabin (C)
                           /  P  /     <- poop cabin (P)
-                   ~~~~~/~~~~~~/~~~~~~~ sea level
+                   ~~~~~/~~~~~~/~~~~~~~ sea level, at the main hold
                       / main  /
-                    / fore  /
-       sea floor  / ______/
-       ==========/bow====/==========  <- the bow is in the sand
+       ==============/=======/=========  sea floor
+                    / fore  /           <- under the sand: the fore hold,
+                  /bow____/                the forecastle, and the bow
 
     Side view of the ship before the wreck, not to scale.
     The bow is on the left.
@@ -90,8 +90,8 @@ on their side, so this pose makes the Beagle easy to tell apart.
 
 | Mast | Place from the bow | Height above the deck | As it lies |
 |---|---|---|---|
-| Foremast | Block 10 | 22 | Broken at the deck. The mast lies on the sea floor beside the hull, 20 blocks long |
-| Mainmast | Block 22 | 26 | Broken at 6 blocks. The stump stands in the water. The top part lies across the deck, down the slope |
+| Foremast | Block 10 | 22 | Broken at the deck. The mast lies on the sea floor beside the port side of the hull, 20 blocks long |
+| Mainmast | Block 22 | 26 | Broken at 6 blocks. The stump stands at the sea line. The top part lies across the deck, at the end where the deck goes into the sand |
 | Mizzenmast | Block 33 | 18 | Broken at 10 blocks. The stump stands up from the high stern, out of the water, with one yard and a torn sail. It is the landmark of the wreck |
 
 - Each mast leans with the hull: 45 degrees from the vertical, with its top
@@ -117,11 +117,11 @@ on their side, so this pose makes the Beagle easy to tell apart.
 
 - The wreck removes 15% of the blocks of the hull at random, as the vanilla
   wrecks do. It does not remove blocks of the captain's cabin.
-- A hole of 5 x 4 blocks is in the hull of the main hold, at the sea level,
-  on the side to the beach. It is the main way in.
+- A hole of 5 x 4 blocks is in the starboard side of the main hold, at the
+  sea line. It is the main way in.
 - The water fills the parts under the sea level. The parts over it are dry.
   Kelp and seagrass grow round the ship.
-- Sand fills the forecastle up to the bow end of the fore hold.
+- Sand fills the forecastle and the fore hold.
 
 ## Rooms
 
@@ -131,21 +131,24 @@ for the furniture. The loose cargo slid to the bow end of each room.
 
 ### Forecastle
 
-- The sand fills most of it. Only its stern end is open, under the water.
-- The anchor chain runs out of the hull: a line of chains to an anvil
-  that is half in the sand, the anchor.
-- 1 supply chest, half in the sand, 2 barrels, cobwebs.
+- It is under the sea floor, full of sand. A player finds it only by
+  digging.
+- The anchor chain comes out of the sand by the hull: a line of chains to
+  an anvil that is half in the sand, the anchor.
 
 ### Fore hold
 
-- Under the water. Barrels and hay bales lie in a heap at its bow end,
-  some broken. A supply chest.
+- It is under the sea floor, full of sand, with barrels and hay bales in
+  the sand.
+- A supply chest stands half in the sand at its stern end, where a player
+  can dig to it from the main hold.
 
 ### Main hold
 
 - The base of the mainmast, the hole in the hull, and the main hatch.
-- Iron bars and barrels. Water fills its lower half. A ladder of spruce
-  stairs goes up the slope to the poop cabin.
+- It is at the sea line: water fills its lowest part, and the rest is dry.
+- Iron bars and barrels. A supply chest stands on its ledge, dry.
+- A ladder of spruce stairs goes up the slope to the poop cabin.
 
 ### Poop cabin
 
@@ -223,8 +226,8 @@ Then 1 to 2 rolls from this pool:
 | Chest | Loot table | Added to it |
 |---|---|---|
 | Map chest, in the poop cabin | `minecraft:chests/shipwreck_map` | Field notes: 1, with a chance of 15% |
-| Supply chest, in the forecastle | `minecraft:chests/shipwreck_supply` | Rare field notes: 1, with a chance of 5% |
-| Supply chest, in the fore hold | `minecraft:chests/shipwreck_supply` | Rare field notes: 1, with a chance of 5% |
+| Supply chest, in the main hold | `minecraft:chests/shipwreck_supply` | Rare field notes: 1, with a chance of 5% |
+| Supply chest, half in the sand in the fore hold | `minecraft:chests/shipwreck_supply` | Rare field notes: 1, with a chance of 5% |
 
 - Each of these tables is a mod table that calls the vanilla table and adds
   one pool for the field notes. Thus, a data pack that changes the vanilla
