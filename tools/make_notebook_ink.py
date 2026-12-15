@@ -381,7 +381,6 @@ FAMILY_TREE = {
     "mutation": ["r...r", ".r.r.", "..r..", "..r..", "..r.."],
 }
 
-
 FOSSILS = {
     "bone": ["#.....#", "##+++##", ".#+.+#.", "##+++##", "#.....#"],
     "lost": ["g.....g", "ggGGGgg", ".gG.Gg.", "ggGGGgg", "g.....g"],
@@ -401,7 +400,35 @@ def plate_grid():
     return rows
 
 
-GROUPS = ("events", "red_queen", "arms_race", "parasites", "family_tree", "fossils")
+def complete_grid():
+    """The gold frame of a complete species page: the plate frame in gold ink,
+    with a small leaf at each corner. 24 x 24, a 9-slice with a border of 4."""
+    rows = ["g" * 24, "g" + "G" * 22 + "g"]
+    for r in range(2, 22):
+        inner = ".gg" + "." * 14 + "gg." if r in (3, 20) else "." * 20
+        rows.append("gG" + inner + "Gg")
+    rows += ["g" + "G" * 22 + "g", "g" * 24]
+    return rows
+
+
+COMPLETE = {
+    # The seal next to the word "Complete": a round gold seal with a star.
+    "seal": [
+        "...ggggg...",
+        "..gG...Gg..",
+        ".g...g...g.",
+        "gG...g...Gg",
+        "g..ggggg..g",
+        "g...ggg...g",
+        "g...g.g...g",
+        "gG.......Gg",
+        ".g.......g.",
+        "..gG...Gg..",
+        "...ggggg...",
+    ],
+}
+
+GROUPS = ("events", "red_queen", "arms_race", "parasites", "family_tree", "fossils", "complete")
 
 
 def make(group):
@@ -426,6 +453,9 @@ def make(group):
         for i, (name, grid) in enumerate(FOSSILS.items()):
             out[f"fossils/{name}.png"] = draw(grid, 7500 + i)
         out["plate.png"] = draw(plate_grid(), 7600)
+    elif group == "complete":
+        out["complete/frame.png"] = draw(complete_grid(), 7700)
+        out["complete/seal.png"] = draw(COMPLETE["seal"], 7701)
     return out
 
 
