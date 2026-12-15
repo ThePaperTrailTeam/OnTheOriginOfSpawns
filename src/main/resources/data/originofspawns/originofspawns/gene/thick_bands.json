@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:armadillo/shedder",
+	"gains": [
+		{
+			"type": "brush_drops",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:armadillo/denner",
+	"gains": [
+		{
+			"type": "dig_in",
+			"seconds": 10,
+			"blocks": "#originofspawns:den_ground"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:armadillo/denner",
+	"sub_family": "originofspawns:armadillo/grubber",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "night",
+			"multiplier": 1.2
+		},
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 3,
+			"idle_seconds": 0,
+			"when": "still_in_day"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "day",
+			"multiplier": 0.9
+		}
+	]
+}

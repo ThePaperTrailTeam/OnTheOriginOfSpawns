@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:armadillo/curler",
+	"gains": [
+		{
+			"type": "thorns",
+			"damage": 2,
+			"when": "rolled_up"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

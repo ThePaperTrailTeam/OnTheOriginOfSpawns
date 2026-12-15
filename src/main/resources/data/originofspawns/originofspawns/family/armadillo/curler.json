@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:armadillo",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "rolled_up",
+					"multiplier": 0.8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "roll_time",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "rolled_up",
+					"multiplier": 0.7
+				}
+			],
+			"debuffs": [
+				{
+					"type": "roll_time",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "rolled_up",
+					"multiplier": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "roll_time",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}

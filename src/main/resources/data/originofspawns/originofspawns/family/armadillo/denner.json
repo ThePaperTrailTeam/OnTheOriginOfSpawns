@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:armadillo",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "dig_in",
+					"seconds": 4,
+					"blocks": "#originofspawns:den_ground"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dig_in",
+					"seconds": 6,
+					"blocks": "#originofspawns:den_ground"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "dig_in",
+					"seconds": 10,
+					"blocks": "#originofspawns:den_ground"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

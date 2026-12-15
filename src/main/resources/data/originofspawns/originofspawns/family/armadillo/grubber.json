@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:armadillo",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "bug_lick",
+					"mobs": "#originofspawns:vermin",
+					"radius": 4,
+					"damage": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "roll_delay",
+					"seconds": 2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "bug_lick",
+					"mobs": "#originofspawns:vermin",
+					"radius": 6,
+					"damage": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "roll_delay",
+					"seconds": 1.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "bug_lick",
+					"mobs": "#originofspawns:vermin",
+					"radius": 8,
+					"damage": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "roll_delay",
+					"seconds": 1
+				}
+			]
+		}
+	]
+}

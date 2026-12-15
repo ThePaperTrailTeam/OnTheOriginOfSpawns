@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:armadillo/scrubrunner",
+	"sub_family": "originofspawns:armadillo/denner",
+	"gains": [
+		{
+			"type": "den_run",
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "roll_delay",
+			"seconds": 1
+		}
+	]
+}

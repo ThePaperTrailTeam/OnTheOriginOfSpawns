@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:armadillo/shedder",
+	"sub_family": "originofspawns:armadillo/curler",
+	"gains": [
+		{
+			"type": "grow_drops",
+			"item": "minecraft:armadillo_scute",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "calf_growth",
+			"multiplier": 0.8
+		}
+	]
+}

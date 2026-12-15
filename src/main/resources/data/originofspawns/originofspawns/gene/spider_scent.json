@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:armadillo",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:armadillo/grubber",
+	"gains": [
+		{
+			"type": "mob_aura",
+			"mobs": "#originofspawns:spiders",
+			"effect": "minecraft:glowing",
+			"seconds": 5,
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
