@@ -101,6 +101,12 @@ public final class GeneCombat {
 	private static final double CHASE_BLOCKS = 4.0;
 	private static final double FAR_HOME_BLOCKS = 32.0;
 
+	/**
+	 * The blocks of the state {@code on_road}.
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> HORSE_ROADS = net.minecraft.tags.TagKey.create(
+			net.minecraft.core.registries.Registries.BLOCK, OriginOfSpawns.id("horse_roads"));
+
 	public static boolean test(LivingEntity entity, When when) {
 		return test(entity, when, ALONE_RADIUS);
 	}
@@ -227,6 +233,10 @@ public final class GeneCombat {
 			case ON_LEAD -> onLead(entity);
 			case RIDDEN_BY_PLAYER -> entity.getControllingPassenger() instanceof Player
 					|| entity.getFirstPassenger() instanceof Player;
+			case ON_ROAD -> entity.level().getBlockState(net.minecraft.core.BlockPos.containing(entity.getX(), entity.getY() - 0.2,
+					entity.getZ())).is(HORSE_ROADS);
+			case HAS_CHEST -> entity instanceof net.minecraft.world.entity.animal.equine.AbstractChestedHorse chested
+					&& chested.hasChest();
 			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_TAIGA);
 		};

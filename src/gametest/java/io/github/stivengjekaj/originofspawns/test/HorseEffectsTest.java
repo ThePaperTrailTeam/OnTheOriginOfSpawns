@@ -27,4 +27,21 @@ public class HorseEffectsTest {
 			helper.assertTrue(Math.abs(horse.getAttributeValue(Attributes.JUMP_STRENGTH) - jump * 1.2) < 1.0E-4, "20% more jump");
 		});
 	}
+
+	@GameTest
+	public void theStatesOnRoadAndHasChestFollowTheGroundAndTheChest(GameTestHelper helper) {
+		var road = io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.ON_ROAD;
+		var chest = io.github.stivengjekaj.originofspawns.definition.GeneEffect.When.HAS_CHEST;
+		helper.setBlock(new BlockPos(2, 0, 2), net.minecraft.world.level.block.Blocks.DIRT_PATH);
+		helper.setBlock(new BlockPos(5, 0, 5), net.minecraft.world.level.block.Blocks.GRASS_BLOCK);
+		Horse onPath = horse(helper, new BlockPos(2, 1, 2));
+		Horse onGrass = horse(helper, new BlockPos(5, 1, 5));
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(onPath, road), "a dirt path is a road");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(onGrass, road), "grass is not a road");
+		var donkey = MountEffectsTest.mob(helper, EntityTypes.DONKEY, new BlockPos(2, 1, 5));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(donkey, chest), "no chest");
+		donkey.setChest(true);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneCombat.test(donkey, chest), "a chest");
+		helper.succeed();
+	}
 }

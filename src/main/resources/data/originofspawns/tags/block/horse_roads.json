@@ -1,0 +1,17 @@
+{
+	"values": [
+		"minecraft:dirt_path",
+		"minecraft:gravel",
+		"minecraft:stone",
+		"minecraft:cobblestone",
+		"minecraft:stone_bricks",
+		"minecraft:smooth_stone",
+		"minecraft:polished_andesite",
+		"minecraft:polished_diorite",
+		"minecraft:polished_granite",
+		"minecraft:stone_slab",
+		"minecraft:cobblestone_slab",
+		"minecraft:stone_brick_slab",
+		"minecraft:smooth_stone_slab"
+	]
+}

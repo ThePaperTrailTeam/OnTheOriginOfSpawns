@@ -936,7 +936,15 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a forest or a taiga biome.
 		 */
-		FOREST;
+		FOREST,
+		/**
+		 * The mob stands on a block of the tag {@code originofspawns:horse_roads}: a dirt path, gravel, or a road of stone.
+		 */
+		ON_ROAD,
+		/**
+		 * The mob carries a chest, as a donkey, a mule, or a llama can.
+		 */
+		HAS_CHEST;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
