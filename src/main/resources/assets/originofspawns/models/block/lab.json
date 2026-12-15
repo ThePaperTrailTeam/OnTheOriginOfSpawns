@@ -1,0 +1,215 @@
+{
+	"parent": "minecraft:block/block",
+	"textures": {
+		"particle": "originofspawns:block/lab_side",
+		"front": "originofspawns:block/lab_front",
+		"side": "originofspawns:block/lab_side",
+		"top": "originofspawns:block/lab_top",
+		"bottom": "minecraft:block/polished_deepslate",
+		"flask": "originofspawns:block/lab_flask"
+	},
+	"elements": [
+		{
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				16,
+				16,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#front",
+					"cullface": "north"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#side",
+					"cullface": "south"
+				},
+				"west": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#side",
+					"cullface": "west"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#side",
+					"cullface": "east"
+				},
+				"up": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#top",
+					"cullface": "up"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						16,
+						16
+					],
+					"texture": "#bottom",
+					"cullface": "down"
+				}
+			}
+		},
+		{
+			"from": [
+				3.5,
+				16,
+				9
+			],
+			"to": [
+				6.5,
+				21,
+				9
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						3,
+						5
+					],
+					"texture": "#flask"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						3,
+						5
+					],
+					"texture": "#flask"
+				}
+			}
+		},
+		{
+			"from": [
+				5,
+				16,
+				7.5
+			],
+			"to": [
+				5,
+				21,
+				10.5
+			],
+			"faces": {
+				"west": {
+					"uv": [
+						0,
+						0,
+						3,
+						5
+					],
+					"texture": "#flask"
+				},
+				"east": {
+					"uv": [
+						0,
+						0,
+						3,
+						5
+					],
+					"texture": "#flask"
+				}
+			}
+		},
+		{
+			"from": [
+				9.5,
+				16,
+				6
+			],
+			"to": [
+				12.5,
+				21,
+				6
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						0,
+						7,
+						5
+					],
+					"texture": "#flask"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						7,
+						5
+					],
+					"texture": "#flask"
+				}
+			}
+		},
+		{
+			"from": [
+				11,
+				16,
+				4.5
+			],
+			"to": [
+				11,
+				21,
+				7.5
+			],
+			"faces": {
+				"west": {
+					"uv": [
+						4,
+						0,
+						7,
+						5
+					],
+					"texture": "#flask"
+				},
+				"east": {
+					"uv": [
+						4,
+						0,
+						7,
+						5
+					],
+					"texture": "#flask"
+				}
+			}
+		}
+	]
+}
