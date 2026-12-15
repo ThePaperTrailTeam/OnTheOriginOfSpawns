@@ -1,0 +1,24 @@
+{
+	"texture": "originofspawns:textures/entity/lure_croak_sac.png",
+	"texture_width": 32,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-2.5,
+				0.9,
+				-8.5
+			],
+			"size": [
+				5,
+				2,
+				3
+			]
+		}
+	]
+}

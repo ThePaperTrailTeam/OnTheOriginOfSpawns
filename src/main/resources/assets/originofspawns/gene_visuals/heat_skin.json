@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/heat_skin_0.png",
-				"tint": "#C8502A"
+				"tint": "#A03018"
 			},
 			"order": -1
 		}

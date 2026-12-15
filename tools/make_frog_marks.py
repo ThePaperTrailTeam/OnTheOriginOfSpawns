@@ -27,13 +27,21 @@ Each gene keeps to its own zone, so that the marks stack:
 - The throat and the belly. Long Tongue has the throat. Lure Croak has the
   vocal sac and rows 0 to 2 of the belly. Slime Gulp has the middle of rows 3
   to 7. Ember Gulp has spots on row 8 and on the low row of the sides.
-- The sides of the body. Big Spawn has rows 0 and 1.
+- The sides of the body. Long Tongue has columns 0 and 1 of rows 0 and 1.
+  Big Spawn has the other columns of rows 0 and 1, and Ember Gulp row 2.
+- The sides of the head. Warning Colors has columns 0 to 4 of rows 0 and 1,
+  Bright Catch columns 5 and 6, and Guarding Croak columns 7 and 8. The
+  body hides row 2.
+Lure Croak (a vocal sac under the chin) and Slime Gulp (a belly that bulges
+out at the sides) also have gene models.
 - The limbs. Spring Legs has a band on the legs. Soft Fall has the toes.
 Heat Skin and Lily Hop change the color of a whole part. They go under the
 marks of the other genes (order -1): the limbs and the feet.
 This script needs Pillow.
 """
 from bred_marks import Box, Mark, noise100, put, write_species
+from make_husk_marks import paint_box, save_model
+from make_zombified_piglin_marks import model_image
 
 REGION_MAP = "originofspawns:textures/region/frog.png"
 TEXTURES = ["assets/minecraft/textures/entity/frog/frog_" + n + ".png" for n in ("temperate", "warm", "cold")]
@@ -77,6 +85,11 @@ def long_tongue():
     # A pale throat: the throat, at the front of the low jaw, is pale.
     pale = Mark(PALE, alpha=210)
     put(pale, BODY.cells("front"))
+    # From the side, the pale throat shows on the front columns of the
+    # sides of the body, under the head.
+    for c in (0, 1):
+        for r in range(2):
+            put(pale, flank(c, r))
     return [pale]
 
 
@@ -139,10 +152,15 @@ def lily_hop():
 def big_spawn():
     # A full, round body with pale sides: the high rows of the sides of the
     # body are pale.
-    pale = Mark(PALE, alpha=195)
-    for c in range(9):
-        put(pale, flank(c, 0) + flank(c, 1))
-    return [pale]
+    # The pale sides have a shade on the high row, where the round body
+    # turns, so that they also read on a pale frog. The front columns are
+    # the throat of Long Tongue.
+    pale = Mark(PALE, alpha=200)
+    shade = Mark(DARK, alpha=150)
+    for c in range(2, 9):
+        put(shade, flank(c, 0))
+        put(pale, flank(c, 1))
+    return [pale, shade]
 
 
 def quick_tadpoles():
@@ -159,7 +177,14 @@ def guarding_croak():
     # A pale stripe on the back of the head: the back of the head is pale.
     pale = Mark(PALE, alpha=215)
     put(pale, HEAD.cells("back"))
-    return [pale]
+    # From the side, the stripe comes down the back columns of the sides of
+    # the head.
+    # A shade in front of it, so that it also reads on a pale frog.
+    shade = Mark(DARK, alpha=160)
+    for r in range(2):
+        put(pale, HEAD.side(8, r, "front"))
+        put(shade, HEAD.side(7, r, "front"))
+    return [pale, shade]
 
 
 # The Croaker genes.
@@ -186,9 +211,9 @@ def warning_colors():
     # Bright spots in the color of its variant: bright spots lie on the
     # sides of the head. A pale yellow with alpha makes the color of each
     # variant brighter.
-    spot = Mark("#FFF4B0", alpha=160)
-    cells = [p for c in range(9) for r in range(3) for p in HEAD.side(c, r, "front")]
-    spots(spot, cells, 35, 8301)
+    spot = Mark("#FFF4B0", alpha=200)
+    cells = [p for c in range(5) for r in range(2) for p in HEAD.side(c, r, "front")]
+    spots(spot, cells, 75, 8301)
     return [spot]
 
 
@@ -200,12 +225,16 @@ def bright_catch():
     spot = Mark("#F8C860", alpha=230)
     cells = [head_top(c, r) for c in range(7) for r in range(5, 9) if c != 3]
     spots(spot, cells, 60, 8401)
+    # Some spots lie on the high rows of the sides of the head, behind the
+    # spots of Warning Colors.
+    put(spot, HEAD.side(5, 0, "front") + HEAD.side(6, 1, "front") + HEAD.side(6, 0, "front")
+        + HEAD.side(5, 1, "front"))
     return [spot]
 
 
 def heat_skin():
     # Orange-red legs: the arms and the legs are orange red.
-    red = Mark("#C8502A", alpha=170, order=-1)
+    red = Mark("#A03018", alpha=200, order=-1)
     for b in ARMS + LEGS:
         put(red, b.cells())
     return [red]
@@ -215,9 +244,36 @@ def ember_gulp():
     # Dark red spots on the belly: dark red spots lie on the back of the
     # belly and on the low row of the sides.
     spot = Mark("#6A1A1A", alpha=210)
-    cells = [belly(c, 8) for c in range(7)] + [p for c in range(9) for p in flank(c, 2)]
-    spots(spot, cells, 40, 8501)
+    cells = [belly(c, 8) for c in range(7)] + [p for c in range(2, 9) for p in flank(c, 2)]
+    spots(spot, cells, 70, 8501)
     return [spot]
+
+
+def lure_croak_model():
+    # A large, pale vocal sac under the chin: a round sac, 5x2x3, under the
+    # front of the head. On the bone head, -y is up, the head is from y -2
+    # to 1 and z -7 to 2, and the body hides the low row of the head. The
+    # sac sits 1.5 pixels in front of the body, so that it shows.
+    im = model_image(32, 16)
+    paint_box(im, 0, 0, 5, 2, 3, lambda f, x, y: "#D8CCA8" if f in ("right", "left") and y == 1 else PALE)
+    save_model("lure_croak_sac", im, [
+        {"bone": "head", "uv": [0, 0], "from": [-2.5, 0.9, -8.5], "size": [5, 2, 3]}])
+
+
+def slime_gulp_model():
+    # A round, pale belly: the low part of the body bulges out 1 pixel at
+    # each side, 9x1x5. On the bone body, -y is up, the body is from y -2 to
+    # 1, x -3.5 to 3.5, and z -8 to 1.
+    im = model_image(32, 16)
+    paint_box(im, 0, 0, 9, 1, 5, lambda f, x, y: "#D8CCA8" if f == "top" else PALE)
+    save_model("slime_gulp_belly", im, [
+        {"bone": "body", "uv": [0, 0], "from": [-4.5, -0.1, -6], "size": [9, 1, 5]}])
+
+
+MODEL_GENES = {
+    "lure_croak": (lure_croak_model, "lure_croak_sac"),
+    "slime_gulp": (slime_gulp_model, "slime_gulp_belly"),
+}
 
 
 GENES = {
@@ -230,5 +286,5 @@ GENES = {
 
 
 if __name__ == "__main__":
-    write_species(GENES, {}, REGION_MAP, TEXTURES, "frog genes", depth=0.5,
-                  keep=("#F4E890", "#F8C860", "#FFF4B0", "#6A1A1A", "#C8502A"))
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "frog genes", depth=0.5,
+                  keep=("#F4E890", "#F8C860", "#FFF4B0", "#6A1A1A", "#A03018"))
