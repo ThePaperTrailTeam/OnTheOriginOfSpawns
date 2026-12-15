@@ -362,7 +362,7 @@ def rotten_barding():
     # A ragged cloth over the back: a rotten, brown cloth lies over the back
     # end of the back and hangs down the high sides, with a ragged, torn hem
     # and holes.
-    cloth = Mark("#5A4A30")
+    cloth = Mark("#8E7650")
     dark = Mark("#2E2618")
     body_top(lambda c, r: dark if noise100(c, r, 6201) < 15 else cloth, range(0, 8))
     for c in range(0, 8):

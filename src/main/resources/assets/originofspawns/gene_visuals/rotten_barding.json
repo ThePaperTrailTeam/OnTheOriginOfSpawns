@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotten_barding_0.png",
-				"tint": "#5A4A30"
+				"tint": "#8E7650"
 			}
 		},
 		{
@@ -19,7 +19,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rotten_barding_2.png",
-				"tint": "#5A4A30"
+				"tint": "#8E7650"
 			}
 		},
 		{
