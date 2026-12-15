@@ -361,6 +361,9 @@ FACE_LOOKS = {
     # the edge of the moss.
     "sniffer": {"bones": ALL_BONES, "turn": -90, "crop": (44, 12, 16, 16)},
     "squid": {"bones": ALL_BONES, "crop": (2, 4, 8, 8)},
+    # The glow squid has the model of the squid, and its eyes are wider
+    # apart: its face shows the whole head at 1 time.
+    "glow_squid": {"bones": ALL_BONES, "crop": (0, 1, 12, 12)},
     "strider": {"bones": ALL_BONES, "crop": (0, 0, 16, 16)},
     "sulfur_cube": {"bones": ALL_BONES, "crop": "center", "edge": True},
     # The mobs with no family file of their own. The donkey and the mule
@@ -424,7 +427,7 @@ FACE_LOOKS = {
 }
 
 # The species with genes that have no family file.
-EXTRA_SPECIES = ("finch", "donkey", "mule", "mooshroom", "ocelot", "vex", "tadpole")
+EXTRA_SPECIES = ("finch", "donkey", "mule", "mooshroom", "ocelot", "vex", "tadpole", "glow_squid")
 
 
 def species_ids():
