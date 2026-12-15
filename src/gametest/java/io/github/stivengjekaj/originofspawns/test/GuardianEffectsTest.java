@@ -86,7 +86,13 @@ public class GuardianEffectsTest {
 	public void splitBeamAlsoHitsASecondTargetWithHalfTheDamage(GameTestHelper helper) {
 		pool(helper);
 		IronGolem golem = target(helper);
-		var squid = helper.spawnWithNoFreeWill(EntityTypes.SQUID, TARGET.north());
+		// The squid gets no genes from the pool, so that no gene of its own changes the damage that it takes.
+		var squid = EntityTypes.SQUID.create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		squid.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+				io.github.stivengjekaj.originofspawns.evolution.CarriedGenes.NONE);
+		squid.setNoAi(true);
+		squid.snapTo(helper.absoluteVec(net.minecraft.world.phys.Vec3.atBottomCenterOf(TARGET.north())), 0.0F, 0.0F);
+		helper.getLevel().addFreshEntity(squid);
 		shooter(helper, golem, "test_split_beam");
 		helper.succeedWhen(() -> {
 			helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "the laser fires");
