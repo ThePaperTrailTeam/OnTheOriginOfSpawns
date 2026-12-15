@@ -562,7 +562,7 @@ const perkList = perkRows.map((r) => {
   if (!id) throw new Error(`design/player.md: the perk ${r.Perk} has no data file`);
   const json = perkJson[id];
   if (json.xp_cost !== Number(r.XP)) throw new Error(`the perk ${id} costs ${json.xp_cost} XP in its data file, but ${r.XP} in design/player.md`);
-  const pressure = short(json.pressure);
+  const pressure = json.pressure ? short(json.pressure) : "";
   const designPressure = plain(perkPressureRows.find((p) => p.Perk === r.Perk)?.Pressure || "");
   if (designPressure !== pressure) throw new Error(`the perk ${id} counts as ${pressure} in its data file, but ${designPressure} in design/player.md`);
   return {
