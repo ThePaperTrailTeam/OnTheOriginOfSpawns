@@ -23,8 +23,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
- * Checks the Beagle: the wreck keeps its water, its air, and all its hull, it lies 7 blocks under the sea, its deck
- * looks to the beach, and its 4 chests have their loot tables.
+ * Checks the Beagle: the wreck keeps its water, its air, and all its hull, it rests on the floor at most 7 blocks under
+ * the sea, its deck looks to the beach, and its 4 chests have their loot tables.
  */
 public class BeagleTest {
 	/**
@@ -61,7 +61,7 @@ public class BeagleTest {
 		BlockPos center = helper.absolutePos(BlockPos.ZERO).offset(0, 20, -3000);
 		int sea = center.getY() + BeagleStructure.DEPTH;
 		var piece = new GalapagosTemplatePiece(level.getStructureTemplateManager(), BeagleStructure.WRECK, center,
-				sea - BeagleStructure.DEPTH, Rotation.CLOCKWISE_90);
+				sea - BeagleStructure.DEPTH, Rotation.CLOCKWISE_90, sea);
 		place(level, piece, center);
 		BoundingBox box = piece.getBoundingBox();
 		helper.assertValueEqual(box.minY(), sea - BeagleStructure.DEPTH, "the bottom row is 7 blocks under the sea");
@@ -88,6 +88,45 @@ public class BeagleTest {
 		helper.assertTrue(water > 100, "the template keeps its water: " + water);
 		helper.assertTrue(level.registryAccess().lookupOrThrow(Registries.STRUCTURE).containsKey(ModStructures.BEAGLE_KEY),
 				"the data pack has the Beagle");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void theWreckRestsOnTheFloorAtMostSevenBlocksUnderTheSea(GameTestHelper helper) {
+		var templates = helper.getLevel().getStructureTemplateManager();
+		int sea = 63;
+		helper.assertValueEqual(BeagleStructure.restY(templates, (x, z) -> sea - 4, 0, 0, sea, Rotation.NONE), sea - 4,
+				"in 4 blocks of water the hull rests on the floor, not in it");
+		helper.assertValueEqual(BeagleStructure.restY(templates, (x, z) -> sea - 12, 0, 0, sea, Rotation.NONE),
+				sea - BeagleStructure.DEPTH, "in deep water the hull goes no deeper than 7 blocks");
+		helper.assertValueEqual(BeagleStructure.restY(templates, (x, z) -> sea - 9 + (x > 10 ? 3 : 0), 0, 0, sea,
+				Rotation.NONE), sea - 6, "on a slope the hull rests on the highest floor under it");
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 400)
+	public void aWreckInShallowWaterPoursNoWaterAboveTheSea(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos center = helper.absolutePos(BlockPos.ZERO).offset(0, 20, -3400);
+		// The test sea is 4 blocks over the bottom row, as in shallow water.
+		int sea = center.getY() + 4;
+		var piece = new GalapagosTemplatePiece(level.getStructureTemplateManager(), BeagleStructure.WRECK, center,
+				center.getY(), Rotation.NONE, sea);
+		place(level, piece, center);
+		BoundingBox box = piece.getBoundingBox();
+		int above = 0;
+		int below = 0;
+		for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
+			if (level.getBlockState(pos).is(Blocks.WATER)) {
+				if (pos.getY() >= sea) {
+					above++;
+				} else {
+					below++;
+				}
+			}
+		}
+		helper.assertValueEqual(above, 0, "no water of the wreck at or above the sea level");
+		helper.assertTrue(below > 20, "the wreck keeps its water under the sea: " + below);
 		helper.succeed();
 	}
 }

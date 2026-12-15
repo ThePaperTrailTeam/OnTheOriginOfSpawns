@@ -24,8 +24,12 @@ import org.jspecify.annotations.Nullable;
 public class BeagleStructure extends Structure {
 	public static final MapCodec<BeagleStructure> CODEC = simpleCodec(BeagleStructure::new);
 	public static final Identifier WRECK = OriginOfSpawns.id("beagle/wreck");
-	/** The template stands with its bottom row this many blocks under the sea level. */
+	/** The bottom row of the template is at most this many blocks under the sea level. */
 	public static final int DEPTH = 7;
+	/** The template x values along the hull, where the wreck rests on the floor. */
+	private static final int[] HULL_X = {10, 20, 30, 40, 48};
+	/** The template z values from the keel to the deck. */
+	private static final int[] HULL_Z = {0, 4, 8, 12};
 	/** The least water over the sea floor at the start. */
 	public static final int MIN_WATER = 4;
 	/** The most water over the sea floor at the start. */
@@ -74,11 +78,35 @@ public class BeagleStructure extends Structure {
 				continue;
 			}
 			Rotation rotation = GalapagosLayout.facing(beach);
-			BlockPos center = new BlockPos(x, sea - DEPTH, z);
+			int bottom = restY(context.structureTemplateManager(), (bx, bz) -> context.chunkGenerator().getBaseHeight(bx, bz,
+					Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()), x, z, sea, rotation);
+			BlockPos center = new BlockPos(x, bottom, z);
 			return Optional.of(new GenerationStub(center, builder -> builder.addPiece(new GalapagosTemplatePiece(
-					context.structureTemplateManager(), WRECK, center, sea - DEPTH, rotation))));
+					context.structureTemplateManager(), WRECK, center, bottom, rotation, sea))));
 		}
 		return Optional.empty();
+	}
+
+	/** The height of the sea floor: the first block over the ground. */
+	public interface Floor {
+		int at(int x, int z);
+	}
+
+	/**
+	 * Returns the Y of the bottom row of the wreck: on the highest floor under its hull, so that it never cuts into the
+	 * floor, and at most {@link #DEPTH} blocks under the sea level.
+	 */
+	public static int restY(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates,
+			Floor floor, int x, int z, int sea, Rotation rotation) {
+		BlockPos pivot = GalapagosTemplatePiece.pivot(templates, WRECK);
+		int highest = Integer.MIN_VALUE;
+		for (int hullX : HULL_X) {
+			for (int hullZ : HULL_Z) {
+				BlockPos turned = new BlockPos(hullX - pivot.getX(), 0, hullZ - pivot.getZ()).rotate(rotation);
+				highest = Math.max(highest, floor.at(x + turned.getX(), z + turned.getZ()));
+			}
+		}
+		return Math.max(highest, sea - DEPTH);
 	}
 
 	@Override
