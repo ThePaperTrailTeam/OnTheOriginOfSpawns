@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:elder_guardian",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "ally_shield",
+					"mobs": "minecraft:guardian",
+					"multiplier": 0.85,
+					"radius": 16
+				}
+			],
+			"debuffs": [
+				{
+					"type": "laser_damage",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "ally_shield",
+					"mobs": "minecraft:guardian",
+					"multiplier": 0.8,
+					"radius": 16
+				}
+			],
+			"debuffs": [
+				{
+					"type": "laser_damage",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "ally_shield",
+					"mobs": "minecraft:guardian",
+					"multiplier": 0.7,
+					"radius": 16
+				}
+			],
+			"debuffs": [
+				{
+					"type": "laser_damage",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

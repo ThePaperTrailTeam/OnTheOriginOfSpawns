@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:alone",
+	"family": "originofspawns:elder_guardian/monumentkeeper",
+	"gains": [
+		{
+			"type": "call_at_health",
+			"threshold": 0.5,
+			"count": 3,
+			"mob": "minecraft:guardian"
+		}
+	],
+	"downsides": [
+		{
+			"type": "laser_damage",
+			"multiplier": 0.9
+		}
+	]
+}

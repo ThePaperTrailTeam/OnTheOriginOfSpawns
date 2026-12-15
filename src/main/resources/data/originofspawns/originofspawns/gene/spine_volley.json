@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:trident",
+	"family": "originofspawns:elder_guardian/spinewarden",
+	"sub_family": "originofspawns:elder_guardian/beamlord",
+	"gains": [
+		{
+			"type": "spike_volley",
+			"count": 5,
+			"damage": 3,
+			"interval_seconds": 8,
+			"range": 12
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

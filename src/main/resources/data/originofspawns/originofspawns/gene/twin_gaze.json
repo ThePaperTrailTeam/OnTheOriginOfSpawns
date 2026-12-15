@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:crowd",
+	"family": "originofspawns:elder_guardian/beamlord",
+	"gains": [
+		{
+			"type": "laser_split",
+			"radius": 8,
+			"damage_fraction": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "laser_charge",
+			"speed": 0.833
+		}
+	]
+}

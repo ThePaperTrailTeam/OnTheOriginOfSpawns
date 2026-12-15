@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:projectile",
+	"family": "originofspawns:elder_guardian/beamlord",
+	"sub_family": "originofspawns:elder_guardian/spinewarden",
+	"gains": [
+		{
+			"type": "laser_charge",
+			"speed": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "laser_damage",
+			"multiplier": 0.8
+		}
+	]
+}

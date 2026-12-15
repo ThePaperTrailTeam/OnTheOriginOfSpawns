@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:elder_guardian/cursekeeper",
+	"sub_family": "originofspawns:elder_guardian/tidecaller",
+	"gains": [
+		{
+			"type": "curse",
+			"interval_seconds": 40,
+			"radius": 80
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

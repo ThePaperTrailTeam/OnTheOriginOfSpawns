@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:explosion",
+	"family": "originofspawns:elder_guardian/cursekeeper",
+	"gains": [
+		{
+			"type": "curse",
+			"effect": "minecraft:weakness",
+			"seconds": 60
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

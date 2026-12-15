@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:critical",
+	"family": "originofspawns:elder_guardian/monumentkeeper",
+	"sub_family": "originofspawns:elder_guardian/cursekeeper",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 2,
+			"idle_seconds": 0,
+			"when": "in_water"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

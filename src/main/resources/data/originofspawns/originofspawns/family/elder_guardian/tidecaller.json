@@ -1,0 +1,62 @@
+{
+	"species": "minecraft:elder_guardian",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "aura",
+					"effect": "minecraft:slowness",
+					"amplifier": 0,
+					"radius": 16,
+					"in_water_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "aura",
+					"effect": "minecraft:slowness",
+					"amplifier": 0,
+					"radius": 16,
+					"in_water_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "aura",
+					"effect": "minecraft:slowness",
+					"amplifier": 1,
+					"radius": 16,
+					"in_water_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}
