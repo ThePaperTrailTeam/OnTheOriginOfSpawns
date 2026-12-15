@@ -298,7 +298,7 @@ def ram_charge():
     x0, y0 = MANE.u, MANE.v
     for x, y in MANE.cells():
         run = (y + noise100(x, 0, 2321) % 4) // 3
-        if noise100(x, run, 2322) < 35:
+        if noise100(x, run, 2322) < 50:
             strand.put((x, y), 210 + noise100(x, y, 2323) * 45 // 100)
         else:
             dark.put((x, y), 225 + noise100(x, y, 2324) * 30 // 100)
