@@ -196,8 +196,9 @@ The visual column gives the region and the mark.
 
 - Wolves spawn as babies as in vanilla. No gene is the only source of
   babies.
-- A natural baby and a bred baby take their genes from the pool.
-- In milestone 6, a bred baby takes its genes from its parents.
+- A bred baby takes its genes from its two parents, as
+  [milestone-6.md](../milestone-6.md) says. Another baby takes its genes
+  from the pool.
 
 ## Body
 
@@ -286,5 +287,5 @@ These genes and families need parts that the mod does not have yet.
 | A tame wolf keeps its genes, gets no new genes, and its death does not count in the pool | All genes |
 | A call that reaches only wolves with the same owner, for a tame wolf | Moon Howl, Alarm Yelp, Last Howl, Snarl |
 | Gene effects of a tame wolf against the targets of its owner | All genes |
-| Natural and bred babies take genes from the pool | All genes |
+| A bred baby takes genes from its parents, and a natural baby from the pool | All genes |
 | A check that the reused effects work on a wolf: rally, share damage, regenerate, leap, sidestep, walk on powder snow, call on hurt, call on sight, call on death, call on hit, aura, thorns, first strike, armor break, and the damage taken effects | Many genes |
