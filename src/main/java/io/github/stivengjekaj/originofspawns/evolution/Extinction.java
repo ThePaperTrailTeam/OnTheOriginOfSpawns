@@ -106,6 +106,7 @@ public final class Extinction {
 		if (kills >= (bottleneck ? Bottlenecks.EXTINCT_KILLS : EXTINCT_KILLS)) {
 			events.endBottleneck(ref, day);
 			data.makeExtinct(key, day + EXTINCT_DAYS);
+			io.github.stivengjekaj.originofspawns.fossil.FossilRecords.last(server, key.species(), key.category(), day);
 			io.github.stivengjekaj.originofspawns.notebook.WorldHistory.get(server).add(day, "extinct", "extinct",
 					java.util.Optional.of(key.species()), java.util.Optional.of(key.category()), plural(key.species()),
 					biomes(key.category()));

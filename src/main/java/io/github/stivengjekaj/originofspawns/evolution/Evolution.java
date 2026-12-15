@@ -294,6 +294,22 @@ public final class Evolution {
 	}
 
 	/**
+	 * Returns the family of a list of genes of a species, with the frequencies of the genes in a pool. It uses the
+	 * family rules of the species, with no bonus of a profession.
+	 */
+	public static FamilyResult familyOf(Registry<Gene> registry, EntityType<?> type, List<Identifier> genes,
+			Map<Identifier, Float> frequencies) {
+		List<FamilyResult.TaggedGene> tagged = new ArrayList<>();
+		for (Identifier id : genes) {
+			Gene gene = registry.getValue(id);
+			if (gene != null) {
+				tagged.add(new FamilyResult.TaggedGene(gene.family(), gene.subFamily(), frequencies.getOrDefault(id, 0.0F)));
+			}
+		}
+		return FamilyResult.of(tagged, new FamilyResult.Rules(twoPerFamily(registry, type, tagged), Optional.empty()));
+	}
+
+	/**
 	 * Returns true when each family of the carried genes has at most 2 genes for the species.
 	 * A species with 10 genes has 2 genes in each family, and its pure rule is different.
 	 */
@@ -955,6 +971,8 @@ public final class Evolution {
 	private static void dawn(MinecraftServer server, GenePools pools, long day) {
 		// The kill counts of the last days move on, and the arms races start or end.
 		ArmsRaces.get(server).daily(server, pools, day);
+		// The fossil record keeps the pools of the dawn before they change.
+		io.github.stivengjekaj.originofspawns.fossil.FossilRecords.daily(server, day);
 		// One time each day: the extinct species come back, then the pools decay and flow, then the matches change.
 		Extinction.tick(server, day);
 		// The villagers that lived the day in a protected village count before the decay.

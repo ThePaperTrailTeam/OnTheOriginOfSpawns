@@ -98,6 +98,7 @@ public final class MassExtinctions {
 	 */
 	public static int strike(MinecraftServer server, PopulationEvents events, GenePools pools, LocalPools locals,
 			BiomeCategory category, long day, boolean wither) {
+		io.github.stivengjekaj.originofspawns.fossil.FossilRecords.boundary(server, category, day);
 		int species = 0;
 		for (Map.Entry<Identifier, java.util.Set<BiomeCategory>> entry : pools.pools().entrySet()) {
 			if (!entry.getValue().contains(category)) {

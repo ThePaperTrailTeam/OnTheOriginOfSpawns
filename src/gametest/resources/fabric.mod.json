@@ -117,6 +117,7 @@
 			"io.github.stivengjekaj.originofspawns.test.BeagleTest",
 			"io.github.stivengjekaj.originofspawns.test.VoyageNotebookTest",
 			"io.github.stivengjekaj.originofspawns.test.VoyageTest",
+			"io.github.stivengjekaj.originofspawns.test.FossilRecordTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",
