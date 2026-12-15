@@ -177,6 +177,7 @@
 		"AbstractCowMixin",
 		"AgeableMobMixin",
 		"AbstractVillagerMixin",
+		"EnderDragonFightMixin",
 		"EntityTypeMixin",
 		"FossilFeatureMixin",
 		"ItemCostMixin",

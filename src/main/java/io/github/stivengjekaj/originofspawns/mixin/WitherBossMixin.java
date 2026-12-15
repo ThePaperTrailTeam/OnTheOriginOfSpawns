@@ -38,6 +38,10 @@ public abstract class WitherBossMixin {
 	private Boolean originofspawns$wasArmored;
 
 	@Shadow
+	@Final
+	private net.minecraft.server.level.ServerBossEvent bossEvent;
+
+	@Shadow
 	public abstract int getInvulnerableTicks();
 
 	@Shadow
@@ -76,6 +80,10 @@ public abstract class WitherBossMixin {
 	@Inject(method = "customServerAiStep", at = @At("TAIL"))
 	private void originofspawns$afterStep(ServerLevel level, CallbackInfo info) {
 		WitherBoss wither = (WitherBoss) (Object) this;
+		if (wither.tickCount % 20 == 0) {
+			// The boss bar shows the genes of the wither.
+			bossEvent.setName(io.github.stivengjekaj.originofspawns.evolution.WorldGenes.barName(wither, wither.getDisplayName()));
+		}
 		if (getInvulnerableTicks() > 0) {
 			return;
 		}
