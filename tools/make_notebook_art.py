@@ -363,6 +363,37 @@ FACE_LOOKS = {
     "squid": {"bones": ALL_BONES, "crop": (2, 4, 8, 8)},
     "strider": {"bones": ALL_BONES, "crop": (0, 0, 16, 16)},
     "sulfur_cube": {"bones": ALL_BONES, "crop": "center", "edge": True},
+    # The mobs with no family file of their own. The donkey and the mule
+    # have the layout of the horse. The vex and the tadpole have no model in
+    # tools/preview_genes.py: their faces come from the vanilla textures.
+    "donkey": {"compose": [(None, (8, 20, 4, 5), (2, 0)), (None, (3, 20, 2, 5), (0, 0)), (None, (15, 20, 2, 5), (6, 0)),
+                           (None, (5, 30, 4, 3), (2, 5)), (None, (4, 30, 1, 3), (1, 5)), (None, (9, 30, 1, 3), (6, 5))],
+               "size": (8, 8)},
+    "mule": {"compose": [(None, (8, 20, 4, 5), (2, 0)), (None, (3, 20, 2, 5), (0, 0)), (None, (15, 20, 2, 5), (6, 0)),
+                         (None, (5, 30, 4, 3), (2, 5)), (None, (4, 30, 1, 3), (1, 5)), (None, (9, 30, 1, 3), (6, 5))],
+             "size": (8, 8)},
+    "vex": {"vanilla": ("assets/minecraft/textures/entity/illager/vex.png", (5, 5, 5, 5))},
+    # The tadpole: hand pixels in the colors of its vanilla texture, seen
+    # from above. A round head with the two dark eyes, and a tail that
+    # tapers and bends. "O" is the dark edge, "D" the dark body, "B" the
+    # body, "L" the light, and "E" the eyes.
+    "tadpole": {"grid": ["................",
+                         "................",
+                         "................",
+                         "....OOOO........",
+                         "...ODBBDO.......",
+                         "..OEELBEEO......",
+                         "..OEDBBEEO......",
+                         "..OBBLLBBO......",
+                         "..ODBBBBDOOO....",
+                         "...ODBBDDBBDOO..",
+                         "....OOOOOODDBDO.",
+                         "..........OOOO..",
+                         "................",
+                         "................",
+                         "................",
+                         "................"],
+                "palette": {"O": "#2E1C0E", "D": "#492F19", "B": "#634933", "L": "#7A604A", "E": "#160A00"}},
     "elder_guardian": {"edge": True},
     # The rabbit: the face and the lower part of the ears, at 2 times.
     "rabbit": {"crop": (0, 2, 5, 8)},
@@ -393,7 +424,7 @@ FACE_LOOKS = {
 }
 
 # The species with genes that have no family file.
-EXTRA_SPECIES = ("finch",)
+EXTRA_SPECIES = ("finch donkey",)
 
 
 def species_ids():
@@ -404,7 +435,14 @@ def face_view(preview, render3d, species):
     """Return the view of the face of a species, with one pixel for each texel."""
     look = FACE_LOOKS.get(species, {})
     if "grid" in look:
-        return grid_face(look["grid"]), None
+        return grid_face(look["grid"], look.get("palette")), None
+    if "vanilla" in look:
+        # A mob with no model in tools/preview_genes.py: a part of its
+        # vanilla texture, as (path, (x, y, w, h)).
+        path, (x, y, w, h) = look["vanilla"]
+        with contextlib.redirect_stdout(io.StringIO()):
+            texture = preview.find_zombie_texture(path).convert("RGBA")
+        return texture.crop((x, y, x + w, y + h)), look.get("crop")
     preview.set_mob(species)
     if "compose" in look:
         return compose_face(preview, species, look), look.get("crop")
@@ -439,14 +477,15 @@ def face_view(preview, render3d, species):
     return texels, look.get("crop")
 
 
-def grid_face(grid):
-    """Return a face drawn by hand pixels, in the palette of the finch spawn egg."""
+def grid_face(grid, palette=None):
+    """Return a face drawn by hand pixels, in the palette of the look or of the finch spawn egg."""
     from make_finch_spawn_egg import PALETTE
+    palette = {k: tuple(int(v[i:i + 2], 16) for i in (1, 3, 5)) for k, v in palette.items()} if palette else PALETTE
     image = Image.new("RGBA", (len(grid[0]), len(grid)), (0, 0, 0, 0))
     for y, row in enumerate(grid):
         for x, ch in enumerate(row):
             if ch != ".":
-                image.putpixel((x, y), PALETTE[ch] + (255,))
+                image.putpixel((x, y), palette[ch] + (255,))
     return image
 
 
