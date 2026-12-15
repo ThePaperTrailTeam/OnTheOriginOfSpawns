@@ -30,7 +30,11 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "src/main/resources/assets/originofspawns/textures/item/finch_spawn_egg.png")
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from make_finch_textures import EYE, EYE_RING, STREAK, VARIANTS  # noqa: E402
+from make_finch_textures import EYE, EYE_RING, VARIANTS  # noqa: E402
+
+# The dark streaks of the back of the egg. The egg keeps its own color, so
+# that a change to the Streaked finch does not change the egg.
+STREAK = "#33241A"
 
 
 def rgb(color):
