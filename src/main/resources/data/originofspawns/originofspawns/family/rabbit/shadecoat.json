@@ -1,0 +1,62 @@
+{
+	"species": "minecraft:rabbit",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 11,
+					"hunters": "#originofspawns:rabbit_hunters",
+					"hostile": true,
+					"when": "fits_color"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.5,
+					"hunters": "#originofspawns:rabbit_hunters",
+					"when": "not_fits_color"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 9,
+					"hunters": "#originofspawns:rabbit_hunters",
+					"hostile": true,
+					"when": "fits_color"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.4,
+					"hunters": "#originofspawns:rabbit_hunters",
+					"when": "not_fits_color"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 6,
+					"hunters": "#originofspawns:rabbit_hunters",
+					"hostile": true,
+					"when": "fits_color"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "conspicuous",
+					"multiplier": 1.25,
+					"hunters": "#originofspawns:rabbit_hunters",
+					"when": "not_fits_color"
+				}
+			]
+		}
+	]
+}

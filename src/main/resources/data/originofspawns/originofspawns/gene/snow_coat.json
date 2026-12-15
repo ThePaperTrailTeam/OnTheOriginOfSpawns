@@ -1,0 +1,26 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:rabbit/shadecoat",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hunters": "#originofspawns:rabbit_hunters",
+			"hostile": true,
+			"when": "cold_biome"
+		},
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_cold_biome",
+			"multiplier": 0.9
+		}
+	]
+}

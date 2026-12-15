@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:rabbit/peltbearer",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:rabbit_hide",
+			"count": 1
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

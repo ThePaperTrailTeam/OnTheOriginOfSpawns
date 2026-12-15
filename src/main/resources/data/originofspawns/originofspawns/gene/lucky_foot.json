@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:rabbit/charmer",
+	"gains": [
+		{
+			"type": "drops",
+			"item": "minecraft:rabbit_foot",
+			"count": 1,
+			"chance": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -1,
+			"operation": "add_value"
+		}
+	]
+}

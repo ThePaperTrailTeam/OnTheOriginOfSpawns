@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:rabbit/bolter",
+	"gains": [
+		{
+			"type": "sidestep",
+			"aimed": true,
+			"cooldown_seconds": 6
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_fleeing",
+			"multiplier": 0.9
+		}
+	]
+}

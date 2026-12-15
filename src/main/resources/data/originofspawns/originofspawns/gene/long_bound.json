@@ -1,0 +1,27 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:rabbit/bolter",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "fleeing",
+			"multiplier": 1.15
+		},
+		{
+			"type": "attribute_when",
+			"when": "fleeing",
+			"attribute": "minecraft:jump_strength",
+			"amount": 0.15,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -1,
+			"operation": "add_value"
+		}
+	]
+}

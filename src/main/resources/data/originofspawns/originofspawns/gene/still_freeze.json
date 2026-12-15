@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:rabbit/shadecoat",
+	"sub_family": "originofspawns:rabbit/bolter",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 0,
+			"hunters": "#originofspawns:rabbit_hunters",
+			"hostile": true,
+			"when": "in_plant"
+		}
+	],
+	"downsides": [
+		{
+			"type": "flee_range",
+			"later": 2
+		}
+	]
+}

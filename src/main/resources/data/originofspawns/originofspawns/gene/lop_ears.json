@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:rabbit/peltbearer",
+	"sub_family": "originofspawns:rabbit/kindler",
+	"gains": [
+		{
+			"type": "flee_range",
+			"from_players": false
+		},
+		{
+			"type": "attribute",
+			"attribute": "minecraft:tempt_range",
+			"amount": 1,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "flee_range",
+			"max": 4
+		}
+	]
+}

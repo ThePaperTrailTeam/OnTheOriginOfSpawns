@@ -1,0 +1,26 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:rabbit/shadecoat",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hunters": "#originofspawns:rabbit_hunters",
+			"hostile": true,
+			"when": "desert"
+		},
+		{
+			"type": "damage_taken",
+			"damage_types": "#originofspawns:hot_blocks",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_desert",
+			"multiplier": 0.9
+		}
+	]
+}

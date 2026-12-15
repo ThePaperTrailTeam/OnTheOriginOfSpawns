@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:rabbit",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:rabbit_foot",
+					"count": 1,
+					"chance": 0.2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flee_range",
+					"later": 4
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:rabbit_foot",
+					"count": 1,
+					"chance": 0.25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flee_range",
+					"later": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "drops",
+					"item": "minecraft:rabbit_foot",
+					"count": 1,
+					"chance": 0.4
+				}
+			],
+			"debuffs": [
+				{
+					"type": "flee_range",
+					"later": 2
+				}
+			]
+		}
+	]
+}

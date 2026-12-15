@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:rabbit/charmer",
+	"gains": [
+		{
+			"type": "feed_effect",
+			"item": "minecraft:golden_carrot",
+			"effect": "minecraft:luck",
+			"seconds": 300
+		}
+	],
+	"downsides": [
+		{
+			"type": "crop_raid",
+			"multiplier": 2
+		}
+	]
+}

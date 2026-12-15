@@ -1,0 +1,28 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:rabbit/charmer",
+	"sub_family": "originofspawns:rabbit/shadecoat",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 0,
+			"hostile": true,
+			"when": "night",
+			"hunters": []
+		},
+		{
+			"type": "aura",
+			"effect": "minecraft:luck",
+			"radius": 4,
+			"when": "night"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "day",
+			"multiplier": 0.8
+		}
+	]
+}

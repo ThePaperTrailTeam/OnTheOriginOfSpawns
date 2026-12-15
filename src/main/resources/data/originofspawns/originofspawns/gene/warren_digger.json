@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:rabbit",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:rabbit/kindler",
+	"sub_family": "originofspawns:rabbit/shadecoat",
+	"gains": [
+		{
+			"type": "dig_in",
+			"seconds": 5
+		}
+	],
+	"downsides": [
+		{
+			"type": "crop_raid",
+			"multiplier": 2
+		}
+	]
+}
