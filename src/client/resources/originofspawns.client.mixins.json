@@ -61,6 +61,7 @@
 		"SlimeOuterLayerMixin",
 		"SlimeRendererMixin",
 		"SpiderRendererMixin",
+		"TurtleRendererMixin",
 		"UndeadHorseTextureMixin",
 		"VindicatorRendererMixin",
 		"WitchRendererMixin",
