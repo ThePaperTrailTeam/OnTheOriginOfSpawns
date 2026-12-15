@@ -357,16 +357,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 
 	private static void shootAll(ClientGameTestContext context, String suffix) {
 		context.runOnClient(client -> book(client).showVoyage(NotebookScreen.VoyageTab.GALAPAGOS));
-		shoot(context, "book_voyage_galapagos" + suffix);
+		shoot(context, "book_voyage_galapagos" + suffix, "Galapagos near", "Finches here:");
 		context.runOnClient(client -> book(client).showVoyage(NotebookScreen.VoyageTab.FINCHES));
-		shoot(context, "book_voyage_finches" + suffix);
+		shoot(context, "book_voyage_finches" + suffix, "4 of 6 beaks");
 		String fossils = context.computeOnClient(client -> book(client).visible(NotebookScreen.Chapter.FOSSILS) ? null
 				: "The Fossils chapter does not show");
 		if (fossils != null) {
 			throw new AssertionError(fossils);
 		}
 		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.FOSSILS));
-		shoot(context, "book_fossils" + suffix);
+		shoot(context, "book_fossils" + suffix, "Zombie fossils", "6 fossils");
 		String overlap = context.computeOnClient(client -> {
 			int bottom = io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages.lastTextBottom;
 			int note = io.github.stivengjekaj.originofspawns.client.screen.book.FossilBookPages.lastNoteTop;
@@ -384,9 +384,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 			context.runOnClient(client -> {
 				NotebookScreen book = book(client);
 				book.selectCategory(BiomeCategory.TEMPERATE);
+				DrawnText.clear();
 				book.showSpecies(book.speciesIndex(ZOMBIE), tab);
+				// Each change of the tab plays the page turn sound of a book.
+				if (!DrawnText.sounds().contains(net.minecraft.sounds.SoundEvents.BOOK_PAGE_TURN.location())) {
+					throw new AssertionError("the tab " + tab + " plays no page turn sound: " + DrawnText.sounds());
+				}
 			});
-			shoot(context, "book_species_" + tab.name().toLowerCase(java.util.Locale.ROOT) + suffix);
+			// The Tree tab shows the split day of each family on its day axis.
+			shoot(context, "book_species_" + tab.name().toLowerCase(java.util.Locale.ROOT) + suffix,
+					tab == NotebookScreen.SpeciesTab.TREE ? new String[] {"Day 0", "Predators"} : new String[0]);
 		}
 		for (int page = 1; page < 3; page++) {
 			int index = page;
@@ -441,8 +448,10 @@ public class NotebookClientTest implements FabricClientGameTest {
 			io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.select(
 					io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages.Filter.ALL, 2);
 			book(client).show(NotebookScreen.Chapter.WORLD);
+			// The second pass at scale 3 comes after the Red Queen shot, so the tab of the history opens again.
+			book(client).showWorld(NotebookScreen.WorldTab.HISTORY);
 		});
-		shoot(context, "book_world_history" + suffix);
+		shoot(context, "book_world_history" + suffix, "Day 140", "Day 34: a bottleneck");
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
 			book.showWorld(NotebookScreen.WorldTab.RED_QUEEN);
@@ -491,18 +500,19 @@ public class NotebookClientTest implements FabricClientGameTest {
 			NotebookScreen book = book(client);
 			book.showSpecies(book.speciesIndex(Identifier.withDefaultNamespace("spider")), NotebookScreen.SpeciesTab.GENES);
 		});
-		shoot(context, "book_species_complete" + suffix);
+		shoot(context, "book_species_complete" + suffix, "Complete");
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
 			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(book.world().locals().getFirst().id());
 			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.GENES);
 		});
-		shoot(context, "book_species_local_pool" + suffix);
+		shoot(context, "book_species_local_pool" + suffix, "Founder pool");
 		context.runOnClient(client -> {
 			io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView.select(0, 0);
 			book(client).showBreeding(NotebookScreen.BreedingTab.PEDIGREE);
 		});
-		shoot(context, "book_breeding_pedigree" + suffix);
+		shoot(context, "book_breeding_pedigree" + suffix, "The Bluefleece line",
+				"Gen. 2: 4 of 4 carry it");
 		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0));
 		String failure = context.computeOnClient(client -> {
 			NotebookScreen book = book(client);
@@ -537,8 +547,21 @@ public class NotebookClientTest implements FabricClientGameTest {
 	}
 
 	private static void shoot(ClientGameTestContext context, String name) {
+		shoot(context, name, new String[0]);
+	}
+
+	/**
+	 * Takes a shot of the page and checks it: no text is cut, the title fits, each button is on the screen, and the
+	 * page draws each of the words.
+	 */
+	private static void shoot(ClientGameTestContext context, String name, String... words) {
 		io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts();
+		context.runOnClient(client -> DrawnText.clear());
 		context.waitTicks(3);
+		java.util.List<String> missing = DrawnText.missing(words);
+		if (!missing.isEmpty()) {
+			throw new AssertionError(name + ": the page does not show " + missing);
+		}
 		String failure = context.computeOnClient(client -> {
 			NotebookScreen screen = book(client);
 			if (!screen.titleFits(NotebookScreen.lastTitle)) {

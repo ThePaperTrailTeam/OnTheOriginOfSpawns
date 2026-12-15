@@ -6,6 +6,10 @@
 		"EntityRandomAccessor",
 		"MissingKeyMixin"
 	],
+	"client": [
+		"DrawnTextMixin",
+		"PlayedSoundMixin"
+	],
 	"injectors": {
 		"defaultRequire": 1
 	}

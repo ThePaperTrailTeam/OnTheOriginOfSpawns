@@ -94,6 +94,35 @@ public class CompatClientTest implements FabricClientGameTest {
 					}
 					return null;
 				}));
+				// The two lab categories, and an info page for each item of the mod.
+				fail(context.computeOnClient(client -> {
+					var categories = me.shedaniel.rei.api.client.registry.category.CategoryRegistry.getInstance();
+					for (var id : List.of(io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.REVIVE,
+							io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.RESTORE)) {
+						if (categories.tryGet(id).isEmpty()) {
+							return "REI: the category " + id + " is missing";
+						}
+						if (me.shedaniel.rei.api.client.registry.display.DisplayRegistry.getInstance().get(id).isEmpty()) {
+							return "REI: the category " + id + " has no display";
+						}
+					}
+					var infos = me.shedaniel.rei.api.client.registry.display.DisplayRegistry.getInstance()
+							.get(me.shedaniel.rei.plugin.common.BuiltinPlugin.INFO);
+					for (var item : List.of(io.github.stivengjekaj.originofspawns.registry.ModItems.SPECIMEN_JAR,
+							io.github.stivengjekaj.originofspawns.registry.ModItems.DISPLAY_CASE,
+							io.github.stivengjekaj.originofspawns.registry.ModItems.FOSSIL,
+							io.github.stivengjekaj.originofspawns.registry.ModItems.BEAGLE_NOTEBOOK,
+							io.github.stivengjekaj.originofspawns.registry.ModItems.FIELD_NOTES,
+							io.github.stivengjekaj.originofspawns.registry.ModItems.RARE_FIELD_NOTES,
+							io.github.stivengjekaj.originofspawns.registry.ModItems.FINCH_SPAWN_EGG)) {
+						boolean found = infos.stream().anyMatch(info -> info.getEntryStacks().stream()
+								.anyMatch(stack -> stack.getValue() instanceof ItemStack held && held.is(item)));
+						if (!found) {
+							return "REI: no info page for " + item;
+						}
+					}
+					return null;
+				}));
 				context.runOnClient(client -> me.shedaniel.rei.api.client.view.ViewSearchBuilder.builder()
 						.addCategory(io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.SEQUENCER).open());
 				context.waitTicks(20);
@@ -120,10 +149,39 @@ public class CompatClientTest implements FabricClientGameTest {
 								: "Serene Seasons: the mod reads no season"));
 			}
 			if (loaded("modmenu")) {
-				context.runOnClient(client -> client.gui.setScreen(
-						new io.github.stivengjekaj.originofspawns.client.screen.OptionsScreen(null)));
+				// Mod Menu opens the options screen of the mod through its factory.
+				context.runOnClient(client -> {
+					DrawnText.clear();
+					client.gui.setScreen(new io.github.stivengjekaj.originofspawns.client.compat.ModMenuPlugin()
+							.getModConfigScreenFactory().create(null));
+				});
 				context.waitTicks(5);
 				context.takeScreenshot("compat_options");
+				fail(context.computeOnClient(client -> {
+					if (!(client.gui.screen() instanceof io.github.stivengjekaj.originofspawns.client.screen.OptionsScreen screen)) {
+						return "Mod Menu: the factory does not open the options screen";
+					}
+					List<String> rows = new java.util.ArrayList<>();
+					boolean scopeActive = false;
+					for (var child : screen.children()) {
+						if (child instanceof net.minecraft.client.gui.components.CycleButton<?> button) {
+							rows.add(button.getMessage().getString());
+							if (button.getMessage().getString().startsWith("Pool scope")) {
+								scopeActive = button.active;
+							}
+						}
+					}
+					if (rows.size() != 2 || rows.stream().noneMatch(row -> row.startsWith("Mob info"))
+							|| rows.stream().noneMatch(row -> row.startsWith("Pool scope"))) {
+						return "Mod Menu: the options screen has the rows " + rows;
+					}
+					if (!scopeActive) {
+						return "Mod Menu: the pool scope row is gray in a single player world";
+					}
+					String gamerules = net.minecraft.network.chat.Component.translatable(
+							"screen.originofspawns.options.gamerules").getString();
+					return DrawnText.missing(gamerules).isEmpty() ? null : "Mod Menu: the gamerules line does not show";
+				}));
 				context.setScreen(() -> null);
 			}
 			if (WikiM12Scenes.wanted()) {
