@@ -1163,9 +1163,10 @@ follows a player with its food.
 | `roost_mushroom` | `interval_seconds` (`600`), `depth` (`4`) | While a bat rests, a brown or a red mushroom grows one time each interval on a block under its roost where a mushroom can stay |
 | `colony_alarm` | `radius` (`0`), `sound_blocks` (`0`) | When something hurts the mob, the resting bats of its species in the radius wake. Players in `sound_blocks` blocks hear the alarm |
 | `mimic_range` | `blocks` | A parrot mimics the hostile mobs in this many blocks. Vanilla mimics in 20 blocks. On a shoulder, it mimics in this range too |
-| `hiss_warning` | `radius` (`4`), `cooldown_seconds` (`5`), `sound` (the creeper hiss), `pitch` (`0.5`), `flee` (`true`) | When a player that is not its owner comes in the radius, the mob plays the sound, and with `flee` a wild mob flies away |
+| `hiss_warning` | `radius` (`4`), `cooldown_seconds` (`5`), `sound` (the creeper hiss), `pitch` (`0.5`), `flee` (`true`), `looked_at` (`false`) | When a player that is not its owner comes in the radius, the mob plays the sound, and with `flee` a wild mob flies away. With `looked_at`, only a player that looks at the mob starts the sound |
 | `cure_parasite` | `radius` (`4`), `interval_seconds` (`60`) | Each interval, the mob cures the parasite of one mob of another species in the radius |
 | `flee_from` | `mobs`, `radius` (`6`), `speed` (`0.3`) | The mob moves away from the nearest mob of the list in the radius, as a phantom keeps away from a cat |
+| `turn_on_hunters` | `mobs`, `range` (`16`) | A mob of the list in the range that targets this mob becomes its target, also when this mob has another target |
 | `shoulder_guard` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the damage |
 | `shoulder_glow` | `radius` (`16`), `seconds` (`2`), `interval_seconds` (`10`) | While the parrot sits on the shoulder of a player, the hostile mobs in the radius glow for the seconds, one time each interval |
 | `feather_fall` | `multiplier` | While the parrot sits on the shoulder of a player, the player takes this many times the fall damage, and the parrot stays on the shoulder in a fall |
@@ -1405,8 +1406,8 @@ A resource pack can change the look of any gene.
 | `region_map` | `originofspawns:textures/region/humanoid.png` | The map that labels the pixels of the mob texture |
 | `layers` | | The changes to the texture, in order. A layer with no `regions` or no `materials` covers all of them. A layer can have an `order`, an integer with the default `0`. A layer can have a `target`: `body` (the default), `outer`, or `wind`. An `outer` layer goes on the outer layer of the mob, such as the cloth of the stray, and covers all of its pixels. A `wind` layer goes on the wind texture of a breeze in the same way |
 | `model` | none | A gene model that adds cubes to the mob, for example `originofspawns:bone_legs` |
-| `glow_mask` | none | A texture whose pixels with an alpha above 0 clear the vanilla glow of the mob at the same place. Only the pulsating spots of a warden use it now |
-| `glow_layer` | none | A texture of the size of the mob texture that draws on the model of the mob at full light, as the vanilla eyes of a spider do. Only the ender dragon uses it now, for the throat of Wide Breath |
+| `glow_mask` | none | A texture whose pixels with an alpha above 0 clear the vanilla glow of the mob at the same place. The pulsating spots of a warden and the eyes of a spider use it now |
+| `glow_layer` | none | A texture of the size of the mob texture that draws on the model of the mob at full light, as the vanilla eyes of a spider do. The ender dragon and the spider use it now, for the throat of Wide Breath and the eyes of Eye Shine |
 
 The layers of all the genes of a mob go on in sequence of their `order`.
 A layer with a lower order goes on first, so a higher order puts a mark on top
