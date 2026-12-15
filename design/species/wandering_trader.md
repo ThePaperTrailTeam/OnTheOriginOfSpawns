@@ -146,8 +146,8 @@ The visual column gives the region and the mark.
 
 - Display genes: Rare Stock and Buyers Market. Mates prefer them, as
   [milestone-8.md](../milestone-8.md) says in "Sexual selection".
-- Parasite counters: Deep Veil.
-  It counters the `parasite` pressure of [milestone-8.md](../milestone-8.md).
+- Parasite counters: none. The trader drinks milk each morning, and milk
+  removes a parasite, so it needs no counter.
 
 ## Gene details
 
