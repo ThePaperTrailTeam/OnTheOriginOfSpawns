@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:feather"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.variation_in_a_natural_state.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.variation_in_a_natural_state.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "variation_in_a_natural_state"
+			}
+		}
+	}
+}

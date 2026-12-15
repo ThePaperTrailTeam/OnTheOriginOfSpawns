@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:root",
+	"display": {
+		"icon": {
+			"id": "minecraft:cactus"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.galapagos_archipelago.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.galapagos_archipelago.description"
+		},
+		"frame": "task",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "galapagos_archipelago"
+			}
+		}
+	}
+}

@@ -47,6 +47,13 @@ public final class ModAttachments {
 	 * The families that a player found. The player keeps them after death. Only the player gets them on the client,
 	 * for the mob info panel.
 	 */
+	/**
+	 * What the player saw of the voyage: the beaks of the finches and the isles of the Galapagos.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.galapagos.VoyageNotes> VOYAGE =
+			AttachmentRegistry.create(OriginOfSpawns.id("voyage"), builder -> builder
+					.persistent(io.github.stivengjekaj.originofspawns.galapagos.VoyageNotes.CODEC).copyOnDeath());
+
 	public static final AttachmentType<DiscoveredFamilies> DISCOVERED = AttachmentRegistry.create(
 			OriginOfSpawns.id("discovered"), builder -> builder.persistent(DiscoveredFamilies.CODEC).copyOnDeath()
 					.syncWith(DiscoveredFamilies.STREAM_CODEC, AttachmentSyncPredicate.targetOnly()));
