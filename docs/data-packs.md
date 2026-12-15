@@ -1467,6 +1467,7 @@ of the mob.
 |---|---|---|
 | `species` | entity type, list, or tag | The mobs that the family is for |
 | `tiers` | list of 3 tiers | The effects of tier 1, tier 2, and tier 3. Each tier has `buffs` and `debuffs`, which are lists of effects |
+| `professions` | villager profession, list, or tag | Optional. The professions that give 2 points to the family. The default is no profession |
 
 A main family tag gives 2 points, and a sub family tag gives 1 point.
 
@@ -1477,6 +1478,19 @@ A main family tag gives 2 points, and a sub family tag gives 1 point.
 | Pure | One family has 6 points or more, and each other family has less than 4 points | Tier 3 of the family |
 | Minor | The major has 4 points or more, and a sub family has 2 or more | Tier 2 of the major, and tier 1 of the sub |
 | Hybrid | Two families have the same points, 4 or more | Tier 2 of each |
+
+- A family with 2 genes or fewer for the species has a different pure rule.
+  This is true for a species with 2 genes in each family.
+  4 points or more make a pure family when each other family has less than
+  2 points.
+  The result "major" does not occur for it.
+- An adult villager gets 2 points for the family that lists its profession
+  in `professions`.
+  These points count for the major, the minor, and the hybrid results.
+  They do not make a pure family.
+  A baby gets no profession points.
+- A villager finds its family again when its profession changes and when it
+  grows up.
 
 The names of the families are in the language files:
 
