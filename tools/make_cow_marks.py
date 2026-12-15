@@ -229,11 +229,15 @@ def marbled_flank():
     return [streak, faint]
 
 
+# The light belly of Quick Fattening keeps its tint, lighter than each coat.
+FAT_PALE = "#EEDFC2"
+
+
 def quick_fattening():
     # A round, light belly: a light oval fills the middle of the belly, and
     # it rounds out over the low columns of the sides, so the belly looks
-    # full.
-    light = Mark(PALE, alpha=215)
+    # full. The light keeps its tint, so that it is lighter than each coat.
+    light = Mark(FAT_PALE, alpha=235)
     core = []
     for c in range(12):
         for r in range(4, 11):
@@ -493,4 +497,4 @@ FUR = ("wet_nurse", "marbled_flank", "quick_fattening", "bull_neck")
 
 
 if __name__ == "__main__":
-    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "cow genes", depth=0.5, fur=FUR)
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "cow genes", depth=0.5, fur=FUR, keep=(FAT_PALE,))
