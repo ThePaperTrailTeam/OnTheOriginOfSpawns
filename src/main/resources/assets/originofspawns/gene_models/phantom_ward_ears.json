@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/phantom_ward_ears.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-2.5,
+				-4.9,
+				-0.5
+			],
+			"size": [
+				2,
+				2,
+				2
+			]
+		},
+		{
+			"bone": "head",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				0.5,
+				-4.9,
+				-0.5
+			],
+			"size": [
+				2,
+				2,
+				2
+			]
+		}
+	]
+}

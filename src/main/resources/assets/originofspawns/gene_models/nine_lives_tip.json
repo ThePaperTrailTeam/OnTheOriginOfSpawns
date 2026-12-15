@@ -1,0 +1,24 @@
+{
+	"texture": "originofspawns:textures/entity/nine_lives_tip.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "tail2",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-0.5,
+				7.9,
+				0
+			],
+			"size": [
+				1,
+				3,
+				1
+			]
+		}
+	]
+}

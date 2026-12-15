@@ -1,0 +1,24 @@
+{
+	"texture": "originofspawns:textures/entity/bed_warmer_belly.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "body",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1.5,
+				8,
+				-8.9
+			],
+			"size": [
+				3,
+				6,
+				1
+			]
+		}
+	]
+}

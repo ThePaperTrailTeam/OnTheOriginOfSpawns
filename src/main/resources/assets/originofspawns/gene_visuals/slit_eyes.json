@@ -20,6 +20,20 @@
 				"texture": "originofspawns:textures/gene_marks/slit_eyes_1.png",
 				"tint": "#1E1A16"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/slit_eyes_2.png",
+				"tint": "#E8D85A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/slit_eyes_3.png",
+				"tint": "#1E1A16"
+			}
 		}
 	]
 }

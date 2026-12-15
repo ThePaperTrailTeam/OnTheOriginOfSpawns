@@ -34,9 +34,21 @@ Each gene keeps to its own zone, so that the marks stack:
 - The tail. Pest Patrol has rings on the base. Spit Hiss has a bushy edge
   on the tip and a dark band at the end. Nine Lives has the last two rows of
   the tip. With Spit Hiss, the pale tip of Nine Lives goes on top (order 1).
+From the side, a cat shows little of its face, so the face genes also put
+a mark on the front of the sides of the head and of the nose. Each mark
+there has a light and a dark part where it can, so that it reads on a dark
+and on a light coat. Seven genes have a gene model that changes the outline
+of the cat: Arched Back (a ridge on the spine), Phantom Ward (wide ears),
+Spit Hiss (a bushy tail), Nine Lives (a longer tail with a pale tip), Purr
+(a ruff on the chest), Bed Warmer (a round belly), and Rich Gift (a bib).
 This script needs Pillow.
 """
+import json
+import os
+
 from bred_marks import Box, Mark, noise100, put, soft, write_species
+from make_husk_marks import MODEL_DIR, paint_box, save_model
+from make_zombified_piglin_marks import model_image
 
 REGION_MAP = "originofspawns:textures/region/cat.png"
 VARIANTS = ("tabby", "black", "red", "siamese", "british_shorthair", "calico", "persian", "ragdoll", "white",
@@ -57,6 +69,8 @@ SIDES = ("right", "front", "left", "back")
 DARK = "#2E2630"
 DEEP = "#54443E"
 PALE = "#F2E8D6"
+EYE = "#E8D85A"
+SLIT = "#1E1A16"
 
 
 def face(c, r):
@@ -86,31 +100,44 @@ def mouse_pounce():
     # sides and the front corners of the nose, where the whiskers grow.
     spot = Mark(DARK, alpha=200)
     for c in (0, 1):
-        if c == 0:
-            put(spot, NOSE.side(c, 0, "front") + NOSE.side(c, 1, "front"))
-        else:
-            put(spot, NOSE.side(c, 1, "front"))
+        put(spot, NOSE.side(c, 1, "front"))
     put(spot, [NOSE.at("front", 0, 1), NOSE.at("front", 2, 1)])
-    return [spot]
+    # From the side, the whisker pad is on the low front of the side of the
+    # head: dark spots with a pale pad behind them, so that it reads on a
+    # dark and on a light cat.
+    pad = Mark(PALE, alpha=210)
+    put(spot, HEAD.side(0, 3, "front"))
+    put(pad, HEAD.side(1, 3, "front") + HEAD.side(0, 2, "front"))
+    return [spot, pad]
 
 
 def slit_eyes():
     # Pale yellow eyes with thin, dark pupils: the outer pixel of each eye
     # is pale yellow, and the inner pixel is a thin, dark pupil.
-    yellow = Mark("#E8D85A", alpha=240, materials=["eyes"])
-    pupil = Mark("#1E1A16", alpha=240, materials=["eyes"])
+    yellow = Mark(EYE, alpha=240, materials=["eyes"])
+    pupil = Mark(SLIT, alpha=240, materials=["eyes"])
     put(yellow, [face(0, 1), face(4, 1)])
     put(pupil, [face(1, 1), face(3, 1)])
-    return [yellow, pupil]
+    # The eye wraps round onto the front of the side of the head, so that
+    # it shows from the side.
+    side_yellow = Mark(EYE, alpha=235)
+    side_pupil = Mark(SLIT, alpha=235)
+    put(side_yellow, HEAD.side(0, 1, "front") + HEAD.side(1, 1, "front"))
+    put(side_pupil, HEAD.side(2, 1, "front"))
+    return [yellow, pupil, side_yellow, side_pupil]
 
 
 def pest_patrol():
     # Dark rings round the tail: four dark rings go round the base of the
     # tail.
     dark = Mark(DARK, alpha=210)
+    # Pale rows between the dark rings, so that the rings read on a dark and
+    # on a striped tail.
+    pale = Mark(PALE, alpha=200)
     for r in (1, 3, 5, 7):
         put(dark, ring(TAIL_BASE, r))
-    return [dark]
+        put(pale, ring(TAIL_BASE, r - 1))
+    return [dark, pale]
 
 
 # The Gifter genes.
@@ -120,6 +147,9 @@ def rich_gift():
     # the front rows of the belly.
     bib = Mark(PALE, alpha=210)
     put(bib, BODY.cells("top"))
+    # The bib goes up the throat, on the low back corner of the sides of
+    # the head.
+    put(bib, HEAD.side(3, 3, "front") + HEAD.side(4, 3, "front"))
     put(bib, [belly(c, r) for c in range(4) for r in (0, 1)])
     return [bib]
 
@@ -128,7 +158,10 @@ def daily_gift():
     # Pale mittens on the front paws: the paws of the front legs are pale.
     mitten = Mark(PALE, alpha=220)
     put(mitten, FRONT_LEG.cells(SIDES, rows=(7, 8, 9)) + FRONT_LEG.cells("bottom"))
-    return [mitten]
+    # A darker row over the mittens, so that they read on a white cat too.
+    cuff = Mark(DEEP, alpha=170)
+    put(cuff, FRONT_LEG.cells(SIDES, rows=(5, 6)))
+    return [mitten, cuff]
 
 
 def moonlit_gift():
@@ -137,7 +170,12 @@ def moonlit_gift():
     dark = Mark(DARK, alpha=215)
     for c, r in ((0, 2), (0, 3), (0, 4), (1, 1), (2, 2), (3, 1), (4, 2), (4, 3), (4, 4)):
         dark.put(HEAD.at("top", c, r))
-    return [dark]
+    # The legs of the "M" run down the high row of the sides of the head,
+    # dark and pale in turn, so that they read on a dark and on a light cat.
+    pale = Mark(PALE, alpha=200)
+    for c in range(5):
+        put(dark if c % 2 == 0 else pale, HEAD.side(c, 0, "front"))
+    return [dark, pale]
 
 
 # The Hisser genes.
@@ -200,6 +238,9 @@ def faithful():
         stripe.put(face(2, r))
     stripe.put(NOSE.at("top", 1, 0))
     stripe.put(NOSE.at("top", 1, 1))
+    # From the side, the stripe shows on the high row of the sides of the
+    # nose.
+    put(stripe, NOSE.side(0, 0, "front") + NOSE.side(1, 0, "front"))
     return [stripe]
 
 
@@ -226,11 +267,16 @@ def tree_leap():
     # Dark stripes on the legs: dark bands go round the high rows of the
     # legs, two on each front leg and two on each hind leg.
     dark = Mark(DARK, alpha=205)
+    # Pale rows between the dark stripes, so that they read on a dark and on
+    # a striped cat.
+    pale = Mark(PALE, alpha=190)
     for r in (1, 4):
         put(dark, ring(FRONT_LEG, r))
+    put(pale, ring(FRONT_LEG, 2) + ring(FRONT_LEG, 3))
     for r in (0, 2):
         put(dark, ring(HIND_LEG, r))
-    return [dark]
+        put(pale, ring(HIND_LEG, r + 1))
+    return [dark, pale]
 
 
 def ambush_perch():
@@ -243,6 +289,87 @@ def ambush_perch():
     return [dark]
 
 
+# The gene models. On the bone body, the body turns by 90 degrees round x:
+# +z is up, the back is at z -2 and the belly at z -8, and +y is to the
+# tail, from the chest at y 3 to the rump at y 19. On the bone head, -y is
+# up: the head is from y -2 to 2 and z -3 to 2, and the ears are on its top.
+# On the bones of the tail, the tail is 1x8x1 from y 0 to 8. Each part sinks
+# 0.1 pixel into the part under it. The parts that use the texture of the
+# cat take the fur of the sides, so that they have the colors of each
+# variant.
+
+def arched_back_model():
+    # A ridge of raised fur along the front half of the spine, 2x8x1.
+    save_model_mob("arched_back_ridge", [
+        {"bone": "body", "uv": [34, 6], "from": [-1, 4, -2.1], "size": [2, 8, 1]}])
+
+
+def phantom_ward_model():
+    # Wide, pale ears with dark tips: a 2x2x2 ear over each vanilla ear.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 2, 2, 2, lambda f, x, y: DARK if f == "top" else DEEP if y == 0 else PALE)
+    save_model("phantom_ward_ears", im, [
+        {"bone": "head", "uv": [0, 0], "from": [x, -4.9, -0.5], "size": [2, 2, 2]} for x in (-2.5, 0.5)])
+
+
+def spit_hiss_model():
+    # A bushy tail: a thick sleeve of fur, 2x5x2, round the tip of the tail.
+    # The last two rows of the tip stay thin, with the dark tip.
+    save_model_mob("spit_hiss_brush", [
+        {"bone": "tail2", "uv": [30, 8], "from": [-1, 0.5, -0.5], "size": [2, 5, 2]}])
+
+
+def nine_lives_model():
+    # A long, thin tail with a pale tip: the tail goes on for 3 more pixels,
+    # all pale.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 1, 3, 1, lambda f, x, y: PALE)
+    save_model("nine_lives_tip", im, [
+        {"bone": "tail2", "uv": [0, 0], "from": [-0.5, 7.9, 0], "size": [1, 3, 1]}])
+
+
+def purr_model():
+    # Soft, long fur on the chest: a ruff, 5x2x4, round the low front of the
+    # body.
+    save_model_mob("purr_ruff", [
+        {"bone": "body", "uv": [20, 6], "from": [-2.5, 2.1, -7.5], "size": [5, 2, 4]}])
+
+
+def bed_warmer_model():
+    # A round, pale belly: a low bulge, 3x6x1, under the middle of the belly.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 3, 6, 1, lambda f, x, y: "#E6D8C0" if f in ("right", "left") else PALE)
+    save_model("bed_warmer_belly", im, [
+        {"bone": "body", "uv": [0, 0], "from": [-1.5, 8, -8.9], "size": [3, 6, 1]}])
+
+
+def rich_gift_model():
+    # A pale bib on the chest: a flat plate, 3x1x4, on the low front of the
+    # chest, under the head.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 3, 1, 4, lambda f, x, y: PALE)
+    save_model("rich_gift_bib", im, [
+        {"bone": "body", "uv": [0, 0], "from": [-1.5, 1.9, -7.9], "size": [3, 1, 4]}])
+
+
+def save_model_mob(name, parts):
+    model = {"mob_texture": True, "texture_width": 64, "texture_height": 32, "parts": parts}
+    with open(os.path.join(MODEL_DIR, name + ".json"), "w") as fh:
+        json.dump(model, fh, indent="\t")
+        fh.write("\n")
+
+
+MODEL_GENES = {
+    "arched_back": (arched_back_model, "arched_back_ridge"),
+    "phantom_ward": (phantom_ward_model, "phantom_ward_ears"),
+    "spit_hiss": (spit_hiss_model, "spit_hiss_brush"),
+    "nine_lives": (nine_lives_model, "nine_lives_tip"),
+    "purr": (purr_model, "purr_ruff"),
+    "bed_warmer": (bed_warmer_model, "bed_warmer_belly"),
+    "rich_gift": (rich_gift_model, "rich_gift_bib"),
+}
+
+
 GENES = {
     "mouse_pounce": mouse_pounce, "slit_eyes": slit_eyes, "pest_patrol": pest_patrol,
     "rich_gift": rich_gift, "daily_gift": daily_gift, "moonlit_gift": moonlit_gift,
@@ -253,5 +380,5 @@ GENES = {
 
 
 if __name__ == "__main__":
-    write_species(GENES, {}, REGION_MAP, TEXTURES, "cat genes", depth=0.5,
-                  keep=("#E8D85A", "#1E1A16"))
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "cat genes", depth=0.5,
+                  keep=(EYE, SLIT))

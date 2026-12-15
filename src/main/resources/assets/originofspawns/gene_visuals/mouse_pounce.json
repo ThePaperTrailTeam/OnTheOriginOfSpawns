@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/mouse_pounce_0.png",
 				"tint": "#4F4751"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/mouse_pounce_1.png",
+				"tint": "#DED5C4"
+			}
 		}
 	]
 }
