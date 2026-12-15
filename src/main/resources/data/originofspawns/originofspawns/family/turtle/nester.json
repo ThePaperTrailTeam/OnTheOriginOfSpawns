@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:turtle",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "extra_eggs",
+					"count": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "extra_eggs",
+					"count": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "extra_eggs",
+					"count": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

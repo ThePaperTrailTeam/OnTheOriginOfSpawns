@@ -1,0 +1,16 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:turtle/nester",
+	"gains": [
+		{
+			"type": "nest_guard"
+		}
+	],
+	"downsides": [
+		{
+			"type": "nest_time",
+			"multiplier": 2
+		}
+	]
+}

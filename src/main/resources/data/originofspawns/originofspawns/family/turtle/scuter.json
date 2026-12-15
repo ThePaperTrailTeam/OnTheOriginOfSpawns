@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:turtle",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "grow_drops",
+					"item": "minecraft:turtle_scute",
+					"count": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "calf_growth",
+					"multiplier": 0.83
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "grow_drops",
+					"item": "minecraft:turtle_scute",
+					"count": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "calf_growth",
+					"multiplier": 0.87
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "grow_drops",
+					"item": "minecraft:turtle_scute",
+					"count": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "calf_growth",
+					"multiplier": 0.91
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,27 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:turtle/domeback",
+	"sub_family": "originofspawns:turtle/nester",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_fire",
+			"multiplier": 0.5
+		},
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 5,
+			"idle_seconds": 0,
+			"when": "sunlit"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 0.9
+		}
+	]
+}

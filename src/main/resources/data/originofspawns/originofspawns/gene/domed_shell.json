@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:turtle/domeback",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 4,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 0.9
+		}
+	]
+}

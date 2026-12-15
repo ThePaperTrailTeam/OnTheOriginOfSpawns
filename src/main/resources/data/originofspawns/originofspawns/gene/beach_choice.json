@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:turtle/homer",
+	"sub_family": "originofspawns:turtle/voyager",
+	"gains": [
+		{
+			"type": "breed_home"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

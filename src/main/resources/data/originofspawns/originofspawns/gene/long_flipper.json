@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:turtle/voyager",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "on_land",
+			"multiplier": 0.9
+		}
+	]
+}

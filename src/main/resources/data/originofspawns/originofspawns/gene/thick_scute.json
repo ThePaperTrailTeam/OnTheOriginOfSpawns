@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:turtle/scuter",
+	"gains": [
+		{
+			"type": "grow_drops",
+			"item": "minecraft:turtle_scute",
+			"count": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "calf_growth",
+			"multiplier": 0.8
+		}
+	]
+}

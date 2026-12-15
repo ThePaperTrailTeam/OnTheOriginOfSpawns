@@ -1,0 +1,28 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:turtle/scuter",
+	"sub_family": "originofspawns:turtle/nester",
+	"gains": [
+		{
+			"type": "attribute_when",
+			"when": "baby",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		},
+		{
+			"type": "attribute_when",
+			"when": "baby",
+			"attribute": "minecraft:max_health",
+			"amount": 0.5,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "calf_growth",
+			"multiplier": 0.8
+		}
+	]
+}

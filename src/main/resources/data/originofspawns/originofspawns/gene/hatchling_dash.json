@@ -1,0 +1,24 @@
+{
+	"species": "minecraft:turtle",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:turtle/homer",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "baby_on_land",
+			"multiplier": 1.5
+		},
+		{
+			"type": "damage_taken_when",
+			"when": "baby_on_land",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 0.9
+		}
+	]
+}
