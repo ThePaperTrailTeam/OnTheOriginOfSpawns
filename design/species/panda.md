@@ -16,7 +16,8 @@ vanilla personality is not a gene of this mod. A panda keeps it.
 
 The panda is a neutral mob that fights the player.
 [DESIGN.md](../DESIGN.md) gives the rules for these mobs: each death counts,
-and babies spawn as in vanilla with genes from the pool. A player cannot
+and babies spawn as in vanilla. A bred baby takes its genes from its
+parents, and another baby from the pool. A player cannot
 tame a panda, so the rules of tame mobs do not apply.
 
 ## Summary
@@ -190,9 +191,10 @@ The visual column gives the region and the mark.
 
 - Baby pandas spawn as in vanilla, from breeding and with the adults. No
   gene is the only source of babies.
-- A baby takes its genes from the pool. It also gets its vanilla
-  personality as in vanilla.
-- In milestone 6, a bred baby takes its genes from its parents.
+- A bred baby takes its genes from its two parents, as
+  [milestone-6.md](../milestone-6.md) says. Another baby takes its genes
+  from the pool.
+- A baby gets its vanilla personality, as in vanilla.
 
 ## Body
 
