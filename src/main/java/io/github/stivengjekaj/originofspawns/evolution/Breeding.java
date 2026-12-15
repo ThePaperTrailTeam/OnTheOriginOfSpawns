@@ -95,6 +95,8 @@ public final class Breeding {
 		List<Identifier> genes = inherit(first.genes(), second.genes(), pool(level, baby, registry), registry,
 				baby.getRandom());
 		CarriedGenes carried = Evolution.carry(level, baby, genes);
+		// A baby shows a faded mark only if a parent showed it.
+		carried = carried.withVestigial(VestigialGenes.inherit(first.vestigial(), second.vestigial(), genes, baby.getRandom()));
 		baby.setAttached(ModAttachments.GENES, carried);
 		GeneEffects.applyAttributes(baby, GeneEffects.sources(level.registryAccess(), carried));
 		return true;

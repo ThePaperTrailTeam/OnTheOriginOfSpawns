@@ -344,6 +344,12 @@ public final class Evolution {
 		// A mob in a border biome can be a hybrid with a gene of a kin species.
 		Hybrids.onSpawn(mob, level);
 		carried = mob.getAttached(ModAttachments.GENES);
+		// A mob of a pool with vestigial genes can show each one as a faded mark.
+		List<Identifier> faded = VestigialGenes.get(level.getServer()).roll(species, category, carried.genes(), mob.getRandom());
+		if (!faded.isEmpty()) {
+			carried = carried.withVestigial(faded);
+			mob.setAttached(ModAttachments.GENES, carried);
+		}
 		// The first mob of a family in a category is the split of the family, for the tree of the notebook.
 		if (carried.family().kind() == FamilyResult.Kind.PURE
 				&& PopulationEvents.get(level.getServer()).radiating(category, day)) {
@@ -552,9 +558,14 @@ public final class Evolution {
 	 */
 	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context) {
 		long day = today(level.getServer());
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		float events = PopulationEvents.get(level.getServer()).selectionMultiplier(
-				PopulationEvents.PoolRef.of(BuiltInRegistries.ENTITY_TYPE.getKey(type), category), day);
-		select(GenePools.get(level.getServer()), level.registryAccess(), type, category, context, speed(level) * events);
+				PopulationEvents.PoolRef.of(species, category), day);
+		GenePools pools = GenePools.get(level.getServer());
+		VestigialGenes vestigial = VestigialGenes.get(level.getServer());
+		// A vestigial gene rises 2 times faster under its own pressure, inside the cap of the event multipliers.
+		select(level.registryAccess(), type, context, speed(level) * events, (gene, rate) -> pools.select(species, category,
+				gene, rate * vestigial.factor(species, category, gene, events)));
 	}
 
 	/**
@@ -948,6 +959,7 @@ public final class Evolution {
 		DisplayGenes.daily(genes, pools);
 		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
 		Drift.daily(server, pools, LocalPools.get(server), PopulationEvents.get(server), day);
+		VestigialGenes.get(server).daily(pools, io.github.stivengjekaj.originofspawns.notebook.PoolHistory.get(server), day);
 		Invasions.daily(server, day);
 		MassExtinctions.daily(server, PopulationEvents.get(server), day);
 		LocalPools.get(server).daily(day, pools, id -> {

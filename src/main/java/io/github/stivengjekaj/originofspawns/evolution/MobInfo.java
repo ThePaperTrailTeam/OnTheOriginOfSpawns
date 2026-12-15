@@ -30,9 +30,13 @@ public record MobInfo(Component family, Optional<Component> kind, List<Line> gen
 			Component.translatableWithFallback("mob_info.originofspawns.unknown_gene", "Unknown gene");
 
 	/**
-	 * One gene of the mob. A dominant gene has a family tag of the family of the mob.
+	 * One gene of the mob. A dominant gene has a family tag of the family of the mob. A vestigial line is a faded mark
+	 * with no effect: "Vestigial: Fuse Hiss".
 	 */
-	public record Line(Identifier gene, Component name, boolean dominant) {
+	public record Line(Identifier gene, Component name, boolean dominant, boolean vestigial) {
+		public Line(Identifier gene, Component name, boolean dominant) {
+			this(gene, name, dominant, false);
+		}
 	}
 
 	/**
@@ -105,6 +109,10 @@ public record MobInfo(Component family, Optional<Component> kind, List<Line> gen
 			lines.add(new Line(id, known ? geneName(id) : UNKNOWN_GENE, dominant));
 		}
 		lines.sort(Comparator.comparing((Line line) -> !line.dominant()));
+		for (Identifier id : carried.vestigial()) {
+			lines.add(new Line(id, Component.translatable("mob_info.originofspawns.vestigial",
+					knownGene.test(id) ? geneName(id) : UNKNOWN_GENE), false, true));
+		}
 		return new MobInfo(family, kind, List.copyOf(lines));
 	}
 

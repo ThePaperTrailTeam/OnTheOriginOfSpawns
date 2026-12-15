@@ -436,6 +436,7 @@
 	"mob_info.originofspawns.kind.pure": "Pure family",
 	"mob_info.originofspawns.kind.minor": "Minor family",
 	"mob_info.originofspawns.kind.hybrid": "Hybrid",
+	"mob_info.originofspawns.vestigial": "Vestigial: %s",
 	"mob_info.originofspawns.no_genes": "No genes",
 	"mob_info.originofspawns.unknown_gene": "Unknown gene",
 	"mob_info.originofspawns.mode.always": "Mob info: always on",

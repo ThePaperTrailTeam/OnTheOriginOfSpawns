@@ -36,6 +36,7 @@ public class MobInfoHud implements HudElement {
 	private static final int TITLE = 0xFFFFFFFF;
 	private static final int FADED = 0xFFA0A0A0;
 	private static final int DOMINANT = 0xFFE8D27A;
+	private static final int VESTIGIAL = 0xFF6E6E6E;
 	private static final int PADDING = 4;
 	private static final int LINE = 10;
 	private static final int TOP = 4;
@@ -104,7 +105,8 @@ public class MobInfoHud implements HudElement {
 			return;
 		}
 		for (MobInfo.Line line : info.genes()) {
-			graphics.text(font, line.name(), left + PADDING, y, line.dominant() ? DOMINANT : FADED, true);
+			graphics.text(font, line.name(), left + PADDING, y, line.vestigial() ? VESTIGIAL : line.dominant() ? DOMINANT : FADED,
+					true);
 			y += LINE;
 		}
 	}
