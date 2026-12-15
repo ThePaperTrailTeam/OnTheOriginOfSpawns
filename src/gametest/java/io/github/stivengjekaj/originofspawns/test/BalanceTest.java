@@ -417,6 +417,50 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	/**
+	 * Sweeps the farm parasite numbers, when the environment variable ORIGINOFSPAWNS_FARM has a value, and writes
+	 * build/balance/farm.md. A row is a jump chance in a crowd and a divisor for each counter gene.
+	 */
+	@GameTest(maxTicks = 1_000_000)
+	public void writeTheFarmSweep(GameTestHelper helper) {
+		if (System.getenv("ORIGINOFSPAWNS_FARM") == null) {
+			helper.succeed();
+			return;
+		}
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		StringBuilder out = new StringBuilder("# Farm sweep\n\nA farm of 40 cows replaces ")
+				.append(BalanceSimulation.FARM_TURNOVER).append(" cows each day. A cell gives the median of ")
+				.append(REPORT_SEEDS).append(" seeds.\n\n| Jump | Divisor | Day of 90%, no counter | Share day 30, counter 60% | ")
+				.append("Highest share after day 10, counter 60% |\n|---|---|---|---|---|\n");
+		for (float jump : List.of(0.3F, 0.25F, 0.2F, 0.15F, 0.12F, 0.1F)) {
+			for (float divisor : List.of(2.0F, 8.0F, 32.0F, 128.0F)) {
+				List<Integer> full = new ArrayList<>();
+				List<Float> day30 = new ArrayList<>();
+				List<Float> highest = new ArrayList<>();
+				for (long seed = 1L; seed <= REPORT_SEEDS; seed++) {
+					int day = BalanceSimulation.fullDay(simulation.farmRun(0.0F, seed, jump, divisor, BalanceSimulation.FARM_TURNOVER));
+					full.add(day < 0 ? 999 : day);
+					var counted = simulation.farmRun(0.6F, seed, jump, divisor, BalanceSimulation.FARM_TURNOVER);
+					day30.add(counted.shares().get(29));
+					highest.add((float) counted.shares().subList(10, counted.shares().size()).stream()
+							.mapToDouble(Float::doubleValue).max().orElse(0.0));
+				}
+				full.sort(null);
+				int median = full.get(full.size() / 2);
+				out.append(String.format(Locale.ROOT, "| %.2f | %.0f | %s | %.0f%% | %.0f%% |\n", jump, divisor,
+						median == 999 ? "never" : "day " + median, medianShare(day30) * 100.0F, medianShare(highest) * 100.0F));
+			}
+		}
+		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
+		try {
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("farm.md"), out.toString());
+		} catch (java.io.IOException exception) {
+			throw new IllegalStateException("Cannot write the farm sweep", exception);
+		}
+		helper.succeed();
+	}
+
 	/** The species of the events part of the habitat report. */
 	static final List<String> EVENT_SPECIES = List.of("zombie", "husk", "skeleton", "creeper", "spider", "enderman", "cow",
 			"sheep");

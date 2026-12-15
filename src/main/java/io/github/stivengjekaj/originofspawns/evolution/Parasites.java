@@ -56,9 +56,9 @@ public final class Parasites {
 	/** The radius of a jump, in blocks. */
 	public static final double JUMP_RADIUS = 4.0;
 	/** The chance of a jump. */
-	public static final float JUMP_CHANCE = 0.1F;
+	public static final float JUMP_CHANCE = 0.033F;
 	/** The chance of a jump in a crowd. */
-	public static final float CROWD_JUMP_CHANCE = 0.3F;
+	public static final float CROWD_JUMP_CHANCE = 0.1F;
 	/** The mobs of the species in {@link #GROUP_RADIUS} blocks, the host too, that make a crowd. */
 	public static final int CROWD = 8;
 	/** The radius of a crowd and of a dense group, in blocks. */
@@ -67,6 +67,8 @@ public final class Parasites {
 	public static final int DENSE = 12;
 	/** The chance that a dense group with no parasite catches one. */
 	public static final float NEW_CHANCE = 0.05F;
+	/** The divisor of the catch chance for each counter gene of the mob, for 2 genes at most. */
+	public static final float COUNTER_DIVISOR = 8.0F;
 	/** The ticks after which a mob with a counter gene loses its parasite. */
 	public static final long COUNTER_CURE_TICKS = 24000L;
 	/** The change of the maximum health. */
@@ -203,10 +205,11 @@ public final class Parasites {
 	}
 
 	/**
-	 * Returns the chance that the mob catches a parasite: the base chance, halved for each counter gene.
+	 * Returns the chance that the mob catches a parasite: the base chance, divided by {@link #COUNTER_DIVISOR} for each
+	 * counter gene.
 	 */
 	public static float catchChance(Mob mob, float base) {
-		return base / (1 << counterGenes(mob));
+		return base / (float) Math.pow(COUNTER_DIVISOR, counterGenes(mob));
 	}
 
 	/**

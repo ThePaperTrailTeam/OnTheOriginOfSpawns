@@ -70,13 +70,15 @@ public class ParasiteTest {
 	}
 
 	@GameTest
-	public void eachCounterGeneHalvesTheChance(GameTestHelper helper) {
+	public void eachCounterGeneDividesTheChance(GameTestHelper helper) {
 		var plain = mob(helper, EntityTypes.COW, new Vec3(1.5, 1.0, 1.5));
 		var one = mob(helper, EntityTypes.COW, new Vec3(3.5, 1.0, 1.5), "test_cow_parasite_a");
 		var two = mob(helper, EntityTypes.COW, new Vec3(5.5, 1.0, 1.5), "test_cow_parasite_a", "test_cow_parasite_b");
 		helper.assertValueEqual(Parasites.catchChance(plain, 0.1F), 0.1F, "no counter gene");
-		helper.assertValueEqual(Parasites.catchChance(one, 0.1F), 0.05F, "one counter gene halves the chance");
-		helper.assertValueEqual(Parasites.catchChance(two, 0.1F), 0.025F, "two counter genes quarter it");
+		helper.assertValueEqual(Parasites.catchChance(one, 0.1F), 0.1F / Parasites.COUNTER_DIVISOR,
+				"one counter gene divides the chance");
+		helper.assertValueEqual(Parasites.catchChance(two, 0.1F), 0.1F / (Parasites.COUNTER_DIVISOR * Parasites.COUNTER_DIVISOR),
+				"two counter genes divide it two times");
 		helper.succeed();
 	}
 
@@ -88,8 +90,9 @@ public class ParasiteTest {
 		Parasites.infect(host, level);
 		helper.assertTrue(Parasites.jump(host, level, 0.0F) == null, "no cow near: the sheep does not catch it");
 		var cow = mob(helper, EntityTypes.COW, new Vec3(4.5, 1.0, 2.5));
-		helper.assertTrue(Parasites.jump(host, level, 0.11F) == null, "a roll over 10% is no jump");
-		helper.assertValueEqual(Parasites.jump(host, level, 0.05F), cow, "a roll under 10% jumps to the cow");
+		helper.assertTrue(Parasites.jump(host, level, Parasites.JUMP_CHANCE + 0.01F) == null, "a roll over the chance is no jump");
+		helper.assertValueEqual(Parasites.jump(host, level, Parasites.JUMP_CHANCE - 0.01F), cow,
+				"a roll under the chance jumps to the cow");
 		helper.assertFalse(Parasites.has(sheep), "the sheep has no parasite");
 		helper.succeed();
 	}

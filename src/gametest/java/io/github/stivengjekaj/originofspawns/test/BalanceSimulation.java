@@ -900,6 +900,18 @@ final class BalanceSimulation {
 	 * carries it with that chance: it catches a parasite with half the chance, and it loses one after a day.
 	 */
 	FarmRun farmRun(float counter, long seed) {
+		return farmRun(counter, seed, io.github.stivengjekaj.originofspawns.evolution.Parasites.CROWD_JUMP_CHANCE,
+				io.github.stivengjekaj.originofspawns.evolution.Parasites.COUNTER_DIVISOR, FARM_TURNOVER);
+	}
+
+	/** The cows that the farm kills each day. New clean cows take their places. */
+	static final int FARM_TURNOVER = 10;
+
+	/**
+	 * Plays the farm with the jump chance of a crowd, the divisor of the catch chance for each counter gene, and the
+	 * cows that the farm replaces each day.
+	 */
+	FarmRun farmRun(float counter, long seed, float crowdJump, float divisor, int turnover) {
 		RandomSource random = RandomSource.create(seed);
 		boolean[] counters = new boolean[FARM_COWS];
 		long[] since = new long[FARM_COWS];
@@ -911,6 +923,12 @@ final class BalanceSimulation {
 		for (int day = 0; day < DAYS; day++) {
 			for (int minute = 0; minute < MINUTES_PER_DAY; minute++) {
 				long now = (long) day * MINUTES_PER_DAY + minute;
+				// The farm kills some cows each day, and new cows of the pool take their places.
+				if (minute % Math.max(1, MINUTES_PER_DAY / Math.max(1, turnover)) == 0 && turnover > 0) {
+					int replaced = random.nextInt(FARM_COWS);
+					since[replaced] = -1L;
+					counters[replaced] = random.nextFloat() < counter;
+				}
 				for (int cow = 0; cow < FARM_COWS; cow++) {
 					if (since[cow] >= 0L && counters[cow] && now - since[cow] >= MINUTES_PER_DAY) {
 						since[cow] = -1L;
@@ -920,7 +938,7 @@ final class BalanceSimulation {
 				if (!any) {
 					int member = random.nextInt(FARM_COWS);
 					if (random.nextFloat() < farmChance(io.github.stivengjekaj.originofspawns.evolution.Parasites.NEW_CHANCE,
-							counters[member])) {
+							counters[member], divisor)) {
 						since[member] = now;
 					}
 					continue;
@@ -930,8 +948,7 @@ final class BalanceSimulation {
 						continue;
 					}
 					int target = random.nextInt(FARM_COWS);
-					if (since[target] < 0L && random.nextFloat() < farmChance(
-							io.github.stivengjekaj.originofspawns.evolution.Parasites.CROWD_JUMP_CHANCE, counters[target])) {
+					if (since[target] < 0L && random.nextFloat() < farmChance(crowdJump, counters[target], divisor)) {
 						since[target] = now;
 					}
 				}
@@ -941,8 +958,23 @@ final class BalanceSimulation {
 		return new FarmRun(shares, counter);
 	}
 
-	private static float farmChance(float base, boolean counter) {
-		return counter ? base / 2.0F : base;
+	/** The share of the farm that counts as full infection. New clean cows come each day, so it is under 100%. */
+	static final float FULL_SHARE = 0.9F;
+
+	/**
+	 * Returns the first day on which {@link #FULL_SHARE} of the cows of the farm have a parasite, or -1.
+	 */
+	static int fullDay(FarmRun run) {
+		for (int day = 0; day < run.shares().size(); day++) {
+			if (run.shares().get(day) >= FULL_SHARE) {
+				return day + 1;
+			}
+		}
+		return -1;
+	}
+
+	private static float farmChance(float base, boolean counter, float divisor) {
+		return counter ? base / divisor : base;
 	}
 
 	/** The kills of the arms race run each day. */
