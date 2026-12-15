@@ -1,0 +1,27 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:drown",
+	"family": "originofspawns:frog/hopper",
+	"sub_family": "originofspawns:frog/spawnkeeper",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 1.3
+		},
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 3,
+			"idle_seconds": 0,
+			"when": "on_lily_pad"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "on_land",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,77 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "kill_drop_bonus",
+					"mobs": "minecraft:magma_cube",
+					"count": 1,
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "prey_preference",
+					"prefer": "minecraft:magma_cube",
+					"avoid": "minecraft:slime",
+					"radius": 16
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "kill_drop_bonus",
+					"mobs": "minecraft:magma_cube",
+					"count": 1,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "prey_preference",
+					"prefer": "minecraft:magma_cube",
+					"avoid": "minecraft:slime",
+					"radius": 16
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "kill_drop_bonus",
+					"mobs": "minecraft:magma_cube",
+					"count": 2,
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "prey_preference",
+					"prefer": "minecraft:magma_cube",
+					"avoid": "minecraft:slime",
+					"radius": 16
+				},
+				{
+					"type": "attribute",
+					"attribute": "minecraft:max_health",
+					"amount": 0,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

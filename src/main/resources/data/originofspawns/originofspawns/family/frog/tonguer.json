@@ -1,0 +1,50 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "tongue_reach",
+					"blocks": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "tongue_reach",
+					"blocks": 2
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "tongue_reach",
+					"blocks": 3
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "on_land",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,22 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:frog/lightcatcher",
+	"sub_family": "originofspawns:frog/tonguer",
+	"gains": [
+		{
+			"type": "ember_charge",
+			"mobs": "minecraft:magma_cube",
+			"hits": 3,
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

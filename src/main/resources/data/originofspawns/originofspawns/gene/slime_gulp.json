@@ -1,0 +1,21 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:frog/tonguer",
+	"sub_family": "originofspawns:frog/lightcatcher",
+	"gains": [
+		{
+			"type": "extra_prey",
+			"mobs": "#minecraft:frog_food",
+			"max_size": 2
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

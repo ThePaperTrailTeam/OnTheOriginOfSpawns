@@ -1,0 +1,21 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:frog/hopper",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:jump_strength",
+			"amount": 0.3,
+			"operation": "add_multiplied_base"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

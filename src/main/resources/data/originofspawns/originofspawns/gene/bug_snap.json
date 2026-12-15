@@ -1,0 +1,20 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:frog/tonguer",
+	"gains": [
+		{
+			"type": "extra_prey",
+			"mobs": "#originofspawns:vermin",
+			"heal": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,47 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "croak_lure",
+					"radius": 8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "croak_lure",
+					"radius": 10
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "croak_lure",
+					"radius": 16
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:frog/spawnkeeper",
+	"sub_family": "originofspawns:frog/croaker",
+	"gains": [
+		{
+			"type": "scare",
+			"mobs": "minecraft:axolotl",
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

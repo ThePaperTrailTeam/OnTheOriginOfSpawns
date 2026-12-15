@@ -1,0 +1,20 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:frog/hopper",
+	"gains": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:safe_fall_distance",
+			"amount": 9,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 0.9
+		}
+	]
+}
