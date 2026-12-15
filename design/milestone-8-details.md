@@ -301,6 +301,9 @@ and the total mutation multiplier is at most 4.
   example leather for a cow and rotten flesh for a zombie.
 - Reason for the drops: a mob farm of one species gets a parasite, and its
   drops fall. The player has a reason to keep mixed spawners.
+- The Ague specks show only on the face, the sides of the head, and the
+  hands. The face region holds only the front of the head, so the code also
+  puts specks on the sides of the head. Thus a side view shows them too.
 
 ### Hosts and counter genes
 
