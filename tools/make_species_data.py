@@ -3,7 +3,10 @@
 The tool reads the design file of the species and the engine docs table that
 the Engine developer writes for it.
 
-Usage: python3 tools/make_species_data.py <species> <engine docs table> [--write]
+Usage: python3 tools/make_species_data.py <species> <engine docs table> [--write] [--skip "<gene>"]...
+
+With --skip, the tool leaves out a gene of the design, for example a gene of a
+later milestone.
 
 Without --write, the tool only checks and prints the files. A file that
 already exists must hold the same data, or the tool stops.
@@ -152,12 +155,12 @@ def effects(cell, types):
     return [parse_effect(p, types) for p in re.split(r" and (?=`[a-z_]+`|`minecraft:[a-z_]+` [+-])", cell)]
 
 
-def build(sp, design, docs, types):
+def build(sp, design, docs, types, skip=()):
     """Return the files and the lang keys of the species."""
     spid = sp.replace("-", "_")
     fam_plural = re.findall(r"^### (.+)$",
                             design[design.index("## Major families"):design.index("## Pressures")], re.M)
-    gene_rows = rows(design, "Gene | Tags")
+    gene_rows = [g for g in rows(design, "Gene | Tags") if g[0] not in skip]
     minor = rows(design, "Minor family")
     hybrid = rows(design, "Hybrid")
     tag_to_plural = {}
@@ -228,10 +231,11 @@ def build(sp, design, docs, types):
 def main():
     sp, docs_path = sys.argv[1], sys.argv[2]
     write = "--write" in sys.argv
+    skip = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--skip"]
     design = open(f"{ROOT}/design/species/{sp.replace('-', '_')}.md").read()
     docs = open(docs_path).read()
     types = set(re.findall(r'Map\.entry\("([a-z_]+)"', open(GE).read()))
-    files, lang = build(sp, design, docs, types)
+    files, lang = build(sp, design, docs, types, skip)
 
     new, same = {}, 0
     for p, d in files.items():
