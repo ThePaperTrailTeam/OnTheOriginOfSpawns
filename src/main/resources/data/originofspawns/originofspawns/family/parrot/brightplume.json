@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:parrot",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 11,
+					"hostile": true,
+					"when": "in_jungle"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "not_in_jungle",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 9,
+					"hostile": true,
+					"when": "in_jungle"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "not_in_jungle",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 6,
+					"hostile": true,
+					"when": "in_jungle"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "not_in_jungle",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

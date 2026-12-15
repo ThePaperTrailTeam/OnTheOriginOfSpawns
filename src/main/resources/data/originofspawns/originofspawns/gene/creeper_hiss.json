@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:parrot/mimer",
+	"gains": [
+		{
+			"type": "hiss_warning",
+			"radius": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

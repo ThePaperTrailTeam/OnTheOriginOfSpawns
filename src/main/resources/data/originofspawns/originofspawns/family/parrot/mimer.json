@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:parrot",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "mimic_range",
+					"blocks": 25
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "mimic_range",
+					"blocks": 30
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "mimic_range",
+					"blocks": 40
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}

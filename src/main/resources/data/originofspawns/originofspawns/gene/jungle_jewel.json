@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:parrot/brightplume",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hostile": true,
+			"when": "in_jungle"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "not_in_jungle",
+			"multiplier": 0.9
+		}
+	]
+}

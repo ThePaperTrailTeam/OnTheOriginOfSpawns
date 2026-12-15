@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:parrot",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "heal_aura",
+					"mobs": "#originofspawns:dance_friends",
+					"amount": 1,
+					"interval_seconds": 8,
+					"radius": 8,
+					"when": "dancing"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "seek_jukebox",
+					"radius": 64
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "heal_aura",
+					"mobs": "#originofspawns:dance_friends",
+					"amount": 1,
+					"interval_seconds": 6,
+					"radius": 8,
+					"when": "dancing"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "seek_jukebox",
+					"radius": 48
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "heal_aura",
+					"mobs": "#originofspawns:dance_friends",
+					"amount": 1,
+					"interval_seconds": 4,
+					"radius": 8,
+					"when": "dancing"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "seek_jukebox",
+					"radius": 32
+				}
+			]
+		}
+	]
+}

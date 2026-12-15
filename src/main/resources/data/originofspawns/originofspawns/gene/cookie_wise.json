@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:parrot/canopyflier",
+	"sub_family": "originofspawns:parrot/brightplume",
+	"gains": [
+		{
+			"type": "cookie_safe"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

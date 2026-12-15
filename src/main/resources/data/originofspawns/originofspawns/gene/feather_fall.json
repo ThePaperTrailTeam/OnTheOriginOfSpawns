@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:fall",
+	"family": "originofspawns:parrot/shouldermate",
+	"sub_family": "originofspawns:parrot/canopyflier",
+	"gains": [
+		{
+			"type": "feather_fall",
+			"multiplier": 0.7
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute_when",
+			"when": "flying",
+			"attribute": "minecraft:flying_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:parrot/dancer",
+	"gains": [
+		{
+			"type": "heal_aura",
+			"mobs": "#originofspawns:dance_friends",
+			"amount": 1,
+			"interval_seconds": 4,
+			"radius": 8,
+			"when": "dancing"
+		}
+	],
+	"downsides": [
+		{
+			"type": "seek_jukebox",
+			"radius": 32
+		}
+	]
+}

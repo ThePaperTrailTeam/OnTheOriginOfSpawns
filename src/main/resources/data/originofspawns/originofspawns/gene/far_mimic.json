@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:parrot",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:parrot/mimer",
+	"sub_family": "originofspawns:parrot/shouldermate",
+	"gains": [
+		{
+			"type": "mimic_range",
+			"blocks": 40
+		},
+		{
+			"type": "shoulder_mimic"
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}
