@@ -37,12 +37,21 @@ game. It does these steps:
    seed (the UUID of the mob in the game) picks each place and each stamp.
    A stamp goes in only when all its pixels can take a speck and no pixel
    has a speck yet. The code tries at most 40 times the target.
-4. Each speck pixel moves "strength" of the way from the host pixel to its
+4. The value guard, as check 3 of the brief says: when the color of a
+   speck pixel would step less than 24 in luma from the host pixel, the
+   pixel takes the palette color that is farthest in luma from the host
+   pixel. When that is still too near, the code scales that color darker
+   (on a host pixel with a luma of 128 or more) or lighter (else) until
+   the step is 24. Thus the value changes, not the hue.
+5. Each speck pixel moves "strength" of the way from the host pixel to its
    color. Thus 30% of the host pixel stays, with its noise.
 
 With --preview, the script writes previews/parasites/<kind>.png: 2 hosts of
-the kind, from the side, with no specks and with specks, close up and at 8
-blocks in gray.
+the kind, from the side with no specks and with specks, from the 3/4 front
+with specks, and from the side at 8 blocks in gray. Under each host it gives the read check: the share of the
+speck pixels whose luma steps by 24 or more from the host pixel, so that
+each speck reads by value. It also gives the speck area that changes by 24
+or more in the side view at 8 blocks, in 8-block texels.
 
 This script needs Pillow. The previews need the vanilla textures from a
 Loom cache.
@@ -86,6 +95,15 @@ kind("warble_fly", {"light": "#9c795a", "dark": "#523c18"},
      [["LL", "LD"], ["L.", "LD"]], True,
      ["armadillo", "camel", "cat", "cow", "fox", "goat", "horse", "llama", "panda", "pig", "polar_bear",
       "rabbit", "ravager", "sheep", "sniffer", "wolf"], ["cow", "polar_bear"])
+
+
+
+
+
+
+
+
+
 
 
 def luma(color):
@@ -166,12 +184,38 @@ def bake(texture, region_map, data, seed):
                 continue
             for x, y, ch in put:
                 r, g, b, a = px[x, y]
-                c = colors[ch]
                 k = strength[ch]
+                c = guard(colors[ch], (r, g, b), k, palette.values())
                 px[x, y] = (round(r + (c[0] - r) * k), round(g + (c[1] - g) * k), round(b + (c[2] - b) * k), a)
                 specks.add((x, y))
             placed += len(put)
     return out, specks
+
+
+STEP = 24
+
+
+def guard(color, host, strength, palette):
+    """Return a color whose step in luma from the host pixel is STEP or more
+    after the move of strength."""
+    # One more step than STEP, so that the rounding of the move stays over it.
+    need = (STEP + 1) / strength
+    h = luma(host)
+    if abs(luma(color) - h) >= need:
+        return color
+    color = max(palette, key=lambda c: abs(luma(c) - h))
+    if abs(luma(color) - h) >= need:
+        return color
+    goal = h - need if h >= 128 else h + need
+    goal = max(8.0, min(247.0, goal))
+    if h < 128 and luma(color) < 1:
+        return tuple(round(goal) for _ in range(3))
+    if h >= 128:
+        k = goal / max(1.0, luma(color))
+        return tuple(max(0, min(255, round(v * k))) for v in color)
+    # Lighter: move toward white by the part that the goal needs.
+    t = (goal - luma(color)) / max(1.0, 255 - luma(color))
+    return tuple(max(0, min(255, round(v + (255 - v) * t))) for v in color)
 
 
 def write_kind(name):
@@ -234,17 +278,20 @@ def preview(name):
             tex = pg.zombie(pg.find_zombie_texture(pg.SPECIES[species][0]), [])
         baked, specks = bake(tex, region_map_of(species), KINDS[name], seed=zlib.crc32(species.encode()))
         plain, sick = side(tex), side(baked)
+        front = side(baked, -35, 15)
         scale = pg.SCALE
         far = at_blocks(sick, 6, scale).convert("RGBA")
         far = far.resize((far.width * 2, far.height * 2), Image.NEAREST)
         count = read_count(plain, sick, scale)
-        rows.append((species, [plain, sick, far], count, len(specks)))
+        steps = [abs(luma(baked.getpixel(p)) - luma(tex.getpixel(p))) for p in specks]
+        share = sum(1 for d in steps if d >= 24) / max(1, len(steps))
+        rows.append((species, [plain, sick, front, far], (count, share), len(specks)))
     pad = 16
     width = max(sum(i.width for i in ims) + pad * (len(ims) + 1) for _, ims, _, _ in rows)
     height = sum(max(i.height for i in ims) + 40 for _, ims, _, _ in rows) + 30
     sheet = Image.new("RGBA", (width, height), (150, 156, 160, 255))
     draw = ImageDraw.Draw(sheet)
-    draw.text((pad, 6), f"{name}: no specks | specks | 8 blocks, gray, 2x", fill=(20, 20, 24), font=font)
+    draw.text((pad, 6), f"{name}: no specks | specks | specks, 3/4 front | 8 blocks, gray, 2x", fill=(20, 20, 24), font=font)
     y = 30
     for species, ims, count, n in rows:
         x = pad
@@ -252,13 +299,14 @@ def preview(name):
             sheet.alpha_composite(im, (x, y))
             x += im.width + pad
         h = max(i.height for i in ims)
-        draw.text((pad, y + h + 4), f"{species}: {n} speck pixels, read at 8 blocks {count:.1f}",
+        draw.text((pad, y + h + 4), f"{species}: {n} speck pixels, {count[1]:.0%} step 24 or more in luma, "
+                                    f"side view at 8 blocks {count[0]:.1f}",
                   fill=(20, 20, 24), font=font)
         y += h + 40
     os.makedirs(PREVIEW_DIR, exist_ok=True)
     path = os.path.join(PREVIEW_DIR, name + ".png")
     sheet.convert("RGB").save(path)
-    print("wrote", path, "reads:", ", ".join(f"{s} {c:.1f}" for s, _, c, _ in rows))
+    print("wrote", path, "reads:", ", ".join(f"{s} {c[1]:.0%} of {n}, side {c[0]:.1f}" for s, _, c, n in rows))
 
 
 def main():
