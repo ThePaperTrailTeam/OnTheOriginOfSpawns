@@ -24,12 +24,17 @@ import org.jspecify.annotations.Nullable;
 public class BeagleStructure extends Structure {
 	public static final MapCodec<BeagleStructure> CODEC = simpleCodec(BeagleStructure::new);
 	public static final Identifier WRECK = OriginOfSpawns.id("beagle/wreck");
-	/** The bottom row of the template is at most this many blocks under the sea level. */
+	/** The floor row of the template is at most this many blocks under the sea level. */
 	public static final int DEPTH = 7;
-	/** The template x values along the hull, where the wreck rests on the floor. */
-	private static final int[] HULL_X = {10, 20, 30, 40, 48};
-	/** The template z values from the keel to the deck. */
-	private static final int[] HULL_Z = {0, 4, 8, 12};
+	/**
+	 * The row of the template that stands on the sea floor. The wreck stands on its keel with the bow deep in the
+	 * sand, so the rows under this one go into the floor.
+	 */
+	public static final int FLOOR_ROW = 16;
+	/** The template x values where the hull meets the floor. */
+	private static final int[] HULL_X = {18, 20, 23};
+	/** The template z values where the hull meets the floor. */
+	private static final int[] HULL_Z = {0, 5, 10};
 	/** The least water over the sea floor at the start. */
 	public static final int MIN_WATER = 4;
 	/** The most water over the sea floor at the start. */
@@ -77,7 +82,7 @@ public class BeagleStructure extends Structure {
 			if (beach == null) {
 				continue;
 			}
-			Rotation rotation = GalapagosLayout.facing(beach);
+			Rotation rotation = sternFacing(beach);
 			int bottom = restY(context.structureTemplateManager(), (bx, bz) -> context.chunkGenerator().getBaseHeight(bx, bz,
 					Heightmap.Types.OCEAN_FLOOR_WG, context.heightAccessor(), context.randomState()), x, z, sea, rotation);
 			BlockPos center = new BlockPos(x, bottom, z);
@@ -93,8 +98,16 @@ public class BeagleStructure extends Structure {
 	}
 
 	/**
-	 * Returns the Y of the bottom row of the wreck: on the highest floor under its hull, so that it never cuts into the
-	 * floor, and at most {@link #DEPTH} blocks under the sea level.
+	 * Returns the turn of the template so that the stern, at +x in the template, looks to the beach at the angle.
+	 */
+	public static Rotation sternFacing(double angle) {
+		// The layout turns +z to the beach. A quarter turn first takes +x to +z.
+		return GalapagosLayout.facing(angle).getRotated(Rotation.CLOCKWISE_90);
+	}
+
+	/**
+	 * Returns the Y of the bottom row of the wreck. The floor row of the template stands on the highest floor where
+	 * the hull meets it, at most {@link #DEPTH} blocks under the sea level, and the rows under it go into the floor.
 	 */
 	public static int restY(net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager templates,
 			Floor floor, int x, int z, int sea, Rotation rotation) {
@@ -106,7 +119,7 @@ public class BeagleStructure extends Structure {
 				highest = Math.max(highest, floor.at(x + turned.getX(), z + turned.getZ()));
 			}
 		}
-		return Math.max(highest, sea - DEPTH);
+		return Math.max(highest, sea - DEPTH) - FLOOR_ROW;
 	}
 
 	@Override
