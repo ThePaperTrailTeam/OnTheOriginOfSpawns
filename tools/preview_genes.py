@@ -3390,6 +3390,35 @@ for key in ("squid", "glow_squid"):
              [(-35, 15), (145, 20), (-90, 5)])
 
 
+# The bat, from BatModel, in flight: the wings and their tips are flat, and
+# the previews give them a part of a beat (a turn round y), so that they show
+# from the side and from above as well as from the front.
+BAT_FAMILIES = {
+    "echoers": ["sonar_ping", "wall_sense"], "hangers": ["tight_grip", "deep_roost"],
+    "flitters": ["membrane_dart", "zig_flight", "phantom_wing"], "guanobats": ["guano_drop", "mushroom_bed"],
+    "colonials": ["huddle_roost", "colony_alarm"],
+}
+BAT_PIVOTS = {
+    "body": (0, 17, 0), "head": (0, 17, 0), "right_ear": (-1.5, 15, 0), "left_ear": (1.1, 14, 0),
+    "right_wing": (-1.5, 17, 0, 0, 30, 0), "right_wing_tip": (-3.2, 17, 1, 0, 55, 0),
+    "left_wing": (1.5, 17, 0, 0, -30, 0), "left_wing_tip": (3.2, 17, 1, 0, -55, 0), "feet": (0, 22, 0),
+}
+BAT_CUBES = [
+    ("body", (0, 0), (-1.5, 0, -1), (3, 5, 2), False),
+    ("head", (0, 7), (-2, -3, -1), (4, 3, 2), False),
+    ("right_ear", (1, 15), (-2.5, -4, 0), (3, 5, 0), False),
+    ("left_ear", (8, 15), (-0.1, -3, 0), (3, 5, 0), False),
+    ("right_wing", (12, 0), (-2, -2, 0), (2, 7, 0), False),
+    ("right_wing_tip", (16, 0), (-6, -2, 0), (6, 8, 0), False),
+    ("left_wing", (12, 7), (0, -2, 0), (2, 7, 0), False),
+    ("left_wing_tip", (16, 8), (0, -2, 0), (6, 8, 0), False),
+    ("feet", (16, 16), (-1.5, 0, 0), (3, 2, 0), False),
+]
+add_bred("bat", "assets/minecraft/textures/entity/bat/bat.png", BAT_CUBES, BAT_PIVOTS, (12, -4, 24, 16),
+         ((26, 18), (0, 18)), BAT_FAMILIES, wild_extra(BAT_FAMILIES), [(-20, 10), (160, 20), (-90, 5)])
+NOCULL.add("bat")
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
