@@ -37,6 +37,7 @@ public final class GeneFarm {
 			if (context.hasParameter(LootContextParams.DAMAGE_SOURCE)
 					&& context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof Mob killer) {
 				keepKillDrop(killer, drops);
+				fetchKills(killer, context.getLevel(), drops);
 			}
 			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.hasAttached(ModAttachments.GENES)) {
 				// A loot table can hold other loot tables, and the event fires for each of them. The genes act one time.
@@ -224,6 +225,9 @@ public final class GeneFarm {
 	public static void tick(Mob mob, ServerLevel level) {
 		if (mob.tickCount % 10 == 0 && mob.hasAttached(ModAttachments.GENES)) {
 			ownerTick(mob, level);
+		}
+		if (mob.tickCount % 10 == 0 && mob.getAttachedOrElse(ModAttachments.FETCHING, false)) {
+			fetchTick(mob, level);
 		}
 		if (mob.tickCount % 5 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.DigIn.class::isInstance).map(GeneEffect.DigIn.class::cast).findFirst()
@@ -1232,8 +1236,8 @@ public final class GeneFarm {
 	}
 
 	/**
-	 * Returns the owner of the mob: the owner of a tame mob, or for an ocelot that trusts players, the nearest player in
-	 * 16 blocks. Returns null for a mob with no owner.
+	 * Returns the owner of the mob: the owner of a tame mob, for an ocelot that trusts players the nearest player in 16
+	 * blocks, and for a fox the nearest player in 32 blocks that it trusts. Returns null for a mob with no owner.
 	 */
 	public static Player owner(Mob mob) {
 		if (mob instanceof net.minecraft.world.entity.TamableAnimal pet) {
@@ -1242,6 +1246,11 @@ public final class GeneFarm {
 		if (mob instanceof net.minecraft.world.entity.animal.feline.Ocelot ocelot
 				&& ((io.github.stivengjekaj.originofspawns.mixin.OcelotInvoker) ocelot).originofspawns$isTrusting()) {
 			return mob.level().getNearestPlayer(mob, 16.0);
+		}
+		if (mob instanceof net.minecraft.world.entity.animal.fox.Fox fox) {
+			return mob.level().getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), 32.0,
+					player -> ((io.github.stivengjekaj.originofspawns.mixin.FoxInvoker) fox)
+							.originofspawns$trusts((Player) player));
 		}
 		return null;
 	}
@@ -1485,5 +1494,70 @@ public final class GeneFarm {
 			}
 		}
 		return count;
+	}
+
+	/**
+	 * Lets a fox with a fetch gene start to carry the item that it picked up, with the chance.
+	 */
+	public static void onFoxPickUp(Mob fox) {
+		GeneEffects.of(fox).filter(GeneEffect.Fetch.class::isInstance).map(GeneEffect.Fetch.class::cast)
+				.max(java.util.Comparator.comparingDouble(GeneEffect.Fetch::chance)).ifPresent(fetch -> {
+					if (fox.getRandom().nextFloat() < fetch.chance()) {
+						fox.setAttached(ModAttachments.FETCHING, true);
+					}
+				});
+	}
+
+	/**
+	 * Moves a fetching fox to its owner, and drops the item for the owner when the fox is in 2 blocks.
+	 *
+	 * @return true if the fox dropped the item now
+	 */
+	public static boolean fetchTick(Mob fox, ServerLevel level) {
+		ItemStack held = fox.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+		Player owner = owner(fox);
+		if (held.isEmpty()) {
+			fox.removeAttached(ModAttachments.FETCHING);
+			return false;
+		}
+		if (owner == null) {
+			return false;
+		}
+		if (fox.distanceTo(owner) > 2.0F) {
+			fox.getNavigation().moveTo(owner, 1.2);
+			return false;
+		}
+		giveTo(owner, level, held.copy());
+		fox.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		fox.removeAttached(ModAttachments.FETCHING);
+		return true;
+	}
+
+	/**
+	 * Sends the drops of a mob that the killer killed to the owner of the killer, if the killer has the fetch kills
+	 * effect.
+	 */
+	static void fetchKills(Mob killer, ServerLevel level, List<ItemStack> drops) {
+		if (drops.isEmpty() || GeneEffects.of(killer).noneMatch(GeneEffect.FetchKills.class::isInstance)) {
+			return;
+		}
+		Player owner = owner(killer);
+		if (owner == null) {
+			return;
+		}
+		for (ItemStack stack : drops) {
+			giveTo(owner, level, stack.copy());
+		}
+		drops.clear();
+	}
+
+	/**
+	 * Drops the item at the feet of the player. Only that player can pick it up.
+	 */
+	static void giveTo(Player player, ServerLevel level, ItemStack stack) {
+		net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(level,
+				player.getX(), player.getY(), player.getZ(), stack);
+		item.setTarget(player.getUUID());
+		level.addFreshEntity(item);
 	}
 }

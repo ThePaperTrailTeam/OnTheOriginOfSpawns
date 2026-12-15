@@ -19,6 +19,8 @@
 		"CatRelaxOnOwnerGoalMixin",
 		"ChickenMixin",
 		"EatBlockGoalMixin",
+		"FoxInvoker",
+		"FoxMixin",
 		"FoxPounceGoalMixin",
 		"FoxStalkPreyGoalMixin",
 		"OcelotInvoker",

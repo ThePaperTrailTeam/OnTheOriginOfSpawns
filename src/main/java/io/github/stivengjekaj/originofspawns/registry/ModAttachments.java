@@ -648,6 +648,11 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> DIG_AT = AttachmentRegistry.create(OriginOfSpawns.id("dig_at"));
 
+	/**
+	 * True while a fox carries an item to the player that it trusts. The game does not save it.
+	 */
+	public static final AttachmentType<Boolean> FETCHING = AttachmentRegistry.create(OriginOfSpawns.id("fetching"));
+
 	private ModAttachments() {
 	}
 

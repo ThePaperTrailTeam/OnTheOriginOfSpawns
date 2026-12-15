@@ -523,7 +523,9 @@ public sealed interface GeneEffect {
 			Map.entry("conspicuous", Conspicuous.CODEC),
 			Map.entry("dig_in", DigIn.CODEC),
 			Map.entry("feed_effect", FeedEffect.CODEC),
-			Map.entry("pounce", Pounce.CODEC)
+			Map.entry("pounce", Pounce.CODEC),
+			Map.entry("fetch", Fetch.CODEC),
+			Map.entry("fetch_kills", FetchKills.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9175,6 +9177,33 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "pounce";
+		}
+	}
+
+	/**
+	 * When a fox picks up an item, it brings the item to the player that it trusts, with the chance. A wild fox with no
+	 * trusted player keeps the item. Values from the fox design: Fetchers 0.3, 0.5, and 1. Soft Mouth: 1.
+	 */
+	record Fetch(float chance) implements GeneEffect {
+		public static final MapCodec<Fetch> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(Fetch::chance)
+		).apply(instance, Fetch::new));
+
+		@Override
+		public String type() {
+			return "fetch";
+		}
+	}
+
+	/**
+	 * The drops of each mob that the mob kills go to its owner. Coop Raider of the fox design.
+	 */
+	record FetchKills() implements GeneEffect {
+		public static final MapCodec<FetchKills> CODEC = MapCodec.unit(new FetchKills());
+
+		@Override
+		public String type() {
+			return "fetch_kills";
 		}
 	}
 }

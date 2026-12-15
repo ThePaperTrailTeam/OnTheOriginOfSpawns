@@ -57,4 +57,31 @@ public class FoxEffectsTest {
 				"a pounce does 2 more damage");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aFetcherBringsItemsAndKillsToItsTrustedPlayer(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = PlayerPerksTest.player(helper);
+		Fox fox = fox(helper, new BlockPos(3, 1, 4), "test_fox_fetcher");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.owner(fox) == null, "a wild fox");
+		((io.github.stivengjekaj.originofspawns.mixin.FoxInvoker) fox).originofspawns$addTrustedEntity(player);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.owner(fox) == player, "it trusts the player");
+		var bone = new net.minecraft.world.entity.item.ItemEntity(level, fox.getX(), fox.getY(), fox.getZ(),
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE));
+		level.addFreshEntity(bone);
+		((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) fox).originofspawns$pickUpItem(level, bone);
+		helper.assertTrue(fox.getAttachedOrElse(io.github.stivengjekaj.originofspawns.registry.ModAttachments.FETCHING, false),
+				"the fox carries the bone to the player");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.fetchTick(fox, level), "it drops the bone");
+		var given = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				player.getBoundingBox().inflate(0.5), item -> item.getItem().is(net.minecraft.world.item.Items.BONE));
+		helper.assertValueEqual(given.size(), 1, "the bone lies at the player");
+		helper.assertTrue(fox.getMainHandItem().isEmpty(), "the fox holds nothing");
+		var chicken = HabitatSocialTest.mob(helper, EntityTypes.CHICKEN, new BlockPos(5, 1, 5));
+		chicken.hurtServer(level, level.damageSources().mobAttack(fox), 100.0F);
+		var meat = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				player.getBoundingBox().inflate(0.5), item -> item.getItem().is(net.minecraft.world.item.Items.CHICKEN));
+		helper.assertValueEqual(meat.size(), 1, "the raw chicken goes to the player");
+		helper.succeed();
+	}
 }

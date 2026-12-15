@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:fox",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "fetch" }, { "type": "fetch_kills" }],
+	"mutation_rate": 0
+}
