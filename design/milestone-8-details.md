@@ -279,6 +279,13 @@ and the total mutation multiplier is at most 4.
   chance. This acts for jumps and for new parasites.
 - A mob with a counter gene loses its parasite after 24,000 ticks.
   A mob with no counter gene keeps it until it dies or a player cures it.
+- A mob that loses its parasite in any way cannot catch a parasite for
+  24,000 ticks (1 in-game day). This counts for the counter gene timer, a
+  milk cure, and the Parasite Pick cure. The mob saves the tick when the
+  immunity ends.
+- Reason: with no immunity, a mob with a counter gene catches the parasite
+  again at once in a crowded farm. In the balance run, 85% of a farm stayed
+  sick with a counter gene at 60%.
 - A death of a mob with a parasite counts for the `parasite` pressure, at
   weight 1. The data file `pressure/parasite.json` uses the new death
   condition `PARASITE`.
