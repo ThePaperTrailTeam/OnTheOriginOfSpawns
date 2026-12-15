@@ -129,7 +129,7 @@ The visual column gives the region and the mark.
 |---|---|---|---|---|---|
 | Long Horns | Hornbearer | `predator` | When a mob hurts it in melee, it pushes the mob 3 blocks back | 10% less speed | Head: long, pale horns with dark tips. This changes the model |
 | Bull Neck | Hornbearer | `fall` | 50% knockback resistance | 10% less speed | Body: a dark, thick crest on the top of the neck |
-| Herd Guard | Hornbearer, sub Hider | `predator` | When a hostile mob comes in 4 blocks of a calf, it charges the mob for 2 damage, one time each 3 seconds | It panics two times as long | Head: a dark, curly forelock between the horns |
+| Herd Guard | Hornbearer, sub Hider | `predator` | When a hostile mob comes in 4 blocks of a calf, it charges the mob for 2 damage, one time each 3 seconds | It panics two times as long | Head: a dark, curly forelock between the horns. This changes the model |
 
 ### Drover genes
 
