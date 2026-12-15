@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:bat/hanger",
+	"sub_family": "originofspawns:bat/colonial",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "dark_roost"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "bright",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,56 @@
+{
+	"species": "minecraft:bat",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "resting",
+					"multiplier": 0.8
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_after",
+					"action": "wake",
+					"multiplier": 0.8,
+					"seconds": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "resting",
+					"multiplier": 0.7
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_after",
+					"action": "wake",
+					"multiplier": 0.85,
+					"seconds": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "resting",
+					"multiplier": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_after",
+					"action": "wake",
+					"multiplier": 0.9,
+					"seconds": 3
+				}
+			]
+		}
+	]
+}

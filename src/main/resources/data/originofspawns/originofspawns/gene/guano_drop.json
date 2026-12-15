@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:hunger",
+	"family": "originofspawns:bat/guanobat",
+	"gains": [
+		{
+			"type": "timed_drop",
+			"item": "minecraft:bone_meal",
+			"interval_seconds": 1200,
+			"when": "resting"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

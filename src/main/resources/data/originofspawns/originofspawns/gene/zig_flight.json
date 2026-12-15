@@ -1,0 +1,23 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:bat/flitter",
+	"sub_family": "originofspawns:bat/echoer",
+	"gains": [
+		{
+			"type": "sidestep",
+			"range": 16,
+			"distance": 3,
+			"cooldown_seconds": 6,
+			"aimed": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:bat",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "timed_drop",
+					"item": "minecraft:bone_meal",
+					"interval_seconds": 2400,
+					"when": "resting"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.2,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "timed_drop",
+					"item": "minecraft:bone_meal",
+					"interval_seconds": 1800,
+					"when": "resting"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.15,
+					"operation": "add_multiplied_total"
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "timed_drop",
+					"item": "minecraft:bone_meal",
+					"interval_seconds": 1200,
+					"when": "resting"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "attribute",
+					"attribute": "minecraft:movement_speed",
+					"amount": -0.1,
+					"operation": "add_multiplied_total"
+				}
+			]
+		}
+	]
+}

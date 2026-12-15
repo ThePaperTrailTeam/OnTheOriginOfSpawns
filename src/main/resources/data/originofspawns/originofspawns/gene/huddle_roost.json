@@ -1,0 +1,21 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:bat/colonial",
+	"gains": [
+		{
+			"type": "regenerate",
+			"amount": 1,
+			"interval_seconds": 5,
+			"idle_seconds": 0,
+			"when": "school"
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "alone",
+			"multiplier": 0.9
+		}
+	]
+}

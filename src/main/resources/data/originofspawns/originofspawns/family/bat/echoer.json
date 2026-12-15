@@ -1,0 +1,47 @@
+{
+	"species": "minecraft:bat",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hazard_avoid",
+					"chance": 0.5
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hazard_avoid",
+					"chance": 0.75
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hazard_avoid",
+					"chance": 1
+				}
+			],
+			"debuffs": [
+				{
+					"type": "loud",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}

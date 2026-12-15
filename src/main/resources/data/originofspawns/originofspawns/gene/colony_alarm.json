@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:bat/colonial",
+	"sub_family": "originofspawns:bat/echoer",
+	"gains": [
+		{
+			"type": "colony_alarm",
+			"radius": 16
+		}
+	],
+	"downsides": [
+		{
+			"type": "colony_alarm",
+			"sound_blocks": 32
+		}
+	]
+}

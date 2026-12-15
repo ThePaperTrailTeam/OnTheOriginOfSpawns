@@ -1,0 +1,59 @@
+{
+	"species": "minecraft:bat",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 10,
+					"idle_seconds": 0,
+					"when": "school"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "alone",
+					"multiplier": 0.8
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 8,
+					"idle_seconds": 0,
+					"when": "school"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "alone",
+					"multiplier": 0.85
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 5,
+					"idle_seconds": 0,
+					"when": "school"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "speed_when",
+					"when": "alone",
+					"multiplier": 0.9
+				}
+			]
+		}
+	]
+}

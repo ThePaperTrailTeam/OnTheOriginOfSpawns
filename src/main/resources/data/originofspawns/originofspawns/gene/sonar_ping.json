@@ -1,0 +1,17 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:bat/echoer",
+	"gains": [
+		{
+			"type": "roost_wake",
+			"radius": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		}
+	]
+}

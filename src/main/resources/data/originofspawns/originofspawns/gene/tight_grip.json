@@ -1,0 +1,20 @@
+{
+	"species": "minecraft:bat",
+	"counters": "originofspawns:player",
+	"family": "originofspawns:bat/hanger",
+	"gains": [
+		{
+			"type": "damage_taken_when",
+			"when": "resting",
+			"multiplier": 0.5
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_after",
+			"action": "wake",
+			"multiplier": 0.8,
+			"seconds": 3
+		}
+	]
+}
