@@ -138,6 +138,7 @@
 			"io.github.stivengjekaj.originofspawns.test.LangKeysTest",
 			"io.github.stivengjekaj.originofspawns.test.PoolScopeTest",
 			"io.github.stivengjekaj.originofspawns.test.ExportTest",
+			"io.github.stivengjekaj.originofspawns.test.SeasonsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

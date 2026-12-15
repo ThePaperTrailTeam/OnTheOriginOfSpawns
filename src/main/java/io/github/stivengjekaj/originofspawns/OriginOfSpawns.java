@@ -53,6 +53,7 @@ public class OriginOfSpawns implements ModInitializer {
 		io.github.stivengjekaj.originofspawns.evolution.RedQueen.register();
 		io.github.stivengjekaj.originofspawns.evolution.BossFights.register();
 		io.github.stivengjekaj.originofspawns.evolution.PoolScopes.register();
+		io.github.stivengjekaj.originofspawns.evolution.Seasons.register();
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
 				io.github.stivengjekaj.originofspawns.player.PlayerPerks.onKill(player, entity);

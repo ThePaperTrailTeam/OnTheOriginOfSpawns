@@ -583,6 +583,15 @@ public final class Evolution {
 	 * Raises each gene of the species that counters a pressure that the context matches.
 	 */
 	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context) {
+		select(level, type, category, context, List.of());
+	}
+
+	/**
+	 * Raises each gene of the species that counters a pressure that the context matches, or one of the extra
+	 * pressures of the season with weight 0.5.
+	 */
+	public static void select(ServerLevel level, EntityType<?> type, BiomeCategory category, DeathContext context,
+			List<Identifier> season) {
 		long day = today(level.getServer());
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		float events = PopulationEvents.get(level.getServer()).selectionMultiplier(
@@ -591,7 +600,7 @@ public final class Evolution {
 		VestigialGenes vestigial = VestigialGenes.get(level.getServer());
 		// A vestigial gene rises 2 times faster under its own pressure, inside the cap of the event multipliers.
 		select(level.registryAccess(), type, context, speed(level) * events, (gene, rate) -> pools.select(species, category,
-				gene, rate * vestigial.factor(species, category, gene, events)));
+				gene, rate * vestigial.factor(species, category, gene, events)), season);
 	}
 
 	/**
@@ -611,11 +620,29 @@ public final class Evolution {
 	 */
 	public static List<String> select(net.minecraft.core.RegistryAccess access, EntityType<?> type, DeathContext context,
 			float speed, java.util.function.BiConsumer<Identifier, Float> raise) {
+		return select(access, type, context, speed, raise, List.of());
+	}
+
+	/**
+	 * Raises each gene of the species that counters a pressure that the context matches, or one of the extra pressures
+	 * of the season. A season pressure counts with weight 0.5, and it adds to the same pressure of the death.
+	 *
+	 * @return the ids of the pressures that the context matches
+	 */
+	public static List<String> select(net.minecraft.core.RegistryAccess access, EntityType<?> type, DeathContext context,
+			float speed, java.util.function.BiConsumer<Identifier, Float> raise, List<Identifier> season) {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 		Map<ResourceKey<Pressure>, Float> matched = new HashMap<>();
 		for (Map.Entry<ResourceKey<Pressure>, Pressure> entry : access.lookupOrThrow(ModRegistries.PRESSURE).entrySet()) {
 			if (entry.getValue().matches(context)) {
 				matched.put(entry.getKey(), entry.getValue().weightFor(species));
+			}
+		}
+		for (Identifier extra : season) {
+			ResourceKey<Pressure> key = ResourceKey.create(ModRegistries.PRESSURE, extra);
+			Pressure pressure = access.lookupOrThrow(ModRegistries.PRESSURE).getValue(key);
+			if (pressure != null) {
+				matched.merge(key, Seasons.WEIGHT * pressure.weightFor(species), Float::sum);
 			}
 		}
 		List<String> ids = matched.keySet().stream().map(key -> key.identifier().toString()).toList();
@@ -653,9 +680,11 @@ public final class Evolution {
 			RedQueen.onDeath(level.getServer(), local.map(pool -> RedQueen.localKey(pool.id())).orElseGet(() ->
 					RedQueen.poolKey(species, BiomeCategory.of(level.getBiome(pos)))), pressureIds, playerKill);
 		}
+		BiomeCategory placeCategory = BiomeCategory.of(level.getBiome(pos));
+		List<Identifier> season = death ? Seasons.pressures(level, placeCategory) : List.of();
 		if (local.isEmpty()) {
-			BiomeCategory category = BiomeCategory.of(level.getBiome(pos));
-			select(level, type, category, context);
+			BiomeCategory category = placeCategory;
+			select(level, type, category, context, season);
 			if (death) {
 				PopulationEvents.get(level.getServer()).countDeath(PopulationEvents.PoolRef.of(species, category),
 						today(level.getServer()));
@@ -668,7 +697,7 @@ public final class Evolution {
 		float multiplier = events.selectionMultiplier(PopulationEvents.PoolRef.of(pool), day) * pool.speed();
 		List<String> keys = new ArrayList<>(select(level.registryAccess(), type, context, speed(level) * multiplier,
 				(gene, rate) -> pool.genes().setFrequency(gene, pool.genes().frequency(gene)
-						+ Math.min(rate, 1.0F) * (1.0F - pool.genes().frequency(gene)))));
+						+ Math.min(rate, 1.0F) * (1.0F - pool.genes().frequency(gene))), season));
 		if (playerKill) {
 			keys.add("player");
 		}
