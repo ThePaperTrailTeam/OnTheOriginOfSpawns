@@ -3522,6 +3522,38 @@ for key, name in (("wither", "wither"), ("wither_blue", "wither_invulnerable")):
              [(-30, 10), (150, 15), (-90, 5)])
 
 
+# The warden, from WardenModel: a body with two flat rib cages on its front,
+# a head with two flat tendrils, two arms, and two legs. The texture is
+# 128x128. The glow layers (the tendrils, the heart, and the spots) are not
+# in the previews.
+WARDEN_FAMILIES = {
+    "listeners": ["long_ear", "deep_hearing"], "scenters": ["keen_scent", "trail_scent"],
+    "resonators": ["double_boom", "wide_boom"], "darkbringers": ["deep_pulse", "sculk_bloom"],
+    "crushers": ["bulwark_breaker", "burrow_ambush"],
+}
+WARDEN_PIVOTS = {
+    "body": (0, 3, 0), "right_ribcage": (-7, 1, -4), "left_ribcage": (7, 1, -4), "head": (0, -10, 0),
+    "right_tendril": (-8, -22, 0), "left_tendril": (8, -22, 0), "right_arm": (-13, -10, 1),
+    "left_arm": (13, -10, 1), "right_leg": (-5.9, 11, 0), "left_leg": (5.9, 11, 0),
+}
+WARDEN_CUBES = [
+    ("body", (0, 0), (-9, -13, -4), (18, 21, 11), False),
+    ("right_ribcage", (90, 11), (-2, -11, -0.1), (9, 21, 0), False),
+    ("left_ribcage", (90, 11), (-7, -11, -0.1), (9, 21, 0), True),
+    ("head", (0, 32), (-8, -16, -5), (16, 16, 10), False),
+    ("right_tendril", (52, 32), (-16, -13, 0), (16, 16, 0), False),
+    ("left_tendril", (58, 0), (0, -13, 0), (16, 16, 0), False),
+    ("right_arm", (44, 50), (-4, 0, -4), (8, 28, 8), False),
+    ("left_arm", (0, 58), (-4, 0, -4), (8, 28, 8), False),
+    ("right_leg", (76, 48), (-3.1, 0, -3), (6, 13, 6), False),
+    ("left_leg", (76, 76), (-2.9, 0, -3), (6, 13, 6), False),
+]
+add_bred("warden", "assets/minecraft/textures/entity/warden/warden.png", WARDEN_CUBES, WARDEN_PIVOTS,
+         (24, 30, 48, 56), ((50, 58), (0, -4)), WARDEN_FAMILIES, wild_extra(WARDEN_FAMILIES),
+         [(-30, 10), (150, 15), (-90, 5)])
+NOCULL.add("warden")
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
