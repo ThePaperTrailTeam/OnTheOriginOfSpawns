@@ -3151,6 +3151,20 @@ add_bred("villager", "assets/minecraft/textures/entity/villager/villager.png", V
          [(-35, 15), (145, 20), (-90, 5)], PILLAGER_COAT + VILLAGER_HAT)
 
 
+# The zombie villager, from ZombieVillagerModel: the villager head, body,
+# and jacket, and the arms of a zombie, 4x12x4 at uv (44, 22), held forward
+# as AnimationUtils.animateZombieArms does. It uses the villager genes.
+ZOMBIE_VILLAGER_PIVOTS = dict(VILLAGER_PIVOTS, right_arm=(-5, 2, 0, -85, 6, 0), left_arm=(5, 2, 0, -85, -6, 0))
+ZOMBIE_VILLAGER_CUBES = VINDICATOR_CUBES[:3] + [
+    ("right_arm", (44, 22), (-3, -2, -2), (4, 12, 4), False),
+    ("left_arm", (44, 22), (-1, -2, -2), (4, 12, 4), True),
+] + VINDICATOR_CUBES[6:] + VILLAGER_RIM
+add_bred("zombie_villager", "assets/minecraft/textures/entity/zombie_villager/zombie_villager.png",
+         ZOMBIE_VILLAGER_CUBES, ZOMBIE_VILLAGER_PIVOTS, (11, 13, 22, 39), ((26, 40), (0, 5)), VILLAGER_FAMILIES,
+         VILLAGER_EXTRA, [(-35, 15), (145, 20), (-90, 5)],
+         [("body", (0, 38), (-4, 0, -3), (8, 20, 6), False, 0.05)] + VILLAGER_HAT)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
