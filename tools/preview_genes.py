@@ -3480,6 +3480,19 @@ add_bred("allay", "assets/minecraft/textures/entity/allay/allay.png", ALLAY_CUBE
 NOCULL.add("allay")
 
 
+# The elder guardian, from GuardianModel with the elder texture. The game
+# draws it 2.35 times larger than the guardian. The previews draw it at the
+# size of the guardian, and the metric scales the views.
+ELDER_GUARDIAN_FAMILIES = {
+    "cursekeepers": ["deep_curse", "wide_curse"], "beamlords": ["twin_gaze", "quick_lock"],
+    "spinewardens": ["long_spines", "spine_volley"], "tidecallers": ["monument_drag", "bubble_snare"],
+    "monumentkeepers": ["monument_call", "tide_heal"],
+}
+add_bred("elder_guardian", "assets/minecraft/textures/entity/guardian/guardian_elder.png", GUARDIAN_CUBES,
+         GUARDIAN_PIVOTS, (24, 6, 48, 44), ((50, 46), (0, 16)), ELDER_GUARDIAN_FAMILIES,
+         wild_extra(ELDER_GUARDIAN_FAMILIES), [(-30, 15), (150, 20), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
