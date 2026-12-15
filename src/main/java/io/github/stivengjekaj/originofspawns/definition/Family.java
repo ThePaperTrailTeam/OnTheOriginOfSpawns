@@ -10,19 +10,23 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.core.registries.codec.RegistryCodecs;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 /**
  * A major family of a species. It has one big buff and one big debuff, at 3 tiers.
  *
  * @param species the species that the family is for
  * @param tiers the effects of tier 1, tier 2, and tier 3, in this order
+ * @param professions the villager professions that give 2 points to the family
  */
-public record Family(HolderSet<EntityType<?>> species, List<Tier> tiers) {
+public record Family(HolderSet<EntityType<?>> species, List<Tier> tiers, HolderSet<VillagerProfession> professions) {
 	public static final int TIERS = 3;
 
 	public static final Codec<Family> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 			RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("species").forGetter(Family::species),
-			Tier.CODEC.listOf(TIERS, TIERS).fieldOf("tiers").forGetter(Family::tiers)
+			Tier.CODEC.listOf(TIERS, TIERS).fieldOf("tiers").forGetter(Family::tiers),
+			RegistryCodecs.holderSet(Registries.VILLAGER_PROFESSION)
+					.optionalFieldOf("professions", HolderSet.empty()).forGetter(Family::professions)
 	).apply(instance, Family::new));
 
 	/**

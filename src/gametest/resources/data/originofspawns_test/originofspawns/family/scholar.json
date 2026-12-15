@@ -1,0 +1,5 @@
+{
+	"species": "minecraft:villager",
+	"professions": ["minecraft:librarian"],
+	"tiers": [{}, {}, {}]
+}

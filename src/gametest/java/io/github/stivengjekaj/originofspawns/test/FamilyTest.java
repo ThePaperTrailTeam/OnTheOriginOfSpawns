@@ -18,12 +18,16 @@ import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.SnowGolem;
 import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 
 public class FamilyTest {
 	private static final Identifier A = id("a");
@@ -171,6 +175,43 @@ public class FamilyTest {
 		helper.assertValueEqual(big.family(),
 				new FamilyResult(Kind.MAJOR, Optional.of(id("big_a")), Optional.empty()),
 				"two genes of a family with 3 genes are a major alone");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aVillagerFindsItsFamilyAgainWhenItsProfessionChanges(GameTestHelper helper) {
+		Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+		Registry<VillagerProfession> professions = helper.getLevel().registryAccess()
+				.lookupOrThrow(Registries.VILLAGER_PROFESSION);
+		villager.setVillagerData(villager.getVillagerData()
+				.withProfession(professions.getOrThrow(VillagerProfession.FARMER)));
+		villager.setAttached(ModAttachments.GENES,
+				Evolution.carry(helper.getLevel(), villager, List.of(id("test_tiller"), id("test_tiller_2"))));
+		helper.assertValueEqual(villager.getAttached(ModAttachments.GENES).family(),
+				new FamilyResult(Kind.MAJOR, Optional.of(id("tiller")), Optional.empty()),
+				"two genes and the profession points are not pure");
+
+		villager.setVillagerData(villager.getVillagerData()
+				.withProfession(professions.getOrThrow(VillagerProfession.LIBRARIAN)));
+
+		helper.assertValueEqual(villager.getAttached(ModAttachments.GENES).family(),
+				new FamilyResult(Kind.MINOR, Optional.of(id("tiller")), Optional.of(id("scholar"))),
+				"the new profession gives points to its family");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aBabyVillagerGetsNoProfessionPoints(GameTestHelper helper) {
+		Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+		villager.setAge(-24000);
+		Registry<VillagerProfession> professions = helper.getLevel().registryAccess()
+				.lookupOrThrow(Registries.VILLAGER_PROFESSION);
+		villager.setVillagerData(villager.getVillagerData()
+				.withProfession(professions.getOrThrow(VillagerProfession.LIBRARIAN)));
+		CarriedGenes carried = Evolution.carry(helper.getLevel(), villager,
+				List.of(id("test_tiller"), id("test_tiller_2")));
+		helper.assertValueEqual(carried.family(),
+				new FamilyResult(Kind.MAJOR, Optional.of(id("tiller")), Optional.empty()), "family of the baby");
 		helper.succeed();
 	}
 

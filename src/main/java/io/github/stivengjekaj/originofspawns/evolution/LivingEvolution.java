@@ -141,6 +141,25 @@ public final class LivingEvolution {
 	}
 
 	/**
+	 * Finds the family of a mob again from the genes that it has, for example after a villager changes its
+	 * profession.
+	 *
+	 * @return true if the family changed
+	 */
+	public static boolean findFamilyAgain(Mob mob, ServerLevel level) {
+		CarriedGenes old = mob.getAttached(ModAttachments.GENES);
+		if (old == null || old.genes().isEmpty()) {
+			return false;
+		}
+		CarriedGenes next = Evolution.carry(level, mob, old.genes());
+		if (next.family().equals(old.family())) {
+			return false;
+		}
+		replace(mob, level, old, next);
+		return true;
+	}
+
+	/**
 	 * Gives a mob new genes: it changes the attributes, keeps the part of health that the mob had, and installs the
 	 * goals again.
 	 */

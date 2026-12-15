@@ -1,0 +1,6 @@
+{
+	"species": "minecraft:villager",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:tiller",
+	"mutation_rate": 0
+}

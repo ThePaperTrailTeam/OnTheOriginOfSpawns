@@ -12,6 +12,7 @@ import java.util.Set;
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.definition.DeathCondition;
 import io.github.stivengjekaj.originofspawns.definition.DeathContext;
+import io.github.stivengjekaj.originofspawns.definition.Family;
 import io.github.stivengjekaj.originofspawns.definition.Gene;
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.definition.Pressure;
@@ -25,6 +26,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -41,6 +43,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.villager.VillagerDataHolder;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
@@ -245,7 +249,27 @@ public final class Evolution {
 			}
 		}
 		return new CarriedGenes(genes, FamilyResult.of(tagged, new FamilyResult.Rules(
-				twoPerFamily(registry, mob.getType(), tagged), Optional.empty())));
+				twoPerFamily(registry, mob.getType(), tagged), professionFamily(level, mob))));
+	}
+
+	/**
+	 * Returns the family that the profession of a villager gives 2 points to.
+	 * A baby has no profession, so it gets no points.
+	 */
+	private static Optional<Identifier> professionFamily(ServerLevel level, Mob mob) {
+		if (!(mob instanceof VillagerDataHolder holder) || mob.isBaby()) {
+			return Optional.empty();
+		}
+		Holder<VillagerProfession> profession = holder.getVillagerData().profession();
+		for (Map.Entry<ResourceKey<Family>, Family> entry : level.registryAccess().lookupOrThrow(ModRegistries.FAMILY)
+				.entrySet()) {
+			Family family = entry.getValue();
+			if (family.species().contains(mob.getType().builtInRegistryHolder())
+					&& family.professions().contains(profession)) {
+				return Optional.of(entry.getKey().identifier());
+			}
+		}
+		return Optional.empty();
 	}
 
 	/**
