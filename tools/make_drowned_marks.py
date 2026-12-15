@@ -837,10 +837,15 @@ def siren_song():
     inside = Mark("#2E1624", order=2)
     deep = Mark("#4A2232", order=2)
     rim = Mark("#A8D4C8", order=2)
-    inside.put((11, 14)).put((12, 14), 235)
-    deep.put((11, 15), 230).put((12, 15))
-    grain(rim, [(10, 14), (13, 14), (10, 15), (13, 15)], 225, 0.6, tex)
-    grain(rim, [(11, 13), (12, 13)], 205, 0.6, tex)
+    # A display mark reads at 16 blocks: the mouth is wide open, 4 pixels
+    # wide, with the rim round it.
+    inside.put((11, 14)).put((12, 14), 235).put((10, 14), 225).put((13, 14), 240)
+    deep.put((11, 15), 230).put((12, 15)).put((10, 15), 240).put((13, 15), 225)
+    grain(rim, [(9, 14), (14, 14), (9, 15), (14, 15), (9, 13), (14, 13)], 225, 0.6, tex)
+    grain(rim, [(10, 13), (11, 13), (12, 13), (13, 13)], 205, 0.6, tex)
+    # The corners of the open mouth pull back into the cheeks.
+    deep.put((8, 15), 200).put((15, 15), 200)
+    inside.put((8, 14), 190).put((15, 14), 190)
     return [inside, deep, rim]
 
 
