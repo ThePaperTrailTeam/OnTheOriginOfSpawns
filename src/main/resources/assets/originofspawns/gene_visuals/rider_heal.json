@@ -5,28 +5,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_heal_0.png",
-				"tint": "#5A9040"
+				"tint": "#86C060"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_heal_1.png",
-				"tint": "#3A6A2C"
+				"tint": "#4A7A34"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_heal_2.png",
-				"tint": "#5A9040"
+				"tint": "#86C060"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_heal_3.png",
-				"tint": "#3A6A2C"
+				"tint": "#4A7A34"
 			}
 		}
 	]

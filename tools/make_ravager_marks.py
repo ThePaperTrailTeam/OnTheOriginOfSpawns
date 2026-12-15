@@ -214,9 +214,10 @@ def ram_rush():
 
 def rider_heal():
     # Green marks on the brow: green patches on the sides of the forehead,
-    # and on the front part of the top of the head.
-    green = Mark("#5A9040")
-    dark = Mark("#3A6A2C")
+    # and on the front part of the top of the head. The light green is
+    # lighter than the gray skin, so that the patches read by value.
+    green = Mark("#86C060")
+    dark = Mark("#4A7A34")
     forehead = cells(HEAD, "front", list(range(0, 6)) + list(range(10, 16)), range(8))
     top = cells(HEAD, "top", list(range(0, 6)) + list(range(10, 16)), range(10, 16))
     pattern([green, dark], forehead + top, 2201, (45, 25))
@@ -343,7 +344,9 @@ def war_roar():
     # A red mouth: the lips and the jaw are dark red. These are the sides of
     # the mouth, the low rows of the jaw on the sides of the head (rows 18
     # and 19 of columns 6 to 15), and the corners of the low row of the face.
-    red = Mark("#8A2A26")
+    # The mouth is near black, so the red is lighter than it and reads by
+    # value there. The dark red reads on the gray jaw.
+    red = Mark("#B03A2E")
     dark = Mark("#4A1A18")
     for f in ("right", "left"):
         red.put(cells(MOUTH, f, range(16), (0, 1)))
