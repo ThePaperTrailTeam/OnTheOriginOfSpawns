@@ -460,6 +460,7 @@ def sure_hoof():
     # A pale row over the band, so that the band also reads on dark legs.
     lit = Mark(PALE, alpha=210)
     put(lit, legs([8]))
+    put(lit, [p for p in legs([7]) if noise100(*p, 9811) < 50])
     return [band, lit]
 
 
