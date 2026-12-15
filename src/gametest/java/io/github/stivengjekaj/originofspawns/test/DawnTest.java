@@ -29,6 +29,9 @@ public class DawnTest {
 	public void eachDayOfTheClockRunsTheDawnOnce(GameTestHelper helper) {
 		MinecraftServer server = helper.getLevel().getServer();
 		GenePools.get(server).setFrequency(SPECIES, BiomeCategory.END, GENE, 0.5F);
+		// The clock of the test environment stands still. The count of frozen ticks starts at 0, so that no frozen
+		// day starts before the last step.
+		GenePools.get(server).setFrozenTicks(0L);
 		helper.runAfterDelay(2, () -> {
 			long start = Evolution.today(server);
 			run(helper, "time add 24000");
@@ -74,8 +77,20 @@ public class DawnTest {
 					"one tick ran " + first + " dawns, not 1 to " + Evolution.MAX_DAWNS_PER_TICK);
 			helper.runAfterDelay(5, () -> {
 				assertDay(helper, start + days, "after the long skip");
-				helper.succeed();
+				frozenClock(helper, start + days);
 			});
+		});
+	}
+
+	private static void frozenClock(GameTestHelper helper, long start) {
+		MinecraftServer server = helper.getLevel().getServer();
+		long clock = server.overworld().getOverworldClockTime();
+		GenePools.get(server).setFrozenTicks(24000L - 3L);
+		helper.runAfterDelay(6, () -> {
+			helper.assertValueEqual(server.overworld().getOverworldClockTime(), clock, "the clock stands still");
+			assertDay(helper, start + 1L, "after 24000 ticks with a frozen clock");
+			helper.assertTrue(GenePools.get(server).frozenTicks() < 24000L, "the frozen count starts again");
+			helper.succeed();
 		});
 	}
 

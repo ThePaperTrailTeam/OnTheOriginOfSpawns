@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -813,7 +814,8 @@ public final class Evolution {
 
 	/**
 	 * Returns the number of the current day of the evolution. The number goes up by one at each dawn of the
-	 * overworld clock, so a sleep or the command {@code /time add 24000} starts a new day. The dawn steps of a day
+	 * overworld clock, so a sleep or the command {@code /time add 24000} starts a new day. While the gamerule
+	 * {@code advance_time} is false, a day also starts each 24000 server ticks. The dawn steps of a day
 	 * use this number.
 	 */
 	public static long today(MinecraftServer server) {
@@ -845,6 +847,17 @@ public final class Evolution {
 			long day = pools.day() + 1L;
 			pools.dawn(day, pools.clockDay() + 1L);
 			dawn(server, pools, day);
+		}
+		// A server can stop the clock to build in a fixed light. The evolution does not stop: a day starts each
+		// 24000 server ticks while the clock stands still.
+		if (!server.overworld().getGameRules().get(GameRules.ADVANCE_TIME)) {
+			pools.setFrozenTicks(pools.frozenTicks() + 1L);
+			if (pools.frozenTicks() >= TICKS_PER_DAY) {
+				pools.setFrozenTicks(0L);
+				long day = pools.day() + 1L;
+				pools.dawn(day, pools.clockDay());
+				dawn(server, pools, day);
+			}
 		}
 	}
 

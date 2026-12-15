@@ -25,7 +25,8 @@ public final class GenePools extends SavedData {
 					.forGetter(pools -> pools.species),
 			Codec.LONG.optionalFieldOf("last_decay_day", -1L).forGetter(pools -> pools.lastDecayDay),
 			Codec.LONG.optionalFieldOf("day", -1L).forGetter(pools -> pools.day),
-			Codec.LONG.optionalFieldOf("clock_day", -1L).forGetter(pools -> pools.clockDay)
+			Codec.LONG.optionalFieldOf("clock_day", -1L).forGetter(pools -> pools.clockDay),
+			Codec.LONG.optionalFieldOf("frozen_ticks", 0L).forGetter(pools -> pools.frozenTicks)
 	).apply(instance, GenePools::new));
 
 	public static final SavedDataType<GenePools> TYPE =
@@ -35,17 +36,19 @@ public final class GenePools extends SavedData {
 	private long lastDecayDay = -1L;
 	private long day = -1L;
 	private long clockDay = -1L;
+	private long frozenTicks;
 
 	public GenePools() {
 	}
 
 	private GenePools(Map<Identifier, Map<BiomeCategory, GenePool>> species, long lastDecayDay, long day,
-			long clockDay) {
+			long clockDay, long frozenTicks) {
 		species.forEach((id, pools) -> this.species.put(id, new EnumMap<>(pools)));
 		this.lastDecayDay = lastDecayDay;
 		// A save from before the day count starts the count at its last decay day.
 		this.day = day >= 0L ? day : lastDecayDay;
 		this.clockDay = clockDay;
+		this.frozenTicks = frozenTicks;
 	}
 
 	public static GenePools get(MinecraftServer server) {
@@ -218,6 +221,19 @@ public final class GenePools extends SavedData {
 	public void dawn(long day, long clockDay) {
 		this.day = day;
 		this.clockDay = clockDay;
+		setDirty();
+	}
+
+	/**
+	 * Returns the server ticks since the last day that the frozen clock started. The count goes up only while the
+	 * gamerule {@code advance_time} is false.
+	 */
+	public long frozenTicks() {
+		return frozenTicks;
+	}
+
+	public void setFrozenTicks(long ticks) {
+		frozenTicks = ticks;
 		setDirty();
 	}
 }
