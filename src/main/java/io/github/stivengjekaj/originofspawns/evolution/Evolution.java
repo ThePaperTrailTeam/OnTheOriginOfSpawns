@@ -206,9 +206,10 @@ public final class Evolution {
 			if (!(bred && Breeding.inheritGenes(mob, level)) && !NeutralMobs.hasNoPool(mob)) {
 				rollGenes(mob, level);
 			}
-			// A baby of a named line joins the line, with its genes.
+			// A baby of a named line joins the line, with its genes. Each bred baby is kept for the trees of the lines.
 			if (bred) {
 				BreedingLines.get(level.getServer()).add(mob, level);
+				BreedingLines.get(level.getServer()).record(mob, level);
 			}
 			if (mob.hasAttached(ModAttachments.GENES)) {
 				EntitySpawnReason reason = mob.getAttachedOrElse(ModAttachments.SPAWN_REASON, EntitySpawnReason.LOAD);
@@ -383,6 +384,9 @@ public final class Evolution {
 		}
 		if (source.getEntity() instanceof ServerPlayer killer) {
 			Discovery.learn(killer, mob);
+		}
+		if (mob.hasAttached(ModAttachments.PEDIGREE)) {
+			BreedingLines.get(level.getServer()).markDead(mob.getUUID());
 		}
 		Lineage.bossOf(level.getServer(), mob.getType()).ifPresent(boss -> Lineage.onDefeat(mob, level, boss));
 		if (mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss && source.getEntity() instanceof Player) {
@@ -822,6 +826,7 @@ public final class Evolution {
 		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
 		// The pools of the first day of the world are the base genes that a mass extinction resets to.
 		PopulationEvents.get(server).recordBase(pools);
+		BreedingLines.get(server).prune(day);
 		pools.decayTo(day, id -> {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;

@@ -96,6 +96,29 @@ public class PedigreeTest {
 		helper.assertValueEqual(members.get(1).generation(), 3, "the baby is generation 3");
 		helper.assertValueEqual(members.get(1).genes(), next.getAttached(ModAttachments.GENES).genes(),
 				"the line keeps the genes of the baby");
+		var tree = lines.tree(grandchild.getUUID());
+		helper.assertValueEqual(tree.size(), 7, "the tree has the mob, 2 parents, and 4 grandparents");
+		helper.assertValueEqual(tree.get(0).orElseThrow().generation(), 2, "the named goat is at the top");
+		helper.assertValueEqual(tree.get(1).orElseThrow().id(), child.getUUID(), "its first parent");
+		helper.assertValueEqual(tree.get(2).orElseThrow().generation(), 0, "its second parent is from the pool");
+		helper.assertValueEqual(tree.get(3).orElseThrow().id(), first.getUUID(), "a grandparent from the pool");
+		helper.assertTrue(tree.get(5).isEmpty(), "a parent from the pool has no parents");
+		child.kill(helper.getLevel());
+		helper.assertTrue(lines.tree(grandchild.getUUID()).get(1).orElseThrow().dead(), "a dead parent stays, marked dead");
+		lines.prune(helper.getLevel().getServer().overworld().getGameTime() / 24000L + BreedingLines.KEPT_DAYS + 1L);
+		helper.assertTrue(lines.tree(grandchild.getUUID()).get(3).isPresent(), "the tree of a line stays after 40 days");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void anOlderSaveOfTheLinesLoads(GameTestHelper helper) {
+		java.util.UUID breeder = java.util.UUID.randomUUID();
+		var old = BreedingLines.Member.CODEC.listOf().encodeStart(com.mojang.serialization.JsonOps.INSTANCE, List.of(
+				new BreedingLines.Member(breeder, "Old", java.util.UUID.randomUUID(),
+						net.minecraft.resources.Identifier.withDefaultNamespace("goat"), 2, java.util.Optional.empty(),
+						java.util.Optional.empty(), List.of(), 3L))).getOrThrow();
+		BreedingLines loaded = BreedingLines.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, old).getOrThrow();
+		helper.assertValueEqual(loaded.line(breeder, "Old").size(), 1, "a save with only the list of members loads");
 		helper.succeed();
 	}
 

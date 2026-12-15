@@ -45,8 +45,39 @@ public final class BreedingLines extends SavedData {
 		).apply(instance, Member::new));
 	}
 
-	public static final Codec<BreedingLines> CODEC = Member.CODEC.listOf()
-			.xmap(BreedingLines::new, lines -> List.copyOf(lines.members));
+	/**
+	 * One bred mob, or a parent of a bred mob, for the tree of the Pedigree chapter.
+	 *
+	 * @param generation the generation, or 0 for a mob from the pool
+	 * @param day the game day when the world kept the mob
+	 */
+	public record Bred(UUID id, Identifier species, int generation, Optional<UUID> first, Optional<UUID> second,
+			List<Identifier> genes, long day, boolean dead) {
+		public static final Codec<Bred> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+				UUIDUtil.CODEC.fieldOf("id").forGetter(Bred::id),
+				Identifier.CODEC.fieldOf("species").forGetter(Bred::species),
+				Codec.INT.fieldOf("generation").forGetter(Bred::generation),
+				UUIDUtil.CODEC.optionalFieldOf("first").forGetter(Bred::first),
+				UUIDUtil.CODEC.optionalFieldOf("second").forGetter(Bred::second),
+				Identifier.CODEC.listOf().optionalFieldOf("genes", List.of()).forGetter(Bred::genes),
+				Codec.LONG.fieldOf("day").forGetter(Bred::day),
+				Codec.BOOL.optionalFieldOf("dead", false).forGetter(Bred::dead)
+		).apply(instance, Bred::new));
+	}
+
+	private static final Codec<BreedingLines> NEW_CODEC = RecordCodecBuilder.create(instance -> instance.group(
+			Member.CODEC.listOf().fieldOf("members").forGetter(lines -> List.copyOf(lines.members)),
+			Bred.CODEC.listOf().optionalFieldOf("bred", List.of()).forGetter(lines -> List.copyOf(lines.bred))
+	).apply(instance, BreedingLines::new));
+
+	/**
+	 * The codec of the save. A save of an older version holds only the list of the members.
+	 */
+	public static final Codec<BreedingLines> CODEC = Codec.withAlternative(NEW_CODEC, Member.CODEC.listOf()
+			.xmap(members -> new BreedingLines(members, List.of()), lines -> List.copyOf(lines.members)));
+
+	/** A record of a bred mob that is not in the tree of a line goes after this many days. */
+	public static final long KEPT_DAYS = 40L;
 
 	public static final SavedDataType<BreedingLines> TYPE =
 			new SavedDataType<>(OriginOfSpawns.id("breeding_lines"), BreedingLines::new, CODEC, null);
@@ -54,12 +85,82 @@ public final class BreedingLines extends SavedData {
 	private static final long TICKS_PER_DAY = 24000L;
 
 	private final List<Member> members = new ArrayList<>();
+	private final List<Bred> bred = new ArrayList<>();
 
 	public BreedingLines() {
 	}
 
-	private BreedingLines(List<Member> members) {
+	private BreedingLines(List<Member> members, List<Bred> bred) {
 		this.members.addAll(members);
+		this.bred.addAll(bred);
+	}
+
+	/**
+	 * Keeps a record of a bred mob or of a parent of a bred mob: its species, its parents, and its genes.
+	 */
+	public void record(Mob mob, ServerLevel level) {
+		Pedigree pedigree = mob.getAttached(ModAttachments.PEDIGREE);
+		CarriedGenes genes = mob.getAttached(ModAttachments.GENES);
+		Bred record = new Bred(mob.getUUID(), BuiltInRegistries.ENTITY_TYPE.getKey(mob.getType()),
+				pedigree == null ? 0 : pedigree.generation(), pedigree == null ? Optional.empty() : pedigree.first(),
+				pedigree == null ? Optional.empty() : pedigree.second(), genes == null ? List.of() : List.copyOf(genes.genes()),
+				level.getServer().overworld().getGameTime() / TICKS_PER_DAY, false);
+		bred.removeIf(old -> old.id().equals(record.id()));
+		bred.add(record);
+		setDirty();
+	}
+
+	/**
+	 * Marks a mob of a line or a bred mob as dead. Its record stays for the tree.
+	 */
+	public void markDead(UUID id) {
+		for (int i = 0; i < bred.size(); i++) {
+			Bred old = bred.get(i);
+			if (old.id().equals(id) && !old.dead()) {
+				bred.set(i, new Bred(old.id(), old.species(), old.generation(), old.first(), old.second(), old.genes(),
+						old.day(), true));
+				setDirty();
+			}
+		}
+	}
+
+	/**
+	 * Returns the record of a mob: a member of a line, or a bred mob.
+	 */
+	public Optional<Bred> find(UUID id) {
+		Optional<Bred> found = bred.stream().filter(one -> one.id().equals(id)).findFirst();
+		if (found.isPresent()) {
+			return found;
+		}
+		return members.stream().filter(member -> member.id().equals(id)).findFirst().map(member -> new Bred(member.id(),
+				member.species(), member.generation(), member.first(), member.second(), member.genes(), member.day(), false));
+	}
+
+	/**
+	 * Returns the tree of a mob: the mob, its 2 parents, and its 4 grandparents, in that order. A missing mob is empty.
+	 */
+	public List<Optional<Bred>> tree(UUID id) {
+		List<Optional<Bred>> tree = new ArrayList<>();
+		tree.add(find(id));
+		for (int i = 0; i < 3; i++) {
+			Optional<Bred> node = tree.get(i);
+			tree.add(node.flatMap(Bred::first).flatMap(this::find));
+			tree.add(node.flatMap(Bred::second).flatMap(this::find));
+		}
+		return tree;
+	}
+
+	/**
+	 * Forgets the records of the bred mobs that are older than {@link #KEPT_DAYS} days and not in the tree of a line.
+	 */
+	public void prune(long day) {
+		java.util.Set<UUID> kept = new java.util.HashSet<>();
+		for (Member member : members) {
+			tree(member.id()).forEach(node -> node.ifPresent(found -> kept.add(found.id())));
+		}
+		if (bred.removeIf(one -> day - one.day() > KEPT_DAYS && !kept.contains(one.id()))) {
+			setDirty();
+		}
 	}
 
 	public static BreedingLines get(MinecraftServer server) {

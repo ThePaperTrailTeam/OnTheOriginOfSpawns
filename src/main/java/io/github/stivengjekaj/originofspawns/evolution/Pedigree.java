@@ -55,6 +55,13 @@ public record Pedigree(Optional<UUID> first, Optional<UUID> second, int generati
 				Math.max(generationOf(first), generationOf(second)) + 1,
 				from == null ? Optional.empty() : from.line(), from == null ? Optional.empty() : from.breeder());
 		baby.setAttached(ModAttachments.PEDIGREE, pedigree);
+		// The parents go in the records too, so that the tree shows a parent from the pool.
+		BreedingLines lines = BreedingLines.get(level.getServer());
+		for (Entity parent : new Entity[] {first, second}) {
+			if (parent instanceof Mob mob && lines.find(mob.getUUID()).isEmpty()) {
+				lines.record(mob, level);
+			}
+		}
 	}
 
 	private static Pedigree lineParent(Entity first, Entity second) {
