@@ -1,0 +1,36 @@
+{
+	"palette": {
+		"light": "#c5956a",
+		"dark": "#b44420"
+	},
+	"stamps": [
+		[
+			"D.D",
+			"...",
+			".D."
+		],
+		[
+			"D..",
+			"..D",
+			"D.."
+		],
+		[
+			"D.L",
+			".D."
+		]
+	],
+	"turn": true,
+	"cover": 0.04,
+	"strength": 0.7,
+	"regions": [
+		"face",
+		"hands"
+	],
+	"hosts": [
+		"evoker",
+		"pillager",
+		"villager",
+		"vindicator",
+		"witch"
+	]
+}

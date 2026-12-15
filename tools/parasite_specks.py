@@ -138,6 +138,12 @@ kind("void_louse", {"light": "#8308e4", "dark": "#3b2754"},
      ["enderman", "shulker"], ["enderman", "shulker"])
 
 
+# Red flecks of 1 pixel in groups of 3, on the face and the hands only.
+kind("ague", {"light": "#c5956a", "dark": "#b44420"},
+     [["D.D", "...", ".D."], ["D..", "..D", "D.."], ["D.L", ".D."]], True,
+     ["evoker", "pillager", "villager", "vindicator", "witch"], ["villager", "pillager"],
+     regions=["face", "hands"])
+
 
 
 
