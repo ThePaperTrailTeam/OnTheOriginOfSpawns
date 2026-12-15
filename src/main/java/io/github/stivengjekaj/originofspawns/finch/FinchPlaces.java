@@ -37,6 +37,10 @@ public final class FinchPlaces {
 		finder = isleFinder;
 	}
 
+	public static IsleFinder isleFinder() {
+		return finder;
+	}
+
 	public static Optional<IsleRef> isle(ServerLevel level, BlockPos pos) {
 		return finder.at(level, pos);
 	}

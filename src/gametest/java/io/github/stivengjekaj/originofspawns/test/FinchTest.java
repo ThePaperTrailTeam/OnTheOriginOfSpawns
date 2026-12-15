@@ -44,15 +44,17 @@ public class FinchTest {
 	 * Makes the test area a rock isle of a Galapagos, for the length of the test. Places out of the area keep the
 	 * finder of the game.
 	 */
-	static void rockIsle(GameTestHelper helper, String id) {
+	static FinchPlaces.IsleFinder rockIsle(GameTestHelper helper, String id) {
 		AABB area = helper.getBounds().inflate(4.0);
-		FinchPlaces.setIsleFinder(new IsleArea(area, new FinchPlaces.IsleRef(id, IsleKind.ROCK)));
+		FinchPlaces.IsleFinder before = FinchPlaces.isleFinder();
+		FinchPlaces.setIsleFinder(new IsleArea(area, new FinchPlaces.IsleRef(id, IsleKind.ROCK), before));
+		return before;
 	}
 
-	record IsleArea(AABB area, FinchPlaces.IsleRef isle) implements FinchPlaces.IsleFinder {
+	record IsleArea(AABB area, FinchPlaces.IsleRef isle, FinchPlaces.IsleFinder others) implements FinchPlaces.IsleFinder {
 		@Override
 		public Optional<FinchPlaces.IsleRef> at(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
-			return area.contains(Vec3.atCenterOf(pos)) ? Optional.of(isle) : Optional.empty();
+			return area.contains(Vec3.atCenterOf(pos)) ? Optional.of(isle) : others.at(level, pos);
 		}
 	}
 
@@ -101,7 +103,7 @@ public class FinchTest {
 	@GameTest
 	public void aHungryWildFinchThatDiesOfHungerRaisesTheFittingBeak(GameTestHelper helper) {
 		String id = "test_isle_" + helper.absolutePos(BlockPos.ZERO).toShortString();
-		rockIsle(helper, id);
+		FinchPlaces.IsleFinder finder = rockIsle(helper, id);
 		try {
 			BeakPools pools = BeakPools.get(helper.getLevel().getServer());
 			Finch cactus = finch(helper, new BlockPos(2, 1, 2), Beak.CACTUS);
@@ -121,7 +123,7 @@ public class FinchTest {
 			helper.assertFalse(bred.countDeath(helper.getLevel(), helper.getLevel().damageSources().starve()),
 					"the death of a bred finch does not count");
 		} finally {
-			FinchPlaces.setIsleFinder((level, pos) -> Optional.empty());
+			FinchPlaces.setIsleFinder(finder);
 		}
 		helper.succeed();
 	}
@@ -129,7 +131,7 @@ public class FinchTest {
 	@GameTest
 	public void aHungryFinchTakesMoreDamageFromTheCold(GameTestHelper helper) {
 		String id = "test_cold_" + helper.absolutePos(BlockPos.ZERO).toShortString();
-		rockIsle(helper, id);
+		FinchPlaces.IsleFinder finder = rockIsle(helper, id);
 		try {
 			Finch hungry = finch(helper, new BlockPos(2, 1, 2), Beak.TREE);
 			Finch fed = finch(helper, new BlockPos(4, 1, 2), Beak.LARGE_GROUND);
@@ -139,7 +141,7 @@ public class FinchTest {
 			helper.assertTrue(Math.abs((4.0F - hungry.getHealth()) - 3.0F) < 1.0E-4F, "the hungry finch takes 1.5 times");
 			helper.assertTrue(Math.abs((4.0F - fed.getHealth()) - 2.0F) < 1.0E-4F, "the fed finch takes the normal damage");
 		} finally {
-			FinchPlaces.setIsleFinder((level, pos) -> Optional.empty());
+			FinchPlaces.setIsleFinder(finder);
 		}
 		helper.succeed();
 	}
