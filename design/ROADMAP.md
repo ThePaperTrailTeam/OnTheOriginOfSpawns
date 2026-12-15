@@ -201,7 +201,7 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add bottleneck, founder effect, invasive species, and genetic drift.
 - Add mass extinction and adaptive radiation.
 
-### Milestone 8: Species against species
+### Milestone 8: Species against species (done)
 
 - Add arms races between mobs.
 - Add kin selection, sexual selection, vestigial traits, and mimicry.
