@@ -939,23 +939,30 @@ needs a person only in the first beta round.
 
 ### Milestone 12: Sharing and compatibility
 
-The Engine builds milestone 12 now. No test covers it yet.
+The compatibility checks run with `runClientGameTest -Pcompat`. That run
+adds Sodium, Lithium, Iris, Jade, Mod Menu, REI, AppleSkin, and Serene
+Seasons. EMI and Fabric Seasons have no 26.x build, so no check uses them.
 
 | Id | Check | Test |
 |---|---|---|
-| C12.1 | `/originofspawns export` writes `index.html` and `poster.png`. The page works with no internet. | Person |
-| C12.2 | The button on the first notebook page makes the same export. | Person |
-| C12.3 | The export has no player names until `names_in_export` is on. | Person |
-| C12.4 | With Serene Seasons or Fabric Seasons, a death in winter also counts for `cold`, and the prediction names the season. | Person |
+| C12.1 | `/originofspawns export` writes `index.html` and `poster.png`. The page works with no internet. | G: ExportTest |
+| C12.2 | The button on the first notebook page makes the same export. | C: NotebookClientTest |
+| C12.3 | The export has no player names, also of offline players, until `names_in_export` is on. | Person |
+| C12.4 | With Serene Seasons, a death in winter also counts for `cold`, and the prediction names the season. | G: SeasonsTest |
 | C12.5 | With no seasonal mod, nothing changes. | Person |
-| C12.6 | `pool_scope` set to `global` gives one pool for each species, and merges the old pools at load. | Person |
-| C12.7 | With Jade, the mob info shows in the Jade panel. | Person |
-| C12.8 | Mod Menu opens the options of the mod. | Person |
-| C12.9 | REI and EMI show the recipes of the desk, the sequencer, the lab, and the display case. | Person |
-| C12.10 | The mod runs with Sodium, Lithium, Iris, AppleSkin, REI, and EMI, with no error in the log. | Person |
-| C12.11 | A mob of another mod gets no genes, unless a data pack gives it genes. | Person |
+| C12.6 | `pool_scope` set to `global` gives one pool for each species, and merges the old pools at load. | G: PoolScopeTest |
+| C12.7 | With Jade, the mob info shows in the Jade panel. | C: CompatClientTest |
+| C12.8 | Mod Menu opens the options of the mod. | C shot: CompatClientTest |
+| C12.9 | REI shows the categories of the sequencer and the lab. | C: CompatClientTest |
+| C12.10 | The mod runs with Sodium, Lithium, Iris, AppleSkin, and REI, with no error in the log. | C: CompatClientTest |
+| C12.11 | A mob of another mod gets no genes and no kin group, unless a data pack gives it genes. | G: KinHelpTest |
+| C12.12 | With Iris and a shader pack, the glow parts glow and the baked gene textures show. Check again with no shader pack. | Person |
+| C12.13 | REI shows the info page of each item of the mod, and the two lab categories with their texts. | Person |
+| C12.14 | The Mod Menu screen has the mob info row, the pool scope row, and the gamerules line. In a world on a server, the pool scope row is gray. | Person |
+| C12.15 | The export page in a window under 700 pixels wide: the species grid has 3 columns, and the charts stay readable. | Person |
 
 ### Count
 
-- 118 checks: 65 G, 23 C, 15 C shot, and 15 Person.
-- 11 of the Person checks are milestone 12, which is not built yet.
+- 122 checks: 69 G, 27 C, 16 C shot, and 10 Person.
+- 6 of the Person checks are milestone 12. C12.12 to C12.15 are the checks
+  that the milestone 12 audit found with no test.
