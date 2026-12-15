@@ -1725,7 +1725,7 @@ of the mob.
 | `species` | entity type, list, or tag | The mobs that the family is for |
 | `tiers` | list of 3 tiers | The effects of tier 1, tier 2, and tier 3. Each tier has `buffs` and `debuffs`, which are lists of effects |
 | `professions` | villager profession, list, or tag | Optional. The professions that give 2 points to the family. The default is no profession |
-| `color` | text | Optional. The color of the lines of the family on the notebook History chart and in the export, as `#rrggbb`. A color with a contrast under 3 to 1 on the paper becomes darker. The default is the gray `#5d5d5d` |
+| `color` | text | Optional. The color of the lines of the family on the notebook History chart and in the export, as `#rrggbb`. A color with a contrast under 3 to 1 on the paper becomes darker. On a chart, each family with no color gets the next of 5 inks: `#3b2f22`, `#8c2a1e`, `#2e4a7a`, `#3e6b35`, and `#6a3e78`. After the 5 inks, a family with no color is the gray `#5d5d5d` |
 
 A main family tag gives 2 points, and a sub family tag gives 1 point.
 
