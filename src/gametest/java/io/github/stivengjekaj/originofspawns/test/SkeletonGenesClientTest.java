@@ -312,6 +312,7 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			checkGlowMask(context);
 			checkDragon(context, singleplayer);
 			checkSpiderEyes(context, singleplayer);
+			checkFinch(context, singleplayer);
 			checkParasiteSpecks(context, singleplayer);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
@@ -1452,6 +1453,79 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					: "The glow layer of the gene draws " + (glowsWithGene - glows[0]) + " times at full light, not 1 time";
 		});
 		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.SPIDER, spider -> true)
+				.forEach(net.minecraft.world.entity.Entity::discard));
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that a finch draws with the texture of its feather color and shows only the part of its beak, and that a
+	 * baby finch draws with its own model.
+	 */
+	private static void checkFinch(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			var finch = io.github.stivengjekaj.originofspawns.registry.ModEntities.FINCH.create(player.level(),
+					EntitySpawnReason.COMMAND);
+			finch.setNoAi(true);
+			finch.setPersistenceRequired();
+			finch.setPos(player.position().add(0.0, 0.0, 3.0));
+			finch.setBeak(io.github.stivengjekaj.originofspawns.finch.Beak.CACTUS);
+			finch.setColor(io.github.stivengjekaj.originofspawns.finch.FeatherColor.OLIVE);
+			player.level().addFreshEntity(finch);
+			var baby = io.github.stivengjekaj.originofspawns.registry.ModEntities.FINCH.create(player.level(),
+					EntitySpawnReason.COMMAND);
+			baby.setNoAi(true);
+			baby.setPersistenceRequired();
+			baby.setBaby(true);
+			baby.setPos(player.position().add(1.0, 0.0, 3.0));
+			baby.setBeak(io.github.stivengjekaj.originofspawns.finch.Beak.TREE);
+			player.level().addFreshEntity(baby);
+		});
+		context.waitTicks(20);
+		String failure = context.computeOnClient(client -> {
+			var finches = client.level.getEntitiesOfClass(io.github.stivengjekaj.originofspawns.finch.Finch.class,
+					client.player.getBoundingBox().inflate(16.0));
+			var adult = finches.stream().filter(finch -> !finch.isBaby()).findFirst().orElse(null);
+			var baby = finches.stream().filter(net.minecraft.world.entity.LivingEntity::isBaby).findFirst().orElse(null);
+			if (adult == null || baby == null) {
+				return "The client has no adult and baby finch: " + finches.size();
+			}
+			if (adult.beak() != io.github.stivengjekaj.originofspawns.finch.Beak.CACTUS) {
+				return "The client did not get the beak: " + adult.beak();
+			}
+			EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
+			if (!(dispatcher.getRenderer(adult) instanceof io.github.stivengjekaj.originofspawns.client.render.finch.FinchRenderer renderer)) {
+				return "The finch has no finch renderer";
+			}
+			var state = (io.github.stivengjekaj.originofspawns.client.render.finch.FinchRenderState) dispatcher.extractEntity(adult, 1.0F);
+			Identifier texture = renderer.getTextureLocation(state);
+			if (!texture.getPath().endsWith("finch/olive.png") || client.getResourceManager().getResource(texture).isEmpty()) {
+				return "The olive finch has no olive texture: " + texture;
+			}
+			var model = new io.github.stivengjekaj.originofspawns.client.render.finch.FinchModel(
+					client.getEntityModels().bakeLayer(io.github.stivengjekaj.originofspawns.client.render.finch.FinchRenderer.LAYER));
+			model.setupAnim(state);
+			for (var beak : io.github.stivengjekaj.originofspawns.finch.Beak.values()) {
+				if (model.beakPart(beak).visible != (beak == io.github.stivengjekaj.originofspawns.finch.Beak.CACTUS)) {
+					return "The " + beak + " part has the wrong visibility";
+				}
+			}
+			int[] models = {0};
+			SubmitNodeCollector collector = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
+					new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, args) -> {
+						if (method.getName().equals("submitModel")) {
+							models[0]++;
+						}
+						return method.getReturnType().isInstance(proxy) ? proxy : null;
+					});
+			var babyState = (io.github.stivengjekaj.originofspawns.client.render.finch.FinchRenderState) dispatcher.extractEntity(baby, 1.0F);
+			renderer.submit(babyState, new PoseStack(), collector, new net.minecraft.client.renderer.state.level.CameraRenderState());
+			return models[0] > 0 ? null : "The baby finch draws no model";
+		});
+		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(
+				io.github.stivengjekaj.originofspawns.registry.ModEntities.FINCH, finch -> true)
 				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);
