@@ -60,7 +60,9 @@ there.
 - The vampire finch lives only here.
 - A Naturalist's camp on the main island has a tent, a desk of the Royal
   Society, a chest with field notes, and a broken telescope.
-- The first visit gives the advancement "Geographical Distribution".
+- The first visit gives the advancement "Galapagos Archipelago", with the
+  id `galapagos_archipelago`. "Geographical Distribution" is already the
+  name of an advancement of milestone 5.
 
 ## The HMS Beagle
 
@@ -77,9 +79,10 @@ there.
 
 ## Advancements
 
-- Add "Variation in a Natural State", "Geographical Distribution", and "On
-  the Voyage" to the advancement tab. Their names come from Darwin's book and
-  his voyage.
+- Add "Variation in a Natural State", "Galapagos Archipelago", and "On the
+  Voyage" to the advancement tab. Their names come from Darwin's books and
+  his voyage. "Galapagos Archipelago" is the title of chapter 17 of "The
+  Voyage of the Beagle".
 
 ## Order of the work
 
