@@ -150,6 +150,7 @@
 		"PanicGoalInvoker",
 		"PanicGoalMixin",
 		"TemptGoalAccessor",
+		"ThrownEggMixin",
 		"ZombieVillagerMixin",
 		"RaidsMixin",
 		"SkeletonHorseMixin",

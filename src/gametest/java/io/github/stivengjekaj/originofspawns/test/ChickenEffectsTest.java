@@ -43,4 +43,28 @@ public class ChickenEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aDoubleYolkEggAlwaysHatchesWithAChanceOfOne(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Chicken hen = chicken(helper, new BlockPos(2, 1, 2), "test_chicken_yolk");
+		hen.eggTime = 2;
+		helper.runAfterDelay(5, () -> {
+			var eggs = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, hen.getBoundingBox().inflate(2.0),
+					item -> item.getItem().is(net.minecraft.tags.ItemTags.EGGS));
+			helper.assertValueEqual(eggs.size(), 1, "the hen lays an egg");
+			var egg = eggs.getFirst().getItem().copy();
+			eggs.getFirst().discard();
+			helper.assertTrue(egg.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA), "the egg keeps its hatch chance");
+			var start = helper.absoluteVec(new net.minecraft.world.phys.Vec3(5.5, 3.0, 5.5));
+			var thrown = new net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(level, start.x, start.y, start.z, egg);
+			thrown.setDeltaMovement(0.0, -0.5, 0.0);
+			level.addFreshEntity(thrown);
+		});
+		helper.runAfterDelay(20, () -> {
+			helper.assertTrue(!level.getEntitiesOfClass(Chicken.class, new net.minecraft.world.phys.AABB(
+					helper.absolutePos(new BlockPos(5, 1, 5))).inflate(2.0), Chicken::isBaby).isEmpty(), "the egg hatches a chick");
+			helper.succeed();
+		});
+	}
 }

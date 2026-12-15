@@ -37,9 +37,13 @@ public final class GeneFarm {
 			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.hasAttached(ModAttachments.GENES)) {
 				// A loot table can hold other loot tables, and the event fires for each of them. The genes act one time.
 				boolean death = context.hasParameter(LootContextParams.DAMAGE_SOURCE);
+				if (!death && !context.hasParameter(LootContextParams.TOOL)) {
+					giftDrops(mob, drops);
+					return;
+				}
 				long key = mob.level().getGameTime() * 2L + (death ? 1L : 0L);
 				Long last = mob.getAttached(ModAttachments.LOOT_TICK);
-				if (last != null && last == key || !death && !context.hasParameter(LootContextParams.TOOL)) {
+				if (last != null && last == key) {
 					return;
 				}
 				mob.setAttached(ModAttachments.LOOT_TICK, key);
@@ -781,5 +785,40 @@ public final class GeneFarm {
 		return radius > 0.0 && !mob.level().getEntitiesOfClass(net.minecraft.world.entity.AgeableMob.class,
 				mob.getBoundingBox().inflate(radius), other -> other.getType() == mob.getType() && other.isBaby()
 						&& other.distanceTo(mob) <= radius).isEmpty();
+	}
+
+	/**
+	 * The key of the hatch chance in the custom data of an egg.
+	 */
+	public static final String HATCH_KEY = "originofspawns_hatch";
+
+	/**
+	 * Marks the eggs that the mob lays, as a gift of the game, with the hatch chance of its egg hatch effect.
+	 */
+	public static void giftDrops(Mob mob, List<ItemStack> drops) {
+		GeneEffects.of(mob).filter(GeneEffect.EggHatch.class::isInstance).map(GeneEffect.EggHatch.class::cast)
+				.max(java.util.Comparator.comparingDouble(GeneEffect.EggHatch::chance)).ifPresent(hatch -> {
+					for (ItemStack stack : drops) {
+						if (stack.is(net.minecraft.tags.ItemTags.EGGS)) {
+							net.minecraft.world.item.component.CustomData.update(DataComponents.CUSTOM_DATA, stack,
+									tag -> tag.putFloat(HATCH_KEY, hatch.chance()));
+						}
+					}
+				});
+	}
+
+	/**
+	 * Returns the roll of a thrown egg: 0 hatches a chick. An egg with a hatch chance uses its chance, and a plain egg the
+	 * vanilla roll of 1 in the bound.
+	 */
+	public static int hatchRoll(ItemStack egg, net.minecraft.util.RandomSource random, int bound) {
+		var data = egg.get(DataComponents.CUSTOM_DATA);
+		if (data != null) {
+			var chance = data.copyTag().getFloat(HATCH_KEY);
+			if (chance.isPresent()) {
+				return random.nextFloat() < chance.get() ? 0 : 1;
+			}
+		}
+		return random.nextInt(bound);
 	}
 }

@@ -482,7 +482,8 @@ public sealed interface GeneEffect {
 			Map.entry("boost_time", BoostTime.CODEC),
 			Map.entry("breath", Breath.CODEC),
 			Map.entry("egg_rate", EggRate.CODEC),
-			Map.entry("no_egg_near_young", NoEggNearYoung.CODEC)
+			Map.entry("no_egg_near_young", NoEggNearYoung.CODEC),
+			Map.entry("egg_hatch", EggHatch.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8355,6 +8356,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "no_egg_near_young";
+		}
+	}
+
+	/**
+	 * The eggs that the mob lays hatch a chick with this chance when a player throws them, not 1 in 8. The chance of 4
+	 * chicks stays as in vanilla. The egg keeps the chance, so it does not stack with plain eggs. Double Yolk: 0.25.
+	 */
+	record EggHatch(float chance) implements GeneEffect {
+		public static final MapCodec<EggHatch> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(EggHatch::chance)
+		).apply(instance, EggHatch::new));
+
+		@Override
+		public String type() {
+			return "egg_hatch";
 		}
 	}
 }
