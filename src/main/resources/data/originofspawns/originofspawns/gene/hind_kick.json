@@ -1,0 +1,22 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:camel/kicker",
+	"gains": [
+		{
+			"type": "kick",
+			"damage": 4,
+			"push": 0.8,
+			"behind": true,
+			"mobs_only": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

@@ -1,0 +1,53 @@
+{
+	"species": "minecraft:camel",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 15,
+					"idle_seconds": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "stand_time",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 10,
+					"idle_seconds": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "stand_time",
+					"multiplier": 2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "regenerate",
+					"amount": 1,
+					"interval_seconds": 6,
+					"idle_seconds": 0
+				}
+			],
+			"debuffs": [
+				{
+					"type": "stand_time",
+					"multiplier": 1.5
+				}
+			]
+		}
+	]
+}

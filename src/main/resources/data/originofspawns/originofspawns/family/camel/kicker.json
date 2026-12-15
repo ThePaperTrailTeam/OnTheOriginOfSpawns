@@ -1,0 +1,50 @@
+{
+	"species": "minecraft:camel",
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "kick",
+					"damage": 2,
+					"mobs_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "sit_rate",
+					"multiplier": 3
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "kick",
+					"damage": 3,
+					"mobs_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "sit_rate",
+					"multiplier": 2.5
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "kick",
+					"damage": 4,
+					"mobs_only": true
+				}
+			],
+			"debuffs": [
+				{
+					"type": "sit_rate",
+					"multiplier": 2
+				}
+			]
+		}
+	]
+}

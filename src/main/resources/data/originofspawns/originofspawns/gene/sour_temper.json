@@ -1,0 +1,18 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:camel/kicker",
+	"sub_family": "originofspawns:camel/burdener",
+	"gains": [
+		{
+			"type": "rider_guard",
+			"damage": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "mount_lock",
+			"seconds": 5
+		}
+	]
+}

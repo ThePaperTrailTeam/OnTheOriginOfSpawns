@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns:heat",
+	"family": "originofspawns:camel/sandtreader",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "on_sand",
+			"multiplier": 1.25
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "in_water",
+			"multiplier": 0.9
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:camel/burdener",
+	"gains": [
+		{
+			"type": "rider_protection",
+			"multiplier": 0.8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
