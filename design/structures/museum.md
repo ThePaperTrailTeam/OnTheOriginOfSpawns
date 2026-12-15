@@ -14,7 +14,7 @@ one species gives an advancement and a master trade.
 
 | Item | Value |
 |---|---|
-| Size | The hall: 15 blocks wide, 13 blocks deep, 8 blocks high. The compact form of desert and snowy villages: 11 x 11 blocks, 7 blocks high |
+| Size | The hall: 15 blocks wide, 14 blocks deep, 9 blocks high. The compact form of desert and snowy villages: 11 blocks wide, 12 blocks deep, 7 blocks high. See "Template size" |
 | Rarity | About 1 village in 8 |
 | Forms | Plains, desert, savanna, snowy, and taiga |
 | Display cases | The hall: 10, 2 with fossils and 8 empty, and the empty curator's case. The compact form: 5, 2 with fossils and 3 empty, and the curator's case |
@@ -27,6 +27,22 @@ one species gives an advancement and a master trade.
 - Its weight in the pool gives about 1 museum in 8 villages.
 - Code makes the structure files, as for all art of the mod.
 - The door is on the street side, at the middle of the front wall.
+
+## Template size
+
+These are the sizes of the built templates
+(`structure/village/<type>/houses/<type>_museum.nbt`):
+
+| Form | Wide | Deep | High |
+|---|---|---|---|
+| Hall: plains, savanna, taiga | 15 | 14 | 9 |
+| Compact: desert, snowy | 11 | 12 | 7 |
+
+- "Deep" counts the walls, the stair row, and one path row at the street.
+  The path row holds the jigsaw block that joins the street.
+- "High" counts the floor layer. The hall has 6 blocks of room, the roof,
+  and a layer of slabs on the roof. The compact form has 5 blocks of room
+  and a flat roof.
 
 ## Layout
 
@@ -92,8 +108,8 @@ one species gives an advancement and a master trade.
   The Engine placed the hall in 0 of 150 of these villages.
 - Desert and snowy villages use only the compact form. Plains, savanna, and
   taiga villages use only the hall.
-- The compact form is at most 11 x 11 blocks, with the stair. It is 7
-  blocks high.
+- The compact form is 11 x 11 blocks with the stair, and 12 blocks deep
+  with the path row at the street. It is 7 blocks high.
 - It keeps the parts that the rules need: 5 display cases, the curator's
   case, the lectern, and the storage chest. It has no storage room and no
   skeleton.
