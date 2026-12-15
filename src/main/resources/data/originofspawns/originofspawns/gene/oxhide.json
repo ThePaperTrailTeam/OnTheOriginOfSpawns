@@ -1,6 +1,7 @@
 {
 	"species": ["minecraft:cow", "minecraft:mooshroom"],
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:cow/hider",
 	"gains": [
 		{

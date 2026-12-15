@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:camel",
 	"counters": "originofspawns:player",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:camel/kicker",
 	"gains": [
 		{

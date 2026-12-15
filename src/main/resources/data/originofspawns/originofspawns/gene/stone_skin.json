@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:enderman",
 	"counters": "originofspawns:explosion",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:enderman/bruiser",
 	"gains": [
 		{

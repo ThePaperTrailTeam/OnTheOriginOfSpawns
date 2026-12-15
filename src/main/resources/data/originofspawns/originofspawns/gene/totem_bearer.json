@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:evoker",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:evoker/lifebinder",
 	"gains": [
 		{

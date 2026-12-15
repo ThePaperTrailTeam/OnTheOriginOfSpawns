@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:guardian",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:guardian/spikeback",
 	"gains": [
 		{

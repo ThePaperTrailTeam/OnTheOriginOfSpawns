@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:pig",
 	"counters": "originofspawns:player",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:pig/bristleback",
 	"gains": [
 		{

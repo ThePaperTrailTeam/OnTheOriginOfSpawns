@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:drowned",
 	"counters": "originofspawns:explosion",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:drowned/abyssal",
 	"gains": [
 		{

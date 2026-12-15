@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:ravager",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:ravager/ironback",
 	"gains": [
 		{

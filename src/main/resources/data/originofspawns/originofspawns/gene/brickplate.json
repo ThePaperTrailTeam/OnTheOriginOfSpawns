@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:wither_skeleton",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:wither_skeleton/rampart",
 	"gains": [
 		{

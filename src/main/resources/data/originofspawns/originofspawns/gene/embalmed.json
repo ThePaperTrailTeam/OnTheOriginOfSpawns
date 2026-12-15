@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:husk",
 	"counters": "originofspawns:player_death",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:husk/mummy",
 	"sub_family": "originofspawns:husk/parcher",
 	"gains": [

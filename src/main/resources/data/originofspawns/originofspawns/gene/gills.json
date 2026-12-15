@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:drowned",
 	"counters": "originofspawns:on_land",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:drowned/riptide",
 	"gains": [
 		{

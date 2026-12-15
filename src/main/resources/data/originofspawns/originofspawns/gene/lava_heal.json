@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:magma_cube",
 	"counters": "originofspawns:alone",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:magma_cube/lavaborn",
 	"gains": [
 		{

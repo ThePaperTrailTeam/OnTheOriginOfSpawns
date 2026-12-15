@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:axolotl",
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:axolotl/regrower",
 	"sub_family": "originofspawns:axolotl/feigner",
 	"gains": [

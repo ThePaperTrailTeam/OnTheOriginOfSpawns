@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:bogged",
 	"counters": "originofspawns:wolf",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:bogged/venomer",
 	"gains": [
 		{

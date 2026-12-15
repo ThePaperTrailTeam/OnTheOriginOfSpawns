@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:armadillo",
 	"counters": "originofspawns:hunger",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:armadillo/grubber",
 	"sub_family": "originofspawns:armadillo/shedder",
 	"gains": [

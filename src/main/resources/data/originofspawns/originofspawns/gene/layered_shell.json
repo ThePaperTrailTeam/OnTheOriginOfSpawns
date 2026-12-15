@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombie_nautilus",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zombie_nautilus/whorlback",
 	"gains": [
 		{

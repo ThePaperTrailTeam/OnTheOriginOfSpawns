@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:polar_bear",
 	"counters": "originofspawns:cold",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:polar_bear/icehide",
 	"gains": [
 		{

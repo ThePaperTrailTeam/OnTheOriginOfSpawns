@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:cod",
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:cod/schooler",
 	"gains": [
 		{

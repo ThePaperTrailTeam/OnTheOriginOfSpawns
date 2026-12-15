@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:goat",
 	"counters": "originofspawns:unreached",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:goat/snowfoot",
 	"gains": [
 		{

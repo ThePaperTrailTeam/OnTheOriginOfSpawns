@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:dolphin",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:dolphin/thickskin",
 	"gains": [
 		{

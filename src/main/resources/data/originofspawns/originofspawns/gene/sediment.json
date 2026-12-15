@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:parched",
 	"counters": "originofspawns:fire",
+	"also_counters": ["originofspawns:parasite"],
 	"selection_rate": 0.003,
 	"family": "originofspawns:parched/fossil",
 	"sub_family": "originofspawns:parched/scorpion",

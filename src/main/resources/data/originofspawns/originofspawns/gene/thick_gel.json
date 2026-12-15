@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:slime",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:slime/giant",
 	"gains": [
 		{

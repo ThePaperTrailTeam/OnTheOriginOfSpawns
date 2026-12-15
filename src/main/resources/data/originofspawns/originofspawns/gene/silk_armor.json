@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:spider",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:spider/weaver",
 	"gains": [
 		{

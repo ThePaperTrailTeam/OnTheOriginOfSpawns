@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:chicken",
 	"counters": "originofspawns:fall",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:chicken/broiler",
 	"sub_family": "originofspawns:chicken/gamecock",
 	"gains": [

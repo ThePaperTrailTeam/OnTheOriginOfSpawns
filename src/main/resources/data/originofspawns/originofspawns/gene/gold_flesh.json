@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombified_piglin",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zombified_piglin/gilded",
 	"gains": [
 		{

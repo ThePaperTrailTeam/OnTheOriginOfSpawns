@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:skeleton",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:skeleton/ossified",
 	"gains": [
 		{

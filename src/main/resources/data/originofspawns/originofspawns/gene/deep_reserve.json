@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:camel_husk",
 	"counters": "originofspawns:alone",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:camel_husk/humpback",
 	"gains": [
 		{

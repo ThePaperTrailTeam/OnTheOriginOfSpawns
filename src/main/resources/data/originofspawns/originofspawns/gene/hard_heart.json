@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:creaking",
 	"counters": "originofspawns:explosion",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:creaking/heartkeeper",
 	"gains": [
 		{

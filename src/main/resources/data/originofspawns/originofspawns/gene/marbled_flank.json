@@ -1,6 +1,7 @@
 {
 	"species": ["minecraft:cow", "minecraft:mooshroom"],
 	"counters": "originofspawns:hunger",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:cow/beefer",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:husk",
 	"counters": "originofspawns:night",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:husk/scorcher",
 	"gains": [
 		{

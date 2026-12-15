@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:fox",
 	"counters": "originofspawns:cold",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:fox/brushtail",
 	"sub_family": "originofspawns:fox/dusker",
 	"gains": [

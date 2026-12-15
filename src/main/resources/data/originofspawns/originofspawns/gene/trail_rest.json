@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:llama",
 	"counters": "originofspawns:alone",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:llama/packbeast",
 	"gains": [
 		{

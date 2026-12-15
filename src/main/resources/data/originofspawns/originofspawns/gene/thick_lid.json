@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:shulker",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:shulker/bunker",
 	"gains": [
 		{

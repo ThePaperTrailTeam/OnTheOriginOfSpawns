@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:ghast",
 	"counters": "originofspawns:alone",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:ghast/weeper",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:nautilus",
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:nautilus/nacreshell",
 	"gains": [
 		{

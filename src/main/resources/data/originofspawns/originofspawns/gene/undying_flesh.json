@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombie_horse",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zombie_horse/revenant",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:wolf",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:wolf/denmate",
 	"gains": [
 		{

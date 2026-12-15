@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombie",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zombie/tank",
 	"gains": [
 		{

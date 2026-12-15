@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:piglin_brute",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:piglin_brute/mauler",
 	"gains": [
 		{

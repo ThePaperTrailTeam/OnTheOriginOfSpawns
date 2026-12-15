@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zombie_nautilus",
 	"counters": "originofspawns:alone",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zombie_nautilus/whorlback",
 	"sub_family": "originofspawns:zombie_nautilus/tidebearer",
 	"gains": [

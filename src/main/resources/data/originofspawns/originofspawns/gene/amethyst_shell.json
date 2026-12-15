@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:cave_spider",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:cave_spider/geode",
 	"gains": [
 		{

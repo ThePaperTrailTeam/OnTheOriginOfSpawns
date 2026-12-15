@@ -4,6 +4,7 @@
 		"minecraft:glow_squid"
 	],
 	"counters": "originofspawns:cold",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:squid/gloomdweller",
 	"sub_family": "originofspawns:squid/clinger",
 	"gains": [

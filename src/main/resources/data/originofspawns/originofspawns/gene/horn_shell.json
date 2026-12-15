@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:goat",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:goat/hornplate",
 	"gains": [
 		{

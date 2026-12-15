@@ -1,6 +1,7 @@
 {
 	"species": ["minecraft:cat", "minecraft:ocelot"],
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:cat/percher",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:allay",
 	"counters": "originofspawns:predator",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:allay/songkeeper",
 	"sub_family": "originofspawns:allay/wisp",
 	"gains": [

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:hoglin",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:hoglin/thickhide",
 	"gains": [
 		{

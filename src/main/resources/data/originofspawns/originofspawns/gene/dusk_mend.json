@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:phantom",
 	"counters": "originofspawns:night",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:phantom/nightwing",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:bat",
 	"counters": "originofspawns:cold",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:bat/colonial",
 	"gains": [
 		{

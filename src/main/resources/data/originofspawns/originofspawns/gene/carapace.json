@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:parched",
 	"counters": "originofspawns:explosion",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:parched/scorpion",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:skeleton_horse",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:skeleton_horse/ossifier",
 	"gains": [
 		{

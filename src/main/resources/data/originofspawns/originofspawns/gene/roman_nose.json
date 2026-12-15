@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:sheep",
 	"counters": "originofspawns:fall",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:sheep/muttoner",
 	"gains": [
 		{

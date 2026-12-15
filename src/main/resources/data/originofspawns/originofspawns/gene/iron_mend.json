@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:iron_golem",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:iron_golem/forgeborn",
 	"gains": [
 		{

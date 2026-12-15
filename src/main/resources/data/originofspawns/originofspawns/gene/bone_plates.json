@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zoglin",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zoglin/boneback",
 	"gains": [
 		{

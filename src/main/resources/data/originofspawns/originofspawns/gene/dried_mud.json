@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:pig",
 	"counters": "originofspawns:heat",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:pig/wallower",
 	"gains": [
 		{

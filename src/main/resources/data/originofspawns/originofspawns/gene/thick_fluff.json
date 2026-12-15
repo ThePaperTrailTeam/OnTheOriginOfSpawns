@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:panda",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:panda/fluffcoat",
 	"gains": [
 		{

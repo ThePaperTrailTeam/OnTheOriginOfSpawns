@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:blaze",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:blaze/steamhide",
 	"gains": [
 		{

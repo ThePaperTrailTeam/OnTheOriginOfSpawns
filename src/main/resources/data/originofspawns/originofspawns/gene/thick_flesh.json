@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:salmon",
 	"counters": "originofspawns:cold",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:salmon/bulkfin",
 	"sub_family": "originofspawns:salmon/skyleaper",
 	"gains": [

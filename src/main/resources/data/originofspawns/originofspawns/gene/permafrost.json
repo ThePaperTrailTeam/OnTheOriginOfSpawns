@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:stray",
 	"counters": "originofspawns:critical",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:stray/glacier",
 	"gains": [
 		{

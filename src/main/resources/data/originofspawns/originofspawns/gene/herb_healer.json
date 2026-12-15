@@ -4,6 +4,7 @@
 		"minecraft:zombie_villager"
 	],
 	"counters": "originofspawns:zombie",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:villager/scholar",
 	"gains": [
 		{

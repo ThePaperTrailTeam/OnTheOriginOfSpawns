@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:pillager",
 	"counters": "originofspawns:golem",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:pillager/bombardier",
 	"gains": [
 		{

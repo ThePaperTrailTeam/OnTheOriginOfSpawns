@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:pufferfish",
 	"counters": "originofspawns:hunger",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:pufferfish/rockhider",
 	"sub_family": "originofspawns:pufferfish/tidedrifter",
 	"gains": [

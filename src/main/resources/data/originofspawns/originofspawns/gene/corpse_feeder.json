@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:zoglin",
 	"counters": "originofspawns:player_death",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:zoglin/rotter",
 	"gains": [
 		{

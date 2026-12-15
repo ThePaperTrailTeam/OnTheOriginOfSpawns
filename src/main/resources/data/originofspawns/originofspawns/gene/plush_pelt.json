@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:rabbit",
 	"counters": "originofspawns:cold",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:rabbit/peltbearer",
 	"gains": [
 		{

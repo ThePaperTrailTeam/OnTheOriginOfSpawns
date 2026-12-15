@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:turtle",
 	"counters": "originofspawns:heat",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:turtle/domeback",
 	"sub_family": "originofspawns:turtle/nester",
 	"gains": [

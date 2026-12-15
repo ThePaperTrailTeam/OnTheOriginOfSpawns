@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:endermite",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:endermite/leech",
 	"gains": [
 		{

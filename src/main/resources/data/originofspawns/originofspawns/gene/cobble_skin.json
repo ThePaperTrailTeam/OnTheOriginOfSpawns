@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:silverfish",
 	"counters": "originofspawns:projectile",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:silverfish/lodger",
 	"gains": [
 		{

@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:strider",
 	"counters": "originofspawns:hunger",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:strider/emberblood",
 	"sub_family": "originofspawns:strider/lavaskater",
 	"gains": [

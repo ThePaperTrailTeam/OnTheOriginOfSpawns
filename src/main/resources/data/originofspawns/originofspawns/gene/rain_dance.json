@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:witch",
 	"counters": "originofspawns:dry",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:witch/bog_hag",
 	"gains": [
 		{

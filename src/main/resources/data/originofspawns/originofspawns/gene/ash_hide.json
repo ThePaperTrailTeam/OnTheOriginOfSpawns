@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:strider",
 	"counters": "originofspawns:player",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:strider/raincloak",
 	"gains": [
 		{

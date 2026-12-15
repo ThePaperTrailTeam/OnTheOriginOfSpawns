@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:breeze",
 	"counters": "originofspawns:golem",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:breeze/deflector",
 	"gains": [
 		{

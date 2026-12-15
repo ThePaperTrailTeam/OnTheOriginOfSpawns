@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:parrot",
 	"counters": "originofspawns:player",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:parrot/canopyflier",
 	"sub_family": "originofspawns:parrot/brightplume",
 	"gains": [

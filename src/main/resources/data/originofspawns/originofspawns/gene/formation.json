@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:pillager",
 	"counters": "originofspawns:melee",
+	"also_counters": ["originofspawns:parasite"],
 	"family": "originofspawns:pillager/captain",
 	"gains": [
 		{

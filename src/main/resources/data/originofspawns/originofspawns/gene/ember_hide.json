@@ -1,6 +1,7 @@
 {
 	"species": "minecraft:phantom",
 	"counters": "originofspawns:fire",
+	"also_counters": ["originofspawns:parasite"],
 	"selection_rate": 0.003,
 	"family": "originofspawns:phantom/nightwing",
 	"gains": [
