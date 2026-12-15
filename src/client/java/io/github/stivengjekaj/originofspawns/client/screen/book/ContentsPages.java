@@ -181,8 +181,11 @@ public class ContentsPages {
 		return NotebookScreen.readOnly() == null && screen.redQueen() != null && screen.redQueen().open();
 	}
 
+	/**
+	 * Returns the top of the small scale: at the right end of the title line, with its value just over the body.
+	 */
 	private int scaleY() {
-		return screen.leftBodyTop() - 10;
+		return screen.leftBodyTop() - SCALE_BOX - 1;
 	}
 
 	private int scaleX() {
@@ -190,7 +193,7 @@ public class ContentsPages {
 	}
 
 	/**
-	 * Draws the small scale of the Red Queen at the right of the knowledge text, with the value under it.
+	 * Draws the small scale of the Red Queen at the right end of the title line, with the value under it.
 	 */
 	private void drawScale(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
 		int x = scaleX();
@@ -244,7 +247,7 @@ public class ContentsPages {
 					? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
 					: Component.translatable("screen.originofspawns.notebook.player.knowledge", knowledge,
 							PlayerKnowledge.percentFor(next));
-			int textWidth = scaleShows() ? screen.pageWidth() - RedQueenPages.SMALL_WIDTH - 4 : screen.pageWidth();
+			int textWidth = screen.pageWidth();
 			BookArt.wrapped(graphics, font, text, screen.leftX(), screen.leftBodyTop(), textWidth, BookArt.INK, 2);
 			BookArt.line(graphics, screen.leftX(), screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5,
 					screen.leftX() + textWidth - 1, screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5, BookArt.PENCIL);

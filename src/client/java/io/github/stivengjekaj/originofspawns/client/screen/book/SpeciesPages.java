@@ -51,7 +51,7 @@ import net.minecraft.world.entity.LivingEntity;
  * and Tree.
  */
 public class SpeciesPages {
-	private static final int SKETCH_HEIGHT = 84;
+	private static final int SKETCH_HEIGHT = 74;
 	private static final int ROW_HEIGHT = 11;
 	private static final int TREE_ROW = 10;
 	private static final int SPLIT_ROW = 14;

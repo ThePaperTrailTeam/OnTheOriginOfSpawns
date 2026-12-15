@@ -48,7 +48,10 @@ public class NotebookScreen extends Screen {
 	/**
 	 * The space at the top of the left page for the hanging ribbons.
 	 */
-	private static final int RIBBON_SPACE = 24;
+	/** The open ribbon ends this far under the top of the content. */
+	private static final int RIBBON_SPACE = 20;
+	/** The title line under the ribbons. */
+	private static final int TITLE_HEIGHT = 13;
 	private static final int RIBBON_STEP = 13;
 	private static final int RIBBON_X = 24;
 	private static final int TAB_STEP = 18;
@@ -393,16 +396,10 @@ public class NotebookScreen extends Screen {
 	}
 
 	/**
-	 * Returns the x of the title of the left page, right of the ribbons.
+	 * Returns the y of the title of the left page: its own line under the ribbons.
 	 */
-	public int titleX() {
-		int last = 0;
-		for (Chapter one : Chapter.values()) {
-			if (visible(one)) {
-				last = one.ordinal();
-			}
-		}
-		return bookX + RIBBON_X + RIBBON_STEP * (last + 1) + 4;
+	public int titleY() {
+		return contentTop() + RIBBON_SPACE + 1;
 	}
 
 	public int contentTop() {
@@ -410,10 +407,10 @@ public class NotebookScreen extends Screen {
 	}
 
 	/**
-	 * Returns the top of the body of the left page, under the ribbons.
+	 * Returns the top of the body of the left page, under the ribbons and the title.
 	 */
 	public int leftBodyTop() {
-		return contentTop() + RIBBON_SPACE;
+		return contentTop() + RIBBON_SPACE + TITLE_HEIGHT;
 	}
 
 	public int contentBottom() {
@@ -798,12 +795,21 @@ public class NotebookScreen extends Screen {
 	}
 
 	/**
-	 * Draws the title of the left page, right of the ribbons.
+	 * Draws the title of the left page on its own line under the ribbons, over the full width of the page.
 	 */
 	public void title(GuiGraphicsExtractor graphics, Component title) {
-		// The title may use the margin of the page, up to the fold.
-		graphics.text(font, BookArt.fit(font, title.getString(), leftX() + pageWidth() + MARGIN - titleX()), titleX(),
-				contentTop() + 4, BookArt.INK, false);
+		lastTitle = title;
+		graphics.text(font, title, leftX(), titleY(), BookArt.INK, false);
+	}
+
+	/** The title of the last drawn page. A test reads it. */
+	public static Component lastTitle = Component.empty();
+
+	/**
+	 * Returns true if the title fits on the line of the left page. A test uses it.
+	 */
+	public boolean titleFits(Component title) {
+		return font.width(title) <= pageWidth() + MARGIN;
 	}
 
 	/**

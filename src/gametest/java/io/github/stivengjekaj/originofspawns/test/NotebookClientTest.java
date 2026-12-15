@@ -441,7 +441,7 @@ public class NotebookClientTest implements FabricClientGameTest {
 		shoot(context, "book_species_local_pool" + suffix);
 		context.runOnClient(client -> {
 			io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView.select(0, 0);
-			book(client).show(NotebookScreen.Chapter.BREEDING);
+			book(client).showBreeding(NotebookScreen.BreedingTab.PEDIGREE);
 		});
 		shoot(context, "book_breeding_pedigree" + suffix);
 		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0));
@@ -481,6 +481,9 @@ public class NotebookClientTest implements FabricClientGameTest {
 		context.waitTicks(3);
 		String failure = context.computeOnClient(client -> {
 			NotebookScreen screen = book(client);
+			if (!screen.titleFits(NotebookScreen.lastTitle)) {
+				return name + ": the title \"" + NotebookScreen.lastTitle.getString() + "\" does not fit on its line";
+			}
 			for (var child : screen.children()) {
 				if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget
 						&& (widget.getX() < 0 || widget.getRight() > screen.width || widget.getY() < 0
