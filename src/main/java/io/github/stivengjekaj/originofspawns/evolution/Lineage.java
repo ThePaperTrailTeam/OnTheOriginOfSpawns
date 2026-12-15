@@ -38,13 +38,15 @@ public final class Lineage extends SavedData {
 	 * One fight that the boss lost.
 	 *
 	 * @param level the lineage level of the boss in the fight
+	 * @param world the world gene of the boss in the fight, if it had one
 	 */
-	public record Fight(Identifier boss, long day, int level, List<Identifier> genes) {
+	public record Fight(Identifier boss, long day, int level, List<Identifier> genes, Optional<Identifier> world) {
 		public static final Codec<Fight> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Identifier.CODEC.fieldOf("boss").forGetter(Fight::boss),
 				Codec.LONG.fieldOf("day").forGetter(Fight::day),
 				Codec.INT.fieldOf("level").forGetter(Fight::level),
-				Identifier.CODEC.listOf().fieldOf("genes").forGetter(Fight::genes)
+				Identifier.CODEC.listOf().fieldOf("genes").forGetter(Fight::genes),
+				Identifier.CODEC.optionalFieldOf("world").forGetter(Fight::world)
 		).apply(instance, Fight::new));
 	}
 
@@ -104,12 +106,13 @@ public final class Lineage extends SavedData {
 	}
 
 	/**
-	 * Gives a new boss its genes: as many as its lineage level, or none when lineage is off.
+	 * Gives a new boss its genes: as many as its lineage level, or none when lineage is off. A wither or a dragon also
+	 * takes its world gene.
 	 */
 	public static void onSpawn(Mob mob, ServerLevel level, Boss boss) {
 		MinecraftServer server = level.getServer();
 		int count = enabled(server) ? get(server).level(boss.entity()) : 0;
-		List<Identifier> genes = pickGenes(server, boss, count, mob.getRandom());
+		List<Identifier> genes = WorldGenes.addWorldGene(mob, level, pickGenes(server, boss, count, mob.getRandom()));
 		CarriedGenes carried = Evolution.carry(level, mob, genes);
 		mob.setAttached(ModAttachments.GENES, carried);
 		GeneEffects.applyAttributes(mob, GeneEffects.sources(level.registryAccess(), carried));
@@ -128,7 +131,8 @@ public final class Lineage extends SavedData {
 		CarriedGenes carried = mob.getAttached(ModAttachments.GENES);
 		lineage.fights.add(new Fight(BuiltInRegistries.ENTITY_TYPE.getKey(boss.entity()),
 				Evolution.today(server), now,
-				carried == null ? List.of() : List.copyOf(carried.genes())));
+				carried == null ? List.of() : List.copyOf(carried.genes()),
+				Optional.ofNullable(mob.getAttached(WorldGenes.WORLD_GENE))));
 		lineage.setLevel(boss.entity(), Math.min(boss.maxLevel(), now + 1));
 	}
 

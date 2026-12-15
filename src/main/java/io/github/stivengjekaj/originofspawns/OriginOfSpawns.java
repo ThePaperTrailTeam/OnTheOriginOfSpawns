@@ -49,6 +49,7 @@ public class OriginOfSpawns implements ModInitializer {
 		io.github.stivengjekaj.originofspawns.museum.Labs.register();
 		io.github.stivengjekaj.originofspawns.fossil.FoundFossils.register();
 		io.github.stivengjekaj.originofspawns.museum.Museums.register();
+		io.github.stivengjekaj.originofspawns.evolution.WorldGenes.register();
 		io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.register();
 		ModItems.register();
 		Discovery.register();

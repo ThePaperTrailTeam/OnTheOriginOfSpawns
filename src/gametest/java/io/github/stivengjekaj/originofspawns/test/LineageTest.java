@@ -44,6 +44,15 @@ public class LineageTest {
 		return wither;
 	}
 
+	/**
+	 * Returns the lineage genes of a boss, without its world gene. The deaths of the other tests can give a wither a
+	 * world gene, and WorldGenesTest checks that gene.
+	 */
+	private static List<Identifier> lineageGenes(net.minecraft.world.entity.Mob boss) {
+		Identifier world = boss.getAttached(io.github.stivengjekaj.originofspawns.evolution.WorldGenes.WORLD_GENE);
+		return boss.getAttached(ModAttachments.GENES).genes().stream().filter(gene -> !gene.equals(world)).toList();
+	}
+
 	@GameTest
 	public void theFourBossesHaveALineage(GameTestHelper helper) {
 		var server = helper.getLevel().getServer();
@@ -62,11 +71,11 @@ public class LineageTest {
 		try {
 			lineage.setLevel(EntityTypes.WITHER, 0);
 			WitherBoss first = spawnWither(helper);
-			helper.assertValueEqual(first.getAttached(ModAttachments.GENES).genes().size(), 0, "level 0 gives no gene");
+			helper.assertValueEqual(lineageGenes(first).size(), 0, "level 0 gives no gene");
 			first.discard();
 			lineage.setLevel(EntityTypes.WITHER, 2);
 			WitherBoss second = spawnWither(helper);
-			List<Identifier> genes = second.getAttached(ModAttachments.GENES).genes();
+			List<Identifier> genes = lineageGenes(second);
 			helper.assertValueEqual(genes.size(), 2, "level 2 gives two genes");
 			helper.assertValueEqual(new HashSet<>(genes).size(), 2, "the two genes are different");
 			second.discard();
@@ -135,7 +144,7 @@ public class LineageTest {
 			rules.set(ModGameRules.BOSS_LINEAGE, false, server);
 			lineage.setLevel(EntityTypes.WITHER, 3);
 			WitherBoss wither = spawnWither(helper);
-			helper.assertValueEqual(wither.getAttached(ModAttachments.GENES).genes().size(), 0, "with lineage off, no gene");
+			helper.assertValueEqual(lineageGenes(wither).size(), 0, "with lineage off, no gene");
 			Lineage.onDefeat(wither, level, wither(helper));
 			helper.assertValueEqual(lineage.level(EntityTypes.WITHER), 3, "with lineage off, a defeat changes nothing");
 			wither.discard();

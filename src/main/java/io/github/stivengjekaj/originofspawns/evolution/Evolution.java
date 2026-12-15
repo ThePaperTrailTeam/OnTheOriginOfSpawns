@@ -639,6 +639,11 @@ public final class Evolution {
 	public static void selectAt(ServerLevel level, EntityType<?> type, net.minecraft.core.BlockPos pos, DeathContext context,
 			boolean playerKill, boolean death) {
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		if (death) {
+			List<Map.Entry<ResourceKey<Pressure>, Pressure>> matched = level.registryAccess().lookupOrThrow(ModRegistries.PRESSURE)
+					.entrySet().stream().filter(entry -> entry.getValue().matches(context)).toList();
+			WorldGenes.record(level.getServer(), species, matched, today(level.getServer()));
+		}
 		io.github.stivengjekaj.originofspawns.galapagos.IslePools.ensure(level, species, type, pos);
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), pos);
 		if (local.isEmpty()) {

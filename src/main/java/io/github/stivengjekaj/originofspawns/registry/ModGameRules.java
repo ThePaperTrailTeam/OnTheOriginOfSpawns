@@ -42,6 +42,13 @@ public final class ModGameRules {
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("parasites"));
 
 	/**
+	 * True if the wither and the ender dragon take a gene that counters the strongest pressure of the world. The default
+	 * is true.
+	 */
+	public static final GameRule<Boolean> BOSS_WORLD_GENE = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("boss_world_gene"));
+
+	/**
 	 * True if the lab can restore the genes of a lost fossil into a pool. It does not stop a revive. The default is true.
 	 */
 	public static final GameRule<Boolean> LAB_REVIVAL = GameRuleBuilder.forBoolean(true)
