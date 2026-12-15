@@ -227,7 +227,7 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add the Red Queen meter.
 - Add lineage mode, with the Family Tree chapter of the notebook.
 
-### Milestone 12: Sharing and compatibility
+### Milestone 12: Sharing and compatibility (done)
 
 - Export the evolution of a world as an image or a web page.
 - Add pressure from seasonal mods.
