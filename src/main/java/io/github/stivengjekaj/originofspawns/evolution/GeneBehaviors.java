@@ -457,7 +457,9 @@ public final class GeneBehaviors {
 				case GeneEffect.Regenerate regenerate -> {
 					long combat = mob.getAttachedOrElse(ModAttachments.TRACE, DeathTrace.NONE).combatTime();
 					boolean idle = combat < 0L || now - combat >= Math.round(regenerate.idleSeconds() * 20.0F);
-					if (idle && GeneCombat.test(mob, regenerate.when())
+					if (idle && GeneCombat.test(mob, regenerate.when(), regenerate.radius())
+							&& (regenerate.others() <= 0
+									|| GeneCombat.sameSpeciesNear(mob, regenerate.radius()) >= regenerate.others())
 							&& now % Math.max(1, Math.round(regenerate.intervalSeconds() * 20.0F)) < TICK_INTERVAL) {
 						mob.heal(regenerate.amount());
 					}

@@ -1929,16 +1929,25 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * The mob heals when it was not in combat for a time.
+	 * The mob heals when it was not in combat for a time. The state in {@code when} uses the radius for its group
+	 * checks. With {@code others} above 0, the mob also needs that count of other mobs of its species in the radius.
+	 * Huddle Roost of the bat design: 2 others in 6 blocks, so 3 bats in all.
 	 */
-	record Regenerate(float amount, float intervalSeconds, float idleSeconds, When when) implements GeneEffect {
+	record Regenerate(float amount, float intervalSeconds, float idleSeconds, When when, float radius, int others)
+			implements GeneEffect {
 		public static final MapCodec<Regenerate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(0.0F, 1000.0F).fieldOf("amount").forGetter(Regenerate::amount),
 				Codec.floatRange(0.05F, 600.0F).optionalFieldOf("interval_seconds", 3.0F)
 						.forGetter(Regenerate::intervalSeconds),
 				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("idle_seconds", 5.0F).forGetter(Regenerate::idleSeconds),
-				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Regenerate::when)
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(Regenerate::when),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 8.0F).forGetter(Regenerate::radius),
+				Codec.intRange(0, 64).optionalFieldOf("others", 0).forGetter(Regenerate::others)
 		).apply(instance, Regenerate::new));
+
+		public Regenerate(float amount, float intervalSeconds, float idleSeconds, When when) {
+			this(amount, intervalSeconds, idleSeconds, when, 8.0F, 0);
+		}
 
 		public Regenerate(float amount, float intervalSeconds, float idleSeconds) {
 			this(amount, intervalSeconds, idleSeconds, When.ALWAYS);

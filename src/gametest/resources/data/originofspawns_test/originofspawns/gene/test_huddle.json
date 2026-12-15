@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:witch",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "regenerate", "amount": 1, "interval_seconds": 0.05, "idle_seconds": 0, "radius": 3, "others": 2 }],
+	"mutation_rate": 0
+}

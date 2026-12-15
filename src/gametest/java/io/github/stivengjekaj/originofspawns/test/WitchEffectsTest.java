@@ -446,6 +446,18 @@ public class WitchEffectsTest {
 		helper.succeed();
 	}
 
+	@GameTest
+	public void regenerateCanNeedOthersInItsRadius(GameTestHelper helper) {
+		Witch huddler = witchWith(helper, new BlockPos(1, 1, 1), "test_huddle");
+		witchWith(helper, new BlockPos(3, 1, 1));
+		helper.assertValueEqual(regenerateNow(helper, huddler), 10.0F, "no heal with one other witch");
+		witchWith(helper, new BlockPos(1, 1, 5));
+		helper.assertValueEqual(regenerateNow(helper, huddler), 10.0F, "no heal when the second other is out of the radius");
+		witchWith(helper, new BlockPos(1, 1, 3));
+		helper.assertValueEqual(regenerateNow(helper, huddler), 11.0F, "the witch heals with 2 others in the radius");
+		helper.succeed();
+	}
+
 	/**
 	 * Hurts the witch to 10 health, runs one behavior tick of it, and returns its health after the tick.
 	 */

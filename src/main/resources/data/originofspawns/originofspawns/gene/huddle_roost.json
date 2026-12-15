@@ -8,7 +8,8 @@
 			"amount": 1,
 			"interval_seconds": 5,
 			"idle_seconds": 0,
-			"when": "school"
+			"radius": 6,
+			"others": 2
 		}
 	],
 	"downsides": [
