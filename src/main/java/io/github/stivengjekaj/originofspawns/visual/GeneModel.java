@@ -214,7 +214,30 @@ public record GeneModel(Optional<Identifier> texture, boolean mobTexture, int te
 		/**
 		 * The mane of a wolf, the front half of its body. It is a part of the root, and it turns 90 degrees round X.
 		 */
-		UPPER_BODY;
+		UPPER_BODY,
+		/**
+		 * The hump of a camel, a part of the body.
+		 */
+		HUMP,
+		/**
+		 * The wings of a chicken, parts of the root.
+		 */
+		RIGHT_WING,
+		LEFT_WING,
+		/**
+		 * The hind legs of a rabbit, parts of the root.
+		 */
+		RIGHT_HAUNCH,
+		LEFT_HAUNCH,
+		/**
+		 * The six bristles of a strider, parts of the body.
+		 */
+		RIGHT_TOP_BRISTLE,
+		RIGHT_MIDDLE_BRISTLE,
+		RIGHT_BOTTOM_BRISTLE,
+		LEFT_TOP_BRISTLE,
+		LEFT_MIDDLE_BRISTLE,
+		LEFT_BOTTOM_BRISTLE;
 
 		public static final Codec<Bone> CODEC = StringRepresentable.fromEnum(Bone::values);
 
