@@ -56,4 +56,15 @@ public abstract class AbstractHorseMixin {
 				.mapToDouble(effect -> ((GeneEffect.RiderFall) effect).multiplier()).reduce(1.0, (a, b) -> a * b);
 		original.call(horse, distance, (float) (multiplier * rider), source);
 	}
+
+	/**
+	 * A mount with a mount lock does not take a new rider for a time after something hurts it.
+	 */
+	@Inject(method = "doPlayerRide", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$mountLock(net.minecraft.world.entity.player.Player player, CallbackInfo info) {
+		AbstractHorse horse = (AbstractHorse) (Object) this;
+		if (!horse.level().isClientSide() && io.github.stivengjekaj.originofspawns.evolution.GeneFarm.mountLocked(horse)) {
+			info.cancel();
+		}
+	}
 }

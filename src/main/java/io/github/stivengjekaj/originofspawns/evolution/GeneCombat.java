@@ -843,6 +843,14 @@ public final class GeneCombat {
 		if (victim.isOnFire()) {
 			result *= burnPain(victim);
 		}
+		if (victim.getVehicle() instanceof Mob mount && source.getEntity() instanceof Mob) {
+			for (GeneEffect effect : GeneEffects.of(mount).toList()) {
+				if (effect instanceof GeneEffect.RiderProtection protection
+						&& (!protection.meleeOnly() || source.getDirectEntity() == source.getEntity())) {
+					result *= protection.multiplier();
+				}
+			}
+		}
 		markCombat(victim);
 		return result;
 	}

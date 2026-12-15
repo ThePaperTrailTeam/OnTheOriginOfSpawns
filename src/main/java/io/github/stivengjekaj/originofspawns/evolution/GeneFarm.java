@@ -392,6 +392,21 @@ public final class GeneFarm {
 	 * Runs the panic call of a mob that something hurt.
 	 */
 	public static void onHurt(net.minecraft.world.entity.LivingEntity entity, net.minecraft.world.damagesource.DamageSource source) {
+		if (entity.getVehicle() instanceof Mob mount && source.getEntity() instanceof Mob attacker && attacker != mount
+				&& mount.level() instanceof ServerLevel mountLevel) {
+			GeneEffects.of(mount).filter(GeneEffect.RiderGuard.class::isInstance).map(GeneEffect.RiderGuard.class::cast)
+					.findFirst().ifPresent(guard -> {
+						attacker.hurtServer(mountLevel, mountLevel.damageSources().mobAttack(mount), guard.damage());
+						net.minecraft.world.phys.Vec3 away = attacker.position().subtract(mount.position()).multiply(1.0, 0.0, 1.0);
+						if (away.lengthSqr() > 1.0E-6) {
+							attacker.setDeltaMovement(attacker.getDeltaMovement().add(away.normalize().scale(guard.push())).add(0.0, 0.2, 0.0));
+							attacker.needsSync = true;
+						}
+					});
+		}
+		if (entity instanceof Mob hurt && hurt.hasAttached(ModAttachments.GENES)) {
+			hurt.setAttached(ModAttachments.HURT_AT, hurt.level().getGameTime());
+		}
 		if (!(entity instanceof Mob mob) || !(mob.level() instanceof ServerLevel level) || !mob.hasAttached(ModAttachments.GENES)) {
 			return;
 		}
@@ -1151,5 +1166,18 @@ public final class GeneFarm {
 		net.minecraft.world.phys.Vec3 toward = net.minecraft.world.phys.Vec3.atBottomCenterOf(home).subtract(mob.position());
 		net.minecraft.world.phys.Vec3 step = mob.position().add(toward.normalize().scale(Math.min(16.0, toward.length())));
 		walker.getNavigation().moveTo(step.x, step.y, step.z, 1.0);
+	}
+
+	/**
+	 * Returns true if the mount lock of the mob stops a player from getting on it now.
+	 */
+	public static boolean mountLocked(Mob mob) {
+		Long hurt = mob.getAttached(ModAttachments.HURT_AT);
+		if (hurt == null) {
+			return false;
+		}
+		double seconds = GeneEffects.of(mob).filter(GeneEffect.MountLock.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.MountLock) effect).seconds()).max().orElse(0.0);
+		return mob.level().getGameTime() - hurt < seconds * 20.0;
 	}
 }

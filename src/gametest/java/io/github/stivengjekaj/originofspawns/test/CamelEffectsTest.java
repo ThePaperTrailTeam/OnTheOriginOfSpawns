@@ -64,4 +64,41 @@ public class CamelEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aBurdenerShieldsItsRiderAndKicksTheMobThatHurtsIt(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Camel camel = camel(helper, new BlockPos(2, 1, 2), "test_camel_burden");
+		var rider = HabitatSocialTest.mob(helper, EntityTypes.VILLAGER, new BlockPos(2, 1, 2));
+		helper.assertTrue(rider.startRiding(camel, true, false), "the villager rides the camel");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(4, 1, 2));
+		float zombieHealth = zombie.getHealth();
+		float health = rider.getHealth();
+		rider.hurtServer(level, level.damageSources().mobAttack(zombie), 4.0F);
+		helper.assertValueEqual(rider.getHealth(), health - 2.0F, "the rider takes half the damage");
+		helper.assertTrue(zombie.getHealth() < zombieHealth, "the camel kicks the zombie");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aSourTemperCamelTakesNoRiderForFiveSecondsAfterAHurt(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Camel camel = camel(helper, new BlockPos(2, 1, 2), "test_camel_burden");
+		camel.setTamed(true);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.mountLocked(camel), "no hurt, no lock");
+		camel.hurtServer(level, level.damageSources().generic(), 1.0F);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.mountLocked(camel), "locked after a hurt");
+		var player = PlayerPerksTest.player(helper);
+		camel.mobInteract(player, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertFalse(player.isPassenger(), "the player cannot get on");
+		Camel plain = camel(helper, new BlockPos(6, 1, 6));
+		plain.setTamed(true);
+		plain.hurtServer(level, level.damageSources().generic(), 1.0F);
+		var other = PlayerPerksTest.player(helper);
+		plain.mobInteract(other, net.minecraft.world.InteractionHand.MAIN_HAND);
+		helper.assertTrue(other.isPassenger(), "a player gets on a plain camel after a hurt");
+		camel.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.HURT_AT, level.getGameTime() - 100L);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.mountLocked(camel), "after 5 seconds the lock ends");
+		helper.succeed();
+	}
 }

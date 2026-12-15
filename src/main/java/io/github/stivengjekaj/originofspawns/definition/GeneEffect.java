@@ -503,7 +503,10 @@ public sealed interface GeneEffect {
 			Map.entry("homing", Homing.CODEC),
 			Map.entry("dash_charge", DashCharge.CODEC),
 			Map.entry("stand_time", StandTime.CODEC),
-			Map.entry("sit_rate", SitRate.CODEC)
+			Map.entry("sit_rate", SitRate.CODEC),
+			Map.entry("rider_protection", RiderProtection.CODEC),
+			Map.entry("rider_guard", RiderGuard.CODEC),
+			Map.entry("mount_lock", MountLock.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8736,6 +8739,52 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "sit_rate";
+		}
+	}
+
+	/**
+	 * The riders of the mob take this part of the damage from mobs while they ride it. With {@code melee_only}, only the
+	 * melee hits change. More than one effect multiplies together. Burdeners: 0.85, 0.8, 0.7. High Perch: 0 in melee.
+	 */
+	record RiderProtection(float multiplier, boolean meleeOnly) implements GeneEffect {
+		public static final MapCodec<RiderProtection> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(RiderProtection::multiplier),
+				Codec.BOOL.optionalFieldOf("melee_only", false).forGetter(RiderProtection::meleeOnly)
+		).apply(instance, RiderProtection::new));
+
+		@Override
+		public String type() {
+			return "rider_protection";
+		}
+	}
+
+	/**
+	 * When a mob hurts a rider of the mob, the mob kicks that mob for the damage and pushes it back. It does not kick a
+	 * player. Sour Temper: 3.
+	 */
+	record RiderGuard(float damage, float push) implements GeneEffect {
+		public static final MapCodec<RiderGuard> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 40.0F).fieldOf("damage").forGetter(RiderGuard::damage),
+				Codec.floatRange(0.0F, 5.0F).optionalFieldOf("push", 0.5F).forGetter(RiderGuard::push)
+		).apply(instance, RiderGuard::new));
+
+		@Override
+		public String type() {
+			return "rider_guard";
+		}
+	}
+
+	/**
+	 * After something hurts the mob, a player cannot get on it for the seconds. Sour Temper: 5.
+	 */
+	record MountLock(float seconds) implements GeneEffect {
+		public static final MapCodec<MountLock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(MountLock::seconds)
+		).apply(instance, MountLock::new));
+
+		@Override
+		public String type() {
+			return "mount_lock";
 		}
 	}
 }

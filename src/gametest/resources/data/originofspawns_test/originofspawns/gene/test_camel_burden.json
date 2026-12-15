@@ -1,0 +1,11 @@
+{
+	"species": "minecraft:camel",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "rider_protection", "multiplier": 0.5 },
+		{ "type": "rider_guard", "damage": 3 }
+	],
+	"downsides": [{ "type": "mount_lock", "seconds": 5 }],
+	"mutation_rate": 0
+}

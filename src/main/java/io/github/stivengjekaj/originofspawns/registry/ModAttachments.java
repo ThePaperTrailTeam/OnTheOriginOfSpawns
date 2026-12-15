@@ -603,6 +603,11 @@ public final class ModAttachments {
 	public static final AttachmentType<net.minecraft.core.BlockPos> HOME_FENCE =
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("home_fence"), net.minecraft.core.BlockPos.CODEC);
 
+	/**
+	 * The game time when something last hurt a mob with genes. The game does not save it.
+	 */
+	public static final AttachmentType<Long> HURT_AT = AttachmentRegistry.create(OriginOfSpawns.id("hurt_at"));
+
 	private ModAttachments() {
 	}
 
