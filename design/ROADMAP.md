@@ -195,9 +195,9 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add selected traits and pedigree data. The mob info panel shows them.
 - Add hybrids in border biomes.
 
-### Milestone 7: Population genetics
+### Milestone 7: Population genetics (done)
 
-- Add the Pedigree and Family Tree chapters to the notebook.
+- Add the Pedigree chapter to the notebook.
 - Add bottleneck, founder effect, invasive species, and genetic drift.
 - Add mass extinction and adaptive radiation.
 
@@ -225,7 +225,7 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add the last perk tier when the notebook records all families of one
   species.
 - Add the Red Queen meter.
-- Add lineage mode.
+- Add lineage mode, with the Family Tree chapter of the notebook.
 
 ### Milestone 12: Sharing and compatibility
 
