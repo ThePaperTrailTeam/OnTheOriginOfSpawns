@@ -16,7 +16,7 @@ gets its own design file.
 | Item | Number |
 |---|---|
 | Major families | 5 |
-| Genes | 32: 7 for Ossified and Rattler, and 6 for each other major family |
+| Genes | 33: 7 for Marksman, Ossified, and Rattler, and 6 for each other major family |
 | Genes with a sub tag | 5 |
 | Minor families | 20 |
 | Pure families | 5 |
@@ -86,6 +86,7 @@ The skeleton uses the zombie pressures. It also uses these pressures.
 | `night` | The skeleton dies between dusk and dawn | From the husk |
 | `cold` | The skeleton dies in a cold biome, or freezing kills it | From the husk |
 | `wolf` | A wolf kills the skeleton | New |
+| `predator` | A mob of another species kills the skeleton | From [milestone-8-details.md](../milestone-8-details.md) |
 | `shield` | The killer held a shield up in the 10 seconds before the death | New |
 | `snow` | The skeleton dies while it snows on it | New |
 
@@ -104,6 +105,7 @@ The visual column gives the region and the mark.
 | Quickdraw | Marksman, sub Rattler | `crowd` | It shoots 50% more often | Its arrows do 25% less damage | Arm: a band with three arrows on the forearm of the draw arm. This changes the model |
 | Shieldbreaker | Marksman | `shield` | Its arrows go through shields | 4 less maximum health | Ribs: a notch cut in each rib |
 | High Ground | Marksman | `fall` | 30% more arrow damage at a target lower than it | 20% less arrow damage at a target higher than it | Head: a wide-brim ranger hat. This changes the model |
+| Houndshot | Marksman | `predator` | It does not run from wolves. It shoots a wolf that targets it, and its arrows do 50% more damage to wolves | Its arrows do 10% less damage to players | Arms: dark bite scars across both forearms |
 
 ### Rattler genes
 
@@ -173,6 +175,7 @@ The visual column gives the region and the mark.
 | Barrage | The volley needs a clear line of sight from each skeleton |
 | Spider Rider | Skeleton jockeys come only from this gene. A spider does not spawn with a skeleton in vanilla ways |
 | Soulfire | It works only with its bow. Its arrows do not set blocks on fire |
+| Houndshot | A wolf that targets it becomes its target, also when a player is its target. With no wolf near, it acts as a normal skeleton. The bite scars are a texture mark only: a shift of value on the bone, with no model part |
 
 ## Equipment
 
@@ -271,3 +274,4 @@ These genes and families need parts that the mod does not have yet.
 | A spawn on a spider, and no spider jockeys in vanilla ways | Spider Rider |
 | Arrows that set the target on fire | Soulfire |
 | The pressures `wolf` and `shield` | Holy Ward, Shieldbreaker |
+| No flight from wolves, a target on a wolf that targets it, and more arrow damage to wolves (`flee_range`, `hunt_mobs`, and `damage_to` with an entity tag of wolves) | Houndshot |
