@@ -16,6 +16,7 @@ import io.github.stivengjekaj.originofspawns.notebook.Records;
 import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
 import io.github.stivengjekaj.originofspawns.player.PlayerKnowledge;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
+import io.github.stivengjekaj.originofspawns.registry.ModComponents;
 import io.github.stivengjekaj.originofspawns.registry.ModRegistries;
 
 import net.minecraft.core.Registry;
@@ -59,7 +60,10 @@ public class FieldNotesItem extends Item {
 		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return InteractionResult.SUCCESS;
 		}
-		Optional<Component> learned = rare ? readRare(serverPlayer, player.getRandom()) : read(serverPlayer, player.getRandom());
+		Optional<EntityType<?>> species = Optional.ofNullable(player.getItemInHand(hand).get(ModComponents.NOTES_SPECIES))
+				.flatMap(BuiltInRegistries.ENTITY_TYPE::getOptional);
+		Optional<Component> learned = rare ? readRare(serverPlayer, player.getRandom(), species)
+				: read(serverPlayer, player.getRandom());
 		if (learned.isEmpty()) {
 			serverPlayer.sendSystemMessage(Component.translatable("message.originofspawns.field_notes.nothing"), true);
 			return InteractionResult.FAIL;
@@ -162,11 +166,16 @@ public class FieldNotesItem extends Item {
 
 	/**
 	 * Teaches a whole species: all its families become seen, and its majors become known. The notes pick an observed
-	 * species that is not whole yet, or else any species that is not whole yet.
+	 * species that is not whole yet, or else any species that is not whole yet. Notes of a curator name their species,
+	 * and teach that species.
 	 *
 	 * @return the message of what the player learned, or empty if each species is whole
 	 */
 	public static Optional<Component> readRare(ServerPlayer player, RandomSource random) {
+		return readRare(player, random, Optional.empty());
+	}
+
+	public static Optional<Component> readRare(ServerPlayer player, RandomSource random, Optional<EntityType<?>> named) {
 		MinecraftServer server = player.level().getServer();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		Map<String, Family> families = families(server);
@@ -187,11 +196,16 @@ public class FieldNotesItem extends Item {
 			}
 		}
 		List<EntityType<?>> pool = openObserved.isEmpty() ? open : openObserved;
-		if (pool.isEmpty()) {
-			return Optional.empty();
+		EntityType<?> species;
+		if (named.isPresent() && bySpecies.containsKey(named.get())) {
+			species = named.get();
+		} else {
+			if (pool.isEmpty()) {
+				return Optional.empty();
+			}
+			pool.sort((a, b) -> BuiltInRegistries.ENTITY_TYPE.getKey(a).compareTo(BuiltInRegistries.ENTITY_TYPE.getKey(b)));
+			species = pool.get(random.nextInt(pool.size()));
 		}
-		pool.sort((a, b) -> BuiltInRegistries.ENTITY_TYPE.getKey(a).compareTo(BuiltInRegistries.ENTITY_TYPE.getKey(b)));
-		EntityType<?> species = pool.get(random.nextInt(pool.size()));
 		Set<String> known = new HashSet<>(found.keys());
 		Set<String> seen = new HashSet<>(found.seen());
 		for (Family family : bySpecies.get(species)) {

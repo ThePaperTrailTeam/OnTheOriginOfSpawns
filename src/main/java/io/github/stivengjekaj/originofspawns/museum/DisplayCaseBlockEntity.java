@@ -42,6 +42,9 @@ public class DisplayCaseBlockEntity extends BlockEntity {
 					.setValue(DisplayCaseBlock.KIND, kindOf(stack));
 			level.setBlock(worldPosition, state, 3);
 			level.sendBlockUpdated(worldPosition, state, state, 3);
+			if (level instanceof net.minecraft.server.level.ServerLevel server) {
+				Galleries.caseChanged(server, worldPosition);
+			}
 		}
 	}
 

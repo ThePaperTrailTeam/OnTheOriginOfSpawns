@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:geological_succession",
+	"display": {
+		"icon": {
+			"id": "originofspawns:display_case"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.imperfection_of_the_geological_record.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.imperfection_of_the_geological_record.description"
+		},
+		"frame": "goal",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "imperfection_of_the_geological_record"
+			}
+		}
+	}
+}

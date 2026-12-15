@@ -167,6 +167,10 @@ public final class Curators {
 	 * Adds the curator trades of the level, for a curator that reached it.
 	 */
 	public static void addOffers(Villager villager, ServerLevel level, int tradeLevel) {
+		if (tradeLevel == Galleries.MASTER_LEVEL) {
+			Galleries.refreshMasterOffers(villager);
+			return;
+		}
 		if (tradeLevel < 1 || tradeLevel > DATA_LEVELS) {
 			return;
 		}

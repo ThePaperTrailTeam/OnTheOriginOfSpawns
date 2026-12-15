@@ -6,6 +6,7 @@ import io.github.stivengjekaj.originofspawns.notebook.NotebookCopy;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 
 /**
  * The item data of the mod.
@@ -62,6 +63,13 @@ public final class ModComponents {
 							.persistent(io.github.stivengjekaj.originofspawns.museum.Curators.Grade.CODEC)
 							.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(
 									io.github.stivengjekaj.originofspawns.museum.Curators.Grade.CODEC)).build());
+
+	/**
+	 * The species that rare field notes of a curator teach.
+	 */
+	public static final DataComponentType<Identifier> NOTES_SPECIES = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+			OriginOfSpawns.id("notes_species"), DataComponentType.<Identifier>builder().persistent(Identifier.CODEC)
+					.networkSynchronized(Identifier.STREAM_CODEC).build());
 
 	private ModComponents() {
 	}
