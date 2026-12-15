@@ -1,0 +1,11 @@
+{
+	"species": "minecraft:cod",
+	"counters": "originofspawns:drown",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "dart_on_hurt", "distance": 3 },
+		{ "type": "seek_depth", "blocks": 10, "when": "warm_day" },
+		{ "type": "flop_to_water", "radius": 6, "blocks": 1, "interval_seconds": 1 }
+	]
+}

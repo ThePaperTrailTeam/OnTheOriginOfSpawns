@@ -142,6 +142,14 @@ public final class LivingEvolution {
 	}
 
 	/**
+	 * Gives the mob these genes in place of its genes, for example the genes that a bucket kept.
+	 */
+	public static void setGenes(Mob mob, ServerLevel level, List<Identifier> genes) {
+		CarriedGenes old = mob.getAttachedOrElse(ModAttachments.GENES, CarriedGenes.NONE);
+		replace(mob, level, old, Evolution.carry(level, mob, genes));
+	}
+
+	/**
 	 * Finds the family of a mob again from the genes that it has, for example after a villager changes its
 	 * profession.
 	 *

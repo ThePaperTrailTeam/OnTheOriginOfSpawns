@@ -344,6 +344,8 @@ public final class GeneCombat {
 			case IN_VILLAGE -> entity.level() instanceof ServerLevel level && level.isVillage(entity.blockPosition());
 			case NEAR_RAID -> nearRaid(entity);
 			case NO_RAID_NEAR -> !nearRaid(entity);
+			case WARM_DAY -> test(entity, When.DAY, groupRadius)
+					&& entity.level().getBiome(entity.blockPosition()).value().getBaseTemperature() >= 0.8F;
 			case SCHOOL -> sameSpeciesNear(entity, groupRadius) >= 3;
 			case IN_SEA_PLANT -> inSeaPlant(entity);
 			case NOT_IN_SEA_PLANT -> !inSeaPlant(entity);
@@ -1534,6 +1536,7 @@ public final class GeneCombat {
 			GeneRavagers.roarOnHurt(wounded, source);
 			GeneShulkers.teleportOnHurt(wounded, woundedLevel);
 			GeneSilverfish.hideWhenWounded(wounded, woundedLevel);
+			GeneWild.onHurt(wounded, source);
 		}
 		if (entity instanceof Mob wounded) {
 			for (GeneEffect effect : GeneEffects.of(wounded).toList()) {

@@ -612,7 +612,10 @@ public sealed interface GeneEffect {
 			Map.entry("shared_veil", SharedVeil.CODEC),
 			Map.entry("drop_lead", DropLead.CODEC),
 			Map.entry("veil", Veil.CODEC),
-			Map.entry("veil_on_hurt", VeilOnHurt.CODEC)
+			Map.entry("veil_on_hurt", VeilOnHurt.CODEC),
+			Map.entry("dart_on_hurt", DartOnHurt.CODEC),
+			Map.entry("seek_depth", SeekDepth.CODEC),
+			Map.entry("flop_to_water", FlopToWater.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1222,7 +1225,11 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in water, and the water surface is 3 or fewer blocks above it.
 		 */
-		NEAR_SURFACE;
+		NEAR_SURFACE,
+		/**
+		 * It is day, and the mob is in a warm or a hot biome.
+		 */
+		WARM_DAY;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -10834,6 +10841,56 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "veil_on_hurt";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, it turns and darts this many blocks aside, one time each cooldown. Values from the
+	 * cod design: Flash Turn 3.
+	 */
+	record DartOnHurt(float distance, float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<DartOnHurt> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 16.0F).fieldOf("distance").forGetter(DartOnHurt::distance),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 2.0F).forGetter(DartOnHurt::cooldownSeconds)
+		).apply(instance, DartOnHurt::new));
+
+		@Override
+		public String type() {
+			return "dart_on_hurt";
+		}
+	}
+
+	/**
+	 * While the state is true, and a hunter of the list is in 8 blocks when the list is set, the mob in water swims
+	 * this many blocks deeper. Values from the designs: Deep Diver 10 on a warm day. Deep Run 10 near a predator.
+	 */
+	record SeekDepth(int blocks, When when, Optional<HolderSet<EntityType<?>>> hunters) implements GeneEffect {
+		public static final MapCodec<SeekDepth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 64).fieldOf("blocks").forGetter(SeekDepth::blocks),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(SeekDepth::when),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("hunters").forGetter(SeekDepth::hunters)
+		).apply(instance, SeekDepth::new));
+
+		@Override
+		public String type() {
+			return "seek_depth";
+		}
+	}
+
+	/**
+	 * Out of water, the mob jumps toward the nearest water in the radius, one time each interval. Values from the
+	 * designs: Flop Back 6, 1, 1. Shore Jet 8, 2, 2.
+	 */
+	record FlopToWater(int radius, float blocks, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<FlopToWater> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).optionalFieldOf("radius", 6).forGetter(FlopToWater::radius),
+				Codec.floatRange(0.5F, 8.0F).optionalFieldOf("blocks", 1.0F).forGetter(FlopToWater::blocks),
+				Codec.floatRange(0.5F, 60.0F).optionalFieldOf("interval_seconds", 1.0F).forGetter(FlopToWater::intervalSeconds)
+		).apply(instance, FlopToWater::new));
+
+		@Override
+		public String type() {
+			return "flop_to_water";
 		}
 	}
 }

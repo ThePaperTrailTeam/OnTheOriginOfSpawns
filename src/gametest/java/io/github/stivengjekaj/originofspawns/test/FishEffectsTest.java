@@ -3,14 +3,23 @@ package io.github.stivengjekaj.originofspawns.test;
 import io.github.stivengjekaj.originofspawns.definition.GeneEffect;
 import io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors;
 import io.github.stivengjekaj.originofspawns.evolution.GeneCombat;
+import io.github.stivengjekaj.originofspawns.evolution.GeneWild;
+import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
+import java.util.List;
+
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.HolderSet;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.fish.Cod;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.block.Blocks;
 
 /**
@@ -65,6 +74,29 @@ public class FishEffectsTest {
 		}
 		helper.assertTrue(slowLoss > 400 && slowLoss < 600, "two times as long: " + slowLoss);
 		helper.assertTrue(fastLoss == 2000, "two times as fast: " + fastLoss);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aCodDartsFlopsToWaterAndKeepsItsGenesInABucket(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Cod cod = cod(helper, new BlockPos(3, 1, 3), "test_cod_moves");
+		cod.setOnGround(true);
+		helper.setBlock(new BlockPos(6, 0, 3), Blocks.WATER);
+		BlockPos water = GeneWild.flopToWater(cod, level, new GeneEffect.FlopToWater(6, 1.0F, 1.0F));
+		helper.assertValueEqual(water, helper.absolutePos(new BlockPos(6, 0, 3)), "it flops to the water");
+		helper.assertTrue(cod.getDeltaMovement().x > 0.1, "toward the water");
+		Cod hurt = cod(helper, new BlockPos(1, 1, 6), "test_cod_moves");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(1, 1, 3));
+		GeneWild.dart(hurt, level.damageSources().mobAttack(zombie), 3.0F);
+		helper.assertTrue(Math.abs(hurt.getDeltaMovement().x) > 0.2, "it darts to the side");
+
+		ItemStack bucket = new ItemStack(Items.COD_BUCKET);
+		cod.saveToBucketTag(bucket);
+		Cod fresh = cod(helper, new BlockPos(5, 1, 6));
+		fresh.loadFromBucketTag(bucket.getOrDefault(DataComponents.BUCKET_ENTITY_DATA, CustomData.EMPTY).copyTag());
+		helper.assertValueEqual(fresh.getAttached(ModAttachments.GENES).genes(),
+				List.of(Identifier.fromNamespaceAndPath("originofspawns_test", "test_cod_moves")), "the genes in the bucket");
 		helper.succeed();
 	}
 }

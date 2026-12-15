@@ -168,6 +168,7 @@
 		"AgeableMobMixin",
 		"AbstractVillagerMixin",
 		"AbstractVillagerInvoker",
+		"AbstractFishMixin",
 		"AbstractHorseInvoker",
 		"MoveToBlockGoalMixin",
 		"MushroomCowMixin",
