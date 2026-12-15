@@ -108,6 +108,11 @@ public class GoatEffectsTest {
 		goat.setTarget(target);
 		helper.onEachTick(() -> {
 			helper.assertTrue(near.getHealth() == near.getMaxHealth(), "the goat does not ram the near pig");
+			// A vanilla ram can miss, and then the goat waits 30 to 300 seconds. The test makes it try again soon.
+			var memory = net.minecraft.world.entity.ai.memory.MemoryModuleType.RAM_COOLDOWN_TICKS;
+			if (target.getHealth() == target.getMaxHealth() && goat.getBrain().getMemory(memory).orElse(0) > 40) {
+				goat.getBrain().setMemory(memory, 20);
+			}
 		});
 		helper.succeedWhen(() -> {
 			helper.assertTrue(target.getHealth() < target.getMaxHealth(), "the goat rams its target");
