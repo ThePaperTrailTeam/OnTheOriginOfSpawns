@@ -136,6 +136,10 @@ suspicious gravel.
   example a boss or a villager, has a weight of 1. Then the game picks the
   entry.
 - A record with only the Day 0 entry gives that entry.
+- A category with no record entry gives a bone in place of a fossil. This
+  is true for a fossil bed, a suspicious block, and the fossil roll of the
+  museum storage chest.
+- A museum case that gets no fossil this way stays empty.
 - The game picks the fossil when a player brushes the block, not when the world
   generates. Thus, a bed in a new chunk gives fossils of the record as it is
   now.
