@@ -1,0 +1,78 @@
+"""Turns the raw scene pictures of the game into the pictures of the wiki.
+
+Run the scenes first:
+
+    ORIGINOFSPAWNS_WIKI_SCENES=1 ./gradlew runClientGameTest
+
+Then run this script from the root of the repository:
+
+    uv run --with pillow python3 tools/convert_wiki_scenes.py
+
+The scenes come from build/wiki_scenes. The notebook pages of the Voyage
+chapter come from the screenshots of NotebookClientTest in
+build/run/clientGameTest/screenshots. The script writes JPEG files to
+website/public/shots/rivals and website/public/shots/voyage.
+"""
+
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent.parent
+SCENES = ROOT / "build/wiki_scenes"
+SCREENSHOTS = ROOT / "build/run/clientGameTest/screenshots"
+OUT = ROOT / "website/public/shots"
+
+# A wide scene: the raw picture, the folder, and the name of the wiki picture.
+WIDE = [
+    ("galapagos", "voyage", "galapagos"),
+    ("galapagos_camp", "voyage", "galapagos-camp"),
+    ("beagle", "voyage", "beagle"),
+    ("parasite_cow", "rivals", "parasite-cow"),
+]
+BEAKS = ["ground", "large_ground", "cactus", "warbler", "tree", "vampire"]
+# A notebook page at the size of the default window.
+BOOK = [
+    (SCENES / "book_world_arms_races.png", "rivals", "book-arms-races"),
+    (SCENES / "book_world_parasites.png", "rivals", "book-parasites"),
+]
+VOYAGE_TABS = [("book_voyage_galapagos", "book-galapagos"), ("book_voyage_finches", "book-finches")]
+
+
+def save(image: Image.Image, folder: str, name: str) -> None:
+    target = OUT / folder / f"{name}.jpg"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    image.convert("RGB").save(target, "JPEG", quality=86, optimize=True)
+    print(f"{target.relative_to(ROOT)} {image.width}x{image.height}")
+
+
+def screenshot(stem: str) -> Path:
+    """Returns the screenshot of NotebookClientTest with this name. The counter prefix changes each run."""
+    found = sorted(p for p in SCREENSHOTS.glob(f"*_{stem}.png"))
+    if not found:
+        raise SystemExit(f"No screenshot {stem} in {SCREENSHOTS}. Run the client gametests first.")
+    return found[-1]
+
+
+def main() -> None:
+    for raw, folder, name in WIDE:
+        with Image.open(SCENES / f"{raw}.png") as image:
+            save(image.resize((1280, 720), Image.LANCZOS), folder, name)
+    for beak in BEAKS:
+        with Image.open(SCENES / f"finch_{beak}_beak.png") as image:
+            # The finch sits a little left of the middle, with its beak to the left. A square of two thirds of the
+            # height holds the whole bird.
+            side = image.height * 2 // 3
+            middle_x, middle_y = image.width * 47 // 100, image.height // 2
+            square = image.crop((middle_x - side // 2, middle_y - side // 2, middle_x + side // 2, middle_y + side // 2))
+            save(square.resize((480, 480), Image.LANCZOS), "voyage", f"finch-{beak.replace('_', '-')}")
+    for path, folder, name in BOOK:
+        with Image.open(path) as image:
+            save(image, folder, name)
+    for stem, name in VOYAGE_TABS:
+        with Image.open(screenshot(stem)) as image:
+            save(image, "voyage", name)
+
+
+if __name__ == "__main__":
+    main()
