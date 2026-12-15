@@ -1,0 +1,7 @@
+{
+	"species": "minecraft:chicken",
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [{ "type": "peck_back", "damage": 2 }],
+	"mutation_rate": 0
+}

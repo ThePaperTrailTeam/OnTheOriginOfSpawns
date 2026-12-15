@@ -488,7 +488,8 @@ public sealed interface GeneEffect {
 			Map.entry("flee_flight", FleeFlight.CODEC),
 			Map.entry("no_flap", NoFlap.CODEC),
 			Map.entry("glide", Glide.CODEC),
-			Map.entry("roost", Roost.CODEC)
+			Map.entry("roost", Roost.CODEC),
+			Map.entry("peck_back", PeckBack.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8450,6 +8451,26 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "roost";
+		}
+	}
+
+	/**
+	 * When one of the attackers hits the mob in melee, the mob pecks back for the damage, with the chance. Gamecocks:
+	 * 1 with 0.5, 1, and 2 against a fox, a cat, or an ocelot. Game Peck: 2.
+	 */
+	record PeckBack(float damage, float chance, HolderSet<EntityType<?>> attackers) implements GeneEffect {
+		public static final MapCodec<PeckBack> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 40.0F).fieldOf("damage").forGetter(PeckBack::damage),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(PeckBack::chance),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).optionalFieldOf("attackers", HolderSet.direct(
+						net.minecraft.world.entity.EntityTypes.FOX.builtInRegistryHolder(),
+						net.minecraft.world.entity.EntityTypes.CAT.builtInRegistryHolder(),
+						net.minecraft.world.entity.EntityTypes.OCELOT.builtInRegistryHolder())).forGetter(PeckBack::attackers)
+		).apply(instance, PeckBack::new));
+
+		@Override
+		public String type() {
+			return "peck_back";
 		}
 	}
 }

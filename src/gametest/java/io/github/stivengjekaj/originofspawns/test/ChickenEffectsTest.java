@@ -135,4 +135,20 @@ public class ChickenEffectsTest {
 		helper.assertTrue(chicken.getDeltaMovement().horizontalDistance() > 0.2, "by day, it hops down");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aGamecockPecksBackAtAFoxButNotAtAZombie(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Chicken cock = chicken(helper, new BlockPos(2, 1, 2), "test_chicken_peck");
+		var fox = HabitatSocialTest.mob(helper, EntityTypes.FOX, new BlockPos(3, 1, 2));
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(2, 1, 3));
+		float foxHealth = fox.getHealth();
+		float zombieHealth = zombie.getHealth();
+		cock.hurtServer(level, level.damageSources().mobAttack(fox), 1.0F);
+		Chicken second = chicken(helper, new BlockPos(1, 1, 3), "test_chicken_peck");
+		second.hurtServer(level, level.damageSources().mobAttack(zombie), 1.0F);
+		helper.assertValueEqual(fox.getHealth(), foxHealth - 2.0F, "the fox takes 2 damage");
+		helper.assertValueEqual(zombie.getHealth(), zombieHealth, "the zombie takes no peck");
+		helper.succeed();
+	}
 }

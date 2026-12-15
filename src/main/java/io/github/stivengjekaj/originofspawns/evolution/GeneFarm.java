@@ -370,6 +370,14 @@ public final class GeneFarm {
 		}
 		GeneEffects.of(mob).filter(GeneEffect.PanicCall.class::isInstance).map(GeneEffect.PanicCall.class::cast)
 				.findFirst().ifPresent(call -> panicCall(mob, level, call));
+		if (source.getEntity() instanceof net.minecraft.world.entity.LivingEntity attacker && source.getDirectEntity() == attacker) {
+			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+				if (effect instanceof GeneEffect.PeckBack peck && peck.attackers().contains(attacker.getType().builtInRegistryHolder())
+						&& mob.getRandom().nextFloat() < peck.chance()) {
+					attacker.hurtServer(level, level.damageSources().mobAttack(mob), peck.damage());
+				}
+			}
+		}
 		GeneEffects.of(mob).filter(GeneEffect.FleeFlight.class::isInstance).map(GeneEffect.FleeFlight.class::cast)
 				.max(java.util.Comparator.comparingDouble(GeneEffect.FleeFlight::blocks))
 				.ifPresent(flight -> fleeFlight(mob, flight, source.getEntity()));
