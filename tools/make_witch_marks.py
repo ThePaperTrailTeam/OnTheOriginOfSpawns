@@ -427,7 +427,7 @@ def shade_draught():
     # A gray, pale face: the skin of the head and of the nose is pale gray,
     # with darker gray at the edges of the face. The eyes, the brows (row 13),
     # and the mouth stay.
-    pale = Mark("#CACAC4")
+    pale = Mark("#BCBCB6")
     shade = Mark("#8A8A86")
     for x, y, face, col, row in pixels(HEAD, SIDES + ("top",)):
         if (x, y) in EYES:
@@ -772,7 +772,7 @@ WITCH = vanilla("assets/minecraft/textures/entity/witch/witch.png")
 # noise. A flat mark on the robe looks pasted on.
 FOLLOW = {"lingering_brew": 0.7, "strong_brew": 0.7, "rust_brew": 0.6, "wide_splash": 0.6, "mending_hand": 0.5,
           "bog_circle": 0.6, "mudskin": 0.6, "toad_leap": 0.6, "swamp_stride": 0.6, "quick_hand": 0.5,
-          "healing_draught": 0.5, "blood_pact": 0.5}
+          "healing_draught": 0.5, "blood_pact": 0.5, "shade_draught": 0.8}
 
 
 def main():
