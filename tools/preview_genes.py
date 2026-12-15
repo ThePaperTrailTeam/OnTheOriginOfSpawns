@@ -3419,6 +3419,41 @@ add_bred("bat", "assets/minecraft/textures/entity/bat/bat.png", BAT_CUBES, BAT_P
 NOCULL.add("bat")
 
 
+# The parrot, from ParrotModel, standing. It has 5 color variants with one
+# layout. The child parts of the head turn with the head; the previews add
+# their offsets.
+PARROT_FAMILIES = {
+    "mimers": ["creeper_hiss", "far_mimic"], "shouldermates": ["lookout", "feather_fall"],
+    "dancers": ["party_wing", "dance_call"], "brightplumes": ["jungle_jewel", "molt_gift"],
+    "canopyfliers": ["canopy_speed", "cookie_wise"],
+}
+PARROT_PIVOTS = {
+    "body": (0, 16.5, -3, 28.3, 0, 0), "tail": (0, 21.07, 1.16, 58.2, 0, 0),
+    "left_wing": (1.5, 16.94, -2.76, -40, -180, 0), "right_wing": (-1.5, 16.94, -2.76, -40, -180, 0),
+    "head": (0, 15.69, -2.76), "head2": (0, 13.69, -3.76), "beak1": (0, 15.19, -4.26), "beak2": (0, 13.94, -5.21),
+    "feather": (0, 13.54, -2.61, -12.7, 0, 0), "left_leg": (1, 22, -1.05), "right_leg": (-1, 22, -1.05),
+}
+PARROT_CUBES = [
+    ("body", (2, 8), (-1.5, 0, -1.5), (3, 6, 3), False),
+    ("tail", (22, 1), (-1.5, -1, -1), (3, 4, 1), False),
+    ("left_wing", (19, 8), (-0.5, 0, -1.5), (1, 5, 3), False),
+    ("right_wing", (19, 8), (-0.5, 0, -1.5), (1, 5, 3), False),
+    ("head", (2, 2), (-1, -1.5, -1), (2, 3, 2), False),
+    ("head2", (10, 0), (-1, -0.5, -2), (2, 1, 4), False),
+    ("beak1", (11, 7), (-0.5, -1, -0.5), (1, 2, 1), False),
+    ("beak2", (16, 7), (-0.5, 0, -0.5), (1, 2, 1), False),
+    ("feather", (2, 18), (0, -4, -2), (0, 5, 4), False),
+    ("left_leg", (14, 18), (-0.5, 0, -0.5), (1, 2, 1), False),
+    ("right_leg", (14, 18), (-0.5, 0, -0.5), (1, 2, 1), False),
+]
+for name in ("red_blue", "blue", "green", "yellow_blue", "grey"):
+    add_bred("parrot" if name == "red_blue" else "parrot_" + name,
+             "assets/minecraft/textures/entity/parrot/parrot_" + name + ".png", PARROT_CUBES, PARROT_PIVOTS,
+             (8, -10, 16, 16), ((18, 18), (0, 17)), PARROT_FAMILIES, wild_extra(PARROT_FAMILIES),
+             [(-35, 15), (145, 20), (-90, 5)])
+    NOCULL.add("parrot" if name == "red_blue" else "parrot_" + name)
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
