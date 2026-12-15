@@ -9,6 +9,7 @@ import java.util.Optional;
 
 import javax.imageio.ImageIO;
 
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.export.ChangeScore;
 import io.github.stivengjekaj.originofspawns.export.ExportData;
 import io.github.stivengjekaj.originofspawns.export.ExportHistory;
@@ -116,4 +117,56 @@ public class ExportTest {
 		WorldExport.resetCooldown(server);
 		helper.succeed();
 	}
+
+	@GameTest
+	public void theSnapshotOfABigWorldTakesLittleTimeOnTheServerThread(GameTestHelper helper) {
+		// A big world: each species with genes has a pool in each category and in 5 local pools, with 100 daily
+		// samples and 30 samples of one in 7 days before them.
+		var server = helper.getLevel().getServer();
+		var genes = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		ExportHistory history = new ExportHistory();
+		long today = 400;
+		int lines = 0;
+		java.util.Random random = new java.util.Random(7);
+		for (var type : net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE) {
+			var table = io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(genes, type);
+			if (table.isEmpty()) {
+				continue;
+			}
+			var species = net.minecraft.world.entity.EntityType.getKey(type);
+			List<String> places = new java.util.ArrayList<>();
+			for (BiomeCategory category : BiomeCategory.values()) {
+				places.add(category.getSerializedName());
+			}
+			for (int i = 0; i < 5; i++) {
+				places.add("local:" + (9000 + i));
+			}
+			for (String place : places) {
+				lines++;
+				for (long day = 0; day <= today; day++) {
+					if (!ExportHistory.keeps(day, today, day == 0)) {
+						continue;
+					}
+					Map<Identifier, Float> frequencies = new java.util.HashMap<>();
+					for (var gene : table) {
+						frequencies.put(gene.getKey().identifier(), random.nextFloat());
+					}
+					history.sample(species, place, BiomeCategory.TEMPERATE, frequencies, day);
+				}
+			}
+		}
+		ExportData.snapshot(server, history, today);
+		long start = System.nanoTime();
+		ExportData.Snapshot snapshot = ExportData.snapshot(server, history, today);
+		long millis = (System.nanoTime() - start) / 1_000_000L;
+		long buildStart = System.nanoTime();
+		ExportData data = snapshot.build();
+		long buildMillis = (System.nanoTime() - buildStart) / 1_000_000L;
+		io.github.stivengjekaj.originofspawns.OriginOfSpawns.LOGGER.info(
+				"The export of {} lines took {} ms on the server thread and {} ms on the worker", lines, millis, buildMillis);
+		helper.assertTrue(data.species().size() > 50, "the big world has many species: " + data.species().size());
+		helper.assertTrue(millis < 50, "the snapshot of " + lines + " lines takes " + millis + " ms, more than 50 ms");
+		helper.succeed();
+	}
+
 }

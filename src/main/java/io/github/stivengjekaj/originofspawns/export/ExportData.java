@@ -65,6 +65,32 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		long today = Evolution.today(server);
 		ExportHistory history = ExportHistory.get(server);
 		history.record(server, today);
+		return of(server, history, today);
+	}
+
+	/**
+	 * Makes the data of the world from a history. A test gives a large history of its own to measure the time.
+	 */
+	public static ExportData of(MinecraftServer server, ExportHistory history, long today) {
+		return snapshot(server, history, today).build();
+	}
+
+	/**
+	 * Takes the parts of the world that the export needs, on the server thread. The rest of the work reads only the
+	 * snapshot and the registries, so the worker thread does it.
+	 */
+	public static Snapshot snapshot(MinecraftServer server) {
+		long today = Evolution.today(server);
+		ExportHistory history = ExportHistory.get(server);
+		history.record(server, today);
+		return snapshot(server, history, today);
+	}
+
+	/**
+	 * Takes the snapshot with a history. A test gives a large history of its own to measure the time.
+	 */
+	public static Snapshot snapshot(MinecraftServer server, ExportHistory history, long today) {
+		ExportHistory copy = history.copy();
 		boolean names = server.overworld().getGameRules().get(ModGameRules.NAMES_IN_EXPORT);
 		Set<String> playerNames = new java.util.HashSet<>();
 		server.getPlayerList().getPlayers().forEach(player -> playerNames.add(player.getGameProfile().name()));
@@ -75,15 +101,48 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		json.addProperty("version", net.fabricmc.loader.api.FabricLoader.getInstance()
 				.getModContainer(io.github.stivengjekaj.originofspawns.OriginOfSpawns.MOD_ID)
 				.map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("?"));
-		json.addProperty("firstDay", history.firstDay());
-		json.add("meter", meter(server, history));
-		List<SpeciesEntry> entries = new ArrayList<>();
-		json.add("species", species(server, history, today, entries));
+		json.addProperty("firstDay", copy.firstDay());
+		json.add("meter", meter(server, copy));
 		json.add("events", events(server, names, playerNames));
-		json.add("races", races(history));
+		json.add("races", races(copy));
 		json.add("bosses", bosses(server));
-		entries.sort(Comparator.comparing(SpeciesEntry::score).reversed().thenComparing(SpeciesEntry::name));
-		return new ExportData(world, today, json, List.copyOf(entries));
+		Map<String, String> localNames = new HashMap<>();
+		Map<Identifier, Map<String, Long>> splitDays = new HashMap<>();
+		for (ExportHistory.Line line : copy.lines()) {
+			if (line.place().startsWith("local:")) {
+				localNames.computeIfAbsent(line.place(), place -> placeName(line, server));
+			}
+			splitDays.computeIfAbsent(line.species(), id -> {
+				Map<String, Long> days = new HashMap<>();
+				for (BiomeCategory one : BiomeCategory.values()) {
+					SplitDays.get(server).days(id, one).forEach((key, day) -> days.merge(key, day, Math::min));
+				}
+				return days;
+			});
+		}
+		return new Snapshot(world, today, json, copy, Map.copyOf(localNames), Map.copyOf(splitDays),
+				server.registryAccess());
+	}
+
+	/**
+	 * The parts of the world that the export needs. The worker thread builds the data from it.
+	 *
+	 * @param json the data with no species yet
+	 * @param localNames the name of each local pool in the history, by its place
+	 * @param splitDays the first day of each family of each species in the history
+	 */
+	public record Snapshot(String world, long today, JsonObject json, ExportHistory history,
+			Map<String, String> localNames, Map<Identifier, Map<String, Long>> splitDays,
+			net.minecraft.core.RegistryAccess access) {
+		/**
+		 * Builds the data: the species, the pools, and the families. It reads no world data.
+		 */
+		public ExportData build() {
+			List<SpeciesEntry> entries = new ArrayList<>();
+			json.add("species", species(this, entries));
+			entries.sort(Comparator.comparing(SpeciesEntry::score).reversed().thenComparing(SpeciesEntry::name));
+			return new ExportData(world, today, json, List.copyOf(entries));
+		}
 	}
 
 	private static String text(Component component) {
@@ -122,9 +181,9 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		return text(Extinction.biomes(line.category()));
 	}
 
-	private static JsonArray species(MinecraftServer server, ExportHistory history, long today,
-			List<SpeciesEntry> entries) {
-		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
+	private static JsonArray species(Snapshot snapshot, List<SpeciesEntry> entries) {
+		ExportHistory history = snapshot.history();
+		Registry<Gene> genes = snapshot.access().lookupOrThrow(ModRegistries.GENE);
 		JsonArray all = new JsonArray();
 		Map<Identifier, List<ExportHistory.Line>> bySpecies = new LinkedHashMap<>();
 		history.lines().stream().sorted(Comparator.comparing(line -> line.species().toString()))
@@ -155,7 +214,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 					best = score;
 					main = line;
 				}
-				pools.add(pool(line, samples, table, score, genes, server));
+				pools.add(pool(line, samples, table, score, snapshot));
 			}
 			if (main == null) {
 				continue;
@@ -183,7 +242,7 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 			one.addProperty("mainGene", geneText);
 			one.addProperty("mainFamily", familyText);
 			one.add("pools", pools);
-			one.add("families", families(server, id, type.get(), main.category()));
+			one.add("families", families(snapshot, id, type.get()));
 			all.add(one);
 		}
 		return all;
@@ -221,11 +280,12 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 	}
 
 	private static JsonObject pool(ExportHistory.Line line, java.util.TreeMap<Long, Map<Identifier, Float>> samples,
-			List<Identifier> table, float score, Registry<Gene> genes, MinecraftServer server) {
+			List<Identifier> table, float score, Snapshot snapshot) {
 		JsonObject pool = new JsonObject();
 		pool.addProperty("place", line.place());
 		pool.addProperty("category", line.category().getSerializedName());
-		pool.addProperty("name", placeName(line, server));
+		pool.addProperty("name", line.place().startsWith("local:") ? snapshot.localNames().get(line.place())
+				: placeName(line, null));
 		pool.addProperty("score", Math.round(score * 10.0F) / 10.0F);
 		JsonArray days = new JsonArray();
 		samples.keySet().forEach(days::add);
@@ -249,13 +309,10 @@ public record ExportData(String world, long today, JsonObject json, List<Species
 		return pool;
 	}
 
-	private static JsonArray families(MinecraftServer server, Identifier id, EntityType<?> type, BiomeCategory category) {
-		Map<String, Long> days = new HashMap<>();
-		for (BiomeCategory one : BiomeCategory.values()) {
-			SplitDays.get(server).days(id, one).forEach((key, day) -> days.merge(key, day, Math::min));
-		}
+	private static JsonArray families(Snapshot snapshot, Identifier id, EntityType<?> type) {
+		Map<String, Long> days = snapshot.splitDays().getOrDefault(id, Map.of());
 		JsonArray families = new JsonArray();
-		for (FamilyCatalog.Entry entry : FamilyCatalog.of(server.registryAccess(), type)) {
+		for (FamilyCatalog.Entry entry : FamilyCatalog.of(snapshot.access(), type)) {
 			if (entry.kind() == FamilyResult.Kind.NEUTRAL || !entry.key().startsWith("family.originofspawns.")) {
 				continue;
 			}

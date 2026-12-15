@@ -68,6 +68,13 @@ public final class ExportHistory extends SavedData {
 	}
 
 	/**
+	 * Returns a copy that the worker thread of the export can read while the server changes this history.
+	 */
+	public ExportHistory copy() {
+		return new ExportHistory(List.copyOf(lines.values()), List.copyOf(races.values()), meter, firstDay);
+	}
+
+	/**
 	 * One arms race, with the lead of each day.
 	 */
 	public record Race(Identifier killer, Identifier prey, BiomeCategory category, long start, long end,

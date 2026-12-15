@@ -74,15 +74,16 @@ public final class WorldExport {
 			}
 			LAST.put(server, now);
 		}
-		ExportData data = ExportData.of(server);
-		Path folder = folder(data.world());
-		CompletableFuture.runAsync(() -> write(data, folder), net.minecraft.util.Util.ioPool())
+		// The server thread takes only a snapshot. The worker builds the data and writes the files.
+		ExportData.Snapshot snapshot = ExportData.snapshot(server);
+		Path folder = folder(snapshot.world());
+		CompletableFuture.runAsync(() -> write(snapshot.build(), folder), net.minecraft.util.Util.ioPool())
 				.whenComplete((ignored, error) -> server.execute(() -> {
 					if (error != null) {
 						OriginOfSpawns.LOGGER.error("The export failed", error);
 						reply.accept(Component.translatable("message.originofspawns.export.failed"));
 					} else {
-						reply.accept(done(folder, data.world()));
+						reply.accept(done(folder, snapshot.world()));
 					}
 				}));
 		return Result.STARTED;
