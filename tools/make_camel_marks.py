@@ -206,12 +206,13 @@ def broad_saddle():
     # hair under its low edge is flat and darker, so that it reads on the
     # light coat.
     pale = Mark(WORN, alpha=200)
-    rim = Mark(DEEP, alpha=120)
+    rim = Mark(DEEP, alpha=190)
     cells = [p for c in range(9, 18) for r in range(3) for p in flank(c, r)]
     put(pale, cells)
     near = [p for c in range(8, 19) for r in range(4) for p in flank(c, r)]
     edge = soft(pale, near, 110, 3301, 65)
-    put(rim, [p for c in range(10, 17) for p in flank(c, 3) if noise100(*p, 3302) < 60])
+    put(rim, [p for c in range(9, 18) for p in flank(c, 3) if noise100(*p, 3302) < 85])
+    put(rim, [p for c in (8, 18) for r in range(4) for p in flank(c, r) if noise100(*p, 3303) < 55])
     return [pale, edge, rim]
 
 
