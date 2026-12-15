@@ -283,6 +283,23 @@ public class NotebookClientTest implements FabricClientGameTest {
 		data.notes = new PlayerEvolution.Notes(Map.of(Records.INSTINCT, 0L, Records.VARIATION_UNDER_NATURE, 2L,
 				Records.STRUGGLE_FOR_EXISTENCE, 3L, Records.LAWS_OF_VARIATION, 14L, Records.MUTUAL_AFFINITIES, 20L), observed);
 		data.save(player);
+		var lineages = io.github.stivengjekaj.originofspawns.player.PlayerLineages.get(server);
+		if (lineages.linesOf(player.getUUID()).isEmpty()) {
+			// Lineage mode with 3 generations: 2 deaths with 4 perks, then 2 perks.
+			lineages.setMode(io.github.stivengjekaj.originofspawns.player.PlayerLineages.Mode.ON);
+			lineages.current(player.getUUID(), 4L);
+			PlayerEvolution lined = PlayerEvolution.of(player);
+			lined.openSlots = 5;
+			List<String> perks = List.of("thick_hide", "hollow_bones", "night_eyes", "heat_sink");
+			for (int i = 0; i < perks.size(); i++) {
+				lined.slots.set(i, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id(perks.get(i))), 0L));
+			}
+			lined.save(player);
+			for (int i = 0; i < 2; i++) {
+				io.github.stivengjekaj.originofspawns.player.Offspring.onDeath(player,
+						server.overworld().damageSources().fall(), lineages);
+			}
+		}
 	}
 
 	private static NotebookScreen book(net.minecraft.client.Minecraft client) {
@@ -394,6 +411,21 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book.show(NotebookScreen.Chapter.LINEAGE);
 		});
 		shoot(context, "book_lineage" + suffix);
+		context.runOnClient(client -> {
+			NotebookScreen book = book(client);
+			if (!book.breedingTabs().contains(NotebookScreen.BreedingTab.FAMILY_TREE)
+					|| book.familyTree().lines().getFirst().generations().size() != 3) {
+				throw new AssertionError("the Family Tree tab does not show the 3 generations");
+			}
+			book.showBreeding(NotebookScreen.BreedingTab.FAMILY_TREE);
+		});
+		shoot(context, "book_breeding_family_tree" + suffix);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.FamilyTreeBookPages.select(0);
+			book(client).rebuild();
+		});
+		shoot(context, "book_breeding_family_tree_first" + suffix);
+		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.FamilyTreeBookPages.select(-1));
 		context.runOnClient(client -> {
 			NotebookScreen book = book(client);
 			io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0);
