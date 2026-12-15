@@ -185,7 +185,8 @@ The finch has a beak pool, not genes and families. See
 - Each fossil that the player picks up adds a point to the chart of its
   species page: the family of the fossil at its day. The chart of change over
   time thus gets points from before the player came.
-- A sequenced fossil adds its genes to the gene pages as "seen".
+- A sequenced fossil gives what a sight of the mob gives, and its genes
+  become "known". See [sequencer.md](../blocks/sequencer.md).
 - A lost fossil adds a line to the species page: "A lost family: Stalkers of
   the hot biomes, last seen on day 34."
 
