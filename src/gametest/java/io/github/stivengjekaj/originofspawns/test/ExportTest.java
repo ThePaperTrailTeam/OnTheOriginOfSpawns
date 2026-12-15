@@ -283,6 +283,7 @@ public class ExportTest {
 		helper.assertTrue(category, "the hot beak pool is in the data");
 		helper.assertTrue(isleTab, "the isle pool is in the data as Isle 1, cactus");
 		ExportData.SpeciesEntry entry = data.species().getFirst();
+		helper.assertValueEqual(entry.name(), "Finches", "the plural of the finch");
 		helper.assertValueEqual(entry.mainGene(), "Cactus Beak, 70%", "the poster shows the beak with the most rise");
 		helper.assertValueEqual(entry.mainFamily(), "", "a beak is in no family");
 		helper.succeed();
