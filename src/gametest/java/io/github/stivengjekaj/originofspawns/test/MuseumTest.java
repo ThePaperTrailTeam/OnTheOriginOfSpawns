@@ -20,8 +20,8 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
 /**
- * Checks the museum: it is in the plains, savanna, and taiga villages at about one village in eight, and its template has
- * 11 cases, 2 of them for fossils of the record, the lectern, and the storage chest.
+ * Checks the museum: it is in each village type at about one village in eight. The hall has 11 cases and the compact
+ * form of desert and snowy villages has 6, 2 of them for fossils of the record, with the lectern and the storage chest.
  */
 public class MuseumTest {
 	private static final int VILLAGES = 150;
@@ -29,8 +29,7 @@ public class MuseumTest {
 	@GameTest(maxTicks = 400)
 	public void aboutOneVillageInEightHasAMuseum(GameTestHelper helper) {
 		List<String> rates = new ArrayList<>();
-		// The museum does not fit in the streets of a desert or a snowy village. The report to the lead says so.
-		for (String type : List.of("plains", "savanna", "taiga")) {
+		for (String type : Studies.TYPES) {
 			int villages = 0;
 			int museums = 0;
 			for (int i = 0; villages < VILLAGES && i < VILLAGES * 3; i++) {
@@ -58,9 +57,15 @@ public class MuseumTest {
 
 	@GameTest(maxTicks = 100)
 	public void theMuseumHasItsCasesItsLecternAndItsChest(GameTestHelper helper) {
+		check(helper, "plains", 11, -2000);
+		check(helper, "desert", 6, -2100);
+		helper.succeed();
+	}
+
+	private static void check(GameTestHelper helper, String type, int expectedCases, int offset) {
 		var level = helper.getLevel();
-		var template = level.getStructureTemplateManager().getOrCreate(Museums.template("plains"));
-		BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(0, 0, -2000);
+		var template = level.getStructureTemplateManager().getOrCreate(Museums.template(type));
+		BlockPos origin = helper.absolutePos(BlockPos.ZERO).offset(0, 0, offset);
 		template.placeInWorld(level, origin, origin, new StructurePlaceSettings(), level.getRandom(), 2);
 		int cases = 0;
 		int marked = 0;
@@ -84,10 +89,9 @@ public class MuseumTest {
 				lecterns++;
 			}
 		}
-		helper.assertValueEqual(cases, 11, "10 cases and the case of the curator");
-		helper.assertValueEqual(marked, 2, "2 cases for fossils of the record");
-		helper.assertValueEqual(chests, 1, "one storage chest");
-		helper.assertValueEqual(lecterns, 1, "a lectern with a book");
-		helper.succeed();
+		helper.assertValueEqual(cases, expectedCases, type + ": the cases and the case of the curator");
+		helper.assertValueEqual(marked, 2, type + ": 2 cases for fossils of the record");
+		helper.assertValueEqual(chests, 1, type + ": one storage chest");
+		helper.assertValueEqual(lecterns, 1, type + ": a lectern with a book");
 	}
 }

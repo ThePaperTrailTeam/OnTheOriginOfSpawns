@@ -24,11 +24,11 @@ import net.minecraft.world.level.levelgen.structure.pools.StructureTemplatePool;
 public final class Museums {
 	/**
 	 * The chance that one pick from the house pool of each type is the museum. MuseumTest measures the rate with the
-	 * real village generator. The museum of 15 x 14 blocks does not fit in the streets of a desert or a snowy village:
-	 * 0 of 150 villages, also with a weight of 30%.
+	 * real village generator. Desert and snowy villages have the compact form of 11 x 11 blocks, because the hall of
+	 * 15 x 14 blocks does not fit in their streets.
 	 */
 	private static final Map<String, Double> CHANCE_FOR_EACH_PICK = Map.of(
-			"plains", 0.09, "desert", 0.3, "savanna", 0.085, "snowy", 0.12, "taiga", 0.075);
+			"plains", 0.09, "desert", 0.075, "savanna", 0.085, "snowy", 0.026, "taiga", 0.075);
 
 	private Museums() {
 	}

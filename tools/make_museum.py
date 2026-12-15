@@ -4,7 +4,9 @@ file with a jigsaw block that fits the vanilla house pools.
 Usage: python3 tools/make_museum.py
 
 The script writes data/originofspawns/structure/village/<type>/houses/
-<type>_museum.nbt for plains, desert, savanna, snowy, and taiga.
+<type>_museum.nbt for plains, desert, savanna, snowy, and taiga. Desert and
+snowy villages get the compact form of 11 x 11 blocks, because the hall
+does not fit in their streets.
 
 The museum is a hall of 15 x 12 blocks with a ceiling 6 blocks high, as
 design/structures/museum.md shows. The front with the doorway looks to
@@ -63,21 +65,17 @@ FILLED = {(2, 2), (7, 6)}
 STYLES = {
     "plains": {"base": "stone_bricks", "upper": "dark_oak_planks", "floor": "polished_andesite", "wood": "dark_oak",
                "column": "stone_bricks", "stairs": "stone_brick_stairs"},
-    "desert": {"base": "cut_sandstone", "upper": "smooth_sandstone", "floor": "smooth_sandstone", "wood": "jungle",
-               "column": "cut_sandstone", "stairs": "sandstone_stairs", "roof_stairs": "smooth_sandstone_stairs",
-               "roof_slab": "cut_sandstone_slab", "roof_block": "cut_sandstone"},
     "savanna": {"base": "stone_bricks", "upper": "acacia_planks", "floor": "polished_andesite", "wood": "acacia",
                 "column": "stone_bricks", "stairs": "stone_brick_stairs"},
-    "snowy": {"base": "stone_bricks", "upper": "spruce_planks", "floor": "polished_diorite", "wood": "spruce",
-              "column": "stone_bricks", "stairs": "stone_brick_stairs"},
     "taiga": {"base": "cobblestone", "upper": "spruce_planks", "floor": "spruce_planks", "wood": "spruce",
               "column": "cobblestone", "stairs": "cobblestone_stairs"},
 }
 
 
 class House:
-    def __init__(self):
+    def __init__(self, size=None):
         self.blocks = {}
+        self.size = size or SIZE
 
     def set(self, x, y, z, block, nbt=None, **props):
         name = block if ":" in block else "minecraft:" + block
@@ -107,7 +105,7 @@ class House:
             if nbt:
                 block["nbt"] = nbt
             blocks.append(block)
-        return {"size": [nbt_io.Int(v) for v in SIZE], "entities": [], "blocks": blocks, "palette": palette,
+        return {"size": [nbt_io.Int(v) for v in self.size], "entities": [], "blocks": blocks, "palette": palette,
                 "DataVersion": nbt_io.Int(DATA_VERSION)}
 
 
@@ -239,6 +237,108 @@ def street(house, style):
         "final_state": "minecraft:structure_void"})
 
 
+# The compact form of desert and snowy villages: 11 x 11 blocks with the stair, 7 high. A row of the design is an x,
+# from the back wall at x 11 to the front wall at x 2. The stair is at x 1, and the jigsaw at x 0.
+COMPACT_SIZE = (12, 7, 11)
+COMPACT_FRONT, COMPACT_BACK = 2, 11
+COMPACT_CEILING = 5
+COMPACT_PLAN = [
+    "SSSSSSSSSSS",
+    "S.D.D.D..cS",
+    "S.........S",
+    "S.......k.S",
+    "S.......l.S",
+    "S.D.......S",
+    "S.........S",
+    "S.D.......S",
+    "S.........S",
+    "SSSSSoSSSSS",
+]
+COMPACT_DOOR_Z = 5
+COMPACT_FILLED = {(1, 2), (5, 2)}
+
+COMPACT_STYLES = {
+    "desert": {"base": "cut_sandstone", "base_rows": 1, "upper": "smooth_sandstone", "corner": "chiseled_sandstone",
+               "floor": "smooth_sandstone", "roof": "cut_sandstone", "border": "smooth_sandstone_slab",
+               "door": None, "lintel": "cut_sandstone", "stairs": "sandstone_stairs", "path": "smooth_sandstone"},
+    "snowy": {"base": "stone_bricks", "base_rows": 2, "upper": "spruce_planks", "corner": "stripped_spruce_log",
+              "floor": "polished_diorite", "roof": "spruce_planks", "border": "spruce_slab",
+              "door": "spruce_door", "lintel": None, "stairs": "stone_brick_stairs", "path": "snow_block"},
+}
+
+
+def compact(kind):
+    style = COMPACT_STYLES[kind]
+    house = House(COMPACT_SIZE)
+    depth = len(COMPACT_PLAN)
+    width = len(COMPACT_PLAN[0])
+    for row in range(depth):
+        x = COMPACT_BACK - row
+        for z in range(width):
+            mark = COMPACT_PLAN[row][z]
+            house.set(x, 0, z, style["floor"])
+            for y in range(1, COMPACT_CEILING + 1):
+                if mark in ("S", "o"):
+                    corner = row in (0, depth - 1) and z in (0, width - 1)
+                    if corner:
+                        house.set(x, y, z, style["corner"], **({"axis": "y"} if style["corner"].endswith("_log") else {}))
+                    else:
+                        house.set(x, y, z, style["base"] if y <= style["base_rows"] else style["upper"])
+                else:
+                    house.set(x, y, z, "air")
+            # The flat roof, with a border of slabs on the walls.
+            edge = row in (0, depth - 1) or z in (0, width - 1)
+            if edge:
+                house.set(x, COMPACT_CEILING + 1, z, style["border"], type="bottom", waterlogged="false")
+            else:
+                house.set(x, COMPACT_CEILING + 1, z, style["roof"])
+            if mark in ("D", "k"):
+                nbt = {"id": CASE}
+                if (row, z) in COMPACT_FILLED:
+                    nbt["FillFromRecord"] = nbt_io.Byte(1)
+                house.set(x, 1, z, CASE, nbt=nbt, facing="west", filled="false", kind="none")
+            elif mark == "l":
+                house.set(x, 1, z, "lectern", facing="west", has_book="true", powered="false",
+                          nbt={"id": "minecraft:lectern", "Book": {"id": "minecraft:book", "count": nbt_io.Int(1)},
+                               "Page": nbt_io.Int(0)})
+            elif mark == "c":
+                house.set(x, 1, z, "chest", facing="west", type="single", waterlogged="false",
+                          nbt={"id": "minecraft:chest", "LootTable": LOOT_TABLE})
+    # The door in the middle of the front wall.
+    front = COMPACT_FRONT
+    if style["door"] is None:
+        house.set(front, 1, COMPACT_DOOR_Z, "air")
+        house.set(front, 2, COMPACT_DOOR_Z, "air")
+        house.set(front, 3, COMPACT_DOOR_Z, style["lintel"])
+    else:
+        house.set(front, 1, COMPACT_DOOR_Z, style["door"], facing="east", half="lower", hinge="left", open="false",
+                  powered="false")
+        house.set(front, 2, COMPACT_DOOR_Z, style["door"], facing="east", half="upper", hinge="left", open="false",
+                  powered="false")
+    # 2 windows on each side of the door, and 2 in each side wall.
+    for z in (2, 3, 7, 8):
+        for y in (2, 3):
+            house.set(front, y, z, "glass_pane", north="true", south="true", east="false", west="false",
+                      waterlogged="false")
+    for x in (COMPACT_BACK - 3, COMPACT_BACK - 6):
+        for z in (0, width - 1):
+            for y in (2, 3):
+                house.set(x, y, z, "glass_pane", east="true", west="true", north="false", south="false",
+                          waterlogged="false")
+    # 2 lanterns that hang from chains.
+    for x, z in ((COMPACT_BACK - 3, 4), (COMPACT_BACK - 6, 6)):
+        house.set(x, COMPACT_CEILING, z, "iron_chain", axis="y", waterlogged="false")
+        house.set(x, COMPACT_CEILING - 1, z, "lantern", hanging="true", waterlogged="false")
+    # The stair to the street, and the jigsaw.
+    house.set(0, 0, COMPACT_DOOR_Z, style["path"])
+    house.set(1, 0, COMPACT_DOOR_Z, style["stairs"], facing="east", half="bottom", shape="straight", waterlogged="false")
+    house.set(0, 1, COMPACT_DOOR_Z, "jigsaw", orientation="west_up", nbt={
+        "id": "minecraft:jigsaw", "joint": "aligned", "name": "minecraft:building_entrance",
+        "pool": "minecraft:empty", "target": "minecraft:building_entrance",
+        "final_state": "minecraft:structure_void"})
+    return house
+
+
 def museum(kind):
     style = STYLES[kind]
     house = House()
@@ -253,7 +353,8 @@ def write_all():
     for kind in TYPES:
         folder = os.path.join(DATA, kind, "houses")
         os.makedirs(folder, exist_ok=True)
-        nbt_io.write(os.path.join(folder, f"{kind}_museum.nbt"), museum(kind).structure())
+        house = compact(kind) if kind in COMPACT_STYLES else museum(kind)
+        nbt_io.write(os.path.join(folder, f"{kind}_museum.nbt"), house.structure())
     print(f"wrote {len(TYPES)} museums")
 
 
