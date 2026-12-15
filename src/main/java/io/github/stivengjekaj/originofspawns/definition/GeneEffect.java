@@ -641,6 +641,7 @@ public sealed interface GeneEffect {
 			Map.entry("mimic_range", MimicRange.CODEC),
 			Map.entry("hiss_warning", HissWarning.CODEC),
 			Map.entry("cure_parasite", CureParasite.CODEC),
+			Map.entry("flee_from", FleeFrom.CODEC),
 			Map.entry("shoulder_guard", ShoulderGuard.CODEC),
 			Map.entry("shoulder_glow", ShoulderGlow.CODEC),
 			Map.entry("feather_fall", FeatherFall.CODEC),
@@ -11457,6 +11458,23 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "mimic_range";
+		}
+	}
+
+	/**
+	 * The mob moves away from the nearest mob of the list in the radius, as a phantom keeps away from a cat. Phantom
+	 * Wing of the bat: cats in 6 blocks.
+	 */
+	record FleeFrom(HolderSet<EntityType<?>> mobs, float radius, float speed) implements GeneEffect {
+		public static final MapCodec<FleeFrom> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(FleeFrom::mobs),
+				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 6.0F).forGetter(FleeFrom::radius),
+				Codec.floatRange(0.05F, 2.0F).optionalFieldOf("speed", 0.3F).forGetter(FleeFrom::speed)
+		).apply(instance, FleeFrom::new));
+
+		@Override
+		public String type() {
+			return "flee_from";
 		}
 	}
 

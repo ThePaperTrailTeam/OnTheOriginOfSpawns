@@ -53,4 +53,15 @@ public class ParasiteKindsTest {
 				"the cure gives the allay its speed back");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aBatWithPhantomWingKeepsAwayFromACat(GameTestHelper helper) {
+		var bat = mob(helper, EntityTypes.BAT, new Vec3(3.5, 2.0, 2.5));
+		var cat = mob(helper, EntityTypes.CAT, new Vec3(1.5, 1.0, 2.5));
+		bat.setDeltaMovement(Vec3.ZERO);
+		var flee = new GeneEffect.FleeFrom(HolderSet.direct(EntityTypes.CAT.builtInRegistryHolder()), 6.0F, 0.3F);
+		helper.assertValueEqual(GeneBehaviors.fleeFrom(bat, helper.getLevel(), flee), cat, "the bat sees the cat");
+		helper.assertTrue(bat.getDeltaMovement().x > 0.0, "the bat moves away from the cat: " + bat.getDeltaMovement());
+		helper.succeed();
+	}
 }

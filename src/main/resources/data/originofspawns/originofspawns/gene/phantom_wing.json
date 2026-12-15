@@ -16,6 +16,11 @@
 	],
 	"downsides": [
 		{
+			"type": "flee_from",
+			"mobs": ["minecraft:cat", "minecraft:ocelot"],
+			"radius": 6
+		},
+		{
 			"type": "attribute",
 			"attribute": "minecraft:max_health",
 			"amount": -0.1,

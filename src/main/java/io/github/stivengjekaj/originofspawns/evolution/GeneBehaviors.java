@@ -588,6 +588,7 @@ public final class GeneBehaviors {
 				case GeneEffect.Lure lure -> lure(mob, level, lure);
 				case GeneEffect.HarmWhen harm when now % Math.max(1, Math.round(harm.intervalSeconds() * 20.0F)) < TICK_INTERVAL
 						&& GeneCombat.test(mob, harm.when()) -> mob.hurtServer(level, level.damageSources().dryOut(), harm.amount());
+				case GeneEffect.FleeFrom flee -> fleeFrom(mob, level, flee);
 				case GeneEffect.CureParasite cure when now % Math.max(1, Math.round(cure.intervalSeconds() * 20.0F)) < TICK_INTERVAL ->
 						Parasites.cureNear(mob, level, cure.radius());
 				case GeneEffect.ScavengeTridents scavenge when mob.getMainHandItem().isEmpty() ->
@@ -3543,5 +3544,23 @@ public final class GeneBehaviors {
 	public static double steadyFuse(net.minecraft.world.entity.Mob mob) {
 		return GeneEffects.of(mob).filter(GeneEffect.SteadyFuse.class::isInstance)
 				.mapToDouble(effect -> ((GeneEffect.SteadyFuse) effect).multiplier()).max().orElse(1.0);
+	}
+
+	/**
+	 * Moves the mob away from the nearest mob of the list in the radius.
+	 *
+	 * @return the mob that it moves away from, or null
+	 */
+	public static Mob fleeFrom(Mob mob, ServerLevel level, GeneEffect.FleeFrom flee) {
+		Mob threat = level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(flee.radius()),
+				other -> other.isAlive() && flee.mobs().contains(other.getType().builtInRegistryHolder())).stream()
+				.min(java.util.Comparator.comparingDouble(other -> other.distanceToSqr(mob))).orElse(null);
+		if (threat != null) {
+			net.minecraft.world.phys.Vec3 away = mob.position().subtract(threat.position());
+			away = away.lengthSqr() < 1.0E-4 ? new net.minecraft.world.phys.Vec3(1.0, 0.0, 0.0) : away.normalize();
+			mob.setDeltaMovement(mob.getDeltaMovement().add(away.scale(flee.speed())));
+			mob.needsSync = true;
+		}
+		return threat;
 	}
 }

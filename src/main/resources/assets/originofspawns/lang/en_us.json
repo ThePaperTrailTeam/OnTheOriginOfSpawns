@@ -7297,6 +7297,7 @@
 	"screen.originofspawns.notebook.pedigree.note.steady": "The trait holds, but it does not spread. I must choose the parents with more care.",
 	"screen.originofspawns.notebook.pedigree.note.falling": "The trait fades. The wild blood pulls the line back.",
 	"message.originofspawns.pedigree.new_line": "A new line starts: the %s line.",
+	"gene_effect.flee_from": "Keeps away from %1$s in %2$s blocks",
 	"gene_effect.cure_parasite": "Cures the parasite of a mob of another kind in %1$s blocks, each %2$ss",
 	"gene_effect.acceleration": "A rider needs %1$ss to reach full speed",
 	"gene_effect.action.charge": "a charge",
