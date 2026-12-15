@@ -1214,6 +1214,25 @@ wither and on its skulls. The entity tag `#originofspawns:wither_command`
 holds the mobs of the Bone Command gene. The gene marks of a wither go on its
 normal and its blue texture, and the wither armor draws over them.
 
+These types act on a warden.
+
+| Type | Fields (default) | Effect |
+|---|---|---|
+| `listen_range` | `blocks` | The mob hears vibrations in this many blocks. Vanilla is 16. The largest range counts |
+| `deep_hearing` | `sneak_radius` (`4`) | Wool does not stop the vibrations that the mob hears. The mob also hears a player that sneaks and moves in the radius |
+| `dig_delay` | `seconds` | The mob digs back into the ground after this many seconds with no sound. Vanilla is 60 |
+| `sniff` | `rate` (`1`), `range` (`1`) | The mob sniffs this many times as often, and its sniff angers it at a target in this many times the vanilla 6 blocks |
+| `trail_scent` | `seconds` (`30`) | When the mob loses its target, it walks to the last place where the target stood. It keeps that place for the seconds |
+| `sonic_boom` | `damage` (`0`), `rate` (`1`), `width` (`0`) | A damage above 0 replaces the vanilla 10 damage of the sonic boom. The boom comes this many times as often. A width above 0 makes the boom also hit each other player in a line of this width |
+| `darkness_pulse` | `radius` (`0`), `interval_seconds` (`0`) | The Darkness of the mob reaches this many blocks, and it comes each interval. 0 keeps the vanilla 20 blocks and 6 seconds |
+| `sculk_bloom` | `radius` (`8`), `shrieker_seconds` (`60`) | Each second, the block under the mob turns to sculk when it is in the block tag `#originofspawns:sculk_bloom_blocks`. Each interval, a sculk shrieker that cannot summon grows in the radius. Both follow the mob griefing rule |
+| `burrow_ambush` | `seconds` (`10`), `radius` (`2`) | When the target of the mob is out of reach for the seconds, the mob digs and comes up in the radius of the target. A target is out of reach when it is more than 3 blocks away and the mob has no full path to it |
+
+The `shield_break` and `armor_break` types also act on the melee hits of a
+warden. A gene visual can have a `glow_mask` texture. The vanilla glow of
+the pulsating spots of a warden does not show on the pixels of the mask that
+have an alpha above 0.
+
 #### Villagers
 
 These types act on a villager. Some also act on other mobs.
@@ -1356,6 +1375,7 @@ A resource pack can change the look of any gene.
 | `region_map` | `originofspawns:textures/region/humanoid.png` | The map that labels the pixels of the mob texture |
 | `layers` | | The changes to the texture, in order. A layer with no `regions` or no `materials` covers all of them. A layer can have an `order`, an integer with the default `0`. A layer can have a `target`: `body` (the default), `outer`, or `wind`. An `outer` layer goes on the outer layer of the mob, such as the cloth of the stray, and covers all of its pixels. A `wind` layer goes on the wind texture of a breeze in the same way |
 | `model` | none | A gene model that adds cubes to the mob, for example `originofspawns:bone_legs` |
+| `glow_mask` | none | A texture whose pixels with an alpha above 0 clear the vanilla glow of the mob at the same place. Only the pulsating spots of a warden use it now |
 
 The layers of all the genes of a mob go on in sequence of their `order`.
 A layer with a lower order goes on first, so a higher order puts a mark on top
