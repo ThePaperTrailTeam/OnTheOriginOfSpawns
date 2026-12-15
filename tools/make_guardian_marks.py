@@ -486,17 +486,21 @@ def deep_flight():
 
 
 def ram_fin():
-    # A hard, gray brow on the body: a thick, gray plate across the high
-    # face over the eye, with dark rivets, and on the front of the top
-    # plate.
-    gray = Mark("#8A8E94")
+    # A hard, gray brow on the body: a thick, pale steel plate across the
+    # high face over the eye, with dark rivets, and on the front of the top
+    # plate. The plate is lighter than the skin, and a dark shadow lies
+    # under it in uneven places, so that the brow reads by value.
+    gray = Mark("#C4C8CC")
     rivet = Mark("#3A3E44")
+    shadow = Mark("#2E3A3C", alpha=170)
     for c in range(12):
         for r in (1, 2, 3):
             (rivet if r == 2 and c in (1, 5, 10) else gray).put(face(c, r))
+        if noise100(c, 4, 6301) < 65:
+            shadow.put(face(c, 4), 210 + noise100(c, 4, 6302) * 45 // 100)
     put(gray, FLAT_PLATE, ("front",))
     put(gray, FLAT_PLATE, ("top",), rows=(10, 11))
-    return [gray, rivet]
+    return [gray, rivet, shadow]
 
 
 # The Shoalers.

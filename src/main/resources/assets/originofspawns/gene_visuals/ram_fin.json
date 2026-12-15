@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ram_fin_0.png",
-				"tint": "#8A8E94"
+				"tint": "#C4C8CC"
 			}
 		},
 		{
@@ -13,6 +13,13 @@
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/ram_fin_1.png",
 				"tint": "#3A3E44"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/ram_fin_2.png",
+				"tint": "#2E3A3C"
 			}
 		}
 	]
