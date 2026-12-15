@@ -1,0 +1,18 @@
+{
+	"type": "minecraft:archaeology",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "minecraft:bone",
+					"modifier": {
+						"type": "originofspawns:fossil_from_record"
+					}
+				}
+			]
+		}
+	],
+	"random_sequence": "originofspawns:archaeology/fossil_bed"
+}

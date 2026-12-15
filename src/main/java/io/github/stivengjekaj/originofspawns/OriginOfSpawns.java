@@ -37,6 +37,7 @@ public class OriginOfSpawns implements ModInitializer {
 		io.github.stivengjekaj.originofspawns.galapagos.Galapagos.register();
 		io.github.stivengjekaj.originofspawns.galapagos.Voyage.register();
 		io.github.stivengjekaj.originofspawns.galapagos.BeagleCompassFunction.register();
+		io.github.stivengjekaj.originofspawns.fossil.FossilLoot.register();
 		io.github.stivengjekaj.originofspawns.registry.ModComponents.register();
 		io.github.stivengjekaj.originofspawns.society.Naturalist.register();
 		io.github.stivengjekaj.originofspawns.society.Studies.register();
