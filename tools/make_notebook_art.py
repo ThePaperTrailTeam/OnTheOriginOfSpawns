@@ -64,6 +64,13 @@ RIBBONS = {
     "player": (50, 92, 156),
     "convergence": (110, 66, 142),
     "records": (196, 140, 46),
+    # The chapters of design/notebook/chapters.md. Each color differs in hue
+    # from its neighbors, so 2 ribbons side by side do not look alike.
+    "world": (38, 122, 126),
+    "breeding": (178, 76, 108),
+    "lineage": (66, 62, 78),
+    "voyage": (206, 98, 42),
+    "fossils": (128, 116, 94),
 }
 RIBBON_W = 8
 RIBBON_LEN, RIBBON_OPEN_LEN = 26, 38
