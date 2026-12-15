@@ -76,6 +76,7 @@
 	"notebook.originofspawns.voyage.page3.text": "Each island has its own birds. The finches are many, and their beaks are not the same. Some are deep, for seeds. Some are thin. I did not mark the island of each bird. I must do better.",
 	"item.originofspawns.beagle_compass.lore": "It points to the Galapagos",
 	"entity.originofspawns.villager.naturalist": "Naturalist",
+	"entity.originofspawns.villager.curator": "Curator",
 	"item.originofspawns.field_notes": "Field Notes",
 	"item.originofspawns.rare_field_notes": "Rare Field Notes",
 	"message.originofspawns.field_notes.family": "You learn the %s and their genes.",

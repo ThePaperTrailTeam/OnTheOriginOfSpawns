@@ -53,6 +53,16 @@ public final class ModComponents {
 					.persistent(io.github.stivengjekaj.originofspawns.museum.SpecimenData.CODEC)
 					.networkSynchronized(io.github.stivengjekaj.originofspawns.museum.SpecimenData.STREAM_CODEC).build());
 
+	/**
+	 * The grade of fossil that a curator trade wants. Only a trade cost has it, never a fossil.
+	 */
+	public static final DataComponentType<io.github.stivengjekaj.originofspawns.museum.Curators.Grade> FOSSIL_GRADE =
+			Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, OriginOfSpawns.id("fossil_grade"),
+					DataComponentType.<io.github.stivengjekaj.originofspawns.museum.Curators.Grade>builder()
+							.persistent(io.github.stivengjekaj.originofspawns.museum.Curators.Grade.CODEC)
+							.networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(
+									io.github.stivengjekaj.originofspawns.museum.Curators.Grade.CODEC)).build());
+
 	private ModComponents() {
 	}
 

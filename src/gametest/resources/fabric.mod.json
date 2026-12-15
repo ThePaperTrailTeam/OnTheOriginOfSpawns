@@ -124,6 +124,7 @@
 			"io.github.stivengjekaj.originofspawns.test.SpecimenJarTest",
 			"io.github.stivengjekaj.originofspawns.test.DisplayCaseTest",
 			"io.github.stivengjekaj.originofspawns.test.MuseumStorageTest",
+			"io.github.stivengjekaj.originofspawns.test.CuratorTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

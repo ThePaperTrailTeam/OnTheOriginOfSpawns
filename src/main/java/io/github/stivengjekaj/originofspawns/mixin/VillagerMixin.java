@@ -114,6 +114,35 @@ public abstract class VillagerMixin {
 		});
 	}
 
+	@Inject(method = "updateTrades", at = @At("TAIL"))
+	private void originofspawns$curatorOffers(ServerLevel level, CallbackInfo info) {
+		Villager villager = (Villager) (Object) this;
+		if (io.github.stivengjekaj.originofspawns.museum.Curators.isCurator(villager)) {
+			io.github.stivengjekaj.originofspawns.museum.Curators.addOffers(villager, level, villager.getVillagerData().level());
+		}
+	}
+
+	@Inject(method = "customServerAiStep", at = @At("TAIL"))
+	private void originofspawns$curatorCase(ServerLevel level, CallbackInfo info) {
+		io.github.stivengjekaj.originofspawns.museum.Curators.tick((Villager) (Object) this, level);
+	}
+
+	@Inject(method = "releaseAllPois", at = @At("TAIL"))
+	private void originofspawns$releaseCase(CallbackInfo info) {
+		Villager villager = (Villager) (Object) this;
+		if (villager.level() instanceof ServerLevel level) {
+			io.github.stivengjekaj.originofspawns.museum.Curators.release(villager, level);
+		}
+	}
+
+	@Inject(method = "getTypeName", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$curatorName(CallbackInfoReturnable<net.minecraft.network.chat.Component> info) {
+		Villager villager = (Villager) (Object) this;
+		if (io.github.stivengjekaj.originofspawns.museum.Curators.isCurator(villager)) {
+			info.setReturnValue(io.github.stivengjekaj.originofspawns.museum.Curators.name());
+		}
+	}
+
 	@ModifyConstant(method = {"allowedToRestock", "catchUpDemand"}, constant = @Constant(intValue = 2))
 	private int originofspawns$restocks(int vanilla) {
 		Villager self = (Villager) (Object) this;
