@@ -1,1 +1,9 @@
-{ "conditions": ["raid"] }
+{
+	"conditions": [
+		"raid"
+	],
+	"species_weights": {
+		"minecraft:villager": 2.0,
+		"minecraft:wandering_trader": 2.0
+	}
+}

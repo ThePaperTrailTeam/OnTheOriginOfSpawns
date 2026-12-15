@@ -2,5 +2,9 @@
 	"conditions": [
 		"player"
 	],
-	"weight": 0.5
+	"weight": 0.5,
+	"species_weights": {
+		"minecraft:bat": 1.0,
+		"minecraft:allay": 1.0
+	}
 }

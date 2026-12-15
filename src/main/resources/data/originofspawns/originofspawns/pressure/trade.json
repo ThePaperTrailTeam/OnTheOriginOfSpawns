@@ -2,5 +2,9 @@
 	"conditions": [
 		"trade"
 	],
-	"weight": 0.1
+	"weight": 0.1,
+	"species_weights": {
+		"minecraft:villager": 0.14,
+		"minecraft:wandering_trader": 0.95
+	}
 }

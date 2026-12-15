@@ -1,5 +1,8 @@
 {
 	"conditions": [
 		"cure"
-	]
+	],
+	"species_weights": {
+		"minecraft:villager": 45.0
+	}
 }

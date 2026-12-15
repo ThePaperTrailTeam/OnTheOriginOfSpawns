@@ -1,5 +1,9 @@
 {
 	"conditions": [
 		"zombie"
-	]
+	],
+	"species_weights": {
+		"minecraft:villager": 9.0,
+		"minecraft:wandering_trader": 2.0
+	}
 }
