@@ -54,7 +54,20 @@ The art rules are in [art-guidelines.md](art-guidelines.md).
   - The End: the enderman and the shulker.
   - Odd beasts: the ravager and the creaking.
   - Neutral mobs: the eight neutral mobs.
-- A data pack species with no group goes in a last group, "Other".
+  - Farm and wild animals: the cow, the mooshroom, the sheep, the pig, the
+    chicken, the horse, the donkey, the mule, the camel, the cat, the ocelot,
+    the rabbit, the fox, the turtle, the axolotl, the frog, the tadpole, the
+    sniffer, the armadillo, the strider, the nautilus, and the sulfur cube.
+  - Water life: the cod, the salmon, the pufferfish, the tropical fish, the
+    squid, and the glow squid.
+  - Small flyers: the allay, the bat, and the parrot.
+  - Villagers: the villager and the wandering trader. The zombie villager
+    uses the villager page.
+  - Bosses: the elder guardian, the warden, the wither, and the ender
+    dragon.
+  - The finch has the group of the Galapagos, "Galapagos".
+- A data pack species with no group goes in a last group, "Other". No
+  species of the game or of this mod goes there.
 - Each entry shows the face of the mob, 16 by 16 pixels, and its name.
   Code makes each face from the vanilla texture of the mob.
 - A species that the player has not observed shows a gray silhouette and
