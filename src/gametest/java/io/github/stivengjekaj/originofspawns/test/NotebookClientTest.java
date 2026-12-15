@@ -298,7 +298,7 @@ public class NotebookClientTest implements FabricClientGameTest {
 			// Lineage mode with 3 generations: 2 deaths with 4 perks, then 2 perks.
 			lineages.setMode(io.github.stivengjekaj.originofspawns.player.PlayerLineages.Mode.ON);
 			lineages.current(player.getUUID(), 4L);
-			PlayerEvolution lined = PlayerEvolution.of(player);
+			PlayerEvolution lined = PlayerEvolution.of(player).copy();
 			lined.openSlots = 5;
 			List<String> perks = List.of("thick_hide", "hollow_bones", "night_eyes", "heat_sink");
 			for (int i = 0; i < perks.size(); i++) {

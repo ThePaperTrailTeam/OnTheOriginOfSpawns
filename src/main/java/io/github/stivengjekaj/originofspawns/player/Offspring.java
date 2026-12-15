@@ -148,7 +148,8 @@ public final class Offspring {
 			return;
 		}
 		long today = Evolution.today(server);
-		PlayerEvolution data = PlayerEvolution.of(player);
+		// A private copy: the network can encode the attached data on another thread at the same time.
+		PlayerEvolution data = PlayerEvolution.of(player).copy();
 		PlayerLineages.Line line = lineages.current(player.getUUID(), today);
 		PlayerLineages.Generation living = line.generations().getLast();
 		Inheritance inheritance = inherit(data, server.registryAccess().lookupOrThrow(ModRegistries.PERK),
