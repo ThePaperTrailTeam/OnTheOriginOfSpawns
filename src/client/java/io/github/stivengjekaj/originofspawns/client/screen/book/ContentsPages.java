@@ -26,6 +26,9 @@ public class ContentsPages {
 	private static final int ENTRY_HEIGHT = 18;
 	private static final int HEADER_HEIGHT = 13;
 	private static final int KNOWLEDGE_HEIGHT = 24;
+	/** The row of the export button under the knowledge text. */
+	private static final int EXPORT_ROW = 19;
+	private static final int EXPORT_HEIGHT = 16;
 	/** The small scale of the Red Queen with its value under it. */
 	private static final int SCALE_BOX = 26;
 
@@ -118,7 +121,7 @@ public class ContentsPages {
 		boolean left = true;
 		boolean first = true;
 		while (index < items.size() || pages.isEmpty()) {
-			int top = left ? screen.leftBodyTop() + (first ? KNOWLEDGE_HEIGHT : 0) : screen.contentTop();
+			int top = left ? screen.leftBodyTop() + (first ? knowledgeHeight() : 0) : screen.contentTop();
 			int bottom = screen.contentBottom() - 12;
 			List<Item> page = new ArrayList<>();
 			int y = top;
@@ -153,6 +156,12 @@ public class ContentsPages {
 	public void init() {
 		List<Page> pages = layout();
 		int spread = Math.clamp(screen.contentsSpread(), 0, spreads(pages) - 1);
+		if (spread == 0 && exportShows()) {
+			screen.hit(screen.leftX(), exportY(), exportWidth(), EXPORT_HEIGHT, null, button ->
+					net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+							new io.github.stivengjekaj.originofspawns.player.PlayerActionPayload(
+									io.github.stivengjekaj.originofspawns.player.PlayerActionPayload.Action.EXPORT, 0, "")));
+		}
 		if (spread == 0 && scaleShows()) {
 			screen.hit(scaleX(), scaleY(), RedQueenPages.SMALL_WIDTH, SCALE_BOX, null,
 					button -> screen.showWorld(NotebookScreen.WorldTab.RED_QUEEN));
@@ -179,6 +188,46 @@ public class ContentsPages {
 	 */
 	private boolean scaleShows() {
 		return NotebookScreen.readOnly() == null && screen.redQueen() != null && screen.redQueen().open();
+	}
+
+	/**
+	 * Returns true when the first page shows the button "Export the world": in the notebook of the player.
+	 */
+	private boolean exportShows() {
+		return NotebookScreen.readOnly() == null;
+	}
+
+	/**
+	 * Returns the height of the knowledge text on the first page, with the export button under it.
+	 */
+	private int knowledgeHeight() {
+		return KNOWLEDGE_HEIGHT + (exportShows() ? EXPORT_ROW : 0);
+	}
+
+	private int exportY() {
+		return screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 3;
+	}
+
+	private int exportWidth() {
+		return 4 + 9 + 3 + screen.font().width(Component.translatable("screen.originofspawns.notebook.export")) + 5;
+	}
+
+	/**
+	 * Draws the button "Export the world": the frame art, gold under the mouse, the icon, and the text.
+	 */
+	private void drawExport(GuiGraphicsExtractor graphics, Font font, int mouseX, int mouseY) {
+		if (!exportShows()) {
+			return;
+		}
+		int x = screen.leftX();
+		int y = exportY();
+		int width = exportWidth();
+		boolean hover = mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + EXPORT_HEIGHT;
+		BookArt.nineSlice(graphics, BookArt.texture(hover ? "export/button_hover" : "export/button"), 24, 16, 4, x, y,
+				width, EXPORT_HEIGHT);
+		BookArt.picture(graphics, BookArt.texture("export/icon"), x + 4, y + 2, 9, 11);
+		graphics.text(font, Component.translatable("screen.originofspawns.notebook.export"), x + 16, y + 4,
+				hover ? BookArt.GOLD_INK : BookArt.INK, false);
 	}
 
 	/**
@@ -210,7 +259,7 @@ public class ContentsPages {
 	}
 
 	private int pageTop(Page page, int spread) {
-		return page.left() ? screen.leftBodyTop() + (spread == 0 ? KNOWLEDGE_HEIGHT : 0) : screen.contentTop();
+		return page.left() ? screen.leftBodyTop() + (spread == 0 ? knowledgeHeight() : 0) : screen.contentTop();
 	}
 
 	/**
@@ -249,8 +298,9 @@ public class ContentsPages {
 							PlayerKnowledge.percentFor(next));
 			int textWidth = screen.pageWidth();
 			BookArt.wrapped(graphics, font, text, screen.leftX(), screen.leftBodyTop(), textWidth, BookArt.INK, 2);
-			BookArt.line(graphics, screen.leftX(), screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5,
-					screen.leftX() + textWidth - 1, screen.leftBodyTop() + KNOWLEDGE_HEIGHT - 5, BookArt.PENCIL);
+			BookArt.line(graphics, screen.leftX(), screen.leftBodyTop() + knowledgeHeight() - 5,
+					screen.leftX() + textWidth - 1, screen.leftBodyTop() + knowledgeHeight() - 5, BookArt.PENCIL);
+			drawExport(graphics, font, mouseX, mouseY);
 			if (scaleShows()) {
 				drawScale(graphics, font, mouseX, mouseY);
 			}

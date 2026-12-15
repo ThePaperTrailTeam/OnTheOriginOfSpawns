@@ -61,6 +61,8 @@
 	"message.originofspawns.export.ready": "The export is ready: %s",
 	"message.originofspawns.export.busy": "An export is running. Try again in a minute.",
 	"message.originofspawns.export.failed": "The export failed. The log of the server has the cause.",
+	"message.originofspawns.export.operator": "An operator of the server can export the world.",
+	"screen.originofspawns.notebook.export": "Export the world",
 	"message.originofspawns.world_gene.wither": "The wither reads the world. Most deaths come %1$s, so it spawns with %2$s.",
 	"message.originofspawns.world_gene.dragon": "The dragon reads the world. Most deaths come %1$s, so it spawns with %2$s.",
 	"pressure.originofspawns.projectile.cause": "from arrows",

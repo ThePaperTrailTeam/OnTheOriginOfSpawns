@@ -48,6 +48,10 @@ public final class PlayerActions {
 				yield PlayerPerks.Result.DONE;
 			}
 			case REROLL -> PlayerPerks.reroll(player, payload.slot());
+			case EXPORT -> {
+				exportWorld(player);
+				yield PlayerPerks.Result.DONE;
+			}
 			case LINEAGE_MODE -> {
 				// Only the host picks, one time. Another pick does nothing, with no message.
 				PlayerLineages.get(player.level().getServer()).pick(player, payload.value().equals("on"));
@@ -59,6 +63,26 @@ public final class PlayerActions {
 					+ result.name().toLowerCase(Locale.ROOT)), true);
 		}
 		return result;
+	}
+
+	/**
+	 * Exports the world for the notebook button. A player with permission level 2, or the owner of a single player
+	 * world, gets the export. Another player gets a message.
+	 */
+	private static void exportWorld(ServerPlayer player) {
+		if (!io.github.stivengjekaj.originofspawns.export.WorldExport.mayExport(player)) {
+			player.sendSystemMessage(Component.translatable("message.originofspawns.export.operator"));
+			return;
+		}
+		java.util.UUID id = player.getUUID();
+		var server = player.level().getServer();
+		java.util.function.Consumer<Component> send = message -> {
+			ServerPlayer now = server.getPlayerList().getPlayer(id);
+			if (now != null) {
+				now.sendSystemMessage(message);
+			}
+		};
+		io.github.stivengjekaj.originofspawns.export.WorldExport.request(server, send, send);
 	}
 
 	private static PlayerPerks.Result pickInherited(ServerPlayer player, PlayerEvolution data, String value) {

@@ -24,7 +24,8 @@ public record PlayerActionPayload(Action action, int slot, String value) impleme
 		PUT,
 		REMOVE,
 		REROLL,
-		LINEAGE_MODE
+		LINEAGE_MODE,
+		EXPORT
 	}
 
 	private static final StreamCodec<RegistryFriendlyByteBuf, Action> ACTION_CODEC =

@@ -149,6 +149,16 @@ public class NotebookClientTest implements FabricClientGameTest {
 			context.setScreen(() -> null);
 			context.waitTicks(5);
 			context.takeScreenshot("notebook_in_hand");
+			// The notebook button exports the world. The host of a single player world may export.
+			java.nio.file.Path exported = singleplayer.getServer().computeOnServer(server -> {
+				io.github.stivengjekaj.originofspawns.export.WorldExport.resetCooldown(server);
+				return io.github.stivengjekaj.originofspawns.export.WorldExport.folder(server.getWorldData().getLevelName());
+			});
+			context.runOnClient(client -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(
+					new io.github.stivengjekaj.originofspawns.player.PlayerActionPayload(
+							io.github.stivengjekaj.originofspawns.player.PlayerActionPayload.Action.EXPORT, 0, "")));
+			context.waitFor(client -> java.nio.file.Files.exists(exported.resolve("poster.png"))
+					&& java.nio.file.Files.exists(exported.resolve("data.js")), 600);
 			var missingKeys = MissingKeys.take();
 			if (!missingKeys.isEmpty()) {
 				throw new AssertionError("These keys have no en_us text: " + missingKeys);
