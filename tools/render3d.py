@@ -112,7 +112,10 @@ def render(cubes, pivots, turn=0, tilt=0, scale=8, size=(24, 40), center=(0, 6),
     parts = []
     for cube in cubes:
         for origin, du, dv, normal, rect in faces(cube, pivots[cube["bone"]]):
-            if rotate(*normal)[2] >= -1e-6:
+            # A flat cube of a mob that draws with no cull, as the fins of
+            # a fish, shows its faces from both sides.
+            flat = cube.get("nocull") and min(cube["size"]) == 0
+            if rotate(*normal)[2] >= -1e-6 and not flat:
                 continue
             middle = [origin[k] + du[k] / 2 + dv[k] / 2 for k in range(3)]
             parts.append((rotate(*middle)[2], cube, origin, du, dv, rect))
@@ -134,7 +137,13 @@ def render(cubes, pivots, turn=0, tilt=0, scale=8, size=(24, 40), center=(0, 6),
         for j in range(rows):
             for i in range(cols):
                 tx = round(ru * k) + (cols - 1 - i if cube["mirror"] else i)
-                color = cube["texture"].getpixel((tx, round(rv * k) + j))
+                ty = round(rv * k) + j
+                tex = cube["texture"]
+                # A face of a flat fin can run off the edge of the texture.
+                # It has no texels there.
+                if not (0 <= tx < tex.width and 0 <= ty < tex.height):
+                    continue
+                color = tex.getpixel((tx, ty))
                 if color[3] == 0:
                     continue
                 if light < 1 and not cube.get("glow"):
