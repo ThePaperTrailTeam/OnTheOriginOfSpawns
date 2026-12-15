@@ -1,0 +1,25 @@
+{
+	"species": "minecraft:spider",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:spider/trapdoor",
+	"mimics": "minecraft:enderman",
+	"gains": [
+		{
+			"type": "hiss_warning",
+			"radius": 16,
+			"cooldown_seconds": 10,
+			"sound": "minecraft:entity.enderman.stare",
+			"pitch": 1.0,
+			"flee": false,
+			"looked_at": true
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

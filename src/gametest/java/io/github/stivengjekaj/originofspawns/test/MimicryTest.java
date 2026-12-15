@@ -61,7 +61,7 @@ public class MimicryTest {
 	@GameTest
 	public void theMimicGenesCounterUnreached(GameTestHelper helper) {
 		var unreached = net.minecraft.resources.ResourceKey.create(ModRegistries.PRESSURE, OriginOfSpawns.id("unreached"));
-		for (String path : List.of("cat_ears", "cat_spots", "phantom_wing")) {
+		for (String path : List.of("cat_ears", "cat_spots", "phantom_wing", "fuse_hiss", "eye_shine")) {
 			helper.assertTrue(gene(helper, path).counters(unreached), path + " counters unreached");
 			helper.assertTrue(gene(helper, path).mimics().isPresent(), path + " names its real mob");
 		}
@@ -92,6 +92,38 @@ public class MimicryTest {
 		boolean lives = Mimicry.realLives(gene(helper, "cat_ears"), Extinctions.get(helper.getLevel().getServer()), category);
 		helper.assertValueEqual(GeneEffects.of(rabbit).anyMatch(GeneEffect.HiddenFromHunters.class::isInstance), lives,
 				"the effect acts exactly while the cats live in the category");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void fuseHissPlaysTheCreeperHissAndStays(GameTestHelper helper) {
+		var hiss = gene(helper, "fuse_hiss").gains().stream().filter(GeneEffect.HissWarning.class::isInstance)
+				.map(GeneEffect.HissWarning.class::cast).findFirst().orElseThrow();
+		helper.assertValueEqual(hiss.sound().value(), SoundEvents.CREEPER_PRIMED, "the hiss of a creeper");
+		helper.assertValueEqual(hiss.radius(), 4.0F, "in 4 blocks");
+		helper.assertFalse(hiss.flee(), "the zombie does not run");
+		helper.assertFalse(hiss.lookedAt(), "any player near starts it");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aLookedAtSoundPlaysOnlyForAPlayerThatLooksAtTheMob(GameTestHelper helper) {
+		var spider = net.minecraft.world.entity.EntityTypes.SPIDER.create(helper.getLevel(),
+				net.minecraft.world.entity.EntitySpawnReason.TRIGGERED);
+		spider.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 6.5)), 0.0F, 0.0F);
+		spider.setNoAi(true);
+		helper.getLevel().addFreshEntity(spider);
+		var player = helper.makeMockServerPlayerInLevel();
+		player.snapTo(helper.absoluteVec(new net.minecraft.world.phys.Vec3(2.5, 1.0, 1.5)), 0.0F, 0.0F);
+		var stare = new GeneEffect.HissWarning(16.0F, 10.0F,
+				net.minecraft.core.Holder.direct(SoundEvents.ENDERMAN_STARE), 1.0F, false, true);
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
+				spider.position().add(10.0, 0.0, -10.0));
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneWild.hissWarning(spider, helper.getLevel(),
+				stare), "a player that looks away hears nothing");
+		player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, spider.getEyePosition());
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneWild.hissWarning(spider, helper.getLevel(),
+				stare), "a player that looks at the spider hears the stare");
 		helper.succeed();
 	}
 }

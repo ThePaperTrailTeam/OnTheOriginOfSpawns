@@ -11515,9 +11515,11 @@ public sealed interface GeneEffect {
 	 * When a player that is not its owner comes in the radius, the mob plays the hiss of a creeper, one time each
 	 * cooldown, and a wild mob flies away. Values from the parrot design: Creeper Hiss 4. A mimic gene plays another
 	 * sound with {@code sound}, and stays with {@code flee} false. Phantom Wing of the bat: the phantom cry in 8 blocks.
+	 * Fuse Hiss of the zombie: the creeper hiss in 4 blocks. With {@code looked_at}, only a player that looks at the
+	 * mob starts the sound. Eye Shine of the spider: the stare of an enderman in 16 blocks.
 	 */
 	record HissWarning(float radius, float cooldownSeconds, net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent> sound,
-			float pitch, boolean flee) implements GeneEffect {
+			float pitch, boolean flee, boolean lookedAt) implements GeneEffect {
 		public static final MapCodec<HissWarning> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
 				Codec.floatRange(1.0F, 32.0F).optionalFieldOf("radius", 4.0F).forGetter(HissWarning::radius),
 				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("cooldown_seconds", 5.0F).forGetter(HissWarning::cooldownSeconds),
@@ -11525,12 +11527,13 @@ public sealed interface GeneEffect {
 						net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.CREEPER_PRIMED))
 						.forGetter(HissWarning::sound),
 				Codec.floatRange(0.1F, 2.0F).optionalFieldOf("pitch", 0.5F).forGetter(HissWarning::pitch),
-				Codec.BOOL.optionalFieldOf("flee", true).forGetter(HissWarning::flee)
+				Codec.BOOL.optionalFieldOf("flee", true).forGetter(HissWarning::flee),
+				Codec.BOOL.optionalFieldOf("looked_at", false).forGetter(HissWarning::lookedAt)
 		).apply(instance, HissWarning::new));
 
 		public HissWarning(float radius, float cooldownSeconds) {
 			this(radius, cooldownSeconds, net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.CREEPER_PRIMED), 0.5F,
-					true);
+					true, false);
 		}
 
 		@Override

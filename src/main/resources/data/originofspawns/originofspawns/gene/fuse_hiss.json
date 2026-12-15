@@ -1,0 +1,28 @@
+{
+	"species": "minecraft:zombie",
+	"counters": "originofspawns:unreached",
+	"family": "originofspawns:zombie/stalker",
+	"mimics": "minecraft:creeper",
+	"gains": [
+		{
+			"type": "hiss_warning",
+			"radius": 4,
+			"cooldown_seconds": 10,
+			"sound": "minecraft:entity.creeper.primed",
+			"pitch": 1.0,
+			"flee": false
+		}
+	],
+	"downsides": [
+		{
+			"type": "loud",
+			"multiplier": 2
+		},
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -2,
+			"operation": "add_value"
+		}
+	]
+}

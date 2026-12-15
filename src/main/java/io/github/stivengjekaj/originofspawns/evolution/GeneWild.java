@@ -821,6 +821,9 @@ public final class GeneWild {
 				.mapToDouble(effect -> ((GeneEffect.MimicRange) effect).blocks()).max().orElse(vanilla);
 	}
 
+	/** How far the look of a player can miss the mob for a looked-at sound. The gaze effects use the same value. */
+	private static final double LOOK_TOLERANCE = 0.025;
+
 	/**
 	 * Plays the hiss of a creeper, or the sound of the effect, when a player that is not the owner of the mob is in the
 	 * radius. A wild mob flies away, unless the effect says that it stays.
@@ -830,7 +833,9 @@ public final class GeneWild {
 	public static boolean hissWarning(Mob mob, ServerLevel level, GeneEffect.HissWarning hiss) {
 		var stranger = level.getNearestPlayer(mob.getX(), mob.getY(), mob.getZ(), hiss.radius(), player -> !player.isSpectator()
 				&& !(mob instanceof net.minecraft.world.entity.TamableAnimal tame
-						&& player instanceof net.minecraft.world.entity.LivingEntity living && tame.isOwnedBy(living)));
+						&& player instanceof net.minecraft.world.entity.LivingEntity living && tame.isOwnedBy(living))
+				&& (!hiss.lookedAt() || player instanceof net.minecraft.world.entity.LivingEntity looker
+						&& mob.isLookingAtMe(looker, LOOK_TOLERANCE, true, false, mob.getEyeY()) && looker.hasLineOfSight(mob)));
 		if (stranger == null) {
 			return false;
 		}
