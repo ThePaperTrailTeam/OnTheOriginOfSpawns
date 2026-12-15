@@ -1353,10 +1353,15 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			var state = (net.minecraft.client.renderer.entity.state.EnderDragonRenderState) dispatcher.extractEntity(dragon, 1.0F);
 			Identifier[] texture = {null};
 			int[] parts = {0};
+			int[] glows = {0};
 			SubmitNodeCollector collector = (SubmitNodeCollector) Proxy.newProxyInstance(SubmitNodeCollector.class.getClassLoader(),
 					new Class<?>[] {SubmitNodeCollector.class}, (proxy, method, args) -> {
 						if (method.getName().equals("submitModelPart")) {
 							parts[0]++;
+						} else if (method.getName().equals("submitModel") && args.length > 4
+								&& args[3] instanceof net.minecraft.client.renderer.rendertype.RenderType
+								&& args[4] instanceof Integer light && light == net.minecraft.util.LightCoordsUtil.FULL_BRIGHT) {
+							glows[0]++;
 						} else if (method.getName().equals("submitModel") && args.length > 3 && args[3] instanceof Identifier id
 								&& texture[0] == null) {
 							texture[0] = id;
@@ -1375,7 +1380,16 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			if (region != null) {
 				return region;
 			}
-			return parts[0] > 0 ? null : "The dragon renderer draws no part of the gene model";
+			if (parts[0] == 0) {
+				return "The dragon renderer draws no part of the gene model";
+			}
+			// The same dragon with no genes draws only the vanilla glow at full light. The gene adds its glow layer.
+			int withGene = glows[0];
+			glows[0] = 0;
+			state.setData(GeneTextures.GENES, List.of());
+			renderer.submit(state, new PoseStack(), collector, new net.minecraft.client.renderer.state.level.CameraRenderState());
+			return withGene == glows[0] + 1 ? null
+					: "The glow layer of the gene draws " + (withGene - glows[0]) + " times at full light, not 1 time";
 		});
 		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.ENDER_DRAGON, dragon -> true)
 				.forEach(net.minecraft.world.entity.Entity::discard));

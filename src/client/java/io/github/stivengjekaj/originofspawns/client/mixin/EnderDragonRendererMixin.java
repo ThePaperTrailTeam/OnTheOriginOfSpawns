@@ -14,9 +14,12 @@ import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.monster.dragon.EnderDragonModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.entity.EnderDragonRenderer;
 import net.minecraft.client.renderer.entity.state.EnderDragonRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 
 import org.spongepowered.asm.mixin.Final;
@@ -29,7 +32,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Puts the genes of an ender dragon in its render state, draws the dragon with the texture with the marks of its
  * genes, and draws its gene models. The renderer of the dragon is not a living entity renderer, so it has no layers.
- * The eye glow draws over the marks, and the dying dragon has no marks.
+ * The eye glow draws over the marks, and the dying dragon has no marks. The glow layer of a gene draws at full light.
  */
 @Mixin(EnderDragonRenderer.class)
 public abstract class EnderDragonRendererMixin {
@@ -56,6 +59,11 @@ public abstract class EnderDragonRendererMixin {
 		if (genes != null && !genes.isEmpty()) {
 			model.setupAnim((EnderDragonRenderState) state);
 			DragonGeneModels.submit(poseStack, collector, model.root(), genes, marked, light, overlay);
+			// A glow layer of a gene draws on the whole model at full light, as the vanilla eyes do.
+			for (Identifier glow : DragonGeneModels.glowLayers(genes)) {
+				collector.submitModel(model, (EnderDragonRenderState) state, poseStack, RenderTypes.eyes(glow),
+						LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, outline);
+			}
 		}
 	}
 }

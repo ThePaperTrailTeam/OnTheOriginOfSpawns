@@ -9,5 +9,6 @@
 			}
 		}
 	],
-	"model": "originofspawns_test:test_dragon_tail"
+	"model": "originofspawns_test:test_dragon_tail",
+	"glow_layer": "originofspawns_test:textures/gene_marks/test_dragon_glow.png"
 }

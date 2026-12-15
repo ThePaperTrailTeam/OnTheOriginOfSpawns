@@ -60,6 +60,22 @@ public final class DragonGeneModels {
 		return submitted;
 	}
 
+	/**
+	 * Returns the glow layer textures of the genes, in the order of the genes.
+	 */
+	public static List<Identifier> glowLayers(List<Identifier> genes) {
+		List<Identifier> layers = new ArrayList<>();
+		if (genes != null) {
+			for (Identifier gene : genes) {
+				GeneVisual visual = GeneVisuals.get(gene);
+				if (visual != null) {
+					visual.glowLayer().ifPresent(layers::add);
+				}
+			}
+		}
+		return layers;
+	}
+
 	private static int submitPart(PoseStack poseStack, SubmitNodeCollector collector, ModelPart root, GeneModel.Bone bone,
 			ModelPart part, Identifier texture, int light, int overlay) {
 		List<ModelPart> path = new ArrayList<>();
