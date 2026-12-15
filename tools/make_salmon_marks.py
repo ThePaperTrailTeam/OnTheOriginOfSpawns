@@ -44,7 +44,7 @@ DARK = "#2A1A18"
 PALE = "#F0E0D8"
 SILVER = "#E4E8EC"
 STEEL = "#3A4A60"
-TEAL = "#4AA894"
+TEAL = "#62C4AC"
 RIVER = "#B02A20"
 SCARLET = "#FA9474"
 
@@ -146,7 +146,8 @@ def rapids_leap():
 def salt_tolerance():
     # A blue-green sheen on the back: a sheen of blue-green over the back and
     # the top row of the sides, bright in specks where it catches the light.
-    sheen = Mark(TEAL, alpha=180)
+    # The sheen is lighter than the red body, so that it reads by value.
+    sheen = Mark(TEAL, alpha=215)
     lit = Mark("#9CE8D4", alpha=200)
     put(sheen, tops())
     for c in range(16):
