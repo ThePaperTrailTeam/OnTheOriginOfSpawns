@@ -9,7 +9,8 @@ fight of that boss, as [milestone-6.md](../milestone-6.md) and
 
 - The tab of a boss opens when the player takes part in its defeat. "Takes
   part" means the player hurt the boss in the fight, or was in 64 blocks at
-  the defeat.
+  the defeat. Each player that hurt the boss counts, not only the player
+  that hurt it last.
 - The tab then shows all fights of that boss in the world, also the fights
   before the player came.
 - A boss with lineage off (the gamerule `originofspawns:boss_lineage`) still
@@ -41,7 +42,8 @@ fight of that boss, as [milestone-6.md](../milestone-6.md) and
 ```
 
 - Left page: the level of the line, then each fight with its day and result.
-  A fight that the boss won (the players gave up or died) shows "Won".
+  A fight that the boss won shows "Won". "The end of a fight" below gives
+  the rule.
 - Right page: the selected fight. The sketch is a live model of the boss
   with the genes of that fight, as the species sketch is.
 - The world gene has "(world)" after its name, in gold ink. The line under
@@ -84,6 +86,23 @@ fight of that boss, as [milestone-6.md](../milestone-6.md) and
   "in groups".
 - The note is "world" when the fight has a world gene, "first" at level 0,
   "won" when the boss won, and "more" for the other fights.
-- A fight with no defeat does not raise the line level, because the level
-  rises only at a defeat. A fight ends with no defeat when the boss leaves
-  the loaded chunks or all players in 64 blocks die.
+
+## The end of a fight
+
+- A fight starts when a player hurts the boss. A boss that no player hurt
+  has no fight, and the world keeps no record of it.
+- The fight ends as "Fell" when the boss dies.
+- The fight ends as "Won" when the boss is alive and one of these occurs:
+  - For 60 seconds in a row, no player that hurt the boss in the fight is
+    alive in 128 blocks of the boss. A player that died, left the world, or
+    went to another dimension is not in the 128 blocks.
+  - The boss unloads or despawns.
+- The 60 seconds start again when a player that hurt the boss comes back
+  in the 128 blocks alive.
+- The world keeps a Won fight, as it keeps a fight that fell: the day, the
+  genes, the world gene, and the family of the boss.
+- A Won fight does not raise the line level, because the level rises only
+  at a defeat. The next boss of the line comes with the same genes.
+- A Won fight does not open the tab. The tab opens only at a defeat, but
+  then it shows the Won fights too.
+- A boss that unloads and loads again starts a new fight at the next hurt.
