@@ -9,6 +9,7 @@
 		"AbstractZombieRendererMixin",
 		"ArmadilloRendererMixin",
 		"AxolotlRendererMixin",
+		"BatRendererMixin",
 		"BeeRendererMixin",
 		"BlazeRendererMixin",
 		"BoggedTextureMixin",
