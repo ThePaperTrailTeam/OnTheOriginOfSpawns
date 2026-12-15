@@ -79,20 +79,38 @@ def deep_hearing():
 
 def keen_scent():
     # Dark, wide openings on the face: two wide, dark openings cross the low
-    # face under the mouth, each with a pale rim of torn skin over it.
+    # face under the mouth, each with a wide, pale rim of torn skin round it.
+    # The face is near black, so the rim carries the read. The openings wrap
+    # round the front edge of the cheeks, so they also read from the side.
     hole = Mark(DARK, alpha=250)
-    rim = Mark(PALE, alpha=210)
-    for c0, c1 in ((1, 7), (9, 15)):
+    rim = Mark(PALE, alpha=235)
+    for c0, c1 in ((0, 7), (9, 16)):
         for c in range(c0, c1):
-            put(hole, [HEAD.at("front", c, 11), HEAD.at("front", c, 12), HEAD.at("front", c, 13)])
-            if c not in (c0, c1 - 1):
-                put(hole, [HEAD.at("front", c, 14)])
-            put(rim, [HEAD.at("front", c, 10)])
-            if noise100(c, 15, 7203) < 85:
-                put(rim, [HEAD.at("front", c, 15)])
-        for r in (11, 12):
-            put(rim, [HEAD.at("front", c0 - 1, r), HEAD.at("front", c1, r)])
-    return [hole, vary(rim, 0.15, 7202)]
+            # The torn edges: the top and the bottom of each opening move up
+            # and down from column to column.
+            edge = c in (c0, c1 - 1)
+            top = 11 + (1 if edge else 0) - (1 if noise100(c, 1, 7207) < 30 else 0)
+            low = 13 + (0 if edge else 1) - (1 if noise100(c, 2, 7208) < 25 else 0)
+            put(hole, [HEAD.at("front", c, r) for r in range(top, low + 1)])
+            put(rim, [HEAD.at("front", c, top - 1), HEAD.at("front", c, top - 2)])
+            if noise100(c, 8, 7205) < 45:
+                put(rim, [HEAD.at("front", c, top - 3)])
+            if low < 15:
+                put(rim, [HEAD.at("front", c, low + 1)])
+        for r in (11, 12, 13):
+            for c in (c0 - 1, c1):
+                if 0 <= c < 16 and noise100(c, r, 7209) < 80:
+                    put(rim, [HEAD.at("front", c, r)])
+    # The cheeks: each opening runs on over the front three columns of the
+    # head side, and narrows to a slit.
+    for c in range(3):
+        rows = (11, 12, 13) if c < 2 else (12,)
+        put(hole, [q for r in rows for q in HEAD.side(c, r)])
+        put(rim, HEAD.side(c, rows[0] - 1) + HEAD.side(c, rows[-1] + 1))
+        if c < 2:
+            put(rim, HEAD.side(c, rows[0] - 2))
+    rim.pixels = {q: g for q, g in rim.pixels.items() if q not in hole.pixels}
+    return [hole, vary(rim, 0.25, 7202)]
 
 
 def long_ear():
