@@ -1956,6 +1956,7 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/kin_groups.dat` | The next kin group id and the count of members of each group |
 | `data/originofspawns/vestigial_genes.dat` | The vestigial genes of each pool, with the day of their end |
 | `data/originofspawns/parasite_counts.dat` | The deaths of each pool of the last 3 days, and how many had a parasite |
+| `data/originofspawns/beak_pools.dat` | The beak shares of the finches in each category and on each isle of each Galapagos |
 
 ### Species against species
 
@@ -2079,7 +2080,7 @@ These rules come from milestone 7. The numbers are first drafts.
 
 ### Advancements
 
-The tab "On the Origin of Spawns" has 12 advancements in
+The tab "On the Origin of Spawns" has 15 advancements in
 `data/originofspawns/advancement/`. The trigger `originofspawns:record` fires
 when a player gets a record. A data pack can use it in its own advancements:
 
@@ -2090,8 +2091,10 @@ when a player gets a record. A data pack can use it in its own advancements:
 The records are `variation_under_nature`, `struggle_for_existence`,
 `natural_selection`, `laws_of_variation`, `difficulties_on_theory`,
 `instinct`, `hybridism`, `geological_succession`,
-`geographical_distribution`, `mutual_affinities`, `extinction`, and
-`recapitulation_and_conclusion`.
+`geographical_distribution`, `mutual_affinities`, `extinction`,
+`recapitulation_and_conclusion`, `variation_in_a_natural_state` (the finches
+of all 6 beaks), `galapagos_archipelago` (the player stands on an isle of a
+Galapagos), and `on_the_voyage` (the player enters the Beagle).
 
 ### Notebook texts
 
@@ -2106,6 +2109,86 @@ The records are `variation_under_nature`, `struggle_for_existence`,
   with the path of the entity type, and its silhouette is
   `face/unknown/<path>.png`. Both are 16 by 16 pixels. A resource pack can
   add them.
+
+## The voyage
+
+These parts come from milestone 9.
+
+### The finch
+
+The finch `originofspawns:finch` is a small passive bird. Its beak is its one
+gene. The beak is not in the gene registry: each finch has one beak, and the
+beak pools give the beaks.
+
+| Tag | Use |
+|---|---|
+| `originofspawns:spawns_finch` (biome) | The biomes where flocks of 3 to 6 finches spawn, with the weight 10 |
+| `originofspawns:finch_spawnable_on` (block) | The blocks that a flock spawns on, at light 9 or more |
+| `originofspawns:finch_seeds` (item) | The seeds that breed, feed, and tempt a finch |
+| `originofspawns:finch_fits/<beak>` (biome) | The biomes that each beak fits. The beaks are `ground_beak`, `large_ground_beak`, `cactus_beak`, `warbler_beak`, `tree_beak`, and `vampire_beak` |
+
+- A finch in a biome that its beak does not fit is hungry. A seed from a
+  player feeds it for 5 minutes in each biome.
+- A hungry finch needs one more seed to breed, and it takes 1.5 times the
+  damage of the cold. At each dawn, a wild hungry finch dies of hunger with a
+  chance of 10%.
+- A death of a hungry wild finch by hunger or by the cold raises the beaks
+  that fit the place by 0.1% of their distance to 100%, divided by the number
+  of these beaks. The other shares fall in proportion. The speed of
+  evolution scales the step.
+- Each day, each category pool moves 1% of the way to its start shares, and
+  gene flow moves it 2% of the way to each neighbor category. The Vampire
+  Beak is 0% in each category.
+- A baby takes the beak of one parent. With a chance of 5%, it takes a beak
+  from the pool of its place.
+
+### The Galapagos
+
+| File | Contents |
+|---|---|
+| `worldgen/structure/galapagos.json` | The structure of the type `originofspawns:galapagos`, with the spawn overrides of each isle: finches and turtles |
+| `worldgen/structure_set/galapagos.json` | A random spread of 250 chunks, with a separation of 200 chunks, 5 chunks or more from an ocean monument |
+| `tags/worldgen/biome/has_structure/galapagos.json` | The deep ocean and the deep lukewarm ocean |
+| `loot_table/chests/galapagos_camp.json` | The chest of field notes of the camp |
+| `loot_table/chests/galapagos_supplies.json` | The barrel of supplies of the camp |
+| `structure/galapagos/camp.nbt` and `structure/galapagos/features/` | The camp, the trees, the bush, the outcrops, and the crater |
+
+- The center of a Galapagos is 1,000 blocks or more from the origin of the
+  world. The world spawn is near the origin.
+- Each group has a main island, a rock isle, and 1 to 3 more isles. Each isle
+  is one piece of the structure. 12 blocks or more of water are between the
+  edges of two isles, and the group fits in 160 x 160 blocks.
+- Each isle has its own local pool for each species that spawns or dies on
+  it. The pool reaches 8 blocks past the edge of the isle. It starts from the
+  category pool with 3 random genes raised to 40%. It evolves 3 times
+  faster: each death counts 3 times, and its decay and its drift are 3 times
+  as strong. It does not end, and it does not count against the 8 local
+  pools of a species. In `local_pools.dat`, its state has the id of its isle
+  in the field `isle`.
+- The finches of an isle use the beak pool of the isle, with the start
+  shares of its kind of isle. The isles do not flow into the other pools.
+- When the world makes an isle, the isle gets 1 or 2 flocks of finches.
+
+### The Beagle
+
+| File | Contents |
+|---|---|
+| `worldgen/structure/beagle.json` | The structure of the type `originofspawns:beagle` |
+| `worldgen/structure_set/beagle.json` | A random spread of 125 chunks, with a separation of 90 chunks |
+| `tags/worldgen/biome/has_structure/beagle.json` | The oceans that are not deep |
+| `loot_table/chests/beagle_captain.json` | The notebook of C. Darwin, a spyglass, paper, the Beagle compass, and 1 or 2 more items |
+| `loot_table/chests/beagle_map.json` | The table `minecraft:chests/shipwreck_map`, and field notes with a chance of 15% |
+| `loot_table/chests/beagle_supply.json` | The table `minecraft:chests/shipwreck_supply`, and rare field notes with a chance of 5% |
+| `structure/beagle/wreck.nbt` | The wreck on its side |
+
+- The start is in water of 4 to 9 blocks, with a beach in 24 blocks. The
+  structure tries 8 places in the chunk.
+- The bottom row of the wreck is 7 blocks under the sea level. The deck
+  looks to the beach. The wreck keeps its air and its water, and it loses no
+  blocks at random.
+- The loot function `originofspawns:beagle_compass` makes a compass point to
+  the center of the nearest Galapagos in `search_blocks` blocks (default
+  6400). With no Galapagos there, the compass stays a normal compass.
 
 ## Royal Society
 
@@ -2174,6 +2257,7 @@ A Beagle Notebook item keeps two data components:
 |---|---|
 | `originofspawns:notebook_owner` | `id` (the UUID of the owner) and `name` |
 | `originofspawns:notebook_pages` | `families`, `genes`, and `observed`: the copy of the pages of the owner |
+| `originofspawns:voyage_author` | The name of the author of a notebook from the voyage, for example `C. Darwin`. The notebook shows the 3 pages of its author, then the pages of the reader. It gets no owner |
 
 ## Debug commands
 
