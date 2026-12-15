@@ -109,6 +109,7 @@
 			"io.github.stivengjekaj.originofspawns.test.FinchTest",
 			"io.github.stivengjekaj.originofspawns.test.FinchFlockTest",
 			"io.github.stivengjekaj.originofspawns.test.FinchBeaksTest",
+			"io.github.stivengjekaj.originofspawns.test.FinchSpawnTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

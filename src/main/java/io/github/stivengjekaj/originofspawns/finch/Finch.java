@@ -51,6 +51,21 @@ import org.jspecify.annotations.Nullable;
  * dawn.
  */
 public class Finch extends Animal {
+	/** The blocks that a flock spawns on: grass blocks, sand, red sand, and leaves. */
+	public static final TagKey<net.minecraft.world.level.block.Block> SPAWNABLE_ON = TagKey.create(Registries.BLOCK,
+			OriginOfSpawns.id("finch_spawnable_on"));
+	/** The biomes where flocks spawn. */
+	public static final TagKey<net.minecraft.world.level.biome.Biome> SPAWN_BIOMES = TagKey.create(Registries.BIOME,
+			OriginOfSpawns.id("spawns_finch"));
+
+	/**
+	 * Returns true when a finch can spawn at the place: on a block of {@link #SPAWNABLE_ON}, at light 9 or more.
+	 */
+	public static boolean checkFinchSpawnRules(EntityType<Finch> type, net.minecraft.world.level.LevelAccessor level,
+			EntitySpawnReason reason, BlockPos pos, net.minecraft.util.RandomSource random) {
+		return level.getBlockState(pos.below()).is(SPAWNABLE_ON) && isBrightEnoughToSpawn(level, pos);
+	}
+
 	/** The seeds that a finch eats: wheat, melon, pumpkin, beetroot, and torchflower seeds, and pitcher pods. */
 	public static final TagKey<Item> SEEDS = TagKey.create(Registries.ITEM, OriginOfSpawns.id("finch_seeds"));
 	/** A seed from a player feeds the finch for this many ticks: 5 minutes. */

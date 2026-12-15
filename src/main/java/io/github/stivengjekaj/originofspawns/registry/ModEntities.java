@@ -27,6 +27,10 @@ public final class ModEntities {
 
 	public static void register() {
 		FabricDefaultAttributeRegistry.register(FINCH, Finch.createAttributes());
+		net.minecraft.world.entity.SpawnPlacements.register(FINCH, net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND,
+				net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, Finch::checkFinchSpawnRules);
+		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addSpawn(
+				net.fabricmc.fabric.api.biome.v1.BiomeSelectors.tag(Finch.SPAWN_BIOMES), MobCategory.CREATURE, FINCH, 10, 3, 6);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(
 				io.github.stivengjekaj.originofspawns.finch.FinchFlock::addHunterGoals);
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register(
