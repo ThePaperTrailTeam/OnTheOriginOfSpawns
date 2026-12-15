@@ -61,7 +61,8 @@ public class CuratorTest {
 		helper.assertTrue(villager.getOffers().stream().anyMatch(offer -> offer.getResult().is(ModItems.DISPLAY_CASE)),
 				"it sells a display case");
 		helper.setBlock(display, net.minecraft.world.level.block.Blocks.AIR);
-		Curators.check(villager, level);
+		// Only the loss: a full check also looks for a new case, and an empty case of a next test can be in range.
+		helper.assertTrue(Curators.loseBrokenCase(villager, level), "the curator loses its broken case");
 		helper.assertFalse(villager.hasAttached(Curators.CASE), "a broken case is lost");
 		helper.assertValueEqual(villager.getOffers().size(), before + 4, "the curator keeps its trades");
 		helper.succeed();

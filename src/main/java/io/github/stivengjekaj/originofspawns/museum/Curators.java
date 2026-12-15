@@ -136,12 +136,8 @@ public final class Curators {
 	 * Checks the case of the villager now: it loses a broken case, and a Naturalist takes a new case.
 	 */
 	public static void check(Villager villager, ServerLevel level) {
-		BlockPos owned = villager.getAttached(CASE);
-		if (owned != null) {
-			if (!level.isLoaded(owned) || level.getBlockState(owned).is(ModBlocks.DISPLAY_CASE)) {
-				return;
-			}
-			villager.removeAttached(CASE);
+		if (villager.hasAttached(CASE) && !loseBrokenCase(villager, level)) {
+			return;
 		}
 		if (!villager.getVillagerData().profession().is(Naturalist.KEY)) {
 			return;
@@ -161,6 +157,20 @@ public final class Curators {
 				}
 			}
 		});
+	}
+
+	/**
+	 * Removes the case of a curator when the case broke. The curator keeps its trades.
+	 *
+	 * @return true if the curator lost its case
+	 */
+	public static boolean loseBrokenCase(Villager villager, ServerLevel level) {
+		BlockPos owned = villager.getAttached(CASE);
+		if (owned == null || !level.isLoaded(owned) || level.getBlockState(owned).is(ModBlocks.DISPLAY_CASE)) {
+			return false;
+		}
+		villager.removeAttached(CASE);
+		return true;
 	}
 
 	/**
