@@ -791,11 +791,16 @@ public class SpeciesPages {
 			return;
 		}
 		Family.Tier effects = family.tiers().get(tier - 1);
+		// An effect that changes nothing, such as the cost of a top tier that has none, has no line.
 		for (var effect : effects.buffs()) {
-			lines.add(EffectText.of(effect).copy().withColor(BookArt.INK));
+			if (!EffectText.isNone(effect)) {
+				lines.add(EffectText.of(effect).copy().withColor(BookArt.INK));
+			}
 		}
 		for (var effect : effects.debuffs()) {
-			lines.add(EffectText.of(effect).copy().withColor(BookArt.RED_INK));
+			if (!EffectText.isNone(effect)) {
+				lines.add(EffectText.of(effect).copy().withColor(BookArt.RED_INK));
+			}
 		}
 	}
 
