@@ -57,10 +57,65 @@ loom {
 	}
 }
 
+repositories {
+	// The builds of the mods that this mod works with: Jade, Mod Menu, REI, AppleSkin, and the compatibility set.
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
+		}
+	}
+}
+
+// Cloth Config holds the math classes of REI as a nested jar that no maven has. This task copies it out for the
+// compile of the REI plugin.
+configurations {
+	clothConfig
+}
+def nestedJars = tasks.register('nestedJars', Copy) {
+	from({ configurations.clothConfig.collect { zipTree(it) } }) {
+		include 'META-INF/jars/*.jar'
+		eachFile { path = name }
+		includeEmptyDirs = false
+	}
+	into layout.buildDirectory.dir('nested')
+}
+
 dependencies {
+	clothConfig "maven.modrinth:cloth-config:${project.cloth_config_version}"
+	compileOnly files(layout.buildDirectory.file('nested/basic-math-0.6.1.jar')).builtBy(nestedJars)
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// The plugins compile against these mods. The game runs with no one of them.
+	compileOnly "maven.modrinth:jade:${project.jade_version}"
+	compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+	compileOnly "maven.modrinth:rei:${project.rei_version}"
+	compileOnly "maven.modrinth:appleskin:${project.appleskin_version}"
+	// REI needs these two at compile time and at run time.
+	compileOnly "maven.modrinth:architectury-api:${project.architectury_version}"
+	compileOnly "maven.modrinth:cloth-config:${project.cloth_config_version}"
+
+	// The compatibility runs: gradlew runClientGameTest -Pcompat adds the most used mods of the Fabric packs.
+	if (project.hasProperty("compat")) {
+		gametestRuntimeOnly "maven.modrinth:jade:${project.jade_version}"
+		gametestRuntimeOnly "maven.modrinth:modmenu:${project.modmenu_version}"
+		gametestRuntimeOnly "maven.modrinth:rei:${project.rei_version}"
+		gametestRuntimeOnly "maven.modrinth:architectury-api:${project.architectury_version}"
+		gametestRuntimeOnly "maven.modrinth:cloth-config:${project.cloth_config_version}"
+		gametestRuntimeOnly "maven.modrinth:appleskin:${project.appleskin_version}"
+		gametestRuntimeOnly "maven.modrinth:sodium:${project.sodium_version}"
+		gametestRuntimeOnly "maven.modrinth:lithium:${project.lithium_version}"
+		gametestRuntimeOnly "maven.modrinth:iris:${project.iris_version}"
+		gametestRuntimeOnly "maven.modrinth:serene-seasons:${project.serene_seasons_version}"
+		gametestRuntimeOnly "maven.modrinth:glitchcore:${project.glitchcore_version}"
+	}
 }
 
 processResources {
