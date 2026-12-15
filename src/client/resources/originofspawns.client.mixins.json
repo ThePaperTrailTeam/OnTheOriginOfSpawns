@@ -13,6 +13,7 @@
 		"BreezeRendererMixin",
 		"BreezeWindLayerMixin",
 		"CamelHuskRendererMixin",
+		"CamelRendererMixin",
 		"CaveSpiderRendererMixin",
 		"ChickenRendererMixin",
 		"CreakingRendererMixin",

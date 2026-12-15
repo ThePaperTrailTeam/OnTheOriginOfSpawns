@@ -192,6 +192,8 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 				helper.register(new GeneModelLayer<LivingEntityRenderState, BlazeModel>(blaze));
 			} else if (renderer instanceof CamelHuskRenderer camel) {
 				helper.register(new GeneModelLayer<CamelRenderState, CamelModel>(camel));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.CamelRenderer camel) {
+				helper.register(new GeneModelLayer<CamelRenderState, CamelModel>(camel));
 			} else if (renderer instanceof ZombieNautilusRenderer nautilus) {
 				helper.register(new GeneModelLayer<NautilusRenderState, NautilusModel>(nautilus));
 			} else if (renderer instanceof UndeadHorseRenderer horse) {
