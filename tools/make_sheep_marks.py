@@ -372,13 +372,18 @@ def bellwether():
 
 
 def early_lamb_model():
-    # The pale, pink muzzle of a lamb stands out a little under the nose: a
-    # soft muzzle, 2x2x1, on rows 4 and 5 of the face. Its front is pink,
-    # and its sides and its low row are paler.
+    # The pale, pink muzzle of a lamb stands out under the nose, in front of
+    # the wool of the head: a soft muzzle, 2x2x1. Its front is pink, with 2
+    # dark nostrils, and its sides and its low row are paler.
     im = model_image(16, 16)
-    paint_box(im, 0, 0, 2, 2, 1, lambda f, x, y: PINK if f == "front" and y == 0 else "#F4D0C4")
+
+    def muzzle(f, x, y):
+        if f == "front":
+            return "#8A4A48" if y == 0 else PINK
+        return "#F4D0C4"
+    paint_box(im, 0, 0, 2, 2, 1, muzzle)
     save_model("early_lamb_muzzle", im, [
-        {"bone": "head", "uv": [0, 0], "from": [-1, 0, -6.9], "size": [2, 2, 1]}])
+        {"bone": "head", "uv": [0, 0], "from": [-1, 0, -7.7], "size": [2, 2, 1]}])
 
 
 def save_model_mob(name, parts):
