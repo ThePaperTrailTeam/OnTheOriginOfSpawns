@@ -1,0 +1,15 @@
+{
+	"species": "minecraft:wandering_trader",
+	"counters": "originofspawns:zombie",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "pack_health", "multiplier": 1.5 },
+		{ "type": "llama_guard", "rate": 2, "damage": 2 },
+		{ "type": "extra_llama", "count": 1, "goods": 4 },
+		{ "type": "shared_veil" },
+		{ "type": "drop_lead", "chance": 1 },
+		{ "type": "veil", "radius": 8, "speed": true },
+		{ "type": "veil_on_hurt", "cooldown_seconds": 120 }
+	]
+}

@@ -633,6 +633,18 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
 
 	/**
+	 * True when a trader with the extra llama effect has its extra llamas.
+	 */
+	public static final AttachmentType<Boolean> LLAMAS_ADDED =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("llamas_added"), com.mojang.serialization.Codec.BOOL);
+
+	/**
+	 * Whether the mob fled one second ago, and the game time when a mob with the veil on hurt effect last drank.
+	 */
+	public static final AttachmentType<Boolean> WAS_FLEEING = AttachmentRegistry.create(OriginOfSpawns.id("was_fleeing"));
+	public static final AttachmentType<Long> VEIL_AT = AttachmentRegistry.create(OriginOfSpawns.id("veil_at"));
+
+	/**
 	 * True when the leave sooner genes of a wandering trader have shortened its stay.
 	 */
 	public static final AttachmentType<Boolean> STAY_SHORTENED =

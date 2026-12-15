@@ -1522,7 +1522,9 @@ public final class GeneCombat {
 		}
 		if (entity instanceof Mob wounded) {
 			for (GeneEffect effect : GeneEffects.of(wounded).toList()) {
-				if (effect instanceof GeneEffect.TranslucentOnHurt screen && screen.damageTypes().map(source::is).orElse(true)) {
+				if (effect instanceof GeneEffect.VeilOnHurt veil && wounded.level() instanceof ServerLevel veilLevel) {
+					GeneTrader.veilOnHurt(wounded, veilLevel, veil);
+				} else if (effect instanceof GeneEffect.TranslucentOnHurt screen && screen.damageTypes().map(source::is).orElse(true)) {
 					long end = wounded.level().getGameTime() + Math.round(screen.seconds() * 20.0F);
 					wounded.setAttached(ModAttachments.TRANSLUCENT_UNTIL,
 							Math.max(end, wounded.getAttachedOrElse(ModAttachments.TRANSLUCENT_UNTIL, 0L)));

@@ -605,7 +605,14 @@ public sealed interface GeneEffect {
 			Map.entry("extra_buy", ExtraBuy.CODEC),
 			Map.entry("rare_trade", RareTrade.CODEC),
 			Map.entry("biome_map_trade", BiomeMapTrade.CODEC),
-			Map.entry("leave_sooner", LeaveSooner.CODEC)
+			Map.entry("leave_sooner", LeaveSooner.CODEC),
+			Map.entry("pack_health", PackHealth.CODEC),
+			Map.entry("llama_guard", LlamaGuard.CODEC),
+			Map.entry("extra_llama", ExtraLlama.CODEC),
+			Map.entry("shared_veil", SharedVeil.CODEC),
+			Map.entry("drop_lead", DropLead.CODEC),
+			Map.entry("veil", Veil.CODEC),
+			Map.entry("veil_on_hurt", VeilOnHurt.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -10698,6 +10705,113 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "leave_sooner";
+		}
+	}
+
+	/**
+	 * The trader llamas on the leads of the mob have this many times their maximum health. Values from the trader
+	 * design: Packmasters 1.2, 1.3, and 1.5.
+	 */
+	record PackHealth(float multiplier) implements GeneEffect {
+		public static final MapCodec<PackHealth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).fieldOf("multiplier").forGetter(PackHealth::multiplier)
+		).apply(instance, PackHealth::new));
+
+		@Override
+		public String type() {
+			return "pack_health";
+		}
+	}
+
+	/**
+	 * The trader llamas on the leads of the mob spit this many times as often, and their spit does {@code damage}
+	 * more damage. Values from the trader design: Llama Guard 2 and 2.
+	 */
+	record LlamaGuard(int rate, float damage) implements GeneEffect {
+		public static final MapCodec<LlamaGuard> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 4).optionalFieldOf("rate", 2).forGetter(LlamaGuard::rate),
+				Codec.floatRange(0.0F, 20.0F).optionalFieldOf("damage", 2.0F).forGetter(LlamaGuard::damage)
+		).apply(instance, LlamaGuard::new));
+
+		@Override
+		public String type() {
+			return "llama_guard";
+		}
+	}
+
+	/**
+	 * The trader comes with this many more trader llamas. Each extra llama carries a chest with {@code goods} random
+	 * results of the trades of the trader. Values from the trader design: Third Llama 1 and 4.
+	 */
+	record ExtraLlama(int count, int goods) implements GeneEffect {
+		public static final MapCodec<ExtraLlama> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 4).optionalFieldOf("count", 1).forGetter(ExtraLlama::count),
+				Codec.intRange(0, 15).optionalFieldOf("goods", 4).forGetter(ExtraLlama::goods)
+		).apply(instance, ExtraLlama::new));
+
+		@Override
+		public String type() {
+			return "extra_llama";
+		}
+	}
+
+	/**
+	 * While the mob is invisible, the trader llamas on its leads are invisible too. Values from the trader design:
+	 * Shared Veil.
+	 */
+	record SharedVeil() implements GeneEffect {
+		public static final MapCodec<SharedVeil> CODEC = MapCodec.unit(new SharedVeil());
+
+		@Override
+		public String type() {
+			return "shared_veil";
+		}
+	}
+
+	/**
+	 * When the mob starts to flee, it drops the lead of one llama with the chance. Values from the trader design:
+	 * Wayrunners 0.5, 0.4, and 0.25. Fast Escape 1.
+	 */
+	record DropLead(float chance) implements GeneEffect {
+		public static final MapCodec<DropLead> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(DropLead::chance)
+		).apply(instance, DropLead::new));
+
+		@Override
+		public String type() {
+			return "drop_lead";
+		}
+	}
+
+	/**
+	 * When a hostile mob comes in the radius, the mob drinks Invisibility, also in the day. With {@code speed}, it also
+	 * gets Speed. Values from the trader design: Veilwalkers 4, 6, and 8. Deep Veil 8 with speed.
+	 */
+	record Veil(float radius, boolean speed, float seconds) implements GeneEffect {
+		public static final MapCodec<Veil> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(Veil::radius),
+				Codec.BOOL.optionalFieldOf("speed", false).forGetter(Veil::speed),
+				Codec.floatRange(1.0F, 1200.0F).optionalFieldOf("seconds", 180.0F).forGetter(Veil::seconds)
+		).apply(instance, Veil::new));
+
+		@Override
+		public String type() {
+			return "veil";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, it drinks Invisibility at once, one time each cooldown. The effect lasts until the
+	 * mob drinks milk. Values from the trader design: Smoke Step 120 seconds.
+	 */
+	record VeilOnHurt(float cooldownSeconds) implements GeneEffect {
+		public static final MapCodec<VeilOnHurt> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 3600.0F).optionalFieldOf("cooldown_seconds", 120.0F).forGetter(VeilOnHurt::cooldownSeconds)
+		).apply(instance, VeilOnHurt::new));
+
+		@Override
+		public String type() {
+			return "veil_on_hurt";
 		}
 	}
 }

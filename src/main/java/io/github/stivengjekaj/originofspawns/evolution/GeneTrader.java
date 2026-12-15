@@ -114,4 +114,174 @@ public final class GeneTrader {
 		trader.setDespawnDelay(Math.max(1, trader.getDespawnDelay() - seconds * 20));
 		return true;
 	}
+
+	private static final net.minecraft.resources.Identifier PACK_HEALTH =
+			io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("pack_health");
+
+	/**
+	 * Returns the trader llamas on the leads of the mob.
+	 */
+	public static List<net.minecraft.world.entity.animal.equine.TraderLlama> llamas(net.minecraft.world.entity.Mob mob) {
+		return mob.level().getEntitiesOfClass(net.minecraft.world.entity.animal.equine.TraderLlama.class,
+				mob.getBoundingBox().inflate(16.0), llama -> llama.isAlive() && llama.getLeashHolder() == mob);
+	}
+
+	/**
+	 * Runs the trader effects that act each second.
+	 */
+	public static void everySecond(net.minecraft.world.entity.Mob mob, ServerLevel level) {
+		List<GeneEffect> effects = GeneEffects.of(mob).toList();
+		if (effects.isEmpty()) {
+			return;
+		}
+		boolean startsToFlee = effects.stream().anyMatch(GeneEffect.DropLead.class::isInstance) && startsToFlee(mob);
+		for (GeneEffect effect : effects) {
+			switch (effect) {
+				case GeneEffect.PackHealth pack -> llamas(mob).forEach(llama -> packHealth(llama, pack));
+				case GeneEffect.SharedVeil veil when veiled(mob) -> llamas(mob).forEach(llama -> llama.addEffect(
+						new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY,
+								60, 0, false, false)));
+				case GeneEffect.LlamaGuard guard when level.getGameTime() / 20L % 2L == 1L -> llamas(mob)
+						.forEach(llama -> extraSpits(llama, guard));
+				case GeneEffect.DropLead drop when startsToFlee && mob.getRandom().nextFloat() < drop.chance() ->
+						llamas(mob).stream().findFirst().ifPresent(llama -> llama.dropLeash());
+				case GeneEffect.Veil veil -> veil(mob, level, veil);
+				case GeneEffect.ExtraLlama extra -> extraLlamas(mob, level, extra);
+				default -> {
+				}
+			}
+		}
+	}
+
+	/**
+	 * Returns true if the mob is invisible, also in the tick when it drank.
+	 */
+	private static boolean veiled(net.minecraft.world.entity.Mob mob) {
+		return mob.isInvisible() || mob.hasEffect(net.minecraft.world.effect.MobEffects.INVISIBILITY);
+	}
+
+	/**
+	 * Returns true if the mob flees now and did not flee one second ago.
+	 */
+	private static boolean startsToFlee(net.minecraft.world.entity.Mob mob) {
+		boolean fleeing = GeneCombat.fleeing(mob);
+		boolean starts = fleeing && !mob.getAttachedOrElse(ModAttachments.WAS_FLEEING, false);
+		mob.setAttached(ModAttachments.WAS_FLEEING, fleeing);
+		return starts;
+	}
+
+	/**
+	 * Gives the llama the extra maximum health of the pack health effect, one time.
+	 */
+	public static void packHealth(net.minecraft.world.entity.LivingEntity llama, GeneEffect.PackHealth pack) {
+		var health = llama.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
+		if (health == null || health.hasModifier(PACK_HEALTH)) {
+			return;
+		}
+		health.addPermanentModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(PACK_HEALTH,
+				pack.multiplier() - 1.0F,
+				net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		llama.setHealth(llama.getMaxHealth());
+	}
+
+	/**
+	 * Lets a llama with a target spit more times, by the llama guard effect of its trader.
+	 */
+	private static void extraSpits(net.minecraft.world.entity.animal.equine.TraderLlama llama, GeneEffect.LlamaGuard guard) {
+		net.minecraft.world.entity.LivingEntity target = llama.getTarget();
+		if (target == null || !target.isAlive() || llama.distanceTo(target) > 20.0F || !llama.hasLineOfSight(target)) {
+			return;
+		}
+		for (int i = 1; i < guard.rate(); i++) {
+			llama.performRangedAttack(target, 1.0F);
+		}
+	}
+
+	/**
+	 * Returns the extra damage of the spit of a llama, by the llama guard effect of the mob that holds its lead.
+	 */
+	public static float spitBonus(net.minecraft.world.entity.@org.jspecify.annotations.Nullable Entity owner) {
+		if (!(owner instanceof net.minecraft.world.entity.animal.equine.TraderLlama llama)
+				|| !(llama.getLeashHolder() instanceof net.minecraft.world.entity.Mob holder)) {
+			return 0.0F;
+		}
+		return (float) GeneEffects.of(holder).filter(GeneEffect.LlamaGuard.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.LlamaGuard) effect).damage()).sum();
+	}
+
+	/**
+	 * Drinks Invisibility when a hostile mob is in the radius.
+	 *
+	 * @return true if the mob drank
+	 */
+	public static boolean veil(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.Veil veil) {
+		if (veiled(mob) || level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class,
+				mob.getBoundingBox().inflate(veil.radius()), other -> other.isAlive() && other.distanceTo(mob) <= veil.radius()
+						&& (other instanceof net.minecraft.world.entity.monster.Enemy)).isEmpty()) {
+			return false;
+		}
+		drinkVeil(mob, level, Math.round(veil.seconds() * 20.0F), veil.speed());
+		return true;
+	}
+
+	private static void drinkVeil(net.minecraft.world.entity.Mob mob, ServerLevel level, int ticks, boolean speed) {
+		mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.INVISIBILITY,
+				ticks));
+		if (speed) {
+			mob.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.SPEED,
+					ticks));
+		}
+		level.playSound(null, mob.getX(), mob.getY(), mob.getZ(),
+				net.minecraft.sounds.SoundEvents.WANDERING_TRADER_DISAPPEARED, mob.getSoundSource(), 1.0F, 1.0F);
+	}
+
+	/**
+	 * Drinks Invisibility at once when something hurts the mob, one time each cooldown. The effect lasts a day, until
+	 * the mob drinks milk in the morning.
+	 *
+	 * @return true if the mob drank
+	 */
+	public static boolean veilOnHurt(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.VeilOnHurt veil) {
+		long last = mob.getAttachedOrElse(ModAttachments.VEIL_AT, Long.MIN_VALUE / 2);
+		if (level.getGameTime() - last < Math.round(veil.cooldownSeconds() * 20.0F)) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.VEIL_AT, level.getGameTime());
+		drinkVeil(mob, level, 24000, false);
+		return true;
+	}
+
+	/**
+	 * Spawns the extra trader llamas of the trader one time, on leads, with chests of its goods.
+	 *
+	 * @return the number of new llamas
+	 */
+	public static int extraLlamas(net.minecraft.world.entity.Mob mob, ServerLevel level, GeneEffect.ExtraLlama extra) {
+		if (mob.getAttachedOrElse(ModAttachments.LLAMAS_ADDED, false)) {
+			return 0;
+		}
+		mob.setAttached(ModAttachments.LLAMAS_ADDED, true);
+		int added = 0;
+		for (int i = 0; i < extra.count(); i++) {
+			var llama = net.minecraft.world.entity.EntityTypes.TRADER_LLAMA.spawn(level, mob.blockPosition(),
+					net.minecraft.world.entity.EntitySpawnReason.EVENT);
+			if (llama == null) {
+				continue;
+			}
+			llama.setLeashedTo(mob, true);
+			if (extra.goods() > 0 && mob instanceof net.minecraft.world.entity.npc.villager.AbstractVillager merchant
+					&& !merchant.getOffers().isEmpty()) {
+				llama.setChest(true);
+				((io.github.stivengjekaj.originofspawns.mixin.AbstractHorseInvoker) llama).originofspawns$createInventory();
+				var inventory = ((io.github.stivengjekaj.originofspawns.mixin.AbstractHorseInvoker) llama)
+						.originofspawns$inventory();
+				var offers = merchant.getOffers();
+				for (int g = 0; g < extra.goods() && g + 1 < inventory.getContainerSize(); g++) {
+					inventory.setItem(g + 1, offers.get(mob.getRandom().nextInt(offers.size())).getResult().copy());
+				}
+			}
+			added++;
+		}
+		return added;
+	}
 }
