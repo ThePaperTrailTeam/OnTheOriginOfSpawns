@@ -121,4 +121,18 @@ public class ChickenEffectsTest {
 			helper.succeed();
 		});
 	}
+
+	@GameTest
+	public void aHighRoostChickenSitsOnAFenceAtNightAndComesDownByDay(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 1, 2), net.minecraft.world.level.block.Blocks.OAK_FENCE);
+		Chicken chicken = chicken(helper, new BlockPos(2, 1, 2));
+		var roost = new io.github.stivengjekaj.originofspawns.definition.GeneEffect.Roost(4.0F);
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.roost(chicken, level, roost, true);
+		helper.assertTrue(Math.abs(chicken.getY() - (helper.absolutePos(new BlockPos(3, 1, 2)).getY() + 1.5)) < 0.01,
+				"the chicken sits on the fence: " + chicken.position());
+		io.github.stivengjekaj.originofspawns.evolution.GeneFarm.roost(chicken, level, roost, false);
+		helper.assertTrue(chicken.getDeltaMovement().horizontalDistance() > 0.2, "by day, it hops down");
+		helper.succeed();
+	}
 }

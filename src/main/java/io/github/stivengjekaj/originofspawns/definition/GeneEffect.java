@@ -487,7 +487,8 @@ public sealed interface GeneEffect {
 			Map.entry("timed_drop", TimedDrop.CODEC),
 			Map.entry("flee_flight", FleeFlight.CODEC),
 			Map.entry("no_flap", NoFlap.CODEC),
-			Map.entry("glide", Glide.CODEC)
+			Map.entry("glide", Glide.CODEC),
+			Map.entry("roost", Roost.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8434,6 +8435,21 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "glide";
+		}
+	}
+
+	/**
+	 * At night, the mob flies up to sit on a fence or on leaves in the radius. At dawn, it comes down. High Roost: 4
+	 * blocks.
+	 */
+	record Roost(float radius) implements GeneEffect {
+		public static final MapCodec<Roost> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 16.0F).optionalFieldOf("radius", 4.0F).forGetter(Roost::radius)
+		).apply(instance, Roost::new));
+
+		@Override
+		public String type() {
+			return "roost";
 		}
 	}
 }

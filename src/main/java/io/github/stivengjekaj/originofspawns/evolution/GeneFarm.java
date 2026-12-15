@@ -219,6 +219,10 @@ public final class GeneFarm {
 	 */
 	public static void tick(Mob mob, ServerLevel level) {
 		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
+			GeneEffects.of(mob).filter(GeneEffect.Roost.class::isInstance).map(GeneEffect.Roost.class::cast).findFirst()
+					.ifPresent(roost -> roost(mob, level, roost, GeneCombat.test(mob, GeneEffect.When.NIGHT)));
+		}
+		if (mob.tickCount % 20 == 0 && !mob.isBaby()) {
 			GeneEffects.of(mob).filter(GeneEffect.TimedDrop.class::isInstance).map(GeneEffect.TimedDrop.class::cast)
 					.min(java.util.Comparator.comparingDouble(GeneEffect.TimedDrop::intervalSeconds))
 					.ifPresent(drop -> timedDrop(mob, level, drop));
@@ -888,5 +892,57 @@ public final class GeneFarm {
 		double along = slowed.x * facing.x + slowed.z * facing.z;
 		double add = Math.max(0.0, forward - along);
 		return new net.minecraft.world.phys.Vec3(slowed.x + facing.x * add, down, slowed.z + facing.z * add);
+	}
+
+	static boolean isPerch(net.minecraft.world.level.block.state.BlockState state) {
+		return state.is(net.minecraft.tags.BlockTags.FENCES) || state.is(net.minecraft.tags.BlockTags.LEAVES);
+	}
+
+	/**
+	 * At night, takes the mob up to the nearest perch in the radius: a fence or leaves with air over it. Near the perch,
+	 * the mob flies up onto it. By day, a mob on a perch hops down.
+	 */
+	public static void roost(Mob mob, ServerLevel level, GeneEffect.Roost roost, boolean night) {
+		net.minecraft.core.BlockPos under = net.minecraft.core.BlockPos.containing(mob.getX(), mob.getY() - 0.6, mob.getZ());
+		boolean perched = isPerch(level.getBlockState(under));
+		if (!night) {
+			if (perched) {
+				net.minecraft.world.phys.Vec3 hop = net.minecraft.world.phys.Vec3.directionFromRotation(0.0F, mob.getYRot()).scale(0.3);
+				mob.setDeltaMovement(hop.x, 0.2, hop.z);
+				mob.needsSync = true;
+			}
+			return;
+		}
+		if (perched) {
+			if (mob instanceof net.minecraft.world.entity.PathfinderMob walker) {
+				walker.getNavigation().stop();
+			}
+			return;
+		}
+		net.minecraft.core.BlockPos best = null;
+		double bestDistance = Double.MAX_VALUE;
+		int r = (int) Math.ceil(roost.radius());
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(mob.blockPosition().offset(-r, -1, -r),
+				mob.blockPosition().offset(r, 3, r))) {
+			if (isPerch(level.getBlockState(pos)) && level.getBlockState(pos.above()).isAir()
+					&& level.getBlockState(pos.above(2)).isAir()) {
+				double distance = pos.distToCenterSqr(mob.position());
+				if (distance < bestDistance && distance <= roost.radius() * roost.radius() + 9.0) {
+					bestDistance = distance;
+					best = pos.immutable();
+				}
+			}
+		}
+		if (best == null) {
+			return;
+		}
+		double top = level.getBlockState(best).is(net.minecraft.tags.BlockTags.FENCES) ? 1.5 : 1.0;
+		double horizontal = Math.hypot(best.getX() + 0.5 - mob.getX(), best.getZ() + 0.5 - mob.getZ());
+		if (horizontal <= 1.5) {
+			mob.snapTo(best.getX() + 0.5, best.getY() + top, best.getZ() + 0.5, mob.getYRot(), mob.getXRot());
+			mob.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+		} else if (mob instanceof net.minecraft.world.entity.PathfinderMob walker && !mob.isNoAi()) {
+			walker.getNavigation().moveTo(best.getX() + 0.5, best.getY(), best.getZ() + 0.5, 1.0);
+		}
 	}
 }
