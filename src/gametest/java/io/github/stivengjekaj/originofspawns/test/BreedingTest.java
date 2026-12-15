@@ -161,9 +161,12 @@ public class BreedingTest {
 			helper.getLevel().getEntitiesOfClass(AgeableMob.class, area, mob -> mob.getType() == type)
 					.forEach(mob -> before.add(mob.getUUID()));
 			first.spawnChildFromBreeding(helper.getLevel(), second);
+			// The baby of these parents: its pedigree names the first parent.
 			AgeableMob baby = helper.getLevel().getEntitiesOfClass(AgeableMob.class, area,
-					mob -> mob.getType() == type && mob.isBaby() && !before.contains(mob.getUUID())).stream().findFirst()
-					.orElse(null);
+					mob -> mob.getType() == type && mob.isBaby() && !before.contains(mob.getUUID())
+							&& mob.getAttachedOrElse(ModAttachments.PEDIGREE, null) != null
+							&& mob.getAttached(ModAttachments.PEDIGREE).first().filter(first.getUUID()::equals).isPresent())
+					.stream().findFirst().orElse(null);
 			helper.assertTrue(baby != null, "a baby " + type + " is born");
 			CarriedGenes carried = baby.getAttached(ModAttachments.GENES);
 			helper.assertTrue(carried != null, "the baby " + type + " has genes");
