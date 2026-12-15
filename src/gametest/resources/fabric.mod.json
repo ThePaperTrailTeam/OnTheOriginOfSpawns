@@ -93,6 +93,7 @@
 			"io.github.stivengjekaj.originofspawns.test.LlamaEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.IronGolemEffectsTest",
 			"io.github.stivengjekaj.originofspawns.test.LocalPoolsTest",
+			"io.github.stivengjekaj.originofspawns.test.WorldHistoryTest",
 			"io.github.stivengjekaj.originofspawns.test.ExtinctionTest",
 			"io.github.stivengjekaj.originofspawns.test.ConvergenceTest",
 			"io.github.stivengjekaj.originofspawns.test.PlayerEvolutionTest",

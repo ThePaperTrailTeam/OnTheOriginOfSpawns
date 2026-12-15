@@ -98,6 +98,9 @@ public final class Extinction {
 		int kills = data.addKill(key, day);
 		if (kills >= EXTINCT_KILLS) {
 			data.makeExtinct(key, day + EXTINCT_DAYS);
+			io.github.stivengjekaj.originofspawns.notebook.WorldHistory.get(server).add(day, "extinct", "extinct",
+					java.util.Optional.of(key.species()), java.util.Optional.of(key.category()), plural(key.species()),
+					biomes(key.category()));
 			broadcast(server, Component.translatable("message.originofspawns.extinct", plural(key.species()),
 					biomes(key.category())));
 			return Result.EXTINCT;
@@ -140,6 +143,9 @@ public final class Extinction {
 			}
 			broadcast(server, Component.translatable("message.originofspawns.back", plural(key.species()),
 					biomes(key.category())));
+			io.github.stivengjekaj.originofspawns.notebook.WorldHistory.get(server).add(day, "back", "back",
+					java.util.Optional.of(key.species()), java.util.Optional.of(key.category()), plural(key.species()),
+					biomes(key.category()));
 			io.github.stivengjekaj.originofspawns.notebook.Records.grantAll(server, io.github.stivengjekaj.originofspawns.notebook.Records.GEOLOGICAL_SUCCESSION);
 		}
 		return back;
