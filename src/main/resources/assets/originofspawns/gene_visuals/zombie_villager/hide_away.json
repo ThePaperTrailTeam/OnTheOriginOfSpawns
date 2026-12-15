@@ -1,0 +1,28 @@
+{
+	"region_map": "originofspawns:textures/region/zombie_villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/hide_away_0.png",
+				"tint": "#B8CC9C"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/hide_away_1.png",
+				"tint": "#B8CC9C"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/hide_away_2.png",
+				"tint": "#33421F"
+			}
+		}
+	]
+}

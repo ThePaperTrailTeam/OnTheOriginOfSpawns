@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/zombie_villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/map_reader_0.png",
+				"tint": "#1E2236"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/map_reader_1.png",
+				"tint": "#3A4270"
+			}
+		}
+	]
+}

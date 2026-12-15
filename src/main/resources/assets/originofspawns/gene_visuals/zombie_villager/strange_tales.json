@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/zombie_villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/strange_tales_0.png",
+				"tint": "#F4F4EC"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/strange_tales_1.png",
+				"tint": "#FFFFFF"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/strange_tales_2.png",
+				"tint": "#A8BC8C"
+			}
+		}
+	]
+}

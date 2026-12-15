@@ -1,0 +1,28 @@
+{
+	"region_map": "originofspawns:textures/region/zombie_villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/forge_arm_0.png",
+				"tint": "#2E2622"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/forge_arm_1.png",
+				"tint": "#2E2622"
+			},
+			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/forge_arm_2.png",
+				"tint": "#C8A890"
+			}
+		}
+	]
+}

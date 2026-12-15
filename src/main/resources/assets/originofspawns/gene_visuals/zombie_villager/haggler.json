@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/zombie_villager.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/haggler_0.png",
+				"tint": "#2A1C16"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/haggler_1.png",
+				"tint": "#2A1C16"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/zombie_villager/haggler_2.png",
+				"tint": "#36442A"
+			}
+		}
+	]
+}
