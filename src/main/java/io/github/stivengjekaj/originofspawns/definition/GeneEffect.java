@@ -619,7 +619,15 @@ public sealed interface GeneEffect {
 			Map.entry("current_push", CurrentPush.CODEC),
 			Map.entry("climb_water", ClimbWater.CODEC),
 			Map.entry("breach", Breach.CODEC),
-			Map.entry("big_spawn", BigSpawn.CODEC)
+			Map.entry("big_spawn", BigSpawn.CODEC),
+			Map.entry("fish_colors", FishColors.CODEC),
+			Map.entry("first_hit_shield", FirstHitShield.CODEC),
+			Map.entry("bluff", Bluff.CODEC),
+			Map.entry("shake_off", ShakeOff.CODEC),
+			Map.entry("fin_flare", FinFlare.CODEC),
+			Map.entry("follow_mobs", FollowMobs.CODEC),
+			Map.entry("remove_effect_aura", RemoveEffectAura.CODEC),
+			Map.entry("coral_home", CoralHome.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1249,7 +1257,23 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a river, and 3 or more other mobs of the same species are in the radius of the effect.
 		 */
-		RIVER_SCHOOL;
+		RIVER_SCHOOL,
+		/**
+		 * A coral block, a coral, or a coral fan is in 8 blocks of the mob.
+		 */
+		NEAR_CORAL,
+		/**
+		 * No coral is in 8 blocks of the mob. This is the opposite of {@code near_coral}.
+		 */
+		AWAY_FROM_CORAL,
+		/**
+		 * Sand, gravel, or mud is under the mob, in 3 blocks.
+		 */
+		OVER_SAND,
+		/**
+		 * 3 or more other fish of any kind of the tag {@code #originofspawns:fish} are in the radius of the effect.
+		 */
+		MIXED_SCHOOL;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -10973,6 +10997,142 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "big_spawn";
+		}
+	}
+
+	/**
+	 * Sets the dye colors of a tropical fish when it spawns. {@code base} and {@code pattern} are lists of dye colors;
+	 * the fish takes one of each list at random. With {@code from_coral}, the base color is the dye color nearest to
+	 * the coral in 8 blocks. Values from the tropical fish design: Coral Blend, Sand Blend, Puffer Bluff, and Cleaner
+	 * Dance.
+	 */
+	record FishColors(List<net.minecraft.world.item.DyeColor> base, List<net.minecraft.world.item.DyeColor> pattern,
+			boolean fromCoral) implements GeneEffect {
+		public static final MapCodec<FishColors> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				net.minecraft.world.item.DyeColor.CODEC.listOf().optionalFieldOf("base", List.of()).forGetter(FishColors::base),
+				net.minecraft.world.item.DyeColor.CODEC.listOf().optionalFieldOf("pattern", List.of())
+						.forGetter(FishColors::pattern),
+				Codec.BOOL.optionalFieldOf("from_coral", false).forGetter(FishColors::fromCoral)
+		).apply(instance, FishColors::new));
+
+		@Override
+		public String type() {
+			return "fish_colors";
+		}
+	}
+
+	/**
+	 * The first hit of each hunter of the list does this many times its damage. Values from the tropical fish design:
+	 * Falseyes 0.7, 0.6, and 0.4. Tail Eye 0.4.
+	 */
+	record FirstHitShield(float multiplier, HolderSet<EntityType<?>> hunters) implements GeneEffect {
+		public static final MapCodec<FirstHitShield> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(FirstHitShield::multiplier),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("hunters").forGetter(FirstHitShield::hunters)
+		).apply(instance, FirstHitShield::new));
+
+		@Override
+		public String type() {
+			return "first_hit_shield";
+		}
+	}
+
+	/**
+	 * When a hunter of the list first targets the mob, it gives up the hunt with the chance, and it does not target
+	 * the mob for the seconds. Values from the tropical fish design: Bluffers 0.2, 0.3, and 0.5. Puffer Bluff 0.5.
+	 */
+	record Bluff(float chance, HolderSet<EntityType<?>> hunters, float seconds) implements GeneEffect {
+		public static final MapCodec<Bluff> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(Bluff::chance),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("hunters").forGetter(Bluff::hunters),
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("seconds", 30.0F).forGetter(Bluff::seconds)
+		).apply(instance, Bluff::new));
+
+		@Override
+		public String type() {
+			return "bluff";
+		}
+	}
+
+	/**
+	 * When something hurts the mob, the attacker loses it as target and does not target it for the seconds. Values
+	 * from the designs: Eye Bar 3. Decoy Ink 4.
+	 */
+	record ShakeOff(float seconds) implements GeneEffect {
+		public static final MapCodec<ShakeOff> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 600.0F).fieldOf("seconds").forGetter(ShakeOff::seconds)
+		).apply(instance, ShakeOff::new));
+
+		@Override
+		public String type() {
+			return "shake_off";
+		}
+	}
+
+	/**
+	 * Each second, each hunter of the list in the radius that targets the mob loses it as target with the chance, and
+	 * it does not target the mob for the seconds. Values from the tropical fish design: Fin Flare 2 blocks, 0.25.
+	 */
+	record FinFlare(float radius, float chance, HolderSet<EntityType<?>> hunters, float seconds) implements GeneEffect {
+		public static final MapCodec<FinFlare> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 16.0F).optionalFieldOf("radius", 2.0F).forGetter(FinFlare::radius),
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(FinFlare::chance),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("hunters").forGetter(FinFlare::hunters),
+				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("seconds", 3.0F).forGetter(FinFlare::seconds)
+		).apply(instance, FinFlare::new));
+
+		@Override
+		public String type() {
+			return "fin_flare";
+		}
+	}
+
+	/**
+	 * The mob swims or walks to the nearest mob of the list in the radius, and stays near it. Values from the tropical
+	 * fish design: Cleaners 16, 12, and 8. Cleaner Dance 8.
+	 */
+	record FollowMobs(float radius, HolderSet<EntityType<?>> mobs) implements GeneEffect {
+		public static final MapCodec<FollowMobs> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 32.0F).fieldOf("radius").forGetter(FollowMobs::radius),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(FollowMobs::mobs)
+		).apply(instance, FollowMobs::new));
+
+		@Override
+		public String type() {
+			return "follow_mobs";
+		}
+	}
+
+	/**
+	 * Each interval, the mobs and the players in the radius lose the status effect. Values from the tropical fish
+	 * design: Parasite Pick, Poison, 3 blocks, 5 seconds.
+	 */
+	record RemoveEffectAura(Holder<MobEffect> effect, float radius, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<RemoveEffectAura> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(RemoveEffectAura::effect),
+				Codec.floatRange(0.5F, 32.0F).optionalFieldOf("radius", 3.0F).forGetter(RemoveEffectAura::radius),
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 5.0F)
+						.forGetter(RemoveEffectAura::intervalSeconds)
+		).apply(instance, RemoveEffectAura::new));
+
+		@Override
+		public String type() {
+			return "remove_effect_aura";
+		}
+	}
+
+	/**
+	 * The mob stays in the radius of the coral nearest to its spawn. Away from it, it swims back. Values from the
+	 * tropical fish design: Coral Home 16.
+	 */
+	record CoralHome(float radius) implements GeneEffect {
+		public static final MapCodec<CoralHome> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 16.0F).forGetter(CoralHome::radius)
+		).apply(instance, CoralHome::new));
+
+		@Override
+		public String type() {
+			return "coral_home";
 		}
 	}
 }

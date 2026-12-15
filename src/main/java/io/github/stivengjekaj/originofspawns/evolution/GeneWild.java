@@ -35,6 +35,11 @@ public final class GeneWild {
 		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 			switch (effect) {
 				case GeneEffect.SeekDepth depth -> seekDepth(mob, depth);
+				case GeneEffect.FinFlare flare -> finFlare(mob, level, flare);
+				case GeneEffect.FollowMobs follow -> followMobs(mob, follow);
+				case GeneEffect.CoralHome home -> coralHome(mob, home);
+				case GeneEffect.RemoveEffectAura aura when level.getGameTime() % Math.max(20, Math.round(
+						aura.intervalSeconds() * 20.0F)) < 20L -> removeEffectAura(mob, aura);
 				case GeneEffect.ClimbWater climb -> climbWater(mob, climb);
 				case GeneEffect.Breach breach when GeneCombat.ready(mob, breach, breach.cooldownSeconds())
 						&& breach(mob, breach) -> GeneCombat.startCooldown(mob, breach);
@@ -54,6 +59,8 @@ public final class GeneWild {
 			if (effect instanceof GeneEffect.DartOnHurt dart && GeneCombat.ready(mob, dart, dart.cooldownSeconds())) {
 				GeneCombat.startCooldown(mob, dart);
 				dart(mob, source, dart.distance());
+			} else if (effect instanceof GeneEffect.ShakeOff shake && source.getEntity() instanceof Mob attacker) {
+				shakeOff(attacker, mob, shake.seconds());
 			}
 		}
 	}
@@ -223,6 +230,13 @@ public final class GeneWild {
 	 * Runs the wild mob effects that act when the mob spawns.
 	 */
 	public static void onSpawn(Mob mob, net.minecraft.world.entity.EntitySpawnReason reason) {
+		if (mob instanceof net.minecraft.world.entity.animal.fish.TropicalFish fish
+				&& reason != net.minecraft.world.entity.EntitySpawnReason.LOAD
+				&& reason != net.minecraft.world.entity.EntitySpawnReason.BUCKET) {
+			fishColors(fish);
+			GeneEffects.of(mob).filter(GeneEffect.CoralHome.class::isInstance).findFirst()
+					.ifPresent(home -> nearestCoral(mob, 8).ifPresent(pos -> mob.setAttached(ModAttachments.CORAL_HOME, pos)));
+		}
 		if (!(mob instanceof net.minecraft.world.entity.animal.fish.Salmon salmon)
 				|| reason == net.minecraft.world.entity.EntitySpawnReason.LOAD
 				|| reason == net.minecraft.world.entity.EntitySpawnReason.BUCKET) {
@@ -232,5 +246,197 @@ public final class GeneWild {
 				.filter(big -> mob.getRandom().nextFloat() < big.chance())
 				.ifPresent(big -> salmon.setComponent(net.minecraft.core.component.DataComponents.SALMON_SIZE,
 						net.minecraft.world.entity.animal.fish.Salmon.Variant.LARGE));
+	}
+
+	/**
+	 * The hunters that each mob has shaken off, with the game time when each may target it again.
+	 */
+	private static final java.util.Map<Mob, java.util.Map<java.util.UUID, Long>> SHAKEN = new java.util.WeakHashMap<>();
+
+	/**
+	 * The hunters that hit each mob with the first hit shield effect.
+	 */
+	private static final java.util.Map<net.minecraft.world.entity.LivingEntity, java.util.Set<java.util.UUID>> HIT_BY =
+			new java.util.WeakHashMap<>();
+
+	/**
+	 * Returns true if this is the first hit of the hunter on the victim, and remembers the hunter.
+	 */
+	public static boolean firstHit(net.minecraft.world.entity.LivingEntity victim,
+			net.minecraft.world.entity.LivingEntity hunter) {
+		return HIT_BY.computeIfAbsent(victim, key -> new java.util.HashSet<>()).add(hunter.getUUID());
+	}
+
+	/**
+	 * Makes the hunter lose the mob as target, and not target it for the seconds.
+	 */
+	public static void shakeOff(Mob hunter, net.minecraft.world.entity.LivingEntity mob, float seconds) {
+		if (hunter.getTarget() == mob) {
+			hunter.setTarget(null);
+		}
+		if (mob instanceof Mob prey) {
+			SHAKEN.computeIfAbsent(prey, key -> new java.util.HashMap<>()).put(hunter.getUUID(),
+					mob.level().getGameTime() + Math.round(seconds * 20.0F));
+		}
+	}
+
+	/**
+	 * Returns true if the target has shaken off the hunter, or if the hunter gave up on the bluff of the target. The
+	 * bluff rolls one time, when the hunter first looks at the target.
+	 */
+	public static boolean shakenOff(Mob hunter, net.minecraft.world.entity.LivingEntity target) {
+		if (!(target instanceof Mob prey)) {
+			return false;
+		}
+		long now = target.level().getGameTime();
+		Long until = SHAKEN.getOrDefault(prey, java.util.Map.of()).get(hunter.getUUID());
+		if (until != null) {
+			return now < until;
+		}
+		for (GeneEffect effect : GeneEffects.of(prey).toList()) {
+			if (effect instanceof GeneEffect.Bluff bluff && bluff.hunters().contains(hunter.getType().builtInRegistryHolder())) {
+				boolean gives = prey.getRandom().nextFloat() < bluff.chance();
+				// A failed bluff is remembered too, so the hunter does not roll again each tick.
+				SHAKEN.computeIfAbsent(prey, key -> new java.util.HashMap<>()).put(hunter.getUUID(),
+						gives ? now + Math.round(bluff.seconds() * 20.0F) : Long.MIN_VALUE);
+				return gives;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Lets the hunters of the list in the radius that target the mob lose it with the chance.
+	 *
+	 * @return the number of hunters that lost the mob
+	 */
+	public static int finFlare(Mob mob, ServerLevel level, GeneEffect.FinFlare flare) {
+		int lost = 0;
+		for (Mob hunter : level.getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(flare.radius()),
+				other -> other.getTarget() == mob && flare.hunters().contains(other.getType().builtInRegistryHolder()))) {
+			if (mob.getRandom().nextFloat() < flare.chance()) {
+				shakeOff(hunter, mob, flare.seconds());
+				lost++;
+			}
+		}
+		return lost;
+	}
+
+	/**
+	 * Moves the mob to the nearest mob of the list in the radius, if it is more than 3 blocks away.
+	 *
+	 * @return the mob that it follows, or null
+	 */
+	public static net.minecraft.world.entity.@org.jspecify.annotations.Nullable LivingEntity followMobs(Mob mob,
+			GeneEffect.FollowMobs follow) {
+		var nearest = mob.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+				mob.getBoundingBox().inflate(follow.radius()), other -> other != mob && other.isAlive()
+						&& follow.mobs().contains(other.getType().builtInRegistryHolder())
+						&& other.distanceTo(mob) <= follow.radius()).stream()
+				.min(java.util.Comparator.comparingDouble(other -> other.distanceToSqr(mob)));
+		if (nearest.isEmpty()) {
+			return null;
+		}
+		if (nearest.get().distanceTo(mob) > 3.0F) {
+			mob.getMoveControl().setWantedPosition(nearest.get().getX(), nearest.get().getY(), nearest.get().getZ(), 1.0);
+		}
+		return nearest.get();
+	}
+
+	/**
+	 * Removes the status effect from the mobs and the players in the radius.
+	 *
+	 * @return the number of mobs and players that lost it
+	 */
+	public static int removeEffectAura(Mob mob, GeneEffect.RemoveEffectAura aura) {
+		int removed = 0;
+		for (net.minecraft.world.entity.LivingEntity other : mob.level().getEntitiesOfClass(
+				net.minecraft.world.entity.LivingEntity.class, mob.getBoundingBox().inflate(aura.radius()),
+				other -> other.distanceTo(mob) <= aura.radius())) {
+			if (other.removeEffect(aura.effect())) {
+				removed++;
+			}
+		}
+		return removed;
+	}
+
+	/**
+	 * Moves the mob back toward the coral of its spawn when it is farther than the radius.
+	 *
+	 * @return true if the mob turned back
+	 */
+	public static boolean coralHome(Mob mob, GeneEffect.CoralHome home) {
+		BlockPos coral = mob.getAttached(ModAttachments.CORAL_HOME);
+		if (coral == null || coral.closerToCenterThan(mob.position(), home.radius())) {
+			return false;
+		}
+		mob.getMoveControl().setWantedPosition(coral.getX() + 0.5, coral.getY() + 1.0, coral.getZ() + 0.5, 1.0);
+		return true;
+	}
+
+	/**
+	 * Returns the nearest coral block, coral, or coral fan in the radius.
+	 */
+	public static java.util.Optional<BlockPos> nearestCoral(Mob mob, int radius) {
+		BlockPos center = mob.blockPosition();
+		BlockPos best = null;
+		for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -radius, -radius),
+				center.offset(radius, radius, radius))) {
+			var state = mob.level().getBlockState(pos);
+			if ((state.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS) || state.is(net.minecraft.tags.BlockTags.CORALS)
+					|| state.is(net.minecraft.tags.BlockTags.WALL_CORALS))
+					&& (best == null || pos.distSqr(center) < best.distSqr(center))) {
+				best = pos.immutable();
+			}
+		}
+		return java.util.Optional.ofNullable(best);
+	}
+
+	/**
+	 * The dye color that each kind of coral gives to a fish with the coral colors.
+	 */
+	private static net.minecraft.world.item.DyeColor coralColor(net.minecraft.world.level.block.state.BlockState state) {
+		String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+		if (name.contains("tube")) {
+			return net.minecraft.world.item.DyeColor.BLUE;
+		} else if (name.contains("brain")) {
+			return net.minecraft.world.item.DyeColor.PINK;
+		} else if (name.contains("bubble")) {
+			return net.minecraft.world.item.DyeColor.PURPLE;
+		} else if (name.contains("fire")) {
+			return net.minecraft.world.item.DyeColor.RED;
+		}
+		return net.minecraft.world.item.DyeColor.YELLOW;
+	}
+
+	/**
+	 * Sets the dye colors of a tropical fish by its color genes. The first gene that sets a color wins.
+	 */
+	public static void fishColors(net.minecraft.world.entity.animal.fish.TropicalFish fish) {
+		boolean baseSet = false;
+		boolean patternSet = false;
+		for (GeneEffect effect : GeneEffects.of(fish).toList()) {
+			if (!(effect instanceof GeneEffect.FishColors colors)) {
+				continue;
+			}
+			if (!baseSet && colors.fromCoral()) {
+				var coral = nearestCoral(fish, 8);
+				if (coral.isPresent()) {
+					fish.setComponent(net.minecraft.core.component.DataComponents.TROPICAL_FISH_BASE_COLOR,
+							coralColor(fish.level().getBlockState(coral.get())));
+					baseSet = true;
+				}
+			}
+			if (!baseSet && !colors.base().isEmpty()) {
+				fish.setComponent(net.minecraft.core.component.DataComponents.TROPICAL_FISH_BASE_COLOR,
+						colors.base().get(fish.getRandom().nextInt(colors.base().size())));
+				baseSet = true;
+			}
+			if (!patternSet && !colors.pattern().isEmpty()) {
+				fish.setComponent(net.minecraft.core.component.DataComponents.TROPICAL_FISH_PATTERN_COLOR,
+						colors.pattern().get(fish.getRandom().nextInt(colors.pattern().size())));
+				patternSet = true;
+			}
+		}
 	}
 }

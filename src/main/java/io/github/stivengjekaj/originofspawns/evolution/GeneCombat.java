@@ -351,6 +351,13 @@ public final class GeneCombat {
 			case STILL_WATER -> entity.isInWater() && entity.level().getFluidState(entity.blockPosition())
 					.getFlow(entity.level(), entity.blockPosition()).lengthSqr() < 1.0E-6;
 			case RIVER_SCHOOL -> test(entity, When.IN_RIVER, groupRadius) && test(entity, When.SCHOOL, groupRadius);
+			case NEAR_CORAL -> nearCoral(entity, 8);
+			case AWAY_FROM_CORAL -> !nearCoral(entity, 8);
+			case OVER_SAND -> overSand(entity);
+			case MIXED_SCHOOL -> entity.level().getEntitiesOfClass(LivingEntity.class,
+					entity.getBoundingBox().inflate(groupRadius), other -> other != entity && other.isAlive()
+							&& other.getType().builtInRegistryHolder().is(FISH) && other.distanceTo(entity) <= groupRadius)
+					.size() >= 3;
 			case SCHOOL -> sameSpeciesNear(entity, groupRadius) >= 3;
 			case IN_SEA_PLANT -> inSeaPlant(entity);
 			case NOT_IN_SEA_PLANT -> !inSeaPlant(entity);
@@ -790,6 +797,47 @@ public final class GeneCombat {
 	 * Returns true if the entity is a raider in an active raid.
 	 */
 	/**
+	 * The fish that count for the {@code mixed_school} state.
+	 */
+	public static final net.minecraft.tags.TagKey<net.minecraft.world.entity.EntityType<?>> FISH =
+			net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ENTITY_TYPE,
+					net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns", "fish"));
+
+	/**
+	 * Returns true if a coral block, a coral, or a coral fan is in the radius of the entity.
+	 */
+	public static boolean nearCoral(LivingEntity entity, int radius) {
+		net.minecraft.core.BlockPos center = entity.blockPosition();
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(center.offset(-radius, -radius,
+				-radius), center.offset(radius, radius, radius))) {
+			var state = entity.level().getBlockState(pos);
+			if (state.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS) || state.is(net.minecraft.tags.BlockTags.CORALS)
+					|| state.is(net.minecraft.tags.BlockTags.WALL_CORALS)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns true if sand, gravel, or mud is under the entity, in 3 blocks.
+	 */
+	public static boolean overSand(LivingEntity entity) {
+		for (int down = 1; down <= 3; down++) {
+			var state = entity.level().getBlockState(entity.blockPosition().below(down));
+			if (state.is(net.minecraft.tags.BlockTags.SAND) || state.is(net.minecraft.world.level.block.Blocks.GRAVEL)
+					|| state.is(net.minecraft.world.level.block.Blocks.MUD)) {
+				return true;
+			}
+			if (!state.getFluidState().isEmpty() || state.isAir()) {
+				continue;
+			}
+			return false;
+		}
+		return false;
+	}
+
+	/**
 	 * Returns true if the entity is in kelp or seagrass.
 	 */
 	public static boolean inSeaPlant(LivingEntity entity) {
@@ -860,6 +908,9 @@ public final class GeneCombat {
 				case GeneEffect.DamageTakenWhen taken when test(victim, taken.when(), taken.radius())
 						&& taken.damageTypes().map(tag -> source.is(tag)).orElse(true) ->
 						result *= taken.multiplier();
+				case GeneEffect.FirstHitShield shield when source.getEntity() instanceof LivingEntity hunter
+						&& shield.hunters().contains(hunter.getType().builtInRegistryHolder())
+						&& GeneWild.firstHit(victim, hunter) -> result *= shield.multiplier();
 				case GeneEffect.DamageFromBehind behind when isBehind(victim, source) -> result *= behind.multiplier();
 				case GeneEffect.DamageFromFront front when source.getSourcePosition() != null && !isBehind(victim, source)
 						&& front.hits().includes(source.getDirectEntity() instanceof Projectile) ->
@@ -1799,6 +1850,9 @@ public final class GeneCombat {
 	 */
 	public static boolean ignores(Mob mob, LivingEntity target) {
 		if (target.getAttachedOrElse(ModAttachments.DUG_IN_UNTIL, 0L) > target.level().getGameTime()) {
+			return true;
+		}
+		if (GeneWild.shakenOff(mob, target)) {
 			return true;
 		}
 		return GeneEffects.of(target).anyMatch(effect -> effect instanceof GeneEffect.IgnoredBy ignored

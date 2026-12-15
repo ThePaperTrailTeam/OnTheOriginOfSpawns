@@ -20,7 +20,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.axolotl.Axolotl;
 import net.minecraft.world.entity.animal.fish.Salmon;
+import net.minecraft.world.entity.animal.fish.TropicalFish;
+import net.minecraft.world.entity.animal.fox.Fox;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.entity.animal.fish.Cod;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -152,6 +158,60 @@ public class FishEffectsTest {
 		} finally {
 			FillBiomeCommand.fill(level, from, to, biome);
 		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aReefFishTakesColorsBluffsShieldsAndCleans(GameTestHelper helper) {
+		var level = helper.getLevel();
+		TropicalFish fish = MountEffectsTest.mob(helper, EntityTypes.TROPICAL_FISH, new BlockPos(3, 1, 3),
+				"test_tropical_reef");
+		GeneWild.fishColors(fish);
+		helper.assertValueEqual(fish.get(DataComponents.TROPICAL_FISH_BASE_COLOR), DyeColor.WHITE, "the base color");
+		helper.assertValueEqual(fish.get(DataComponents.TROPICAL_FISH_PATTERN_COLOR), DyeColor.LIGHT_BLUE,
+				"the pattern color");
+		helper.setBlock(new BlockPos(5, 1, 5), Blocks.BRAIN_CORAL_BLOCK);
+		GeneWild.fishColors(MountEffectsTest.mob(helper, EntityTypes.TROPICAL_FISH, new BlockPos(5, 2, 5)));
+		helper.assertTrue(GeneCombat.test(fish, GeneEffect.When.NEAR_CORAL), "near the coral");
+		helper.assertValueEqual(GeneWild.nearestCoral(fish, 8).orElseThrow(), helper.absolutePos(new BlockPos(5, 1, 5)),
+				"the coral");
+
+		Axolotl axolotl = HabitatSocialTest.mob(helper, EntityTypes.AXOLOTL, new BlockPos(1, 1, 3));
+		var source = level.damageSources().mobAttack(axolotl);
+		helper.assertValueEqual(GeneCombat.modifyDamage(fish, source, 10.0F), 4.0F, "the first hit does 40%");
+		helper.assertValueEqual(GeneCombat.modifyDamage(fish, source, 10.0F), 10.0F, "the second hit is full");
+		helper.assertTrue(GeneWild.shakenOff(axolotl, fish), "the axolotl gives up on the bluff");
+
+		Fox fox = HabitatSocialTest.mob(helper, EntityTypes.FOX, new BlockPos(4, 1, 3));
+		fox.setTarget(fish);
+		helper.assertValueEqual(GeneWild.finFlare(fish, level, new GeneEffect.FinFlare(2.0F, 1.0F,
+				HolderSet.direct(EntityTypes.FOX.builtInRegistryHolder()), 3.0F)), 1, "the fox loses the fish");
+		helper.assertTrue(fox.getTarget() == null && GeneCombat.ignores(fox, fish), "the fox ignores it for a time");
+
+		var turtle = HabitatSocialTest.mob(helper, EntityTypes.TURTLE, new BlockPos(7, 1, 7));
+		helper.assertTrue(GeneWild.followMobs(fish, new GeneEffect.FollowMobs(8.0F,
+				HolderSet.direct(EntityTypes.TURTLE.builtInRegistryHolder()))) == turtle, "it follows the turtle");
+		// A zombie is undead and takes no poison, so a cow takes it.
+		var cow = HabitatSocialTest.mob(helper, EntityTypes.COW, new BlockPos(3, 1, 5));
+		cow.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+		helper.assertTrue(GeneWild.removeEffectAura(fish, new GeneEffect.RemoveEffectAura(MobEffects.POISON, 3.0F, 5.0F))
+				>= 1 && !cow.hasEffect(MobEffects.POISON), "the cow loses its poison");
+
+		fish.setAttached(ModAttachments.CORAL_HOME, helper.absolutePos(new BlockPos(3, 1, 3)).offset(30, 0, 0));
+		helper.assertTrue(GeneWild.coralHome(fish, new GeneEffect.CoralHome(16.0F)), "it swims home");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aFishKnowsSandAndMixedSchools(GameTestHelper helper) {
+		helper.setBlock(new BlockPos(3, 0, 3), Blocks.SAND);
+		TropicalFish fish = MountEffectsTest.mob(helper, EntityTypes.TROPICAL_FISH, new BlockPos(3, 1, 3));
+		helper.assertTrue(GeneCombat.test(fish, GeneEffect.When.OVER_SAND), "over sand");
+		helper.assertFalse(GeneCombat.test(fish, GeneEffect.When.MIXED_SCHOOL, 6.0), "no school");
+		cod(helper, new BlockPos(4, 1, 3));
+		MountEffectsTest.mob(helper, EntityTypes.SALMON, new BlockPos(5, 1, 3));
+		MountEffectsTest.mob(helper, EntityTypes.PUFFERFISH, new BlockPos(6, 1, 3));
+		helper.assertTrue(GeneCombat.test(fish, GeneEffect.When.MIXED_SCHOOL, 6.0), "3 fish of 3 kinds");
 		helper.succeed();
 	}
 }

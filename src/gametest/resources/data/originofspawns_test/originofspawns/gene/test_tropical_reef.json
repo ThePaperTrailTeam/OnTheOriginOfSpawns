@@ -1,0 +1,16 @@
+{
+	"species": "minecraft:tropical_fish",
+	"counters": "originofspawns:predator",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "fish_colors", "base": ["white"], "pattern": ["light_blue"] },
+		{ "type": "first_hit_shield", "multiplier": 0.4, "hunters": "minecraft:axolotl" },
+		{ "type": "bluff", "chance": 1, "hunters": "minecraft:axolotl" },
+		{ "type": "shake_off", "seconds": 3 },
+		{ "type": "fin_flare", "radius": 2, "chance": 1, "hunters": "minecraft:fox" },
+		{ "type": "follow_mobs", "radius": 8, "mobs": "minecraft:turtle" },
+		{ "type": "remove_effect_aura", "effect": "minecraft:poison", "radius": 3, "interval_seconds": 5 },
+		{ "type": "coral_home", "radius": 16 }
+	]
+}

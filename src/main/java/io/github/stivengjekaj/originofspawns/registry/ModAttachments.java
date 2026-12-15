@@ -633,6 +633,12 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
 
 	/**
+	 * The coral near the spawn of a fish with the coral home effect.
+	 */
+	public static final AttachmentType<net.minecraft.core.BlockPos> CORAL_HOME =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("coral_home"), net.minecraft.core.BlockPos.CODEC);
+
+	/**
 	 * True when a trader with the extra llama effect has its extra llamas.
 	 */
 	public static final AttachmentType<Boolean> LLAMAS_ADDED =
