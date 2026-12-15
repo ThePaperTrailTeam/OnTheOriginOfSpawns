@@ -40,6 +40,20 @@ family.
 | Bone | `#5d5d5d` | 5.7 to 1 | Bone, ash, gray hide |
 | Air | `#56708a` | 4.4 to 1 | Speed, jumps, wings, wind |
 
+## The color of each finch beak
+
+The beak of the finch is not a family, but the beak lines of the export use
+these colors. The 6 beaks have 6 different theme colors.
+
+| Beak | Theme | Hex |
+|---|---|---|
+| Ground Beak | Sand | `#93651a` |
+| Large Ground Beak | Stone | `#6e4b30` |
+| Cactus Beak | Plant | `#2f7a35` |
+| Warbler Beak | Air | `#56708a` |
+| Tree Beak | Toxic | `#5c7a12` |
+| Vampire Beak | Blood | `#8e1b34` |
+
 ## The color of each family
 
 The family id is `originofspawns:<species>/<family>`.
