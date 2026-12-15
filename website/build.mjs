@@ -1028,6 +1028,50 @@ const endGame = {
 if (endGame.lastTier.length !== 3) throw new Error("The last perk tier does not have 3 perks. Check the end game page.");
 if (endGame.causes.wither.length === 0 || endGame.causes.ender_dragon.length === 0) throw new Error("The wither or the dragon has no genes. Check the end game page.");
 
+// Sharing and compatibility, milestone 12: the numbers come from the code,
+// the language file, and gradle.properties.
+const gradleProp = (key) => {
+  const m = new RegExp(`^${key}\\s*=\\s*(.*)$`, "m").exec(read("gradle.properties"));
+  if (!m) throw new Error(`gradle.properties has no ${key}`);
+  return m[1].trim();
+};
+const sharing = {
+  milestone: milestoneOf("Milestone 12"),
+  exportFolder: read(`${JAVA}/export/WorldExport.java`).match(/FOLDER = "([^"]+)"/)[1],
+  cooldownSeconds: javaNumber("export/WorldExport.java", "COOLDOWN_MILLIS") / 1000,
+  posterWidth: javaNumber("export/Poster.java", "WIDTH"),
+  posterHeight: javaNumber("export/Poster.java", "HEIGHT"),
+  posterSpecies: javaNumber("export/Poster.java", "MAX_SPECIES"),
+  historyDays: javaNumber("export/ExportHistory.java", "DAILY_DAYS"),
+  historyStep: javaNumber("export/ExportHistory.java", "STEP"),
+  exportButton: t(`screen.${NS}.notebook.export`),
+  exportMessages: ["started", "ready", "busy", "operator"].map((k) => t(`message.${NS}.export.${k}`)),
+  seasonWeight: javaNumber("evolution/Seasons.java", "WEIGHT"),
+  seasonSeconds: javaNumber("evolution/Seasons.java", "KEEP_TICKS") / 20,
+  optionsFile: read(`${JAVA}/config/ServerOptions.java`).match(/FILE = "([^"]+)"/)[1],
+  scopeKey: read(`${JAVA}/config/ServerOptions.java`).match(/POOL_SCOPE = "([^"]+)"/)[1],
+  options: {
+    mobInfo: t(`screen.${NS}.options.mob_info`),
+    mobInfoValues: ["off", "notebook", "always"].map((k) => t(`screen.${NS}.options.mob_info.${k}`)),
+    scope: t(`screen.${NS}.options.pool_scope`),
+    scopeValues: ["per_category", "global"].map((k) => t(`screen.${NS}.options.pool_scope.${k}`)),
+    scopeNote: t(`screen.${NS}.options.pool_scope.note`),
+  },
+  mobInfoKey: t(`key.${NS}.mob_info`),
+  minecraft: gradleProp("minecraft_version"),
+  mods: [
+    { id: "jade", name: "Jade", version: gradleProp("jade_version") },
+    { id: "rei", name: "Roughly Enough Items (REI)", version: gradleProp("rei_version") },
+    { id: "modmenu", name: "Mod Menu", version: gradleProp("modmenu_version") },
+    { id: "appleskin", name: "AppleSkin", version: "" },
+    { id: "iris", name: "Iris", version: gradleProp("iris_version") },
+    { id: "sodium", name: "Sodium", version: gradleProp("sodium_version") },
+    { id: "lithium", name: "Lithium", version: gradleProp("lithium_version") },
+    { id: "serene-seasons", name: "Serene Seasons", version: "" },
+  ],
+};
+if (!read(`${JAVA}/evolution/Seasons.java`).includes("sereneseasons")) throw new Error("Seasons.java no longer reads Serene Seasons. Check the seasons page.");
+
 const out = {
   generated: new Date().toISOString().slice(0, 10),
   repo: REPO,
@@ -1063,6 +1107,7 @@ const out = {
   voyage,
   museum,
   endGame,
+  sharing,
 };
 
 fs.mkdirSync(path.join(SITE, "src/data"), { recursive: true });
