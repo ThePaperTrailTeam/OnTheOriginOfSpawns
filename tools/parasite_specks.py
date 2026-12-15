@@ -126,6 +126,11 @@ kind("spore_blight", {"light": "#8b7173", "mid": "#736162", "dark": "#5a5952"},
      ["bee", "cave_spider", "endermite", "silverfish", "spider"], ["spider", "bee"])
 
 
+# Single dark pixels with one red pixel next to each.
+kind("ember_tick", {"light": "#941818", "dark": "#5a0000"},
+     [["DL"]], True,
+     ["blaze", "ghast", "hoglin", "magma_cube", "piglin", "piglin_brute", "strider"], ["hoglin", "piglin"])
+
 
 
 

@@ -1,0 +1,23 @@
+{
+	"palette": {
+		"light": "#941818",
+		"dark": "#5a0000"
+	},
+	"stamps": [
+		[
+			"DL"
+		]
+	],
+	"turn": true,
+	"cover": 0.04,
+	"strength": 0.7,
+	"hosts": [
+		"blaze",
+		"ghast",
+		"hoglin",
+		"magma_cube",
+		"piglin",
+		"piglin_brute",
+		"strider"
+	]
+}
