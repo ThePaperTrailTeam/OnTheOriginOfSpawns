@@ -1877,7 +1877,14 @@ VIEW_X, VIEW_Y, VIEW_W, VIEW_H = 11, 11, 22, 37
 
 
 def find_zombie_texture(path=ZOMBIE_PATH):
-    """Return a vanilla zombie texture from a Minecraft jar of Loom."""
+    """Return a vanilla zombie texture from a Minecraft jar of Loom.
+
+    A path "tropical:<shape>:<pattern>:<base color>:<pattern color>" is a
+    tropical fish: the base texture of the shape in the base color, with the
+    pattern texture over it in the pattern color, as the game draws it.
+    """
+    if path.startswith("tropical:"):
+        return tropical_texture(*path.split(":")[1:])
     # Loom keeps the jars in the user cache, or in the cache of the project.
     caches = [os.path.expanduser("~/.gradle/caches/fabric-loom"), os.path.join(ROOT, ".gradle/loom-cache")]
     jars = sorted(j for c in caches for j in glob.glob(os.path.join(c, "**", "*.jar"), recursive=True))
@@ -1892,6 +1899,30 @@ def find_zombie_texture(path=ZOMBIE_PATH):
         except zipfile.BadZipFile:
             continue
     raise SystemExit("No Minecraft jar with the texture. Run ./gradlew build first.")
+
+
+# The texture colors of the dyes, from DyeColor.
+DYE_COLORS = {
+    "white": "#F9FFFE", "orange": "#F9801D", "magenta": "#C74EBD", "light_blue": "#3AB3DA",
+    "yellow": "#FED83D", "lime": "#80C71F", "pink": "#F38BAA", "gray": "#474F52", "light_gray": "#9D9D97",
+    "cyan": "#169C9C", "purple": "#8932B8", "blue": "#3C44AA", "brown": "#835432", "green": "#5E7C16",
+    "red": "#B02E26", "black": "#1D1D21",
+}
+
+
+def tropical_texture(shape, pattern, base, color):
+    """Return the texture of a tropical fish of the shape (a or b), the pattern (1 to 6), and two dye colors."""
+    root = "assets/minecraft/textures/entity/fish/tropical_" + shape
+
+    def tinted(im, dye):
+        r, g, b = (int(DYE_COLORS[dye][i:i + 2], 16) for i in (1, 3, 5))
+        out = im.copy()
+        out.putdata([(p[0] * r // 255, p[1] * g // 255, p[2] * b // 255, p[3]) for p in im.getdata()])
+        return out
+
+    im = tinted(find_zombie_texture(root + ".png"), base)
+    im.alpha_composite(tinted(find_zombie_texture(root + "_pattern_" + pattern + ".png"), color))
+    return im
 
 
 def int32(n):
@@ -3277,12 +3308,15 @@ TROPICAL_B_CUBES = [
     ("top_fin", (20, 11), (0, -4, 0), (0, 4, 6), False),
     ("bottom_fin", (20, 21), (0, 0, 0), (0, 4, 6), False),
 ]
-add_bred("tropical_fish", "assets/minecraft/textures/entity/fish/tropical_a.png", TROPICAL_A_CUBES,
-         TROPICAL_A_PIVOTS, FISH_FRAME, FISH_CLOSEUP, TROPICAL_FISH_FAMILIES,
-         wild_extra(TROPICAL_FISH_FAMILIES), FISH_VIEWS)
-add_bred("tropical_fish_b", "assets/minecraft/textures/entity/fish/tropical_b.png", TROPICAL_B_CUBES,
-         TROPICAL_B_PIVOTS, FISH_FRAME, FISH_CLOSEUP, TROPICAL_FISH_FAMILIES,
-         wild_extra(TROPICAL_FISH_FAMILIES), FISH_VIEWS)
+# The previews show 4 tropical fish: 2 of each shape, with other patterns
+# and colors.
+for key, look in (("tropical_fish", "a:1:orange:white"), ("tropical_fish_a4", "a:4:cyan:yellow"),
+                  ("tropical_fish_b", "b:2:red:white"), ("tropical_fish_b6", "b:6:blue:yellow")):
+    shape = look[0]
+    add_bred(key, "tropical:" + look, TROPICAL_A_CUBES if shape == "a" else TROPICAL_B_CUBES,
+             TROPICAL_A_PIVOTS if shape == "a" else TROPICAL_B_PIVOTS, FISH_FRAME, FISH_CLOSEUP,
+             TROPICAL_FISH_FAMILIES, wild_extra(TROPICAL_FISH_FAMILIES), FISH_VIEWS)
+    NOCULL.add(key)
 
 
 def set_mob(species):
