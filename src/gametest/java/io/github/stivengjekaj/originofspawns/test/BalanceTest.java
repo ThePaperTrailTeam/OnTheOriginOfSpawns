@@ -71,6 +71,96 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 200)
+	public void theMilestone8RunsFollowTheirRules(GameTestHelper helper) {
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		var farm = simulation.farmRun(0.0F, 1L);
+		helper.assertValueEqual(farm.shares().size(), BalanceSimulation.DAYS, "one share for each day");
+		helper.assertTrue(farm.shares().stream().allMatch(share -> share >= 0.0F && share <= 1.0F), "each share is a part");
+		helper.assertTrue(new BalanceSimulation.FarmRun(List.of(0.0F, 0.0F, 0.0F), 0.0F).fails(), "no parasite in 3 days fails");
+		java.util.List<Float> full = new ArrayList<>(java.util.Collections.nCopies(10, 1.0F));
+		helper.assertTrue(new BalanceSimulation.FarmRun(full, 0.3F).fails(), "a full farm with a counter at 30% fails");
+		helper.assertFalse(new BalanceSimulation.FarmRun(full, 0.0F).fails(), "a full farm with no counter passes");
+		var race = simulation.raceRun(EntityTypes.WOLF, EntityTypes.SKELETON, 1L);
+		helper.assertValueEqual(race.startDay(), 2, "10 kills each day start the race on day 2");
+		helper.assertValueEqual(race.leads().size(), BalanceSimulation.DAYS - 1, "one lead for each day of the race");
+		helper.assertTrue(new BalanceSimulation.RaceRun(java.util.Collections.nCopies(10, 100), 1).fails(),
+				"a lead of 100 for 10 days fails");
+		helper.assertFalse(new BalanceSimulation.RaceRun(java.util.Collections.nCopies(9, 100), 1).fails(), "9 days pass");
+		var display = simulation.displayRun(EntityTypes.ZOMBIE,
+				net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns_test", "test_also_counter"), false, 1L);
+		helper.assertTrue(display.stream().allMatch(value -> value <= 0.3F), "a display gene with no pressure stays at 30% or less");
+		helper.succeed();
+	}
+
+	/**
+	 * Runs the milestone 8 cases and writes build/balance/milestone8.md. It runs only when the environment variable
+	 * ORIGINOFSPAWNS_M8 has a value.
+	 */
+	@GameTest(maxTicks = 1_000_000)
+	public void writeTheMilestone8Report(GameTestHelper helper) {
+		if (System.getenv("ORIGINOFSPAWNS_M8") == null) {
+			helper.succeed();
+			return;
+		}
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		StringBuilder out = new StringBuilder("# Milestone 8 report\n\n## Parasites in a cow farm\n\n");
+		out.append("A farm of ").append(BalanceSimulation.FARM_COWS).append(" cows in 6 blocks lives ")
+				.append(BalanceSimulation.DAYS).append(" days. A cell gives the part of the cows with a parasite on the day, ")
+				.append("as the median of ").append(REPORT_SEEDS).append(" seeds.\n\n");
+		List<Integer> days = List.of(1, 2, 3, 5, 10, 20, 50, 100);
+		out.append("| Counter gene |");
+		days.forEach(day -> out.append(" day ").append(day).append(" |"));
+		out.append(" Result |\n|---|");
+		days.forEach(day -> out.append("---|"));
+		out.append("---|\n");
+		for (float counter : List.of(0.0F, 0.3F, 0.6F)) {
+			List<BalanceSimulation.FarmRun> runs = new ArrayList<>();
+			for (long seed = 1L; seed <= REPORT_SEEDS; seed++) {
+				runs.add(simulation.farmRun(counter, seed));
+			}
+			out.append(String.format(Locale.ROOT, "| %.0f%% |", counter * 100.0F));
+			for (int day : days) {
+				out.append(String.format(Locale.ROOT, " %.0f%% |",
+						medianShare(runs.stream().map(run -> run.shares().get(day - 1)).toList()) * 100.0F));
+			}
+			long fails = runs.stream().filter(BalanceSimulation.FarmRun::fails).count();
+			out.append(' ').append(fails == 0 ? "pass" : fails + " of " + REPORT_SEEDS + " fail").append(" |\n");
+		}
+		out.append("\n## The arms race of wolves and skeletons\n\n");
+		out.append("Wolves kill ").append(BalanceSimulation.RACE_KILLS_PER_DAY)
+				.append(" skeletons each day in the cold category. A cell gives the lead on the day of the race.\n\n");
+		out.append("| Seed | Start | day 1 | day 5 | day 10 | day 30 | day 60 | Result |\n|---|---|---|---|---|---|---|---|\n");
+		for (long seed = 1L; seed <= 3L; seed++) {
+			var race = simulation.raceRun(EntityTypes.WOLF, EntityTypes.SKELETON, seed);
+			out.append("| ").append(seed).append(" | day ").append(race.startDay()).append(" |");
+			for (int day : List.of(1, 5, 10, 30, 60)) {
+				out.append(' ').append(day <= race.leads().size() ? String.valueOf(race.leads().get(day - 1)) : "-").append(" |");
+			}
+			out.append(' ').append(race.fails() ? "fail" : "pass").append(" |\n");
+		}
+		out.append("\n## A display gene\n\nThe gene Moon Howl of the wolf in the temperate pool. A cell gives its frequency.\n\n")
+				.append("| Pressure | day 10 | day 30 | day 60 | day 100 | Result |\n|---|---|---|---|---|---|\n");
+		var gene = OriginOfSpawns.id("moon_howl");
+		for (boolean bow : List.of(false, true)) {
+			var run = simulation.displayRun(EntityTypes.WOLF, gene, bow, 1L);
+			out.append(bow ? "| 20 bow deaths each day |" : "| none |");
+			for (int day : List.of(10, 30, 60, 100)) {
+				out.append(String.format(Locale.ROOT, " %.1f%% |", run.get(day - 1) * 100.0F));
+			}
+			boolean fails = !bow && run.stream().anyMatch(value -> value > 0.3F);
+			out.append(' ').append(fails ? "fail" : "pass").append(" |\n");
+		}
+		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
+		try {
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("milestone8.md"), out.toString());
+		} catch (java.io.IOException exception) {
+			throw new IllegalStateException("Cannot write the milestone 8 report", exception);
+		}
+		helper.succeed();
+	}
+
 	/**
 	 * The bred species of milestone 6, for the habitat report.
 	 */

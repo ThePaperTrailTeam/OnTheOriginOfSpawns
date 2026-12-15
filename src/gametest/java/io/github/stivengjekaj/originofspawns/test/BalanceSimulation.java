@@ -870,4 +870,190 @@ final class BalanceSimulation {
 		}
 		return last;
 	}
+
+	/** The cows of the farm run. */
+	static final int FARM_COWS = 40;
+	/** The minutes in one game day: the parasite rolls one time each minute. */
+	static final int MINUTES_PER_DAY = 20;
+
+	/**
+	 * The result of a farm run.
+	 *
+	 * @param shares the part of the cows with a parasite at the end of each day
+	 * @param counter the frequency of the counter gene in the farm
+	 */
+	record FarmRun(List<Float> shares, float counter) {
+		/**
+		 * Returns true when the farm shows no parasite after 3 days, or when each cow has one after 10 days with a counter
+		 * gene at 30% or more.
+		 */
+		boolean fails() {
+			boolean none = shares.size() >= 3 && shares.subList(0, 3).stream().allMatch(share -> share == 0.0F);
+			boolean all = counter >= 0.3F && shares.size() >= 10 && shares.get(9) >= 1.0F;
+			return none || all;
+		}
+	}
+
+	/**
+	 * Plays a farm of 40 cows in 6 blocks for 100 days, as the parasite rules of milestone 8 say. All cows are in 4 blocks
+	 * of each other for the jump, and they make a dense group and a crowd. With the counter gene at a frequency, each cow
+	 * carries it with that chance: it catches a parasite with half the chance, and it loses one after a day.
+	 */
+	FarmRun farmRun(float counter, long seed) {
+		RandomSource random = RandomSource.create(seed);
+		boolean[] counters = new boolean[FARM_COWS];
+		long[] since = new long[FARM_COWS];
+		java.util.Arrays.fill(since, -1L);
+		for (int cow = 0; cow < FARM_COWS; cow++) {
+			counters[cow] = random.nextFloat() < counter;
+		}
+		List<Float> shares = new ArrayList<>();
+		for (int day = 0; day < DAYS; day++) {
+			for (int minute = 0; minute < MINUTES_PER_DAY; minute++) {
+				long now = (long) day * MINUTES_PER_DAY + minute;
+				for (int cow = 0; cow < FARM_COWS; cow++) {
+					if (since[cow] >= 0L && counters[cow] && now - since[cow] >= MINUTES_PER_DAY) {
+						since[cow] = -1L;
+					}
+				}
+				boolean any = java.util.Arrays.stream(since).anyMatch(time -> time >= 0L);
+				if (!any) {
+					int member = random.nextInt(FARM_COWS);
+					if (random.nextFloat() < farmChance(io.github.stivengjekaj.originofspawns.evolution.Parasites.NEW_CHANCE,
+							counters[member])) {
+						since[member] = now;
+					}
+					continue;
+				}
+				for (int host = 0; host < FARM_COWS; host++) {
+					if (since[host] < 0L || since[host] == now) {
+						continue;
+					}
+					int target = random.nextInt(FARM_COWS);
+					if (since[target] < 0L && random.nextFloat() < farmChance(
+							io.github.stivengjekaj.originofspawns.evolution.Parasites.CROWD_JUMP_CHANCE, counters[target])) {
+						since[target] = now;
+					}
+				}
+			}
+			shares.add((float) java.util.Arrays.stream(since).filter(time -> time >= 0L).count() / FARM_COWS);
+		}
+		return new FarmRun(shares, counter);
+	}
+
+	private static float farmChance(float base, boolean counter) {
+		return counter ? base / 2.0F : base;
+	}
+
+	/** The kills of the arms race run each day. */
+	static final int RACE_KILLS_PER_DAY = 10;
+
+	/**
+	 * The result of an arms race run.
+	 *
+	 * @param leads the lead of each day of the race
+	 * @param startDay the day on which the race started, or -1
+	 */
+	record RaceRun(List<Integer> leads, int startDay) {
+		/**
+		 * Returns true when the lead stays at +100 or -100 for 10 days.
+		 */
+		boolean fails() {
+			int run = 0;
+			for (int lead : leads) {
+				run = Math.abs(lead) >= 100 ? run + 1 : 0;
+				if (run >= 10) {
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
+	/**
+	 * Plays 100 days of wolves that kill 10 skeletons each day in the cold category, with the rules of the arms races.
+	 * The killer of each kill is a wolf that the pool rolls. Its genes rise by a part of the selection step, and each
+	 * kill is a predator death of a skeleton, 2 times in the race.
+	 */
+	RaceRun raceRun(EntityType<?> killer, EntityType<?> prey, long seed) {
+		RandomSource random = RandomSource.create(seed);
+		Identifier killerId = BuiltInRegistries.ENTITY_TYPE.getKey(killer);
+		Identifier preyId = BuiltInRegistries.ENTITY_TYPE.getKey(prey);
+		var killerGenes = genesOf(killer);
+		GenePools pools = new GenePools();
+		for (var entry : killerGenes) {
+			pools.setFrequency(killerId, BiomeCategory.COLD, entry.getKey().identifier(), 0.0F);
+		}
+		for (var entry : genesOf(prey)) {
+			pools.setFrequency(preyId, BiomeCategory.COLD, entry.getKey().identifier(), 0.0F);
+		}
+		pools.decayTo(0L, id -> decayRate(id));
+		io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.Race race = null;
+		int startDay = -1;
+		List<Integer> leads = new ArrayList<>();
+		float speed = SPEED * selectionScale;
+		boolean aquatic = IN_WATER.contains(preyId.getPath());
+		java.util.Deque<Integer> lastDays = new java.util.ArrayDeque<>();
+		for (int day = 1; day <= DAYS; day++) {
+			lastDays.addLast(RACE_KILLS_PER_DAY);
+			if (lastDays.size() > io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.DAYS) {
+				lastDays.removeFirst();
+			}
+			for (int kill = 0; kill < RACE_KILLS_PER_DAY; kill++) {
+				int count = lastDays.stream().mapToInt(Integer::intValue).sum() - (RACE_KILLS_PER_DAY - kill - 1);
+				if (race == null && count >= io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.START_KILLS) {
+					race = new io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.Race(
+							new io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.Pair(killerId, preyId, BiomeCategory.COLD),
+							day, -1L, Map.copyOf(pools.pool(killerId, BiomeCategory.COLD)), List.of());
+					startDay = day;
+				}
+				List<Identifier> wolf = roll(pools, killerId, BiomeCategory.COLD, killerGenes, random);
+				float step = race != null ? io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.RACE_KILLER_STEP
+						: io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.KILLER_STEP;
+				Evolution.raiseKiller(pools, genes, killerId, BiomeCategory.COLD, wolf, speed * step);
+				Set<DeathCondition> facts = categoryFacts(BiomeCategory.COLD, aquatic, random);
+				facts.add(DeathCondition.PREDATOR);
+				Evolution.select(pools, level.registryAccess(), prey, BiomeCategory.COLD,
+						new DeathContext(level.damageSources().generic(), facts), speed);
+				if (race != null) {
+					Evolution.select(pools, level.registryAccess(), prey, BiomeCategory.COLD,
+							new DeathContext(level.damageSources().generic(), Set.of(DeathCondition.PREDATOR)), speed);
+				}
+			}
+			pools.decayTo(day, id -> decayRate(id));
+			if (race != null) {
+				leads.add(io.github.stivengjekaj.originofspawns.evolution.ArmsRaces.lead(genes, pools, race));
+			}
+		}
+		return new RaceRun(leads, startDay);
+	}
+
+	/** The bow deaths each day of the display run with a bow player. */
+	static final int DISPLAY_BOW_DEATHS = 20;
+
+	/**
+	 * Plays 100 days of one display gene of the species in the temperate pool: with no pressure, or with 20 bow deaths
+	 * each day. A bow death of a mob with the display gene comes 15% more often, as the cost of the gene. It returns the
+	 * frequency of the gene at the end of each day.
+	 */
+	List<Float> displayRun(EntityType<?> type, Identifier gene, boolean bow, long seed) {
+		RandomSource random = RandomSource.create(seed);
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		GenePools pools = new GenePools();
+		pools.setFrequency(species, BiomeCategory.TEMPERATE, gene, 0.0F);
+		pools.decayTo(0L, id -> decayRate(id));
+		List<Float> frequencies = new ArrayList<>();
+		for (int day = 1; day <= DAYS; day++) {
+			if (bow) {
+				for (int death = 0; death < DISPLAY_BOW_DEATHS; death++) {
+					Evolution.select(pools, level.registryAccess(), type, BiomeCategory.TEMPERATE,
+							new DeathContext(arrow(), categoryFacts(BiomeCategory.TEMPERATE, false, random)), SPEED * selectionScale);
+				}
+			}
+			pools.decayTo(day, id -> decayRate(id));
+			io.github.stivengjekaj.originofspawns.evolution.DisplayGenes.daily(genes, pools);
+			frequencies.add(pools.frequency(species, BiomeCategory.TEMPERATE, gene));
+		}
+		return frequencies;
+	}
 }
