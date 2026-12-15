@@ -335,6 +335,10 @@ public final class Evolution {
 		Hybrids.onSpawn(mob, level);
 		carried = mob.getAttached(ModAttachments.GENES);
 		// The first mob of a family in a category is the split of the family, for the tree of the notebook.
+		if (carried.family().kind() == FamilyResult.Kind.PURE
+				&& PopulationEvents.get(level.getServer()).radiating(category, day)) {
+			PopulationEvents.get(level.getServer()).countRadiationFamily(category, carried.family().translationKey());
+		}
 		if (carried.family().kind() != FamilyResult.Kind.NEUTRAL) {
 			io.github.stivengjekaj.originofspawns.notebook.SplitDays.get(level.getServer()).record(species, category,
 					carried.family().translationKey(), level.getServer().overworld().getGameTime() / TICKS_PER_DAY);
@@ -381,6 +385,9 @@ public final class Evolution {
 			Discovery.learn(killer, mob);
 		}
 		Lineage.bossOf(level.getServer(), mob.getType()).ifPresent(boss -> Lineage.onDefeat(mob, level, boss));
+		if (mob instanceof net.minecraft.world.entity.boss.wither.WitherBoss && source.getEntity() instanceof Player) {
+			MassExtinctions.onWitherKilled(level, mob.blockPosition());
+		}
 		GeneCombat.onDeath(mob, level, source);
 		// The death of a tame mob does not count in the pool.
 		if (NeutralMobs.outsidePool(mob) || NeutralMobs.borrowsPool(mob)) {
@@ -813,6 +820,8 @@ public final class Evolution {
 			Social.endDay(server);
 		}
 		Registry<Gene> genes = server.registryAccess().lookupOrThrow(ModRegistries.GENE);
+		// The pools of the first day of the world are the base genes that a mass extinction resets to.
+		PopulationEvents.get(server).recordBase(pools);
 		pools.decayTo(day, id -> {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;
@@ -820,6 +829,7 @@ public final class Evolution {
 		Bottlenecks.daily(server, PopulationEvents.get(server), LocalPools.get(server), day);
 		Drift.daily(server, pools, LocalPools.get(server), PopulationEvents.get(server), day);
 		Invasions.daily(server, day);
+		MassExtinctions.daily(server, PopulationEvents.get(server), day);
 		LocalPools.get(server).daily(day, pools, id -> {
 			Gene gene = genes.getValue(id);
 			return gene != null ? gene.decayRate() : DEFAULT_DECAY_RATE;

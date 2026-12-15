@@ -7197,5 +7197,7 @@
 	"screen.originofspawns.notebook.world_history.note.radiation": "Every empty place fills, and each kind tries a new shape. I can hardly keep up.",
 	"screen.originofspawns.notebook.place.near": "the land near %s, %s, %s",
 	"screen.originofspawns.notebook.list.two": "%s and %s",
-	"screen.originofspawns.notebook.list.three": "%s, %s, and %s"
+	"screen.originofspawns.notebook.list.three": "%s, %s, and %s",
+	"advancements.originofspawns.endless_forms.title": "Endless Forms",
+	"advancements.originofspawns.endless_forms.description": "See a mob with a pure family in a category that radiates after a mass extinction"
 }

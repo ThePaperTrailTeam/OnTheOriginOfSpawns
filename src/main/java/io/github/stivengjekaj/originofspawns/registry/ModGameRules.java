@@ -29,6 +29,12 @@ public final class ModGameRules {
 	public static final GameRule<Boolean> BOSS_LINEAGE = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("boss_lineage"));
 
+	/**
+	 * True if a mass extinction can strike a biome category. The default is true.
+	 */
+	public static final GameRule<Boolean> MASS_EXTINCTION = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.MOBS).buildAndRegister(OriginOfSpawns.id("mass_extinction"));
+
 	private ModGameRules() {
 	}
 

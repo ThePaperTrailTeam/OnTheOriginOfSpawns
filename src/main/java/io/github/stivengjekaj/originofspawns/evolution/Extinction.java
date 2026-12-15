@@ -195,6 +195,9 @@ public final class Extinction {
 			return false;
 		}
 		MinecraftServer server = level.getServer();
+		if (MassExtinctions.halvesSpawn(level, pos)) {
+			return true;
+		}
 		if (!enabled(server)) {
 			return false;
 		}

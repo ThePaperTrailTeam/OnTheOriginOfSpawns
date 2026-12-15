@@ -1,0 +1,26 @@
+{
+	"parent": "originofspawns:extinction",
+	"display": {
+		"icon": {
+			"id": "minecraft:flowering_azalea"
+		},
+		"title": {
+			"translate": "advancements.originofspawns.endless_forms.title"
+		},
+		"description": {
+			"translate": "advancements.originofspawns.endless_forms.description"
+		},
+		"frame": "challenge",
+		"show_toast": true,
+		"announce_to_chat": true,
+		"hidden": false
+	},
+	"criteria": {
+		"record": {
+			"trigger": "originofspawns:record",
+			"conditions": {
+				"record": "endless_forms"
+			}
+		}
+	}
+}

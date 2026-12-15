@@ -68,6 +68,7 @@ public final class Discovery {
 				mob -> mob.isAlive() && mob.hasAttached(ModAttachments.GENES) && mob.distanceTo(player) <= SEEN_RADIUS
 						&& player.hasLineOfSight(mob))) {
 			int total = seconds.merge(mob.getUUID(), 1, Integer::sum);
+			io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.onSeen(player, mob);
 			if (total >= SEEN_SECONDS) {
 				Records.observe(player, mob);
 				Records.grant(player, Records.VARIATION_UNDER_NATURE);

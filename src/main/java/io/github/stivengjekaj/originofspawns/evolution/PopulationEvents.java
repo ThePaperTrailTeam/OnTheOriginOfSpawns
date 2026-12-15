@@ -97,7 +97,13 @@ public final class PopulationEvents extends SavedData {
 			FounderDay.CODEC.listOf().optionalFieldOf("founder_days", List.of()).forGetter(events -> events.founderDays),
 			Win.CODEC.listOf().optionalFieldOf("invasion_wins", List.of()).forGetter(events -> events.wins),
 			DayCount.CODEC.listOf().optionalFieldOf("deaths", List.of()).forGetter(events -> events.deaths),
-			DayCount.CODEC.listOf().optionalFieldOf("drift_days", List.of()).forGetter(events -> events.driftDays)
+			DayCount.CODEC.listOf().optionalFieldOf("drift_days", List.of()).forGetter(events -> events.driftDays),
+			Codec.unboundedMap(Identifier.CODEC, Codec.unboundedMap(BiomeCategory.CODEC,
+					Codec.unboundedMap(Identifier.CODEC, Codec.FLOAT))).optionalFieldOf("base_genes").forGetter(events -> events.base),
+			Codec.unboundedMap(BiomeCategory.CODEC, Codec.LONG).optionalFieldOf("half_spawn", Map.of())
+					.forGetter(events -> events.halfSpawn),
+			Codec.unboundedMap(BiomeCategory.CODEC, Codec.STRING.listOf()).optionalFieldOf("radiation_families", Map.of())
+					.forGetter(events -> events.radiationFamilies)
 	).apply(instance, PopulationEvents::new));
 
 	public static final SavedDataType<PopulationEvents> TYPE =
@@ -116,13 +122,20 @@ public final class PopulationEvents extends SavedData {
 	private final List<Win> wins = new ArrayList<>();
 	private final List<DayCount> deaths = new ArrayList<>();
 	private final List<DayCount> driftDays = new ArrayList<>();
+	private Optional<Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>>> base = Optional.empty();
+	private final Map<BiomeCategory, Long> halfSpawn = new EnumMap<>(BiomeCategory.class);
+	private final Map<BiomeCategory, List<String>> radiationFamilies = new EnumMap<>(BiomeCategory.class);
 
 	public PopulationEvents() {
 	}
 
 	private PopulationEvents(List<Timer> bottlenecks, Map<BiomeCategory, Long> radiations, long lastMassExtinction,
 			long lastWitherExtinction, List<FounderDay> founderDays, List<Win> wins, List<DayCount> deaths,
-			List<DayCount> driftDays) {
+			List<DayCount> driftDays, Optional<Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>>> base,
+			Map<BiomeCategory, Long> halfSpawn, Map<BiomeCategory, List<String>> radiationFamilies) {
+		this.base = base;
+		this.halfSpawn.putAll(halfSpawn);
+		this.radiationFamilies.putAll(radiationFamilies);
 		this.deaths.addAll(deaths);
 		this.driftDays.addAll(driftDays);
 		this.founderDays.addAll(founderDays);
@@ -260,6 +273,65 @@ public final class PopulationEvents extends SavedData {
 				&& entry.day() <= day).count() >= 2L;
 	}
 
+	/**
+	 * Keeps the gene tables of the pools as the base genes, one time. A mass extinction resets the pools to them.
+	 */
+	public void recordBase(GenePools pools) {
+		if (base.isPresent()) {
+			return;
+		}
+		Map<Identifier, Map<BiomeCategory, Map<Identifier, Float>>> tables = new java.util.HashMap<>();
+		pools.pools().forEach((species, categories) -> categories.forEach(category -> tables
+				.computeIfAbsent(species, key -> new EnumMap<>(BiomeCategory.class))
+				.put(category, Map.copyOf(pools.pool(species, category)))));
+		base = Optional.of(tables);
+		setDirty();
+	}
+
+	/**
+	 * Returns the base genes of the pool of the species in the category. A pool with no base has none.
+	 */
+	public Map<Identifier, Float> base(Identifier species, BiomeCategory category) {
+		return base.map(tables -> tables.getOrDefault(species, Map.of()).getOrDefault(category, Map.of())).orElse(Map.of());
+	}
+
+	public boolean hasBase() {
+		return base.isPresent();
+	}
+
+	/**
+	 * Returns true if the species of the category spawn at half the rate on the day.
+	 */
+	public boolean halfSpawn(BiomeCategory category, long day) {
+		return halfSpawn.getOrDefault(category, -1L) > day;
+	}
+
+	public void startHalfSpawn(BiomeCategory category, long end) {
+		halfSpawn.put(category, end);
+		setDirty();
+	}
+
+	/**
+	 * Counts a pure family that a mob of a radiating category carries.
+	 */
+	public void countRadiationFamily(BiomeCategory category, String family) {
+		List<String> families = new ArrayList<>(radiationFamilies.getOrDefault(category, List.of()));
+		if (!families.contains(family)) {
+			families.add(family);
+			radiationFamilies.put(category, List.copyOf(families));
+			setDirty();
+		}
+	}
+
+	/**
+	 * Returns the pure families of the radiation of the category, and forgets them.
+	 */
+	public List<String> takeRadiationFamilies(BiomeCategory category) {
+		List<String> families = radiationFamilies.remove(category);
+		setDirty();
+		return families == null ? List.of() : families;
+	}
+
 	public boolean radiating(BiomeCategory category, long day) {
 		return radiations.getOrDefault(category, -1L) > day;
 	}
@@ -270,6 +342,7 @@ public final class PopulationEvents extends SavedData {
 
 	public void startRadiation(BiomeCategory category, long end) {
 		radiations.put(category, end);
+		radiationFamilies.remove(category);
 		setDirty();
 	}
 

@@ -38,6 +38,11 @@ public final class Records {
 	public static final String MUTUAL_AFFINITIES = "mutual_affinities";
 	public static final String EXTINCTION = "extinction";
 	public static final String RECAPITULATION = "recapitulation_and_conclusion";
+	/**
+	 * The record of a mob with a pure family in a radiating category. It is not a chapter of the book, so it is not in
+	 * {@link #ALL}.
+	 */
+	public static final String ENDLESS_FORMS = "endless_forms";
 
 	/**
 	 * The records in the order of the book.
