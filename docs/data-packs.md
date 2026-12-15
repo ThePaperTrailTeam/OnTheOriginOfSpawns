@@ -251,6 +251,12 @@ The states for `when` are:
 | `off_camel_sand` | The mob does not stand on a block of the tag `#originofspawns:camel_sand` |
 | `desert` | The mob is in a desert or a badlands biome |
 | `flat_ground` | The mob stands on the ground, and the four blocks next to the block under it are solid: it is not on an edge or a perch |
+| `fleeing` | The mob panics, or it runs from a mob or a player that it avoids |
+| `not_fleeing` | The mob does not flee |
+| `fits_color` | The color of the rabbit fits the biome: white in a biome of white rabbits, gold in a biome of gold rabbits, an other color in an other biome. A mob that is not a rabbit does not fit |
+| `not_fits_color` | The color of the rabbit does not fit the biome |
+| `in_plant` | The mob is in tall grass, a fern, a bush, or a flower |
+| `not_desert` | The mob is not in a desert or a badlands biome |
 
 #### Hits
 
@@ -936,6 +942,11 @@ player).
 | `kill_gift` | none | When the mob kills a mob at night, it keeps one drop of it. Its next morning gift is that drop |
 | `strike_from_above` | `extra`, `min_height` (`0.25`) | A hit in the air, from this height or more above the victim, does the extra damage |
 | `rest_rate` | `multiplier` | A cat rests on a bed, a chest, or a furnace this many times as often |
+| `flee_range` | `later` (`0`), `max` (`64`), `from_players` (`true`) | The mob runs from what it avoids only in the vanilla distance minus `later`, and not farther than `max`. With `from_players` false, it does not run from players |
+| `crop_raid` | `multiplier` | A rabbit eats carrot crops this many times as often |
+| `conspicuous` | `multiplier`, `hunters` (the wolf), `chance` (`0.1`), `when` (`always`) | Each second, a hunter with no target that sees the mob out of its follow range, but in the multiplier times that range, targets it with the chance |
+| `dig_in` | `seconds`, `cooldown_seconds` (`30`) | When the mob flees on a block of `#originofspawns:warren_ground` and a mob targets it, the mobs lose it, and no mob targets it for the seconds |
+| `feed_effect` | `item`, `effect`, `seconds`, `amplifier` (`0`) | When a player feeds the item to the mob, the player gets the effect |
 
 For an ocelot, the owner is the nearest player in 16 blocks that it trusts.
 
