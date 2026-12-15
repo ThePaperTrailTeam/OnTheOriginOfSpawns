@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crust_0.png",
-				"tint": "#120806"
+				"tint": "#3A1C14"
 			}
 		},
 		{
@@ -13,6 +13,13 @@
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/crust_1.png",
 				"tint": "#E0501A"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/crust_2.png",
+				"tint": "#F0A040"
 			}
 		}
 	]

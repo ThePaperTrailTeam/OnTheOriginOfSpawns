@@ -319,19 +319,46 @@ def heavy_cube():
 
 
 def crust():
-    # A cracked black crust: the sides and the top are black, with thin
-    # orange cracks between the pieces. The eyes stay clear.
-    black = Mark("#120806")
+    # A cracked black crust: the sides and the top are black, with orange
+    # cracks between the pieces. The cracks wander: each crack goes down
+    # the layers and moves one column at uneven places, and some branch.
+    # The eyes stay clear.
+    black = Mark("#3A1C14")
     crack = Mark("#E0501A")
+    hot = Mark("#F0A040")
+    cracks = set()
+    for face in SIDES:
+        for n in range(3):
+            col = (2 * n + 1 + noise100(n, RING[face], 3281) % 2) % 8
+            for i in range(8):
+                cracks.add((face, col, i))
+                turn = noise100(i, col + RING[face], 3282)
+                if turn < 15 and col + 1 < 8:
+                    cracks.add((face, col + 1, i))
+                col = max(0, min(7, col + (-1 if turn < 30 else 1 if turn > 72 else 0)))
     for x, y, face, col, i in sides():
         if is_eye(face, col, i):
             continue
-        ring = col + RING[face]
-        (crack if (ring + 3 * (i // 3)) % 5 == 0 or (i == 3 and ring % 3 == 1) else black).put((x, y))
+        if (face, col, i) in cracks:
+            (hot if noise100(x, y, 3283) < 20 else crack).put((x, y))
+        else:
+            black.put((x, y), 150 + noise100(x, y, 3285) * 105 // 100)
+    top_cracks = set()
+    for n, (c, r) in enumerate(((1, 0), (5, 0))):
+        for step in range(8):
+            top_cracks.add((c, r))
+            r += 1
+            t = noise100(n, step, 3284)
+            c = max(0, min(7, c + (-1 if t < 35 else 1 if t > 65 else 0)))
+            if r > 7:
+                break
     for col in range(8):
         for row in range(8):
-            (crack if col == (row // 2) + 2 or row == 5 else black).put(top(col, row))
-    return [black, crack]
+            if (col, row) in top_cracks:
+                crack.put(top(col, row))
+            else:
+                black.put(top(col, row), 150 + noise100(col, row, 3286) * 105 // 100)
+    return [black, crack, hot]
 
 
 def shield_slam():
@@ -599,7 +626,7 @@ def ground_pound():
     # glow between the black pieces of the band, so that the band reads by
     # value against the dark red cube. Each crack starts at an uneven column
     # and wanders. The face stays clear.
-    black = Mark("#140404")
+    black = Mark("#3A1C14")
     crack = Mark("#EE8A2A")
     hot = Mark("#F4C860")
     cracks = set()
@@ -617,8 +644,10 @@ def ground_pound():
         if (face, col, i) in cracks:
             (hot if i <= 4 and noise100(x, y, 3274) < 50 else crack).put((x, y))
         elif i >= 5:
-            black.put((x, y))
-    black.put([bottom(c, r) for c in range(8) for r in range(8)])
+            black.put((x, y), 150 + noise100(x, y, 3275) * 105 // 100)
+    for c in range(8):
+        for r in range(8):
+            black.put(bottom(c, r), 150 + noise100(c, r, 3276) * 105 // 100)
     return [black, crack, hot]
 
 
