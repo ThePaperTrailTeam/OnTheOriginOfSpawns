@@ -32,8 +32,8 @@ player in lineage mode, as
 15                          || 15 Pencil note, 2 lines.     |
 16                          || 16                           |
 17 ------------------------ || 17                           |
-18 [Lineage 1 v]            || 18                           |
-19 < 1 of 1 >               || 19                           |
+18                          || 18                           |
+19 < Lineage 1 of 2 >       || 19                           |
 ```
 
 - Left page: the generations, oldest at the top, joined by an ink line. The
@@ -42,8 +42,8 @@ player in lineage mode, as
 - The box is a small portrait: the player head, 16 x 16, with the roman
   number of the generation.
 - Right page: the selected generation.
-- The menu at the bottom of the left page picks an older lineage of this
-  world, when there is one.
+- The arrows "<" and ">" at the bottom of the left page pick an older
+  lineage of this world, when there is one. The book has no menu here.
 
 ## Text
 
