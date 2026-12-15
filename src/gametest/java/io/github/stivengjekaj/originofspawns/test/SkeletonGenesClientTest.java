@@ -287,6 +287,16 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// A bat has no baby.
 			checkMark(context, singleplayer, EntityTypes.BAT, "test_bat_mark",
 					Identifier.withDefaultNamespace("textures/entity/bat/bat.png"), "bat", false);
+			// The 5 parrot colors share one layout, so one set of marks serves each color.
+			for (String color : List.of("red_blue", "blue", "green", "yellow_blue", "grey")) {
+				Identifier parrotBase = Identifier.withDefaultNamespace("textures/entity/parrot/parrot_" + color + ".png");
+				String parrotFailure = context.computeOnClient(client -> checkRegionMark(client, parrotBase,
+						GeneTextures.textureFor(parrotBase, List.of(Identifier.fromNamespaceAndPath("originofspawns_test",
+								"test_parrot_mark")), GeneTextures.Layout.ADULT), "parrot"));
+				if (parrotFailure != null) {
+					throw new AssertionError("The parrot texture " + color + ": " + parrotFailure);
+				}
+			}
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

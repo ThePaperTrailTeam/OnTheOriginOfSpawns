@@ -43,6 +43,7 @@
 		"NautilusRendererMixin",
 		"OcelotRendererMixin",
 		"PandaRendererMixin",
+		"ParrotRendererMixin",
 		"PigRendererMixin",
 		"PolarBearRendererMixin",
 		"PufferfishRendererMixin",
