@@ -712,15 +712,22 @@ def escape_artist():
 
 
 def sun_squint():
-    # Sunburnt cheeks and squint lines: the cheeks under the eyes are red
-    # brown from the sun, and a dark crease lies over each eye, where the
-    # lids close a little against the light. It goes under the marks of
-    # other genes (order -1).
-    burn = Mark("#B87A62", alpha=160, order=-1)
-    crease = Mark("#5E5048", alpha=200, order=-1)
-    for x, y in ((9, 15), (10, 15), (13, 15), (14, 15), (9, 16), (14, 16), (8, 15), (15, 15)):
-        burn.put((x, y), 225 + noise100(x, y, 371) * 30 // 100)
+    # Sunburnt cheeks and squint lines: the cheeks under the eyes are a red
+    # brown from the sun, darker than the gray skin, so that they read by
+    # value. The burn is strongest high on the cheek and fades at uneven
+    # places. Dark squint lines go out from the outer corner of each eye,
+    # where the lids close a little against the light. It goes under the
+    # marks of other genes (order -1).
+    burn = Mark("#8A5440", alpha=190, order=-1)
+    crease = Mark("#4A3E38", alpha=210, order=-1)
+    for (x, y), base in (((9, 15), 255), ((10, 15), 240), ((13, 15), 240), ((14, 15), 255),
+                         ((8, 15), 215), ((15, 15), 215), ((9, 16), 215), ((14, 16), 215),
+                         ((8, 16), 190), ((15, 16), 190)):
+        if base < 200 and noise100(x, y, 372) < 50:
+            continue
+        burn.put((x, y), base - noise100(x, y, 371) * 25 // 100)
     crease.put([(9, 13), (10, 13), (13, 13), (14, 13)])
+    crease.put([(8, 14), (15, 14)], 235)
     return [burn, crease]
 
 
