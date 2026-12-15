@@ -70,7 +70,7 @@ under it.
 1. A player puts a fossil and 8 or more emeralds in, and picks Revive.
 2. The lab takes 8 emeralds and starts. The fossil stays in its slot.
 3. After 5 minutes (6,000 ticks), the Egg slot gets one spawn egg:
-   - It is the vanilla spawn egg of the species, with the genes, the family,
+   - It is the spawn egg of the species, with the genes, the family,
      and the variant of the fossil as data.
    - Its name is "Revived Zombie Spawn Egg", for each species.
    - The mob from the egg has the exact genes of the fossil. It is a wild
@@ -97,6 +97,10 @@ under it.
   default. It does not turn Revive off.
 - A restore on a species that is extinct in the category now ends the
   extinction, and the species comes back with the restored genes.
+- A fossil of a Galapagos isle restores into the local pool of that isle,
+  not into a category pool. The message names the isle, for example "The
+  lost zombies of Galapagos, rock isle 1 come back."
+- [fossils.md](../items/fossils.md) gives the rules for a finch fossil.
 
 ## What "lost" means
 
