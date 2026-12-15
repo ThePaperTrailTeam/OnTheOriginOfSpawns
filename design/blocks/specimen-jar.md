@@ -49,6 +49,10 @@ jars, see [museum.md](../structures/museum.md).
   - It is not a hostile mob that targets a player now.
   - It is not a tame mob of a different player.
   - A land mob goes in an empty jar. A water mob goes in a jar of water.
+- A water mob is a mob that cannot breathe out of water, and the axolotl
+  and the tadpole. Fish, squid, glow squid, axolotls, tadpoles, and the
+  nautilus are water mobs. The other mobs are land mobs. A turtle and a
+  frog are land mobs.
 - Examples that fit: bat, chicken, rabbit, frog, parrot, finch, allay, bee,
   cat, fox, ocelot, axolotl, cod, salmon, tropical fish, pufferfish, tadpole,
   silverfish, endermite, armadillo.
