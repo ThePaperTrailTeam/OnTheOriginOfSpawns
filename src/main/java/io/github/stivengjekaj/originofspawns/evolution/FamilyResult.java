@@ -154,18 +154,58 @@ public record FamilyResult(Kind kind, Optional<Identifier> first, Optional<Ident
 	}
 
 	/**
+	 * The rules of a species that change how the points make a family.
+	 *
+	 * @param twoPerFamily true for a species with 2 genes in each family. For it, a family with 4 or more points is
+	 *        pure when each other family has fewer than 2 points, and the result "major family alone" does not occur.
+	 * @param bonusFamily a family that gets 2 more points, for example the family of the profession of a villager.
+	 *        These points count for the minor family, the hybrid, and the major family alone, but not for a pure
+	 *        family.
+	 */
+	public record Rules(boolean twoPerFamily, Optional<Identifier> bonusFamily) {
+		public static final Rules NORMAL = new Rules(false, Optional.empty());
+	}
+
+	/**
+	 * The points that the bonus family of {@link Rules} gets.
+	 */
+	public static final int BONUS_POINTS = 2;
+
+	/**
+	 * Finds the family of a mob from its genes, with the normal rules.
+	 */
+	public static FamilyResult of(List<TaggedGene> genes) {
+		return of(genes, Rules.NORMAL);
+	}
+
+	/**
 	 * Finds the family of a mob from its genes.
 	 * The family with the most points is first. If two families have the same points, the family of the gene with
 	 * the highest frequency comes first. Each result needs a minimum of points, so that a mob with few genes stays
 	 * neutral.
 	 */
-	public static FamilyResult of(List<TaggedGene> genes) {
+	public static FamilyResult of(List<TaggedGene> genes, Rules rules) {
 		Map<Identifier, Integer> points = new HashMap<>();
 		Map<Identifier, Float> bestFrequency = new HashMap<>();
 		for (TaggedGene gene : genes) {
 			add(points, bestFrequency, gene.family(), MAIN_POINTS, gene.frequency());
 			gene.subFamily().ifPresent(sub -> add(points, bestFrequency, sub, SUB_POINTS, gene.frequency()));
 		}
+		FamilyResult fromGenes = decide(points, bestFrequency, rules.twoPerFamily());
+		if (rules.bonusFamily().isEmpty() || fromGenes.kind() == Kind.PURE) {
+			return fromGenes;
+		}
+		// The bonus points do not make a pure family, so a result that is pure only with them is the major alone.
+		add(points, bestFrequency, rules.bonusFamily().get(), BONUS_POINTS, 0.0F);
+		FamilyResult withBonus = decide(points, bestFrequency, rules.twoPerFamily());
+		if (withBonus.kind() == Kind.PURE) {
+			return new FamilyResult(Kind.MAJOR, withBonus.first(), Optional.empty());
+		}
+		return withBonus;
+	}
+
+	private static FamilyResult decide(Map<Identifier, Integer> points, Map<Identifier, Float> bestFrequency,
+			boolean twoPerFamily) {
 		if (points.isEmpty()) {
 			return NEUTRAL;
 		}
@@ -178,16 +218,19 @@ public record FamilyResult(Kind kind, Optional<Identifier> first, Optional<Ident
 		if (firstPoints < MAJOR_MIN) {
 			return NEUTRAL;
 		}
-		if (order.size() == 1) {
-			Kind kind = firstPoints >= PURE_MIN ? Kind.PURE : Kind.MAJOR;
-			return new FamilyResult(kind, Optional.of(first), Optional.empty());
+		int secondPoints = order.size() > 1 ? points.get(order.get(1)) : 0;
+		// A species with 2 genes in each family is pure with all its genes in one family.
+		if (twoPerFamily && secondPoints < SUB_MIN) {
+			return new FamilyResult(Kind.PURE, Optional.of(first), Optional.empty());
 		}
-		Identifier second = order.get(1);
-		int secondPoints = points.get(second);
 		// One gene of another family does not stop a pure family. Two genes of another family do.
 		if (firstPoints >= PURE_MIN && secondPoints < MAJOR_MIN) {
 			return new FamilyResult(Kind.PURE, Optional.of(first), Optional.empty());
 		}
+		if (order.size() == 1) {
+			return new FamilyResult(Kind.MAJOR, Optional.of(first), Optional.empty());
+		}
+		Identifier second = order.get(1);
 		if (secondPoints == firstPoints) {
 			return new FamilyResult(Kind.HYBRID, Optional.of(first), Optional.of(second));
 		}

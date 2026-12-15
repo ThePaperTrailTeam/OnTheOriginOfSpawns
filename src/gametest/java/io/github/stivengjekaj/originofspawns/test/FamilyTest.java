@@ -106,6 +106,58 @@ public class FamilyTest {
 	}
 
 	@GameTest
+	public void twoGenesOfOneFamilyArePureForATwoPerFamilySpecies(GameTestHelper helper) {
+		FamilyResult.Rules rules = new FamilyResult.Rules(true, Optional.empty());
+		FamilyResult alone = FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.2F)), rules);
+		helper.assertValueEqual(alone, new FamilyResult(Kind.PURE, Optional.of(A), Optional.empty()),
+				"two genes of one family are pure");
+		FamilyResult oneSubTag = FamilyResult.of(List.of(gene(A, 0.5F), new TaggedGene(A, Optional.of(B), 0.2F)),
+				rules);
+		helper.assertValueEqual(oneSubTag, new FamilyResult(Kind.PURE, Optional.of(A), Optional.empty()),
+				"one sub tag is fewer than 2 points");
+		FamilyResult withOther = FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.2F), gene(B, 0.9F)), rules);
+		helper.assertValueEqual(withOther, new FamilyResult(Kind.MINOR, Optional.of(A), Optional.of(B)),
+				"a gene of another family makes a minor family");
+		FamilyResult hybrid = FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.2F), gene(B, 0.9F), gene(B, 0.1F)),
+				rules);
+		helper.assertValueEqual(hybrid, new FamilyResult(Kind.HYBRID, Optional.of(B), Optional.of(A)),
+				"the hybrid rule stays");
+		helper.assertValueEqual(FamilyResult.of(List.of(gene(A, 0.5F), gene(B, 0.2F)), rules), FamilyResult.NEUTRAL,
+				"two families of one gene each are neutral");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void bonusPointsCountForMinorHybridAndMajorAlone(GameTestHelper helper) {
+		FamilyResult.Rules bonusA = new FamilyResult.Rules(false, Optional.of(A));
+		FamilyResult.Rules bonusB = new FamilyResult.Rules(false, Optional.of(B));
+		helper.assertValueEqual(FamilyResult.of(List.of(), bonusA), FamilyResult.NEUTRAL,
+				"the bonus alone is neutral");
+		helper.assertValueEqual(FamilyResult.of(List.of(gene(A, 0.5F)), bonusA),
+				new FamilyResult(Kind.MAJOR, Optional.of(A), Optional.empty()), "one gene and the bonus are a major");
+		helper.assertValueEqual(FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.4F)), bonusB),
+				new FamilyResult(Kind.MINOR, Optional.of(A), Optional.of(B)), "the bonus makes a sub family");
+		helper.assertValueEqual(FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.4F), gene(B, 0.3F)), bonusB),
+				new FamilyResult(Kind.HYBRID, Optional.of(A), Optional.of(B)), "the bonus makes a hybrid");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void bonusPointsDoNotMakeAPureFamily(GameTestHelper helper) {
+		FamilyResult.Rules bonusA = new FamilyResult.Rules(false, Optional.of(A));
+		helper.assertValueEqual(FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.4F)), bonusA),
+				new FamilyResult(Kind.MAJOR, Optional.of(A), Optional.empty()), "two genes and the bonus");
+		helper.assertValueEqual(FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.4F), gene(A, 0.3F)), bonusA),
+				new FamilyResult(Kind.PURE, Optional.of(A), Optional.empty()), "three genes are pure");
+		FamilyResult.Rules bonusB = new FamilyResult.Rules(false, Optional.of(B));
+		helper.assertValueEqual(
+				FamilyResult.of(List.of(gene(A, 0.5F), gene(A, 0.4F), gene(A, 0.3F), gene(B, 0.2F)), bonusB),
+				new FamilyResult(Kind.PURE, Optional.of(A), Optional.empty()),
+				"the bonus does not stop a pure family");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void oldSaveFormatStillLoads(GameTestHelper helper) {
 		CarriedGenes carried = CarriedGenes.CODEC.parse(JsonOps.INSTANCE,
 				JsonParser.parseString("[\"originofspawns_test:a\"]")).getOrThrow();
