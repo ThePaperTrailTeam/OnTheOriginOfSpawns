@@ -31,8 +31,9 @@ The book has 5 ribbons now. These chapters add 5 more, so the book has 10.
 | 9 | Fossils | `chapter.fossils` | | [fossil-record.md](fossil-record.md) |
 
 - All lang keys in these files start with `screen.originofspawns.notebook.`,
-  unless the key starts with `message.`. The tables write only the rest of
-  the key.
+  unless the key starts with `message.`, `biome_category.`, or `species.`,
+  or the table marks it "(full key)". The tables write only the rest of the
+  key.
 - The ribbons go at x = 24 + 13 x n, as now. The tenth ribbon ends at
   x = 150, before the fold at 178.
 - A ribbon shows only when its chapter has at least one page that the
