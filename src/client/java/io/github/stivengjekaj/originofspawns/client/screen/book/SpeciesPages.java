@@ -924,8 +924,15 @@ public class SpeciesPages {
 		drawFossilPoints(graphics, page, history, left, right, bottom);
 		// The lines, with a dot at the end of each. The legend under the chart gives the full names.
 		int legend = bottom + 16;
+		// Each line has the color of its family. A second line of one family has a darker color of the same hue.
+		var access = net.minecraft.client.Minecraft.getInstance().level.registryAccess();
+		var geneRegistry = access.lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		List<Integer> colors = io.github.stivengjekaj.originofspawns.definition.FamilyColors.lines(history.genes(), id -> {
+			var found = geneRegistry.getValue(id);
+			return found == null ? null : found.family();
+		}, access.lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.FAMILY));
 		for (int gene = 0; gene < history.genes().size(); gene++) {
-			int color = BookArt.LINE_INKS[gene % BookArt.LINE_INKS.length];
+			int color = 0xFF000000 | colors.get(gene);
 			int px = -1;
 			int py = -1;
 			for (int day = 0; day < days; day++) {
