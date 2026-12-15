@@ -5,10 +5,13 @@ import java.util.Optional;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import io.github.stivengjekaj.originofspawns.evolution.BiomeCategory;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.fossil.FossilData;
 import io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies;
+import io.github.stivengjekaj.originofspawns.notebook.Discovery;
 import io.github.stivengjekaj.originofspawns.notebook.Knowledge;
+import io.github.stivengjekaj.originofspawns.notebook.Records;
 import io.github.stivengjekaj.originofspawns.player.PlayerKnowledge;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
 import io.github.stivengjekaj.originofspawns.registry.ModComponents;
@@ -24,11 +27,15 @@ import net.minecraft.world.item.ItemStack;
  * What the sequencer reads from an item: the species and the genes of a fossil, of the mob in a jar, or of a mob drop.
  */
 public final class Sequencing {
-	/** One read: the species and the genes. */
-	public record Read(Identifier species, CarriedGenes genes) {
+	/**
+	 * One read: the species, the genes, and the place of the mob. A drop has no place, and its read takes the place of
+	 * the player.
+	 */
+	public record Read(Identifier species, CarriedGenes genes, Optional<String> place) {
 		public static final Codec<Read> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Identifier.CODEC.fieldOf("species").forGetter(Read::species),
-				CarriedGenes.CODEC.fieldOf("genes").forGetter(Read::genes)).apply(instance, Read::new));
+				CarriedGenes.CODEC.fieldOf("genes").forGetter(Read::genes),
+				Codec.STRING.optionalFieldOf("place").forGetter(Read::place)).apply(instance, Read::new));
 	}
 
 	private Sequencing() {
@@ -41,14 +48,16 @@ public final class Sequencing {
 		FossilData fossil = stack.get(ModComponents.FOSSIL);
 		if (stack.is(ModItems.FOSSIL) && fossil != null) {
 			return Optional.of(new Read(fossil.species(), new CarriedGenes(fossil.genes(), fossil.family(),
-					java.util.List.of())));
+					java.util.List.of()), Optional.of(fossil.place())));
 		}
 		if (stack.is(ModItems.SPECIMEN_JAR)) {
 			SpecimenData jar = SpecimenJars.data(stack);
-			return jar.hasMob() ? Optional.of(new Read(jar.type().get(), jar.genes())) : Optional.empty();
+			return jar.hasMob() ? Optional.of(new Read(jar.type().get(), jar.genes(), Optional.of(jar.place())))
+					: Optional.empty();
 		}
 		DropGenes.Carried carried = stack.get(ModComponents.DROP_GENES);
-		return carried == null ? Optional.empty() : Optional.of(new Read(carried.species(), carried.genes()));
+		return carried == null ? Optional.empty()
+				: Optional.of(new Read(carried.species(), carried.genes(), Optional.empty()));
 	}
 
 	/**
@@ -72,10 +81,16 @@ public final class Sequencing {
 	}
 
 	/**
-	 * Gives the read to the player: the family page as seen, as notebook.md defines "seen". The genes of a seen family
-	 * stay "???" until the player learns them. The action bar names the species and the family.
+	 * Gives the read to the player: exactly what a sight of the mob gives (see {@link Discovery#watch}). The player
+	 * observes the species in the category of the place, so its gene pages there fill, gets Variation under Nature,
+	 * and sees the family. An isle place counts as the category of the player. The action bar names the species and
+	 * the family.
 	 */
 	public static void give(ServerPlayer player, Read read) {
+		BiomeCategory category = read.place().flatMap(BiomeCategory::byName)
+				.orElseGet(() -> BiomeCategory.of(player.level().getBiome(player.blockPosition())));
+		Records.observe(player, read.species(), category);
+		Records.grant(player, Records.VARIATION_UNDER_NATURE);
 		String key = read.genes().family().translationKey();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		if (found.knowledge(key) == Knowledge.NONE) {
