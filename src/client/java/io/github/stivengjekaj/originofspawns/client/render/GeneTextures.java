@@ -12,6 +12,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.visual.BabyLayout;
 import io.github.stivengjekaj.originofspawns.visual.GeneVisual;
+import io.github.stivengjekaj.originofspawns.visual.ParasiteSpecks;
 import io.github.stivengjekaj.originofspawns.visual.TextureBaker;
 import io.github.stivengjekaj.originofspawns.visual.VisualLayer;
 
@@ -99,7 +100,12 @@ public final class GeneTextures {
 		}
 		List<Identifier> visible = new ArrayList<>();
 		List<Identifier> faded = new ArrayList<>();
+		Identifier parasite = null;
 		for (Identifier id : genes) {
+			if (id.getPath().startsWith(PARASITE_PREFIX)) {
+				parasite = id;
+				continue;
+			}
 			Identifier vestigial = io.github.stivengjekaj.originofspawns.evolution.CarriedGenes.vestigialOf(id);
 			Identifier gene = vestigial != null ? vestigial : id;
 			GeneVisual visual = GeneVisuals.get(gene);
@@ -108,18 +114,91 @@ public final class GeneTextures {
 				(vestigial != null ? faded : visible).add(gene);
 			}
 		}
-		if (visible.isEmpty() && faded.isEmpty()) {
+		// The specks of a parasite go on the body, and on the outer layer of the drowned.
+		if (parasite != null && target != VisualLayer.Target.BODY && !parasite.getPath().contains("/drowned/")) {
+			parasite = null;
+		}
+		if (visible.isEmpty() && faded.isEmpty() && parasite == null) {
 			return base;
 		}
 		visible.sort(null);
 		faded.sort(null);
-		String key = base + "|" + layout + "|" + target + "|" + visible + (faded.isEmpty() ? "" : "|faded " + faded);
+		String key = base + "|" + layout + "|" + target + "|" + visible + (faded.isEmpty() ? "" : "|faded " + faded)
+				+ (parasite == null ? "" : "|" + parasite);
 		Identifier baked = BAKED.get(key);
 		if (baked == null) {
-			baked = faded.isEmpty() ? bake(base, visible, layout, target) : bakeFaded(base, visible, faded, layout, target);
+			baked = parasite != null || !faded.isEmpty() ? bakeFaded(base, visible, faded, layout, target, parasite)
+					: bake(base, visible, layout, target);
 			BAKED.put(key, baked);
 		}
 		return baked;
+	}
+
+	/** The path prefix of a parasite in the gene list of a render state. */
+	public static final String PARASITE_PREFIX = "parasite/";
+	/** The speck variants of each kind and host. Each mob takes one by its UUID. */
+	public static final int SPECK_VARIANTS = 8;
+	private static final Map<String, ParasiteSpecks.Kind> SPECK_KINDS = new HashMap<>();
+	private static final Map<String, Identifier> REGION_MAPS = new HashMap<>();
+
+	/**
+	 * Returns the id of a parasite in the gene list of a render state: the kind, the host, and the speck variant.
+	 */
+	public static Identifier parasiteId(io.github.stivengjekaj.originofspawns.evolution.Parasites.Kind kind,
+			net.minecraft.world.entity.EntityType<?> type, java.util.UUID uuid) {
+		int variant = Math.floorMod(uuid.hashCode(), SPECK_VARIANTS);
+		return OriginOfSpawns.id(PARASITE_PREFIX + kind.getSerializedName() + "/"
+				+ net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + "/" + variant);
+	}
+
+	private static void bakeSpecks(TextureBaker.Image texture, Identifier parasite, Layout layout) {
+		String[] parts = parasite.getPath().split("/");
+		if (parts.length < 4) {
+			return;
+		}
+		ParasiteSpecks.Kind kind = SPECK_KINDS.computeIfAbsent(parts[1], GeneTextures::loadSpecks);
+		Identifier regionMapId = REGION_MAPS.computeIfAbsent(parts[2], GeneTextures::regionMapOf);
+		TextureBaker.Image regionMap = layoutImage(regionMapId, layout);
+		if (kind == null || regionMap == null) {
+			return;
+		}
+		ParasiteSpecks.bake(texture, regionMap, kind, Long.parseLong(parts[3]), parts[2]);
+	}
+
+	private static ParasiteSpecks.Kind loadSpecks(String kind) {
+		var resource = Minecraft.getInstance().getResourceManager()
+				.getResource(OriginOfSpawns.id("parasite_visuals/" + kind + ".json"));
+		if (resource.isEmpty()) {
+			return null;
+		}
+		try (java.io.Reader reader = resource.get().openAsReader()) {
+			return ParasiteSpecks.Kind.parse(com.google.gson.JsonParser.parseReader(reader).getAsJsonObject());
+		} catch (IOException | RuntimeException exception) {
+			OriginOfSpawns.LOGGER.warn("Cannot read the specks of {}", kind, exception);
+			return null;
+		}
+	}
+
+	/**
+	 * Returns the region map of a species: the one that the gene visuals of its genes use, or the humanoid map.
+	 */
+	private static Identifier regionMapOf(String host) {
+		var level = Minecraft.getInstance().level;
+		if (level != null) {
+			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+					.getValue(Identifier.withDefaultNamespace(host));
+			var genes = level.registryAccess().lookup(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+			if (genes.isPresent()) {
+				for (var entry : genes.get().entrySet().stream()
+						.sorted(java.util.Comparator.comparing(each -> each.getKey().identifier().toString())).toList()) {
+					GeneVisual visual = entry.getValue().carriedBy(type) ? GeneVisuals.get(entry.getKey().identifier()) : null;
+					if (visual != null) {
+						return visual.regionMap();
+					}
+				}
+			}
+		}
+		return GeneVisual.HUMANOID;
 	}
 
 	/**
@@ -127,7 +206,7 @@ public final class GeneTextures {
 	 * pixel before the mark, moved to the pixel with the mark by the strength of the gene.
 	 */
 	private static Identifier bakeFaded(Identifier base, List<Identifier> genes, List<Identifier> faded, Layout layout,
-			VisualLayer.Target target) {
+			VisualLayer.Target target, Identifier parasite) {
 		TextureBaker.Image source = image(base);
 		if (source == null) {
 			return base;
@@ -145,6 +224,9 @@ public final class GeneTextures {
 					before[i] = net.minecraft.util.ARGB.srgbLerp(strength, before[i], after[i]);
 				}
 			}
+		}
+		if (parasite != null) {
+			bakeSpecks(texture, parasite, layout);
 		}
 		return register(texture);
 	}
@@ -373,6 +455,8 @@ public final class GeneTextures {
 		}
 		BAKED.clear();
 		VestigialStrength.clear();
+		SPECK_KINDS.clear();
+		REGION_MAPS.clear();
 		IMAGES.clear();
 		LAYOUT_IMAGES.clear();
 		BAKED_IMAGES.clear();

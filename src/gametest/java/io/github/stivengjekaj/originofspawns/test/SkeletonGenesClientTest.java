@@ -311,6 +311,7 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/warden/warden.png"), "warden");
 			checkGlowMask(context);
 			checkDragon(context, singleplayer);
+			checkParasiteSpecks(context, singleplayer);
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");
@@ -1392,6 +1393,43 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					: "The glow layer of the gene draws " + (withGene - glows[0]) + " times at full light, not 1 time";
 		});
 		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.ENDER_DRAGON, dragon -> true)
+				.forEach(net.minecraft.world.entity.Entity::discard));
+		if (failure != null) {
+			throw new AssertionError(failure);
+		}
+	}
+
+	/**
+	 * Checks that a cow with a parasite draws with a texture that has specks, and that the cured cow draws with the
+	 * vanilla texture again.
+	 */
+	private static void checkParasiteSpecks(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
+		singleplayer.getServer().runOnServer(server -> {
+			ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+			spawn(player, EntityTypes.COW, player.position().add(0.0, 0.0, 4.0), List.of());
+			server.overworld().getEntities(EntityTypes.COW, cow -> true).forEach(cow ->
+					io.github.stivengjekaj.originofspawns.evolution.Parasites.infect(cow, server.overworld()));
+		});
+		context.waitTicks(10);
+		String failure = context.computeOnClient(client -> {
+			var cow = client.level.getEntitiesOfClass(net.minecraft.world.entity.animal.cow.Cow.class,
+					client.player.getBoundingBox().inflate(16.0)).stream().findFirst().orElse(null);
+			if (cow == null) {
+				return "The client has no cow";
+			}
+			if (!cow.hasAttached(ModAttachments.PARASITE)) {
+				return "The client does not know the parasite of the cow";
+			}
+			var state = client.getEntityRenderDispatcher().extractEntity(cow, 1.0F);
+			List<Identifier> genes = state.getData(GeneTextures.GENES);
+			if (genes == null || genes.stream().noneMatch(id -> id.getPath().startsWith(GeneTextures.PARASITE_PREFIX))) {
+				return "The render state of the cow has no parasite: " + genes;
+			}
+			Identifier base = Identifier.withDefaultNamespace("textures/entity/cow/cow_temperate.png");
+			Identifier speckled = GeneTextures.textureFor(base, genes, GeneTextures.Layout.ADULT);
+			return speckled.equals(base) ? "The texture of the cow with a parasite has no specks" : null;
+		});
+		singleplayer.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypes.COW, cow -> true)
 				.forEach(net.minecraft.world.entity.Entity::discard));
 		if (failure != null) {
 			throw new AssertionError(failure);
