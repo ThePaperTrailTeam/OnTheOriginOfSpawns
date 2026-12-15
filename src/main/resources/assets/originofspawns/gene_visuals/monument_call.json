@@ -1,0 +1,26 @@
+{
+	"region_map": "originofspawns:textures/region/elder_guardian.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/monument_call_0.png",
+				"tint": "#3E9A82"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/monument_call_1.png",
+				"tint": "#1E4A3E"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/monument_call_2.png",
+				"tint": "#9CE0C8"
+			}
+		}
+	]
+}

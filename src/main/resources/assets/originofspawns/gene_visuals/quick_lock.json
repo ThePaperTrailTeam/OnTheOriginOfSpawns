@@ -1,0 +1,12 @@
+{
+	"region_map": "originofspawns:textures/region/elder_guardian.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/quick_lock_0.png",
+				"tint": "#F07A20"
+			}
+		}
+	]
+}

@@ -1,0 +1,19 @@
+{
+	"region_map": "originofspawns:textures/region/elder_guardian.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_curse_0.png",
+				"tint": "#F4F6F2"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/wide_curse_1.png",
+				"tint": "#F4F6F2"
+			}
+		}
+	]
+}

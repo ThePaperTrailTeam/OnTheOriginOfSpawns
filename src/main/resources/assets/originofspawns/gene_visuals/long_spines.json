@@ -1,0 +1,13 @@
+{
+	"region_map": "originofspawns:textures/region/elder_guardian.png",
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/long_spines_0.png",
+				"tint": "#F4F6F2"
+			}
+		}
+	],
+	"model": "originofspawns:long_spines_tips"
+}
