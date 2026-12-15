@@ -578,30 +578,36 @@ def decoy():
 
 
 def decoy_model():
-    # A vex charm: a small charm in the shape of a vex, pale gray blue with
-    # dark eyes and two small wings, on a short cord from the right hand. It
-    # shows while the arms are raised. On the right arm bone, the hand ends at
-    # y 10, and the arm is from x -3 to 1.
+    # A vex charm: a charm in the shape of a vex, pale gray blue with dark
+    # eyes, in a gold frame, with two small pale wings, on a short dark cord
+    # from the right hand. The gold frame and the dark cord give it value
+    # against the pale hand and the dark sky. It shows while the arms are
+    # raised. On the right arm bone, the hand ends at y 10, and the arm is
+    # from x -3 to 1.
     im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
 
-    def vex(face, x, y):
-        if face == "front" and y == 0 and x in (0, 1):
+    def charm(face, x, y):
+        if face != "front" and face != "back":
+            return "#8A6420"
+        if x in (0, 2) or y in (0, 3):
+            return "#D8A838" if (x + y) % 2 else "#A87C24"
+        if y == 1:
             return "#201830"
-        return "#C8D4E4" if face in ("front", "top", "left") else "#98A4B8"
+        return "#C8D4E4"
 
     def wing(face, x, y):
-        return "#E0E8F4"
+        return "#EEF2F8" if y == 0 else "#B8C4D4"
 
-    # The cord: 1x1x1 at uv (0, 0). The body: 2x3x1 at uv (4, 0). A wing: 1x2x1
-    # at uv (12, 0).
-    paint_box(im, 0, 0, 1, 1, 1, lambda face, x, y: "#3A3028")
-    paint_box(im, 4, 0, 2, 3, 1, vex)
-    paint_box(im, 12, 0, 1, 2, 1, wing)
+    # The cord: 1x1x1 at uv (0, 0). The charm: 3x4x1 at uv (4, 0). A wing:
+    # 1x2x1 at uv (14, 0).
+    paint_box(im, 0, 0, 1, 1, 1, lambda face, x, y: "#2A2018")
+    paint_box(im, 4, 0, 3, 4, 1, charm)
+    paint_box(im, 14, 0, 1, 2, 1, wing)
     parts = [
         {"bone": "right_arm", "uv": [0, 0], "from": [-1.5, 10, -0.5], "size": [1, 1, 1], "inflate": -0.2},
-        {"bone": "right_arm", "uv": [4, 0], "from": [-2, 10.8, -0.5], "size": [2, 3, 1]},
-        {"bone": "right_arm", "uv": [12, 0], "from": [-3, 11, -0.5], "size": [1, 2, 1], "inflate": -0.1},
-        {"bone": "right_arm", "uv": [12, 0], "from": [0, 11, -0.5], "size": [1, 2, 1], "inflate": -0.1},
+        {"bone": "right_arm", "uv": [4, 0], "from": [-2.5, 10.8, -0.5], "size": [3, 4, 1]},
+        {"bone": "right_arm", "uv": [14, 0], "from": [-3.5, 11, -0.5], "size": [1, 2, 1], "inflate": -0.1},
+        {"bone": "right_arm", "uv": [14, 0], "from": [0.5, 11, -0.5], "size": [1, 2, 1], "inflate": -0.1},
     ]
     save_model("decoy_charm", im, parts)
 
