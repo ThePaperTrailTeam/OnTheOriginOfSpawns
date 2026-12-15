@@ -614,6 +614,90 @@ final class BalanceSimulation {
 		return new WildRun(type, weights, adapted, finalShare);
 	}
 
+	/**
+	 * The social events of a village of 10 villagers in one game day. A player trades 10 times, the 10 villagers live
+	 * a protected day in 8 of 10 days, a raid comes in 1 of 12 days and counts for each villager, a zombie kills or
+	 * turns a villager in 1 of 4 days, and a player cures a zombie villager in 1 of 10 days.
+	 */
+	static final Map<String, Float> VILLAGE_EVENTS = new LinkedHashMap<>(Map.of("trade", 10.0F, "protected", 8.0F,
+			"raid", 10.0F / 12.0F, "zombie", 0.25F, "cure", 0.1F));
+
+	/**
+	 * The social events of the wandering traders in one game day. A player trades 3 times, and a trader stays its full
+	 * time near a golem in 1 of 3 days. The raids and the zombies seldom find a trader.
+	 */
+	static final Map<String, Float> TRADER_EVENTS = new LinkedHashMap<>(Map.of("trade", 3.0F, "protected", 1.0F / 3.0F,
+			"raid", 0.05F, "zombie", 0.1F));
+
+	/**
+	 * The result of a social run.
+	 *
+	 * @param events the events of each social pressure in one day
+	 * @param adaptedDays the first day on which a quarter of the mobs carries a gene against each pressure, or -1
+	 * @param finalShare the part of the mobs on the last day that carries a gene against each pressure
+	 */
+	record SocialRun(EntityType<?> species, Map<String, Float> events, Map<String, Integer> adaptedDays,
+			Map<String, Float> finalShare) {
+	}
+
+	/**
+	 * Plays 100 game days of the social events of a species in the temperate category. Each event counts in the pool
+	 * with the weight of its pressure file, as {@code Evolution.selectEvent} counts it in the game. A part of an event
+	 * in one day comes with that chance.
+	 */
+	SocialRun socialRun(EntityType<?> type, Map<String, Float> events, long seed) {
+		float speed = SPEED * selectionScale;
+		RandomSource random = RandomSource.create(seed);
+		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+		var speciesGenes = genesOf(type);
+		BiomeCategory category = BiomeCategory.TEMPERATE;
+		GenePools pools = new GenePools();
+		for (BiomeCategory each : BiomeCategory.values()) {
+			for (var entry : speciesGenes) {
+				pools.setFrequency(species, each, entry.getKey().identifier(), 0.0F);
+			}
+		}
+		Map<String, Integer> adapted = new LinkedHashMap<>();
+		events.keySet().forEach(key -> adapted.put(key, -1));
+		pools.decayTo(0L, id -> decayRate(id));
+		for (int day = 1; day <= DAYS; day++) {
+			for (var event : events.entrySet()) {
+				float count = event.getValue();
+				int whole = (int) count;
+				int times = whole + (random.nextFloat() < count - whole ? 1 : 0);
+				DeathCondition condition = DeathCondition.valueOf(event.getKey().toUpperCase(java.util.Locale.ROOT));
+				for (int i = 0; i < times; i++) {
+					Evolution.select(pools, level.registryAccess(), type, category,
+							new DeathContext(level.damageSources().generic(), Set.of(condition)), speed);
+				}
+			}
+			pools.decayTo(day, id -> decayRate(id));
+			for (String pressure : events.keySet()) {
+				if (adapted.get(pressure) >= 0) {
+					continue;
+				}
+				int countered = 0;
+				for (int i = 0; i < SAMPLES; i++) {
+					if (counters(roll(pools, species, category, speciesGenes, random), pressure(pressure))) {
+						countered++;
+					}
+				}
+				if (countered >= ADAPTED_SHARE * SAMPLES) {
+					adapted.put(pressure, day);
+				}
+			}
+		}
+		List<List<Identifier>> lastMobs = new ArrayList<>();
+		for (int i = 0; i < SAMPLES * 5; i++) {
+			lastMobs.add(roll(pools, species, category, speciesGenes, random));
+		}
+		Map<String, Float> finalShare = new LinkedHashMap<>();
+		for (String pressure : events.keySet()) {
+			finalShare.put(pressure, share(lastMobs, Set.of(pressure(pressure))));
+		}
+		return new SocialRun(type, events, adapted, finalShare);
+	}
+
 	private static String pick(Map<String, Float> weights, RandomSource random) {
 		float roll = random.nextFloat();
 		String last = "predator";

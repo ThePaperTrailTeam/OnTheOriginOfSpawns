@@ -64,8 +64,19 @@ public class BalanceTest {
 		helper.succeed();
 	}
 
+	@GameTest(maxTicks = 200)
+	public void aVillageAdaptsToItsMainSocialEvent(GameTestHelper helper) {
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		Map<String, Float> events = new java.util.LinkedHashMap<>(Map.of("trade", 1.0F, "protected", 6.0F, "raid", 0.1F));
+		var run = simulation.socialRun(EntityTypes.VILLAGER, events, 3L);
+		helper.assertTrue(run.adaptedDays().get("protected") > 0, "the village adapts to its protected days: " + run.adaptedDays());
+		helper.assertTrue(run.finalShare().get("protected") > run.finalShare().get("raid"),
+				"more villagers carry a gene of a protected village than a gene against raids: " + run.finalShare());
+		helper.succeed();
+	}
+
 	/**
-	 * Runs a wild herd of each bred species and writes the days of adaptation to build/balance/habitat.md.
+	 * Runs a wild herd of each bred species, and the social events of the villagers and the traders, and writes the days of adaptation to build/balance/habitat.md.
 	 */
 	@GameTest(maxTicks = 1_000_000)
 	public void writeTheHabitatReport(GameTestHelper helper) {
@@ -99,6 +110,32 @@ public class BalanceTest {
 					out.append(' ').append(day < 0 ? "none" : "day " + day)
 							.append(String.format(java.util.Locale.ROOT, " (%.0f%%, %.0f%%)", run.weights().get(pressure) * 100.0F,
 									run.finalShare().get(pressure) * 100.0F))
+							.append(" |");
+				}
+			}
+			out.append('\n');
+		}
+		out.append("\n## Social selection\n\nThe villagers and the wandering traders live ").append(BalanceSimulation.DAYS)
+				.append(" game days with the social events below. A cell gives the events in one day, the first day on which a ")
+				.append("quarter of the mobs carries a gene against the pressure, and the part of the mobs with such a gene on ")
+				.append("the last day.\n\n| Species |");
+		List<String> social = List.of("trade", "protected", "raid", "zombie", "cure");
+		social.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
+		out.append("\n|---|");
+		social.forEach(pressure -> out.append("---|"));
+		out.append('\n');
+		for (var entry : List.of(Map.entry(EntityTypes.VILLAGER, BalanceSimulation.VILLAGE_EVENTS),
+				Map.entry(EntityTypes.WANDERING_TRADER, BalanceSimulation.TRADER_EVENTS))) {
+			var run = simulation.socialRun(entry.getKey(), entry.getValue(), seed++);
+			out.append("| ").append(BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey()).getPath()).append(" |");
+			for (String pressure : social) {
+				if (!run.events().containsKey(pressure)) {
+					out.append(" - |");
+				} else {
+					int day = run.adaptedDays().get(pressure);
+					out.append(String.format(java.util.Locale.ROOT, " %.2f a day, ", run.events().get(pressure)))
+							.append(day < 0 ? "none" : "day " + day)
+							.append(String.format(java.util.Locale.ROOT, " (%.0f%%)", run.finalShare().get(pressure) * 100.0F))
 							.append(" |");
 				}
 			}
