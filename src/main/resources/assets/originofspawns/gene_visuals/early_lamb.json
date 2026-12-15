@@ -14,13 +14,7 @@
 				"texture": "originofspawns:textures/gene_marks/early_lamb_1.png",
 				"tint": "#F4D0C4"
 			}
-		},
-		{
-			"effect": {
-				"type": "pattern",
-				"texture": "originofspawns:textures/gene_marks/early_lamb_2.png",
-				"tint": "#D07884"
-			}
 		}
-	]
+	],
+	"model": "originofspawns:early_lamb_muzzle"
 }

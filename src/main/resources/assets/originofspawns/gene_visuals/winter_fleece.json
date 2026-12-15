@@ -13,7 +13,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/winter_fleece_1.png",
-				"tint": "#C8C8CC"
+				"tint": "#D4D4D8"
 			},
 			"target": "outer"
 		},
@@ -21,7 +21,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/winter_fleece_2.png",
-				"tint": "#6E6E76"
+				"tint": "#9C9CA4"
 			},
 			"target": "outer"
 		}
