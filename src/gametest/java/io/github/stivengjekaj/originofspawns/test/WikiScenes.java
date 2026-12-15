@@ -145,6 +145,7 @@ final class WikiScenes {
 			museum(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 0));
 			bench(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 40));
 			setHud(context, false);
+			wither(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 90));
 			notebook(context, singleplayer);
 			machines(context, singleplayer, center.offset(-SEA_REACH - 120, 0, 40));
 		}
@@ -296,6 +297,7 @@ final class WikiScenes {
 	 */
 	private static void notebook(ClientGameTestContext context, TestSingleplayerContext singleplayer) {
 		singleplayer.getServer().runOnServer(WikiScenes::raceAndParasites);
+		singleplayer.getServer().runOnServer(WikiScenes::endGameNotes);
 		context.waitTicks(5);
 		singleplayer.getServer().runOnServer(s -> {
 			ServerPlayer player = s.getPlayerList().getPlayers().getFirst();
@@ -312,7 +314,202 @@ final class WikiScenes {
 		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).show(NotebookScreen.Chapter.FOSSILS));
 		context.waitTicks(5);
 		shoot(context, "book_fossils", false);
+		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).show(NotebookScreen.Chapter.CONTENTS));
+		context.waitTicks(5);
+		shoot(context, "book_contents", false);
+		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).showWorld(NotebookScreen.WorldTab.RED_QUEEN));
+		context.waitTicks(5);
+		shoot(context, "book_red_queen", false);
+		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).show(NotebookScreen.Chapter.LINEAGE));
+		context.waitTicks(5);
+		shoot(context, "book_lineage", false);
+		context.runOnClient(client -> ((NotebookScreen) client.gui.screen()).showBreeding(NotebookScreen.BreedingTab.FAMILY_TREE));
+		context.waitTicks(5);
+		shoot(context, "book_family_tree", false);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.FamilyTreeBookPages.select(1);
+			((NotebookScreen) client.gui.screen()).rebuild();
+		});
+		context.waitTicks(5);
+		shoot(context, "book_family_tree_generation", false);
+		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.FamilyTreeBookPages.select(-1));
+		context.runOnClient(client -> {
+			NotebookScreen book = (NotebookScreen) client.gui.screen();
+			book.showSpecies(book.speciesIndex(Identifier.withDefaultNamespace("spider")), NotebookScreen.SpeciesTab.GENES);
+		});
+		context.waitTicks(5);
+		shoot(context, "book_species_complete", false);
+		context.runOnClient(client -> {
+			NotebookScreen book = (NotebookScreen) client.gui.screen();
+			book.show(NotebookScreen.Chapter.PLAYER);
+			book.playerPage().show(io.github.stivengjekaj.originofspawns.client.screen.PlayerPage.Section.PERKS);
+		});
+		context.waitTicks(5);
+		shoot(context, "book_player_perks", false);
 		context.setScreen(() -> null);
+	}
+
+	/**
+	 * Raises the line of the wither to level 2 with 2 defeats, fills the death log with deaths from arrows, and spawns
+	 * a wither near the player. The wither takes 2 genes of its line and the world gene, and the player gets the
+	 * message. After the picture, the wither falls, and a fourth wither wins its fight.
+	 */
+	private static void wither(ClientGameTestContext context, TestSingleplayerContext singleplayer, BlockPos at) {
+		singleplayer.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			for (int x = -7; x <= 7; x++) {
+				for (int z = -7; z <= 7; z++) {
+					level.setBlock(at.offset(x, 0, z), ((x + z) & 3) == 0 ? Blocks.SOUL_SAND.defaultBlockState()
+							: Blocks.SOUL_SOIL.defaultBlockState(), FLAGS);
+					for (int y = 1; y <= 10; y++) {
+						level.setBlock(at.offset(x, y, z), Blocks.AIR.defaultBlockState(), FLAGS);
+					}
+				}
+			}
+			var boss = io.github.stivengjekaj.originofspawns.evolution.Lineage.bossOf(s, EntityTypes.WITHER).orElseThrow();
+			for (int i = 0; i < 2; i++) {
+				Mob old = EntityTypes.WITHER.create(level, EntitySpawnReason.TRIGGERED);
+				old.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+						new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(
+								realGenes(s, EntityTypes.WITHER, i)));
+				io.github.stivengjekaj.originofspawns.evolution.Lineage.onDefeat(old, level, boss);
+				old.discard();
+			}
+			long today = io.github.stivengjekaj.originofspawns.evolution.Evolution.today(s);
+			var log = io.github.stivengjekaj.originofspawns.evolution.WorldGenes.get(s);
+			log.add(today, "originofspawns:projectile", 140.0F);
+			log.add(today, "originofspawns:melee", 60.0F);
+			log.add(today, "originofspawns:explosion", 25.0F);
+		});
+		Vec3 target = new Vec3(at.getX() + 0.5, at.getY() + 3.0, at.getZ() + 0.5);
+		context.runOnClient(client -> client.options.fov().set(50));
+		look(context, singleplayer, target.add(-5.0, 0.5, -7.5), target.add(0.0, -0.5, 0.0), 100);
+		java.util.concurrent.atomic.AtomicReference<Mob> spawned = new java.util.concurrent.atomic.AtomicReference<>();
+		singleplayer.getServer().runOnServer(s -> {
+			Mob wither = EntityTypes.WITHER.create(s.overworld(), EntitySpawnReason.TRIGGERED);
+			wither.setNoAi(true);
+			// The wither looks at the eye of the picture.
+			wither.snapTo(target.x, at.getY() + 1.0, target.z, 146.0F, 0.0F);
+			wither.setYHeadRot(146.0F);
+			wither.setYBodyRot(146.0F);
+			// 2 genes of the line, with no gene of the test data pack and no answer to arrows. The world gene comes on top,
+			// and the player gets the message, as at a real spawn.
+			var registry = s.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+			List<Identifier> line = io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(registry, EntityTypes.WITHER)
+					.stream().filter(entry -> !entry.getKey().identifier().getPath().startsWith("test_")
+							&& !entry.getValue().counters().identifier().getPath().equals("projectile"))
+					.map(entry -> entry.getKey().identifier()).skip(4).limit(2).toList();
+			List<Identifier> all = io.github.stivengjekaj.originofspawns.evolution.WorldGenes.addWorldGene(wither, s.overworld(), line);
+			wither.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+					new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(all));
+			s.overworld().addFreshEntity(wither);
+			spawned.set(wither);
+		});
+		context.waitTicks(40);
+		singleplayer.getServer().runOnServer(s -> {
+			// A wither with no AI does not update the name of its bar, so the scene does it as the wither does.
+			Mob wither = spawned.get();
+			try {
+				var field = net.minecraft.world.entity.boss.wither.WitherBoss.class.getDeclaredField("bossEvent");
+				field.setAccessible(true);
+				((net.minecraft.server.level.ServerBossEvent) field.get(wither)).setName(
+						io.github.stivengjekaj.originofspawns.evolution.WorldGenes.barName(wither, wither.getDisplayName()));
+			} catch (ReflectiveOperationException exception) {
+				throw new IllegalStateException("Cannot name the bar of the wither", exception);
+			}
+		});
+		// The mob info panel of the wither would cover the bar, so the scene hides it for this picture.
+		io.github.stivengjekaj.originofspawns.evolution.MobInfoMode mode = context.computeOnClient(client -> io.github.stivengjekaj.originofspawns.client.MobInfoOptions.mode());
+		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.MobInfoOptions.set(io.github.stivengjekaj.originofspawns.evolution.MobInfoMode.OFF));
+		context.waitTicks(20);
+		shoot(context, "endgame_wither", true);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.MobInfoOptions.set(mode);
+			client.options.fov().set(70);
+		});
+		singleplayer.getServer().runOnServer(s -> {
+			ServerLevel level = s.overworld();
+			var boss = io.github.stivengjekaj.originofspawns.evolution.Lineage.bossOf(s, EntityTypes.WITHER).orElseThrow();
+			Mob wither = spawned.get();
+			io.github.stivengjekaj.originofspawns.evolution.Lineage.onDefeat(wither, level, boss);
+			wither.discard();
+			Mob winner = EntityTypes.WITHER.create(level, EntitySpawnReason.TRIGGERED);
+			winner.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+					new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(
+							realGenes(s, EntityTypes.WITHER, 3)));
+			io.github.stivengjekaj.originofspawns.evolution.Lineage.onWon(winner, level, boss, List.of());
+			winner.discard();
+			io.github.stivengjekaj.originofspawns.evolution.Lineage.get(s).addWitness(
+					s.getPlayerList().getPlayers().getFirst().getUUID(), Identifier.withDefaultNamespace("wither"));
+		});
+	}
+
+	/**
+	 * Returns the first genes of the species in the gene table, with no gene of the test data pack.
+	 */
+	private static List<Identifier> realGenes(MinecraftServer server, EntityType<?> type, int count) {
+		var registry = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		return io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(registry, type).stream()
+				.map(entry -> entry.getKey().identifier()).filter(id -> !id.getPath().startsWith("test_")).limit(count).toList();
+	}
+
+	/**
+	 * Fills the Red Queen meter, makes the spider complete and opens the last tier, and gives the player a lineage of 3
+	 * generations.
+	 */
+	private static void endGameNotes(MinecraftServer server) {
+		ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+		var queen = io.github.stivengjekaj.originofspawns.evolution.RedQueen.get(server);
+		// 8 dawns toward the mobs, a state of the mobs, then 14 dawns toward the players, a state of the players.
+		for (int i = 0; i < 22; i++) {
+			queen.step(i < 8 ? -90.0F : 90.0F);
+		}
+		var genes = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+		java.util.Set<String> known = new java.util.HashSet<>();
+		io.github.stivengjekaj.originofspawns.notebook.FamilyCatalog.of(server.registryAccess(), EntityTypes.SPIDER)
+				.forEach(entry -> known.add(entry.key()));
+		var found = player.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED);
+		if (found != null) {
+			known.addAll(found.keys());
+		}
+		player.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED,
+				found == null ? new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(known)
+						: new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(known, found.seen()));
+		PlayerEvolution data = PlayerEvolution.of(player);
+		io.github.stivengjekaj.originofspawns.evolution.Evolution.genesOf(genes, EntityTypes.SPIDER)
+				.forEach(entry -> data.knownGenes.add(entry.getKey().identifier()));
+		Map<String, Long> records = new java.util.HashMap<>(data.notes.records());
+		records.put(io.github.stivengjekaj.originofspawns.notebook.Records.MORPHOLOGY, 38L);
+		Map<Identifier, List<String>> observed = new java.util.HashMap<>(data.notes.observed());
+		observed.put(Identifier.withDefaultNamespace("spider"), List.of("temperate"));
+		data.notes = new PlayerEvolution.Notes(records, observed);
+		data.slots.set(0, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id("survival_of_the_fittest")), 72_000L));
+		data.slots.set(1, new PlayerEvolution.Slot(Optional.of(OriginOfSpawns.id("natural_philosopher")), 72_000L));
+		data.save(player);
+		var lineages = io.github.stivengjekaj.originofspawns.player.PlayerLineages.get(server);
+		if (lineages.linesOf(player.getUUID()).isEmpty()) {
+			// Lineage mode with 3 generations. Night eyes turned into Bioluminescence in generation II.
+			lineages.setMode(io.github.stivengjekaj.originofspawns.player.PlayerLineages.Mode.ON);
+			lineages.current(player.getUUID(), 4L);
+			Identifier thick = OriginOfSpawns.id("thick_hide");
+			Identifier bones = OriginOfSpawns.id("hollow_bones");
+			Identifier eyes = OriginOfSpawns.id("night_eyes");
+			Identifier glow = OriginOfSpawns.id("bioluminescence");
+			Identifier heat = OriginOfSpawns.id("heat_sink");
+			Optional<Identifier> gene = Optional.of(OriginOfSpawns.id("stone_sense"));
+			lineages.replaceLast(player.getUUID(), new io.github.stivengjekaj.originofspawns.player.PlayerLineages.Line(1,
+					List.of(new io.github.stivengjekaj.originofspawns.player.PlayerLineages.Generation(1, 4L, 30L, gene, 2,
+							List.of(thick, bones, eyes, heat), List.of(), List.of(glow, heat),
+							Optional.of(player.getGameProfile().name() + " hit the ground too hard"), Optional.empty(),
+							Optional.empty()),
+							new io.github.stivengjekaj.originofspawns.player.PlayerLineages.Generation(2, 30L, 41L, gene, 1,
+									List.of(glow, heat), List.of(glow), List.of(heat),
+									Optional.of(player.getGameProfile().name() + " was slain by Zombie"),
+									Optional.of(Identifier.withDefaultNamespace("zombie")),
+									Optional.of("family.originofspawns.zombie.predator.stalker")),
+							io.github.stivengjekaj.originofspawns.player.PlayerLineages.Generation.born(3, 41L, List.of())),
+					false));
+		}
 	}
 
 	private static void raceAndParasites(MinecraftServer server) {

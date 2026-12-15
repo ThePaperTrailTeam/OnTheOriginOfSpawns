@@ -40,6 +40,7 @@ WIDE = [
     ("museum_case", "museum", "museum-case"),
     ("museum_case_label", "museum", "museum-case-label"),
     ("museum_bench", "museum", "museum-bench"),
+    ("endgame_wither", "endgame", "endgame-wither"),
 ]
 BEAKS = ["ground", "large_ground", "cactus", "warbler", "tree", "vampire"]
 # A notebook page at the size of the default window.
@@ -49,6 +50,13 @@ BOOK = [
     (SCENES / "book_fossils.png", "museum", "book-fossils"),
     (SCENES / "screen_sequencer.png", "museum", "screen-sequencer"),
     (SCENES / "screen_lab.png", "museum", "screen-lab"),
+    (SCENES / "book_contents.png", "endgame", "book-contents"),
+    (SCENES / "book_red_queen.png", "endgame", "book-red-queen"),
+    (SCENES / "book_lineage.png", "endgame", "book-lineage"),
+    (SCENES / "book_family_tree.png", "endgame", "book-family-tree"),
+    (SCENES / "book_family_tree_generation.png", "endgame", "book-family-tree-generation"),
+    (SCENES / "book_species_complete.png", "endgame", "book-species-complete"),
+    (SCENES / "book_player_perks.png", "endgame", "book-player-perks"),
 ]
 VOYAGE_TABS = [("book_voyage_galapagos", "book-galapagos"), ("book_voyage_finches", "book-finches")]
 
