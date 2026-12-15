@@ -50,9 +50,15 @@ public class OriginOfSpawns implements ModInitializer {
 		io.github.stivengjekaj.originofspawns.fossil.FoundFossils.register();
 		io.github.stivengjekaj.originofspawns.museum.Museums.register();
 		io.github.stivengjekaj.originofspawns.evolution.WorldGenes.register();
+		io.github.stivengjekaj.originofspawns.evolution.RedQueen.register();
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
 			if (source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
 				io.github.stivengjekaj.originofspawns.player.PlayerPerks.onKill(player, entity);
+				io.github.stivengjekaj.originofspawns.evolution.RedQueen.onPlayerKill(player.level().getServer(), entity);
+			}
+			if (entity instanceof net.minecraft.server.level.ServerPlayer dead
+					&& source.getEntity() instanceof net.minecraft.world.entity.Mob) {
+				io.github.stivengjekaj.originofspawns.evolution.RedQueen.onPlayerDeath(dead.level().getServer());
 			}
 		});
 		io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.register();

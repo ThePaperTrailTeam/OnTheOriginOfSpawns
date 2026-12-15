@@ -372,8 +372,19 @@ public final class PopulationEvents extends SavedData {
 	 * Returns the multiplier of selection in the pool on the day: 2 in a bottleneck, 3 in a radiating category, and
 	 * {@link #MAX_SELECTION} at most.
 	 */
+	/** The selection multiplier of the Red Queen state for all pools. It counts in the cap of 3. */
+	private static volatile float globalSelection = 1.0F;
+
+	public static void setGlobalSelection(float multiplier) {
+		globalSelection = multiplier;
+	}
+
+	public static float globalSelection() {
+		return globalSelection;
+	}
+
 	public float selectionMultiplier(PoolRef pool, long day) {
-		float result = 1.0F;
+		float result = globalSelection;
 		if (bottleneck(pool, day).isPresent()) {
 			result *= BOTTLENECK_SELECTION;
 		}

@@ -646,6 +646,13 @@ public final class Evolution {
 		}
 		io.github.stivengjekaj.originofspawns.galapagos.IslePools.ensure(level, species, type, pos);
 		Optional<LocalPool> local = LocalPools.get(level.getServer()).at(species, level.dimension(), pos);
+		if (death) {
+			List<String> pressureIds = level.registryAccess().lookupOrThrow(ModRegistries.PRESSURE).entrySet().stream()
+					.filter(entry -> entry.getValue().matches(context)).map(entry -> entry.getKey().identifier().toString())
+					.toList();
+			RedQueen.onDeath(level.getServer(), local.map(pool -> RedQueen.localKey(pool.id())).orElseGet(() ->
+					RedQueen.poolKey(species, BiomeCategory.of(level.getBiome(pos)))), pressureIds, playerKill);
+		}
 		if (local.isEmpty()) {
 			BiomeCategory category = BiomeCategory.of(level.getBiome(pos));
 			select(level, type, category, context);
@@ -974,6 +981,8 @@ public final class Evolution {
 	}
 
 	private static void dawn(MinecraftServer server, GenePools pools, long day) {
+		// The Red Queen meter reads the 3 days before the pools change.
+		RedQueen.dawn(server, day);
 		// The kill counts of the last days move on, and the arms races start or end.
 		ArmsRaces.get(server).daily(server, pools, day);
 		// The fossil record keeps the pools of the dawn before they change.

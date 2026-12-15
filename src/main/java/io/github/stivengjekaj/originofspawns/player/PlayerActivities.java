@@ -103,6 +103,7 @@ public final class PlayerActivities {
 		PlayerClasses.everySecond(player, data);
 		PlayerPerks.everySecond(player, data);
 		Epigenetics.everySecond(player, data);
+		io.github.stivengjekaj.originofspawns.evolution.RedQueen.playSecond(player, data);
 	}
 
 	/**
