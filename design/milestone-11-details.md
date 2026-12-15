@@ -134,7 +134,8 @@ All values are first drafts. The balance simulation checks them.
 - The gain grows by 10% where the gain has a number. Examples:
   - Thick hide: 11% less damage taken.
   - Lean frame: 16.5% more sprint speed.
-  - Gills: 2.2 times the air under water.
+  - Gills: 2.1 times the air under water. The oxygen bonus goes from 1.0
+    to 1.1, and vanilla gives 1 + bonus times the air.
   - Adrenaline: Speed I and Strength I for 8.8 seconds.
 - A gain with no number does not change: Night eyes, Ruminant, Gecko pads,
   Camouflage skin, Tough stomach, and Mimic scent.
@@ -233,6 +234,11 @@ The mod finds 4 values at each dawn, from the last 3 days.
 - The host of the world picks it one time. The option is in the world data
   and does not change later. The other players of the world do not see the
   page.
+- The host is the owner of a single player world, or an operator of a
+  server.
+- The page comes only in the first start flow, after the school page. A
+  host that closes the page with no pick keeps the mode off. The notebook
+  does not ask again.
 - Each player of a world with lineage mode has their own lineage.
 
 ### At death
@@ -253,6 +259,7 @@ The mod finds 4 values at each dawn, from the last 3 days.
 - The offspring loses:
   - the second family and its play-style counts,
   - the epigenetic buff and the play time in each category,
+  - the parked perks. The Darwin offers stay,
   - the XP, as in vanilla.
 - The offspring spawns at the bed or the respawn anchor of the player, or at
   the world spawn, as in vanilla.
@@ -265,7 +272,9 @@ The mod finds 4 values at each dawn, from the last 3 days.
 - A lineage ends when the player dies with no perk in a slot.
 - In a hardcore world, the end of the lineage is the end of the game for
   that player, as a hardcore death in vanilla. Until then, a death in
-  hardcore does not end the game.
+  hardcore does not end the game. The vanilla death screen still says
+  "Spectate world", but its button respawns the offspring in its game
+  mode.
 - In a world that is not hardcore, the player starts a new lineage at
   generation 1. The first start pages 3 and 4 come back, so the player picks
   a new inherited gene and a new school.
