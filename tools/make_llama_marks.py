@@ -268,7 +268,7 @@ def rapid_spit():
 def far_spit():
     # Dark rings round the eyes: the dark rings run down from the eyes and
     # close round the neck under the head, black with a gray edge.
-    dark = Mark("#6A5848")
+    dark = Mark("#2E2620")
     edge = Mark("#9A8A72")
     for c in range(8):
         edge.put(neck_front(c, 6)[0])
@@ -298,15 +298,20 @@ def old_feud():
 
 def peak_runner():
     # A pale ruff on the neck: a ring of long, white fur with pale gray tips
-    # stands round the front and the back of the neck.
-    white = Mark("#FFFFFF")
+    # stands round the front and the back of the neck. A gray shadow lies
+    # under the ruff in places, so that it also reads on a pale coat.
+    white = Mark("#F4F2EE")
     gray = Mark("#C8CCD0")
+    shadow = Mark("#7E7A76", alpha=190)
     for c in range(8):
         for r in range(8, 11):
-            (gray if (c + r) % 3 == 0 else white).put(neck_front(c, r)[0])
+            (gray if noise100(c, r, 8211) < 30 else white).put(neck_front(c, r)[0])
         for r in range(7, 11):
-            (gray if (c + r) % 3 == 0 else white).put(neck_back(c, r)[0])
-    return [white, gray]
+            (gray if noise100(c, r + 20, 8211) < 30 else white).put(neck_back(c, r)[0])
+        for p, r in ((neck_front(c, 11)[0], 11), (neck_back(c, 11)[0], 11)):
+            if noise100(c, r + p[0], 8212) < 60:
+                shadow.put(p, 200 + noise100(*p, 8213) * 55 // 100)
+    return [white, gray, shadow]
 
 
 def packed_wool():
@@ -329,8 +334,8 @@ def packed_wool():
 def herd_pride():
     # A dark stripe down the back: a wide, dark brown stripe with a darker
     # middle runs down the middle of the back.
-    dark = Mark("#9A7A58")
-    black = Mark("#6E5440")
+    dark = Mark("#6A5240", alpha=215)
+    black = Mark("#43332A", alpha=225)
     for c in range(3, 9):
         for r in range(18):
             (black if c in (5, 6) else dark).put(back(c, r)[0])
@@ -475,8 +480,8 @@ def close_caravan():
 def spit_spray():
     # A dark patch on the chest: a round, dark brown patch with a darker middle
     # fills the chest.
-    dark = Mark("#9A7A58")
-    black = Mark("#6E5440")
+    dark = Mark("#6A5240", alpha=215)
+    black = Mark("#43332A", alpha=225)
     for c in range(12):
         for r in range(10):
             d = ((c - 5.5) / 6) ** 2 + ((r - 4.5) / 5) ** 2
@@ -510,12 +515,18 @@ def steady_legs():
 
 
 def snow_trek():
-    # White, furry legs: white, furry tufts cover rows 4 and 5 of the legs.
-    white = Mark("#FFFFFF")
+    # White, furry legs: white, furry tufts cover rows 4 and 5 of the legs,
+    # with pale gray tips at uneven places. Under the tufts, row 6 has a
+    # gray shadow in places, so that the tufts also read on a pale coat.
+    white = Mark("#F4F2EE")
     gray = Mark("#C8CCD4")
+    shadow = Mark("#7E7A76", alpha=190)
     for x, y in leg_row(4) + leg_row(5):
-        (gray if (x + y) % 3 == 0 else white).put((x, y))
-    return [white, gray]
+        (gray if noise100(x, y, 8201) < 30 else white).put((x, y))
+    for x, y in leg_row(6):
+        if noise100(x, y, 8202) < 60:
+            shadow.put((x, y), 200 + noise100(x, y, 8203) * 55 // 100)
+    return [white, gray, shadow]
 
 
 def fleet_hooves():

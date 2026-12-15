@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snow_trek_0.png",
-				"tint": "#ECECEC"
+				"tint": "#EEECE8"
 			}
 		},
 		{
@@ -19,14 +19,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snow_trek_2.png",
-				"tint": "#ECECEC"
+				"tint": "#7E7A76"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/snow_trek_3.png",
+				"tint": "#EEECE8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_trek_4.png",
 				"tint": "#C8CCD4"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/snow_trek_5.png",
+				"tint": "#7E7A76"
 			}
 		}
 	]

@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/peak_runner_0.png",
-				"tint": "#ECECEC"
+				"tint": "#EEECE8"
 			}
 		},
 		{
@@ -19,14 +19,28 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/peak_runner_2.png",
-				"tint": "#ECECEC"
+				"tint": "#7E7A76"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/peak_runner_3.png",
+				"tint": "#EEECE8"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peak_runner_4.png",
 				"tint": "#C8CCD0"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/peak_runner_5.png",
+				"tint": "#7E7A76"
 			}
 		}
 	]
