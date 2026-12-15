@@ -264,7 +264,7 @@ def den_run():
     # A dusty brown edge on the back bands: the high rows of the back of the
     # shell are dusty brown, with a ragged low edge, as dust caught on the
     # back bands.
-    dust = Mark(DUST, alpha=190)
+    dust = Mark("#7A5E44", alpha=200)
     x0, y0, w, h = SHELL.faces["back"]
     for c in range(w):
         for r in range(4):
