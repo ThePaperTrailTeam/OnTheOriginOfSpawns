@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/clover_charm_0.png",
 				"tint": "#D9D0C0"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/clover_charm_1.png",
+				"tint": "#54443E"
+			}
 		}
 	]
 }

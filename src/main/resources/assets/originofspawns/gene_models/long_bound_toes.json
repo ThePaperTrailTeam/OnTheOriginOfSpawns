@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/long_bound_toes.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "left_haunch",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				0,
+				-7.9
+			],
+			"size": [
+				2,
+				1,
+				3
+			]
+		},
+		{
+			"bone": "right_haunch",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1,
+				0,
+				-7.9
+			],
+			"size": [
+				2,
+				1,
+				3
+			]
+		}
+	]
+}

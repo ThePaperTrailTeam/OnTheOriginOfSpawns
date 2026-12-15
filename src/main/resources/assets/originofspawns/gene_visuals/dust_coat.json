@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/dust_coat_0.png",
-				"tint": "#C89A5A"
+				"tint": "#E8B868"
 			},
 			"order": -1
 		}

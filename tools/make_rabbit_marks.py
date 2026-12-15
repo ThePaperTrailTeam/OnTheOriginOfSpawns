@@ -28,6 +28,10 @@ Each gene keeps to its own zone, so that the marks stack:
   rows 2 and 3 and the bottom. Lucky Foot has the left hind foot.
 Snow Coat, Dust Coat, and Long Bound change the color of a whole part. They
 go under the marks of the other genes (order -1).
+From the side, a dark mark is lost on a black rabbit and a pale mark on a
+white one, so the fixed marks have a light and a dark part. Big Kindle (a
+tuft on the chest), Quick Kits (pink insides on the outer edge of the
+ears), and Long Bound (longer, dark hind feet) also have gene models.
 Lop Ears is a gene model on the bone head: two ears that hang at the sides
 of the head. It erases the vanilla ears with a mask, so that only the lop
 ears show. The lop ears use the fur of the sides of the body.
@@ -40,7 +44,8 @@ from PIL import Image
 
 from bred_marks import Box, Mark, noise100, put, soft, write_species
 from make_gene_marks import MARK_DIR
-from make_husk_marks import MODEL_DIR
+from make_husk_marks import MODEL_DIR, paint_box, save_model
+from make_zombified_piglin_marks import model_image
 
 REGION_MAP = "originofspawns:textures/region/rabbit.png"
 VARIANTS = ("brown", "white", "black", "gold", "salt", "white_splotched", "toast")
@@ -57,6 +62,9 @@ SIDES = ("right", "front", "left", "back")
 DARK = "#2E2628"
 DEEP = "#54443E"
 PALE = "#F2E8D6"
+GOLD = "#E8B868"
+ORANGE = "#F09848"
+LIGHT = "#FAF2E6"
 
 
 def face(c, r):
@@ -87,11 +95,13 @@ def quick_kits():
 def warren_digger():
     # Dirt on the front paws: brown dirt covers the low rows of the front
     # legs, with darker clods.
-    dirt = Mark("#6E5440", alpha=215)
-    clod = Mark("#4A3A2E", alpha=210)
+    # Dark, wet dirt with pale, dry clods, so that it reads on a dark and on
+    # a light rabbit.
+    dirt = Mark("#4A3A2E", alpha=215)
+    clod = Mark("#C8B090", alpha=215)
     for b in FRONT_LEGS:
         for x, y in b.cells(SIDES, rows=(2, 3)) + b.cells("bottom"):
-            (clod if noise100(x, y, 4201) < 30 else dirt).put((x, y))
+            (clod if noise100(x, y, 4201) < 60 else dirt).put((x, y))
     return [dirt, clod]
 
 
@@ -115,9 +125,13 @@ def jink():
 def hare_boxer():
     # Dark, strong front legs: the high rows of the front legs are dark.
     dark = Mark(DARK, alpha=210)
+    # A light ridge of muscle under the dark, so that the legs also read on
+    # a dark rabbit.
+    lit = Mark(PALE, alpha=200)
     for b in FRONT_LEGS:
-        put(dark, b.cells(SIDES, rows=(0, 1)) + b.cells("top"))
-    return [dark]
+        put(dark, b.cells(SIDES, rows=(0,)) + b.cells("top"))
+        put(lit, b.cells(SIDES, rows=(1,)))
+    return [dark, lit]
 
 
 def snow_coat():
@@ -134,10 +148,10 @@ def snow_coat():
 def dust_coat():
     # Gold-brown tips on the fur: small, gold-brown tips lie over the back
     # and the sides.
-    tip = Mark("#C89A5A", alpha=180, order=-1)
+    tip = Mark(GOLD, alpha=200, order=-1)
     cells = BODY.cells(("top", "right", "left", "back")) + HEAD.cells(("top", "right", "left", "back"))
     for x, y in cells:
-        if noise100(x, y, 4401) < 18:
+        if noise100(x, y, 4401) < 30:
             tip.put((x, y))
     return [tip]
 
@@ -151,13 +165,17 @@ def still_freeze():
     for r in (1, 2):
         put(ring, [face(0, r), face(2, r), face(4, r)])
     put(ring, HEAD.side(0, 1, "front") + HEAD.side(0, 2, "front"))
-    return [ring]
+    # A pale edge round the dark ring on the side, so that it also reads on
+    # a dark rabbit.
+    edge = Mark(PALE, alpha=200)
+    put(edge, HEAD.side(1, 1, "front") + HEAD.side(1, 2, "front"))
+    return [ring, edge]
 
 
 def fox_ears():
     # Orange ears with dark tips, as the ears of a fox: the backs and the
     # sides of the ears are orange, and their tops and high rows are dark.
-    orange = Mark("#D8803A", alpha=215)
+    orange = Mark(ORANGE, alpha=225)
     tip = Mark(DARK, alpha=225)
     for b in EARS:
         put(orange, b.cells(("right", "left", "back"), rows=(2, 3, 4)) + b.cells("bottom"))
@@ -231,9 +249,12 @@ def lop_ears_model():
 
 def lucky_foot():
     # A pale hind foot: the left hind foot is pale.
-    pale = Mark(PALE, alpha=225)
+    pale = Mark(LIGHT, alpha=230)
     put(pale, FEET[1].cells())
-    return [pale]
+    # A darker heel, so that the pale foot also reads on a white rabbit.
+    heel = Mark(DEEP, alpha=170)
+    put(heel, FEET[1].cells(("right", "left"), rows=(0,))[-2:] + FEET[1].cells("back"))
+    return [pale, heel]
 
 
 def clover_charm():
@@ -242,7 +263,12 @@ def clover_charm():
     star = Mark(PALE, alpha=230)
     for c, r in ((2, 1), (1, 2), (2, 2), (3, 2), (2, 3)):
         star.put(HEAD.at("top", c, r))
-    return [star]
+    # A point of the star comes down over the top front corner of the side
+    # of the head, with a dark edge under it.
+    edge = Mark(DEEP, alpha=170)
+    put(star, HEAD.side(0, 0, "front") + HEAD.side(1, 0, "front"))
+    put(edge, HEAD.side(2, 0, "front"))
+    return [star, edge]
 
 
 def moon_hare():
@@ -251,7 +277,11 @@ def moon_hare():
     pale = Mark(PALE, alpha=225)
     for c, r in ((4, 2), (3, 3), (3, 4), (4, 5), (5, 2), (5, 5)):
         put(pale, flank(c, r))
-    return [pale]
+    # A shade in the hollow of the crescent, so that it also reads on a
+    # light rabbit.
+    shade = Mark(DEEP, alpha=160)
+    put(shade, flank(4, 3) + flank(4, 4))
+    return [pale, shade]
 
 
 GENES = {
@@ -262,8 +292,44 @@ GENES = {
     "lucky_foot": lucky_foot, "clover_charm": clover_charm, "moon_hare": moon_hare,
 }
 
+def big_kindle_model():
+    # A soft, pale tuft of fur on the chest: a puff, 4x3x2, on the front of
+    # the body. On the bone body, -y is up, the body is from y -6 to 0, and
+    # its front is at z -9. The puff sinks 0.1 pixel into the body.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 4, 3, 2, lambda f, x, y: "#D8CCB4" if f in ("right", "left") or y == 2 else PALE)
+    save_model("big_kindle_tuft", im,
+               [{"bone": "body", "uv": [0, 0], "from": [-2, -3.5, -10.9], "size": [4, 3, 2]}])
+
+
+def quick_kits_model():
+    # The pink insides of the ears show on the outer edge of each ear: a
+    # pink plane, 0x4x1, on the outer face of each ear. On the bones of the
+    # ears, each ear is from x -1 to 1, y -4.3 to 0.7, and z -0.1 to 0.9.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 0, 4, 1, lambda f, x, y: "#F4B0B8" if y in (0, 3) else "#E8909C")
+    parts = [{"bone": bone, "uv": [0, 0], "from": [x, -3.8, -0.1], "size": [0, 4, 1]}
+             for bone, x in (("left_ear", 1.05), ("right_ear", -1.05))]
+    save_model("quick_kits_insides", im, parts)
+
+
+def long_bound_model():
+    # Long, dark hind feet: each hind foot goes on 3 pixels more to the
+    # front. The vanilla bones of the hind feet are right_haunch and
+    # left_haunch. On them, the foot is from z -5 to 1, and -z is to the
+    # front.
+    im = model_image(16, 16)
+    paint_box(im, 0, 0, 2, 1, 3, lambda f, x, y: DEEP if f == "top" else DARK)
+    parts = [{"bone": bone, "uv": [0, 0], "from": [-1, 0, -7.9], "size": [2, 1, 3]}
+             for bone in ("left_haunch", "right_haunch")]
+    save_model("long_bound_toes", im, parts)
+
+
 MODEL_GENES = {
     "lop_ears": (lop_ears_model, "lop_ears_ears"),
+    "big_kindle": (big_kindle_model, "big_kindle_tuft"),
+    "quick_kits": (quick_kits_model, "quick_kits_insides"),
+    "long_bound": (long_bound_model, "long_bound_toes"),
 }
 
 

@@ -1,0 +1,41 @@
+{
+	"texture": "originofspawns:textures/entity/quick_kits_insides.png",
+	"texture_width": 16,
+	"texture_height": 16,
+	"parts": [
+		{
+			"bone": "left_ear",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				1.05,
+				-3.8,
+				-0.1
+			],
+			"size": [
+				0,
+				4,
+				1
+			]
+		},
+		{
+			"bone": "right_ear",
+			"uv": [
+				0,
+				0
+			],
+			"from": [
+				-1.05,
+				-3.8,
+				-0.1
+			],
+			"size": [
+				0,
+				4,
+				1
+			]
+		}
+	]
+}
