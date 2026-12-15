@@ -300,6 +300,9 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 			// An allay has no baby.
 			checkMark(context, singleplayer, EntityTypes.ALLAY, "test_allay_mark",
 					Identifier.withDefaultNamespace("textures/entity/allay/allay.png"), "allay", false);
+			// The elder guardian has its own texture. Its long spines grow from the vanilla spikes.
+			checkMarkAndModel(context, singleplayer, EntityTypes.ELDER_GUARDIAN, "test_elder_guardian_mark",
+					Identifier.withDefaultNamespace("textures/entity/guardian/guardian_elder.png"), "elder_guardian");
 			// A strider with no AI does not get cold.
 			checkMarkAndModel(context, singleplayer, EntityTypes.STRIDER, "test_strider_mark",
 					Identifier.withDefaultNamespace("textures/entity/strider/strider.png"), "strider");

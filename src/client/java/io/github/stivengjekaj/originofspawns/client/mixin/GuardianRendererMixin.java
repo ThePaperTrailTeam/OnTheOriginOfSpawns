@@ -21,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Puts the genes of a guardian in its render state, and gives it the texture with the marks of its genes. The
  * guardian region map has the size of the guardian texture, 64 x 64, so the marks use the adult layout. The elder
- * guardian has the same renderer, but it has no genes, so its texture does not change.
+ * guardian has the same renderer, and its own texture mixin.
  */
 @Mixin(GuardianRenderer.class)
 public abstract class GuardianRendererMixin {
