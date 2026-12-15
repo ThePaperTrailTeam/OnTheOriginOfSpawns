@@ -22,7 +22,8 @@ import net.minecraft.resources.Identifier;
  */
 public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today,
 		java.util.Optional<ReadOnly> readOnly, WorldPages world, PedigreePages pedigree, VoyagePages voyage,
-		FossilPages fossils, RedQueenPage redQueen, LineagePages lineage)
+		FossilPages fossils, RedQueenPage redQueen, LineagePages lineage,
+		FamilyTreePages familyTree)
 		implements CustomPacketPayload {
 	public static final Type<NotebookPayload> TYPE = new Type<>(OriginOfSpawns.id("notebook"));
 
@@ -154,6 +155,7 @@ public record NotebookPayload(List<Page> pages, List<Convergences.Match> converg
 			FossilPages.STREAM_CODEC, NotebookPayload::fossils,
 			RedQueenPage.STREAM_CODEC, NotebookPayload::redQueen,
 			LineagePages.STREAM_CODEC, NotebookPayload::lineage,
+			FamilyTreePages.STREAM_CODEC, NotebookPayload::familyTree,
 			NotebookPayload::new);
 
 	/**

@@ -48,6 +48,11 @@ public final class PlayerActions {
 				yield PlayerPerks.Result.DONE;
 			}
 			case REROLL -> PlayerPerks.reroll(player, payload.slot());
+			case LINEAGE_MODE -> {
+				// Only the host picks, one time. Another pick does nothing, with no message.
+				PlayerLineages.get(player.level().getServer()).pick(player, payload.value().equals("on"));
+				yield PlayerPerks.Result.DONE;
+			}
 		};
 		if (result != PlayerPerks.Result.DONE) {
 			player.sendSystemMessage(Component.translatable("message.originofspawns.perk."

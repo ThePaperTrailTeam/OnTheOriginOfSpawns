@@ -80,7 +80,18 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			});
 			context.runOnClient(client -> ClientPlayNetworking.send(new PlayerActionPayload(
 					PlayerActionPayload.Action.SCHOOL, 0, "lamarck")));
+			// The host of a new world picks lineage mode on the fifth page.
+			context.waitFor(client -> client.gui.screen() instanceof FirstStartScreen screen && screen.page() == 4);
+			context.waitTicks(2);
+			context.takeScreenshot("first_start_5");
+			context.runOnClient(client -> ((FirstStartScreen) client.gui.screen()).pickMode(false));
 			context.waitForScreen(NotebookScreen.class);
+			context.waitTicks(5);
+			String mode = singleplayer.getServer().computeOnServer(server ->
+					io.github.stivengjekaj.originofspawns.player.PlayerLineages.get(server).mode().getSerializedName());
+			if (!mode.equals("off")) {
+				throw new AssertionError("the host picked lineage mode off, but the world has " + mode);
+			}
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				PlayerPerks.put(player, 0, OriginOfSpawns.id("thick_hide"));

@@ -134,6 +134,7 @@
 			"io.github.stivengjekaj.originofspawns.test.WorldGenesTest",
 			"io.github.stivengjekaj.originofspawns.test.LastTierTest",
 			"io.github.stivengjekaj.originofspawns.test.RedQueenTest",
+			"io.github.stivengjekaj.originofspawns.test.LineageModeTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteKindsTest",
 			"io.github.stivengjekaj.originofspawns.test.ParasiteSpecksTest",

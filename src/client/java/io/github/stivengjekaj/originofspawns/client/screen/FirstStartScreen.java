@@ -24,8 +24,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * The four pages of the first start: the quote, the inheritance, the pick of the inherited gene, and the pick of the
- * school. Escape closes the notebook, and the pages come back the next time, until the player picks both.
+ * The pages of the first start: the quote, the inheritance, the pick of the inherited gene, the pick of the school,
+ * and for the host of a new world the pick of lineage mode. Escape closes the notebook, and the pages come back the
+ * next time, until the player picks the gene and the school. A host that leaves the page of lineage mode keeps the
+ * mode off.
  */
 public class FirstStartScreen extends Screen {
 	static final int PAPER = 0xFFE9DFC4;
@@ -58,17 +60,17 @@ public class FirstStartScreen extends Screen {
 	}
 
 	/**
-	 * Returns the page of now, from 0 to 3. A test uses it.
+	 * Returns the page of now, from 0 to 4. A test uses it.
 	 */
 	public int page() {
 		return page;
 	}
 
 	/**
-	 * Shows a page, from 0 to 3. A test uses it.
+	 * Shows a page, from 0 to 4. A test uses it.
 	 */
 	public void show(int page) {
-		this.page = Math.clamp(page, 0, 3);
+		this.page = Math.clamp(page, 0, 4);
 		rebuildWidgets();
 	}
 
@@ -121,6 +123,14 @@ public class FirstStartScreen extends Screen {
 			pick.active = chosen.isPresent();
 			addRenderableWidget(pick);
 		}
+		if (page == 4) {
+			int columnWidth = (pageWidth - PADDING * 3) / 2;
+			int y = top + pageHeight - PADDING - 16;
+			addRenderableWidget(Button.builder(Component.translatable("screen.originofspawns.first_start.lineage.on"),
+					button -> pickMode(true)).bounds(left + PADDING, y, columnWidth, 16).build());
+			addRenderableWidget(Button.builder(Component.translatable("screen.originofspawns.first_start.lineage.off"),
+					button -> pickMode(false)).bounds(left + PADDING * 2 + columnWidth, y, columnWidth, 16).build());
+		}
 		if (page == 3) {
 			int columnWidth = (pageWidth - PADDING * 3) / 2;
 			int y = top + pageHeight - PADDING - 16;
@@ -131,6 +141,21 @@ public class FirstStartScreen extends Screen {
 						.bounds(x, y, columnWidth, 16).build());
 			}
 		}
+	}
+
+	/**
+	 * Picks lineage mode for the world, and opens the notebook. A test uses it.
+	 */
+	public void pickMode(boolean on) {
+		send(PlayerActionPayload.Action.LINEAGE_MODE, on ? "on" : "off");
+		Minecraft.getInstance().gui.setScreen(new NotebookScreen(payload, true));
+	}
+
+	/**
+	 * Returns true when the first start needs the page of lineage mode.
+	 */
+	public static boolean asksMode(NotebookPayload payload) {
+		return payload.familyTree().asksMode();
 	}
 
 	private static void send(PlayerActionPayload.Action action, String value) {
@@ -144,7 +169,11 @@ public class FirstStartScreen extends Screen {
 		if (page == 2 && data.inherited.isPresent()) {
 			show(3);
 		} else if (page == 3 && data.school.isPresent()) {
-			Minecraft.getInstance().gui.setScreen(new NotebookScreen(payload, true));
+			if (asksMode(payload)) {
+				show(4);
+			} else {
+				Minecraft.getInstance().gui.setScreen(new NotebookScreen(payload, true));
+			}
 		}
 	}
 
@@ -161,7 +190,8 @@ public class FirstStartScreen extends Screen {
 			case 0 -> drawQuote(graphics);
 			case 1 -> drawInheritance(graphics);
 			case 2 -> drawGenes(graphics);
-			default -> drawSchools(graphics);
+			case 3 -> drawSchools(graphics);
+			default -> drawLineageMode(graphics);
 		}
 	}
 
@@ -234,6 +264,13 @@ public class FirstStartScreen extends Screen {
 			wrapped(graphics, Component.translatable("screen.originofspawns.first_start." + school.getSerializedName()), x,
 					y + 16, columnWidth, INK, false);
 		}
+	}
+
+	private void drawLineageMode(GuiGraphicsExtractor graphics) {
+		graphics.text(font, Component.translatable("screen.originofspawns.first_start.lineage.title"), left + PADDING,
+				top + PADDING, INK, false);
+		wrapped(graphics, Component.translatable("screen.originofspawns.first_start.lineage"), left + PADDING,
+				top + PADDING + 20, pageWidth - PADDING * 2, INK, false);
 	}
 
 	/**

@@ -13,7 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
  *
  * @param action the kind of the pick
  * @param slot the perk slot, from 0 to 6, for a change of a slot
- * @param value the id of the inherited gene or of the perk, or the name of the school
+ * @param value the id of the inherited gene or of the perk, the name of the school, or "on" or "off" for lineage mode
  */
 public record PlayerActionPayload(Action action, int slot, String value) implements CustomPacketPayload {
 	public static final Type<PlayerActionPayload> TYPE = new Type<>(OriginOfSpawns.id("player_action"));
@@ -23,7 +23,8 @@ public record PlayerActionPayload(Action action, int slot, String value) impleme
 		SCHOOL,
 		PUT,
 		REMOVE,
-		REROLL
+		REROLL,
+		LINEAGE_MODE
 	}
 
 	private static final StreamCodec<RegistryFriendlyByteBuf, Action> ACTION_CODEC =
