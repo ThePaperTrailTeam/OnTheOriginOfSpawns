@@ -3383,4 +3383,39 @@ public final class GeneBehaviors {
 				.mapToDouble(effect -> ((GeneEffect.DryRate) effect).multiplier()).max().orElse(1.0);
 		return multiplier > 1.0 && mob.getRandom().nextDouble() >= 1.0 / multiplier ? air + 1 : air;
 	}
+
+	/**
+	 * Returns the reach of the tongue of the frog: the vanilla reach plus the blocks of its tongue reach genes.
+	 */
+	public static float tongueReach(net.minecraft.world.entity.Mob frog, float reach) {
+		return reach + (float) GeneEffects.of(frog).filter(GeneEffect.TongueReach.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.TongueReach) effect).blocks()).sum();
+	}
+
+	/**
+	 * Returns true if the extra prey genes of the frog let it eat the target.
+	 */
+	public static boolean extraPrey(net.minecraft.world.entity.LivingEntity frog, net.minecraft.world.entity.LivingEntity target) {
+		var type = target.getType().builtInRegistryHolder();
+		int size = target instanceof net.minecraft.world.entity.monster.cubemob.AbstractCubeMob cube ? cube.getSize() : 1;
+		return GeneEffects.of(frog).anyMatch(effect -> effect instanceof GeneEffect.ExtraPrey extra
+				&& extra.mobs().contains(type) && size <= extra.maxSize());
+	}
+
+	/**
+	 * Returns true if a prey preference gene of the mob makes it leave the target, because a preferred prey is near.
+	 */
+	public static boolean avoidsPrey(net.minecraft.world.entity.LivingEntity mob, net.minecraft.world.entity.LivingEntity target) {
+		var type = target.getType().builtInRegistryHolder();
+		for (GeneEffect effect : GeneEffects.of(mob).toList()) {
+			if (effect instanceof GeneEffect.PreyPreference preference && preference.avoid().contains(type)
+					&& !mob.level().getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+							mob.getBoundingBox().inflate(preference.radius()),
+							other -> other.isAlive() && preference.prefer().contains(other.getType().builtInRegistryHolder()))
+							.isEmpty()) {
+				return true;
+			}
+		}
+		return false;
+	}
 }

@@ -316,6 +316,8 @@ public final class GeneCombat {
 			case WOKE_FROM_PLAY_DEAD -> entity instanceof net.minecraft.world.entity.animal.axolotl.Axolotl axolotl
 					&& !axolotl.isPlayingDead() && entity.level().getGameTime()
 							- entity.getAttachedOrElse(ModAttachments.PLAYED_DEAD_AT, -1000L) <= 200L;
+			case ON_LILY_PAD -> entity.level().getBlockState(entity.blockPosition()).is(net.minecraft.world.level.block.Blocks.LILY_PAD)
+					|| entity.level().getBlockState(entity.blockPosition().below()).is(net.minecraft.world.level.block.Blocks.LILY_PAD);
 			case LUSH_CAVE -> entity.level().getBiome(entity.blockPosition())
 					.is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES);
 			case GOING_HOME -> entity instanceof net.minecraft.world.entity.animal.turtle.Turtle turtle
@@ -916,6 +918,10 @@ public final class GeneCombat {
 							result *= fang.multiplier();
 					case GeneEffect.Pounce pounce when attacker instanceof net.minecraft.world.entity.animal.fox.Fox fox
 							&& fox.isPouncing() -> result += pounce.extra();
+					case GeneEffect.EmberCharge ember when attacker.getAttachedOrElse(ModAttachments.EMBER_HITS, 0) > 0 -> {
+						victim.igniteForSeconds(ember.seconds());
+						attacker.setAttached(ModAttachments.EMBER_HITS, attacker.getAttachedOrElse(ModAttachments.EMBER_HITS, 1) - 1);
+					}
 					case GeneEffect.StrikeFromAbove strike when source.getDirectEntity() == attacker && !attacker.onGround()
 							&& attacker.getY() - victim.getY() >= strike.minHeight() -> result += strike.extra();
 					case GeneEffect.DamageTo damageTo when victim.getType().builtInRegistryHolder().is(damageTo.targets()) -> {

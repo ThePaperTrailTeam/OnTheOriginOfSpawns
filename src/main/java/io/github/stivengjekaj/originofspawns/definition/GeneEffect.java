@@ -547,7 +547,13 @@ public sealed interface GeneEffect {
 			Map.entry("support_effect", SupportEffect.CODEC),
 			Map.entry("dry_rate", DryRate.CODEC),
 			Map.entry("pack_hunt", PackHunt.CODEC),
-			Map.entry("guard_players", GuardPlayers.CODEC)
+			Map.entry("guard_players", GuardPlayers.CODEC),
+			Map.entry("tongue_reach", TongueReach.CODEC),
+			Map.entry("extra_prey", ExtraPrey.CODEC),
+			Map.entry("prey_preference", PreyPreference.CODEC),
+			Map.entry("kill_drop_bonus", KillDropBonus.CODEC),
+			Map.entry("ember_charge", EmberCharge.CODEC),
+			Map.entry("croak_lure", CroakLure.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -1073,7 +1079,11 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a lush cave.
 		 */
-		LUSH_CAVE;
+		LUSH_CAVE,
+		/**
+		 * The mob sits on a lily pad.
+		 */
+		ON_LILY_PAD;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -9587,6 +9597,106 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "guard_players";
+		}
+	}
+
+	/**
+	 * The tongue of a frog reaches the blocks farther. A vanilla frog eats a mob in 1.75 blocks. Values from the frog
+	 * design: Tonguers 1, 2, and 3. Long Tongue: 2.
+	 */
+	record TongueReach(float blocks) implements GeneEffect {
+		public static final MapCodec<TongueReach> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 16.0F).fieldOf("blocks").forGetter(TongueReach::blocks)
+		).apply(instance, TongueReach::new));
+
+		@Override
+		public String type() {
+			return "tongue_reach";
+		}
+	}
+
+	/**
+	 * A frog also eats the mobs, and a slime or a magma cube up to the size. Each one that it eats heals the amount. A
+	 * medium slime gives 2 slimeballs, and a medium magma cube 2 froglights of the color of the frog. Values from the frog
+	 * design: Bug Snap, silverfish and endermites, heal 4. Slime Gulp: size 2.
+	 */
+	record ExtraPrey(HolderSet<EntityType<?>> mobs, int maxSize, float heal) implements GeneEffect {
+		public static final MapCodec<ExtraPrey> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(ExtraPrey::mobs),
+				Codec.intRange(1, 8).optionalFieldOf("max_size", 1).forGetter(ExtraPrey::maxSize),
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("heal", 0.0F).forGetter(ExtraPrey::heal)
+		).apply(instance, ExtraPrey::new));
+
+		@Override
+		public String type() {
+			return "extra_prey";
+		}
+	}
+
+	/**
+	 * The mob does not target the mobs of {@code avoid} while a mob of {@code prefer} is in the radius. Lightcatchers of
+	 * the frog design: no slime while a magma cube is in 16 blocks.
+	 */
+	record PreyPreference(HolderSet<EntityType<?>> prefer, HolderSet<EntityType<?>> avoid, float radius)
+			implements GeneEffect {
+		public static final MapCodec<PreyPreference> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("prefer").forGetter(PreyPreference::prefer),
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("avoid").forGetter(PreyPreference::avoid),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 16.0F).forGetter(PreyPreference::radius)
+		).apply(instance, PreyPreference::new));
+
+		@Override
+		public String type() {
+			return "prey_preference";
+		}
+	}
+
+	/**
+	 * When the mob kills one of the mobs, each item of the drops comes the count more, with the chance. Values from the
+	 * frog design: Lightcatchers 1 froglight with 0.5, 1, and 2. Bright Catch: 1.
+	 */
+	record KillDropBonus(HolderSet<EntityType<?>> mobs, int count, float chance) implements GeneEffect {
+		public static final MapCodec<KillDropBonus> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(KillDropBonus::mobs),
+				Codec.intRange(0, 16).fieldOf("count").forGetter(KillDropBonus::count),
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("chance", 1.0F).forGetter(KillDropBonus::chance)
+		).apply(instance, KillDropBonus::new));
+
+		@Override
+		public String type() {
+			return "kill_drop_bonus";
+		}
+	}
+
+	/**
+	 * After the mob kills one of the mobs, its next hits set the target on fire for the seconds. Ember Gulp of the frog
+	 * design: 3 hits for 3 seconds after a magma cube.
+	 */
+	record EmberCharge(HolderSet<EntityType<?>> mobs, int hits, float seconds) implements GeneEffect {
+		public static final MapCodec<EmberCharge> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(EmberCharge::mobs),
+				Codec.intRange(1, 64).fieldOf("hits").forGetter(EmberCharge::hits),
+				Codec.floatRange(0.05F, 600.0F).fieldOf("seconds").forGetter(EmberCharge::seconds)
+		).apply(instance, EmberCharge::new));
+
+		@Override
+		public String type() {
+			return "ember_charge";
+		}
+	}
+
+	/**
+	 * Each 3 seconds, the small slimes and the small magma cubes in the radius move to the mob, as to a lure. It does not
+	 * stop a slime from an attack on a player. Values from the frog design: Croakers 8, 10, and 16. Lure Croak: 16.
+	 */
+	record CroakLure(float radius) implements GeneEffect {
+		public static final MapCodec<CroakLure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 64.0F).fieldOf("radius").forGetter(CroakLure::radius)
+		).apply(instance, CroakLure::new));
+
+		@Override
+		public String type() {
+			return "croak_lure";
 		}
 	}
 }

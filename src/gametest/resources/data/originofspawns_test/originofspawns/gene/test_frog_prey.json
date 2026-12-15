@@ -1,0 +1,14 @@
+{
+	"species": ["minecraft:frog", "minecraft:tadpole"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "tongue_reach", "blocks": 2 },
+		{ "type": "extra_prey", "mobs": "#originofspawns:vermin", "heal": 4 },
+		{ "type": "kill_drop_bonus", "mobs": "minecraft:magma_cube", "count": 1 },
+		{ "type": "ember_charge", "mobs": "minecraft:magma_cube", "hits": 3, "seconds": 3 },
+		{ "type": "croak_lure", "radius": 8 }
+	],
+	"downsides": [{ "type": "prey_preference", "prefer": "minecraft:magma_cube", "avoid": "minecraft:slime", "radius": 16 }],
+	"mutation_rate": 0
+}

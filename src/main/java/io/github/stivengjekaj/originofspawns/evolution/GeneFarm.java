@@ -37,6 +37,9 @@ public final class GeneFarm {
 			if (context.hasParameter(LootContextParams.DAMAGE_SOURCE)
 					&& context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof Mob killer) {
 				keepKillDrop(killer, drops);
+				if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof net.minecraft.world.entity.LivingEntity prey) {
+					preyKilled(killer, prey, drops);
+				}
 				fetchKills(killer, context.getLevel(), drops);
 			}
 			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.hasAttached(ModAttachments.GENES)) {
@@ -253,6 +256,11 @@ public final class GeneFarm {
 		if (mob.tickCount % 5 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.DigIn.class::isInstance).map(GeneEffect.DigIn.class::cast).findFirst()
 					.ifPresent(dig -> digIn(mob, level, dig));
+		}
+		if (mob.tickCount % 60 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.CroakLure.class::isInstance).map(GeneEffect.CroakLure.class::cast)
+					.max(java.util.Comparator.comparingDouble(GeneEffect.CroakLure::radius))
+					.ifPresent(lure -> croakLure(mob, level, lure));
 		}
 		if (mob.tickCount % 20 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.WaterGraze.class::isInstance).map(GeneEffect.WaterGraze.class::cast)
@@ -2015,5 +2023,65 @@ public final class GeneFarm {
 	 */
 	public static int extraHatch(ServerLevel level, net.minecraft.core.BlockPos pos) {
 		return EggNests.get(level.getServer()).find(level, pos).map(EggNests.Entry::extra).orElse(0);
+	}
+
+	/**
+	 * Runs the prey genes of the killer on the drops of the prey: the heal and the medium cube drops of extra prey, the
+	 * kill drop bonus, and the ember charge.
+	 */
+	static void preyKilled(Mob killer, net.minecraft.world.entity.LivingEntity prey, List<ItemStack> drops) {
+		var type = prey.getType().builtInRegistryHolder();
+		for (GeneEffect effect : GeneEffects.of(killer).toList()) {
+			if (effect instanceof GeneEffect.ExtraPrey extra && extra.mobs().contains(type)) {
+				killer.heal(extra.heal());
+				if (prey instanceof net.minecraft.world.entity.monster.cubemob.AbstractCubeMob cube && cube.getSize() == 2
+						&& extra.maxSize() >= 2) {
+					drops.add(new ItemStack(cube instanceof net.minecraft.world.entity.monster.cubemob.MagmaCube
+							? froglightOf(killer) : net.minecraft.world.item.Items.SLIME_BALL, 2));
+				}
+			} else if (effect instanceof GeneEffect.KillDropBonus bonus && bonus.mobs().contains(type)
+					&& killer.getRandom().nextFloat() < bonus.chance()) {
+				for (ItemStack stack : drops) {
+					stack.grow(bonus.count());
+				}
+			} else if (effect instanceof GeneEffect.EmberCharge ember && ember.mobs().contains(type)) {
+				killer.setAttached(ModAttachments.EMBER_HITS, ember.hits());
+			}
+		}
+	}
+
+	/**
+	 * Returns the froglight of the color of the frog: ochre for a temperate frog, pearlescent for a warm frog, and
+	 * verdant for a cold frog.
+	 */
+	public static net.minecraft.world.item.Item froglightOf(Mob mob) {
+		if (mob instanceof net.minecraft.world.entity.animal.frog.Frog frog) {
+			if (frog.getVariant().is(net.minecraft.world.entity.animal.frog.FrogVariants.WARM)) {
+				return net.minecraft.world.item.Items.PEARLESCENT_FROGLIGHT;
+			}
+			if (frog.getVariant().is(net.minecraft.world.entity.animal.frog.FrogVariants.COLD)) {
+				return net.minecraft.world.item.Items.VERDANT_FROGLIGHT;
+			}
+		}
+		return net.minecraft.world.item.Items.OCHRE_FROGLIGHT;
+	}
+
+	/**
+	 * Moves the small slimes and the small magma cubes in the radius a step to the mob.
+	 *
+	 * @return the count of cubes that move now
+	 */
+	public static int croakLure(Mob mob, ServerLevel level, GeneEffect.CroakLure lure) {
+		int count = 0;
+		for (var cube : level.getEntitiesOfClass(net.minecraft.world.entity.monster.cubemob.AbstractCubeMob.class,
+				mob.getBoundingBox().inflate(lure.radius()), cube -> cube.getSize() == 1 && cube.distanceTo(mob) <= lure.radius()
+						&& cube.distanceTo(mob) > 1.5F)) {
+			net.minecraft.world.phys.Vec3 to = mob.position().subtract(cube.position()).multiply(1.0, 0.0, 1.0).normalize();
+			cube.setDeltaMovement(cube.getDeltaMovement().add(to.scale(0.3)).add(0.0, cube.onGround() ? 0.3 : 0.0, 0.0));
+			cube.setYRot((float) (Math.atan2(to.z, to.x) * 180.0 / Math.PI) - 90.0F);
+			cube.needsSync = true;
+			count++;
+		}
+		return count;
 	}
 }

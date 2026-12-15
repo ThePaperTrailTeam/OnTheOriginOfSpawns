@@ -670,6 +670,12 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Long> PLAYED_DEAD_AT = AttachmentRegistry.create(OriginOfSpawns.id("played_dead_at"));
 
+	/**
+	 * The count of hits that set the target on fire, after a mob with the ember charge effect ate its fuel.
+	 */
+	public static final AttachmentType<Integer> EMBER_HITS =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("ember_hits"), com.mojang.serialization.Codec.INT);
+
 	private ModAttachments() {
 	}
 

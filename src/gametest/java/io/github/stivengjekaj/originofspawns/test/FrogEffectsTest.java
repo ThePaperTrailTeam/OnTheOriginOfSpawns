@@ -51,4 +51,36 @@ public class FrogEffectsTest {
 		helper.assertTrue(EggNests.get(level.getServer()).find(level, spawn).isEmpty(), "the nest is gone");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aPreyFrogReachesFartherEatsBugsAndGetsMoreFroglights(GameTestHelper helper) {
+		var level = helper.getLevel();
+		Frog frog = frog(helper, new BlockPos(1, 1, 1), "test_frog_prey");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.tongueReach(frog, 1.75F), 3.75F,
+				"the tongue reaches 2 blocks farther");
+		var silverfish = HabitatSocialTest.mob(helper, EntityTypes.SILVERFISH, new BlockPos(1, 1, 3));
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.extraPrey(frog, silverfish), "a bug is food");
+		var slime = HabitatSocialTest.mob(helper, EntityTypes.SLIME, new BlockPos(5, 1, 1));
+		slime.setSize(1, true);
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.avoidsPrey(frog, slime), "no magma cube near");
+		helper.assertValueEqual(GeneFarm.croakLure(frog, level, new io.github.stivengjekaj.originofspawns.definition.GeneEffect.CroakLure(8.0F)),
+				1, "the croak lures the small slime");
+		frog.setHealth(2.0F);
+		silverfish.hurtServer(level, level.damageSources().mobAttack(frog), 100.0F);
+		helper.assertValueEqual(frog.getHealth(), 6.0F, "a bug heals 4");
+		var magma = HabitatSocialTest.mob(helper, EntityTypes.MAGMA_CUBE, new BlockPos(5, 1, 5));
+		magma.setSize(1, true);
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.avoidsPrey(frog, slime),
+				"it leaves the slime while a magma cube is near");
+		magma.hurtServer(level, level.damageSources().mobAttack(frog), 100.0F);
+		int froglights = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, magma.getBoundingBox().inflate(2.0),
+				item -> item.getItem().is(net.minecraft.world.item.Items.OCHRE_FROGLIGHT)).stream()
+				.mapToInt(item -> item.getItem().getCount()).sum();
+		helper.assertValueEqual(froglights, 2, "a magma cube gives 1 more froglight");
+		var zombie = HabitatSocialTest.mob(helper, EntityTypes.ZOMBIE, new BlockPos(3, 1, 5));
+		io.github.stivengjekaj.originofspawns.evolution.GeneCombat.modifyDamage(zombie, level.damageSources().mobAttack(frog), 1.0F);
+		helper.assertTrue(zombie.isOnFire(), "the next hit sets the target on fire");
+		helper.assertValueEqual(frog.getAttachedOrElse(ModAttachments.EMBER_HITS, 0), 2, "2 fire hits stay");
+		helper.succeed();
+	}
 }
