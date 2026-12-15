@@ -375,6 +375,27 @@ public class NotebookClientTest implements FabricClientGameTest {
 		if (overlap != null) {
 			throw new AssertionError(overlap);
 		}
+		// Each species of the game and of the mod with genes has a group. Only a species of a data pack is "Other".
+		String grouped = context.computeOnClient(client -> {
+			var genes = client.level.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE);
+			java.util.Set<String> other = new java.util.TreeSet<>();
+			// The genes of the test data pack name species, such as the snow golem, that the mod gives no genes.
+			for (var entry : genes.entrySet()) {
+				if (!entry.getKey().identifier().getNamespace().equals("originofspawns")) {
+					continue;
+				}
+				entry.getValue().species().forEach(holder -> {
+					Identifier id = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(holder.value());
+					if (io.github.stivengjekaj.originofspawns.client.screen.book.ContentsPages.groupOf(id).equals("other")) {
+						other.add(id.toString());
+					}
+				});
+			}
+			return other.isEmpty() ? null : "These species have no Contents group: " + other;
+		});
+		if (grouped != null) {
+			throw new AssertionError(grouped);
+		}
 		context.runOnClient(client -> book(client).show(NotebookScreen.Chapter.CONTENTS));
 		shoot(context, "book_contents" + suffix);
 		context.runOnClient(client -> book(client).showContentsSpread(1));

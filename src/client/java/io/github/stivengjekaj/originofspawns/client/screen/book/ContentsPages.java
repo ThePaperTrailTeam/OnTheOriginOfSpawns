@@ -54,7 +54,32 @@ public class ContentsPages {
 		groups.put("farm", List.of("cow", "mooshroom", "sheep", "pig", "chicken", "horse", "donkey", "mule", "camel", "cat",
 				"ocelot", "rabbit", "fox", "turtle", "axolotl", "frog", "tadpole", "sniffer", "armadillo", "strider", "nautilus",
 				"sulfur_cube"));
+		groups.put("water_life", List.of("cod", "salmon", "pufferfish", "tropical_fish", "squid", "glow_squid"));
+		groups.put("small_flyers", List.of("allay", "bat", "parrot"));
+		groups.put("villagers", List.of("villager", "zombie_villager", "wandering_trader"));
+		groups.put("bosses", List.of("elder_guardian", "warden", "wither", "ender_dragon"));
+		groups.put("galapagos", List.of("originofspawns:finch"));
 		return groups;
+	}
+
+	/**
+	 * Returns the group of a species, or "other". A name with no namespace in {@link #GROUPS} is a species of the
+	 * game.
+	 */
+	public static String groupOf(net.minecraft.resources.Identifier species) {
+		for (Map.Entry<String, List<String>> group : GROUPS.entrySet()) {
+			for (String name : group.getValue()) {
+				if (matches(name, species)) {
+					return group.getKey();
+				}
+			}
+		}
+		return "other";
+	}
+
+	private static boolean matches(String name, net.minecraft.resources.Identifier species) {
+		return name.contains(":") ? species.toString().equals(name)
+				: species.getNamespace().equals("minecraft") && species.getPath().equals(name);
 	}
 
 	/**
@@ -89,7 +114,7 @@ public class ContentsPages {
 			List<Integer> members = new ArrayList<>();
 			for (String path : group.getValue()) {
 				for (int i = 0; i < pages.size(); i++) {
-					if (pages.get(i).species().getNamespace().equals("minecraft") && pages.get(i).species().getPath().equals(path)) {
+					if (matches(path, pages.get(i).species())) {
 						members.add(i);
 					}
 				}
