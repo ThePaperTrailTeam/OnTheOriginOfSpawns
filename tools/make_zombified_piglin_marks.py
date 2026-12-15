@@ -206,6 +206,16 @@ def horde_call():
     put(dark, SNOUT, ("bottom",))
     dark.put([face(c, r) for c in (1, 2, 7, 8) for r in (6, 7)])
     inner.put([face(2, 7), face(7, 7)])
+    # A display mark reads at 16 blocks: the whole front of the snout is
+    # open and dark red, and the mouth runs the full width of the face.
+    # The noise of the skin stays.
+    for c, r in [(c, r) for c in (1, 2) for r in (0, 1, 2)] + [(0, 0), (3, 0)]:
+        p = at(SNOUT, "front", c, r)
+        inner.put(p, 180 + noise100(p[0], p[1], 3393) * 75 // 100)
+    for c in range(3, 7):
+        for r in (6, 7):
+            p = face(c, r)
+            (dark if r == 7 else inner).put(p, 190 + noise100(p[0], p[1], 3394) * 65 // 100)
     return [dark, inner]
 
 
