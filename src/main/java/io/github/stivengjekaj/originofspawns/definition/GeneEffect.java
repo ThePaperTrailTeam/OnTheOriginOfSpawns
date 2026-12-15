@@ -1157,7 +1157,19 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is in a warm or a lukewarm ocean.
 		 */
-		WARM_OCEAN;
+		WARM_OCEAN,
+		/**
+		 * The mob is in a village: near a bed, a workstation, or a bell of a village.
+		 */
+		IN_VILLAGE,
+		/**
+		 * An active raid is at the position of the mob.
+		 */
+		NEAR_RAID,
+		/**
+		 * No active raid is at the position of the mob. This is the opposite of {@code near_raid}.
+		 */
+		NO_RAID_NEAR;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 

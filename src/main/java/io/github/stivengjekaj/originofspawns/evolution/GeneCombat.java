@@ -122,7 +122,8 @@ public final class GeneCombat {
 			return false;
 		}
 		if (entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo armadillo && armadillo.isScared()
-				|| mob.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PANICKING)) {
+				|| mob.getBrain().hasMemoryValue(net.minecraft.world.entity.ai.memory.MemoryModuleType.IS_PANICKING)
+				|| mob.getBrain().isActive(net.minecraft.world.entity.schedule.Activity.PANIC)) {
 			return true;
 		}
 		for (var goal : ((io.github.stivengjekaj.originofspawns.mixin.MobAccessor) mob).originofspawns$goalSelector().getAvailableGoals()) {
@@ -340,6 +341,9 @@ public final class GeneCombat {
 			case OFF_LAVA -> !onLava(entity);
 			case RIDDEN_ON_LAVA -> onLava(entity) && entity.getControllingPassenger() instanceof Player;
 			case STILL -> entity.getDeltaMovement().horizontalDistanceSqr() < 1.0E-4;
+			case IN_VILLAGE -> entity.level() instanceof ServerLevel level && level.isVillage(entity.blockPosition());
+			case NEAR_RAID -> nearRaid(entity);
+			case NO_RAID_NEAR -> !nearRaid(entity);
 			case SCRUBLAND -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_SAVANNA)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case MOSSY_BIOME -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.LUSH_CAVES)
@@ -771,6 +775,14 @@ public final class GeneCombat {
 	/**
 	 * Returns true if the entity is a raider in an active raid.
 	 */
+	/**
+	 * Returns true if an active raid is at the position of the entity.
+	 */
+	public static boolean nearRaid(LivingEntity entity) {
+		return entity.level() instanceof ServerLevel level && level.getRaidAt(entity.blockPosition()) != null
+				&& level.getRaidAt(entity.blockPosition()).isActive();
+	}
+
 	public static boolean inRaid(LivingEntity entity) {
 		return entity instanceof net.minecraft.world.entity.raid.Raider raider && raider.hasActiveRaid();
 	}
