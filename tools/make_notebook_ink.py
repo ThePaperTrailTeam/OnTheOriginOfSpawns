@@ -2,8 +2,8 @@
 
 Usage: uv run --with pillow tools/make_notebook_ink.py [group ...] [--preview]
 
-The groups are events, red_queen, arms_race, parasites, family_tree, and
-fossils. With no group named, the script makes all of them.
+The groups are events, red_queen, arms_race, parasites, family_tree,
+fossils, complete, and export. With no group named, the script makes all of them.
 
 The art is in the ink of the notebook, as the finch heads of
 tools/make_finch_heads.py: the ink color (59, 47, 34), no fill, and a small
@@ -33,9 +33,14 @@ The script writes to textures/gui/notebook/:
 | parasite/<kind>_sketch.png | 48 x 28 | The sketch of the right page: 4 specks on a gray patch, 4 times larger |
 | family_tree/portrait.png | 20 x 20 | The frame of the portrait of a generation. The head (16 x 16) goes at (2, 2) |
 | family_tree/line.png | 3 x 9 | The ink line that joins 2 generations. Tile it down |
+| family_tree/mutation.png | 5 x 5 | The red fork after a perk that came from a mutation |
 | fossils/bone.png, lost.png, last.png | 7 x 5 | A fossil mark on the time line: bone, gold for a lost fossil, a crack for a last fossil |
 | fossils/boundary.png | 3 x 9 | The black bar of a boundary fossil. Tile it down all the rows |
 | fossils/gold_dot.png | 3 x 3 | The gold dot after the count of a species with a lost fossil |
+| complete/frame.png | 24 x 24 | The gold frame of a complete species page. A 9-slice with a border of 4, as plate.png |
+| complete/seal.png | 11 x 11 | The gold seal next to the word "Complete" |
+| export/button.png, button_hover.png | 24 x 16 | The frame of the "Export the world" button, in ink, and in gold under the mouse. A 9-slice with a border of 4 |
+| export/icon.png | 9 x 11 | The icon at the left of the button text: a sheet with an arrow out of it |
 | plate.png | 24 x 24 | The ink frame of a plate: the chart of the Red Queen, of an arms race, the sketch of a parasite, and the time line of the fossils. A 9-slice with a border of 4 |
 
 With --preview, it writes previews/notebook_ink.png: each drawing on the
