@@ -8,6 +8,14 @@
 				"tint": "#F4EADA"
 			},
 			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/soft_mouth_1.png",
+				"tint": "#7A6E66"
+			},
+			"order": -1
 		}
 	]
 }

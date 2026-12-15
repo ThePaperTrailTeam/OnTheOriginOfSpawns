@@ -133,7 +133,14 @@ def soft_mouth():
     # A pale, clean muzzle: the nose is pale.
     pale = Mark(PALE, alpha=170, order=-1)
     put(pale, NOSE.cells())
-    return [pale]
+    # A soft gray line along the low edge of the sides of the muzzle, at
+    # uneven places, so that the pale muzzle reads by value on the snow fox.
+    lip = Mark("#7A6E66", alpha=175, order=-1)
+    for p in NOSE.sides(range(3), (1,)):
+        if noise100(*p, 2471) < 70:
+            pale.pixels.pop(p, None)
+            lip.put(p, 205 + noise100(*p, 2472) * 50 // 100)
+    return [pale, lip]
 
 
 def magpie_eye():
