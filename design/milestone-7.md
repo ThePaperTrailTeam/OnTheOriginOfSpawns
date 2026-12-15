@@ -90,9 +90,9 @@ of odd skeletons, a desert that the creepers took over.
 
 ## Adaptive radiation
 
-- After a mass extinction, the category radiates for 10 days:
-  - Selection is two times stronger.
-  - Mutation is three times stronger.
+- After a mass extinction, the category radiates for 15 days:
+  - Selection is three times stronger.
+  - Mutation is four times stronger.
   - New local pools start two times more easily: a founder group needs only
     2 mobs.
 - The notebook marks the category as "Radiation".
