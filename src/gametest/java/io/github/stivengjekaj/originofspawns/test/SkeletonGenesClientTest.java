@@ -175,6 +175,15 @@ public class SkeletonGenesClientTest implements FabricClientGameTest {
 					Identifier.withDefaultNamespace("textures/entity/camel/camel.png"), "camel");
 			checkBabyHasNoMarks(context, singleplayer, EntityTypes.CAMEL, "test_camel_mark",
 					Identifier.withDefaultNamespace("textures/entity/camel/camel_baby.png"));
+			// A cat from the command has the black variant. The ocelot uses the cat region map.
+			checkMarkAndModel(context, singleplayer, EntityTypes.CAT, "test_cat_mark",
+					Identifier.withDefaultNamespace("textures/entity/cat/cat_black.png"), "cat");
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.CAT, "test_cat_mark",
+					Identifier.withDefaultNamespace("textures/entity/cat/cat_black_baby.png"));
+			checkMarkAndModel(context, singleplayer, EntityTypes.OCELOT, "test_ocelot_mark",
+					Identifier.withDefaultNamespace("textures/entity/cat/ocelot.png"), "cat");
+			checkBabyHasNoMarks(context, singleplayer, EntityTypes.OCELOT, "test_ocelot_mark",
+					Identifier.withDefaultNamespace("textures/entity/cat/ocelot_baby.png"));
 			// The dolphin gene model sits on the body. The baby dolphin comes after the adult.
 			checkMarkAndModel(context, singleplayer, EntityTypes.DOLPHIN, "test_dolphin_mark",
 					Identifier.withDefaultNamespace("textures/entity/dolphin/dolphin.png"), "dolphin");
