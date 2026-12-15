@@ -21,6 +21,11 @@ public final class ModStructures {
 	public static final StructureType<GalapagosStructure> GALAPAGOS = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
 			OriginOfSpawns.id("galapagos"), () -> GalapagosStructure.CODEC);
 
+	public static final StructureType<BeagleStructure> BEAGLE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
+			OriginOfSpawns.id("beagle"), () -> BeagleStructure.CODEC);
+	public static final ResourceKey<Structure> BEAGLE_KEY = ResourceKey.create(Registries.STRUCTURE,
+			OriginOfSpawns.id("beagle"));
+
 	public static final ResourceKey<Structure> GALAPAGOS_KEY = ResourceKey.create(Registries.STRUCTURE,
 			OriginOfSpawns.id("galapagos"));
 

@@ -1,0 +1,14 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"salt": 1831122701,
+		"separation": 90,
+		"spacing": 125
+	},
+	"structures": [
+		{
+			"structure": "originofspawns:beagle",
+			"weight": 1
+		}
+	]
+}

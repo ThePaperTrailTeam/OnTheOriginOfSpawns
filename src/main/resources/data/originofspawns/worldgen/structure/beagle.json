@@ -1,0 +1,6 @@
+{
+	"type": "originofspawns:beagle",
+	"biomes": "#originofspawns:has_structure/beagle",
+	"spawn_overrides": {},
+	"step": "surface_structures"
+}
