@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "originofspawns:block/display_case"
+		},
+		"facing=east": {
+			"model": "originofspawns:block/display_case",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "originofspawns:block/display_case",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "originofspawns:block/display_case",
+			"y": 270
+		}
+	}
+}
