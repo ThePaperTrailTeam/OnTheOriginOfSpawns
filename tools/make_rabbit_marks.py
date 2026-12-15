@@ -307,17 +307,6 @@ def big_kindle_model():
                [{"bone": "body", "uv": [0, 0], "from": [-2, -3.5, -10.9], "size": [4, 3, 2]}])
 
 
-def quick_kits_model():
-    # The pink insides of the ears show on the outer edge of each ear: a
-    # pink plane, 0x4x1, on the outer face of each ear. On the bones of the
-    # ears, each ear is from x -1 to 1, y -4.3 to 0.7, and z -0.1 to 0.9.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 0, 4, 1, lambda f, x, y: "#F4B0B8" if y in (0, 3) else "#E8909C")
-    parts = [{"bone": bone, "uv": [0, 0], "from": [x, -3.8, -0.1], "size": [0, 4, 1]}
-             for bone, x in (("left_ear", 1.05), ("right_ear", -1.05))]
-    save_model("quick_kits_insides", im, parts)
-
-
 def long_bound_model():
     # Long, dark hind feet: each hind foot goes on 3 pixels more to the
     # front. The vanilla bones of the hind feet are right_haunch and
@@ -333,7 +322,6 @@ def long_bound_model():
 MODEL_GENES = {
     "lop_ears": (lop_ears_model, "lop_ears_ears"),
     "big_kindle": (big_kindle_model, "big_kindle_tuft"),
-    "quick_kits": (quick_kits_model, "quick_kits_insides"),
     "long_bound": (long_bound_model, "long_bound_toes"),
 }
 
