@@ -24,7 +24,10 @@ import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import me.shedaniel.rei.plugin.common.displays.DefaultInformationDisplay;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -103,6 +106,14 @@ public class ReiPlugin implements REIClientPlugin {
 	 * A category with a row of inputs, an arrow, the outputs, and a line of text under them.
 	 */
 	public static final class TextCategory implements DisplayCategory<Shown> {
+		/** The width of the panel. */
+		public static final int PANEL_WIDTH = 150;
+		/** The lines of text under the row. */
+		public static final int TEXT_LINES = 2;
+		/** The width of the panel that the text keeps free at its two sides together. */
+		public static final int TEXT_MARGIN = 12;
+		private static final int LINE_HEIGHT = 10;
+
 		private final CategoryIdentifier<Shown> id;
 		private final String key;
 		private final Item icon;
@@ -129,8 +140,13 @@ public class ReiPlugin implements REIClientPlugin {
 		}
 
 		@Override
+		public int getDisplayWidth(Shown display) {
+			return PANEL_WIDTH;
+		}
+
+		@Override
 		public int getDisplayHeight() {
-			return 56;
+			return 34 + TEXT_LINES * LINE_HEIGHT + 4;
 		}
 
 		@Override
@@ -153,8 +169,20 @@ public class ReiPlugin implements REIClientPlugin {
 				widgets.add(Widgets.createSlot(new Point(x, y)).entries(output).disableBackground().markOutput());
 				x += 26;
 			}
-			widgets.add(Widgets.createLabel(new Point(bounds.getCenterX(), bounds.y + 34), display.text()));
+			int lineY = bounds.y + 34;
+			for (Component line : textLines(Minecraft.getInstance().font, display.text(), bounds.width - TEXT_MARGIN)) {
+				widgets.add(Widgets.createLabel(new Point(bounds.getCenterX(), lineY), line));
+				lineY += LINE_HEIGHT;
+			}
 			return widgets;
 		}
+	}
+
+	/**
+	 * Returns the text in lines that fit the width. The panel has room for {@link TextCategory#TEXT_LINES} lines.
+	 */
+	public static List<Component> textLines(Font font, Component text, int width) {
+		return font.getSplitter().splitLines(text, width, Style.EMPTY).stream()
+				.map(line -> (Component) Component.literal(line.getString())).toList();
 	}
 }

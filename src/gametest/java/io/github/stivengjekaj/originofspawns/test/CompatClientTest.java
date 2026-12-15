@@ -80,6 +80,26 @@ public class CompatClientTest implements FabricClientGameTest {
 				fail(context.computeOnClient(client -> me.shedaniel.rei.api.client.registry.category.CategoryRegistry
 						.getInstance().tryGet(io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.SEQUENCER)
 						.isPresent() ? null : "REI: the sequencer category is missing"));
+				// Each text under a row fits the panel in its lines.
+				fail(context.computeOnClient(client -> {
+					int width = io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.TextCategory.PANEL_WIDTH
+							- io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.TextCategory.TEXT_MARGIN;
+					for (String key : java.util.List.of("sequencer", "lab_revive", "lab_restore")) {
+						var text = net.minecraft.network.chat.Component.translatable("rei.originofspawns." + key + ".text");
+						var lines = io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.textLines(client.font, text, width);
+						if (lines.size() > io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.TextCategory.TEXT_LINES
+								|| lines.stream().anyMatch(line -> client.font.width(line) > width)) {
+							return "REI: the text of " + key + " does not fit: " + text.getString();
+						}
+					}
+					return null;
+				}));
+				context.runOnClient(client -> me.shedaniel.rei.api.client.view.ViewSearchBuilder.builder()
+						.addCategory(io.github.stivengjekaj.originofspawns.client.compat.ReiPlugin.SEQUENCER).open());
+				context.waitTicks(20);
+				context.takeScreenshot("compat_rei_sequencer");
+				context.runOnClient(client -> client.gui.setScreen(null));
+				context.waitTicks(5);
 			}
 			if (loaded("appleskin")) {
 				fail(context.computeOnClient(client -> {
