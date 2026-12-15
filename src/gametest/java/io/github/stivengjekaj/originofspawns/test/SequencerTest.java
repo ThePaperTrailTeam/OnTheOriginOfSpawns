@@ -25,15 +25,18 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * Checks the sequencer: a read takes 1 dust and 600 ticks, marks a fossil sequenced, gives the gene pages to the
- * reader, uses up a mob drop, waits when the Out slot is full, and keeps the pages of a player that is away.
+ * Checks the sequencer: a read takes 1 dust and 600 ticks, marks a fossil sequenced, shows the family as seen to the
+ * player that put the item in, uses up a mob drop, waits when the Out slot is full, and keeps the pages of a player that is away.
  */
 public class SequencerTest {
 	private static final Identifier HEAT = Identifier.fromNamespaceAndPath("originofspawns_test", "test_zombie_heat");
 
+	private static final FamilyResult HORDE = new FamilyResult(FamilyResult.Kind.MAJOR,
+			Optional.of(io.github.stivengjekaj.originofspawns.OriginOfSpawns.id("zombie/horde")), Optional.empty());
+
 	private static ItemStack fossil() {
 		return FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "hot", 3L, FossilKind.COMMON,
-				List.of(HEAT), FamilyResult.NEUTRAL, Optional.empty(), Optional.empty(), false, false));
+				List.of(HEAT), HORDE, Optional.empty(), Optional.empty(), false, false));
 	}
 
 	private static SequencerBlockEntity place(GameTestHelper helper, BlockPos pos) {
@@ -53,7 +56,9 @@ public class SequencerTest {
 		BlockPos pos = new BlockPos(1, 1, 1);
 		SequencerBlockEntity sequencer = place(helper, pos);
 		var player = helper.makeMockServerPlayerInLevel();
-		sequencer.setReader(player.getUUID());
+		// The last player that opened the screen is another player. The player that put the fossil in gets the read.
+		sequencer.setReader(UUID.randomUUID());
+		sequencer.setDepositor(player.getUUID());
 		sequencer.setItem(SequencerBlockEntity.IN, fossil());
 		sequencer.setItem(SequencerBlockEntity.DUST, new ItemStack(Items.REDSTONE, 2));
 		run(helper, pos, sequencer, 1);
@@ -66,7 +71,10 @@ public class SequencerTest {
 		helper.assertTrue(out.has(ModComponents.FOSSIL) && out.get(ModComponents.FOSSIL).sequenced(), "the fossil is sequenced");
 		helper.assertTrue(sequencer.getItem(SequencerBlockEntity.IN).isEmpty(), "the In slot is empty");
 		helper.assertBlockProperty(pos, SequencerBlock.WORKING, false);
-		helper.assertTrue(PlayerEvolution.of(player).knownGenes.contains(HEAT), "the reader gets the gene page");
+		var found = player.getAttachedOrElse(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED,
+				io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies.NONE);
+		helper.assertTrue(found.seen().contains(HORDE.translationKey()), "the player that put the fossil in sees the family");
+		helper.assertFalse(PlayerEvolution.of(player).knownGenes.contains(HEAT), "the genes stay unknown: seen, not known");
 		helper.succeed();
 	}
 

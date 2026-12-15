@@ -36,6 +36,14 @@ public class SequencerMenu extends AbstractContainerMenu {
 			public boolean mayPlace(ItemStack stack) {
 				return Sequencing.read(stack).isPresent();
 			}
+
+			@Override
+			public void setByPlayer(ItemStack stack, ItemStack previous) {
+				super.setByPlayer(stack, previous);
+				if (!stack.isEmpty() && sequencer instanceof SequencerBlockEntity entity) {
+					entity.setDepositor(inventory.player.getUUID());
+				}
+			}
 		});
 		addSlot(new Slot(sequencer, SequencerBlockEntity.DUST, 44, 54) {
 			@Override

@@ -72,11 +72,10 @@ public final class Sequencing {
 	}
 
 	/**
-	 * Gives the read to the player: the gene pages of each gene, and the family page as seen. The action bar names the
-	 * species and the family.
+	 * Gives the read to the player: the family page as seen, as notebook.md defines "seen". The genes of a seen family
+	 * stay "???" until the player learns them. The action bar names the species and the family.
 	 */
 	public static void give(ServerPlayer player, Read read) {
-		PlayerKnowledge.learnGenes(player, read.genes().genes());
 		String key = read.genes().family().translationKey();
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		if (found.knowledge(key) == Knowledge.NONE) {

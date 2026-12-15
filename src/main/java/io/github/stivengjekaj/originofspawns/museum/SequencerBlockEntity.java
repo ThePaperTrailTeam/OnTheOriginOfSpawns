@@ -38,7 +38,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 
 /**
  * The block entity of the sequencer. It takes 1 redstone dust for each read. A read takes {@link #READ_TICKS} ticks.
- * The pages go to the last player that opened the screen, and wait in the block while that player is away.
+ * The pages go to the player that put the item in, or for an item from a hopper to the last player that opened the
+ * screen. They wait in the block while that player is away.
  */
 public class SequencerBlockEntity extends BaseContainerBlockEntity implements WorldlyContainer {
 	public static final int IN = 0;
@@ -52,6 +53,9 @@ public class SequencerBlockEntity extends BaseContainerBlockEntity implements Wo
 
 	private NonNullList<ItemStack> items = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
 	private int progress;
+	/** The player that put the item in the In slot. */
+	private @Nullable UUID depositor;
+	/** The last player that opened the screen. A read of an item from a hopper goes to this player. */
 	private @Nullable UUID reader;
 	private Map<UUID, List<Sequencing.Read>> pending = new HashMap<>();
 	private final ContainerData data = new ContainerData() {
@@ -81,6 +85,14 @@ public class SequencerBlockEntity extends BaseContainerBlockEntity implements Wo
 
 	public void setReader(UUID player) {
 		reader = player;
+		setChanged();
+	}
+
+	/**
+	 * Notes the player that put an item in the In slot. The read of that item goes to this player.
+	 */
+	public void setDepositor(UUID player) {
+		depositor = player;
 		setChanged();
 	}
 
@@ -134,12 +146,14 @@ public class SequencerBlockEntity extends BaseContainerBlockEntity implements Wo
 		progress = 0;
 		setWorking(level, pos, state, false);
 		level.playSound(null, pos, SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.BLOCKS, 1.0F, 1.0F);
-		if (reader != null) {
-			ServerPlayer player = level.getServer().getPlayerList().getPlayer(reader);
+		UUID target = depositor != null ? depositor : reader;
+		depositor = null;
+		if (target != null) {
+			ServerPlayer player = level.getServer().getPlayerList().getPlayer(target);
 			if (player != null) {
 				Sequencing.give(player, read);
 			} else {
-				pending.computeIfAbsent(reader, key -> new ArrayList<>()).add(read);
+				pending.computeIfAbsent(target, key -> new ArrayList<>()).add(read);
 			}
 		}
 		setChanged();
@@ -224,6 +238,7 @@ public class SequencerBlockEntity extends BaseContainerBlockEntity implements Wo
 		ContainerHelper.loadAllItems(input, items);
 		progress = input.getIntOr("Progress", 0);
 		reader = input.read("Reader", UUIDUtil.CODEC).orElse(null);
+		depositor = input.read("Depositor", UUIDUtil.CODEC).orElse(null);
 		pending = new HashMap<>(input.read("Pending", PENDING_CODEC).orElse(Map.of()));
 	}
 
@@ -234,6 +249,9 @@ public class SequencerBlockEntity extends BaseContainerBlockEntity implements Wo
 		output.putInt("Progress", progress);
 		if (reader != null) {
 			output.store("Reader", UUIDUtil.CODEC, reader);
+		}
+		if (depositor != null) {
+			output.store("Depositor", UUIDUtil.CODEC, depositor);
 		}
 		output.store("Pending", PENDING_CODEC, pending);
 	}
