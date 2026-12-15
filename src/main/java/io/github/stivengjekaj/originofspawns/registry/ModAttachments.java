@@ -653,6 +653,13 @@ public final class ModAttachments {
 	 */
 	public static final AttachmentType<Boolean> FETCHING = AttachmentRegistry.create(OriginOfSpawns.id("fetching"));
 
+	/**
+	 * The parents of the eggs that a mob carries, from its breeding until it lays them.
+	 */
+	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents> EGG_PARENTS =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("egg_parents"),
+					io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents.CODEC);
+
 	private ModAttachments() {
 	}
 

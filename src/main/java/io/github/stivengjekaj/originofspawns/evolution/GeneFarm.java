@@ -1714,4 +1714,40 @@ public final class GeneFarm {
 		}
 		return false;
 	}
+
+	/**
+	 * Keeps the parents of the eggs that the mob laid at the place, as a nest.
+	 */
+	public static void onEggsLaid(Mob mother, net.minecraft.core.BlockPos pos) {
+		if (!(mother.level() instanceof ServerLevel level)) {
+			return;
+		}
+		Breeding.Parents parents = mother.getAttached(ModAttachments.EGG_PARENTS);
+		mother.removeAttached(ModAttachments.EGG_PARENTS);
+		if (parents != null) {
+			EggNests.get(level.getServer()).put(level, pos, parents, false, 1.0F);
+		}
+	}
+
+	/**
+	 * Gives a baby that hatches from the nest at the place the parents of that nest, so that it takes their genes.
+	 */
+	public static void onHatch(ServerLevel level, net.minecraft.core.BlockPos pos, net.minecraft.world.entity.Entity baby) {
+		if (!(baby instanceof Mob mob)) {
+			return;
+		}
+		EggNests.get(level.getServer()).find(level, pos).ifPresent(nest -> {
+			mob.setAttached(ModAttachments.PARENTS, nest.parents());
+			mob.setAttached(ModAttachments.SPAWN_REASON, net.minecraft.world.entity.EntitySpawnReason.BREEDING);
+		});
+	}
+
+	/**
+	 * Forgets the nest at the place when no egg block is there.
+	 */
+	public static void forgetNest(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		if (!level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.TURTLE_EGG)) {
+			EggNests.get(level.getServer()).remove(level, pos);
+		}
+	}
 }

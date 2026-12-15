@@ -34,9 +34,30 @@ public final class Breeding {
 	}
 
 	/**
-	 * The two parents of a bred baby, until the baby gets its genes.
+	 * The two parents of a bred baby, until the baby gets its genes. The genes of a parent count when that parent is
+	 * not in the world, as for a baby that hatches from an egg. They are null for a baby that the parents make at once.
 	 */
-	public record Parents(java.util.UUID first, java.util.UUID second) {
+	public record Parents(java.util.UUID first, java.util.UUID second, CarriedGenes firstGenes, CarriedGenes secondGenes) {
+		public static final com.mojang.serialization.Codec<Parents> CODEC =
+				com.mojang.serialization.codecs.RecordCodecBuilder.create(instance -> instance.group(
+						net.minecraft.core.UUIDUtil.CODEC.fieldOf("first").forGetter(Parents::first),
+						net.minecraft.core.UUIDUtil.CODEC.fieldOf("second").forGetter(Parents::second),
+						CarriedGenes.CODEC.fieldOf("first_genes").forGetter(Parents::firstGenes),
+						CarriedGenes.CODEC.fieldOf("second_genes").forGetter(Parents::secondGenes)
+				).apply(instance, Parents::new));
+
+		public Parents(java.util.UUID first, java.util.UUID second) {
+			this(first, second, null, null);
+		}
+
+		/**
+		 * Returns the parents of an egg: their ids and their genes now.
+		 */
+		public static Parents ofEgg(Mob first, Mob second) {
+			return new Parents(first.getUUID(), second.getUUID(),
+					first.getAttachedOrElse(ModAttachments.GENES, CarriedGenes.NONE),
+					second.getAttachedOrElse(ModAttachments.GENES, CarriedGenes.NONE));
+		}
 	}
 
 	/**
@@ -59,6 +80,12 @@ public final class Breeding {
 		Pedigree.onBorn(baby, level, parents.first(), parents.second());
 		CarriedGenes first = genesOf(level.getEntity(parents.first()));
 		CarriedGenes second = genesOf(level.getEntity(parents.second()));
+		if (first == null) {
+			first = parents.firstGenes();
+		}
+		if (second == null) {
+			second = parents.secondGenes();
+		}
 		if (first == null || second == null) {
 			return false;
 		}

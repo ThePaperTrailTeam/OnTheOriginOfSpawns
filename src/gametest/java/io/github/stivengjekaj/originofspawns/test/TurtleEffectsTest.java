@@ -53,4 +53,54 @@ public class TurtleEffectsTest {
 			helper.succeedWhen(() -> helper.assertTrue(scutes.getAsInt() > 0, "a scute in water"));
 		});
 	}
+
+	/**
+	 * Lays a nest of 4 eggs that are ready to hatch on sand at the place, with the parents.
+	 */
+	static BlockPos nest(GameTestHelper helper, BlockPos pos, io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents parents,
+			boolean guarded, float hatchRate) {
+		helper.setBlock(pos.below(), Blocks.SAND);
+		helper.setBlock(pos, Blocks.TURTLE_EGG.defaultBlockState()
+				.setValue(net.minecraft.world.level.block.TurtleEggBlock.EGGS, 4)
+				.setValue(net.minecraft.world.level.block.TurtleEggBlock.HATCH, 2));
+		BlockPos absolute = helper.absolutePos(pos);
+		io.github.stivengjekaj.originofspawns.evolution.EggNests.get(helper.getLevel().getServer())
+				.put(helper.getLevel(), absolute, parents, guarded, hatchRate);
+		return absolute;
+	}
+
+	/**
+	 * Runs random ticks on the egg block at the place until it hatches.
+	 */
+	static void hatch(GameTestHelper helper, BlockPos absolute) {
+		var level = helper.getLevel();
+		for (int i = 0; i < 200000 && level.getBlockState(absolute).is(Blocks.TURTLE_EGG); i++) {
+			level.getBlockState(absolute).randomTick(level, absolute, level.getRandom());
+		}
+		helper.assertFalse(level.getBlockState(absolute).is(Blocks.TURTLE_EGG), "the eggs hatch");
+	}
+
+	@GameTest
+	public void hatchlingsTakeTheGenesOfTheParentsOfTheirNest(GameTestHelper helper) {
+		var gene = net.minecraft.resources.Identifier.fromNamespaceAndPath("originofspawns_test", "test_turtle_shed");
+		var genes = new io.github.stivengjekaj.originofspawns.evolution.CarriedGenes(java.util.List.of(gene),
+				io.github.stivengjekaj.originofspawns.evolution.FamilyResult.NEUTRAL);
+		var parents = new io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents(java.util.UUID.randomUUID(),
+				java.util.UUID.randomUUID(), genes, genes);
+		BlockPos absolute = nest(helper, new BlockPos(3, 1, 3), parents, false, 1.0F);
+		hatch(helper, absolute);
+		var babies = helper.getLevel().getEntitiesOfClass(Turtle.class, new net.minecraft.world.phys.AABB(absolute).inflate(2.0));
+		helper.assertValueEqual(babies.size(), 4, "4 hatchlings");
+		long withGene = babies.stream().filter(baby -> baby.getAttachedOrElse(
+				io.github.stivengjekaj.originofspawns.registry.ModAttachments.GENES,
+				io.github.stivengjekaj.originofspawns.evolution.CarriedGenes.NONE).genes().contains(gene)).count();
+		helper.assertTrue(withGene >= 2, "the hatchlings take the gene of the parents: " + withGene);
+		helper.assertTrue(babies.stream().allMatch(baby -> baby.getAttached(
+				io.github.stivengjekaj.originofspawns.registry.ModAttachments.PEDIGREE) != null
+				&& baby.getAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.PEDIGREE).first()
+						.equals(java.util.Optional.of(parents.first()))), "each hatchling has the parents of the nest");
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.EggNests.get(helper.getLevel().getServer())
+				.find(helper.getLevel(), absolute).isEmpty(), "the nest is gone");
+		helper.succeed();
+	}
 }
