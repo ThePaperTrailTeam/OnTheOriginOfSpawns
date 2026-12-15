@@ -537,7 +537,8 @@ public sealed interface GeneEffect {
 			Map.entry("nest_guard", NestGuard.CODEC),
 			Map.entry("nest_time", NestTime.CODEC),
 			Map.entry("hatch_rate", HatchRate.CODEC),
-			Map.entry("grow_drops", GrowDrops.CODEC)
+			Map.entry("grow_drops", GrowDrops.CODEC),
+			Map.entry("water_graze", WaterGraze.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9412,6 +9413,22 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "grow_drops";
+		}
+	}
+
+	/**
+	 * While the mob is in water and hurt, it eats from seagrass or kelp in 2 blocks and heals the amount, one time in each
+	 * interval. It does not break the plant. Kelp Grazer of the turtle design: 2 health each 5 seconds.
+	 */
+	record WaterGraze(float amount, float intervalSeconds) implements GeneEffect {
+		public static final MapCodec<WaterGraze> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 100.0F).fieldOf("amount").forGetter(WaterGraze::amount),
+				Codec.floatRange(0.5F, 600.0F).optionalFieldOf("interval_seconds", 5.0F).forGetter(WaterGraze::intervalSeconds)
+		).apply(instance, WaterGraze::new));
+
+		@Override
+		public String type() {
+			return "water_graze";
 		}
 	}
 }

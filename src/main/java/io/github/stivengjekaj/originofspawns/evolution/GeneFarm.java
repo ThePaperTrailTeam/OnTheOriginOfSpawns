@@ -248,6 +248,10 @@ public final class GeneFarm {
 					.ifPresent(dig -> digIn(mob, level, dig));
 		}
 		if (mob.tickCount % 20 == 0) {
+			GeneEffects.of(mob).filter(GeneEffect.WaterGraze.class::isInstance).map(GeneEffect.WaterGraze.class::cast)
+					.findFirst().ifPresent(graze -> waterGraze(mob, level, graze));
+		}
+		if (mob.tickCount % 20 == 0) {
 			GeneEffects.of(mob).filter(GeneEffect.Conspicuous.class::isInstance).map(GeneEffect.Conspicuous.class::cast)
 					.forEach(conspicuous -> conspicuous(mob, level, conspicuous));
 		}
@@ -1855,5 +1859,31 @@ public final class GeneFarm {
 			}
 		}
 		return count;
+	}
+
+	/**
+	 * Lets a hurt mob in water eat from seagrass or kelp in 2 blocks and heal, one time in each interval.
+	 *
+	 * @return true if the mob ate now
+	 */
+	public static boolean waterGraze(Mob mob, ServerLevel level, GeneEffect.WaterGraze graze) {
+		long now = level.getGameTime();
+		Long last = mob.getAttached(ModAttachments.GRAZED_AT);
+		if (!mob.isInWater() || mob.getHealth() >= mob.getMaxHealth()
+				|| last != null && now - last < graze.intervalSeconds() * 20.0F) {
+			return false;
+		}
+		for (net.minecraft.core.BlockPos pos : net.minecraft.core.BlockPos.betweenClosed(
+				mob.blockPosition().offset(-2, -2, -2), mob.blockPosition().offset(2, 2, 2))) {
+			var state = level.getBlockState(pos);
+			if (state.is(net.minecraft.world.level.block.Blocks.SEAGRASS) || state.is(net.minecraft.world.level.block.Blocks.TALL_SEAGRASS)
+					|| state.is(net.minecraft.world.level.block.Blocks.KELP) || state.is(net.minecraft.world.level.block.Blocks.KELP_PLANT)) {
+				mob.heal(graze.amount());
+				mob.setAttached(ModAttachments.GRAZED_AT, now);
+				level.levelEvent(2001, pos, net.minecraft.world.level.block.Block.getId(state));
+				return true;
+			}
+		}
+		return false;
 	}
 }

@@ -161,4 +161,21 @@ public class TurtleEffectsTest {
 		helper.assertTrue(!slow.isEmpty(), "a hatchling with the gene needs two times as long to grow up");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aKelpGrazerHealsFromSeagrassInWater(GameTestHelper helper) {
+		var level = helper.getLevel();
+		helper.setBlock(new BlockPos(3, 1, 3), Blocks.WATER);
+		helper.setBlock(new BlockPos(4, 1, 3), Blocks.SEAGRASS);
+		Turtle turtle = turtle(helper, new BlockPos(3, 1, 3), "test_turtle_grazer");
+		turtle.setHealth(10.0F);
+		var graze = new GeneEffect.WaterGraze(2.0F, 5.0F);
+		helper.succeedWhen(() -> {
+			helper.assertTrue(turtle.isInWater(), "the turtle is in water");
+			helper.assertTrue(GeneFarm.waterGraze(turtle, level, graze) || turtle.getHealth() == 12.0F, "it eats");
+			helper.assertValueEqual(turtle.getHealth(), 12.0F, "it heals 2 health");
+			helper.assertFalse(GeneFarm.waterGraze(turtle, level, graze), "not again in 5 seconds");
+			helper.assertTrue(helper.getBlockState(new BlockPos(4, 1, 3)).is(Blocks.SEAGRASS), "the seagrass stays");
+		});
+	}
 }

@@ -660,6 +660,11 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("egg_parents"),
 					io.github.stivengjekaj.originofspawns.evolution.Breeding.Parents.CODEC);
 
+	/**
+	 * The game time of the last water graze of a mob. The game does not save it.
+	 */
+	public static final AttachmentType<Long> GRAZED_AT = AttachmentRegistry.create(OriginOfSpawns.id("grazed_at"));
+
 	private ModAttachments() {
 	}
 
