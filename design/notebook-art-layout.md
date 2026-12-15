@@ -59,3 +59,18 @@ The values below have their origin at the top left corner of the book.
   The open tab is 28 pixels wide, so it goes 10 pixels past the book.
   Draw the label of a tab on the part over the page.
 - The engine can change these places. The parts do not depend on them.
+
+## Chapter titles
+
+- The title of a chapter sits on its own line under the ribbon row. It is
+  never next to the ribbons.
+- The open ribbon ends at y = 36. The title line starts at y = 38, at the
+  left edge of the left content area (x = 18).
+- The title has the full width of the left content area: 152 pixels. A
+  title never gets cut. A title that is wider than 152 pixels wraps to a
+  second line.
+- The rest of the left page starts on the line under the title. A page
+  Row 0 of a left page grid is this title line. When a left page has
+  more rows than fit, the blank rows go first, then the pencil note gets
+  fewer lines.
+- The right page has no ribbons over it. Its rows do not move.
