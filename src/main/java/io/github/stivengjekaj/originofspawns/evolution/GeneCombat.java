@@ -306,6 +306,9 @@ public final class GeneCombat {
 			case NOT_FITS_COLOR -> !fitsColor(entity);
 			case IN_PLANT -> inPlant(entity);
 			case NOT_DESERT -> !test(entity, When.DESERT, groupRadius);
+			case IN_BERRY_BUSH -> entity.level().getBlockState(entity.blockPosition())
+					.is(net.minecraft.world.level.block.Blocks.SWEET_BERRY_BUSH);
+			case SLEEPING -> entity.isSleeping();
 			case DESERT -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.world.level.biome.Biomes.DESERT)
 					|| entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_BADLANDS);
 			case FOREST -> entity.level().getBiome(entity.blockPosition()).is(net.minecraft.tags.BiomeTags.IS_FOREST)
@@ -873,13 +876,14 @@ public final class GeneCombat {
 						// Only the first hit after a teleport counts.
 						attacker.removeAttached(ModAttachments.TELEPORT_TIME);
 					}
-					case GeneEffect.FirstStrike first when NeutralMobs.isFoe(attacker, victim) -> {
+					case GeneEffect.FirstStrike first when (first.anyTarget() || NeutralMobs.isFoe(attacker, victim))
+							&& test(attacker, first.when()) -> {
 						long now = attacker.level().getGameTime();
 						java.util.Map<java.util.UUID, Long> strikes = new java.util.HashMap<>(
 								attacker.getAttachedOrElse(ModAttachments.STRIKE_TIMES, java.util.Map.of()));
 						Long last = strikes.put(victim.getUUID(), now);
 						if (last == null || now - last > Math.round(first.resetSeconds() * 20.0F)) {
-							result *= first.multiplier();
+							result = (result + first.extra()) * first.multiplier();
 						}
 						attacker.setAttached(ModAttachments.STRIKE_TIMES, strikes);
 					}

@@ -1016,7 +1016,15 @@ public sealed interface GeneEffect {
 		/**
 		 * The mob is not in a desert or a badlands biome. This is the opposite of {@code desert}.
 		 */
-		NOT_DESERT;
+		NOT_DESERT,
+		/**
+		 * The mob stands in a sweet berry bush.
+		 */
+		IN_BERRY_BUSH,
+		/**
+		 * The mob sleeps, as a fox in the day.
+		 */
+		SLEEPING;
 
 		public static final Codec<When> CODEC = StringRepresentable.fromEnum(When::values);
 
@@ -3132,13 +3140,18 @@ public sealed interface GeneEffect {
 	}
 
 	/**
-	 * The first hit of the mob on a player does more damage. A hit counts as the first again when the mob did not hit
-	 * that player for the reset seconds.
+	 * The first hit of the mob on a player does more damage: the damage plus the extra, times the multiplier. A hit counts
+	 * as the first again when the mob did not hit that player for the reset seconds. With {@code any_target}, the first
+	 * hit on any target counts. The state must be true. Moon Trot of the fox design: 3 extra on any target at night.
 	 */
-	record FirstStrike(float multiplier, float resetSeconds) implements GeneEffect {
+	record FirstStrike(float multiplier, float resetSeconds, float extra, boolean anyTarget, When when)
+			implements GeneEffect {
 		public static final MapCodec<FirstStrike> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(FirstStrike::multiplier),
-				Codec.floatRange(0.05F, 3600.0F).optionalFieldOf("reset_seconds", 10.0F).forGetter(FirstStrike::resetSeconds)
+				Codec.floatRange(0.0F, 10.0F).optionalFieldOf("multiplier", 1.0F).forGetter(FirstStrike::multiplier),
+				Codec.floatRange(0.05F, 3600.0F).optionalFieldOf("reset_seconds", 10.0F).forGetter(FirstStrike::resetSeconds),
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("extra", 0.0F).forGetter(FirstStrike::extra),
+				Codec.BOOL.optionalFieldOf("any_target", false).forGetter(FirstStrike::anyTarget),
+				When.CODEC.optionalFieldOf("when", When.ALWAYS).forGetter(FirstStrike::when)
 		).apply(instance, FirstStrike::new));
 
 		@Override
