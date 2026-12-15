@@ -82,6 +82,7 @@ public final class PlayerActivities {
 				record(player, PlayerActivity.TRAVEL, step, false);
 			}
 		}
+		io.github.stivengjekaj.originofspawns.evolution.GeneBoss.snareTick(player);
 		if (player.tickCount % 20 == 0) {
 			PlayerEffects.refreshAttributes(player);
 			everySecond(player, PlayerEvolution.of(player));

@@ -283,6 +283,7 @@ public final class GeneFarm {
 			GeneVillager.everySecond(mob, level);
 			GeneTrader.everySecond(mob, level);
 			GeneWild.everySecond(mob, level);
+			GeneBoss.everySecond(mob, level);
 			for (GeneEffect effect : GeneEffects.of(mob).toList()) {
 				if (effect instanceof GeneEffect.RiderEffect rider && GeneCombat.test(mob, rider.when())) {
 					for (net.minecraft.world.entity.Entity passenger : mob.getPassengers()) {

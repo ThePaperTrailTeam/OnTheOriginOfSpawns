@@ -915,6 +915,7 @@ public final class GeneCombat {
 		if (victim instanceof net.minecraft.server.level.ServerPlayer player) {
 			result = GeneWild.shoulderDamage(player, source, result);
 		}
+		result = GeneBoss.allyShield(victim, result);
 		List<GeneEffect> victimEffects = GeneEffects.of(victim).toList();
 		for (GeneEffect effect : victimEffects) {
 			switch (effect) {
@@ -1614,6 +1615,7 @@ public final class GeneCombat {
 			GeneShulkers.teleportOnHurt(wounded, woundedLevel);
 			GeneSilverfish.hideWhenWounded(wounded, woundedLevel);
 			GeneWild.onHurt(wounded, source);
+			GeneBoss.callAtHealth(wounded, woundedLevel, source);
 		}
 		if (entity instanceof Mob wounded) {
 			for (GeneEffect effect : GeneEffects.of(wounded).toList()) {

@@ -633,6 +633,13 @@ public final class ModAttachments {
 			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
 
 	/**
+	 * The game time when the bubble snare of a boss lets the entity go, and whether a boss has called its allies.
+	 */
+	public static final AttachmentType<Long> SNARED_UNTIL = AttachmentRegistry.create(OriginOfSpawns.id("snared_until"));
+	public static final AttachmentType<Boolean> HEALTH_CALLED =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("health_called"), com.mojang.serialization.Codec.BOOL);
+
+	/**
 	 * The jukebox that a mob flies to, and the game time when it stops.
 	 */
 	public static final AttachmentType<net.minecraft.core.BlockPos> JUKEBOX_TARGET =

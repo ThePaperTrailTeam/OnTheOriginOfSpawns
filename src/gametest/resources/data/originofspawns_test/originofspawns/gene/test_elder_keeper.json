@@ -1,0 +1,14 @@
+{
+	"species": "minecraft:elder_guardian",
+	"counters": "originofspawns:melee",
+	"family": "originofspawns_test:test",
+	"mutation_rate": 0,
+	"gains": [
+		{ "type": "curse", "interval_seconds": 40, "radius": 80, "effect": "minecraft:weakness", "seconds": 60 },
+		{ "type": "spike_reach", "radius": 2 },
+		{ "type": "spike_volley", "count": 5, "damage": 3, "interval_seconds": 8, "range": 12 },
+		{ "type": "bubble_snare", "interval_seconds": 15, "seconds": 3 },
+		{ "type": "ally_shield", "mobs": "minecraft:guardian", "multiplier": 0.7, "radius": 16 },
+		{ "type": "call_at_health", "threshold": 0.5, "count": 3, "mob": "minecraft:guardian" }
+	]
+}

@@ -655,7 +655,13 @@ public sealed interface GeneEffect {
 			Map.entry("note_range", NoteRange.CODEC),
 			Map.entry("heal_interval", HealInterval.CODEC),
 			Map.entry("evade", Evade.CODEC),
-			Map.entry("escape_flight", EscapeFlight.CODEC)
+			Map.entry("escape_flight", EscapeFlight.CODEC),
+			Map.entry("curse", Curse.CODEC),
+			Map.entry("spike_reach", SpikeReach.CODEC),
+			Map.entry("spike_volley", SpikeVolley.CODEC),
+			Map.entry("bubble_snare", BubbleSnare.CODEC),
+			Map.entry("ally_shield", AllyShield.CODEC),
+			Map.entry("call_at_health", CallAtHealth.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -11653,6 +11659,111 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "escape_flight";
+		}
+	}
+
+	/**
+	 * Changes the curse of an elder guardian: it comes each interval, it reaches the radius, and it can add a status
+	 * effect for the seconds. The shortest interval and the largest radius count. Values from the elder guardian
+	 * design: Cursekeepers 55, 50, and 40. Wide Curse 40 and 80. Deep Curse Weakness for 60 seconds.
+	 */
+	record Curse(float intervalSeconds, float radius, Optional<Holder<MobEffect>> effect, float seconds)
+			implements GeneEffect {
+		public static final MapCodec<Curse> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("interval_seconds", 0.0F).forGetter(Curse::intervalSeconds),
+				Codec.floatRange(0.0F, 256.0F).optionalFieldOf("radius", 0.0F).forGetter(Curse::radius),
+				MobEffect.CODEC.optionalFieldOf("effect").forGetter(Curse::effect),
+				Codec.floatRange(0.0F, 600.0F).optionalFieldOf("seconds", 60.0F).forGetter(Curse::seconds)
+		).apply(instance, Curse::new));
+
+		@Override
+		public String type() {
+			return "curse";
+		}
+	}
+
+	/**
+	 * Each second, the spikes of a guardian hurt the players in the radius, with the damage of the spikes. Values from
+	 * the elder guardian design: Long Spines 2.
+	 */
+	record SpikeReach(float radius) implements GeneEffect {
+		public static final MapCodec<SpikeReach> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.5F, 8.0F).fieldOf("radius").forGetter(SpikeReach::radius)
+		).apply(instance, SpikeReach::new));
+
+		@Override
+		public String type() {
+			return "spike_reach";
+		}
+	}
+
+	/**
+	 * When a player is in the range, the mob shoots this many spikes at the player each interval, each with the
+	 * damage. Values from the elder guardian design: Spine Volley 5 spikes, 3 damage, 8 seconds, 12 blocks.
+	 */
+	record SpikeVolley(int count, float damage, float intervalSeconds, float range) implements GeneEffect {
+		public static final MapCodec<SpikeVolley> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.intRange(1, 16).optionalFieldOf("count", 5).forGetter(SpikeVolley::count),
+				Codec.floatRange(0.0F, 100.0F).optionalFieldOf("damage", 3.0F).forGetter(SpikeVolley::damage),
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 8.0F).forGetter(SpikeVolley::intervalSeconds),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("range", 12.0F).forGetter(SpikeVolley::range)
+		).apply(instance, SpikeVolley::new));
+
+		@Override
+		public String type() {
+			return "spike_volley";
+		}
+	}
+
+	/**
+	 * Each interval, a column of bubbles pulls the target of the mob down for the seconds, while the target is in
+	 * water. Values from the elder guardian design: Bubble Snare 15 and 3.
+	 */
+	record BubbleSnare(float intervalSeconds, float seconds) implements GeneEffect {
+		public static final MapCodec<BubbleSnare> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 600.0F).optionalFieldOf("interval_seconds", 15.0F).forGetter(BubbleSnare::intervalSeconds),
+				Codec.floatRange(0.5F, 60.0F).optionalFieldOf("seconds", 3.0F).forGetter(BubbleSnare::seconds)
+		).apply(instance, BubbleSnare::new));
+
+		@Override
+		public String type() {
+			return "bubble_snare";
+		}
+	}
+
+	/**
+	 * The mobs of the list in the radius take this many times the damage. Values from the elder guardian design:
+	 * Monumentkeepers 0.85, 0.8, and 0.7 for guardians in 16 blocks.
+	 */
+	record AllyShield(HolderSet<EntityType<?>> mobs, float multiplier, float radius) implements GeneEffect {
+		public static final MapCodec<AllyShield> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				RegistryCodecs.holderSet(Registries.ENTITY_TYPE).fieldOf("mobs").forGetter(AllyShield::mobs),
+				Codec.floatRange(0.0F, 10.0F).fieldOf("multiplier").forGetter(AllyShield::multiplier),
+				Codec.floatRange(1.0F, 64.0F).optionalFieldOf("radius", 16.0F).forGetter(AllyShield::radius)
+		).apply(instance, AllyShield::new));
+
+		@Override
+		public String type() {
+			return "ally_shield";
+		}
+	}
+
+	/**
+	 * One time, when the health of the mob falls under the threshold, it calls this many mobs of the type to its side.
+	 * The mobs in 32 blocks come first, and new ones spawn for the rest. Values from the elder guardian design: Monument
+	 * Call 0.5 and 3 guardians.
+	 */
+	record CallAtHealth(float threshold, int count, Holder<EntityType<?>> mob) implements GeneEffect {
+		public static final MapCodec<CallAtHealth> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).optionalFieldOf("threshold", 0.5F).forGetter(CallAtHealth::threshold),
+				Codec.intRange(1, 16).optionalFieldOf("count", 3).forGetter(CallAtHealth::count),
+				net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.holderByNameCodec().fieldOf("mob")
+						.forGetter(CallAtHealth::mob)
+		).apply(instance, CallAtHealth::new));
+
+		@Override
+		public String type() {
+			return "call_at_health";
 		}
 	}
 }
