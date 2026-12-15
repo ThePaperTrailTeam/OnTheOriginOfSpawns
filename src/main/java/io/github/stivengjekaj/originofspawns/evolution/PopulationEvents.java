@@ -113,6 +113,12 @@ public final class PopulationEvents extends SavedData {
 	public static final float MAX_SELECTION = 3.0F;
 	/** The most that the events multiply mutation. */
 	public static final float MAX_MUTATION = 4.0F;
+	/** The selection multiplier in a bottleneck. */
+	public static final float BOTTLENECK_SELECTION = 2.0F;
+	/** The selection multiplier in a radiating category. */
+	public static final float RADIATION_SELECTION = 2.0F;
+	/** The mutation multiplier in a radiating category. */
+	public static final float RADIATION_MUTATION = 3.0F;
 
 	private final List<Timer> bottlenecks = new ArrayList<>();
 	private final Map<BiomeCategory, Long> radiations = new EnumMap<>(BiomeCategory.class);
@@ -369,10 +375,10 @@ public final class PopulationEvents extends SavedData {
 	public float selectionMultiplier(PoolRef pool, long day) {
 		float result = 1.0F;
 		if (bottleneck(pool, day).isPresent()) {
-			result *= 2.0F;
+			result *= BOTTLENECK_SELECTION;
 		}
 		if (radiating(pool.category(), day)) {
-			result *= 2.0F;
+			result *= RADIATION_SELECTION;
 		}
 		return Math.min(result, MAX_SELECTION);
 	}
@@ -387,7 +393,7 @@ public final class PopulationEvents extends SavedData {
 			result = 0.0F;
 		}
 		if (radiating(pool.category(), day)) {
-			result *= 3.0F;
+			result *= RADIATION_MUTATION;
 		}
 		return Math.min(result, MAX_MUTATION);
 	}

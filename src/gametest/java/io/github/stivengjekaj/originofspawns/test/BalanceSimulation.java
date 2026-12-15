@@ -147,8 +147,18 @@ final class BalanceSimulation {
 	float decayScale = 1.0F;
 	/** The day of a forced mass extinction in the category of a run, or -1 for none. */
 	int massExtinctionDay = -1;
+	/** The days of a radiation after a mass extinction. A sweep of the report can change it. */
+	long radiationDays = io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.RADIATION_DAYS;
+	/** The selection multiplier in a radiation, at most the cap of the events. */
+	float radiationSelection = Math.min(io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.RADIATION_SELECTION,
+			io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.MAX_SELECTION);
+	/** The mutation multiplier in a radiation, at most the cap of the events. */
+	float radiationMutation = Math.min(io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.RADIATION_MUTATION,
+			io.github.stivengjekaj.originofspawns.evolution.PopulationEvents.MAX_MUTATION);
 	/** The first day after the forced mass extinction on which a family reaches tier 3 again, or -1. */
 	int recoveredDay = -1;
+	/** The first day before the mass extinction on which a family reaches tier 3, or -1. */
+	int beforeDay = -1;
 
 	private final ServerLevel level;
 	private final ServerPlayer player;
@@ -257,10 +267,14 @@ final class BalanceSimulation {
 		int[] trendDays = new int[RISES.length];
 
 		recoveredDay = -1;
+		beforeDay = -1;
 		float baseSpeed = speed;
 		for (int day = 1; day <= DAYS; day++) {
-			boolean radiating = massExtinctionDay > 0 && day > massExtinctionDay
-					&& day <= massExtinctionDay + io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.RADIATION_DAYS;
+			boolean radiating = massExtinctionDay > 0 && day > massExtinctionDay && day <= massExtinctionDay + radiationDays;
+			if (massExtinctionDay > 0 && day > massExtinctionDay + radiationDays && recoveredDay > 0) {
+				// The mass run asks only for the day of the recovery.
+				break;
+			}
 			if (day == massExtinctionDay) {
 				// The pool goes back to its base genes: no gene at all, as at day 0 of the world.
 				for (var entry : speciesGenes) {
@@ -268,8 +282,8 @@ final class BalanceSimulation {
 				}
 				tierDays.values().forEach(days -> java.util.Arrays.fill(days, -1));
 			}
-			speed = baseSpeed * (radiating ? 2.0F : 1.0F);
-			float mutation = radiating ? 3.0F : 1.0F;
+			speed = baseSpeed * (radiating ? radiationSelection : 1.0F);
+			float mutation = radiating ? radiationMutation : 1.0F;
 			Extinction.comeBack(level.getServer(), extinctions, pools, events, day);
 			for (int kill = 0; kill < killsPerDay; kill++) {
 				Extinction.Result result = Extinction.count(level.getServer(), extinctions, events, pools, key, day);
@@ -363,6 +377,9 @@ final class BalanceSimulation {
 						days[tier] = day;
 						if (tier == 2 && massExtinctionDay > 0 && day > massExtinctionDay && recoveredDay < 0) {
 							recoveredDay = day;
+						}
+						if (tier == 2 && massExtinctionDay > 0 && day < massExtinctionDay && beforeDay < 0) {
+							beforeDay = day;
 						}
 					}
 				}
@@ -591,14 +608,15 @@ final class BalanceSimulation {
 	 * The result of a run with a forced mass extinction on day 50.
 	 *
 	 * @param recoveredDay the first day after the mass extinction on which a family reaches tier 3 again, or -1
+	 * @param lastDay the last day of the radiation
+	 * @param beforeDay the first day before the mass extinction on which a family reaches tier 3, or -1
 	 */
-	record MassRun(EntityType<?> species, int recoveredDay) {
+	record MassRun(EntityType<?> species, int recoveredDay, long lastDay, int beforeDay) {
 		/**
-		 * Returns true when no family reaches tier 3 in the 10 days of the radiation.
+		 * Returns true when no family reaches tier 3 by the last day of the radiation.
 		 */
 		boolean fails() {
-			return recoveredDay < 0 || recoveredDay > MASS_EXTINCTION_DAY
-					+ io.github.stivengjekaj.originofspawns.evolution.MassExtinctions.RADIATION_DAYS;
+			return recoveredDay < 0 || recoveredDay > lastDay;
 		}
 	}
 
@@ -612,7 +630,7 @@ final class BalanceSimulation {
 		massExtinctionDay = MASS_EXTINCTION_DAY;
 		try {
 			run(type, category, profile, KILLS_PER_DAY, seed);
-			return new MassRun(type, recoveredDay);
+			return new MassRun(type, recoveredDay, MASS_EXTINCTION_DAY + radiationDays, beforeDay);
 		} finally {
 			massExtinctionDay = -1;
 		}

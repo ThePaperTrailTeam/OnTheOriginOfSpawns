@@ -107,9 +107,9 @@ public class BalanceTest {
 		var run = simulation.massRun(EntityTypes.ZOMBIE, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, 2L);
 		helper.assertTrue(run.recoveredDay() < 0 || run.recoveredDay() > BalanceSimulation.MASS_EXTINCTION_DAY,
 				"tier 3 comes back after the mass extinction: day " + run.recoveredDay());
-		helper.assertFalse(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, 60).fails(), "tier 3 on day 60 passes");
-		helper.assertTrue(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, 61).fails(), "tier 3 on day 61 fails");
-		helper.assertTrue(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, -1).fails(), "no tier 3 fails");
+		helper.assertFalse(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, 60, 60L, 30).fails(), "tier 3 on day 60 passes");
+		helper.assertTrue(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, 61, 60L, 30).fails(), "tier 3 on day 61 fails");
+		helper.assertTrue(new BalanceSimulation.MassRun(EntityTypes.ZOMBIE, -1, 60L, 30).fails(), "no tier 3 fails");
 		helper.succeed();
 	}
 
@@ -211,6 +211,105 @@ public class BalanceTest {
 			Files.writeString(dir.resolve("habitat.md"), out.toString());
 		} catch (java.io.IOException exception) {
 			throw new IllegalStateException("Cannot write the habitat report", exception);
+		}
+		helper.succeed();
+	}
+
+	/**
+	 * Runs a mass extinction for each species with genes, with the radiation settings in the environment variable
+	 * ORIGINOFSPAWNS_RADIATION, and writes build/balance/radiation.md. The variable lists settings as
+	 * "selection,mutation,days" with ";" between them, or "all" for the default sweep. Each species runs with
+	 * {@link #REPORT_SEEDS} seeds and a melee player in the temperate category.
+	 */
+	@GameTest(maxTicks = 1_000_000)
+	public void writeTheRadiationReport(GameTestHelper helper) {
+		String value = System.getenv("ORIGINOFSPAWNS_RADIATION");
+		if (value == null) {
+			helper.succeed();
+			return;
+		}
+		String settings = value.equals("all") ? "2,3,10;3,4,10;3,4,12;3,4,15;3,4,20" : value;
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		List<EntityType<?>> species = simulation.species();
+		StringBuilder out = new StringBuilder("# Radiation report\n\n");
+		out.append("A mass extinction strikes the temperate category of a run with a melee player on day ")
+				.append(BalanceSimulation.MASS_EXTINCTION_DAY).append(". A run passes when a family reaches tier 3 ")
+				.append("by the last day of the radiation. Each species runs with ").append(REPORT_SEEDS)
+				.append(" seeds. A cell gives the runs that pass, and the median day of tier 3 after the strike. ")
+				.append("A species is adapted when a family reaches tier 3 before the strike in most seeds. The last rows ")
+				.append("count the runs of all species, and the runs of the adapted species.\n\n");
+		List<String[]> columns = new ArrayList<>();
+		for (String setting : settings.split(";")) {
+			columns.add(setting.trim().split(","));
+		}
+		out.append("| Species | Adapted |");
+		columns.forEach(column -> out.append(" x").append(column[0]).append(" selection, x").append(column[1])
+				.append(" mutation, ").append(column[2]).append(" days |"));
+		out.append("\n|---|---|");
+		columns.forEach(column -> out.append("---|"));
+		out.append('\n');
+		int[] passed = new int[columns.size()];
+		int[] speciesPassed = new int[columns.size()];
+		int[] adaptedPassed = new int[columns.size()];
+		int adaptedSpecies = 0;
+		for (EntityType<?> type : species) {
+			int before = 0;
+			for (long seed = 1L; seed <= REPORT_SEEDS; seed++) {
+				if (simulation.massRun(type, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, seed).beforeDay() > 0) {
+					before++;
+				}
+			}
+			boolean adapted = before * 2 > REPORT_SEEDS;
+			if (adapted) {
+				adaptedSpecies++;
+			}
+			out.append("| ").append(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath()).append(" | ")
+					.append(adapted ? "yes" : "no").append(" |");
+			for (int c = 0; c < columns.size(); c++) {
+				String[] column = columns.get(c);
+				simulation.radiationSelection = Float.parseFloat(column[0]);
+				simulation.radiationMutation = Float.parseFloat(column[1]);
+				simulation.radiationDays = Long.parseLong(column[2]);
+				int pass = 0;
+				List<Integer> days = new ArrayList<>();
+				for (long seed = 1L; seed <= REPORT_SEEDS; seed++) {
+					var run = simulation.massRun(type, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, seed);
+					if (!run.fails()) {
+						pass++;
+					}
+					days.add(run.recoveredDay() < 0 ? Integer.MAX_VALUE : run.recoveredDay() - BalanceSimulation.MASS_EXTINCTION_DAY);
+				}
+				passed[c] += pass;
+				if (adapted) {
+					adaptedPassed[c] += pass;
+				}
+				if (pass * 2 > REPORT_SEEDS) {
+					speciesPassed[c]++;
+				}
+				days.sort(null);
+				int median = days.get(days.size() / 2);
+				out.append(' ').append(pass).append('/').append(REPORT_SEEDS).append(", ")
+						.append(median == Integer.MAX_VALUE ? "none" : "day " + median).append(" |");
+			}
+			out.append('\n');
+		}
+		out.append("| All runs | |");
+		for (int c = 0; c < columns.size(); c++) {
+			out.append(String.format(Locale.ROOT, " %.0f%% of runs, %d of %d species |",
+					100.0F * passed[c] / (species.size() * REPORT_SEEDS), speciesPassed[c], species.size()));
+		}
+		out.append("\n| Adapted runs | ").append(adaptedSpecies).append(" species |");
+		for (int c = 0; c < columns.size(); c++) {
+			out.append(String.format(Locale.ROOT, " %.0f%% of runs |",
+					100.0F * adaptedPassed[c] / Math.max(1, adaptedSpecies * REPORT_SEEDS)));
+		}
+		out.append('\n');
+		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
+		try {
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("radiation.md"), out.toString());
+		} catch (java.io.IOException exception) {
+			throw new IllegalStateException("Cannot write the radiation report", exception);
 		}
 		helper.succeed();
 	}
