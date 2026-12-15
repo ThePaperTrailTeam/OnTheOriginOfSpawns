@@ -163,4 +163,50 @@ public class GalapagosTest {
 				"the data pack has the Galapagos");
 		helper.succeed();
 	}
+
+	@GameTest(maxTicks = 400)
+	public void eachIsleGetsOneOrTwoFlocksOfFinches(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		BlockPos base = helper.absolutePos(new BlockPos(0, 0, 0)).offset(0, 0, 3000);
+		int sea = base.getY() + 30;
+		var ground = new GalapagosLayout.Ground() {
+			@Override
+			public int floor(int x, int z) {
+				return base.getY();
+			}
+
+			@Override
+			public boolean ocean(int x, int z) {
+				return true;
+			}
+		};
+		GalapagosLayout layout = GalapagosLayout.plan(RandomSource.create(5L), ChunkPos.containing(base), base.getX(),
+				base.getZ(), sea, ground, level.getStructureTemplateManager());
+		IslePiece rock = isles(layout).stream().filter(isle -> isle.kind() == IsleKind.ROCK).findFirst().orElseThrow();
+		BoundingBox box = rock.getBoundingBox();
+		for (int chunkX = box.minX() >> 4; chunkX <= box.maxX() >> 4; chunkX++) {
+			for (int chunkZ = box.minZ() >> 4; chunkZ <= box.maxZ() >> 4; chunkZ++) {
+				ChunkPos chunk = new ChunkPos(chunkX, chunkZ);
+				level.getChunk(chunkX, chunkZ);
+				rock.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+						new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(),
+								level.getMaxY(), chunk.getMaxBlockZ()), chunk, base);
+			}
+		}
+		var finches = level.getEntitiesOfClass(io.github.stivengjekaj.originofspawns.finch.Finch.class,
+				new net.minecraft.world.phys.AABB(box.minX(), box.minY(), box.minZ(), box.maxX() + 1, box.maxY() + 1, box.maxZ() + 1));
+		int flocks = rock.flocks().size();
+		try {
+			helper.assertTrue(flocks >= 1 && flocks <= 2, "1 or 2 flocks: " + flocks);
+			helper.assertTrue(finches.size() >= 3 * flocks && finches.size() <= 6 * flocks,
+					"3 to 6 finches in each flock: " + finches.size() + " in " + flocks);
+			BlockPos top = new BlockPos(rock.shape().centerX(), IslePiece.topY(sea, rock.shape().heightAt(rock.shape().centerX(),
+					rock.shape().centerZ())), rock.shape().centerZ());
+			helper.assertFalse(level.getBlockState(top).isAir(), "the top of the rock isle is ground");
+			helper.assertTrue(top.getY() >= sea + 6, "the rock isle stands high over the sea: " + (top.getY() - sea));
+		} finally {
+			finches.forEach(net.minecraft.world.entity.Entity::discard);
+		}
+		helper.succeed();
+	}
 }

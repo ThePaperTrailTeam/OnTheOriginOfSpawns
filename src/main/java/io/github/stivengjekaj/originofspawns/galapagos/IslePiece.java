@@ -142,6 +142,58 @@ public class IslePiece extends StructurePiece {
 				placePlant(level, pos, plant, topY(seaLevel, shape.heightAt(noise, plant.x(), plant.z())));
 			}
 		}
+		for (BlockPos flock : flocks()) {
+			if (chunkBB.isInside(flock.getX(), chunkBB.minY(), flock.getZ())) {
+				spawnFlock(level, flock, topY(seaLevel, shape.heightAt(noise, flock.getX(), flock.getZ())) + 1);
+			}
+		}
+	}
+
+	/**
+	 * Returns the places of the 1 or 2 flocks of finches that the isle gets when the world makes it.
+	 */
+	public List<BlockPos> flocks() {
+		RandomSource random = RandomSource.create(shape.seed() * 13L + 5L);
+		SimplexNoise noise = new SimplexNoise(RandomSource.create(shape.seed()));
+		List<BlockPos> places = new ArrayList<>();
+		int count = 1 + random.nextInt(2);
+		for (int attempt = 0; attempt < 40 && places.size() < count; attempt++) {
+			double angle = random.nextDouble() * Math.PI * 2.0;
+			double distance = random.nextDouble() * shape.radius() * 0.7;
+			int x = Mth.floor(shape.centerX() + Math.cos(angle) * distance);
+			int z = Mth.floor(shape.centerZ() + Math.sin(angle) * distance);
+			if (shape.heightAt(noise, x, z) > 1.5F) {
+				places.add(new BlockPos(x, 0, z));
+			}
+		}
+		return places;
+	}
+
+	/**
+	 * Puts a flock of 3 to 6 finches at the place. Their beaks come from the start table of the kind of isle, because
+	 * the live pool of the isle is not ready while the world makes the chunk.
+	 */
+	private void spawnFlock(WorldGenLevel level, BlockPos place, int y) {
+		RandomSource random = RandomSource.create(shape.seed() ^ place.asLong());
+		var shares = io.github.stivengjekaj.originofspawns.finch.BeakPools.start(shape.kind());
+		io.github.stivengjekaj.originofspawns.finch.Finch leader = null;
+		int size = 3 + random.nextInt(4);
+		for (int each = 0; each < size; each++) {
+			var finch = io.github.stivengjekaj.originofspawns.registry.ModEntities.FINCH.create(level.getLevel(),
+					net.minecraft.world.entity.EntitySpawnReason.STRUCTURE);
+			if (finch == null) {
+				return;
+			}
+			finch.snapTo(place.getX() + 0.5 + random.nextInt(3) - 1, y, place.getZ() + 0.5 + random.nextInt(3) - 1,
+					random.nextFloat() * 360.0F, 0.0F);
+			finch.setBeak(shares.pick(random));
+			finch.setColor(io.github.stivengjekaj.originofspawns.finch.FeatherColor.pick(random));
+			finch.setLeader(leader);
+			if (leader == null) {
+				leader = finch;
+			}
+			level.addFreshEntityWithPassengers(finch);
+		}
 	}
 
 	/**
