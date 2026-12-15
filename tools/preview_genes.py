@@ -3370,6 +3370,26 @@ for key, look in (("tropical_fish", "a:1:orange:white"), ("tropical_fish_a4", "a
     NOCULL.add(key)
 
 
+# The squid, from SquidModel: a body and eight arms round its base. The
+# glow squid has the same model, and it uses the squid genes.
+SQUID_FAMILIES = {
+    "murkers": ["dense_ink", "decoy_ink"], "pulsers": ["jet_pulse", "shore_jet"],
+    "gloomdwellers": ["deep_eyes", "pressure_skin"], "clingers": ["sucker_grip", "ink_lash"],
+    "chromatics": ["skin_flash", "dazzle_bands"],
+}
+SQUID_PIVOTS = {"body": (0, 8, 0)}
+SQUID_CUBES = [("body", (0, 0), (-6, -8, -6), (12, 16, 12), False)]
+for i in range(8):
+    angle = -i * math.pi / 4 + math.pi / 2
+    SQUID_PIVOTS["tentacle" + str(i)] = (math.cos(angle) * 5, 15, math.sin(angle) * 5, 0,
+                                         math.degrees(angle), 0)
+    SQUID_CUBES.append(("tentacle" + str(i), (48, 0), (-1, 0, -1), (2, 18, 2), False))
+for key in ("squid", "glow_squid"):
+    add_bred(key, "assets/minecraft/textures/entity/squid/" + key + ".png", SQUID_CUBES, SQUID_PIVOTS,
+             (16, 2, 32, 38), ((34, 40), (0, 17)), SQUID_FAMILIES, wild_extra(SQUID_FAMILIES),
+             [(-35, 15), (145, 20), (-90, 5)])
+
+
 def set_mob(species):
     """Set the look of the species for the bake and the cubes."""
     skeleton = species in ("skeleton", "stray", "bogged", "wither_skeleton", "parched")
