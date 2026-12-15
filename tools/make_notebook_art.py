@@ -424,7 +424,7 @@ FACE_LOOKS = {
 }
 
 # The species with genes that have no family file.
-EXTRA_SPECIES = ("finch donkey mule",)
+EXTRA_SPECIES = ("finch donkey mule mooshroom",)
 
 
 def species_ids():
