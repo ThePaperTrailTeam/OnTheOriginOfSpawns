@@ -34,6 +34,10 @@ public final class GeneFarm {
 		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.MOB_CONVERSION.register(
 				(previous, converted, params) -> keepGenes(previous, converted));
 		net.fabricmc.fabric.api.loot.v3.LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
+			if (context.hasParameter(LootContextParams.DAMAGE_SOURCE)
+					&& context.getOptional(LootContextParams.ATTACKING_ENTITY) instanceof Mob killer) {
+				keepKillDrop(killer, drops);
+			}
 			if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof Mob mob && mob.hasAttached(ModAttachments.GENES)) {
 				// A loot table can hold other loot tables, and the event fires for each of them. The genes act one time.
 				boolean death = context.hasParameter(LootContextParams.DAMAGE_SOURCE);
@@ -870,6 +874,7 @@ public final class GeneFarm {
 	 * Marks the eggs that the mob lays, as a gift of the game, with the hatch chance of its egg hatch effect.
 	 */
 	public static void giftDrops(Mob mob, List<ItemStack> drops) {
+		catGift(mob, drops);
 		GeneEffects.of(mob).filter(GeneEffect.EggHatch.class::isInstance).map(GeneEffect.EggHatch.class::cast)
 				.max(java.util.Comparator.comparingDouble(GeneEffect.EggHatch::chance)).ifPresent(hatch -> {
 					for (ItemStack stack : drops) {
@@ -1238,7 +1243,8 @@ public final class GeneFarm {
 	 */
 	static void ownerTick(Mob mob, ServerLevel level) {
 		List<GeneEffect> effects = GeneEffects.of(mob).filter(effect -> effect instanceof GeneEffect.OwnerRegen
-				|| effect instanceof GeneEffect.OwnerAura || effect instanceof GeneEffect.NightWander).toList();
+				|| effect instanceof GeneEffect.OwnerAura || effect instanceof GeneEffect.NightWander
+				|| effect instanceof GeneEffect.DailyGift).toList();
 		if (effects.isEmpty()) {
 			return;
 		}
@@ -1248,7 +1254,9 @@ public final class GeneFarm {
 		}
 		trackOwnerMove(mob, owner, level.getGameTime());
 		for (GeneEffect effect : effects) {
-			if (effect instanceof GeneEffect.OwnerRegen regen) {
+			if (effect instanceof GeneEffect.DailyGift) {
+				dailyGift(mob, owner, level, level.getOverworldClockTime());
+			} else if (effect instanceof GeneEffect.OwnerRegen regen) {
 				ownerRegen(mob, owner, regen, level.getGameTime());
 			} else if (effect instanceof GeneEffect.OwnerAura aura) {
 				ownerAura(mob, owner, level, aura);
@@ -1331,8 +1339,59 @@ public final class GeneFarm {
 	 * Gives the owner the wake effects of the cat, when the owner wakes up next to it.
 	 */
 	public static void onOwnerWakes(Mob cat, Player owner) {
+		cat.setAttached(ModAttachments.GIFT_DAY, cat.level() instanceof ServerLevel server
+				? server.getOverworldClockTime() / 24000L : 0L);
 		GeneEffects.of(cat).filter(GeneEffect.WakeEffect.class::isInstance).map(GeneEffect.WakeEffect.class::cast)
 				.forEach(wake -> owner.addEffect(new MobEffectInstance(wake.effect(), Math.round(wake.seconds() * 20.0F),
 						wake.amplifier())));
+	}
+
+	/**
+	 * Keeps one drop of a mob that the killer killed at night, for the next morning gift of a killer with the kill gift
+	 * effect.
+	 */
+	static void keepKillDrop(Mob killer, List<ItemStack> drops) {
+		if (drops.isEmpty() || !killer.level().isDarkOutside()
+				|| GeneEffects.of(killer).noneMatch(GeneEffect.KillGift.class::isInstance)) {
+			return;
+		}
+		killer.setAttached(ModAttachments.KILL_DROP, drops.get(killer.getRandom().nextInt(drops.size())).copyWithCount(1));
+	}
+
+	/**
+	 * Changes the morning gift of the mob: a kept kill drop comes first, then a rare gift with its chance.
+	 */
+	static void catGift(Mob mob, List<ItemStack> drops) {
+		ItemStack kept = mob.getAttached(ModAttachments.KILL_DROP);
+		if (kept != null && !kept.isEmpty() && GeneEffects.of(mob).anyMatch(GeneEffect.KillGift.class::isInstance)) {
+			mob.removeAttached(ModAttachments.KILL_DROP);
+			drops.clear();
+			drops.add(kept.copy());
+			return;
+		}
+		GeneEffects.of(mob).filter(GeneEffect.RareGift.class::isInstance).map(GeneEffect.RareGift.class::cast)
+				.max(java.util.Comparator.comparingDouble(GeneEffect.RareGift::chance)).ifPresent(rare -> {
+					if (mob.getRandom().nextFloat() < rare.chance()) {
+						drops.clear();
+						drops.add(new ItemStack(rare.items().get(mob.getRandom().nextInt(rare.items().size()))));
+					}
+				});
+	}
+
+	/**
+	 * Brings the morning gift of the mob to its owner at dawn, if the mob gave no gift this day.
+	 *
+	 * @return true if the mob brought a gift now
+	 */
+	public static boolean dailyGift(Mob mob, Player owner, ServerLevel level, long dayTime) {
+		long day = dayTime / 24000L;
+		if (dayTime % 24000L >= 1000L || mob.getAttachedOrElse(ModAttachments.GIFT_DAY, -1L) == day) {
+			return false;
+		}
+		mob.setAttached(ModAttachments.GIFT_DAY, day);
+		mob.dropFromGiftLootTable(level, net.minecraft.world.level.storage.loot.BuiltInLootTables.CAT_MORNING_GIFT,
+				(server, stack) -> server.addFreshEntity(new net.minecraft.world.entity.item.ItemEntity(server,
+						owner.getX(), owner.getY(), owner.getZ(), stack)));
+		return true;
 	}
 }

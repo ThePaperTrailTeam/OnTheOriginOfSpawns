@@ -512,7 +512,10 @@ public sealed interface GeneEffect {
 			Map.entry("owner_aura", OwnerAura.CODEC),
 			Map.entry("owner_teleport", OwnerTeleport.CODEC),
 			Map.entry("wake_effect", WakeEffect.CODEC),
-			Map.entry("night_wander", NightWander.CODEC)
+			Map.entry("night_wander", NightWander.CODEC),
+			Map.entry("rare_gift", RareGift.CODEC),
+			Map.entry("daily_gift", DailyGift.CODEC),
+			Map.entry("kill_gift", KillGift.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -8933,6 +8936,52 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "night_wander";
+		}
+	}
+
+	/**
+	 * The morning gift of the cat is a rare gift with the chance. A rare gift is one of the items, and the default items
+	 * are a phantom membrane and a rabbit foot. Values from the cat design:
+	 * 1. Gifters: 15, 25, and 40 percent.
+	 * 2. Rich Gift: 25 percent.
+	 */
+	record RareGift(float chance, List<net.minecraft.world.item.Item> items) implements GeneEffect {
+		public static final MapCodec<RareGift> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.0F, 1.0F).fieldOf("chance").forGetter(RareGift::chance),
+				net.minecraft.core.registries.BuiltInRegistries.ITEM.byNameCodec().listOf(1, 16)
+						.optionalFieldOf("items", List.of(net.minecraft.world.item.Items.PHANTOM_MEMBRANE,
+								net.minecraft.world.item.Items.RABBIT_FOOT)).forGetter(RareGift::items)
+		).apply(instance, RareGift::new));
+
+		@Override
+		public String type() {
+			return "rare_gift";
+		}
+	}
+
+	/**
+	 * The cat brings its morning gift to its owner at dawn, also when the owner did not sleep. The cat gives one gift each
+	 * day. Daily Gift of the cat design.
+	 */
+	record DailyGift() implements GeneEffect {
+		public static final MapCodec<DailyGift> CODEC = MapCodec.unit(new DailyGift());
+
+		@Override
+		public String type() {
+			return "daily_gift";
+		}
+	}
+
+	/**
+	 * When the mob kills a mob at night, it keeps one drop of that mob. Its next morning gift is that drop, in place of a
+	 * vanilla gift. Moonlit Gift of the cat design.
+	 */
+	record KillGift() implements GeneEffect {
+		public static final MapCodec<KillGift> CODEC = MapCodec.unit(new KillGift());
+
+		@Override
+		public String type() {
+			return "kill_gift";
 		}
 	}
 }

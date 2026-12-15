@@ -1,0 +1,11 @@
+{
+	"species": ["minecraft:cat", "minecraft:ocelot"],
+	"counters": "originofspawns_test:test_heat",
+	"family": "originofspawns_test:test",
+	"gains": [
+		{ "type": "rare_gift", "chance": 1.0 },
+		{ "type": "daily_gift" },
+		{ "type": "kill_gift" }
+	],
+	"mutation_rate": 0
+}

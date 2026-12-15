@@ -626,6 +626,18 @@ public final class ModAttachments {
 	public static final AttachmentType<Long> OWNER_HEAL_AT = AttachmentRegistry.create(OriginOfSpawns.id("owner_heal_at"));
 	public static final AttachmentType<Long> OWNER_AURA_AT = AttachmentRegistry.create(OriginOfSpawns.id("owner_aura_at"));
 
+	/**
+	 * The day of the last morning gift of a mob with the daily gift effect.
+	 */
+	public static final AttachmentType<Long> GIFT_DAY =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("gift_day"), com.mojang.serialization.Codec.LONG);
+
+	/**
+	 * The drop that a mob with the kill gift effect keeps for its next morning gift.
+	 */
+	public static final AttachmentType<net.minecraft.world.item.ItemStack> KILL_DROP =
+			AttachmentRegistry.createPersistent(OriginOfSpawns.id("kill_drop"), net.minecraft.world.item.ItemStack.CODEC);
+
 	private ModAttachments() {
 	}
 

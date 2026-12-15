@@ -100,4 +100,40 @@ public class CatEffectsTest {
 		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.owner(ocelot) == null, "a wild ocelot has no owner");
 		helper.succeed();
 	}
+
+	@GameTest
+	public void aGifterGivesARareGiftAKillDropAndADailyGift(GameTestHelper helper) {
+		var level = helper.getLevel();
+		var player = PlayerPerksTest.player(helper);
+		Cat cat = cat(helper, new BlockPos(3, 1, 3), "test_cat_gifter");
+		cat.tame(player);
+		java.util.List<net.minecraft.world.item.ItemStack> gifts = new java.util.ArrayList<>();
+		cat.dropFromGiftLootTable(level, net.minecraft.world.level.storage.loot.BuiltInLootTables.CAT_MORNING_GIFT,
+				(server, stack) -> gifts.add(stack));
+		helper.assertValueEqual(gifts.size(), 1, "one gift");
+		helper.assertTrue(gifts.get(0).is(net.minecraft.world.item.Items.PHANTOM_MEMBRANE)
+				|| gifts.get(0).is(net.minecraft.world.item.Items.RABBIT_FOOT), "a rare gift: " + gifts.get(0));
+		var chicken = MountEffectsTest.mob(helper, EntityTypes.CHICKEN, new BlockPos(3, 1, 5));
+		chicken.hurtServer(level, cat.damageSources().mobAttack(cat), 100.0F);
+		helper.assertValueEqual(cat.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.KILL_DROP),
+				level.isDarkOutside(), "the cat keeps a drop only at night");
+		cat.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.KILL_DROP,
+				new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.FEATHER));
+		gifts.clear();
+		cat.dropFromGiftLootTable(level, net.minecraft.world.level.storage.loot.BuiltInLootTables.CAT_MORNING_GIFT,
+				(server, stack) -> gifts.add(stack));
+		helper.assertTrue(gifts.size() == 1 && gifts.get(0).is(net.minecraft.world.item.Items.FEATHER), "the kept drop");
+		helper.assertFalse(cat.hasAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.KILL_DROP),
+				"the cat gives the kept drop one time");
+		long dawn = 24000L * 5L + 100L;
+		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.dailyGift(cat, player, level, dawn),
+				"a gift at dawn");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.dailyGift(cat, player, level, dawn + 200L),
+				"one gift each day");
+		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.dailyGift(cat, player, level,
+				24000L * 6L + 5000L), "no gift at noon");
+		helper.assertValueEqual(level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+				player.getBoundingBox().inflate(1.0)).size(), 1, "the gift lies at the owner");
+		helper.succeed();
+	}
 }
