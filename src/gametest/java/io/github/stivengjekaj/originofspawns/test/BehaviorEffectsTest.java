@@ -621,6 +621,9 @@ public class BehaviorEffectsTest {
 		salted.snapTo(helper.absoluteVec(Vec3.atBottomCenterOf(new BlockPos(1, 1, 1))), 0.0F, 0.0F);
 		helper.getLevel().addFreshEntity(salted);
 		var plain = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(4, 1, 4));
+		// A pool gene of the plain husk can stop the conversion too, so the plain husk has no genes.
+		HybridTest.clearGenes(helper.getLevel(), plain);
+		plain.setAttached(ModAttachments.GENES, new CarriedGenes(List.of()));
 		// A husk starts to convert after 600 ticks in water. The test starts the husks near that time.
 		salted.setInWaterTime(599);
 		plain.setInWaterTime(599);
