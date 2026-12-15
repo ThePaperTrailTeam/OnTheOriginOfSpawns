@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/lava_glide_0.png",
 				"tint": "#F08A2A"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/lava_glide_1.png",
+				"tint": "#F08A2A"
+			}
 		}
 	]
 }

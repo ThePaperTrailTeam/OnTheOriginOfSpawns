@@ -39,7 +39,7 @@ This script needs Pillow.
 import json
 import os
 
-from bred_marks import Box, Mark, noise100, put, write_species
+from bred_marks import Box, Mark, noise100, put, vary, write_species
 from make_husk_marks import MODEL_DIR
 
 REGION_MAP = "originofspawns:textures/region/strider.png"
@@ -83,11 +83,22 @@ def bristle(cols):
 # The Lavaskater genes.
 
 def lava_glide():
-    # Bright orange bands on the legs: two bright orange bands go round each
-    # leg.
+    # Glowing, uneven lava streaks on the legs: orange streaks cross rows 3
+    # and 4, and 8 and 9, of each leg. They break in places, they reach a
+    # row up or down here and there, and their glow is uneven.
     band = Mark(ORANGE, alpha=215)
-    put(band, legs((3, 4, 8, 9)))
-    return [band]
+    soft_band = Mark(ORANGE, alpha=120)
+    for rows in ((3, 4), (8, 9)):
+        for p in legs(rows):
+            n = noise100(*p, 2001)
+            if n < 75:
+                band.put(p)
+            elif n < 90:
+                soft_band.put(p)
+        for p in legs((rows[0] - 1, rows[1] + 1)):
+            if noise100(*p, 2002) < 20:
+                soft_band.put(p)
+    return [vary(band, 0.3, 2003), soft_band]
 
 
 def bank_step():
@@ -106,7 +117,7 @@ def trail_blazer():
     # From the side, the blaze shows on the front columns of the high rows
     # of the sides.
     put(stripe, [p for c in (0, 1) for r in range(1, 6) for p in flank(c, r)])
-    return [stripe]
+    return [vary(stripe, 0.3, 2001)]
 
 
 # The Emberblood genes.
@@ -125,10 +136,18 @@ def warm_core():
 
 
 def soul_warmth():
-    # Pale blue bands on the feet: the feet are pale blue, as soul fire.
+    # Pale blue feet, as from walking on soul sand: the low rows of each
+    # leg are pale blue, unevenly, and the blue thins out up the leg.
     blue = Mark("#7ACCD8", alpha=215)
-    put(blue, legs((14, 15)))
-    return [blue]
+    soft_blue = Mark("#7ACCD8", alpha=120)
+    for p in legs((15,)):
+        blue.put(p)
+    for p in legs((14,)):
+        (blue if noise100(*p, 2201) < 65 else soft_blue).put(p)
+    for p in legs((13,)):
+        if noise100(*p, 2202) < 30:
+            soft_blue.put(p)
+    return [vary(blue, 0.3, 2203), soft_blue]
 
 
 def lava_bath():
@@ -217,11 +236,14 @@ def fungus_rush():
 
 
 def rider_shelter():
-    # A dark band round the middle: rows 6 and 7 of the body are dark all
-    # round.
-    band = Mark(DARK, alpha=190)
-    put(band, BODY.cells(SIDES, rows=(6, 7)))
-    return [band]
+    # A band of darker, thick skin round the middle, where a rider sits:
+    # rows 6 and 7 of the sides are darker, with ragged edges that reach a
+    # row up or down in places, and an uneven dark.
+    band = Mark(DARK, alpha=185)
+    soft_band = Mark(DARK, alpha=105)
+    for p in BODY.cells(SIDES, rows=(6, 7)):
+        (band if noise100(*p, 2101) < 85 else soft_band).put(p)
+    return [vary(band, 0.3, 2102), soft_band]
 
 
 # The Raincloak genes.

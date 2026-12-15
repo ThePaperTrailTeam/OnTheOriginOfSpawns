@@ -7,6 +7,13 @@
 				"texture": "originofspawns:textures/gene_marks/soul_warmth_0.png",
 				"tint": "#7ACCD8"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/soul_warmth_1.png",
+				"tint": "#7ACCD8"
+			}
 		}
 	]
 }
