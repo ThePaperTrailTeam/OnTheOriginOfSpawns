@@ -196,7 +196,7 @@ public class CombatEffectsTest {
 	@GameTest
 	public void killedVillagerAlwaysTurns(GameTestHelper helper) {
 		Zombie zombie = zombieWith(helper, new BlockPos(1, 1, 1), "test_convert");
-		Villager villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(3, 1, 3));
+		Villager villager = VillagerEffectsTest.villager(helper, new BlockPos(3, 1, 3));
 		zombie.killedEntity(helper.getLevel(), villager, helper.getLevel().damageSources().mobAttack(zombie));
 		helper.assertTrue(!helper.getLevel().getEntitiesOfClass(ZombieVillager.class,
 				new AABB(villager.blockPosition()).inflate(2)).isEmpty(), "a zombie villager exists");

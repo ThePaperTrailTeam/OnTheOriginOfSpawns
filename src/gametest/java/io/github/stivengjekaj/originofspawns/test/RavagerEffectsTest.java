@@ -171,7 +171,7 @@ public class RavagerEffectsTest {
 	public void aSweepHornsHurtsTheVanillaTargetsNearTheTargetButNotTheRaiders(GameTestHelper helper) {
 		Ravager ravager = ravager(helper, new BlockPos(1, 1, 1), "test_sweep_horns");
 		var golem = MountEffectsTest.mob(helper, EntityTypes.IRON_GOLEM, new BlockPos(4, 1, 4));
-		var villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, new BlockPos(5, 1, 4));
+		var villager = VillagerEffectsTest.villager(helper, new BlockPos(5, 1, 4));
 		var pillager = MountEffectsTest.mob(helper, EntityTypes.PILLAGER, new BlockPos(4, 1, 5));
 		Pig pig = CreeperEffectsTest.pigAt(helper, new BlockPos(5, 1, 5));
 		io.github.stivengjekaj.originofspawns.evolution.GeneCombat.onHit(ravager, golem);

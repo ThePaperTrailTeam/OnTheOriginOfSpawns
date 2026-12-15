@@ -108,6 +108,10 @@ public class BossEffectsTest {
 		helper.assertValueEqual(GeneBoss.summonAtHealth(wither, level, level.damageSources().generic()), 3, "3 more at 25%");
 		helper.assertValueEqual(level.getEntitiesOfClass(WitherSkeleton.class, wither.getBoundingBox().inflate(8.0)).size(), 9,
 				"9 wither skeletons came");
+		// The wither commands the skeletons in 32 blocks each second, so it goes before other tests run near it.
+		level.getEntitiesOfClass(WitherSkeleton.class, wither.getBoundingBox().inflate(8.0)).forEach(WitherSkeleton::discard);
+		skeleton.discard();
+		wither.discard();
 		helper.succeed();
 	}
 
@@ -157,6 +161,8 @@ public class BossEffectsTest {
 		helper.assertTrue(GeneBoss.emergeNear(warden, level, cow, 2.0F), "it comes up near the cow");
 		helper.assertTrue(warden.distanceTo(cow) <= 4.0F, "it is near the cow");
 		helper.assertTrue(warden.hasPose(Pose.EMERGING), "it emerges");
+		// The Darkness of the warden reaches 40 blocks, so it goes before other tests run near it.
+		warden.discard();
 		helper.succeed();
 	}
 }
