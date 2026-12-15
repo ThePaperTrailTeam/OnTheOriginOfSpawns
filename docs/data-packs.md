@@ -265,6 +265,7 @@ The states for `when` are:
 | `playing_dead` | An axolotl plays dead |
 | `woke_from_play_dead` | An axolotl stopped to play dead in the last 10 seconds |
 | `lush_cave` | The mob is in a lush cave |
+| `on_lily_pad` | The mob sits on a lily pad |
 
 #### Hits
 
@@ -980,6 +981,16 @@ player).
 | `dry_rate` | `multiplier` | An axolotl out of water dries out this many times as slowly |
 | `pack_hunt` | `radius` | When the mob hurts a mob, the mobs of its species in the radius attack that mob |
 | `guard_players` | `radius` | When a mob hurts a player in the radius, the mob attacks that mob |
+| `tongue_reach` | `blocks` | The tongue of a frog reaches this many blocks farther than 1.75 |
+| `extra_prey` | `mobs`, `max_size` (`1`), `heal` (`0`) | A frog also eats the mobs, and slimes and magma cubes up to the size. Each one heals the amount. A medium slime gives 2 slimeballs, and a medium magma cube 2 froglights |
+| `prey_preference` | `prefer`, `avoid`, `radius` (`16`) | The mob does not target the mobs of `avoid` while a mob of `prefer` is in the radius |
+| `kill_drop_bonus` | `mobs`, `count`, `chance` (`1`) | When the mob kills one of the mobs, each drop comes the count more |
+| `ember_charge` | `mobs`, `hits`, `seconds` | After the mob kills one of the mobs, its next hits set the target on fire |
+| `croak_lure` | `radius` | Each 3 seconds, the small slimes and magma cubes in the radius move to the mob |
+
+A frog records the parents of its frogspawn. Each tadpole takes their genes,
+and `extra_eggs` adds tadpoles to the frogspawn. `calf_growth` also acts on a
+tadpole.
 
 A turtle egg block keeps the parents of its eggs. Each turtle that hatches
 from it takes the genes of those parents, also when the parents are not in
