@@ -1,0 +1,30 @@
+{
+	"type": "originofspawns:galapagos",
+	"biomes": "#originofspawns:has_structure/galapagos",
+	"spawn_overrides": {
+		"creature": {
+			"bounding_box": "piece",
+			"spawns": [
+				{
+					"type": "originofspawns:finch",
+					"count": {
+						"type": "minecraft:uniform",
+						"min_inclusive": 3,
+						"max_inclusive": 6
+					},
+					"weight": 10
+				},
+				{
+					"type": "minecraft:turtle",
+					"count": {
+						"type": "minecraft:uniform",
+						"min_inclusive": 2,
+						"max_inclusive": 3
+					},
+					"weight": 4
+				}
+			]
+		}
+	},
+	"step": "surface_structures"
+}

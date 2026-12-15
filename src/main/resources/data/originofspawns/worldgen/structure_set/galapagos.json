@@ -1,0 +1,18 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"exclusion_zone": {
+			"chunk_count": 5,
+			"other_set": "minecraft:ocean_monuments"
+		},
+		"salt": 1835091535,
+		"separation": 200,
+		"spacing": 250
+	},
+	"structures": [
+		{
+			"structure": "originofspawns:galapagos",
+			"weight": 1
+		}
+	]
+}
