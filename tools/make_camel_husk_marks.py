@@ -410,7 +410,7 @@ def last_carry():
 def spear_charge():
     # A red band round the body: a wide, red band round the body in front
     # of the hump, with dark edges and a pale spear point on each side.
-    red = Mark("#9A2C28")
+    red = Mark(SPEAR_RED)
     edge = Mark("#4A1A16")
     point = Mark("#F0E8D8")
     tip = {(21, 4), (22, 4), (21, 5), (22, 5), (21, 6), (21, 7)}
@@ -453,7 +453,7 @@ def thick_hide():
     # Thick, cracked hide: the front end of the body, the chest, and the low
     # neck are thick plates of pale hide with dark cracks between them.
     crack = Mark("#1A120A")
-    mid = Mark("#7A6448", alpha=130)
+    mid = Mark("#8A7252", alpha=170)
     light = Mark("#A89070")
     cells = []
     for c in range(24, 27):
@@ -535,12 +535,17 @@ def bone_hump():
 
 
 # The pale tints that keep their color. The husk skin is dark (a luma of 105
-# at most), and these marks must be lighter than it to read by value.
+# at most), and these marks must be lighter than it to read by value. The
+# bone of Bone Hump and Ram Dash, the light hide of Thick Hide, the cord and
+# the charm of Rider Bond, the wind lines of Quick Dash, and the red and the
+# point of Spear Charge are also in this list.
 SAND = "#E0C898"
 CREAM = "#E8DCC0"
 FLAME_ORANGE = "#C8682C"
 FLAME_YELLOW = "#DCAE50"
 CLOTH_RED = "#D45A44"
+# The band of Spear Charge: a red that is lighter than the dark skin.
+SPEAR_RED = "#C24838"
 
 
 def sand_veil():
@@ -819,4 +824,5 @@ MODEL_GENES = {
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="camel husk genes",
               texture="assets/minecraft/textures/entity/camel/camel_husk.png", fur=tuple(GENES),
-              keep=(SAND, CREAM, FLAME_ORANGE, FLAME_YELLOW, CLOTH_RED))
+              keep=(SAND, CREAM, FLAME_ORANGE, FLAME_YELLOW, CLOTH_RED, "#E8DCC4", "#FFF8E8", "#C8B898", "#A89070",
+                    "#8A6A40", "#40C060", "#FFB020", "#FFF4B0", "#D8C49A", "#A88E68", "#F0E8D8", SPEAR_RED))

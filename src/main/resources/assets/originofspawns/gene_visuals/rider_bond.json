@@ -5,7 +5,7 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_bond_0.png",
-				"tint": "#83643D"
+				"tint": "#8A6A40"
 			}
 		},
 		{
@@ -19,14 +19,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_bond_2.png",
-				"tint": "#2F8D46"
+				"tint": "#40C060"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/rider_bond_3.png",
-				"tint": "#83643D"
+				"tint": "#8A6A40"
 			}
 		},
 		{

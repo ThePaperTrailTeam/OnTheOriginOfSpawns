@@ -5,14 +5,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bone_hump_0.png",
-				"tint": "#6E685D"
+				"tint": "#E8DCC4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bone_hump_1.png",
-				"tint": "#6C6962"
+				"tint": "#FFF8E8"
 			}
 		},
 		{
@@ -26,14 +26,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bone_hump_3.png",
-				"tint": "#6E685D"
+				"tint": "#E8DCC4"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/bone_hump_4.png",
-				"tint": "#6C6962"
+				"tint": "#FFF8E8"
 			}
 		},
 		{

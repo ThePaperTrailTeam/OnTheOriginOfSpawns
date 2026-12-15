@@ -12,14 +12,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_hide_1.png",
-				"tint": "#7A6448"
+				"tint": "#7B6649"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_hide_2.png",
-				"tint": "#776650"
+				"tint": "#A89070"
 			}
 		},
 		{
@@ -33,14 +33,14 @@
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_hide_4.png",
-				"tint": "#7A6448"
+				"tint": "#7B6649"
 			}
 		},
 		{
 			"effect": {
 				"type": "pattern",
 				"texture": "originofspawns:textures/gene_marks/thick_hide_5.png",
-				"tint": "#776650"
+				"tint": "#A89070"
 			}
 		}
 	]
