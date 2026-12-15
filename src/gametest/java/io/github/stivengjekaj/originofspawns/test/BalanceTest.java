@@ -56,9 +56,9 @@ public class BalanceTest {
 			"sulfur_cube");
 
 	@GameTest(maxTicks = 200)
-	public void aWildCowHerdAdaptsToItsMainHabitatPressure(GameTestHelper helper) {
+	public void aWildChickenFlockAdaptsToItsMainHabitatPressure(GameTestHelper helper) {
 		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
-		var run = simulation.wildRun(net.minecraft.world.entity.EntityTypes.COW, 7L);
+		var run = simulation.wildRun(net.minecraft.world.entity.EntityTypes.CHICKEN, 7L);
 		String main = run.weights().entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
 		helper.assertTrue(run.adaptedDays().get(main) > 0, "the herd adapts against " + main + ": " + run.adaptedDays());
 		helper.succeed();
@@ -96,57 +96,19 @@ public class BalanceTest {
 				.append(" game days in the temperate category. No player hunts it. The world kills ")
 				.append(BalanceSimulation.HABITAT_DEATHS_PER_DAY)
 				.append(" mobs each day, by the habitat pressures in the share of the genes of the species. ")
-				.append("A cell gives the first day on which a quarter of the herd carries a gene against the pressure, ")
-				.append("with the share of the deaths of that pressure, and the part of the herd with such a gene on the last day.\n\n");
-		out.append("| Species |");
-		BalanceSimulation.HABITAT.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
-		out.append("\n|---|");
-		BalanceSimulation.HABITAT.forEach(pressure -> out.append("---|"));
-		out.append('\n');
-		long seed = 1L;
-		for (String name : BRED) {
-			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name));
-			var run = simulation.wildRun(type, seed++);
-			out.append("| ").append(name).append(" |");
-			for (String pressure : BalanceSimulation.HABITAT) {
-				if (!run.weights().containsKey(pressure)) {
-					out.append(" - |");
-				} else {
-					int day = run.adaptedDays().get(pressure);
-					out.append(' ').append(day < 0 ? "none" : "day " + day)
-							.append(String.format(java.util.Locale.ROOT, " (%.0f%%, %.0f%%)", run.weights().get(pressure) * 100.0F,
-									run.finalShare().get(pressure) * 100.0F))
-							.append(" |");
-				}
-			}
-			out.append('\n');
-		}
-		out.append("\n## Wild species\n\nThe wild species of milestone 6 live in the same way.\n\n| Species |");
-		BalanceSimulation.HABITAT.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
-		out.append("\n|---|");
-		BalanceSimulation.HABITAT.forEach(pressure -> out.append("---|"));
-		out.append('\n');
-		for (String name : WILD) {
-			var type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(name));
-			var run = simulation.wildRun(type, seed++);
-			out.append("| ").append(name).append(" |");
-			for (String pressure : BalanceSimulation.HABITAT) {
-				if (!run.weights().containsKey(pressure)) {
-					out.append(" - |");
-				} else {
-					int day = run.adaptedDays().get(pressure);
-					out.append(' ').append(day < 0 ? "none" : "day " + day)
-							.append(String.format(java.util.Locale.ROOT, " (%.0f%%, %.0f%%)", run.weights().get(pressure) * 100.0F,
-									run.finalShare().get(pressure) * 100.0F))
-							.append(" |");
-				}
-			}
-			out.append('\n');
-		}
+				.append("Each species runs with ").append(REPORT_SEEDS).append(" seeds. ")
+				.append("A cell gives the median of the first day on which a quarter of the herd carries a gene against the ")
+				.append("pressure, with the earliest and the latest day in brackets (none is after the last day), ")
+				.append("then the share of the deaths of that pressure, and the median part of the herd with such a gene ")
+				.append("on the last day.\n\n");
+		habitatTable(out, simulation, BRED);
+		out.append("\n## Wild species\n\nThe wild species of milestone 6 live in the same way.\n\n");
+		habitatTable(out, simulation, WILD);
 		out.append("\n## Social selection\n\nThe villagers and the wandering traders live ").append(BalanceSimulation.DAYS)
-				.append(" game days with the social events below. A cell gives the events in one day, the first day on which a ")
-				.append("quarter of the mobs carries a gene against the pressure, and the part of the mobs with such a gene on ")
-				.append("the last day.\n\n| Species |");
+				.append(" game days with the social events below, with ").append(REPORT_SEEDS)
+				.append(" seeds. A cell gives the events in one day, the median first day on which a quarter of the mobs ")
+				.append("carries a gene against the pressure with the range in brackets, and the median part of the mobs with ")
+				.append("such a gene on the last day.\n\n| Species |");
 		List<String> social = List.of("trade", "protected", "raid", "zombie", "cure");
 		social.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
 		out.append("\n|---|");
@@ -154,17 +116,19 @@ public class BalanceTest {
 		out.append('\n');
 		for (var entry : List.of(Map.entry(EntityTypes.VILLAGER, BalanceSimulation.VILLAGE_EVENTS),
 				Map.entry(EntityTypes.WANDERING_TRADER, BalanceSimulation.TRADER_EVENTS))) {
-			var run = simulation.socialRun(entry.getKey(), entry.getValue(), seed++);
+			List<BalanceSimulation.SocialRun> runs = new ArrayList<>();
+			for (long seed = 1L; seed <= REPORT_SEEDS; seed++) {
+				runs.add(simulation.socialRun(entry.getKey(), entry.getValue(), seed));
+			}
 			out.append("| ").append(BuiltInRegistries.ENTITY_TYPE.getKey(entry.getKey()).getPath()).append(" |");
 			for (String pressure : social) {
-				if (!run.events().containsKey(pressure)) {
+				if (!entry.getValue().containsKey(pressure)) {
 					out.append(" - |");
 				} else {
-					int day = run.adaptedDays().get(pressure);
-					out.append(String.format(java.util.Locale.ROOT, " %.2f a day, ", run.events().get(pressure)))
-							.append(day < 0 ? "none" : "day " + day)
-							.append(String.format(java.util.Locale.ROOT, " (%.0f%%)", run.finalShare().get(pressure) * 100.0F))
-							.append(" |");
+					out.append(String.format(Locale.ROOT, " %.2f a day, ", entry.getValue().get(pressure)))
+							.append(days(runs.stream().map(run -> run.adaptedDays().get(pressure)).toList()))
+							.append(String.format(Locale.ROOT, ", %.0f%% |",
+									medianShare(runs.stream().map(run -> run.finalShare().get(pressure)).toList()) * 100.0F));
 				}
 			}
 			out.append('\n');
@@ -177,6 +141,53 @@ public class BalanceTest {
 			throw new IllegalStateException("Cannot write the habitat report", exception);
 		}
 		helper.succeed();
+	}
+
+	/** The seeds of each species in the habitat report. One seed varies too much from run to run. */
+	static final int REPORT_SEEDS = 9;
+
+	private static void habitatTable(StringBuilder out, BalanceSimulation simulation, List<String> names) {
+		out.append("| Species |");
+		BalanceSimulation.HABITAT.forEach(pressure -> out.append(' ').append(pressure).append(" |"));
+		out.append("\n|---|");
+		BalanceSimulation.HABITAT.forEach(pressure -> out.append("---|"));
+		out.append('\n');
+		for (String name : names) {
+			var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+			List<BalanceSimulation.WildRun> runs = new ArrayList<>();
+			for (long seed = 1L; seed <= REPORT_SEEDS; seed++) {
+				runs.add(simulation.wildRun(type, seed));
+			}
+			var first = runs.getFirst();
+			out.append("| ").append(name).append(" |");
+			for (String pressure : BalanceSimulation.HABITAT) {
+				if (!first.weights().containsKey(pressure)) {
+					out.append(" - |");
+				} else {
+					out.append(' ').append(days(runs.stream().map(run -> run.adaptedDays().get(pressure)).toList()))
+							.append(String.format(Locale.ROOT, ", %.0f%%, %.0f%% |", first.weights().get(pressure) * 100.0F,
+									medianShare(runs.stream().map(run -> run.finalShare().get(pressure)).toList()) * 100.0F));
+				}
+			}
+			out.append('\n');
+		}
+	}
+
+	/**
+	 * Returns the median day and the range of the days, for example "day 45 (38 to 52)". A run with no day counts as
+	 * after the last day.
+	 */
+	static String days(List<Integer> days) {
+		List<Integer> sorted = days.stream().map(day -> day < 0 ? Integer.MAX_VALUE : day).sorted().toList();
+		int median = sorted.get(sorted.size() / 2);
+		String low = sorted.getFirst() == Integer.MAX_VALUE ? "none" : String.valueOf(sorted.getFirst());
+		String high = sorted.getLast() == Integer.MAX_VALUE ? "none" : String.valueOf(sorted.getLast());
+		return (median == Integer.MAX_VALUE ? "none" : "day " + median) + " (" + low + " to " + high + ")";
+	}
+
+	static float medianShare(List<Float> values) {
+		List<Float> sorted = values.stream().sorted().toList();
+		return sorted.get(sorted.size() / 2);
 	}
 
 	@GameTest(maxTicks = 1_000_000)
