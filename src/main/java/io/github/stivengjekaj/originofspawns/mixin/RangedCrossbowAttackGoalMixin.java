@@ -35,6 +35,7 @@ public abstract class RangedCrossbowAttackGoalMixin {
 	@Inject(method = "tick", at = @At(value = "FIELD", opcode = Opcodes.PUTFIELD, ordinal = 0, shift = At.Shift.AFTER,
 			target = "Lnet/minecraft/world/entity/ai/goal/RangedCrossbowAttackGoal;attackDelay:I"))
 	private void originofspawns$shotRate(CallbackInfo info) {
-		attackDelay = GeneBehaviors.scaleThrowInterval(mob, attackDelay);
+		attackDelay = io.github.stivengjekaj.originofspawns.evolution.Parasites.castTicks(mob,
+				GeneBehaviors.scaleThrowInterval(mob, attackDelay));
 	}
 }

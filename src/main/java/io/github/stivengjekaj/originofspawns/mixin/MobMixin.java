@@ -113,6 +113,15 @@ public abstract class MobMixin {
 	 * Stops the sun from setting the mob on fire while a sun_proof effect acts. It also records the last time that
 	 * the mob was in water, because the effect can act only for some seconds after water.
 	 */
+	/**
+	 * A Grave Worm makes the sun set its host on fire sooner.
+	 */
+	@com.llamalad7.mixinextras.injector.ModifyExpressionValue(method = "isSunBurnTick", at = @At(value = "INVOKE",
+			target = "Lnet/minecraft/util/RandomSource;nextFloat()F"))
+	private float originofspawns$graveWorm(float roll) {
+		return io.github.stivengjekaj.originofspawns.evolution.Parasites.sunRoll((Mob) (Object) this, roll);
+	}
+
 	@Inject(method = "burnUndead", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$sunProof(CallbackInfo info) {
 		if (io.github.stivengjekaj.originofspawns.evolution.GeneCombat.sunProof((Mob) (Object) this)) {

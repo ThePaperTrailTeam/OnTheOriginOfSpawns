@@ -30,6 +30,18 @@ public abstract class ParrotMixin {
 		return GeneWild.mimicRange(entity, range);
 	}
 
+	/**
+	 * A parrot with Feather Louse does not dance.
+	 */
+	@Inject(method = "setRecordPlayingNearby", at = @At("HEAD"), cancellable = true)
+	private void originofspawns$featherLouse(net.minecraft.core.BlockPos pos, boolean playing,
+			org.spongepowered.asm.mixin.injection.callback.CallbackInfo info) {
+		if (playing && !io.github.stivengjekaj.originofspawns.evolution.Parasites.dances((net.minecraft.world.entity.LivingEntity)
+				(Object) this)) {
+			info.cancel();
+		}
+	}
+
 	@Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
 	private void originofspawns$cookieSafe(Player player, InteractionHand hand,
 			CallbackInfoReturnable<InteractionResult> info) {

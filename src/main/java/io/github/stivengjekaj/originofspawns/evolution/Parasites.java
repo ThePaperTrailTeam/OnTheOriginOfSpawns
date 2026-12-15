@@ -227,6 +227,11 @@ public final class Parasites {
 		modify(mob, Attributes.MOVEMENT_SPEED, SPEED);
 		modify(mob, Attributes.FLYING_SPEED, SPEED);
 		modify(mob, Attributes.WATER_MOVEMENT_EFFICIENCY, SPEED);
+		if (kind.get() == Kind.FEATHER_LOUSE && mob instanceof net.minecraft.world.entity.animal.allay.Allay) {
+			// An allay with Feather Louse moves items 25% slower in all.
+			modify(mob, Attributes.FLYING_SPEED, ALLAY_SPEED, ALLAY_MODIFIER);
+			modify(mob, Attributes.MOVEMENT_SPEED, ALLAY_SPEED, ALLAY_MODIFIER);
+		}
 		if (mob.getHealth() > mob.getMaxHealth()) {
 			mob.setHealth(mob.getMaxHealth());
 		}
@@ -246,17 +251,25 @@ public final class Parasites {
 			AttributeInstance instance = mob.getAttribute(attribute);
 			if (instance != null) {
 				instance.removeModifier(MODIFIER);
+				instance.removeModifier(ALLAY_MODIFIER);
 			}
 		}
 	}
 
 	private static void modify(Mob mob, Holder<Attribute> attribute, double amount) {
+		modify(mob, attribute, amount, MODIFIER);
+	}
+
+	private static void modify(Mob mob, Holder<Attribute> attribute, double amount, Identifier id) {
 		AttributeInstance instance = mob.getAttribute(attribute);
-		if (instance != null && !instance.hasModifier(MODIFIER)) {
-			instance.addPermanentModifier(new AttributeModifier(MODIFIER, amount,
-					AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+		if (instance != null && !instance.hasModifier(id)) {
+			instance.addPermanentModifier(new AttributeModifier(id, amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
 		}
 	}
+
+	/** The extra speed change of an allay with Feather Louse: with the base 10%, it is 25% slower. */
+	public static final double ALLAY_SPEED = -1.0 + 0.75 / 0.9;
+	private static final Identifier ALLAY_MODIFIER = OriginOfSpawns.id("parasite_kind");
 
 	/**
 	 * Cures the mob when the player uses a milk bucket on it. The player gets an empty bucket, unless it is in creative
@@ -477,6 +490,31 @@ public final class Parasites {
 	 */
 	public static boolean teleportFails(LivingEntity entity) {
 		return kindOf(entity).filter(kind -> kind == Kind.VOID_LOUSE).isPresent() && entity.getRandom().nextFloat() < 0.25F;
+	}
+
+	/**
+	 * Returns the ticks of a cast or a crossbow load of an illager: 10% longer with Ague.
+	 */
+	public static int castTicks(LivingEntity entity, int ticks) {
+		return kindOf(entity).filter(kind -> kind == Kind.AGUE).isPresent() ? Math.round(ticks * AGUE_SLOWER) : ticks;
+	}
+
+	/** The multiplier of the cast and the shot times of an illager with Ague. */
+	public static final float AGUE_SLOWER = 1.1F;
+
+	/**
+	 * Returns the random roll of the sun burn of an undead mob: half as large with Grave Worm, so that the sun sets it on
+	 * fire 2 times sooner on the mean. The vanilla roll sets a mob on fire after about 1 second in the sun.
+	 */
+	public static float sunRoll(LivingEntity entity, float roll) {
+		return kindOf(entity).filter(kind -> kind == Kind.GRAVE_WORM).isPresent() ? roll * 0.5F : roll;
+	}
+
+	/**
+	 * Returns true if a parrot dances: not with Feather Louse.
+	 */
+	public static boolean dances(LivingEntity entity) {
+		return kindOf(entity).filter(kind -> kind == Kind.FEATHER_LOUSE).isEmpty();
 	}
 
 	/**
