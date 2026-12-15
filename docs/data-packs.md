@@ -262,6 +262,9 @@ The states for `when` are:
 | `baby` | The mob is a baby |
 | `baby_on_land` | The mob is a baby out of water |
 | `going_home` | A turtle goes to its home beach to lay its eggs |
+| `playing_dead` | An axolotl plays dead |
+| `woke_from_play_dead` | An axolotl stopped to play dead in the last 10 seconds |
+| `lush_cave` | The mob is in a lush cave |
 
 #### Hits
 
@@ -970,6 +973,13 @@ player).
 | `water_graze` | `amount`, `interval_seconds` (`5`) | A hurt mob in water eats from seagrass or kelp in 2 blocks and heals, one time in each interval |
 | `dive_on_hurt` | `blocks`, `speed` (`2`) | When something hurts the mob in water, it dives this many blocks down |
 | `breed_home` | none | After a player breeds the turtle, its home beach becomes the place where it bred |
+| `play_dead_rate` | `multiplier` | An axolotl plays dead this many times as often |
+| `play_dead_time` | `multiplier` | An axolotl plays dead this many times as long |
+| `support_regen` | `multiplier` (`1`), `amplifier` (`0`) | The Regeneration that an axolotl gives to a player lasts this many times as long, with the amplifier |
+| `support_effect` | `effect`, `seconds` | When an axolotl gives Regeneration to a player, the player also gets the effect |
+| `dry_rate` | `multiplier` | An axolotl out of water dries out this many times as slowly |
+| `pack_hunt` | `radius` | When the mob hurts a mob, the mobs of its species in the radius attack that mob |
+| `guard_players` | `radius` | When a mob hurts a player in the radius, the mob attacks that mob |
 
 A turtle egg block keeps the parents of its eggs. Each turtle that hatches
 from it takes the genes of those parents, also when the parents are not in
