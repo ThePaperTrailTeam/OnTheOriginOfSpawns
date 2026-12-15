@@ -754,3 +754,208 @@ server, as players use it.
   and each scenario of the milestones that the release changed.
 - The "Auto" scenarios run in each build after their first play by a
   person.
+
+## Checklist
+
+The scenarios above test the feel of long play. This checklist tests each
+feature of milestones 1 to 12 one time, in a short step. A person can do
+each check in game in a few minutes, with the commands of milestone 0 to
+set a pool or spawn a mob. Each line is one check.
+
+The column "Test" tells what checks the line now:
+
+- **C**: a client test (`runClientGameTest`) checks it with a real client.
+  The class follows.
+- **C shot**: a client test makes a screenshot, but no code checks the
+  image. A person reads the screenshot in the notes folder of the run.
+- **G**: a server gametest (`runGametest`) checks the mechanics. A person
+  still checks what the player sees.
+- **Person**: no test checks it. A person plays it.
+
+The names come from `src/gametest` on 2026-12-15. A line with C or G
+needs a person only in the first beta round.
+
+### Milestone 1: Core loop with zombies
+
+| Id | Check | Test |
+|---|---|---|
+| C1.1 | Kill 20 zombies with fire in one category. `pool get` shows Cinder higher there, and not in another category. | G: SelectionTest |
+| C1.2 | Kill zombies from a pillar where they cannot reach. The chase gene rises. | G: SelectionTest |
+| C1.3 | A new zombie has at most 5 genes, and the common genes of its pool show more often. | G: GeneRollerTest |
+| C1.4 | With no deaths for 3 days, each gene of a pool moves back toward its start. | G: SelectionTest |
+| C1.5 | Cinder, Ironhide, and Bonerunner each show their mark on the zombie. | C: GeneTextureClientTest |
+| C1.6 | Bonerunner shows its bone legs model, and the legs move with the walk. | C shot: GalleryClientTest |
+| C1.7 | A Cinder zombie does not burn in the sun, sets the player on fire, and takes damage in rain. | G: BehaviorEffectsTest |
+| C1.8 | The pools stay the same after the world closes and opens again. | G: GenePoolsTest |
+
+### Milestone 2: All hostile and neutral mobs
+
+| Id | Check | Test |
+|---|---|---|
+| C2.1 | Set a zombie pool to 3 genes of one family. A new zombie is pure, and its tier 3 effect acts. | G: FamilyTest |
+| C2.2 | Two families with the same points make a hybrid, with the hybrid name in the mob info panel. | G: FamilyTest |
+| C2.3 | Only a zombie with Runt is a baby. The baby shows its gene marks on the baby model. | C: BabyGenesClientTest |
+| C2.4 | Bloat, Thickskull, and Sporebearer show their models. | C shot: GalleryClientTest |
+| C2.5 | A husk that turns into a drowned gets new genes from the drowned pool and keeps none of the old ones. | C: HuskDrownedWorldClientTest |
+| C2.6 | A drowned keeps its trident. A zombie with genes gets no random armor and picks up no item. | G: EquipmentTest |
+| C2.7 | The drowned and the baby drowned show their marks also on the outer layer. | C: BabyGenesClientTest |
+| C2.8 | A mob with a name tag keeps its genes. A mob that no player sees can change one gene. | G: LivingEvolutionTest |
+| C2.9 | Each hostile species shows its gene marks and models. | C: SkeletonGenesClientTest |
+| C2.10 | Shade is translucent at night, and Death Throes glows. | C shot: NightGenesClientTest |
+| C2.11 | Each neutral mob (polar bear, bee, wolf, goat, dolphin, panda, llama, iron golem) has genes and one effect that a person can see. | G: the EffectsTest class of each species |
+| C2.12 | Look at a mob with genes. The mob info panel shows its family and the genes that the notebook knows. | C: MobInfoClientTest |
+| C2.13 | The key I changes the mode of the mob info panel, and the mode stays after a restart. | C: MobInfoClientTest |
+| C2.14 | A gene flows to the neighbor category each day. | G: SelectionTest |
+| C2.15 | Two species with the same answer to one pressure give a convergence message. | G: ConvergenceTest |
+| C2.16 | 225 kills in 3 days give the extinction warning, and 300 make the species extinct in the category. It comes back later from a neighbor. | G: ExtinctionTest |
+| C2.17 | The difficulty and the gamerule of the evolution speed change how fast a pool moves. | G: SelectionTest |
+
+### Milestone 3: Player perks and classes
+
+| Id | Check | Test |
+|---|---|---|
+| C3.1 | A new player sees the Darwin quote, then the inheritance page, then the pick of the family and the school. | C: PlayerNotebookClientTest |
+| C3.2 | The inherited gene grows from tier 1 to tier 3 with its own use. | G: PlayerEvolutionTest |
+| C3.3 | The knowledge opens the perk slots at 15%, 30%, and on. | C: PlayerNotebookClientTest |
+| C3.4 | A perk costs its XP, a closed slot refuses it, and a perk of a pair refuses its other perk. | G: PlayerPerksTest |
+| C3.5 | Lamarck: a perk grows from 25% to 100% in 2 hours of play. Darwin: a slot offers 3 perks, and a new set costs 3 levels. | G: PlayerPerksTest |
+| C3.6 | Three hours in one category give its epigenetic buff and a message. One hour away takes it. | G: EpigeneticsTest |
+| C3.7 | The play style gives the second family at tier 1. | G: PlayerEvolutionTest |
+| C3.8 | The class and the perks of the player count as pressures, and the mobs of the category answer them. | G: PlayerPressureTest |
+| C3.9 | Each perk shows its gain and its cost on the Player page in words. | C shot: NotebookClientTest |
+
+### Milestone 4: Full notebook
+
+| Id | Check | Test |
+|---|---|---|
+| C4.1 | The species page shows the chart of the 5 top genes for 60 days. | G: NotebookHistoryTest |
+| C4.2 | The prediction names the pressure of the gene that rose most in 3 days. | G: NotebookHistoryTest |
+| C4.3 | The Tree tab shows the family tree, with the split day of each family. | C shot: NotebookClientTest |
+| C4.4 | The sketch of the mob shows its real gene textures. | C shot: NotebookClientTest |
+| C4.5 | Each advancement of the mod comes with its record, and the Records page lists it. | G: RecordsTest |
+| C4.6 | Each ribbon opens its chapter, and the open ribbon hangs lower. | C shot: NotebookClientTest |
+| C4.7 | A tab change plays the page turn sound. | Person |
+| C4.8 | At the GUI scales 2, 3, and auto, no text leaves its page and no ribbon covers text. | C shot: NotebookClientTest |
+| C4.9 | Each chapter title sits on its own line under the ribbons. | C shot: NotebookClientTest |
+| C4.10 | Each lang key of the notebook has an en_us text. | C: NotebookClientTest |
+
+### Milestone 5: Multiplayer and the Royal Society
+
+| Id | Check | Test |
+|---|---|---|
+| C5.1 | On a dedicated server, a new player gets the first start pages, and the notebook gets its owner. | C: DedicatedServerClientTest |
+| C5.2 | Two players share the pools, and each keeps their own perks and notebook. | G: MultiplayerTest |
+| C5.3 | The Royal Society desk shows the new pages and the XP cost. A share gives each notebook the pages of the other. | C: SocietyClientTest |
+| C5.4 | The Naturalist takes the desk as its job site, and each level has its trades. | C: SocietyClientTest |
+| C5.5 | About one village in three has a study with a desk. | G: StudyTest |
+| C5.6 | The server tick stays under 50 ms with 3 players. | Person |
+
+### Milestone 6: Breeding, habitats, villages, and bosses
+
+| Id | Check | Test |
+|---|---|---|
+| C6.1 | Breed two animals with one gene. The gene of both parents always passes. | G: BreedingTest |
+| C6.2 | Each species that a player breeds gives its genes to its baby. | G: BreedingTest |
+| C6.3 | The Pedigree tab shows a named line from the second generation. | C shot: NotebookClientTest |
+| C6.4 | The sulfur cube changes its inner layer with its genes. | C: SkeletonGenesClientTest |
+| C6.5 | A wild flock adapts to its main habitat pressure over days, with no player. | G: BalanceTest |
+| C6.6 | A trade, a cure, and a raid count in the pool of the villagers. | G: HabitatSocialTest |
+| C6.7 | The villager and the zombie villager show the texture of their type with genes. | C: SkeletonGenesClientTest |
+| C6.8 | Each boss spawns with as many genes as its line level, and a defeat raises the level. | G: LineageTest |
+| C6.9 | A boss that the players leave for 60 seconds wins the fight. | G: LineageTest |
+| C6.10 | A border of two biomes makes hybrids. | G: HybridTest |
+| C6.11 | The mob info panel shows the selected traits and the pedigree of a bred mob. | Person |
+
+### Milestone 7: Population genetics
+
+| Id | Check | Test |
+|---|---|---|
+| C7.1 | 60 kills in a local pool start a bottleneck: the message, and the marker on the species page. | G: BottleneckTest |
+| C7.2 | Three mobs that come through a portal in one minute start a founder pool. | G: FounderTest |
+| C7.3 | An invader that holds its radius for 10 days wins, and the World history shows it. | G: InvasionTest |
+| C7.4 | A quiet pool drifts, and a busy pool does not. | G: DriftTest |
+| C7.5 | A mass extinction resets the category and starts a radiation. | G: MassExtinctionTest |
+| C7.6 | The species page shows a local pool. | C shot: NotebookClientTest |
+| C7.7 | The World history lists the events with their day. | C shot: NotebookClientTest |
+
+### Milestone 8: Species against species
+
+| Id | Check | Test |
+|---|---|---|
+| C8.1 | 20 kills of one species by another in 3 days start an arms race on the Arms races page. | G: ArmsRaceTest |
+| C8.2 | A hurt mob calls its kin of the same family. | G: KinHelpTest |
+| C8.3 | A display gene rises in a quiet category, and a bow kill lowers it. | G: DisplayGeneTest |
+| C8.4 | A parasite shows its specks, weakens the mob, and milk cures it. | G: ParasiteTest |
+| C8.5 | The parasite specks show on the mob. | C: SkeletonGenesClientTest |
+| C8.6 | A vestigial gene shows as a faded mark, and gray in the mob info panel. | G: VestigialTest |
+| C8.7 | A rabbit with cat ears acts while cats live in the category. | G: MimicryTest |
+
+### Milestone 9: The Galapagos
+
+| Id | Check | Test |
+|---|---|---|
+| C9.1 | The Beagle wreck lies under the sea with its 4 chests. | G: BeagleTest |
+| C9.2 | The captain's chest holds Darwin's notebook and the Beagle compass, and the compass points to the isles. | G: VoyageLootTest |
+| C9.3 | The Galapagos has 3 to 5 isles, a camp, and finches on each isle. | G: GalapagosTest |
+| C9.4 | Finches fly in flocks of 6 at most, and the flock flees from a cat. | G: FinchFlockTest |
+| C9.5 | Each beak eats its own food, and each isle drifts to its own beaks. | G: BeakPoolTest |
+| C9.6 | Six beaks fill the plate on the Finches tab and give the advancement. | G: VoyageTest |
+| C9.7 | The finch shows its beak models and colors. | C: SkeletonGenesClientTest |
+| C9.8 | The Voyage chapter shows the Galapagos and Finches tabs. | C shot: NotebookClientTest |
+
+### Milestone 10: Fossils
+
+| Id | Check | Test |
+|---|---|---|
+| C10.1 | A brush on suspicious sand or gravel gives a fossil, and deeper blocks give older fossils. | G: FossilLootTest |
+| C10.2 | The desert has fossil beds, and a vanilla fossil has gravel with old fossils next to it. | G: FossilBedTest |
+| C10.3 | The sequencer reads a fossil, marks it, and teaches its genes. | G: SequencerTest |
+| C10.4 | The lab revives a fossil as an egg with its genes, and restores a lost fossil. | G: LabTest |
+| C10.5 | About one village in eight has a museum with its cases, lectern, and chest. | G: MuseumTest |
+| C10.6 | A Naturalist takes an empty case and becomes a curator. | G: CuratorTest |
+| C10.7 | A display case shows the model of its fossil or jar on the block. | C: DisplayCaseClientTest |
+| C10.8 | A display case gives a comparator signal, and drops its item when it breaks. | G: DisplayCaseTest |
+| C10.9 | A specimen jar catches a small mob and releases it. | G: SpecimenJarTest |
+| C10.10 | The Fossils chapter shows the found fossils. | C shot: NotebookClientTest |
+
+### Milestone 11: End game
+
+| Id | Check | Test |
+|---|---|---|
+| C11.1 | With 50 weighted arrow deaths in the week, the next wither spawns with the gene against arrows, and the players get the message. | G: WorldGenesTest |
+| C11.2 | The boss bar names the genes, with the world gene last in gold. | G: WorldGenesTest |
+| C11.3 | The first dragon has no genes. | G: WorldGenesTest |
+| C11.4 | A complete species gets the gold frame and the word "Complete". | C shot: NotebookClientTest |
+| C11.5 | The first complete species gives Morphology and opens the last tier for 20 levels. | G: LastTierTest |
+| C11.6 | Descent with Modification makes the gains 10% larger, and Survival of the Fittest heals 2 after a tier 3 kill. | G: LastTierTest |
+| C11.7 | Natural Philosopher shows the frequencies with one decimal. | Person |
+| C11.8 | Three dawns at -60 or less make the mobs lead, with the message, and selection at 0.75. | G: RedQueenTest |
+| C11.9 | The Red Queen tab shows the scale, the 30 day chart with the gold band, and the inputs. | C: NotebookClientTest |
+| C11.10 | The Lineage chapter shows the fights of each boss, with the world gene in gold. | C: NotebookClientTest |
+| C11.11 | The host picks lineage mode on the fifth first start page. The other players do not see the page. | C: PlayerNotebookClientTest |
+| C11.12 | A death in lineage mode keeps half of the perks, can mutate a perk, and drops the items also with keepInventory. | G: LineageModeTest |
+| C11.13 | In hardcore with lineage mode, 2 deaths go on as the offspring, and the death with no perk ends the game. | C: HardcoreLineageClientTest |
+| C11.14 | The Family Tree tab shows the generations, the passed perks, and the stars of the mutations. | C: NotebookClientTest |
+
+### Milestone 12: Sharing and compatibility
+
+The Engine builds milestone 12 now. No test covers it yet.
+
+| Id | Check | Test |
+|---|---|---|
+| C12.1 | `/originofspawns export` writes `index.html` and `poster.png`. The page works with no internet. | Person |
+| C12.2 | The button on the first notebook page makes the same export. | Person |
+| C12.3 | The export has no player names until `names_in_export` is on. | Person |
+| C12.4 | With Serene Seasons or Fabric Seasons, a death in winter also counts for `cold`, and the prediction names the season. | Person |
+| C12.5 | With no seasonal mod, nothing changes. | Person |
+| C12.6 | `pool_scope` set to `global` gives one pool for each species, and merges the old pools at load. | Person |
+| C12.7 | With Jade, the mob info shows in the Jade panel. | Person |
+| C12.8 | Mod Menu opens the options of the mod. | Person |
+| C12.9 | REI and EMI show the recipes of the desk, the sequencer, the lab, and the display case. | Person |
+| C12.10 | The mod runs with Sodium, Lithium, Iris, AppleSkin, REI, and EMI, with no error in the log. | Person |
+| C12.11 | A mob of another mod gets no genes, unless a data pack gives it genes. | Person |
+
+### Count
+
+- 118 checks: 65 G, 23 C, 15 C shot, and 15 Person.
+- 11 of the Person checks are milestone 12, which is not built yet.
