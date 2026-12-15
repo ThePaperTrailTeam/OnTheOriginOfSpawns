@@ -36,6 +36,15 @@ public final class ModItems {
 			new io.github.stivengjekaj.originofspawns.society.FieldNotesItem(new Item.Properties().setId(RARE_FIELD_NOTES_KEY)
 					.stacksTo(16).rarity(net.minecraft.world.item.Rarity.RARE), true));
 
+	public static final ResourceKey<Item> FINCH_SPAWN_EGG_KEY =
+			ResourceKey.create(Registries.ITEM, OriginOfSpawns.id("finch_spawn_egg"));
+	public static final Item FINCH_SPAWN_EGG = Registry.register(BuiltInRegistries.ITEM, FINCH_SPAWN_EGG_KEY,
+			new net.minecraft.world.item.SpawnEggItem(new Item.Properties().setId(FINCH_SPAWN_EGG_KEY)
+					.spawnEgg(ModEntities.FINCH)));
+
+	private static final ResourceKey<CreativeModeTab> SPAWN_EGGS =
+			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("spawn_eggs"));
+
 	private static final ResourceKey<CreativeModeTab> FUNCTIONAL =
 			ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("functional_blocks"));
 
@@ -52,5 +61,6 @@ public final class ModItems {
 			output.accept(RARE_FIELD_NOTES);
 		});
 		CreativeModeTabEvents.modifyOutputEvent(FUNCTIONAL).register(output -> output.accept(DESK));
+		CreativeModeTabEvents.modifyOutputEvent(SPAWN_EGGS).register(output -> output.accept(FINCH_SPAWN_EGG));
 	}
 }

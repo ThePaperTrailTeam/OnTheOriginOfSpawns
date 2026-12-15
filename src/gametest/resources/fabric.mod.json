@@ -110,6 +110,7 @@
 			"io.github.stivengjekaj.originofspawns.test.FinchFlockTest",
 			"io.github.stivengjekaj.originofspawns.test.FinchBeaksTest",
 			"io.github.stivengjekaj.originofspawns.test.FinchSpawnTest",
+			"io.github.stivengjekaj.originofspawns.test.FinchSpawnEggTest",
 			"io.github.stivengjekaj.originofspawns.test.GalapagosTest",
 			"io.github.stivengjekaj.originofspawns.test.VoyageLootTest",
 			"io.github.stivengjekaj.originofspawns.test.IslePoolsTest",
