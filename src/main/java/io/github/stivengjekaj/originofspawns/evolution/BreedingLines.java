@@ -111,6 +111,24 @@ public final class BreedingLines extends SavedData {
 	}
 
 	/**
+	 * Adds a member of a line and a record of a bred mob as they are, for example from a save or a test.
+	 */
+	public void add(Member member, Bred record) {
+		members.removeIf(old -> old.id().equals(member.id()));
+		members.add(member);
+		add(record);
+	}
+
+	/**
+	 * Adds a record of a bred mob as it is.
+	 */
+	public void add(Bred record) {
+		bred.removeIf(old -> old.id().equals(record.id()));
+		bred.add(record);
+		setDirty();
+	}
+
+	/**
 	 * Marks a mob of a line or a bred mob as dead. Its record stays for the tree.
 	 */
 	public void markDead(UUID id) {

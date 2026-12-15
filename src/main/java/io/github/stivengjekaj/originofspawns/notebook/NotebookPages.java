@@ -33,8 +33,10 @@ public final class NotebookPages {
 	 */
 	public static NotebookPayload pages(ServerPlayer player) {
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
-		return pages(player.level().getServer(), found,
+		NotebookPayload payload = pages(player.level().getServer(), found,
 				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player), java.util.Optional.empty());
+		return new NotebookPayload(payload.pages(), payload.convergences(), payload.knowledge(), payload.today(),
+				payload.readOnly(), payload.world(), PedigreePages.of(player.level().getServer(), player.getUUID()));
 	}
 
 	/**
@@ -53,7 +55,7 @@ public final class NotebookPages {
 		}
 		return new NotebookPayload(pages, convergences(server, found), knowledge,
 				server.overworld().getGameTime() / TICKS_PER_DAY, readOnly, WorldPages.of(server,
-						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())));
+						java.util.Set.copyOf(pages.stream().map(NotebookPayload.Page::species).toList())), PedigreePages.NONE);
 	}
 
 	/**

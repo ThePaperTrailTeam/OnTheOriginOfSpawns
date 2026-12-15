@@ -92,6 +92,8 @@ public record Pedigree(Optional<UUID> first, Optional<UUID> second, int generati
 		if (mob.level() instanceof ServerLevel level) {
 			BreedingLines.get(level.getServer()).add(mob, level);
 		}
+		player.sendSystemMessage(net.minecraft.network.chat.Component.translatable(
+				"message.originofspawns.pedigree.new_line", name));
 		return true;
 	}
 }

@@ -99,6 +99,29 @@ public class NotebookClientTest implements FabricClientGameTest {
 					io.github.stivengjekaj.originofspawns.evolution.Extinction.biomes(BiomeCategory.HOT));
 		}
 		GenePools pools = GenePools.get(server);
+		var breeding = io.github.stivengjekaj.originofspawns.evolution.BreedingLines.get(server);
+		java.util.UUID breeder = server.getPlayerList().getPlayers().getFirst().getUUID();
+		if (breeding.lines(breeder).isEmpty()) {
+			Identifier sheep = Identifier.withDefaultNamespace("sheep");
+			List<Identifier> fleece = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE)
+					.entrySet().stream().filter(entry -> entry.getValue().carriedBy(net.minecraft.world.entity.EntityTypes.SHEEP))
+					.map(entry -> entry.getKey().identifier()).sorted().limit(3).toList();
+			java.util.UUID[] ids = new java.util.UUID[7];
+			for (int i = 0; i < 7; i++) {
+				ids[i] = new java.util.UUID(7L, i);
+			}
+			for (int i = 6; i >= 0; i--) {
+				int row = i == 0 ? 0 : i < 3 ? 1 : 2;
+				Optional<java.util.UUID> first = i < 3 ? Optional.of(ids[2 * i + 1]) : Optional.empty();
+				Optional<java.util.UUID> second = i < 3 ? Optional.of(ids[2 * i + 2]) : Optional.empty();
+				List<Identifier> genes = i % 2 == 0 ? fleece : fleece.subList(1, 2);
+				breeding.add(new io.github.stivengjekaj.originofspawns.evolution.BreedingLines.Bred(ids[i], sheep, 4 - row,
+						first, second, genes, 20L, i == 4));
+			}
+			breeding.add(new io.github.stivengjekaj.originofspawns.evolution.BreedingLines.Member(breeder, "Bluefleece", ids[0],
+					sheep, 4, Optional.of(ids[1]), Optional.of(ids[2]), fleece, 20L),
+					breeding.find(ids[0]).orElseThrow());
+		}
 		var locals = io.github.stivengjekaj.originofspawns.evolution.LocalPools.get(server);
 		if (locals.pools().isEmpty()) {
 			var zombieGene = server.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.GENE)
@@ -247,6 +270,11 @@ public class NotebookClientTest implements FabricClientGameTest {
 			book.showSpecies(book.speciesIndex(ZOMBIE), NotebookScreen.SpeciesTab.GENES);
 		});
 		shoot(context, "book_species_local_pool" + suffix);
+		context.runOnClient(client -> {
+			io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView.select(0, 0);
+			book(client).show(NotebookScreen.Chapter.BREEDING);
+		});
+		shoot(context, "book_breeding_pedigree" + suffix);
 		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.selectLocal(0));
 		String failure = context.computeOnClient(client -> {
 			NotebookScreen book = book(client);
@@ -261,6 +289,10 @@ public class NotebookClientTest implements FabricClientGameTest {
 			var all = book.worldHistory().entries();
 			if (all.size() < 4 || events >= all.size()) {
 				return "The Events filter must leave out the extinction: " + events + " of " + all.size();
+			}
+			if (!book.visible(NotebookScreen.Chapter.BREEDING) || book.pedigree().lines().getFirst().tree().stream()
+					.filter(Optional::isPresent).count() != 7) {
+				return "The Breeding ribbon must show the line with a full tree";
 			}
 			if (book.world().locals().isEmpty() || book.world().locals().getFirst().invasion().isEmpty()) {
 				return "The notebook has no local pool with its invasion";

@@ -64,7 +64,8 @@ public class NotebookScreen extends Screen {
 		PLAYER,
 		CONVERGENCE,
 		RECORDS,
-		WORLD;
+		WORLD,
+		BREEDING;
 
 		public String key() {
 			return name().toLowerCase(Locale.ROOT);
@@ -103,6 +104,8 @@ public class NotebookScreen extends Screen {
 	private final RecordsPages records;
 	private final io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages worldHistory;
 	private final io.github.stivengjekaj.originofspawns.notebook.WorldPages world;
+	private final io.github.stivengjekaj.originofspawns.notebook.PedigreePages pedigree;
+	private final io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView pedigreeView;
 	private int bookX;
 	private int bookY;
 	private int bookWidth = BOOK_WIDTH;
@@ -127,6 +130,8 @@ public class NotebookScreen extends Screen {
 		this.speciesPages = new SpeciesPages(this);
 		this.records = new RecordsPages(this);
 		this.world = payload.world();
+		this.pedigree = payload.pedigree();
+		this.pedigreeView = new io.github.stivengjekaj.originofspawns.client.screen.book.PedigreeView(this);
 		this.worldHistory = new io.github.stivengjekaj.originofspawns.client.screen.book.WorldHistoryPages(this);
 		if (!visible(chapter)) {
 			chapter = Chapter.CONTENTS;
@@ -410,6 +415,7 @@ public class NotebookScreen extends Screen {
 			case CONVERGENCE -> initConvergence();
 			case RECORDS -> records.init();
 			case WORLD -> worldHistory.init();
+			case BREEDING -> pedigreeView.init();
 		}
 	}
 
@@ -420,8 +426,13 @@ public class NotebookScreen extends Screen {
 	public boolean visible(Chapter one) {
 		return switch (one) {
 			case WORLD -> world != null && !world.history().isEmpty();
+			case BREEDING -> pedigree != null && !pedigree.lines().isEmpty();
 			default -> true;
 		};
+	}
+
+	public io.github.stivengjekaj.originofspawns.notebook.PedigreePages pedigree() {
+		return pedigree;
 	}
 
 	public io.github.stivengjekaj.originofspawns.notebook.WorldPages world() {
@@ -453,6 +464,7 @@ public class NotebookScreen extends Screen {
 			case PLAYER -> Arrays.stream(PlayerPage.Section.values()).map(tab -> (Component) Component.translatable(
 					"screen.originofspawns.notebook.player." + tab.name().toLowerCase(Locale.ROOT))).toList();
 			case WORLD -> List.of(Component.translatable("screen.originofspawns.notebook.tab.world_history"));
+			case BREEDING -> List.of(Component.translatable("screen.originofspawns.notebook.tab.pedigree"));
 			default -> List.of();
 		};
 	}
@@ -461,7 +473,7 @@ public class NotebookScreen extends Screen {
 		return switch (chapter) {
 			case SPECIES -> speciesTab.ordinal();
 			case PLAYER -> playerPage.section().ordinal();
-			case WORLD -> 0;
+			case WORLD, BREEDING -> 0;
 			default -> -1;
 		};
 	}
@@ -526,6 +538,7 @@ public class NotebookScreen extends Screen {
 			case CONVERGENCE -> drawConvergence(graphics);
 			case RECORDS -> records.draw(graphics, mouseX, mouseY);
 			case WORLD -> worldHistory.draw(graphics, mouseX, mouseY);
+			case BREEDING -> pedigreeView.draw(graphics, mouseX, mouseY);
 		}
 	}
 
