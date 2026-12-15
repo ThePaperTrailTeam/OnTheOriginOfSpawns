@@ -1966,11 +1966,15 @@ These rules come from milestone 8. The numbers are first drafts.
   pressure of the prey, and each gene of the killer rises by 0.25 of the
   selection step. A pair of killer and prey species with 20 kills in one
   category in 3 days starts an arms race. In the race, the killer genes rise
-  by 0.5 of the step, and each predator death of the prey counts 2 times. A
-  race ends at dawn under 5 kills, and its pair waits 5 days. The world has
-  10 races at most. The lead of a race is 100 x (K - P) / (K + P). K is the
-  mean frequency of the 3 killer genes with the most rise. P is the mean
-  frequency of the prey genes that counter `predator`.
+  by 3 times the step, and each predator death of the prey counts 2 times.
+  The killer step is larger because a killer gene rises only when the killer
+  carries it. A race ends at dawn under 5 kills, and its pair waits 5 days.
+  The world has 10 races at most. The lead of a race is
+  100 x (K - P) / (K + P). It measures who adapts faster. Each side counts
+  the relative rise of its genes since the start of the race:
+  (now - start) / start. A start under 1% counts as 1%, and a fall counts as
+  0. K is the mean relative rise of the 3 killer genes that rose the most. P
+  is the mean relative rise of the prey genes that counter `predator`.
 - **Kin groups.** The mobs of one natural spawn pack, and a bred baby with
   its parents, are kin. A group has 16 members at most. When a player hurts
   a mob, its kin in 16 blocks with the same major family help it: at most 6,
@@ -2005,7 +2009,7 @@ These rules come from milestone 8. The numbers are first drafts.
   8 blocks with no parasite gets one, with a chance of 5% each 1200 ticks.
   Each counter gene divides the chance by 8, for 2 genes at most, and a mob
   with a counter gene loses its parasite after 24000 ticks. A milk bucket cures a
-  mob. The gamerule `originofspawns:parasites` turns off new parasites. The
+  mob. A mob that loses a parasite cannot catch any parasite for 24000 ticks. The gamerule `originofspawns:parasites` turns off new parasites. The
   file `assets/originofspawns/parasite_visuals/<kind>.json` gives the specks
   of each kind.
 
