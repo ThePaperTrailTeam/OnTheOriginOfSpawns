@@ -23,5 +23,10 @@
 		"bat",
 		"chicken",
 		"parrot"
-	]
+	],
+	"min_pixels": {
+		"allay": 27,
+		"bat": 39,
+		"parrot": 26
+	}
 }

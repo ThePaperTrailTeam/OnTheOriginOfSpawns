@@ -28,5 +28,10 @@
 		"endermite",
 		"silverfish",
 		"spider"
-	]
+	],
+	"min_pixels": {
+		"bee": 32,
+		"endermite": 46,
+		"silverfish": 94
+	}
 }

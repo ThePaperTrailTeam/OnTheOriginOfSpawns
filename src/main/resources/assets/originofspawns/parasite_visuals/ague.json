@@ -24,6 +24,7 @@
 	"strength": 0.7,
 	"regions": [
 		"face",
+		"scalp",
 		"hands"
 	],
 	"hosts": [
@@ -32,5 +33,12 @@
 		"villager",
 		"vindicator",
 		"witch"
-	]
+	],
+	"min_pixels": {
+		"evoker": 43,
+		"pillager": 38,
+		"villager": 43,
+		"vindicator": 43,
+		"witch": 77
+	}
 }

@@ -15,5 +15,8 @@
 	"hosts": [
 		"enderman",
 		"shulker"
-	]
+	],
+	"min_pixels": {
+		"enderman": 55
+	}
 }

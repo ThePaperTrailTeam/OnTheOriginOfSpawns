@@ -24,5 +24,11 @@
 		"squid",
 		"tropical_fish",
 		"turtle"
-	]
+	],
+	"min_pixels": {
+		"cod": 10,
+		"frog": 51,
+		"pufferfish": 34,
+		"tropical_fish": 8
+	}
 }

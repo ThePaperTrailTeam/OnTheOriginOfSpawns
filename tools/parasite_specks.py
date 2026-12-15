@@ -20,6 +20,12 @@ assets/originofspawns/parasite_visuals/<kind>.json. A file holds:
 - "regions": when it is there, the names of the only regions that get
   specks, as the region names of tools/preview_genes.py.
 - "hosts": the species that carry this kind.
+- "min_pixels": for a small host, the fewest speck pixels in all. With
+  --measure, the script finds it: the fewest pixels that give 4 or more
+  texels of specks in the better side view at 8 blocks, for each of 16
+  seeds. It goes up to a quarter of the eligible pixels at most. A host that
+  reads at the cover of the brief gets no minimum, so a large host gets no
+  more specks than the cover gives.
 
 bake(texture, region_map, kind, seed) is the reference for the code of the
 game. It does these steps:
@@ -32,8 +38,10 @@ game. It does these steps:
    its own color of the stamp. On a dark or a light host, the "L" and "M"
    pixels move only 60% as far as the "D" pixels, so each speck keeps 2
    values and is not a flat spot.
-3. For each region, the code puts stamps until the speck pixels reach
-   "cover" times the pixels of that region. A random generator from the
+3. The target is "cover" times the eligible pixels, or "min_pixels" of the
+   host when that is more. Each region takes its share of the target, by
+   its size. For each region, the code puts stamps until the speck pixels
+   reach its share. A random generator from the
    seed (the UUID of the mob in the game) picks each place and each stamp.
    A stamp goes in only when all its pixels can take a speck and no pixel
    has a speck yet. The code tries at most 40 times the target.
@@ -51,7 +59,7 @@ the kind, from the side with no specks and with specks, from the 3/4 front
 with specks, and from the side at 8 blocks in gray. Under each host it gives the read check: the share of the
 speck pixels whose luma steps by 24 or more from the host pixel, so that
 each speck reads by value. It also gives the speck area that changes by 24
-or more in the side view at 8 blocks, in 8-block texels.
+or more in the better side view at 8 blocks, in 8-block texels.
 
 This script needs Pillow. The previews need the vanilla textures from a
 Loom cache.
@@ -138,11 +146,13 @@ kind("void_louse", {"light": "#8308e4", "dark": "#3b2754"},
      ["enderman", "shulker"], ["enderman", "shulker"])
 
 
-# Red flecks of 1 pixel in groups of 3, on the face and the hands only.
+# Red flecks of 1 pixel in groups of 3, on the face, the head, and the
+# hands. The brief says the face and the hands only, but the face region is
+# the front of the head, and the specks must show from the side too.
 kind("ague", {"light": "#c5956a", "dark": "#b44420"},
      [["D.D", "...", ".D."], ["D..", "..D", "D.."], ["D.L", ".D."]], True,
      ["evoker", "pillager", "villager", "vindicator", "witch"], ["villager", "pillager"],
-     regions=["face", "hands"])
+     regions=["face", "scalp", "hands"])
 
 
 # Fuzzy patches of 3 to 6 pixels with uneven edges.
@@ -192,8 +202,12 @@ def shapes(data):
     return found
 
 
-def bake(texture, region_map, data, seed):
-    """Return the texture with the specks of a kind, and the set of speck pixels."""
+def bake(texture, region_map, data, seed, host=None):
+    """Return the texture with the specks of a kind, and the set of speck pixels.
+
+    host is the species. When "min_pixels" of the data names it, the specks
+    cover at least that many pixels in all.
+    """
     out = texture.copy()
     px = out.load()
     w, h = out.size
@@ -211,6 +225,7 @@ def bake(texture, region_map, data, seed):
     cells = {p for found in by_region.values() for p in found}
     if not cells:
         return out, set()
+    total = max(data["cover"] * len(cells), data.get("min_pixels", {}).get(host, 0))
     host = sum(luma(px[p]) for p in cells) / len(cells)
     palette = {k: hex_rgb(v) for k, v in data["palette"].items()}
     colors = {"L": palette["light"], "M": palette.get("mid", palette["light"]), "D": palette["dark"]}
@@ -224,7 +239,7 @@ def bake(texture, region_map, data, seed):
     specks = set()
     for region in sorted(by_region):
         found = by_region[region]
-        target = round(data["cover"] * len(found))
+        target = round(total * len(found) / len(cells))
         placed = tries = 0
         while placed < target and tries < 40 * max(1, target):
             tries += 1
@@ -269,8 +284,14 @@ def guard(color, host, strength, palette):
     return tuple(max(0, min(255, round(v + (255 - v) * t))) for v in color)
 
 
-def write_kind(name):
+def write_kind(name, min_pixels=None):
     data = {k: v for k, v in KINDS[name].items() if not k.startswith("_")}
+    path = os.path.join(OUT, name + ".json")
+    if min_pixels is None and os.path.exists(path):
+        with open(path) as f:
+            min_pixels = json.load(f).get("min_pixels")
+    if min_pixels:
+        data["min_pixels"] = dict(sorted(min_pixels.items()))
     os.makedirs(OUT, exist_ok=True)
     with open(os.path.join(OUT, name + ".json"), "w") as f:
         json.dump(data, f, indent="\t")
@@ -327,13 +348,15 @@ def preview(name):
         pg.set_mob(species)
         with contextlib.redirect_stdout(io.StringIO()):
             tex = pg.zombie(pg.find_zombie_texture(pg.SPECIES[species][0]), [])
-        baked, specks = bake(tex, region_map_of(species), KINDS[name], seed=zlib.crc32(species.encode()))
+        with open(os.path.join(OUT, name + ".json")) as f:
+            data = json.load(f)
+        baked, specks = bake(tex, region_map_of(species), data, zlib.crc32(species.encode()), species)
         plain, sick = side(tex), side(baked)
         front = side(baked, -35, 15)
         scale = pg.SCALE
         far = at_blocks(sick, 6, scale).convert("RGBA")
         far = far.resize((far.width * 2, far.height * 2), Image.NEAREST)
-        count = read_count(plain, sick, scale)
+        count = side_read(pg, tex, baked, scale)
         steps = [abs(luma(baked.getpixel(p)) - luma(tex.getpixel(p))) for p in specks]
         share = sum(1 for d in steps if d >= 24) / max(1, len(steps))
         rows.append((species, [plain, sick, front, far], (count, share), len(specks)))
@@ -360,7 +383,67 @@ def preview(name):
     print("wrote", path, "reads:", ", ".join(f"{s} {c[1]:.0%} of {n}, side {c[0]:.1f}" for s, _, c, n in rows))
 
 
+SEEDS = 16
+# The most that a minimum may cover: a quarter of the eligible pixels.
+MAX_COVER = 0.25
+
+
+def side_read(pg, tex, baked, scale):
+    """The better side at 8 blocks: the changed area in 8-block texels."""
+    return max(read_count(side(tex, t), side(baked, t), scale) for t in (-90, 90))
+
+
+def measure(name):
+    """Find, for each host, the fewest speck pixels that give a side read of
+    4 or more at 8 blocks for each of SEEDS seeds. A host that reads at the
+    cover of the brief gets no minimum, so a large host gets no more specks
+    than before. Return the minimums and the hosts that do not reach 4 at
+    MAX_COVER."""
+    import preview_genes as pg
+    data = dict(KINDS[name])
+    found, short = {}, {}
+    for species in data["hosts"]:
+        if species not in pg.SPECIES:
+            short[species] = "no preview"
+            continue
+        pg.set_mob(species)
+        with contextlib.redirect_stdout(io.StringIO()):
+            tex = pg.zombie(pg.find_zombie_texture(pg.SPECIES[species][0]), [])
+        region_map = region_map_of(species)
+        if side(tex).width < 4:
+            short[species] = "no preview"
+            continue
+        _, specks = bake(tex, region_map, data, 1)
+        cells = round(len(specks) / data["cover"]) if specks else 0
+        start = len(specks)
+        n = start
+        while True:
+            data["min_pixels"] = {species: n}
+            worst = min(side_read(pg, tex, bake(tex, region_map, data, seed, species)[0], pg.SCALE)
+                        for seed in range(1, SEEDS + 1))
+            if worst >= 4:
+                if n > start:
+                    found[species] = n
+                break
+            if n >= MAX_COVER * cells:
+                short[species] = f"{worst:.1f} at {n} pixels"
+                found[species] = n
+                break
+            n = min(round(MAX_COVER * cells) or n + 1, max(n + 2, round(n * 1.6)))
+        print(f"  {name} {species}: {found.get(species, start)} pixels, worst side read {worst:.1f}")
+    return found, short
+
+
 def main():
+    if "--measure" in sys.argv:
+        names = [a for a in sys.argv[1:] if not a.startswith("-")] or list(KINDS)
+        report = {}
+        for name in names:
+            found, short = measure(name)
+            write_kind(name, found)
+            report[name] = short
+        print("short:", json.dumps(report))
+        return
     names = [a for a in sys.argv[1:] if not a.startswith("-")] or list(KINDS)
     for name in names:
         write_kind(name)

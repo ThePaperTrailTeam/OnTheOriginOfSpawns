@@ -36,5 +36,12 @@
 		"zombie_horse",
 		"zombie_nautilus",
 		"zombified_piglin"
-	]
+	],
+	"min_pixels": {
+		"bogged": 95,
+		"husk": 68,
+		"phantom": 49,
+		"stray": 101,
+		"zombie": 68
+	}
 }

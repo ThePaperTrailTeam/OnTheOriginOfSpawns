@@ -19,5 +19,8 @@
 		"piglin",
 		"piglin_brute",
 		"strider"
-	]
+	],
+	"min_pixels": {
+		"blaze": 26
+	}
 }
