@@ -3345,4 +3345,42 @@ public final class GeneBehaviors {
 		}
 		return (int) Math.round(result);
 	}
+
+	/**
+	 * Returns the Regeneration that the axolotl gives, with the longest support regen multiplier and the highest
+	 * amplifier of its genes.
+	 */
+	public static net.minecraft.world.effect.MobEffectInstance supportRegen(net.minecraft.world.entity.Mob mob,
+			net.minecraft.world.effect.MobEffectInstance effect) {
+		List<GeneEffect.SupportRegen> regens = GeneEffects.of(mob).filter(GeneEffect.SupportRegen.class::isInstance)
+				.map(GeneEffect.SupportRegen.class::cast).toList();
+		if (regens.isEmpty()) {
+			return effect;
+		}
+		double multiplier = regens.stream().mapToDouble(GeneEffect.SupportRegen::multiplier).max().orElse(1.0);
+		int amplifier = Math.max(effect.getAmplifier(), regens.stream().mapToInt(GeneEffect.SupportRegen::amplifier).max().orElse(0));
+		return new net.minecraft.world.effect.MobEffectInstance(effect.getEffect(),
+				(int) Math.round(effect.getDuration() * multiplier), amplifier);
+	}
+
+	/**
+	 * Gives the player the support effects of the mob.
+	 */
+	public static void supportEffects(net.minecraft.world.entity.Mob mob, net.minecraft.world.entity.player.Player player) {
+		GeneEffects.of(mob).filter(GeneEffect.SupportEffect.class::isInstance).map(GeneEffect.SupportEffect.class::cast)
+				.forEach(support -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(support.effect(),
+						Math.round(support.seconds() * 20.0F)), mob));
+	}
+
+	/**
+	 * Returns the air of an axolotl that dries out this tick. With a dry rate, it keeps its air on some ticks: the air
+	 * goes down one time in each multiplier ticks on average.
+	 *
+	 * @param air the air after the vanilla loss of 1
+	 */
+	public static int dryAir(net.minecraft.world.entity.Mob mob, int air) {
+		double multiplier = GeneEffects.of(mob).filter(GeneEffect.DryRate.class::isInstance)
+				.mapToDouble(effect -> ((GeneEffect.DryRate) effect).multiplier()).max().orElse(1.0);
+		return multiplier > 1.0 && mob.getRandom().nextDouble() >= 1.0 / multiplier ? air + 1 : air;
+	}
 }

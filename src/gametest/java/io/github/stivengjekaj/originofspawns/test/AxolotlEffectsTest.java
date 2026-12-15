@@ -59,4 +59,23 @@ public class AxolotlEffectsTest {
 					"it plays dead for 20 seconds");
 		});
 	}
+
+	@GameTest
+	public void aSwimmateGivesALongerRegenerationAndDolphinsGraceAndDriesSlower(GameTestHelper helper) {
+		var player = PlayerPerksTest.player(helper);
+		Axolotl axolotl = axolotl(helper, new BlockPos(3, 1, 3), "test_axolotl_swimmate");
+		axolotl.applySupportingEffects(player);
+		var regen = player.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+		helper.assertTrue(regen != null && regen.getDuration() == 200 && regen.getAmplifier() == 1,
+				"Regeneration II for 10 seconds, not I for 5: " + regen);
+		helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE), "and Dolphin's Grace");
+		int kept = 0;
+		for (int i = 0; i < 1000; i++) {
+			if (io.github.stivengjekaj.originofspawns.evolution.GeneBehaviors.dryAir(axolotl, 99) == 100) {
+				kept++;
+			}
+		}
+		helper.assertTrue(kept > 400 && kept < 600, "it dries out on about half of the ticks: " + kept);
+		helper.succeed();
+	}
 }

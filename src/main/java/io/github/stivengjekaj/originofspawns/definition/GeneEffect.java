@@ -542,7 +542,10 @@ public sealed interface GeneEffect {
 			Map.entry("dive_on_hurt", DiveOnHurt.CODEC),
 			Map.entry("breed_home", BreedHome.CODEC),
 			Map.entry("play_dead_rate", PlayDeadRate.CODEC),
-			Map.entry("play_dead_time", PlayDeadTime.CODEC)
+			Map.entry("play_dead_time", PlayDeadTime.CODEC),
+			Map.entry("support_regen", SupportRegen.CODEC),
+			Map.entry("support_effect", SupportEffect.CODEC),
+			Map.entry("dry_rate", DryRate.CODEC)
 	);
 
 	Codec<GeneEffect> CODEC = Codec.STRING.partialDispatch("type",
@@ -9503,6 +9506,53 @@ public sealed interface GeneEffect {
 		@Override
 		public String type() {
 			return "play_dead_time";
+		}
+	}
+
+	/**
+	 * The Regeneration that an axolotl gives to a player after a fight lasts the multiplier times as long, with the
+	 * amplifier. Values from the axolotl design: Swimmates 1.25, 1.5, and 2. Warm Bond: amplifier 1, Regeneration II.
+	 */
+	record SupportRegen(float multiplier, int amplifier) implements GeneEffect {
+		public static final MapCodec<SupportRegen> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(0.1F, 10.0F).optionalFieldOf("multiplier", 1.0F).forGetter(SupportRegen::multiplier),
+				Codec.intRange(0, 255).optionalFieldOf("amplifier", 0).forGetter(SupportRegen::amplifier)
+		).apply(instance, SupportRegen::new));
+
+		@Override
+		public String type() {
+			return "support_regen";
+		}
+	}
+
+	/**
+	 * When an axolotl gives Regeneration to a player after a fight, the player also gets the effect. Swim Partner of the
+	 * axolotl design: Dolphin's Grace for 10 seconds.
+	 */
+	record SupportEffect(Holder<MobEffect> effect, float seconds) implements GeneEffect {
+		public static final MapCodec<SupportEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				MobEffect.CODEC.fieldOf("effect").forGetter(SupportEffect::effect),
+				Codec.floatRange(0.05F, 3600.0F).fieldOf("seconds").forGetter(SupportEffect::seconds)
+		).apply(instance, SupportEffect::new));
+
+		@Override
+		public String type() {
+			return "support_effect";
+		}
+	}
+
+	/**
+	 * An axolotl out of water dries out the multiplier times as slowly. Values from the axolotl design: Mudwalkers 1.25,
+	 * 1.5, and 2. Moist Skin: 2.
+	 */
+	record DryRate(float multiplier) implements GeneEffect {
+		public static final MapCodec<DryRate> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+				Codec.floatRange(1.0F, 10.0F).fieldOf("multiplier").forGetter(DryRate::multiplier)
+		).apply(instance, DryRate::new));
+
+		@Override
+		public String type() {
+			return "dry_rate";
 		}
 	}
 }
