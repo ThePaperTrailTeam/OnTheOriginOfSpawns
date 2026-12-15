@@ -74,9 +74,26 @@ public class MobInfoHud implements HudElement {
 		if (carried == null) {
 			return;
 		}
-		List<Component> extra = mob.getAttachedOrElse(io.github.stivengjekaj.originofspawns.museum.Labs.REVIVED, false)
-				? List.of(Component.translatable("mob_info.originofspawns.revived")) : List.of();
+		List<Component> extra = new java.util.ArrayList<>();
+		pedigree(mob).ifPresent(extra::add);
+		if (mob.getAttachedOrElse(io.github.stivengjekaj.originofspawns.museum.Labs.REVIVED, false)) {
+			extra.add(Component.translatable("mob_info.originofspawns.revived"));
+		}
 		draw(graphics, minecraft.font, info(minecraft, carried), extra);
+	}
+
+	/**
+	 * Returns the pedigree line of a bred mob: "Generation 2, the Darwin line", or "Generation 1" with no line. A mob
+	 * from the pool has none.
+	 */
+	public static Optional<Component> pedigree(net.minecraft.world.entity.Entity mob) {
+		var pedigree = mob.getAttached(ModAttachments.PEDIGREE);
+		if (pedigree == null || pedigree.generation() <= 0) {
+			return Optional.empty();
+		}
+		return Optional.of(pedigree.line().<Component>map(line -> Component.translatable(
+				"mob_info.originofspawns.pedigree.line", pedigree.generation(), line))
+				.orElse(Component.translatable("mob_info.originofspawns.pedigree", pedigree.generation())));
 	}
 
 	/**

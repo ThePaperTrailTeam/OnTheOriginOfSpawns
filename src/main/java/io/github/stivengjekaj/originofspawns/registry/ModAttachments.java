@@ -106,8 +106,11 @@ public final class ModAttachments {
 	 * The pedigree of a bred mob: its parents, its generation, and its line.
 	 */
 	public static final AttachmentType<io.github.stivengjekaj.originofspawns.evolution.Pedigree> PEDIGREE =
-			AttachmentRegistry.createPersistent(OriginOfSpawns.id("pedigree"),
-					io.github.stivengjekaj.originofspawns.evolution.Pedigree.CODEC);
+			AttachmentRegistry.create(OriginOfSpawns.id("pedigree"), builder -> builder
+					.persistent(io.github.stivengjekaj.originofspawns.evolution.Pedigree.CODEC)
+					// The mob info panel of the client shows the generation and the line.
+					.syncWith(net.minecraft.network.codec.ByteBufCodecs.fromCodec(
+							io.github.stivengjekaj.originofspawns.evolution.Pedigree.CODEC), AttachmentSyncPredicate.all()));
 
 	/**
 	 * The kin species of a hybrid: the species of its gene from a border biome. The notebook names both species.

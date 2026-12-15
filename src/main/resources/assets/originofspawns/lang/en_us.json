@@ -603,6 +603,8 @@
 	"mob_info.originofspawns.more": "+%s more",
 	"mob_info.originofspawns.parasite": "Parasite: %s",
 	"mob_info.originofspawns.world_gene": "World gene: %s",
+	"mob_info.originofspawns.pedigree": "Generation %s",
+	"mob_info.originofspawns.pedigree.line": "Generation %1$s, the %2$s line",
 	"config.jade.plugin_originofspawns.mob_info": "Origin of Spawns: mob info",
 	"mob_info.originofspawns.unknown_gene": "Unknown gene",
 	"mob_info.originofspawns.mode.always": "Mob info: always on",

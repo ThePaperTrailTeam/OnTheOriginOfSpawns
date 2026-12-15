@@ -64,6 +64,9 @@ public class MobInfoClientTest implements FabricClientGameTest {
 						List.of(mod("lunger"), mod("frenzy"), mod("cinder"), mod("ironhide")),
 						new FamilyResult(FamilyResult.Kind.MINOR, Optional.of(mod("zombie/predator")),
 								Optional.of(mod("zombie/stalker")))));
+				// A bred mob of the second generation in a named line.
+				zombie.setAttached(ModAttachments.PEDIGREE, new io.github.stivengjekaj.originofspawns.evolution.Pedigree(
+						Optional.empty(), Optional.empty(), 2, Optional.of("Darwin"), Optional.empty()));
 				player.level().addFreshEntity(zombie);
 				// The panel shows the genes only for a family that the player knows.
 				player.setAttached(ModAttachments.DISCOVERED,
@@ -79,7 +82,13 @@ public class MobInfoClientTest implements FabricClientGameTest {
 			if (!aimed) {
 				throw new AssertionError("The zombie is not under the crosshair");
 			}
+			context.runOnClient(client -> DrawnText.clear());
+			context.waitTicks(2);
 			context.takeScreenshot("mob_info");
+			// The panel shows the pedigree that the server sent.
+			if (!DrawnText.missing("Generation 2, the Darwin line").isEmpty()) {
+				throw new AssertionError("the mob info panel does not show the pedigree: " + DrawnText.lines());
+			}
 			keyChangesTheMode(context);
 		}
 		optionsFile();

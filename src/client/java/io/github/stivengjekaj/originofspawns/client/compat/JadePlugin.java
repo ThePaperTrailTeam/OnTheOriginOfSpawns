@@ -53,6 +53,7 @@ public class JadePlugin implements IWailaPlugin {
 		List<Component> lines = new ArrayList<>();
 		lines.add(info.kind().<Component>map(kind -> Component.empty().append(info.family()).append(" (").append(kind)
 				.append(")")).orElse(info.family()));
+		io.github.stivengjekaj.originofspawns.client.render.MobInfoHud.pedigree(mob).ifPresent(lines::add);
 		List<MobInfo.Line> genes = info.genes().stream().filter(line -> !line.vestigial()).toList();
 		for (MobInfo.Line line : genes.subList(0, Math.min(MAX_GENES, genes.size()))) {
 			lines.add(line.dominant() ? line.name().copy().withStyle(ChatFormatting.YELLOW) : line.name());
