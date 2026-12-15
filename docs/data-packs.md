@@ -1957,6 +1957,7 @@ known or a seen family, other than the neutral family.
 | `data/originofspawns/vestigial_genes.dat` | The vestigial genes of each pool, with the day of their end |
 | `data/originofspawns/parasite_counts.dat` | The deaths of each pool of the last 3 days, and how many had a parasite |
 | `data/originofspawns/beak_pools.dat` | The beak shares of the finches in each category and on each isle of each Galapagos |
+| `data/originofspawns/fossil_record.dat` | The fossil record: the entries of each species in each category and on each isle |
 
 ### Species against species
 
@@ -2080,7 +2081,7 @@ These rules come from milestone 7. The numbers are first drafts.
 
 ### Advancements
 
-The tab "On the Origin of Spawns" has 15 advancements in
+The tab "On the Origin of Spawns" has 16 advancements in
 `data/originofspawns/advancement/`. The trigger `originofspawns:record` fires
 when a player gets a record. A data pack can use it in its own advancements:
 
@@ -2094,7 +2095,8 @@ The records are `variation_under_nature`, `struggle_for_existence`,
 `geographical_distribution`, `mutual_affinities`, `extinction`,
 `recapitulation_and_conclusion`, `variation_in_a_natural_state` (the finches
 of all 6 beaks), `galapagos_archipelago` (the player stands on an isle of a
-Galapagos), and `on_the_voyage` (the player enters the Beagle).
+Galapagos), `on_the_voyage` (the player enters the Beagle), and
+`imperfection_of_the_geological_record` (a full set of fossils in a museum).
 
 ### Notebook texts
 
@@ -2183,12 +2185,70 @@ beak pools give the beaks.
 
 - The start is in water of 4 to 9 blocks, with a beach in 24 blocks. The
   structure tries 8 places in the chunk.
-- The bottom row of the wreck is 7 blocks under the sea level. The deck
-  looks to the beach. The wreck keeps its air and its water, and it loses no
+- The wreck rests on the highest sea floor under its hull, and its bottom
+  row is at most 7 blocks under the sea level. The deck looks to the beach.
+  The wreck keeps its air, and its water under the sea level. It loses no
   blocks at random.
 - The loot function `originofspawns:beagle_compass` makes a compass point to
   the center of the nearest Galapagos in `search_blocks` blocks (default
   6400). With no Galapagos there, the compass stays a normal compass.
+
+## The fossil record
+
+These parts come from milestone 10.
+
+### The record and the fossil item
+
+- The world keeps up to 40 entries for each species and place. A place is a
+  category or an isle of a Galapagos. At dawn, a place with no entry gets
+  one, and each 5th day adds a Common entry. An extinction adds a Last entry,
+  and a mass extinction adds a Boundary entry before the pools reset.
+- An entry keeps the day, the kind, the 5 most common genes at 10% or more,
+  and the family. A finch entry keeps the most common beak.
+- The item `originofspawns:fossil` keeps its entry in the component
+  `originofspawns:fossil`. A fossil is lost when no gene of its major family
+  is at 5% or more in the pool of its place, or the species is extinct there.
+  A finch fossil is lost when its beak is under 5%.
+
+### Where fossils come from
+
+- The loot function `originofspawns:fossil_from_record` turns the item into a
+  fossil of the record of its place. With an empty record, the item stays.
+  Old entries are more common deep down. Last and Boundary entries have 2
+  times the weight.
+- 1 roll in 8 of the 5 vanilla archaeology tables gives a fossil.
+- The feature `originofspawns:fossil_bed` puts suspicious sand or gravel with
+  the table `originofspawns:archaeology/fossil_bed` in the biome tags
+  `originofspawns:has_fossil_bed/desert`, `beach`, and `river`. Each isle of
+  a Galapagos has 1 to 3 blocks under its beach.
+
+### Blocks
+
+| Block | Use |
+|---|---|
+| `originofspawns:specimen_jar` | Catches a mob of 1 block or less, not a boss. A water mob needs water in the jar. Component `originofspawns:specimen` |
+| `originofspawns:display_case` | Holds a fossil or a jar with a mob, and shows it. A comparator gives 15 (lost fossil), 10 (fossil), 5 (specimen), or 0 |
+| `originofspawns:sequencer` | Reads the genes of a fossil, a jar, or a drop with the component `originofspawns:drop_genes` in 600 ticks for 1 redstone dust |
+| `originofspawns:lab` | Revive: a fossil and 8 emeralds give a revived spawn egg in 6000 ticks. Restore: a lost fossil, a nether star, and 8 emeralds raise its genes to 20% in its pool |
+
+- A mob with genes puts its genes on one of its drops with a chance of 25%.
+- The game rule `originofspawns:lab_revival` turns Restore off.
+
+### The museum and the curator
+
+- The museum `originofspawns:village/<type>/houses/<type>_museum` joins the
+  house pools. It fits in plains, savanna, and taiga villages, about 1 in 8.
+  It does not fit in the streets of desert and snowy villages.
+- A Naturalist with a desk takes an empty display case in 48 blocks as its
+  second job site. It trades with the sets `originofspawns:curator/level_1`
+  to `level_3`. A trade cost with the component
+  `originofspawns:fossil_grade` (`rare` or `lost`) takes only fossils of that
+  grade.
+- Fossils of one species and one place with 3 major families in the cases in
+  16 blocks of the curator case make a full set. A full set gives the record,
+  a line in the world history, and a master trade of rare field notes with
+  the component `originofspawns:notes_species`.
+- The chest of the museum has the table `originofspawns:chests/museum_storage`.
 
 ## Royal Society
 
