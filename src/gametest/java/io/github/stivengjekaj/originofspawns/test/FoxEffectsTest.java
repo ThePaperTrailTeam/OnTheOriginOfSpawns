@@ -163,12 +163,12 @@ public class FoxEffectsTest {
 		invoker.originofspawns$setSleeping(true);
 		player.setShiftKeyDown(true);
 		helper.assertTrue(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.lightSleep(fox, level,
-				new GeneEffect.LightSleep(16.0F)), "a sneaking player wakes it");
+				new GeneEffect.LightSleep(4.0F)), "a sneaking player wakes it");
 		helper.assertFalse(fox.isSleeping(), "the fox is awake");
 		invoker.originofspawns$setSleeping(true);
 		invoker.originofspawns$addTrustedEntity(player);
 		helper.assertFalse(io.github.stivengjekaj.originofspawns.evolution.GeneFarm.lightSleep(fox, level,
-				new GeneEffect.LightSleep(16.0F)), "a trusted player does not wake it");
+				new GeneEffect.LightSleep(4.0F)), "a trusted player does not wake it");
 		BlockPos bed = helper.absolutePos(new BlockPos(5, 1, 5));
 		player.setRespawnPosition(new net.minecraft.server.level.ServerPlayer.RespawnConfig(
 				net.minecraft.world.level.storage.LevelData.RespawnData.of(level.dimension(), bed, 0.0F, 0.0F), true), false);
