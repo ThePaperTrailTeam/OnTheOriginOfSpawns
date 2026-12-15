@@ -130,7 +130,7 @@ The visual column gives the region and the mark.
 
 | Gene | Tags | Pressure | Gains | Downsides | Visual |
 |---|---|---|---|---|---|
-| Lure Croak | Croaker | `hunger` | Its croak lures small slimes and small magma cubes in 16 blocks | Players hear its croak from two times as far | Head: a large, pale vocal sac under the chin |
+| Lure Croak | Croaker | `hunger` | Its croak lures small slimes and small magma cubes in 16 blocks | Players hear its croak from two times as far | Head: a large, pale vocal sac under the chin. This changes the model |
 | Frog Chorus | Croaker, sub Spawnkeeper | `predator` | 20% less damage with 2 or more frogs in 8 blocks | 10% less speed alone | Body: a pale line down the middle of the back |
 | Warning Colors | Croaker | `predator` | A mob that bites it gets Poison for 3 seconds | 10% less maximum health | Body: bright spots in the color of its variant |
 
