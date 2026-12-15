@@ -14,6 +14,7 @@
 		"BreezeWindLayerMixin",
 		"CamelHuskRendererMixin",
 		"CaveSpiderRendererMixin",
+		"ChickenRendererMixin",
 		"CreakingRendererMixin",
 		"CreeperRendererMixin",
 		"DolphinRendererMixin",
