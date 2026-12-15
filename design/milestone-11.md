@@ -30,8 +30,10 @@ The end game asks one question: who wins the race, the players or the mobs?
 | Descent with Modification | Each perk of the player gets 10% more of its gain | Each bad effect on the player lasts 10% longer |
 | Survival of the Fittest | The player regains 1 heart after each kill of a mob with a tier 3 family | 10% less maximum health |
 
-- The advancement "Recapitulation" comes with the first complete species.
-  Its name comes from the last chapter of Darwin's book.
+- The advancement "Morphology" comes with the first complete species.
+  Its name comes from chapter 14 of Darwin's book, "Mutual Affinities of
+  Organic Beings: Morphology: Embryology: Rudimentary Organs". The advancement
+  "Recapitulation and Conclusion" already exists for 90% knowledge.
 
 ## The Red Queen meter
 
