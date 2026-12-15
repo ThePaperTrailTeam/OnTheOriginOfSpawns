@@ -8,6 +8,14 @@
 				"tint": "#E8D4B8"
 			},
 			"order": -1
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/cool_den_1.png",
+				"tint": "#EBE0D0"
+			},
+			"order": -1
 		}
 	]
 }

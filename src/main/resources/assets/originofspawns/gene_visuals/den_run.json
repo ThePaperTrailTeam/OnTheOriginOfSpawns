@@ -7,6 +7,14 @@
 				"texture": "originofspawns:textures/gene_marks/den_run_0.png",
 				"tint": "#B89A78"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/den_run_1.png",
+				"tint": "#D8BC98"
+			},
+			"order": -1
 		}
 	]
 }

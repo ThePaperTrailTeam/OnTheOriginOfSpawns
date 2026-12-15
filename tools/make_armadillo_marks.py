@@ -29,12 +29,19 @@ Each gene keeps to its own zone, so that the marks stack:
 - The legs. Quick Unroll has a line down the outer faces. Burrow Dig has the
   feet of the front legs.
 - The tail: Thorn Skin.
+From the side: Tight Curl also has the seams on rows 0 to 2 of the sides
+of the shell, and Bristle Bands the seams under them. Den Run and Cool Den
+put light dust on the sides of the shell, under the bands (order -1).
+Spider Scent has rows 3 and 4 of the sides of the head. Fat Reserve is also
+a gene model: a round belly that hangs under the shell.
 Cool Den and Brush Dash change the color of a whole part. They go under the
 marks of the other genes (order -1): the belly and the legs.
 This script needs Pillow.
 """
 from bred_marks import Box, Mark, luma, noise100, put, soft, write_species
 from make_gene_marks import vanilla
+from make_husk_marks import paint_box, save_model
+from make_zombified_piglin_marks import model_image
 
 REGION_MAP = "originofspawns:textures/region/armadillo.png"
 PATH = "assets/minecraft/textures/entity/armadillo/armadillo.png"
@@ -90,6 +97,15 @@ def bands(faces):
 ALL_FACES = TOP_FACES + SIDE_FACES
 
 
+def high_row(p):
+    """Return True for a pixel in rows 0 to 2 of a side face of the shell."""
+    for face in ("right", "left", "front"):
+        x0, y0, w, h = SHELL.faces[face]
+        if x0 <= p[0] < x0 + w and y0 <= p[1] < y0 + 3:
+            return True
+    return False
+
+
 # The Shedder genes.
 
 def thick_bands():
@@ -129,6 +145,10 @@ def tight_curl():
     dark = Mark(DARK, alpha=200)
     seams, _, _ = bands(TOP_FACES)
     put(dark, seams)
+    # From the side, the seams go on down the high rows of the sides of the
+    # shell. Bristle Bands has the seams on the lower rows.
+    side_seams, _, _ = bands(SIDE_FACES)
+    put(dark, [p for p in side_seams if high_row(p)])
     return [dark]
 
 
@@ -137,17 +157,18 @@ def bristle_bands():
     # on the sides of the shell and of the ball.
     hair = Mark("#F4E4D8", alpha=165)
     seams, _, _ = bands(SIDE_FACES)
-    put(hair, [p for p in seams if noise100(p[0], p[1], 1201) < 45])
+    put(hair, [p for p in seams if not high_row(p) and noise100(p[0], p[1], 1201) < 45])
     return [hair]
 
 
 def quick_unroll():
     # Pale lines down the legs: a pale line runs down the outer face of each
     # leg, from the top to the foot.
-    line = Mark(PALE, alpha=210)
+    line = Mark(PALE, alpha=215)
     for b in LEGS:
-        for r in (0, 1):
-            put(line, [b.at("right", 0, r), b.at("left", 1, r)])
+        put(line, b.cells(("right", "left"), rows=(1,)))
+    for b in LEGS[:2]:
+        put(line, b.cells(("right", "left"), rows=(2,)))
     return [line]
 
 
@@ -160,7 +181,7 @@ def burrow_dig():
     scuff = Mark(DUST, alpha=190)
     for b in FRONT_LEGS:
         for x, y in b.cells(SIDES, rows=[2]) + b.cells("bottom"):
-            (scuff if noise100(x, y, 1301) < 25 else dark).put((x, y))
+            (scuff if noise100(x, y, 1301) < 50 else dark).put((x, y))
     return [dark, scuff]
 
 
@@ -168,7 +189,16 @@ def cool_den():
     # A pale, dusty belly: the belly is pale and dusty.
     dust = Mark("#E8D4B8", alpha=160, order=-1)
     put(dust, BODY.cells("bottom"))
-    return [dust]
+    # From the side, pale dust lies on rows 5 and 6 of the sides of the
+    # shell, over the rim, where the armadillo lies in its den.
+    side_dust = Mark("#F4E8D8", alpha=170, order=-1)
+    for face in ("right", "left", "front"):
+        x0, y0, w, h = SHELL.faces[face]
+        for c in range(w):
+            for r in (h - 3, h - 2):
+                if noise100(x0 + c, y0 + r, 1501) < 60:
+                    side_dust.put((x0 + c, y0 + r))
+    return [dust, side_dust]
 
 
 def night_forage():
@@ -193,6 +223,9 @@ def spider_scent():
     # A dark tip on the snout: the tip of the snout is dark.
     dark = Mark(DARK, alpha=225)
     put(dark, HEAD.cells("front", rows=(3, 4)) + HEAD.cells("bottom"))
+    # From the side, the dark tip shows on rows 3 and 4 of the sides of the
+    # head.
+    put(dark, [p for c in (0, 1) for r in (3, 4) for p in HEAD.side(c, r, "front")])
     return [dark]
 
 
@@ -217,10 +250,13 @@ def brush_dash():
 
 def thorn_skin():
     # Dark rings round the tail: three dark rings go round the tail.
+    # Pale rows between the dark rings, so that they read on the pink tail.
     ring = Mark(DARK, alpha=215)
+    pale = Mark(PALE, alpha=200)
     for r in (1, 3, 5):
         put(ring, TAIL.cells(SIDES, rows=[r]))
-    return [ring]
+        put(pale, TAIL.cells(SIDES, rows=[r - 1]))
+    return [ring, pale]
 
 
 def den_run():
@@ -233,7 +269,32 @@ def den_run():
         for r in range(4):
             if r < 2 or noise100(c, r, 1401) < 50:
                 dust.put((x0 + c, y0 + r))
-    return [dust]
+    # From the side, light dust lies on the back columns of the sides of
+    # the shell, under the marks of the bands (order -1). It is lighter than
+    # the shell, so that it reads in value.
+    side = Mark("#D8BC98", alpha=210, order=-1)
+    for face, back_cols in (("right", range(9, 12)), ("left", range(0, 3))):
+        x0, y0, w, h = SHELL.faces[face]
+        for c in back_cols:
+            for r in range(5):
+                if r < 3 or noise100(x0 + c, y0 + r, 1402) < 50:
+                    side.put((x0 + c, y0 + r))
+    return [dust, side]
+
+
+def fat_reserve_model():
+    # A round, pale belly that hangs under the shell: a low bulge, 6x1x6. On
+    # the bone body, -y is up, the body is from y -7 to 1, x -4 to 4, and z
+    # -10 to 2. The bulge sinks 0.1 pixel into the body.
+    im = model_image(32, 16)
+    paint_box(im, 0, 0, 6, 1, 6, lambda f, x, y: "#D8B8A8" if f in ("right", "left", "front", "back") else PALE)
+    save_model("fat_reserve_belly", im, [
+        {"bone": "body", "uv": [0, 0], "from": [-3, 0.9, -7], "size": [6, 1, 6]}])
+
+
+MODEL_GENES = {
+    "fat_reserve": (fat_reserve_model, "fat_reserve_belly"),
+}
 
 
 GENES = {
@@ -246,4 +307,4 @@ GENES = {
 
 
 if __name__ == "__main__":
-    write_species(GENES, {}, REGION_MAP, TEXTURES, "armadillo genes", depth=0.5)
+    write_species(GENES, MODEL_GENES, REGION_MAP, TEXTURES, "armadillo genes", depth=0.5)
