@@ -339,18 +339,6 @@ def homing_sense():
     return [tip, band]
 
 
-def homing_sense_model():
-    # A small, dark tuft on the tip of each ear, so that the tips show in
-    # the outline of the horse. On the bone head, -y is up, and the horse
-    # ears are from y -13 to -10, at x 0.55 to 2.55 and -2.55 to -0.55, and
-    # z 4 to 5. Each tuft, 1x2x1, sinks 0.1 pixel into the top of its ear.
-    # On a donkey and a mule, the tufts sit on the base of the long ears.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 1, 2, 1, lambda f, x, y: DARK)
-    parts = [{"bone": "head", "uv": [0, 0], "from": [x, -14.9, 4], "size": [1, 2, 1]} for x in (1.05, -2.05)]
-    save_model("homing_sense_tufts", im, parts)
-
-
 GENES = {
     "swift_blood": swift_blood, "path_gait": path_gait, "bolt": bolt,
     "spring_hock": spring_hock, "light_landing": light_landing, "clean_jump": clean_jump,
@@ -360,7 +348,6 @@ GENES = {
 }
 
 MODEL_GENES = {
-    "homing_sense": (homing_sense_model, "homing_sense_tufts"),
 }
 
 
