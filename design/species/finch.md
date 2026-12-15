@@ -120,8 +120,8 @@ evolve. Darwin's finches are plain birds: black, brown, and olive.
     A perch is leaves, a fence, a fence post, a wall, or the ground.
     A finch with the Cactus Beak also perches on a cactus. A finch with the
     Large Ground Beak also perches on a sweet berry bush.
-- It flies at most 6 blocks above the ground. It does not fly over the ocean,
-  except between the isles of the Galapagos.
+- It flies at most 6 blocks above the ground. It does not fly over the ocean.
+  Thus, the finches of each isle of the Galapagos stay on their isle.
 - When the leader flies, the flock flies after it, one finch at a time, with
   a gap of 5 to 10 ticks.
 - It flees in these cases. When one finch flees, the whole flock flees:
