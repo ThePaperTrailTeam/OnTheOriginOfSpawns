@@ -1,0 +1,30 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:squid/gloomdweller",
+	"sub_family": "originofspawns:squid/clinger",
+	"gains": [
+		{
+			"type": "damage_taken",
+			"damage_types": "#minecraft:is_freezing",
+			"multiplier": 0
+		},
+		{
+			"type": "attribute",
+			"attribute": "minecraft:armor",
+			"amount": 2,
+			"operation": "add_value"
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

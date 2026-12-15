@@ -1,0 +1,59 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"tiers": [
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 11,
+					"hunters": "#originofspawns:squid_hunters",
+					"when": "not_fleeing"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.2
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 9,
+					"hunters": "#originofspawns:squid_hunters",
+					"when": "not_fleeing"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.15
+				}
+			]
+		},
+		{
+			"buffs": [
+				{
+					"type": "hidden_from_hunters",
+					"blocks": 6,
+					"hunters": "#originofspawns:squid_hunters",
+					"when": "not_fleeing"
+				}
+			],
+			"debuffs": [
+				{
+					"type": "damage_taken_when",
+					"when": "always",
+					"multiplier": 1.1
+				}
+			]
+		}
+	]
+}

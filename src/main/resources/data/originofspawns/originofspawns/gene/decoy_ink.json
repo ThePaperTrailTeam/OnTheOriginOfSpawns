@@ -1,0 +1,23 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:squid/murker",
+	"sub_family": "originofspawns:squid/chromatic",
+	"gains": [
+		{
+			"type": "shake_off",
+			"seconds": 4
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

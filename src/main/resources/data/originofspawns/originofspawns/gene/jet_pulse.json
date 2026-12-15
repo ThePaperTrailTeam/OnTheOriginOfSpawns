@@ -1,0 +1,23 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:squid/pulser",
+	"gains": [
+		{
+			"type": "speed_when",
+			"when": "fleeing",
+			"multiplier": 1.3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

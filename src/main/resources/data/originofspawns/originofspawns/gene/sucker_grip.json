@@ -1,0 +1,23 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:squid/clinger",
+	"gains": [
+		{
+			"type": "effect_on_hurt",
+			"effect": "minecraft:slowness",
+			"seconds": 3
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:movement_speed",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}

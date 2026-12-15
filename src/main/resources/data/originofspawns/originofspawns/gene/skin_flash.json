@@ -1,0 +1,23 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:predator",
+	"family": "originofspawns:squid/chromatic",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hunters": "#originofspawns:squid_hunters",
+			"when": "not_fleeing"
+		}
+	],
+	"downsides": [
+		{
+			"type": "damage_taken_when",
+			"when": "always",
+			"multiplier": 1.1
+		}
+	]
+}

@@ -1,0 +1,28 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:cold",
+	"family": "originofspawns:squid/gloomdweller",
+	"gains": [
+		{
+			"type": "hidden_from_hunters",
+			"blocks": 6,
+			"hunters": "#originofspawns:squid_hunters",
+			"when": "dark_water"
+		},
+		{
+			"type": "speed_when",
+			"when": "dark_water",
+			"multiplier": 1.2
+		}
+	],
+	"downsides": [
+		{
+			"type": "speed_when",
+			"when": "bright_water",
+			"multiplier": 0.9
+		}
+	]
+}

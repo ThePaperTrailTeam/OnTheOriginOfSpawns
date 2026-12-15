@@ -1,0 +1,28 @@
+{
+	"species": [
+		"minecraft:squid",
+		"minecraft:glow_squid"
+	],
+	"counters": "originofspawns:player",
+	"family": "originofspawns:squid/chromatic",
+	"sub_family": "originofspawns:squid/pulser",
+	"gains": [
+		{
+			"type": "mob_aura",
+			"mobs": "#originofspawns:squid_hunters",
+			"effect": "minecraft:slowness",
+			"amplifier": 4,
+			"seconds": 1,
+			"radius": 4,
+			"interval_seconds": 8
+		}
+	],
+	"downsides": [
+		{
+			"type": "attribute",
+			"attribute": "minecraft:max_health",
+			"amount": -0.1,
+			"operation": "add_multiplied_total"
+		}
+	]
+}
