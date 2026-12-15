@@ -21,6 +21,13 @@
 				"texture": "originofspawns:textures/gene_marks/moon_howl_2.png",
 				"tint": "#7A7A80"
 			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/moon_howl_3.png",
+				"tint": "#4A4A52"
+			}
 		}
 	]
 }

@@ -335,11 +335,17 @@ def last_howl():
 def moon_howl():
     # A gray throat: the throat under the head, the low part of rows 1 and
     # 2 of the mane, is ash gray, with darker streaks.
+    # A display mark reads at 16 blocks: the gray covers the whole throat,
+    # rows 0 to 3 of the low half of the mane and of its front. The noise
+    # of the fur stays in the gray.
     gray = Mark("#7A7A80")
     dark = Mark("#4A4A52")
-    for c, r in cells((4, 5, 6), (1, 2)):
-        (dark if (c + r) % 3 == 0 else gray).put(side(MANE, c, r))
-    put(gray, MANE, ("front",), rows=(1, 2))
+    for c, r in cells((3, 4, 5, 6), (0, 1, 2, 3)):
+        for p in side(MANE, c, r):
+            mark = dark if (c + r) % 3 == 0 else gray
+            mark.put(p, 200 + noise100(p[0], p[1], 3351) * 55 // 100)
+    for p in [(x, y) for x, y, *_ in pixels(MANE, ("front",), rows=(0, 1, 2, 3))]:
+        gray.put(p, 200 + noise100(p[0], p[1], 3352) * 55 // 100)
     return [gray, dark]
 
 
