@@ -1,221 +1,187 @@
 ---
-// Getting started: the guide for a new player, from the install to the
-// Royal Society. The facts come from site.json, so they follow the mod.
+// Start here: the first hour of a new player, step by step. The facts come
+// from site.json, so they follow the mod. The pictures come from the client
+// tests of the game.
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import MobShot from "../../components/MobShot.astro";
 import site from "../../data/site.json";
-import { url, famName } from "../../lib/site.js";
-import { firstSentence } from "../../lib/guide.js";
-
-const { links, minecraft, fabric, version, start, player, society } = site;
+import { url } from "../../lib/site.js";
+const { links, minecraft, fabric, version, start, player } = site;
 const shot = (f) => url(`shots/guide/${f}.jpg`);
 const zombie = site.species.find((s) => s.id === "zombie");
 // The example of the guide: the zombie gene that answers fire.
 const cinder = site.genes.find((g) => g.species === "zombie" && g.counters === "fire");
 const clause = (x) => x.charAt(0).toLowerCase() + x.slice(1).replace(/\.$/, "");
-// A family to show in the mob info panel.
-const stalkers = site.families.find((f) => f.species === "zombie" && f.slot === 1);
-const stalkerGenes = site.genes.filter((g) => g.family === stalkers.id).slice(0, 3);
 const recipe = start.notebookRecipe;
-const gills = player.perks.find((p) => p.id === "gills");
 const list = (a) => (a.length < 2 ? a.join("") : `${a.slice(0, -1).join(", ")}, and ${a.at(-1)}`);
 const slots = player.slots;
-const studyLine = firstSentence(society.study.rules.find((r) => /village in/.test(r)) || "");
-const prediction = (site.notebook.design.find((x) => /predictions/.test(x)) || "").match(/"([^"]+?)\.?"/)?.[1];
-
+const rate = site.geneDefaults.selection;
+const toSixty = Math.round(Math.log(0.4) / Math.log(1 - rate) / 100) * 100;
 const steps = [
-  ["install", "Install the mod"],
-  ["first-night", "Your first night"],
-  ["notebook", "Make the notebook"],
-  ["read", "Fill the notebook"],
-  ["signs", "See the mobs adapt"],
-  ["perks", "Pick your perks"],
-  ["friends", "Play with friends"],
+  ["install", "0:00", "Before you play"],
+  ["notebook", "0:02", "Open the notebook"],
+  ["meet", "0:10", "Meet the mobs"],
+  ["read", "0:25", "Read a pool"],
+  ["you", "0:45", "Your own evolution"],
+  ["next", "1:00", "After the first hour"],
 ];
-const roman = ["I", "II", "III", "IV", "V", "VI", "VII"];
 ---
-<Layout title="Getting started" description="A guide for your first world with On the Origin of Spawns: the install, the first night, the notebook, the signs of evolution, the perks, and the Royal Society.">
-  <PageHeader eyebrow="Getting started" title="Your first world">
-    This guide takes you from the install to your first perks. It takes about ten minutes to read. You learn the rest in the world.
+<Layout title="Start here" description="Your first hour with On the Origin of Spawns: the install, the notebook and its first pages, the mob info panel, how to read a gene pool, and your own evolution.">
+  <PageHeader eyebrow="Start here" title="Your first hour">
+    What to do in your first hour, and what to look at. You learn the rest as you play.
   </PageHeader>
 
   <div class="page container guide">
     <nav class="toc" aria-label="Steps">
-      <ol>{steps.map(([id, title], i) => <li><a href={`#${id}`}><span class="n">{roman[i]}.</span> {title}</a></li>)}</ol>
+      <ol>{steps.map(([id, time, title]) => <li><a href={`#${id}`}><span class="n">{time}</span> {title}</a></li>)}</ol>
     </nav>
 
     <div class="steps">
       <section class="step" id="install">
-        <h2><span class="n">I.</span> Install the mod</h2>
+        <h2><span class="n">0:00</span> Before you play</h2>
         <div class="body">
           <div class="prose">
-            <p>On the Origin of Spawns is a Fabric mod. You need these four things:</p>
+            <p>On the Origin of Spawns is a Fabric mod. You need:</p>
             <ul>
               <li>Minecraft {minecraft}.</li>
               <li>Fabric Loader {fabric} or later.</li>
               {start.fabricApi && <li>Fabric API, in the same mods folder.</li>}
               <li>Java {start.java} or later. The newest launchers include it.</li>
             </ul>
-            <p>Put the mod file in your mods folder and start the game. The newest release is {version}. It is an alpha: the systems are there, and more content comes with each release.</p>
+            <p>Put the mod file in your mods folder and start the game. The newest release is {version}.</p>
             <p><a class="btn primary" href={links.modrinth}>Download from Modrinth</a> <a class="btn" href={url("download/")}>Other downloads</a></p>
-            <p class="muted small">Use a new world, or an old one. The mod starts to watch from the moment that you load the world.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="step" id="first-night">
-        <h2><span class="n">II.</span> Your first night</h2>
-        <div class="body two">
-          <div class="prose">
-            <p>At first, nothing looks different. Each mob spawns plain, as in vanilla Minecraft. Play as you always do.</p>
-            <p>The mod watches each death. It records what killed the mob: fire, an arrow, a sword, a fall, the sun, and more. Each kind of mob in each kind of biome keeps a gene pool. A death tells that pool what to answer.</p>
-            {cinder && <p>Burn enough zombies, and the next zombies come out with <strong>{cinder.name}</strong>: {clause(cinder.gains)}. You can see it on the body. {cinder.look.replace(/\.$/, "")}.</p>}
-            <p>Change has a cost. {cinder && <>A {cinder.name} zombie gets this cost: {clause(cinder.downsides)}. </>}Each gene gives something and takes something, so a pool that answers you also opens a gap. Find it.</p>
-          </div>
-          <div class="pair">
-            <figure class="plate">
-              <MobShot shot={zombie.shot} alt="A plain zombie" height={190} />
-              <figcaption><span class="no">Fig. 1.</span> A plain zombie, on the first night.</figcaption>
-            </figure>
-            {cinder?.shot && (
-              <figure class="plate">
-                <MobShot shot={cinder.shot} alt={`A zombie with the gene ${cinder.name}`} height={190} />
-                <figcaption><span class="no">Fig. 2.</span> A zombie with {cinder.name}, after many zombies burned.</figcaption>
-              </figure>
-            )}
+            <p class="muted small">A new world or an old one: the mod starts to watch when the world loads. Play on Normal. On Peaceful, the mobs do not evolve.</p>
           </div>
         </div>
       </section>
 
       <section class="step" id="notebook">
-        <h2><span class="n">III.</span> Make the notebook</h2>
+        <h2><span class="n">0:02</span> Open the notebook</h2>
         <div class="body two">
           <div class="prose">
-            <p>The {start.notebookName} is your record of each mob. Craft it from a {list(recipe)}. The order on the crafting grid does not matter.</p>
-            <p>Use the notebook to open it. The first time, it shows four pages:</p>
+            <p>The {start.notebookName} is your record of each mob, and the place of your perks. Craft it from a {list(recipe)}, in any order on the grid. Then use it.</p>
+            <p>The first time, it shows the first start pages:</p>
             <ol>
               <li>A quote of Charles Darwin.</li>
               <li>Your inheritance: your parents gave you one strong gene.</li>
-              <li>The pick of that gene. There are five, one for each player family. A builder takes Mason's Reach, a fighter takes Battle Blood, and a farmer takes Green Thumb.</li>
-              <li>The pick of your school: Lamarck or Darwin. Step VI tells you the difference.</li>
+              <li>The pick of that gene. There is one for each of the 5 player families: a builder takes Mason's Reach, a fighter takes Battle Blood, and a farmer takes Green Thumb.</li>
+              <li>The pick of your school, Lamarck or Darwin. It decides how you get perks.</li>
+              <li>Only for the host of a new world: lineage mode, on or off.</li>
             </ol>
-            <p>Take your time. You cannot change the two picks later. If you press Escape, the notebook closes, and the pages come back the next time that you open it.</p>
+            <p>You cannot change these picks later. If you press Escape, the notebook closes, and the pages come back the next time that you open it.</p>
           </div>
           <div class="figs">
             <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("first-start-gene")} alt="The notebook page where you pick your inherited gene, with five families" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 3.</span> Page 3: pick your inherited gene.</figcaption>
+              <div class="plate-frame"><img src={shot("first-start-gene")} alt="The notebook page where you pick your inherited gene, with the 5 families" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 1.</span> Pick your inherited gene.</figcaption>
             </figure>
             <figure class="plate shot-plate">
               <div class="plate-frame"><img src={shot("first-start-school")} alt="The notebook page where you pick Lamarck or Darwin" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 4.</span> Page 4: pick your school.</figcaption>
+              <figcaption><span class="no">Fig. 2.</span> Pick your school.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="meet">
+        <h2><span class="n">0:10</span> Meet the mobs</h2>
+        <div class="body two">
+          <div class="prose">
+            <p>Go out at night and fight as you always do. At first, each mob spawns plain, as in vanilla Minecraft.</p>
+            <p><strong>Look at a mob.</strong> Put your crosshair on it, and a panel at the top of the screen gives its family and its genes. The genes in gold belong to its family. A gene that you do not know yet shows "Unknown gene".</p>
+            <p>Press <kbd>I</kbd> to change the panel: always on, only with the notebook in your hand, or off. With Iris, the key is <kbd>J</kbd>.</p>
+            <p><strong>Fill the notebook.</strong></p>
+            <ul>
+              <li>Stay within 16 blocks of a mob for 8 seconds, and its family shows as seen.</li>
+              <li>Kill a mob of a family, or die to one, and the notebook records the family.</li>
+              <li>The page of a species opens the first time that you meet one. The Contents page lists all the species, with "???" for each one that you have not met.</li>
+            </ul>
+          </div>
+          <div class="figs">
+            <figure class="plate shot-plate">
+              <div class="plate-frame"><img src={shot("mob-info")} alt="The mob info panel over a zombie: its family and its genes, two of them unknown" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 3.</span> The panel over a zombie. You know 2 of its genes.</figcaption>
+            </figure>
+            <figure class="plate shot-plate">
+              <div class="plate-frame"><img src={shot("notebook-contents")} alt="The Contents page of the notebook, with the knowledge and the species" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 4.</span> The Contents page.</figcaption>
             </figure>
           </div>
         </div>
       </section>
 
       <section class="step" id="read">
-        <h2><span class="n">IV.</span> Fill the notebook</h2>
+        <h2><span class="n">0:25</span> Read a pool</h2>
         <div class="body two">
           <div class="prose">
-            <p>The page of a mob opens the first time that you see or kill one. The contents list the mobs in groups, and a "???" marks each mob that you have not met.</p>
-            <p>Each page of a mob has four tabs:</p>
-            <ul>
-              <li><strong>Genes</strong>: how common each gene is in each kind of biome.</li>
-              <li><strong>Families</strong>: the families that you know. You learn a family when you kill one of its mobs, or when one kills you.</li>
-              <li><strong>History</strong>: a chart of the last 30 days. You see your own deeds in the lines.</li>
-              <li><strong>Tree</strong>: when each family split from the plain mob.</li>
-            </ul>
-            <p>Each page that you fill raises your knowledge. Knowledge opens slots for perks, as step VI tells.</p>
+            <p>Each species keeps a gene pool in each kind of biome. Each death of a mob tells its pool what killed it: fire, an arrow, a sword, a fall, the sun, and more. The genes that resist that cause get more common, so the next mobs spawn with them.</p>
+            {cinder && <p>Burn enough zombies, and the next zombies come out with <strong>{cinder.name}</strong>: {clause(cinder.gains)}. You see it on the body: {clause(cinder.look)}. The gene also has a cost: {clause(cinder.downsides)}.</p>}
+            <p><strong>Be patient.</strong> On Normal, a gene needs about {toSixty} deaths of its cause to go from 0% to 60%. Do not expect a change in your first hour. The pools move over days of play, and many players kill into the same pool.</p>
+            <p>Open the page of a species in the notebook. The Genes tab shows how common each gene is in each kind of biome. The History tab draws each gene over the last 30 days, so you see your own fights in the lines.</p>
           </div>
           <div class="figs">
-            <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("notebook-genes")} alt="The Genes tab of the zombie page, with bars for each biome type" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 5.</span> The Genes tab of the zombie. Unknown genes show "???".</figcaption>
-            </figure>
-            <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("notebook-history")} alt="The History tab, with a line for each gene over 30 days" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 6.</span> The History tab: each line is one gene.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <section class="step" id="signs">
-        <h2><span class="n">V.</span> See the mobs adapt</h2>
-        <div class="body two">
-          <div class="prose">
-            <p>You have three ways to read a pool.</p>
-            <p><strong>Look at the body.</strong> Each gene puts a mark on the mob: soot, bone plates, a sewn mouth, a fuse in the neck. The <a href={url("mobs/")}>mob pages</a> show the marks of each family.</p>
-            <p><strong>Look at the mob.</strong> Put your crosshair on a mob, and a small panel at the top of the screen gives its family and its genes. The genes in gold belong to its family.</p>
-            <p><strong>Read the notebook.</strong> The History tab shows each change. The notebook also writes predictions when a gene rises fast{prediction && <>, for example: "{prediction}"</>}.</p>
-          </div>
-          <div class="panel-demo" aria-label="The mob info panel, as the game shows it">
-            <div class="mob-info">
-              <div class="n">{stalkers.name} (Major family)</div>
-              {stalkerGenes.map((g) => <div class="g" style="color:#e8d27a">{g.name}</div>)}
+            <div class="pair">
+              <figure class="plate">
+                <MobShot shot={zombie.shot} alt="A plain zombie" height={190} />
+                <figcaption><span class="no">Fig. 5.</span> A plain zombie.</figcaption>
+              </figure>
+              {cinder?.shot && (
+                <figure class="plate">
+                  <MobShot shot={cinder.shot} alt={`A zombie with the gene ${cinder.name}`} height={190} />
+                  <figcaption><span class="no">Fig. 6.</span> A zombie with {cinder.name}.</figcaption>
+                </figure>
+              )}
             </div>
-            <p class="caption"><span class="no">Fig. 7.</span> The mob info panel over a zombie of the {stalkers.name}.</p>
+            <figure class="plate shot-plate">
+              <div class="plate-frame"><img src={shot("notebook-genes")} alt="The Genes tab of the zombie page, with bars for each kind of biome" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 7.</span> The Genes tab of the zombie.</figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
-      <section class="step" id="perks">
-        <h2><span class="n">VI.</span> Pick your perks</h2>
+      <section class="step" id="you">
+        <h2><span class="n">0:45</span> Your own evolution</h2>
         <div class="body two">
           <div class="prose">
-            <p>You evolve too, but you choose how. Open the Player chapter of the notebook. It has {slots.length + 1} gene slots: your inherited gene takes the first, and your knowledge opens the others, from {slots[1].knowledge} to {slots.at(-1).knowledge}.</p>
-            <p>Click an empty slot, then a perk. Each perk has a gain and a cost.{gills && <> Take {gills.name}: {clause(gills.gain)}. But {clause(gills.cost)}.</>} Some perks cannot go together.</p>
-            <p>Your school decides how you get a perk:</p>
+            <p>You evolve too. Open the Player chapter of the notebook.</p>
             <ul>
-              <li><strong>Lamarck</strong>: {player.schools.lamarck}</li>
-              <li><strong>Darwin</strong>: {player.schools.darwin}</li>
+              <li><strong>Your inherited gene</strong> grows from tier 1 to tier 3 as you use it. Use it often in your first hour.</li>
+              <li><strong>Your knowledge</strong> is the part of the notebook that you filled. It opens the slots for perks: slot 2 at {slots[1].knowledge}, and one more slot each {parseInt(slots[2].knowledge) - parseInt(slots[1].knowledge)}%, up to slot {slots.length + 1} at {slots.at(-1).knowledge}.</li>
+              <li><strong>Each perk</strong> has a gain and a cost. Click an empty slot, then a perk. Your school decides if you pay XP.</li>
             </ul>
-            <p>The mobs notice. A world where you trust one perk selects mobs that beat it. Change your perks from time to time, or the pools catch up with you.</p>
-            <p><a href={url("player/")}>See all {site.player.perks.length} perks, the classes, and the inherited genes.</a></p>
+            <p>Your first perk slot opens after some play. Until then, meet as many kinds of mobs as you can: each new family and each new gene raises your knowledge.</p>
+            <p><a href={url("player/")}>See all {player.perks.length} perks, the classes, and the schools.</a></p>
           </div>
           <div class="figs">
             <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("notebook-player")} alt="The Player chapter of the notebook, with the inherited gene, the knowledge, and the slots" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 8.</span> The Player chapter: your inherited gene, your knowledge, and the slots that it opens.</figcaption>
-            </figure>
-            <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={shot("notebook-perks")} alt="The Perks tab of the notebook, with each perk and its XP cost" width="854" height="480" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 9.</span> The Perks tab. The number is the XP cost for the Darwin school.</figcaption>
+              <div class="plate-frame"><img src={shot("notebook-player")} alt="The Player chapter: the inherited gene, the families, the knowledge, and the slots" width="854" height="480" loading="lazy" /></div>
+              <figcaption><span class="no">Fig. 8.</span> The Player chapter.</figcaption>
             </figure>
           </div>
         </div>
       </section>
 
-      <section class="step" id="friends">
-        <h2><span class="n">VII.</span> Play with friends</h2>
-        <div class="body two">
+      <section class="step" id="next">
+        <h2><span class="n">1:00</span> After the first hour</h2>
+        <div class="body">
           <div class="prose">
-            <p>On a server, all players share the same gene pools. Each player keeps a notebook of their own.</p>
-            <p>To share what you know, find the Royal Society. {studyLine} Inside, a {society.naturalist.name} works at the Royal Society desk. The {society.naturalist.name.toLowerCase()} sells field notes, which teach you a family that you have seen.</p>
-            <p>Put up to {society.desk.slots} notebooks in the desk and press Share. Each notebook gets the pages of the others. The share costs one level for each {society.desk.pagesForLevel} new pages, and never more than {society.desk.maxCost} levels. A friend who is not online can leave their notebook with you.</p>
-            <p><a href={url("royal-society/")}>Read more about the Royal Society.</a></p>
+            <p>Play on. Change how you fight from time to time, or the pools catch up with you. When you want more, these pages take you further:</p>
           </div>
-          <div class="figs">
-            <figure class="plate shot-plate">
-              <div class="plate-frame"><img src={url("shots/society/desk_screen.jpg")} alt="The screen of the Royal Society desk with three notebooks" width="1280" height="720" loading="lazy" /></div>
-              <figcaption><span class="no">Fig. 10.</span> The desk shows the new pages that each notebook gets.</figcaption>
-            </figure>
-          </div>
+          <ul class="contents">
+            <li><a href={url("mobs/")}><span class="t">The mobs</span><span class="d">how each one adapts, and the marks on its body</span></a></li>
+            <li><a href={url("rivals/")}><span class="t">Rivals</span><span class="d">arms races, kin that help each other, and parasites</span></a></li>
+            <li><a href={url("breeding/")}><span class="t">Breeding</span><span class="d">pass genes on, and breed pure lines</span></a></li>
+            <li><a href={url("royal-society/")}><span class="t">Multiplayer</span><span class="d">share your notebook at the Royal Society</span></a></li>
+            <li><a href={url("voyage/")}><span class="t">The voyage</span><span class="d">the Beagle, the Galapagos, and the finches</span></a></li>
+            <li><a href={url("fossils/")}><span class="t">Fossils</span><span class="d">the record of your world, and the museum</span></a></li>
+            <li><a href={url("end-game/")}><span class="t">The end game</span><span class="d">bosses that read the world, and lineage mode</span></a></li>
+            <li><a href={url("export/")}><span class="t">Export your world</span><span class="d">a web page and a poster of its story</span></a></li>
+          </ul>
         </div>
       </section>
     </div>
-
-    <section class="next">
-      <h2>Where to go next</h2>
-      <ul class="contents">
-        <li><a href={url("mobs/")}><span class="t">The mobs</span><span class="d">how each one adapts</span></a></li>
-        <li><a href={url("player/")}><span class="t">Your evolution</span><span class="d">perks, classes, and schools</span></a></li>
-        <li><a href={url("notebook/")}><span class="t">The notebook</span><span class="d">each page and tab</span></a></li>
-        <li><a href={url("reference/")}><span class="t">Reference</span><span class="d">the rules and data packs</span></a></li>
-      </ul>
-    </section>
   </div>
 </Layout>
 
