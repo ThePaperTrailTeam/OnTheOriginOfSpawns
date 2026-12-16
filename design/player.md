@@ -20,6 +20,29 @@ This file adds the values that the code needs.
 - Reason: a family and its genes are what the player learns in a fight.
   90% is the work of a long world.
 
+## Perk slots
+
+- Slot 2 is open from the first start.
+- Slot 3 opens at the first known family.
+- Slots 4 to 8 open at these values of the knowledge, in tenths of a
+  percent:
+
+| Slot | Knowledge | Hour of normal play |
+|---|---|---|
+| 4 | 0.4% | About 3 |
+| 5 | 1.3% | About 8 |
+| 6 | 5% | About 15 |
+| 7 | 14% | About 25 |
+| 8 | 31% | About 50 |
+
+- The values come from a model of normal play: kills, sightings, field
+  notes, rare field notes, sequences, and pools that fill over time. The
+  test KnowledgeModel holds the model. The table is SLOT_PER_MILLE in
+  PlayerKnowledge.
+- Reason: the knowledge grows slowly, about 1% in the first 10 hours.
+  Steps of 15% left slot 3 out of a normal game. The last slot stays a long
+  goal.
+
 ## First start
 
 - The three pages of DESIGN.md come first: the quote, the inheritance page,
