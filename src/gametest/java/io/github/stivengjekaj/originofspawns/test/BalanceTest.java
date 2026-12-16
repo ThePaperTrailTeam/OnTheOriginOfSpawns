@@ -1037,6 +1037,32 @@ public class BalanceTest {
 				new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(families), genes);
 	}
 
+	/** The hours of play at which the perk slots 4 to 8 should open. */
+	static final int[] SLOT_HOURS = {3, 8, 15, 25, 50};
+
+	@GameTest(maxTicks = 4000)
+	public void theSlotsOpenAtTheirHoursOfPlay(GameTestHelper helper) {
+		// The model with another seed than the one that set the table. Each slot opens within 40% of its hour.
+		List<Integer> curve = new KnowledgeModel(helper, 77L).play(70);
+		OriginOfSpawns.LOGGER.info("Knowledge curve in per mille, hours 1 to 70: {}", curve);
+		int[] table = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.SLOT_PER_MILLE;
+		List<String> off = new ArrayList<>();
+		for (int i = 0; i < table.length; i++) {
+			int hour = 0;
+			while (hour < curve.size() && curve.get(hour) < table[i]) {
+				hour++;
+			}
+			hour++;
+			double low = SLOT_HOURS[i] * 0.6;
+			double high = SLOT_HOURS[i] * 1.4 + 1.0;
+			if (hour < low || hour > high) {
+				off.add("slot " + (i + 4) + " opens at hour " + hour + ", not about hour " + SLOT_HOURS[i]);
+			}
+		}
+		helper.assertTrue(off.isEmpty(), "the slots open off their hours: " + off);
+		helper.succeed();
+	}
+
 	@GameTest(maxTicks = 400)
 	public void theSecondPerkSlotOpensInTheFirstHours(GameTestHelper helper) {
 		int one = firstHoursKnowledge(helper, 1, 11L);

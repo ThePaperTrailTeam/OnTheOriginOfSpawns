@@ -324,11 +324,11 @@ public class ContentsPages {
 					NotebookScreen.readOnly().owner()), screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), BookArt.RED_INK, 2);
 		} else if (spread == 0) {
 			int knowledge = screen.knowledge();
-			int next = Math.max(PlayerKnowledge.slotsFor(knowledge), FirstStartScreen.data().openSlots) + 1;
+			int next = FirstStartScreen.data().openSlots + 1;
 			Component text = next > PlayerEvolution.PERK_SLOTS
 					? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
 					: Component.translatable("screen.originofspawns.notebook.player.knowledge", knowledge,
-							PlayerKnowledge.percentFor(next));
+							PlayerKnowledge.opensAt(next));
 			int textWidth = screen.pageWidth();
 			BookArt.wrapped(graphics, font, text, screen.leftX(), screen.leftBodyTop(), textWidth, BookArt.INK, 2);
 			BookArt.line(graphics, screen.leftX(), screen.leftBodyTop() + knowledgeHeight() - 5,

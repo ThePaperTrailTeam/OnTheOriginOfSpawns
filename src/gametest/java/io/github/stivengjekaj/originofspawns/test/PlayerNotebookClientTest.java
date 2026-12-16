@@ -31,23 +31,23 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 		// The cuts of the tests before this one do not count.
 		context.runOnClient(client -> io.github.stivengjekaj.originofspawns.client.screen.book.BookArt.takeCuts());
 		try (TestSingleplayerContext singleplayer = context.worldBuilder().create()) {
-			// The player knows each family and enough genes for 30%, so the knowledge opens 3 perk slots.
+			// The player knows one family and enough genes for 0.6%, so the knowledge opens 3 perk slots: slot 2 from the
+			// start, slot 3 with the first family, and slot 4 at 0.4%.
 			singleplayer.getServer().runOnServer(server -> {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-				java.util.Set<String> names = new java.util.HashSet<>();
 				var families = PlayerKnowledge.familyEntries(server);
-				families.forEach(entry -> names.add(entry.names().iterator().next()));
 				player.setAttached(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED,
-						new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(names, java.util.Set.of()));
+						new io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies(
+								java.util.Set.of(families.getFirst().names().iterator().next()), java.util.Set.of()));
 				var genes = PlayerKnowledge.geneEntries(server).stream().sorted().toList();
 				int total = families.size() + genes.size();
-				int needed = (int) Math.ceil(total * 0.305) - families.size();
+				int needed = (int) Math.ceil(total * 0.006) - 1;
 				PlayerEvolution data = PlayerEvolution.of(player);
 				data.knownGenes.addAll(genes.subList(0, needed));
 				data.save(player);
 				PlayerKnowledge.update(player);
 				if (PlayerEvolution.of(player).openSlots != 3) {
-					throw new AssertionError("30% opens 3 perk slots, not " + PlayerEvolution.of(player).openSlots);
+					throw new AssertionError("0.6% and one family open 3 perk slots, not " + PlayerEvolution.of(player).openSlots);
 				}
 			});
 			context.waitTicks(3);

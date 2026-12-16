@@ -20,16 +20,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * The knowledge percentage of a player and the perk slots that it opens. The entries are the 5 major families of each
+ * The knowledge of a player and the perk slots that it opens. The entries are the 5 major families of each
  * species that carries genes, and the genes. A major family is known when the player knows a family name that
  * contains it: its pure name, a minor name, or a hybrid name. It is seen in the same way. A known family or gene is
  * one entry. A seen family is half an entry.
  */
 public final class PlayerKnowledge {
 	/**
-	 * Each step of this many percent opens one more perk slot.
+	 * The knowledge in per mille that opens perk slots 4 to 8. Perk slot 2 is open from the first start, and perk slot 3
+	 * opens at the first known family. The values come from KnowledgeModel of the tests: a player of normal play reaches
+	 * them at about hours 3, 8, 15, 25, and 50.
 	 */
-	public static final int SLOT_STEP = 15;
+	public static final int[] SLOT_PER_MILLE = {4, 13, 50, 140, 310};
 
 	private PlayerKnowledge() {
 	}
@@ -105,6 +107,13 @@ public final class PlayerKnowledge {
 	 * Returns the knowledge percentage, rounded down.
 	 */
 	public static int percent(MinecraftServer server, DiscoveredFamilies found, Set<Identifier> knownGenes) {
+		return perMille(server, found, knownGenes) / 10;
+	}
+
+	/**
+	 * Returns the knowledge in per mille, rounded down.
+	 */
+	public static int perMille(MinecraftServer server, DiscoveredFamilies found, Set<Identifier> knownGenes) {
 		List<FamilyEntry> families = familyEntries(server);
 		Set<Identifier> genes = geneEntries(server);
 		double total = families.size() + genes.size();
@@ -121,26 +130,45 @@ public final class PlayerKnowledge {
 				sum += 1.0;
 			}
 		}
-		return (int) Math.floor(sum / total * 100.0);
+		return (int) Math.floor(sum / total * 1000.0);
 	}
 
 	public static int percent(ServerPlayer player) {
-		return percent(player.level().getServer(), player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE),
+		return perMille(player) / 10;
+	}
+
+	public static int perMille(ServerPlayer player) {
+		return perMille(player.level().getServer(), player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE),
 				PlayerEvolution.of(player).knownGenes);
 	}
 
 	/**
-	 * Returns the number of open perk slots at the percentage: 1 at 0%, and one more at each 15%, up to 7.
+	 * Returns the number of open perk slots: 1 from the first start, 2 with a known family, and one more at each value
+	 * of {@link #SLOT_PER_MILLE}, up to 7.
 	 */
-	public static int slotsFor(int percent) {
-		return Math.min(1 + percent / SLOT_STEP, PlayerEvolution.PERK_SLOTS);
+	public static int slotsFor(int perMille, boolean knowsFamily) {
+		if (!knowsFamily) {
+			return 1;
+		}
+		int slots = 2;
+		for (int value : SLOT_PER_MILLE) {
+			if (perMille >= value) {
+				slots++;
+			}
+		}
+		return Math.min(slots, PlayerEvolution.PERK_SLOTS);
 	}
 
 	/**
-	 * Returns the percentage that opens the slot, from 1 to 7.
+	 * Returns the text of what opens the slot with this count of open slots: "your first known family", or a
+	 * percentage with one decimal, as "0.4%".
 	 */
-	public static int percentFor(int slot) {
-		return (slot - 1) * SLOT_STEP;
+	public static net.minecraft.network.chat.Component opensAt(int slots) {
+		if (slots <= 2) {
+			return net.minecraft.network.chat.Component.translatable("screen.originofspawns.notebook.player.opens_family");
+		}
+		int value = SLOT_PER_MILLE[Math.min(slots - 3, SLOT_PER_MILLE.length - 1)];
+		return net.minecraft.network.chat.Component.literal(value / 10 + "." + value % 10 + "%");
 	}
 
 	/**
@@ -151,12 +179,13 @@ public final class PlayerKnowledge {
 	 */
 	public static int update(ServerPlayer player) {
 		PlayerEvolution data = PlayerEvolution.of(player);
-		int percent = percent(player);
+		int perMille = perMille(player);
+		int percent = perMille / 10;
 		if (percent >= io.github.stivengjekaj.originofspawns.notebook.Records.FULL_KNOWLEDGE) {
 			io.github.stivengjekaj.originofspawns.notebook.Records.grant(player, io.github.stivengjekaj.originofspawns.notebook.Records.RECAPITULATION);
 		}
 		SpeciesCompletion.check(player);
-		int slots = slotsFor(percent);
+		int slots = slotsFor(perMille, !player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE).keys().isEmpty());
 		if (slots <= data.openSlots) {
 			return 0;
 		}

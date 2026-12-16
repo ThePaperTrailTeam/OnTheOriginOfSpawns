@@ -131,11 +131,17 @@ public class PlayerEvolutionTest {
 
 	@GameTest
 	public void theKnowledgeOpensTheSlotsOfTheTable(GameTestHelper helper) {
-		int[] percents = {0, 14, 15, 29, 30, 45, 60, 75, 89, 90, 100};
-		int[] slots = {1, 1, 2, 2, 3, 4, 5, 6, 6, 7, 7};
-		for (int i = 0; i < percents.length; i++) {
-			helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.slotsFor(percents[i]), slots[i],
-					"the slots at " + percents[i] + "%");
+		// Built here, so the test checks the rule and not the values of the table.
+		int[] table = io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.SLOT_PER_MILLE;
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.slotsFor(1000, false), 1,
+				"with no known family only the first slot is open");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.slotsFor(0, true), 2,
+				"the first known family opens slot 3");
+		for (int i = 0; i < table.length; i++) {
+			helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.slotsFor(table[i] - 1, true),
+					2 + i, "just under value " + i);
+			helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.slotsFor(table[i], true),
+					Math.min(3 + i, io.github.stivengjekaj.originofspawns.player.PlayerEvolution.PERK_SLOTS), "at value " + i);
 		}
 		helper.succeed();
 	}

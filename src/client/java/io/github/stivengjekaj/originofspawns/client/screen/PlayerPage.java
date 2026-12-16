@@ -335,11 +335,11 @@ public class PlayerPage {
 		Optional<Identifier> main = PlayerClasses.mainFamily(data, access);
 		y = familyLine(graphics, font, "main_family", main, left, y);
 		y = familyLine(graphics, font, "second_family", data.secondFamily, left, y);
-		int next = Math.max(PlayerKnowledge.slotsFor(knowledge), data.openSlots) + 1;
+		int next = data.openSlots + 1;
 		Component knowledgeText = next > PlayerEvolution.PERK_SLOTS
 				? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
 				: Component.translatable("screen.originofspawns.notebook.player.knowledge", knowledge,
-						PlayerKnowledge.percentFor(next));
+						PlayerKnowledge.opensAt(next));
 		y = line(graphics, font, knowledgeText, left, y, width, INK);
 		Component school = data.school.map(one -> (Component) Component.translatable("school.originofspawns."
 				+ one.getSerializedName())).orElse(Component.translatable("screen.originofspawns.notebook.player.none"));
@@ -427,7 +427,7 @@ public class PlayerPage {
 			PlayerEvolution.Slot slot = data.slots.get(index);
 			if (!PlayerPerks.isOpen(data, index)) {
 				graphics.text(font, Component.translatable("screen.originofspawns.notebook.player.closed",
-						PlayerKnowledge.percentFor(index + 1)), x, y + 5, FADED_INK, false);
+						PlayerKnowledge.opensAt(index + 1)), x, y + 5, FADED_INK, false);
 			} else if (slot.perk().isPresent()) {
 				Identifier id = slot.perk().get();
 				FirstStartScreen.icon(graphics, "perk", id.getPath(), x, y + 1);
