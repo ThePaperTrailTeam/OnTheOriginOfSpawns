@@ -433,19 +433,21 @@ Thus, the bones look worn, not undead.
 - A player has 8 gene slots.
   - Slot 1 holds the inherited gene. The player picks it one time, at the
     first start, and it never changes. See "First start".
-  - Slots 2 to 8 hold perks. The knowledge percentage opens them.
+  - Slots 2 to 8 hold perks.
+  - Slot 2 is open from the first start.
+  - Slot 3 opens at the first known family.
+  - The knowledge percentage opens slots 4 to 8:
 
-| Knowledge | Perk slots |
-|---|---|
-| 0% | 1 |
-| 15% | 2 |
-| 30% | 3 |
-| 45% | 4 |
-| 60% | 5 |
-| 75% | 6 |
-| 90% | 7 |
+| Slot | Knowledge | Hour of normal play |
+|---|---|---|
+| 4 | 0.4% | About 3 |
+| 5 | 1.3% | About 8 |
+| 6 | 5% | About 15 |
+| 7 | 14% | About 25 |
+| 8 | 31% | About 50 |
 
 - The maximum is 7 perk slots and 1 inherited slot.
+- design/player.md gives the model that sets these values.
 - Shared pages from the Royal Society also increase the knowledge percentage.
 - To take a perk, the player pays XP levels.
 - Each perk has a trade-off.
