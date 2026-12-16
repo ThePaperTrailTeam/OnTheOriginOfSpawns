@@ -107,17 +107,17 @@ const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the fi
     <section class="section" id="knowledge">
       <div class="section-head">
         <h2>Knowledge and perk slots</h2>
-        <p>You have 8 gene slots. Slot 1 holds the inherited gene. The knowledge percentage of the notebook opens slots 2 to 8 for perks. A slot that is open stays open.</p>
+        <p>You have 8 gene slots. Slot 1 holds the inherited gene. Slots 2 to 8 hold perks. Slot 2 is open from the first start, slot 3 opens at your first known family, and the knowledge of the notebook opens the others. A slot that is open stays open.</p>
       </div>
       <div class="grid grid-2">
         <div class="card">
           <h3>Perk slots</h3>
           <div class="slots">
-            {p.slots.map((k) => (
+            {p.slots.map((k, i) => (
               <div class="slot-row">
-                <span class="small muted">{k.knowledge}</span>
-                <div class="xp"><span style={`--w:${Math.max(3, parseFloat(k.knowledge))}%`}></span></div>
-                <span class="small"><b>{k.slots}</b> {k.slots === 1 ? "slot" : "slots"}</span>
+                <span class="small"><b>Slot {k.slot}</b></span>
+                <div class="xp"><span style={`--w:${Math.round(((i + 1) / p.slots.length) * 100)}%`}></span></div>
+                <span class="small muted">{k.when}{k.hours && `, ${k.hours.toLowerCase()} hours of play`}</span>
               </div>
             ))}
           </div>

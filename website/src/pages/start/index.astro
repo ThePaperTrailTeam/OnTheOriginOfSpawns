@@ -150,7 +150,8 @@ const steps = [
             <ul>
               <li><strong>Your inherited gene</strong> grows from tier 1 to tier 3 as you use it. Use it often in your first hour.</li>
               <li><strong>Your first perk slot</strong>, slot 2, is open from the start. Click it, then a perk. Each perk has a gain and a cost. With Lamarck, a perk costs no XP and grows to full strength with play. With Darwin, you pay its XP at once.</li>
-              <li><strong>Your knowledge</strong> is the part of the notebook that you filled. It opens more perk slots: slot 3 at {slots[1].knowledge}, and one more slot each {parseInt(slots[2].knowledge) - parseInt(slots[1].knowledge)}%, up to slot {slots.length + 1} at {slots.at(-1).knowledge}.</li>
+              <li><strong>Slot 3</strong> opens at your first known family: kill a mob of a family, or die to one.</li>
+              <li><strong>Your knowledge</strong> is the part of the notebook that you filled. It opens slots 4 to {slots.at(-1).slot}: slot 4 at {slots[2].knowledge}, after about {slots[2].hours.replace(/^About /, "")} hours of play, and slot {slots.at(-1).slot} at {slots.at(-1).knowledge}, after about {slots.at(-1).hours.replace(/^About /, "")} hours.</li>
             </ul>
             <p>Meet as many kinds of mobs as you can: each new family and each new gene raises your knowledge.</p>
             <p><a href={url("player/")}>See all {player.perks.length} perks, the classes, and the schools.</a></p>

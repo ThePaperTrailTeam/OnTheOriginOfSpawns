@@ -64,7 +64,7 @@ const chapters = [
     caption: "The Player chapter. The Slots tab is at the left, the Perks tab at the right edge.",
     text: [
       "This chapter is about you: your inherited gene and its tier, your main and second family, your knowledge, your school, and your epigenetic buff.",
-      `The Slots tab has ${slots.length + 1} gene slots. Slot 2 is open from the start. Your knowledge opens the others, from ${slots[1].knowledge} for slot 3 to ${slots.at(-1).knowledge} for slot ${slots.length + 1}. Click an empty slot, then click a perk on the Perks tab.`,
+      `The Slots tab has ${slots.length + 1} gene slots. Slot 2 is open from the start, and slot 3 opens at your first known family. Your knowledge opens the others, from ${slots[2].knowledge} for slot 4 to ${slots.at(-1).knowledge} for slot ${slots.at(-1).slot}. Click an empty slot, then click a perk on the Perks tab.`,
     ],
     link: ["player/", "Read about the perks, the classes, and the schools"],
   },
@@ -164,12 +164,12 @@ const chapters = [
         <h2>Knowledge</h2>
         <div class="prose">
           <p>Knowledge is the part of the book that you have filled. Each family that you know and each gene that you know counts. A family that you have only seen counts for half.</p>
-          <p>Knowledge opens your perk slots. There are {site.genes.length.toLocaleString("en")} genes and {site.families.length} families, so the last slot is the work of a long world.</p>
+          <p>Knowledge opens your perk slots. There are {site.genes.length.toLocaleString("en")} genes and {site.families.length} families, so knowledge grows slowly: about 1% in the first 10 hours. The last slot is the work of a long world.</p>
         </div>
       </div>
       <table class="slots">
-        <thead><tr><th>Knowledge</th><th>Perk slots</th></tr></thead>
-        <tbody>{slots.map((s) => <tr><td>{s.knowledge}</td><td>{s.slots}</td></tr>)}</tbody>
+        <thead><tr><th>Slot</th><th>Opens</th><th>Normal play</th></tr></thead>
+        <tbody>{slots.map((s) => <tr><td>{s.slot}</td><td>{s.when}</td><td>{s.hours ? `${s.hours} hours` : ""}</td></tr>)}</tbody>
       </table>
     </section>
 

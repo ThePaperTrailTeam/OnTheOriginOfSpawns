@@ -635,14 +635,27 @@ const FAMILY_ORDER = ["fabers", "warriors", "wayfarers", "fossors", "cultors"];
 playerFamilies.sort((a, b) => FAMILY_ORDER.indexOf(a.id) - FAMILY_ORDER.indexOf(b.id));
 
 // The numbers of the code.
-const slotStep = javaNumber("player/PlayerKnowledge.java", "SLOT_STEP");
+// The perk slots: slot 2 is open from the first start, slot 3 opens at the
+// first known family, and slots 4 to 8 open at SLOT_PER_MILLE of the
+// knowledge. design/player.md gives the same table with the hours of play.
 const perkSlots = javaNumber("player/PlayerEvolution.java", "PERK_SLOTS");
-const knowledgeRows = tables(section(designMd, "Player adaptations").lines)[0];
-knowledgeRows.forEach((r, i) => {
-  if (parseInt(r.Knowledge) !== i * slotStep || Number(r["Perk slots"]) !== Math.min(1 + i, perkSlots)) {
-    throw new Error(`DESIGN.md: the knowledge row ${r.Knowledge} does not agree with SLOT_STEP ${slotStep} in PlayerKnowledge.java`);
+const slotPerMille = (/SLOT_PER_MILLE = \{([^}]+)\}/.exec(read(`${JAVA}/player/PlayerKnowledge.java`)) || [])[1]
+  ?.split(",").map((x) => Number(x.trim()));
+if (!slotPerMille) throw new Error("PlayerKnowledge.java has no SLOT_PER_MILLE");
+const slotRows = tables(playerLines("Perk slots"))[0];
+if (slotRows.length !== slotPerMille.length || 2 + slotPerMille.length !== perkSlots) {
+  throw new Error("design/player.md: the table of the perk slots does not have a row for each value of SLOT_PER_MILLE");
+}
+slotRows.forEach((r, i) => {
+  if (Number(r.Slot) !== i + 4 || parseFloat(r.Knowledge) * 10 !== slotPerMille[i]) {
+    throw new Error(`design/player.md: the slot ${r.Slot} opens at ${r.Knowledge}, but SLOT_PER_MILLE says ${slotPerMille[i] / 10}%`);
   }
 });
+const perkSlotList = [
+  { slot: 2, when: "From the first start", hours: "" },
+  { slot: 3, when: "At the first known family", hours: "" },
+  ...slotRows.map((r) => ({ slot: Number(r.Slot), when: `At ${r.Knowledge} knowledge`, knowledge: r.Knowledge, hours: r["Hour of normal play"] })),
+];
 const schoolLines = playerLines("Schools");
 const schoolText = schoolLines.join(" ");
 mustSay("design/player.md, Schools", schoolText, `${javaNumber("player/PlayerPerks.java", "START_STRENGTH") * 100}%`);
@@ -687,7 +700,7 @@ mustSay("design/player.md, Mobs against the classes", familyPressureText, `times
 const player = {
   milestone: milestoneOf("Milestone 3"),
   knowledge: bullets(playerLines("Knowledge")).map((b) => b.text),
-  slots: knowledgeRows.map((r) => ({ knowledge: r.Knowledge, slots: Number(r["Perk slots"]) })),
+  slots: perkSlotList,
   firstStart: bullets(playerLines("First start")).map((b) => b.text),
   quote: t(`screen.${NS}.first_start.quote`).replace(/^"|"$/g, ""),
   quoteSource: t(`screen.${NS}.first_start.source`),
@@ -793,8 +806,6 @@ const society = {
 const notebook = {
   design: designBullets("Beagle Notebook"),
   mobInfo: designBullets("Mob info on hover"),
-  knowledge: tables(section(designMd, "Player adaptations").lines)[0]
-    .map((r) => ({ knowledge: r.Knowledge, slots: r["Perk slots"] })),
   m4: milestoneOf("Milestone 4"),
   lang: Object.fromEntries(Object.entries(lang).filter(([k]) => /^(screen|mob_info)\./.test(k))),
   itemName: t(`item.${NS}.beagle_notebook`),
