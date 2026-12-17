@@ -213,5 +213,7 @@ Messages and text:
     day. The run shows the radius each day.
   - A forced mass extinction on day 50. The run shows the days until a family
     reaches tier 3 again.
-- The run fails when a founder pool wins in fewer than 15 days, or when no
-  family reaches tier 3 in the 15 days of radiation.
+- The run fails when a founder pool wins in fewer than 15 days, or when the
+  recovery after the strike misses the targets of
+  [balance-beta.md](balance-beta.md), "Cow and sheep after a mass
+  extinction".
