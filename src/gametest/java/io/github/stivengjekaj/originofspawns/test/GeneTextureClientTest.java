@@ -131,6 +131,27 @@ public class GeneTextureClientTest implements FabricClientGameTest {
 		if (!fades.equals("[0.0, 0.5, 1.0, 0.0]")) {
 			throw new AssertionError("The fade of the Mirage Water pool: " + fades);
 		}
+		// At 15 blocks, the low point of the wave is still clear to see.
+		float low = io.github.stivengjekaj.originofspawns.client.render.MirageWater.alpha(
+				io.github.stivengjekaj.originofspawns.client.render.MirageWater.fade(15.0), 0.75F);
+		if (low < 0.65F) {
+			throw new AssertionError("The Mirage Water pool at 15 blocks is faint: alpha " + low);
+		}
+		// The bright edge points away from the player. Put the model point through the turn and the flip of the
+		// renderer of a living entity, and compare it with the line from the player to the husk.
+		for (float body : new float[] {0.0F, 37.0F, 90.0F, 180.0F, 251.0F}) {
+			for (double[] d : new double[][] {{0.0, -15.0}, {15.0, 0.0}, {-6.0, 9.0}, {4.0, 11.0}}) {
+				float far = io.github.stivengjekaj.originofspawns.client.render.MirageWater.farAngle(d[0], d[1], body);
+				org.joml.Vector3f point = new org.joml.Matrix4f()
+						.rotateY((float) Math.toRadians(180.0F - body)).scale(-1.0F, -1.0F, 1.0F)
+						.transformDirection(new org.joml.Vector3f((float) Math.cos(far), 0.0F, (float) Math.sin(far)));
+				double length = Math.hypot(d[0], d[1]);
+				if (Math.abs(point.x - d[0] / length) > 1.0E-4 || Math.abs(point.z - d[1] / length) > 1.0E-4) {
+					throw new AssertionError("The bright edge of the Mirage Water pool points to " + point + " for body "
+							+ body + " and the line " + java.util.Arrays.toString(d));
+				}
+			}
+		}
 		singleplayer.getServer().runCommand("time set noon");
 		singleplayer.getServer().runCommand("weather clear");
 		singleplayer.getServer().runOnServer(server -> {
@@ -161,8 +182,18 @@ public class GeneTextureClientTest implements FabricClientGameTest {
 			if (husks.isEmpty()) {
 				return "the husk is not on the client";
 			}
-			return io.github.stivengjekaj.originofspawns.client.render.MirageWater.of(husks.getFirst(), 0.0F) != null ? null
-					: "a player 15 blocks away sees no pool";
+			var pool = io.github.stivengjekaj.originofspawns.client.render.MirageWater.of(husks.getFirst(), 0.0F);
+			if (pool == null) {
+				return "a player 15 blocks away sees no pool";
+			}
+			// The sky part of the pool is the sky color of the world at the husk, not a fixed blue.
+			var husk = husks.getFirst();
+			int sky = net.minecraft.util.ARGB.colorFromVector3f(client.level.environmentAttributes().getValue(
+					net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR, husk.position(), null)) & 0xFFFFFF;
+			int water = client.level.getBiome(husk.blockPosition()).value().getWaterColor();
+			int expected = io.github.stivengjekaj.originofspawns.client.render.MirageWater.mix(water, sky);
+			return pool.color() == expected ? null
+					: "the pool color is " + Integer.toHexString(pool.color()) + ", not " + Integer.toHexString(expected);
 		});
 		if (far != null) {
 			throw new AssertionError(far);

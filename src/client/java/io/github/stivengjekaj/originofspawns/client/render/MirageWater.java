@@ -44,13 +44,13 @@ public final class MirageWater {
 	/** The smaller radius of a pool next to an edge, so that the pool does not hang in the air. */
 	public static final float EDGE_RADIUS = 0.5F;
 	/** The alpha in the middle of the full pool. */
-	public static final float ALPHA = 0.6F;
+	public static final float ALPHA = 0.8F;
 	/** The wave of the alpha: up and down by this much, one wave each 2 seconds. */
-	public static final float WAVE = 0.15F;
+	public static final float WAVE = 0.1F;
+	/** The alpha at the edge, as a part of the alpha in the middle. */
+	public static final float EDGE_ALPHA = 0.4F;
 	/** The pool lies this much over the top of the ground. */
 	public static final float HEIGHT = 0.05F;
-	/** A day sky blue. The pool shows only in the day, so its sky part is this blue. */
-	public static final int SKY = 0x9CC3FF;
 	/** The still water texture of the game. Its frames are squares in one long strip. */
 	private static final Identifier WATER = Identifier.withDefaultNamespace("textures/block/water_still.png");
 	private static final int FRAMES = 32;
@@ -114,18 +114,40 @@ public final class MirageWater {
 		if (fade <= 0.0F) {
 			return null;
 		}
-		float time = (level.getGameTime() + partialTick) / 40.0F;
-		float alpha = Math.max(0.0F, (ALPHA + WAVE * Mth.sin(time * Mth.TWO_PI)) * fade);
+		float alpha = alpha(fade, (level.getGameTime() + partialTick) / 40.0F);
 		int water = level.getBiome(feet).value().getWaterColor();
-		int color = mix(water, SKY);
-		// The far side of the pool from the player, turned into the space of the model, which turns with the body.
-		double dx = husk.getX() - minecraft.player.getX();
-		double dz = husk.getZ() - minecraft.player.getZ();
-		float world = (float) Math.atan2(dz, dx);
+		int sky = net.minecraft.util.ARGB.colorFromVector3f(level.environmentAttributes().getValue(
+				net.minecraft.world.attribute.EnvironmentAttributes.SKY_COLOR, husk.position(), null)) & 0xFFFFFF;
+		int color = mix(water, sky);
 		float body = husk instanceof net.minecraft.world.entity.LivingEntity living ? living.yBodyRot : husk.getYRot();
-		float far = world - (float) Math.toRadians(180.0F - body);
+		float far = farAngle(husk.getX() - minecraft.player.getX(), husk.getZ() - minecraft.player.getZ(), body);
 		int frame = (int) ((level.getGameTime() / 2L) % FRAMES);
 		return new Pool(alpha, color, flat(level, below) ? RADIUS : EDGE_RADIUS, far, frame);
+	}
+
+	/**
+	 * Returns the alpha in the middle of the pool: the full alpha with its wave, times the fade of the distance.
+	 *
+	 * @param fade the fade of the distance, from 0 to 1
+	 * @param time the time in waves, one wave each unit
+	 */
+	public static float alpha(float fade, float time) {
+		return Math.max(0.0F, (ALPHA + WAVE * Mth.sin(time * Mth.TWO_PI)) * fade);
+	}
+
+	/**
+	 * Returns the angle in the space of the model that points away from the player. The renderer of a living entity
+	 * turns the model by 180 degrees minus the body turn on the y axis, and then flips x and y. This angle undoes both
+	 * steps.
+	 *
+	 * @param dx the x of the husk minus the x of the player
+	 * @param dz the z of the husk minus the z of the player
+	 * @param body the body turn of the husk, in degrees
+	 */
+	public static float farAngle(double dx, double dz, float body) {
+		double world = Math.atan2(dz, dx);
+		double turn = Math.toRadians(180.0F - body);
+		return (float) (Math.PI - world - turn);
 	}
 
 	/**
@@ -156,7 +178,7 @@ public final class MirageWater {
 	}
 
 	/**
-	 * Draws the pool in the space of the model of the husk: a flat disc at the feet, alpha in the middle down to 0 at
+	 * Draws the pool in the space of the model of the husk: a flat disc at the feet, alpha in the middle down to a part of it at
 	 * the edge, and a band at the far side 30% brighter. The model space has y down, with the feet at y 1.501.
 	 */
 	public static void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, Pool pool) {
@@ -169,17 +191,17 @@ public final class MirageWater {
 				float a1 = Mth.TWO_PI * (i + 1) / SEGMENTS;
 				int edge = color(pool, (a0 + a1) / 2.0F);
 				vertex(consumer, pose, 0.0F, y, 0.0F, pool.color(), pool.alpha(), 0.5F, (v0 + v1) / 2.0F, light);
-				vertex(consumer, pose, Mth.cos(a0) * pool.radius(), y, Mth.sin(a0) * pool.radius(), edge, 0.0F,
+				vertex(consumer, pose, Mth.cos(a0) * pool.radius(), y, Mth.sin(a0) * pool.radius(), edge, pool.alpha() * EDGE_ALPHA,
 						0.5F + Mth.cos(a0) / 2.0F, v0 + (0.5F + Mth.sin(a0) / 2.0F) * (v1 - v0), light);
-				vertex(consumer, pose, Mth.cos(a1) * pool.radius(), y, Mth.sin(a1) * pool.radius(), edge, 0.0F,
+				vertex(consumer, pose, Mth.cos(a1) * pool.radius(), y, Mth.sin(a1) * pool.radius(), edge, pool.alpha() * EDGE_ALPHA,
 						0.5F + Mth.cos(a1) / 2.0F, v0 + (0.5F + Mth.sin(a1) / 2.0F) * (v1 - v0), light);
 				// The quad shape needs a fourth corner. It closes on the middle.
 				vertex(consumer, pose, 0.0F, y, 0.0F, pool.color(), pool.alpha(), 0.5F, (v0 + v1) / 2.0F, light);
 				// The same piece in the other turn, so that the disc shows from each side.
 				vertex(consumer, pose, 0.0F, y, 0.0F, pool.color(), pool.alpha(), 0.5F, (v0 + v1) / 2.0F, light);
-				vertex(consumer, pose, Mth.cos(a1) * pool.radius(), y, Mth.sin(a1) * pool.radius(), edge, 0.0F,
+				vertex(consumer, pose, Mth.cos(a1) * pool.radius(), y, Mth.sin(a1) * pool.radius(), edge, pool.alpha() * EDGE_ALPHA,
 						0.5F + Mth.cos(a1) / 2.0F, v0 + (0.5F + Mth.sin(a1) / 2.0F) * (v1 - v0), light);
-				vertex(consumer, pose, Mth.cos(a0) * pool.radius(), y, Mth.sin(a0) * pool.radius(), edge, 0.0F,
+				vertex(consumer, pose, Mth.cos(a0) * pool.radius(), y, Mth.sin(a0) * pool.radius(), edge, pool.alpha() * EDGE_ALPHA,
 						0.5F + Mth.cos(a0) / 2.0F, v0 + (0.5F + Mth.sin(a0) / 2.0F) * (v1 - v0), light);
 				vertex(consumer, pose, 0.0F, y, 0.0F, pool.color(), pool.alpha(), 0.5F, (v0 + v1) / 2.0F, light);
 			}
