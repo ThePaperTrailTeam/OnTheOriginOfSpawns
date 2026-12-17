@@ -275,7 +275,7 @@ public class PlayerPage {
 	/**
 	 * Returns the name, the gain, the cost, the XP cost, and the forbidden pair of a perk.
 	 */
-	private static Component perkText(Identifier id, boolean withXp) {
+	public static Component perkText(Identifier id, boolean withXp) {
 		MutableComponent text = Component.translatable(PlayerNames.perkKey(id));
 		text.append("\n").append(Component.translatable("screen.originofspawns.notebook.player.gain",
 				Component.translatable(PlayerNames.perkKey(id) + ".gain")));

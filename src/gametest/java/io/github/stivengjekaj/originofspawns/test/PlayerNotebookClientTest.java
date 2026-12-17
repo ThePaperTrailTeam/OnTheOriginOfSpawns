@@ -195,6 +195,41 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 			if (overlap != null) {
 				throw new AssertionError(overlap);
 			}
+			// Each perk of the mod tells its gain and its cost in words.
+			String words = context.computeOnClient(client -> {
+				var perks = client.level.registryAccess().lookupOrThrow(io.github.stivengjekaj.originofspawns.registry.ModRegistries.PERK);
+				var language = net.minecraft.locale.Language.getInstance();
+				for (var id : perks.keySet().stream().filter(id -> id.getNamespace().equals(OriginOfSpawns.MOD_ID)).toList()) {
+					String key = io.github.stivengjekaj.originofspawns.player.PlayerNames.perkKey(id);
+					String text = PlayerPage.perkText(id, true).getString();
+					for (String part : java.util.List.of(".gain", ".cost")) {
+						if (!language.has(key + part) || language.getOrDefault(key + part).isBlank()
+								|| !text.contains(language.getOrDefault(key + part))) {
+							return "The perk " + id + " does not tell its " + part.substring(1) + " in words: " + text;
+						}
+					}
+				}
+				return null;
+			});
+			if (words != null) {
+				throw new AssertionError(words);
+			}
+			// With Natural Philosopher, the notebook shows each frequency with one decimal.
+			String whole = context.computeOnClient(client ->
+					io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.percent(0.1234F));
+			singleplayer.getServer().runOnServer(server -> {
+				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+				PlayerEvolution data = PlayerEvolution.of(player);
+				data.slots.set(2, new PlayerEvolution.Slot(Optional.of(PlayerPerks.NATURAL_PHILOSOPHER), 0L));
+				data.save(player);
+			});
+			context.waitTicks(10);
+			String decimal = context.computeOnClient(client ->
+					io.github.stivengjekaj.originofspawns.client.screen.book.SpeciesPages.percent(0.1234F));
+			if (!whole.equals("12%") || !decimal.equals("12.3%")) {
+				throw new AssertionError("A frequency of 0.1234 shows as " + whole + " with no perk and as " + decimal
+						+ " with Natural Philosopher");
+			}
 			String failure = context.computeOnClient(client -> {
 				NotebookScreen screen = (NotebookScreen) client.gui.screen();
 				for (var child : screen.children()) {
