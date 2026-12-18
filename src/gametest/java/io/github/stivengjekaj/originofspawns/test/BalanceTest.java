@@ -275,7 +275,7 @@ public class BalanceTest {
 		}
 		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
 		StringBuilder out = new StringBuilder("# Beta tune report\n\n## Side pressures\n\n");
-		out.append("| Species | Main, best on day 100 | Side pressures, best on day 100 in seeds 1, 2, 3 |\n|---|---|---|\n");
+		out.append("| Species | Main, best on day 100 | Side pressures, best gene/herd share on day 100 in seeds 1, 2, 3 |\n|---|---|---|\n");
 		List<String> names = new ArrayList<>(BRED);
 		names.addAll(WILD);
 		for (String name : names) {
@@ -290,7 +290,8 @@ public class BalanceTest {
 			out.append("| ");
 			for (String side : first.sides()) {
 				out.append(side).append(String.format(Locale.ROOT, " (%.0f%%)", first.weights().get(side) * 100.0F));
-				runs.forEach(run -> out.append(String.format(Locale.ROOT, " %.2f", run.best().getOrDefault(side, 0.0F))));
+				runs.forEach(run -> out.append(String.format(Locale.ROOT, " %.2f/%.0f%%", run.best().getOrDefault(side, 0.0F),
+						run.finalShare().getOrDefault(side, 0.0F) * 100.0F)));
 				out.append("; ");
 			}
 			out.append("|\n");
@@ -308,19 +309,24 @@ public class BalanceTest {
 			out.append("| ").append(name).append(" | ").append(String.join(", ", two)).append(" | ")
 					.append(String.join(", ", three)).append(" |\n");
 		}
-		out.append("\n## Herds with a radiation of 25 days\n\n| Species | Tier 2 day | Tier 3 day |\n|---|---|---|\n");
-		simulation.radiationDays = 25L;
-		for (String name : List.of("cow", "sheep")) {
+		out.append("\n## Herds after a mass extinction, with the habitat death mix\n\n")
+				.append("| Species | Pre-strike tier, seeds 1 to 3 | Back day, radiation 15 | Back day, radiation 25 |\n|---|---|---|---|\n");
+		for (String name : names) {
 			var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
-			List<String> two = new ArrayList<>();
-			List<String> three = new ArrayList<>();
+			List<String> pre = new ArrayList<>();
+			List<String> back15 = new ArrayList<>();
+			List<String> back25 = new ArrayList<>();
 			for (long seed = 1L; seed <= 3L; seed++) {
-				var mass = simulation.massRun(type, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, seed);
-				two.add(String.valueOf(mass.tierTwoDay()));
-				three.add(String.valueOf(mass.recoveredDay()));
+				simulation.radiationDays = 15L;
+				var run = simulation.herdMassRun(type, seed);
+				pre.add(String.valueOf(run.preTier()));
+				back15.add(String.valueOf(run.backDay()));
+				simulation.radiationDays = 25L;
+				back25.add(String.valueOf(simulation.herdMassRun(type, seed).backDay()));
 			}
-			out.append("| ").append(name).append(" | ").append(String.join(", ", two)).append(" | ")
-					.append(String.join(", ", three)).append(" |\n");
+			simulation.radiationDays = 15L;
+			out.append("| ").append(name).append(" | ").append(String.join(", ", pre)).append(" | ")
+					.append(String.join(", ", back15)).append(" | ").append(String.join(", ", back25)).append(" |\n");
 		}
 		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
 		try {

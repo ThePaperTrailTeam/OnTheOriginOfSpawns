@@ -749,6 +749,41 @@ final class BalanceSimulation {
 	 * genes of the species that counter it, as the design gives each species the genes of the pressures of its life.
 	 */
 	WildRun wildRun(EntityType<?> type, long seed) {
+		return herdRun(type, seed, DAYS, -1);
+	}
+
+	/**
+	 * The result of a herd run with a mass extinction.
+	 *
+	 * @param preTier the highest family tier of the herd on the day before the strike, from 0 to 3
+	 * @param backDay the first day after the strike on which the herd is at the pre-strike tier again, or -1
+	 */
+	record HerdMassRun(EntityType<?> species, int preTier, int backDay) {
+		/**
+		 * Returns true when the herd is not back at its pre-strike tier by day 110.
+		 */
+		boolean fails() {
+			return preTier > 0 && (backDay < 0 || backDay > MASS_EXTINCTION_DAY + HERD_RECOVERY_DAYS);
+		}
+	}
+
+	/** The pre-strike tier of the last herd run with a mass extinction. */
+	private int herdPreTier;
+	/** The back day of the last herd run with a mass extinction. */
+	private int herdBackDay;
+
+	/**
+	 * Plays a herd run of 160 days with the death mix of its habitat run, and a mass extinction on day 50 with the
+	 * radiation days of this simulation.
+	 */
+	HerdMassRun herdMassRun(EntityType<?> type, long seed) {
+		herdRun(type, seed, MASS_RUN_DAYS, MASS_EXTINCTION_DAY);
+		return new HerdMassRun(type, herdPreTier, herdBackDay);
+	}
+
+	private WildRun herdRun(EntityType<?> type, long seed, int days, int strikeDay) {
+		herdPreTier = 0;
+		herdBackDay = -1;
 		float speed = SPEED * selectionScale;
 		RandomSource random = RandomSource.create(seed);
 		Identifier species = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -773,7 +808,15 @@ final class BalanceSimulation {
 		Map<String, Integer> adapted = new LinkedHashMap<>();
 		weights.keySet().forEach(key -> adapted.put(key, -1));
 		pools.decayTo(0L, id -> decayRate(id));
-		for (int day = 1; day <= DAYS; day++) {
+		float baseSpeed = speed;
+		for (int day = 1; day <= days; day++) {
+			boolean radiating = strikeDay > 0 && day > strikeDay && day <= strikeDay + radiationDays;
+			if (day == strikeDay) {
+				for (var entry : speciesGenes) {
+					pools.setFrequency(species, category, entry.getKey().identifier(), 0.0F);
+				}
+			}
+			speed = baseSpeed * (radiating ? radiationSelection : 1.0F);
 			for (int death = 0; death < HABITAT_DEATHS_PER_DAY; death++) {
 				String cause = pick(weights, random);
 				Set<DeathCondition> facts = categoryFacts(category, aquatic, random);
@@ -801,6 +844,32 @@ final class BalanceSimulation {
 				Evolution.select(pools, level.registryAccess(), type, category, new DeathContext(source, facts), speed);
 			}
 			pools.decayTo(day, id -> decayRate(id));
+			if (strikeDay > 0 && (day == strikeDay - 1 || (day > strikeDay && herdBackDay < 0))) {
+				Map<Identifier, int[]> reached = new HashMap<>();
+				for (int i = 0; i < SAMPLES; i++) {
+					List<Identifier> rolled = roll(pools, species, category, speciesGenes, random,
+							radiating ? radiationMutation : 1.0F);
+					FamilyResult family = family(pools, species, category, rolled);
+					family.first().ifPresent(id -> count(reached, id, family.kind().firstTier()));
+					family.second().ifPresent(id -> count(reached, id, family.kind().secondTier()));
+				}
+				int tier = 0;
+				for (int[] counts : reached.values()) {
+					for (int t = 0; t < 3; t++) {
+						if (counts[t] >= (t == 2 ? TIER_THREE_SHARE : TIER_SHARE) * SAMPLES) {
+							tier = Math.max(tier, t + 1);
+						}
+					}
+				}
+				if (day == strikeDay - 1) {
+					herdPreTier = tier;
+				} else if (tier >= herdPreTier && herdPreTier > 0) {
+					herdBackDay = day;
+				}
+			}
+			if (strikeDay > 0) {
+				continue;
+			}
 			for (String pressure : weights.keySet()) {
 				if (adapted.get(pressure) >= 0) {
 					continue;
