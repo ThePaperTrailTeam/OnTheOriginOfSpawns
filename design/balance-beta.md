@@ -71,3 +71,17 @@ predator, explosion, and fall.
 | Check | List the genes that stay under 0.1 in the player runs and in the habitat run |
 | Target for 1.0.0 | Report the list. A gene on it is a fault only if no player action and no habitat cause makes its pressure |
 | No tune | Do not raise the rates of these genes for 1.0.0 |
+
+## Decision for 1.0.0
+
+- Both restated targets ended in their fallback. No gene value changes.
+  See engine-beta.md in the notes of the lead.
+- The habitat deaths of a herd alone move its genes slowly. A herd gets
+  about 6 deaths a day over 4 to 6 pressures. Its main genes reach only
+  0.04 to 0.08 by day 100, and it makes no family tier.
+- This is the intended play. The player drives the evolution of herds: by
+  kills, by breeding, and by the farm pressures. A herd that the player
+  leaves alone stays close to vanilla.
+- Side pressures stay at 0.001. The herd radiation stays at 15 days.
+- Reason: a higher rate lets side genes beat the main gene, and a herd with
+  no player near it must not change much.
