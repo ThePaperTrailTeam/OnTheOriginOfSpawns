@@ -279,7 +279,7 @@ Your fire build on a server forces your friends to adapt too.
 
 ## Coming later
 
-- Version 1.0.0, after the beta: polish, balance and fixes.
+- Version 1.0.0, at the end of the beta: the last balance and art fixes.
 
 ## Requirements
 
