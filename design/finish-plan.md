@@ -57,6 +57,11 @@ It has 3 parts, one for each day from 17 December to 19 December 2026.
 - After the reset at 21:00 UTC:
   - Modeller: finish the gene model pass.
   - Engine: fix each fault that the beta release shows.
+  - Designer: restate the two balance targets of balance-beta.md that no
+    allowed value meets. See the Day 2 report in engine-beta.md. The Engine
+    then tunes the new targets.
+  - Wiki: change the Beagle placement in WikiScenes.java to the floor row
+    and the stern facing, then take the Beagle and museum pictures.
   - Designer: a last check of the design against the code.
   - Wiki: a last check of each page against the code.
   - Lead: build, push, and release 1.0.0 when all checks pass.
