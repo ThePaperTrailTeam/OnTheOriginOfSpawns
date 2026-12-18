@@ -268,6 +268,71 @@ public class BalanceTest {
 	 * Runs a wild herd of each bred and wild species, and the social events of the villagers and the traders, and writes the days of adaptation to build/balance/habitat.md.
 	 */
 	@GameTest(maxTicks = 1_000_000)
+	public void writeTheBetaTuneReport(GameTestHelper helper) {
+		if (System.getenv("ORIGINOFSPAWNS_BETA") == null) {
+			helper.succeed();
+			return;
+		}
+		var simulation = new BalanceSimulation(helper.getLevel(), PlayerPerksTest.player(helper));
+		StringBuilder out = new StringBuilder("# Beta tune report\n\n## Side pressures\n\n");
+		out.append("| Species | Main, best on day 100 | Side pressures, best on day 100 in seeds 1, 2, 3 |\n|---|---|---|\n");
+		List<String> names = new ArrayList<>(BRED);
+		names.addAll(WILD);
+		for (String name : names) {
+			EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+			List<BalanceSimulation.WildRun> runs = new ArrayList<>();
+			for (long seed = 1L; seed <= 3L; seed++) {
+				runs.add(simulation.wildRun(type, seed));
+			}
+			var first = runs.getFirst();
+			out.append("| ").append(name).append(" | ").append(first.main()).append(' ');
+			runs.forEach(run -> out.append(String.format(Locale.ROOT, "%.2f ", run.best().get(run.main()))));
+			out.append("| ");
+			for (String side : first.sides()) {
+				out.append(side).append(String.format(Locale.ROOT, " (%.0f%%)", first.weights().get(side) * 100.0F));
+				runs.forEach(run -> out.append(String.format(Locale.ROOT, " %.2f", run.best().getOrDefault(side, 0.0F))));
+				out.append("; ");
+			}
+			out.append("|\n");
+		}
+		out.append("\n## Mass extinction on day 50\n\n| Species | Tier 2 day, seeds 1 to 3 | Tier 3 day, seeds 1 to 3 |\n|---|---|---|\n");
+		for (String name : EVENT_SPECIES) {
+			var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+			List<String> two = new ArrayList<>();
+			List<String> three = new ArrayList<>();
+			for (long seed = 1L; seed <= 3L; seed++) {
+				var mass = simulation.massRun(type, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, seed);
+				two.add(String.valueOf(mass.tierTwoDay()));
+				three.add(String.valueOf(mass.recoveredDay()));
+			}
+			out.append("| ").append(name).append(" | ").append(String.join(", ", two)).append(" | ")
+					.append(String.join(", ", three)).append(" |\n");
+		}
+		out.append("\n## Herds with a radiation of 25 days\n\n| Species | Tier 2 day | Tier 3 day |\n|---|---|---|\n");
+		simulation.radiationDays = 25L;
+		for (String name : List.of("cow", "sheep")) {
+			var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(name));
+			List<String> two = new ArrayList<>();
+			List<String> three = new ArrayList<>();
+			for (long seed = 1L; seed <= 3L; seed++) {
+				var mass = simulation.massRun(type, BiomeCategory.TEMPERATE, BalanceSimulation.Profile.MELEE, seed);
+				two.add(String.valueOf(mass.tierTwoDay()));
+				three.add(String.valueOf(mass.recoveredDay()));
+			}
+			out.append("| ").append(name).append(" | ").append(String.join(", ", two)).append(" | ")
+					.append(String.join(", ", three)).append(" |\n");
+		}
+		Path dir = Path.of(System.getProperty("user.dir")).resolve("../../balance").normalize();
+		try {
+			Files.createDirectories(dir);
+			Files.writeString(dir.resolve("beta-tune.md"), out.toString());
+		} catch (java.io.IOException exception) {
+			throw new java.io.UncheckedIOException(exception);
+		}
+		helper.succeed();
+	}
+
+	@GameTest(maxTicks = 1_000_000)
 	public void writeTheHabitatReport(GameTestHelper helper) {
 		if (System.getenv("ORIGINOFSPAWNS_HABITAT") == null) {
 			helper.succeed();

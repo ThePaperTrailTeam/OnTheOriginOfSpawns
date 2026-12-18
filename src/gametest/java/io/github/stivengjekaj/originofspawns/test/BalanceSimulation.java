@@ -159,6 +159,10 @@ final class BalanceSimulation {
 	int recoveredDay = -1;
 	/** The first day before the mass extinction on which a family reaches tier 3, or -1. */
 	int beforeDay = -1;
+	/** The first day after the forced mass extinction on which a family reaches tier 2 again, or -1. */
+	int recoveredTwoDay = -1;
+	/** The days of a run. The mass run uses more days. */
+	int runDays = DAYS;
 
 	private final ServerLevel level;
 	private final ServerPlayer player;
@@ -267,9 +271,10 @@ final class BalanceSimulation {
 		int[] trendDays = new int[RISES.length];
 
 		recoveredDay = -1;
+		recoveredTwoDay = -1;
 		beforeDay = -1;
 		float baseSpeed = speed;
-		for (int day = 1; day <= DAYS; day++) {
+		for (int day = 1; day <= runDays; day++) {
 			boolean radiating = massExtinctionDay > 0 && day > massExtinctionDay && day <= massExtinctionDay + radiationDays;
 			if (massExtinctionDay > 0 && day > massExtinctionDay + radiationDays && recoveredDay > 0) {
 				// The mass run asks only for the day of the recovery.
@@ -375,6 +380,9 @@ final class BalanceSimulation {
 				for (int tier = 0; tier < 3; tier++) {
 					if (days[tier] < 0 && entry.getValue()[tier] >= (tier == 2 ? TIER_THREE_SHARE : TIER_SHARE) * SAMPLES) {
 						days[tier] = day;
+						if (tier == 1 && massExtinctionDay > 0 && day > massExtinctionDay && recoveredTwoDay < 0) {
+							recoveredTwoDay = day;
+						}
 						if (tier == 2 && massExtinctionDay > 0 && day > massExtinctionDay && recoveredDay < 0) {
 							recoveredDay = day;
 						}
@@ -610,8 +618,29 @@ final class BalanceSimulation {
 	 * @param recoveredDay the first day after the mass extinction on which a family reaches tier 3 again, or -1
 	 * @param lastDay the last day of the radiation
 	 * @param beforeDay the first day before the mass extinction on which a family reaches tier 3, or -1
+	 * @param tierTwoDay the first day after the mass extinction on which a family reaches tier 2 again, or -1
 	 */
-	record MassRun(EntityType<?> species, int recoveredDay, long lastDay, int beforeDay) {
+	record MassRun(EntityType<?> species, int recoveredDay, long lastDay, int beforeDay, int tierTwoDay) {
+		MassRun(EntityType<?> species, int recoveredDay, long lastDay, int beforeDay) {
+			this(species, recoveredDay, lastDay, beforeDay, -1);
+		}
+
+		/**
+		 * Returns true when a monster fails the beta target: no family at tier 3 within 30 days of the strike.
+		 */
+		boolean monsterFails() {
+			return recoveredDay < 0 || recoveredDay > MASS_EXTINCTION_DAY + MONSTER_RECOVERY_DAYS;
+		}
+
+		/**
+		 * Returns true when a herd fails the beta target: no family at tier 2 within 30 days, or at tier 3 within 60
+		 * days of the strike.
+		 */
+		boolean herdFails() {
+			return tierTwoDay < 0 || tierTwoDay > MASS_EXTINCTION_DAY + MONSTER_RECOVERY_DAYS || recoveredDay < 0
+					|| recoveredDay > MASS_EXTINCTION_DAY + HERD_RECOVERY_DAYS;
+		}
+
 		/**
 		 * Returns true when no family reaches tier 3 by the last day of the radiation.
 		 */
@@ -622,17 +651,25 @@ final class BalanceSimulation {
 
 	/** The day of the forced mass extinction. */
 	static final int MASS_EXTINCTION_DAY = 50;
+	/** The days of the mass run, so that the herd target on day 110 has room. */
+	static final int MASS_RUN_DAYS = 160;
+	/** A monster reaches tier 3, and a herd tier 2, within this many days of the strike. */
+	static final int MONSTER_RECOVERY_DAYS = 30;
+	/** A herd reaches tier 3 within this many days of the strike. */
+	static final int HERD_RECOVERY_DAYS = 60;
 
 	/**
 	 * Plays 100 days with a forced mass extinction in the category on day 50, and a radiation of 10 days after it.
 	 */
 	MassRun massRun(EntityType<?> type, BiomeCategory category, Profile profile, long seed) {
 		massExtinctionDay = MASS_EXTINCTION_DAY;
+		runDays = MASS_RUN_DAYS;
 		try {
 			run(type, category, profile, KILLS_PER_DAY, seed);
-			return new MassRun(type, recoveredDay, MASS_EXTINCTION_DAY + radiationDays, beforeDay);
+			return new MassRun(type, recoveredDay, MASS_EXTINCTION_DAY + radiationDays, beforeDay, recoveredTwoDay);
 		} finally {
 			massExtinctionDay = -1;
+			runDays = DAYS;
 		}
 	}
 
@@ -685,9 +722,25 @@ final class BalanceSimulation {
 	 * @param weights the share of the habitat deaths of each pressure
 	 * @param adaptedDays the first day on which a quarter of the herd carries a gene against each pressure, or -1
 	 * @param finalShare the part of the herd on the last day that carries a gene against each pressure
+	 * @param best the frequency on the last day of the best gene against each pressure
 	 */
 	record WildRun(EntityType<?> species, Map<String, Float> weights, Map<String, Integer> adaptedDays,
-			Map<String, Float> finalShare) {
+			Map<String, Float> finalShare, Map<String, Float> best) {
+		/**
+		 * Returns the pressure with the most deaths.
+		 */
+		String main() {
+			return weights.entrySet().stream().max(Map.Entry.comparingByValue()).orElseThrow().getKey();
+		}
+
+		/**
+		 * Returns the side pressures: 10% or more of the deaths, but not the main pressure.
+		 */
+		List<String> sides() {
+			String main = main();
+			return weights.entrySet().stream().filter(entry -> entry.getValue() >= 0.1F && !entry.getKey().equals(main))
+					.map(Map.Entry::getKey).toList();
+		}
 	}
 
 	/**
@@ -771,7 +824,14 @@ final class BalanceSimulation {
 		for (String pressure : weights.keySet()) {
 			finalShare.put(pressure, share(lastMobs, Set.of(pressure(pressure))));
 		}
-		return new WildRun(type, weights, adapted, finalShare);
+		Map<String, Float> best = new LinkedHashMap<>();
+		for (var entry : speciesGenes) {
+			String counter = entry.getValue().counters().identifier().getPath();
+			if (weights.containsKey(counter)) {
+				best.merge(counter, pools.frequency(species, category, entry.getKey().identifier()), Math::max);
+			}
+		}
+		return new WildRun(type, weights, adapted, finalShare, best);
 	}
 
 	/**
