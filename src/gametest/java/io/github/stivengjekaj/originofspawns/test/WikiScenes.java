@@ -203,8 +203,10 @@ final class WikiScenes {
 				}
 			}
 		}
+		// The beach is to the south, at +z: the angle of +z. The floor row of the template stands on the sea floor, as
+		// in BeagleStructure, so the bow is in the sand.
 		var beagle = new GalapagosTemplatePiece(level.getStructureTemplateManager(), BeagleStructure.WRECK, wreck,
-				sea - BeagleStructure.DEPTH, Rotation.NONE);
+				sea - BeagleStructure.DEPTH - BeagleStructure.FLOOR_ROW, BeagleStructure.sternFacing(Math.PI / 2.0), sea);
 		place(level, beagle, wreck);
 
 		BlockPos campMid = camp.getCenter();
