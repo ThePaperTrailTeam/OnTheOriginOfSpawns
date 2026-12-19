@@ -56,16 +56,16 @@ public class PlayerNotebookClientTest implements FabricClientGameTest {
 				ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
 				ItemStack stack = new ItemStack(ModItems.BEAGLE_NOTEBOOK);
 				stack.set(io.github.stivengjekaj.originofspawns.registry.ModComponents.NOTEBOOK_OWNER,
-						new io.github.stivengjekaj.originofspawns.notebook.NotebookCopy.Owner(java.util.UUID.randomUUID(), "Emma"));
+						new io.github.stivengjekaj.originofspawns.notebook.NotebookCopy.Owner(java.util.UUID.randomUUID(), "EmmaWedgwood1808"));
 				player.setItemInHand(InteractionHand.MAIN_HAND, stack);
 				stack.use(player.level(), player, InteractionHand.MAIN_HAND);
 			});
 			context.waitForScreen(NotebookScreen.class);
 			context.waitTicks(2);
-			context.takeScreenshot("notebook_copy_before_first_start");
+			shot(context, "notebook_copy_before_first_start");
 			String owner = context.computeOnClient(client -> NotebookScreen.readOnly() == null ? null
 					: NotebookScreen.readOnly().owner());
-			if (!"Emma".equals(owner)) {
+			if (!"EmmaWedgwood1808".equals(owner)) {
 				throw new AssertionError("The notebook of Emma opens with the owner " + owner);
 			}
 			context.setScreen(() -> null);
