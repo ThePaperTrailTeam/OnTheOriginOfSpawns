@@ -92,8 +92,8 @@ off, and a parasite moves through the crowded mob farm.
 - A mob with a parasite has 20% less maximum health and moves 10% slower.
   Small gray specks show on it, and it sometimes twitches.
 - Each minute, the parasite jumps to a mob of the same species within 4
-  blocks, with a chance of 10%. In a group of 8 or more mobs of the species
-  within 8 blocks, the chance is 30%.
+  blocks, with a chance of 3.3%. In a group of 8 or more mobs of the species
+  within 8 blocks, the chance is 10%.
 - A parasite jumps only to its own species. Thus, a mixed group spreads it
   less than a crowd of one species.
 - Each species gets a parasite in a dense group: a group of 12 or more mobs
