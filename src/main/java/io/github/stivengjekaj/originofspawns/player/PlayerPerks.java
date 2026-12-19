@@ -298,6 +298,8 @@ public final class PlayerPerks {
 		if (cost > 0) {
 			player.giveExperienceLevels(-cost);
 		}
+		// The slot keeps the offer of the pick. A pick with no open offer, of the last tier, keeps the offer before it.
+		List<Identifier> offer = data.offers.getOrDefault(offerKey(index), data.slots.get(index).offer());
 		removeAt(player, data, index);
 		long growth = 0L;
 		for (PlayerEvolution.Parked parked : List.copyOf(data.parked)) {
@@ -308,7 +310,7 @@ public final class PlayerPerks {
 				}
 			}
 		}
-		data.slots.set(index, new PlayerEvolution.Slot(Optional.of(id), growth));
+		data.slots.set(index, new PlayerEvolution.Slot(Optional.of(id), growth, offer));
 		data.offers.remove(offerKey(index));
 		data.dirty = true;
 		data.save(player);
@@ -352,11 +354,15 @@ public final class PlayerPerks {
 	}
 
 	/**
-	 * Takes the perk out of a slot. This costs nothing.
+	 * Takes the perk out of a slot. This costs nothing. A Darwin slot gets the offer of the perk again, not a new one.
 	 */
 	public static void remove(ServerPlayer player, int index) {
 		PlayerEvolution data = PlayerEvolution.of(player);
+		List<Identifier> offer = data.slots.get(index).offer();
 		removeAt(player, data, index);
+		if (darwin(data) && !offer.isEmpty()) {
+			data.offers.putIfAbsent(offerKey(index), offer);
+		}
 		data.dirty = true;
 		ensureOffers(player, data);
 		data.save(player);
@@ -439,7 +445,8 @@ public final class PlayerPerks {
 			for (int index = 0; index < data.slots.size(); index++) {
 				PlayerEvolution.Slot slot = data.slots.get(index);
 				if (slot.perk().isPresent() && slot.growth() < GROW_TICKS) {
-					data.slots.set(index, new PlayerEvolution.Slot(slot.perk(), Math.min(GROW_TICKS, slot.growth() + ticks)));
+					data.slots.set(index, new PlayerEvolution.Slot(slot.perk(), Math.min(GROW_TICKS, slot.growth() + ticks),
+							slot.offer()));
 					data.dirty = true;
 				}
 			}

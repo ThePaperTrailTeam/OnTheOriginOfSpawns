@@ -78,7 +78,7 @@ public final class Offspring {
 			Optional<Identifier> pair = pairOf(perks, perk);
 			if (pair.isPresent() && random.nextFloat() < MUTATION_CHANCE) {
 				mutations.add(new Identifier[] {perk, pair.get()});
-				slots.add(new PlayerEvolution.Slot(pair, 0L));
+				slots.add(new PlayerEvolution.Slot(pair, 0L, slot.offer()));
 				passed.add(pair.get());
 			} else {
 				slots.add(slot);

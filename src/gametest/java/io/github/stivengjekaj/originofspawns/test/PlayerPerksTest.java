@@ -393,6 +393,32 @@ public class PlayerPerksTest {
 	}
 
 	@GameTest
+	public void aRemovalGivesADarwinSlotTheSameOfferAgain(GameTestHelper helper) {
+		ServerPlayer player = player(helper);
+		PlayerEvolution data = PlayerEvolution.of(player);
+		data.school = Optional.of(PlayerEvolution.School.DARWIN);
+		data.openSlots = 1;
+		data.offers.clear();
+		PlayerPerks.ensureOffers(player, data);
+		data.save(player);
+		player.setExperienceLevels(100);
+		List<Identifier> offer = PlayerEvolution.of(player).offers.get("2");
+		for (Identifier pick : offer) {
+			helper.assertValueEqual(PlayerPerks.put(player, 0, pick), PlayerPerks.Result.DONE, "a perk of the offer");
+			PlayerPerks.remove(player, 0);
+			helper.assertValueEqual(PlayerEvolution.of(player).offers.get("2"), offer, "a removal is not a free new set");
+		}
+		PlayerPerks.put(player, 0, offer.getFirst());
+		List<Identifier> paid = List.of(id("claws"), id("gills"), id("nocturnal"));
+		data = PlayerEvolution.of(player);
+		data.offers.put("2", paid);
+		data.save(player);
+		PlayerPerks.remove(player, 0);
+		helper.assertValueEqual(PlayerEvolution.of(player).offers.get("2"), paid, "an open offer of the slot stays");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aPlayerGetsOneNotebookAtTheFirstJoinAndTheRecipeBookShowsIt(GameTestHelper helper) {
 		ServerPlayer player = player(helper);
 		// The test player may have joined with the notebook already. The flag tells one time from two.

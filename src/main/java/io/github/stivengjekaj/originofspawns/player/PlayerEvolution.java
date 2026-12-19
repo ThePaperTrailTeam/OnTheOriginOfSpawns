@@ -49,13 +49,25 @@ public final class PlayerEvolution {
 
 	/**
 	 * A perk slot: the perk in it, and for the Lamarck school, the play ticks of growth of the perk.
+	 *
+	 * @param offer for the Darwin school, the offer that the player picked the perk from. It comes back when the perk
+	 *     leaves the slot, so that a removal is not a free new set
 	 */
-	public record Slot(Optional<Identifier> perk, long growth) {
+	public record Slot(Optional<Identifier> perk, long growth, List<Identifier> offer) {
 		public static final Slot EMPTY = new Slot(Optional.empty(), 0L);
 		public static final Codec<Slot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
 				Identifier.CODEC.optionalFieldOf("perk").forGetter(Slot::perk),
-				Codec.LONG.optionalFieldOf("growth", 0L).forGetter(Slot::growth)
+				Codec.LONG.optionalFieldOf("growth", 0L).forGetter(Slot::growth),
+				Identifier.CODEC.listOf().optionalFieldOf("offer", List.of()).forGetter(Slot::offer)
 		).apply(instance, Slot::new));
+
+		public Slot {
+			offer = List.copyOf(offer);
+		}
+
+		public Slot(Optional<Identifier> perk, long growth) {
+			this(perk, growth, List.of());
+		}
 	}
 
 	/**
