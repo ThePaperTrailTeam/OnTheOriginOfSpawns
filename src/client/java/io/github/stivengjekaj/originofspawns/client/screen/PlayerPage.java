@@ -337,8 +337,8 @@ public class PlayerPage {
 		y = familyLine(graphics, font, "second_family", data.secondFamily, left, y);
 		int next = data.openSlots + 1;
 		Component knowledgeText = next > PlayerEvolution.PERK_SLOTS
-				? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
-				: Component.translatable("screen.originofspawns.notebook.player.knowledge", knowledge,
+				? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", PlayerKnowledge.text(knowledge))
+				: Component.translatable("screen.originofspawns.notebook.player.knowledge", PlayerKnowledge.text(knowledge),
 						PlayerKnowledge.opensAt(next));
 		y = line(graphics, font, knowledgeText, left, y, width, INK);
 		Component school = data.school.map(one -> (Component) Component.translatable("school.originofspawns."

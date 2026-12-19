@@ -17,7 +17,7 @@ import net.minecraft.resources.Identifier;
 
 /**
  * The pages of the notebook: one page for each species, the matches of convergent evolution of the species that the
- * player discovered, and the knowledge percentage of the player. The server sends them when a player opens the
+ * player discovered, and the knowledge of the player in tenths of a percent. The server sends them when a player opens the
  * notebook.
  */
 public record NotebookPayload(List<Page> pages, List<Convergences.Match> convergences, int knowledge, long today,

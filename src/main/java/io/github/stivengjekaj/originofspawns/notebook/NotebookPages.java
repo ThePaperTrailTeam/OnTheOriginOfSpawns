@@ -35,7 +35,7 @@ public final class NotebookPages {
 	public static NotebookPayload pages(ServerPlayer player) {
 		DiscoveredFamilies found = player.getAttachedOrElse(ModAttachments.DISCOVERED, DiscoveredFamilies.NONE);
 		NotebookPayload payload = pages(player.level().getServer(), found,
-				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(player), java.util.Optional.empty());
+				io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.perMille(player), java.util.Optional.empty());
 		return new NotebookPayload(payload.pages(), payload.convergences(), payload.knowledge(), payload.today(),
 				payload.readOnly(), payload.world().withPlayer(player.level().getServer(), player), PedigreePages.of(player.level().getServer(), player.getUUID(),
 						player.getAttachedOrElse(ModAttachments.SHARED_LINES, List.of())), VoyagePages.of(player),
@@ -47,7 +47,7 @@ public final class NotebookPages {
 	 * Returns the pages of the notebook of another player, to read only.
 	 */
 	public static NotebookPayload readOnly(MinecraftServer server, NotebookCopy copy, String owner) {
-		return pages(server, copy.families(), io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server,
+		return pages(server, copy.families(), io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.perMille(server,
 				copy.families(), copy.genes()), java.util.Optional.of(new NotebookPayload.ReadOnly(owner, copy)));
 	}
 

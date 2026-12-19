@@ -168,7 +168,14 @@ public final class PlayerKnowledge {
 			return net.minecraft.network.chat.Component.translatable("screen.originofspawns.notebook.player.opens_family");
 		}
 		int value = SLOT_PER_MILLE[Math.min(slots - 3, SLOT_PER_MILLE.length - 1)];
-		return net.minecraft.network.chat.Component.literal(value / 10 + "." + value % 10 + "%");
+		return net.minecraft.network.chat.Component.literal(text(value) + "%");
+	}
+
+	/**
+	 * Returns tenths of a percent as a text with one decimal, for example "0.4".
+	 */
+	public static String text(int perMille) {
+		return perMille / 10 + "." + perMille % 10;
 	}
 
 	/**

@@ -123,6 +123,8 @@ public class PlayerEvolutionTest {
 		int expected = (int) Math.floor((2 + 2 * 0.5 + 200) / total * 100.0);
 		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server, found, knownGenes),
 				expected, "2 known families, 2 seen families, and 200 genes");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.text(4), "0.4", "less than 1 percent");
+		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.text(1000), "100.0", "all");
 		helper.assertValueEqual(io.github.stivengjekaj.originofspawns.player.PlayerKnowledge.percent(server,
 				io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies.NONE, java.util.Set.of(id("no_such_gene"))), 0,
 				"a gene that is not in the data does not count");

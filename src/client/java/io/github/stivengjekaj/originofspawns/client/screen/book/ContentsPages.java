@@ -323,7 +323,7 @@ public class ContentsPages {
 			BookArt.wrapped(graphics, font, Component.translatable("screen.originofspawns.notebook.read_only",
 					NotebookScreen.readOnly().owner()), screen.leftX(), screen.leftBodyTop(), screen.pageWidth(), BookArt.RED_INK, 2);
 		} else if (spread == 0) {
-			int knowledge = screen.knowledge();
+			String knowledge = PlayerKnowledge.text(screen.knowledge());
 			int next = FirstStartScreen.data().openSlots + 1;
 			Component text = next > PlayerEvolution.PERK_SLOTS
 					? Component.translatable("screen.originofspawns.notebook.player.knowledge_full", knowledge)
