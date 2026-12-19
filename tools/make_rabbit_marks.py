@@ -298,13 +298,23 @@ GENES = {
 }
 
 def big_kindle_model():
-    # A soft, pale tuft of fur on the chest: a puff, 4x3x2, on the front of
-    # the body. On the bone body, -y is up, the body is from y -6 to 0, and
-    # its front is at z -9. The puff sinks 0.1 pixel into the body.
-    im = model_image(16, 16)
-    paint_box(im, 0, 0, 4, 3, 2, lambda f, x, y: "#D8CCB4" if f in ("right", "left") or y == 2 else PALE)
-    save_model("big_kindle_tuft", im,
-               [{"bone": "body", "uv": [0, 0], "from": [-2, -3.5, -10.9], "size": [4, 3, 2]}])
+    # A soft, pale tuft of fur on the chest: a puff of 4x2x2 on the front of
+    # the body, and a smaller point of 2x1x1 under it. Darker strands run down
+    # the puff, so that it reads as fur. On the bone body, -y is up, the body
+    # is from y -6 to 0, and its front is at z -9. The puff sits low, so that
+    # the chin does not cut it, and it sinks into the body.
+    im = model_image(32, 16)
+
+    def puff(f, x, y):
+        if f == "front":
+            return (("#E4D6BE", PALE, LIGHT, "#D8C8AC"), ("#C4B294", "#E4D6BE", PALE, "#C4B294"))[y][x]
+        return PALE if f == "top" else "#B8A488" if f == "bottom" else ("#D8C8AC", "#C4B294")[y % 2]
+
+    paint_box(im, 0, 0, 4, 2, 2, puff)
+    paint_box(im, 16, 0, 2, 1, 1, lambda f, x, y: "#D8C8AC" if f == "front" and x == 1 else "#C4B294")
+    save_model("big_kindle_tuft", im, [
+        {"bone": "body", "uv": [0, 0], "from": [-2, -2.6, -10.2], "size": [4, 2, 2]},
+        {"bone": "body", "uv": [16, 0], "from": [-1, -0.7, -9.8], "size": [2, 1, 1]}])
 
 
 def long_bound_model():
