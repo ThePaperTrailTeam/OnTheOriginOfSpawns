@@ -51,18 +51,29 @@ It has 3 parts, one for each day from 17 December to 19 December 2026.
 
 ## Part 3: 19 December, the gene model pass and 1.0.0
 
-- Before the reset:
-  - Modeller: continue the gene model pass.
-  - Lead: build, push, and send a status update.
-- After the reset at 21:00 UTC:
-  - Modeller: finish the gene model pass.
-  - Engine: fix each fault that the beta release shows.
-  - Designer: restate the two balance targets of balance-beta.md that no
-    allowed value meets. See the Day 2 report in engine-beta.md. The Engine
-    then tunes the new targets.
-  - Wiki: change the Beagle placement in WikiScenes.java to the floor row
-    and the stern facing, then take the Beagle and museum pictures.
-  - Designer: a last check of the design against the code.
-  - Wiki: a last check of each page against the code.
-  - Lead: build, push, and release 1.0.0 when all checks pass.
-    If the gene model pass is not complete, 1.0.0 moves to 20 December.
+Done on 18 December, before their planned day:
+
+- The decision on the two balance targets. See "Decision for 1.0.0" in
+  balance-beta.md.
+- The Beagle placement in the wiki scene, and the Beagle and museum
+  pictures.
+
+Before the reset:
+
+- Lead: update this plan, build, and push. The weekly use is at 96%, so no
+  other session works before the reset.
+
+After the reset at 21:00 UTC:
+
+- Modeller: finish the gene model pass from modeller-model-rank.txt, after
+  Stray Icicle.
+- Engine: fix each fault that the beta release shows.
+- Designer: a last check of the design against the code.
+- Wiki: a last check of each page against the code.
+- Lead: build, push, and release 1.0.0 when all checks pass.
+  If the gene model pass is not complete, 1.0.0 moves to 20 December.
+
+Checks that need a person in the game:
+
+- Cat Arched Back at its real size.
+- The 3 Person checks and the 5 screenshot checks in playtest.md.
