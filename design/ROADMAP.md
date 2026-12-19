@@ -14,7 +14,7 @@ Version 1.0.0 is the finished mod.
   Beta releases add the content, the balance, and the fixes.
 - Version 1.0.0 comes when each vanilla hostile species has:
   - 30 genes. The shulker has 15 genes, and the bosses have 10.
-    [milestone-6.md](milestone-6.md) gives the reason.
+    [milestone-6.md](milestone-6.md) gives these counts.
   - 5 major families, each with a name, a buff, and a debuff.
   - 20 minor families, each with a name.
 - The alpha and beta releases build toward version 1.0.0.

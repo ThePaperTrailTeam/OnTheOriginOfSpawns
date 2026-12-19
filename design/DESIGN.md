@@ -146,7 +146,7 @@ dolphin, the panda, the llama, and the iron golem.
 | The mob sometimes sets the player on fire | Less health, because the mob is burnt |
 
 - The kinds below are the parts that a gene can use.
-- Each species has 30 genes at version 1.0.0.
+- Each species has 30, 15, or 10 genes at version 1.0.0.
   Some genes are for one species only, and some are for more species.
 - Resistance genes decrease damage from one cause.
   Examples are fire and arrows.
