@@ -189,7 +189,8 @@ const fossilName = Object.fromEntries(m.fossilNames.map((f) => [f.kind, f.name])
     <section class="part" id="sets">
       <h2>3. Sets</h2>
       <div class="prose wide">
-        <p>A <strong>set</strong> is fossils of one species from one place, with {m.setFamilies} or more different major families. For example: a horde zombie, a tank zombie, and a stalker zombie, all from the temperate biomes.</p>
+        <p>A <strong>set</strong> is fossils of one species from one place, with {m.setFamilies} or more different first families. For example: a horde zombie, a tank zombie, and a stalker zombie, all from the temperate biomes.</p>
+        <p>The first family is the main family of the fossil. A pure, minor, major, or hybrid fossil counts for its first family only. A neutral fossil does not count.</p>
         <ul>
           <li>Put the fossils of the set in display cases in {m.galleryRange} blocks of the case of a curator. That is the gallery of the curator.</li>
           <li>When a set is full for the first time, each player in 32 blocks gets the advancement <strong>{m.advancement.title}</strong>.</li>
