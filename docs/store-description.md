@@ -5,10 +5,8 @@ natural selection. Burn the zombies, and their children resist fire. Shoot
 them, and they grow armor plates. Every gene changes how a mob looks, so you
 can read the evolution of your world on the bodies of its mobs.
 
-- **83** species: the zombies, the skeletons, the creeper, the spiders, the
-  illagers, the endermen, the slimes, the Nether mobs, the flyers, the
-  guardian, the undead mounts, the silverfish, the shulker, the ravager, the
-  creaking, and eight neutral mobs that fight back
+- **83** species: monsters, farm animals, pets, fish, birds, villagers, and
+  the bosses
 - **1,774** genes, each with a gain, a downside, and a look
 - **380** families, and **2,280** named family mixes
 - **44** causes of death that drive the selection
@@ -20,17 +18,11 @@ can read the evolution of your world on the bodies of its mobs.
 ![The families of the polar bear, the dolphin, the wolf, and the bee, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_small.png)
 ![The families of the iron golem, the panda, the llama, and the goat, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_large.png)
 
-> **Alpha.** All the hostile mobs of milestone 2 are complete,
-> and so are the neutral mobs that fight the player: the wolf, the polar bear,
-> the bee, the goat, the dolphin, the panda, the llama, and the iron golem.
-> Each species has 30 genes, 5 families, 20 minor families, and 10 hybrids of
-> its own. The shulker has 15 genes. A tame mob keeps its genes, and a golem
-> that you build gets none. Gene flow, extinction, convergent evolution,
-> the inherited genes, the 30 perks, the classes, and the full notebook are
-> in. The Royal Society is the plan for version 1.0.0.
-> Use a test world.
-> The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each
-> gene and family.
+> **Beta.** All the parts of the mod are in. The beta is for play tests,
+> balance, and polish, and version 1.0.0 comes at its end.
+> Make a copy of your world before you add the mod.
+> The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) has a guide
+> to your first hour, and shows each gene and family.
 
 > **Content warning: body horror.** Mobs change how they look as they evolve.
 > Some gene mixes show bare bone, open wounds, blood, rot, fungus, and veins on
@@ -109,7 +101,7 @@ Then you pick your school. A Lamarck player gets perks for free, and they
 grow with use. A Darwin player pays XP and gets full perks at once, but picks
 from 3 random offers.
 
-You get 30 adaptations.
+There are 33 adaptations.
 Each one has a gain and a cost.
 
 | Adaptation | Gain | Cost |
@@ -121,11 +113,11 @@ Each one has a gain and a cost.
 | Venom glands | Your melee attacks poison | Healing potions heal less |
 | Mimic scent | Zombies ignore you until you attack | Villagers and golems do not trust you |
 
-And 24 more.
+And 27 more. The last 3 open when you complete a species in your notebook.
 
 You start with 1 slot.
-More slots open as your notebook fills: 2 at 15% knowledge, 3 at 30%, 4 at 45%,
-5 at 60%, 6 at 75%, and 7 at 90%.
+The second slot opens when you learn your first family.
+5 more open as your notebook fills, over about 50 hours of play.
 To take an adaptation, you pay XP levels.
 
 The mobs watch you.
@@ -134,8 +126,9 @@ A world of Warriors breeds mobs that resist melee hits.
 
 ## The Beagle Notebook
 
-Your notebook is an open book with five ribbons: Contents, Species, Player,
-Convergence, and Records.
+You get your notebook when you first join a world.
+It is an open book with 10 chapters: Contents, Species, Player, Convergence,
+Records, World, Breeding, Lineage, Voyage, and Fossils.
 
 - A contents page with a face for each species that you observed.
 - A live field sketch of the typical mob of each biome, with its real genes.
@@ -148,8 +141,7 @@ Convergence, and Records.
   when each family split.
 - Predictions, for example: "In the hot biomes, the zombies move toward:
   resist fire."
-- 12 advancements with names from the chapters of "On the Origin of
-  Species".
+- 19 advancements, most with names from "On the Origin of Species".
 
 The more you know, the more you can adapt.
 
@@ -190,7 +182,7 @@ its kin. Two kin species that meet at the border of their biomes can make a
 hybrid.
 
 A panel shows the genes and the family of the mob that you look
-at. Press I to change when it shows.
+at. Press I to change when it shows. With Iris, the key is J.
 
 ## Populations
 
