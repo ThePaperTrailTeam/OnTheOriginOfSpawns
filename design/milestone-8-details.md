@@ -134,6 +134,8 @@ and the total mutation multiplier is at most 4.
 - A mob that spawns alone gets a new kin group with one member.
 - A kin group has at most 16 members. A new baby in a full group starts a
   new group with its parents as the only other members.
+- A mob that dies, despawns, or leaves the world for good leaves its group.
+  A group with no members goes out of the save.
 - The code calls this group `kin_group`. The data folder `kin` already
   holds the kin species of the border biomes, so the new code must not use
   the name `kin` alone.
