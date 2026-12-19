@@ -443,7 +443,9 @@ def herd_guard_model():
     im = model_image(16, 16)
 
     def curl(f, x, y):
-        return "#B89478" if (x + y) % 3 == 0 else DARK
+        # Uneven locks: a light on the crown of a lock, then brown, then dark.
+        n = noise100(x + 3 * len(f), y, 4711)
+        return "#B89478" if n < 28 else "#7A5E4C" if n < 55 else DARK
     paint_box(im, 0, 0, 4, 2, 3, curl)
     paint_box(im, 0, 6, 2, 1, 2, curl)
     parts = [{"bone": "head", "uv": [0, 0], "from": [-2, -5.9, -5], "size": [4, 2, 3]},
