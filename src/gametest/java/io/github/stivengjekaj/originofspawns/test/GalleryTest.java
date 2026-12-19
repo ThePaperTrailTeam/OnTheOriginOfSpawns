@@ -32,14 +32,40 @@ import net.minecraft.world.item.ItemStack;
  */
 public class GalleryTest {
 	private static ItemStack fossil(String family) {
+		return fossil(new FamilyResult(FamilyResult.Kind.MAJOR, Optional.of(family(family)), Optional.empty()));
+	}
+
+	private static Identifier family(String name) {
+		return Identifier.fromNamespaceAndPath("originofspawns_test", name);
+	}
+
+	private static ItemStack fossil(FamilyResult family) {
 		return FossilItem.of(new FossilData(Identifier.withDefaultNamespace("zombie"), "hot", 3L, FossilKind.COMMON, List.of(),
-				new FamilyResult(FamilyResult.Kind.MAJOR, Optional.of(Identifier.fromNamespaceAndPath("originofspawns_test",
-						family)), Optional.empty()), Optional.empty(), Optional.empty(), false, false));
+				family, Optional.empty(), Optional.empty(), false, false));
 	}
 
 	private static DisplayCaseBlockEntity display(GameTestHelper helper, BlockPos pos) {
 		helper.setBlock(pos, ModBlocks.DISPLAY_CASE);
 		return (DisplayCaseBlockEntity) helper.getBlockEntity(pos, DisplayCaseBlockEntity.class);
+	}
+
+	@GameTest
+	public void eachFossilWithAFamilyCountsForItsFirstFamily(GameTestHelper helper) {
+		var level = helper.getLevel();
+		BlockPos site = new BlockPos(1, 1, 1);
+		display(helper, site);
+		display(helper, new BlockPos(3, 1, 1)).setItem(fossil(new FamilyResult(FamilyResult.Kind.PURE,
+				Optional.of(family("gallery_a")), Optional.empty())));
+		display(helper, new BlockPos(5, 1, 1)).setItem(fossil(new FamilyResult(FamilyResult.Kind.MINOR,
+				Optional.of(family("gallery_b")), Optional.of(family("gallery_c")))));
+		display(helper, new BlockPos(7, 1, 1)).setItem(fossil(FamilyResult.NEUTRAL));
+		helper.assertTrue(Galleries.fullSets(level, helper.absolutePos(site)).isEmpty(),
+				"a neutral fossil and the second family of a fossil do not count");
+		display(helper, new BlockPos(1, 1, 5)).setItem(fossil(new FamilyResult(FamilyResult.Kind.HYBRID,
+				Optional.of(family("gallery_d")), Optional.of(family("gallery_a")))));
+		helper.assertValueEqual(Galleries.fullSets(level, helper.absolutePos(site)).size(), 1,
+				"a pure, a minor, and a hybrid fossil with 3 first families make a set");
+		helper.succeed();
 	}
 
 	@GameTest

@@ -39,9 +39,10 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * The gallery of a curator: each display case in {@link #GALLERY_RANGE} blocks of its job site case. A set is fossils
- * of one species from one place with {@link #SET_FAMILIES} or more different major families. A full set gives the
- * record "On the Imperfection of the Geological Record" to the players near, a line in the world history, and a master
- * trade for that species.
+ * of one species from one place with {@link #SET_FAMILIES} or more different major families. The major family of a
+ * fossil is the first family of its result. A neutral fossil does not count. A full set gives the record "On the
+ * Imperfection of the Geological Record" to the players near, a line in the world history, and a master trade for
+ * that species.
  */
 public final class Galleries {
 	public static final int GALLERY_RANGE = 16;
@@ -95,7 +96,7 @@ public final class Galleries {
 		for (DisplayCaseBlockEntity display : cases(level, site)) {
 			ItemStack item = display.item();
 			FossilData data = item.get(ModComponents.FOSSIL);
-			if (!item.is(ModItems.FOSSIL) || data == null || data.family().kind() != FamilyResult.Kind.MAJOR
+			if (!item.is(ModItems.FOSSIL) || data == null || data.family().kind() == FamilyResult.Kind.NEUTRAL
 					|| data.family().first().isEmpty()) {
 				continue;
 			}
