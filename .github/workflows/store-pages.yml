@@ -32,9 +32,12 @@ jobs:
           echo "::add-mask::$token"
           echo "The token has ${#token} characters."
           echo "TOKEN=$token" >> "$GITHUB_ENV"
-      - name: set the description
+      - name: set the description and the links
         run: |
-          jq -n --rawfile body docs/store-description.md '{body: $body}' > body.json
+          repo="https://github.com/$GITHUB_REPOSITORY"
+          jq -n --rawfile body docs/store-description.md --arg repo "$repo" \
+            --arg wiki "https://thepapertrailteam.github.io/OnTheOriginOfSpawns/" \
+            '{body: $body, wiki_url: $wiki, source_url: $repo, issues_url: ($repo + "/issues")}' > body.json
           curl --fail-with-body -sS -X PATCH "$API/project/$PROJECT" \
             -H "Authorization: $TOKEN" -H "User-Agent: $AGENT" -H "Content-Type: application/json" \
             --data @body.json
