@@ -469,10 +469,15 @@ def long_limbs_model():
     # that it covers that row. Each arm is from z -1.5 to 1.5.
     im = model_image(32, 32)
 
+    # The bark has the gray browns of the creaking, in upright strips of
+    # uneven length. The last row is dark.
     def bark(f, x, y):
+        n = noise100(x + 5 * len(f), y if f in ("top", "bottom") else (y + x) // 3, 4631)
         if f == "bottom":
-            return "#2A221C" if (x + y) % 2 else "#4A3C32"
-        return "#5A4A3C" if (x + y) % 3 else "#2E2620"
+            return "#2E2826" if n < 50 else "#4A4040"
+        if y == 6 and f != "top":
+            return "#322B2A" if n < 60 else "#453B3A"
+        return "#3B3232" if n < 28 else "#574C4A" if n < 68 else "#766A66"
     paint_box(im, 0, 0, 3, 7, 3, bark)
     parts = [{"bone": "right_arm", "uv": [0, 0], "from": [-2, 20.5, -1.5], "size": [3, 7, 3], "inflate": 0.05},
              {"bone": "left_arm", "uv": [0, 0], "from": [0, 16, -1.5], "size": [3, 7, 3], "inflate": 0.05}]
