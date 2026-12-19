@@ -193,8 +193,9 @@ public class SpeciesPages {
 	}
 
 	private boolean inSketch(double mouseX, double mouseY) {
-		return mouseX >= screen.leftX() && mouseX < screen.leftX() + screen.pageWidth() && mouseY >= sketchTop()
-				&& mouseY < sketchTop() + sketchHeight(screen.speciesPage());
+		NotebookPayload.Page page = screen.speciesPage();
+		return page != null && mouseX >= screen.leftX() && mouseX < screen.leftX() + screen.pageWidth()
+				&& mouseY >= sketchTop() && mouseY < sketchTop() + sketchHeight(page);
 	}
 
 	public boolean mouseClicked(double mouseX, double mouseY) {
