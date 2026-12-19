@@ -512,12 +512,18 @@ def lava_heal():
 
 
 def steam_body():
-    # White steam marks: pale streaks on the sides, which rise to the top.
-    # The puffs are the gene model steam_body_puffs.
-    steam = Mark("#D8D6D0")
+    # White steam marks: pale wisps on the sides, which rise to the top. Each
+    # wisp starts at its own height, bends by one column on the way up, and
+    # gets brighter to the top. The puffs are the gene model
+    # steam_body_puffs.
+    steam = Mark("#E4E2DC")
     for x, y, face, col, i in sides():
-        if not is_face(face, i) and (col + RING[face]) % 5 == 1 and i < 5:
-            steam.put((x, y))
+        around = col + RING[face]
+        wisp = around // 5
+        low = 3 + noise100(wisp, 0, 5171) % 4
+        bend = 1 + noise100(wisp, 1, 5171) % 3
+        if not is_face(face, i) and i <= low and around % 5 == (1 if i > bend else 2):
+            steam.put((x, y), 255 - 22 * i - noise100(around, i, 5172) * 30 // 100)
     return [steam]
 
 
@@ -525,8 +531,9 @@ def steam_body_model():
     # Puffs of steam on the top: two low puffs that sit on the top of the
     # cube, and a small puff on each. On the bone cube0, the top is at y 16.
     im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 2, 1, 2, lambda face, x, y: "#F4F4F4" if face == "top" else "#D0D0D0")
-    paint_box(im, 8, 0, 1, 1, 1, lambda face, x, y: "#FFFFFF")
+    paint_box(im, 0, 0, 2, 1, 2, lambda face, x, y: ("#F4F4F4", "#DCE0E0", "#E8ECEC", "#F4F4F4")[2 * y + x]
+              if face == "top" else ("#A8ACAE", "#C4C8C8")[(x + len(face)) % 2])
+    paint_box(im, 8, 0, 1, 1, 1, lambda face, x, y: "#FFFFFF" if face == "top" else "#D4D8D8")
     parts = [{"bone": "cube0", "uv": [0, 0], "from": [-3, 15, -2], "size": [2, 1, 2]},
              {"bone": "cube0", "uv": [0, 0], "from": [1, 15, 0.5], "size": [2, 1, 2]},
              {"bone": "cube0", "uv": [8, 0], "from": [-2.5, 14, -1.5], "size": [1, 1, 1]},
