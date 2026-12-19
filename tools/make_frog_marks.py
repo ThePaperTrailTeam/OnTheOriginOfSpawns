@@ -289,14 +289,31 @@ def ember_gulp():
 
 
 def lure_croak_model():
-    # A large, pale vocal sac under the chin: a round sac, 5x2x3, under the
-    # front of the head. On the bone head, -y is up, the head is from y -2
-    # to 1 and z -7 to 2, and the body hides the low row of the head. The
-    # sac sits 1.5 pixels in front of the body, so that it shows.
+    # A large, pale vocal sac under the chin: a sac of 5x2x2 under the front
+    # of the head, with a bulge of 3x2x1 in front of it, so that it is round.
+    # It is bright at the middle of the bulge, and dark under the chin, at
+    # the sides, and at the low edge. On the bone head, -y is up, the head is
+    # from y -2 to 1 and z -7 to 2, and the body hides the low row of the
+    # head. The sac sits in front of the body, so that it shows.
     im = model_image(32, 16)
-    paint_box(im, 0, 0, 5, 2, 3, lambda f, x, y: "#D8CCA8" if f in ("right", "left") and y == 1 else PALE)
+
+    def sac(f, x, y):
+        if f == "bottom":
+            return "#A8946A"
+        if f == "front":
+            return "#C8B888" if y == 0 or x in (0, 4) else "#D8CCA8"
+        return "#C8B888" if y == 0 else "#B8A678"
+
+    def bulge(f, x, y):
+        if f == "front":
+            return ("#E4D8B4", "#FFF8E0", PALE)[x] if y == 0 else ("#CCBE92", "#E4D8B4", "#D8CCA8")[x]
+        return PALE if f == "top" else "#B8A678" if f == "bottom" else "#D0C298"
+
+    paint_box(im, 0, 0, 5, 2, 2, sac)
+    paint_box(im, 16, 0, 3, 2, 1, bulge)
     save_model("lure_croak_sac", im, [
-        {"bone": "head", "uv": [0, 0], "from": [-2.5, 0.9, -8.5], "size": [5, 2, 3]}])
+        {"bone": "head", "uv": [0, 0], "from": [-2.5, 0.9, -7.6], "size": [5, 2, 2]},
+        {"bone": "head", "uv": [16, 0], "from": [-1.5, 0.9, -8.5], "size": [3, 2, 1]}])
 
 
 MODEL_GENES = {
