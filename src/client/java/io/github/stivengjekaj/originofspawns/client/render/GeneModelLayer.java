@@ -110,6 +110,13 @@ public class GeneModelLayer<S extends LivingEntityRenderState, M extends EntityM
 	}
 
 	/**
+	 * Returns true if the mob model has the bone, so that this layer can draw a gene model on it. A test uses it.
+	 */
+	public boolean hasBone(GeneModel.Bone bone) {
+		return !bonePath(bone).isEmpty();
+	}
+
+	/**
 	 * Returns the parts from the root to the bone, or an empty list if the model has no such part. Most bones are a
 	 * child of the root. Others are deeper in the tree of parts: the hat of the witch and the ears of a piglin are
 	 * children of the head, the mane of a hoglin is a child of the body, and the wing tip of a phantom is a child of

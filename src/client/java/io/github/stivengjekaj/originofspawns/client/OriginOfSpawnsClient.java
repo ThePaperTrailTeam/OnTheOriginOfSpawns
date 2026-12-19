@@ -252,6 +252,12 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 			} else if (renderer instanceof net.minecraft.client.renderer.entity.OcelotRenderer ocelot) {
 				helper.register(new GeneModelLayer<net.minecraft.client.renderer.entity.state.FelineRenderState,
 						net.minecraft.client.model.animal.feline.AbstractFelineModel<net.minecraft.client.renderer.entity.state.FelineRenderState>>(ocelot));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.ShulkerRenderer shulker) {
+				helper.register(new GeneModelLayer<net.minecraft.client.renderer.entity.state.ShulkerRenderState,
+						net.minecraft.client.model.monster.shulker.ShulkerModel>(shulker));
+			} else if (renderer instanceof net.minecraft.client.renderer.entity.SheepRenderer sheep) {
+				helper.register(new GeneModelLayer<net.minecraft.client.renderer.entity.state.SheepRenderState,
+						net.minecraft.client.model.animal.sheep.SheepModel>(sheep));
 			} else if (renderer instanceof ZombieNautilusRenderer nautilus) {
 				helper.register(new GeneModelLayer<NautilusRenderState, NautilusModel>(nautilus));
 			} else if (renderer instanceof UndeadHorseRenderer horse) {

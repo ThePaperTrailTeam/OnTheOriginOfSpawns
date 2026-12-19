@@ -178,6 +178,7 @@
 		],
 		"fabric-client-gametest": [
 			"io.github.stivengjekaj.originofspawns.test.GeneTextureClientTest",
+			"io.github.stivengjekaj.originofspawns.test.GeneModelClientTest",
 			"io.github.stivengjekaj.originofspawns.test.NotebookClientTest",
 			"io.github.stivengjekaj.originofspawns.test.PlayerNotebookClientTest",
 			"io.github.stivengjekaj.originofspawns.test.HardcoreLineageClientTest",
