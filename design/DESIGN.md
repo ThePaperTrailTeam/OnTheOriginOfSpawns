@@ -493,8 +493,8 @@ Version 1.0.0 has these 30 perks:
 
 ## First start
 
-- The first time that the player opens the Beagle Notebook, it shows three
-  pages before the normal pages.
+- The first time that the player opens the Beagle Notebook, it shows four
+  pages before the normal pages. The host of a new world sees a fifth page.
 - Page 1 shows a quote of Charles Darwin about evolution.
   His books are in the public domain.
 - Page 2 tells the player that they inherited a strong gene from their
@@ -502,6 +502,8 @@ Version 1.0.0 has these 30 perks:
 - Page 3 shows the 5 player families and their inherited genes, in the same
   layout as the families of the mobs.
   The player picks one inherited gene.
+- Page 4 lets the player pick the school: Lamarck or Darwin.
+- Page 5 lets the host turn on lineage mode.
 - The inherited gene:
   - Takes slot 1 of the 8 gene slots, and stays there for all of the game.
   - Has stronger effects than a perk.
