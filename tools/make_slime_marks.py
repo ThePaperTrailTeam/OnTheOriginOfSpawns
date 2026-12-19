@@ -257,11 +257,16 @@ def bud():
 
 def bud_model():
     # Small buds on the sides: small cubes of gel, as young slimes, that grow
-    # out of the sides of the gel, each with a dark eye on its front. On the
-    # bone cube, the gel is from x and z -4 to 4.
+    # out of the sides of the gel. Each has a light top, deep green sides, and
+    # a dark eye on each side, so that it reads through and beside the gel. On
+    # the bone cube, the gel is from x and z -4 to 4.
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    paint_box(im, 0, 0, 2, 2, 2, lambda face, x, y: "#2A5A20" if face == "front" and (x, y) == (0, 0)
-              else "#8AD070")
+
+    def bud(face, x, y):
+        if face in ("top", "bottom"):
+            return "#B4F09A" if face == "top" else "#2E6A24"
+        return "#163A10" if (x, y) == (0, 0) else "#62B44C" if y == 0 else "#3C8230"
+    paint_box(im, 0, 0, 2, 2, 2, bud)
     parts = [{"bone": "cube", "uv": [0, 0], "from": [x, y, z], "size": [2, 2, 2]}
              for x, y, z in ((-5.5, 19, -1), (3.5, 17.5, 0.5), (-1, 20, 3.5))]
     save_model("bud_buds", im, parts)
