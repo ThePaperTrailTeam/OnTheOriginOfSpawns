@@ -25,12 +25,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * Checks the sets of a gallery: fossils of one species and one place with 3 major families make a full set. A full set
  * gives the record to a player near, a line in the world history, and a master trade at the master level.
  */
 public class GalleryTest {
+	private static final List<BlockPos> CASES = List.of(new BlockPos(1, 1, 1), new BlockPos(3, 1, 1), new BlockPos(5, 1, 1),
+			new BlockPos(7, 1, 1), new BlockPos(1, 1, 5));
+
 	private static ItemStack fossil(String family) {
 		return fossil(new FamilyResult(FamilyResult.Kind.MAJOR, Optional.of(family(family)), Optional.empty()));
 	}
@@ -49,6 +53,15 @@ public class GalleryTest {
 		return (DisplayCaseBlockEntity) helper.getBlockEntity(pos, DisplayCaseBlockEntity.class);
 	}
 
+	/**
+	 * Removes the cases of a test. A gallery reaches 16 blocks, so a case that stays counts in the test next to it.
+	 */
+	private static void clear(GameTestHelper helper) {
+		for (BlockPos pos : CASES) {
+			helper.setBlock(pos, Blocks.AIR);
+		}
+	}
+
 	@GameTest
 	public void eachFossilWithAFamilyCountsForItsFirstFamily(GameTestHelper helper) {
 		var level = helper.getLevel();
@@ -65,6 +78,7 @@ public class GalleryTest {
 				Optional.of(family("gallery_d")), Optional.of(family("gallery_a")))));
 		helper.assertValueEqual(Galleries.fullSets(level, helper.absolutePos(site)).size(), 1,
 				"a pure, a minor, and a hybrid fossil with 3 first families make a set");
+		clear(helper);
 		helper.succeed();
 	}
 
@@ -93,6 +107,8 @@ public class GalleryTest {
 		helper.assertTrue(curator.getOffers().stream().anyMatch(offer ->
 				Identifier.withDefaultNamespace("zombie").equals(offer.getResult().get(ModComponents.NOTES_SPECIES))),
 				"the master curator sells rare field notes of the zombie");
+		clear(helper);
+		curator.discard();
 		helper.succeed();
 	}
 }
