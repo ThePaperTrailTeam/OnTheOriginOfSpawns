@@ -293,6 +293,11 @@ Then 3 to 5 rolls from this pool:
 
 - A set is fossils of one species from one category, with 3 or more
   different major families, each in its own case in one gallery.
+- The major family of a fossil is the first family of its result. A major
+  family alone, a pure family, a minor family, and a hybrid all count, each
+  for its first family. A neutral fossil does not count.
+- Reason: a fossil with 3 or more genes is never a major family alone. Thus,
+  a set that takes only that result almost never fills.
 - The fossils of a set can come from any day, and they can be lost or not.
 - A specimen does not count for a set. It is for show only.
 - A full set gives:
