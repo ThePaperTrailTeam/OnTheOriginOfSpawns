@@ -20,7 +20,6 @@ can read the evolution of your world on the bodies of its mobs.
 ![Java](https://img.shields.io/badge/java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=ffffff)
 [![GPL-3.0 licence](https://img.shields.io/badge/gpl--3.0_licence-3a3f47?style=for-the-badge)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/ThePaperTrailTeam/OnTheOriginOfSpawns?style=for-the-badge&label=release&color=16181c)](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest)
-[![Modrinth](https://img.shields.io/badge/modrinth-download-00af5c?style=for-the-badge&logo=modrinth&logoColor=ffffff)](https://modrinth.com/mod/tvKIdALe)
 [![CurseForge](https://img.shields.io/badge/curseforge-download-f16436?style=for-the-badge&logo=curseforge&logoColor=ffffff)](https://www.curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns)
 [![Ko-fi](https://img.shields.io/badge/ko--fi-support_this_project-f26a1b?style=for-the-badge&logo=ko-fi&logoColor=ffffff)](https://ko-fi.com/stivengjekaj)
 
@@ -100,9 +99,13 @@ each other.
 
 ## Download
 
-- **Modrinth:** [modrinth.com/mod/tvKIdALe](https://modrinth.com/mod/tvKIdALe)
 - **CurseForge:** [curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns](https://www.curseforge.com/minecraft/mc-mods/on-the-origin-of-spawns)
 - **GitHub:** [the latest release](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest)
+
+Or import a profile that holds Fabric Loader, Fabric API, and the mod:
+
+- **Modrinth App or Prism Launcher:** [originofspawns-modrinth.mrpack](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest/download/originofspawns-modrinth.mrpack)
+- **CurseForge app:** [originofspawns-curseforge.zip](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases/latest/download/originofspawns-curseforge.zip)
 
 The mod needs Minecraft 26.3, Fabric Loader 0.19.5 or later, and Fabric API.
 
@@ -191,7 +194,7 @@ The versions follow Semantic Versioning, with a stage at the end.
 | Full release | `1.0.0`, then `1.<number>.0` for new features | `1.1.0` |
 | Fix | Add 1 to the last number | `0.1.1-alpha` |
 
-Modrinth and CurseForge show the stage from the version: alpha, beta, or
+CurseForge shows the stage from the version: alpha, beta, or
 release. The Minecraft version is not in the mod version. The release pages
 show it.
 
@@ -203,8 +206,9 @@ show it.
    `v0.1.0`. The text of the release becomes the changelog.
 
 The `release` workflow then builds the mod. It uploads the mod file to
-Modrinth, CurseForge, and the GitHub release. The workflow uses the
-`MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` repository secrets.
+CurseForge and the GitHub release. It also adds the two launcher files to the
+GitHub release, with `tools/make_launcher_packs.py`. The workflow uses the
+`CURSEFORGE_TOKEN` repository secret.
 
 ## Support
 
