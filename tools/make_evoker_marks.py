@@ -347,23 +347,25 @@ def blind_hex():
 
 def blind_hex_model():
     # A cloth over one eye: a pad of dark cloth over the right eye, and a band
-    # of the same cloth that goes round the head at a slant. The band has no
-    # top and no bottom. On the head bone, the face is at z -4, and the right
+    # of the same cloth that goes round the head at a slant. The band is 1
+    # pixel wider than the head, so that its slanted sides do not cut into the
+    # head. It has no top and no bottom. On the head bone, the face is at z -4, and the right
     # eye is from x -3 to -1 on row -4.
     im = Image.new("RGBA", (64, 32), (0, 0, 0, 0))
 
     def cloth(face, x, y):
-        return "#4A4448" if (x + y) % 3 else "#3A3438"
+        n = noise100(x, y, 3521)
+        return "#2E282C" if n < 30 else "#4A4448" if n < 80 else "#625A60"
 
     def band(face, x, y):
         return None if face in ("top", "bottom") else cloth(face, x, y)
 
-    # The pad: 3x2x1 at uv (0, 0). The band: 8x1x8 at uv (0, 8).
+    # The pad: 3x2x1 at uv (0, 0). The band: 9x1x8 at uv (0, 8).
     paint_box(im, 0, 0, 3, 2, 1, cloth)
-    paint_box(im, 0, 8, 8, 1, 8, band)
+    paint_box(im, 0, 8, 9, 1, 8, band)
     parts = [
         {"bone": "head", "uv": [0, 0], "from": [-3.5, -4.5, -4.7], "size": [3, 2, 1]},
-        {"bone": "head", "uv": [0, 8], "from": [-4, -5.5, -4], "size": [8, 1, 8], "inflate": 0.3,
+        {"bone": "head", "uv": [0, 8], "from": [-4.5, -5.5, -4], "size": [9, 1, 8], "inflate": 0.3,
          "pivot": [0, -5, 0], "rotation": [0, 0, -20]},
     ]
     save_model("blind_hex_cloth", im, parts)
