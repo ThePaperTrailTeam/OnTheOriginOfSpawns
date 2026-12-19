@@ -52,6 +52,7 @@ import net.minecraft.world.entity.LivingEntity;
  */
 public class SpeciesPages {
 	private static final int SKETCH_HEIGHT = 74;
+	private static final int SKETCH_MIN_HEIGHT = 44;
 	private static final int ROW_HEIGHT = 11;
 	private static final int TREE_ROW = 10;
 	private static final int SPLIT_ROW = 14;
@@ -92,6 +93,23 @@ public class SpeciesPages {
 		return screen.leftBodyTop();
 	}
 
+	/**
+	 * Returns the height from the bottom of the sketch to the family line: the category buttons and the local pools.
+	 */
+	private int underSketch(NotebookPayload.Page page) {
+		return 32 + (locals(page).isEmpty() ? 0 : 13);
+	}
+
+	/**
+	 * Returns the height of the sketch. A long prediction under it makes the sketch smaller, so that no line is cut.
+	 */
+	private int sketchHeight(NotebookPayload.Page page) {
+		Font font = screen.font();
+		int lines = font.split(page.prediction(screen.category()), screen.pageWidth()).size();
+		int room = screen.contentBottom() - sketchTop() - underSketch(page) - 10 - lines * (font.lineHeight + 1);
+		return Math.clamp(room, SKETCH_MIN_HEIGHT, SKETCH_HEIGHT);
+	}
+
 	// The left page.
 
 	public void init() {
@@ -100,12 +118,13 @@ public class SpeciesPages {
 			return;
 		}
 		int x = screen.leftX();
-		int y = sketchTop() + SKETCH_HEIGHT + 4;
+		int sketchHeight = sketchHeight(page);
+		int y = sketchTop() + sketchHeight + 4;
 		int gap = 2;
 		int columns = 3;
 		int width = (screen.pageWidth() - gap * (columns - 1)) / columns;
 		// The sketch takes the drag. Its button only shows the hint.
-		screen.hit(x, sketchTop(), screen.pageWidth(), SKETCH_HEIGHT,
+		screen.hit(x, sketchTop(), screen.pageWidth(), sketchHeight,
 				Component.translatable("screen.originofspawns.notebook.sketch.turn"), ignored -> {
 				});
 		for (BiomeCategory category : BiomeCategory.values()) {
@@ -175,7 +194,7 @@ public class SpeciesPages {
 
 	private boolean inSketch(double mouseX, double mouseY) {
 		return mouseX >= screen.leftX() && mouseX < screen.leftX() + screen.pageWidth() && mouseY >= sketchTop()
-				&& mouseY < sketchTop() + SKETCH_HEIGHT;
+				&& mouseY < sketchTop() + sketchHeight(screen.speciesPage());
 	}
 
 	public boolean mouseClicked(double mouseX, double mouseY) {
@@ -329,12 +348,13 @@ public class SpeciesPages {
 		int x = screen.leftX();
 		int y = sketchTop();
 		int width = screen.pageWidth();
+		int sketchHeight = sketchHeight(page);
 		boolean complete = complete(page);
 		// A complete species has the gold frame, and the seal and the word "Complete" at the right end of the title
 		// line, where the model of the mob does not cover them.
 		if (complete) {
 			BookArt.nineSlice(graphics, BookArt.COMPLETE_FRAME, BookArt.PLATE_SIZE, BookArt.PLATE_SIZE,
-					BookArt.PLATE_BORDER, x, y, width, SKETCH_HEIGHT);
+					BookArt.PLATE_BORDER, x, y, width, sketchHeight);
 			Component word = Component.translatable("screen.originofspawns.notebook.complete");
 			int titleY = screen.titleY();
 			int titleEnd = x + font.width(NotebookScreen.lastTitle) + 4;
@@ -347,13 +367,13 @@ public class SpeciesPages {
 				graphics.text(font, word, wordX, titleY, BookArt.GOLD_INK, false);
 			}
 		} else {
-			BookArt.frame(graphics, x, y, width, SKETCH_HEIGHT, BookArt.FADED_INK);
+			BookArt.frame(graphics, x, y, width, sketchHeight, BookArt.FADED_INK);
 		}
 		LivingEntity entity = sketch(page);
 		if (entity != null) {
-			drawEntity(graphics, entity, yaw, x + 1, y + 1, x + width - 1, y + SKETCH_HEIGHT - 1);
+			drawEntity(graphics, entity, yaw, x + 1, y + 1, x + width - 1, y + sketchHeight - 1);
 		}
-		int below = y + SKETCH_HEIGHT + 32 + (locals(page).isEmpty() ? 0 : 13);
+		int below = y + sketchHeight + underSketch(page);
 		CarriedGenes genes = entity != null ? entity.getAttached(ModAttachments.GENES) : null;
 		Component family = Component.literal("???");
 		if (genes != null) {
