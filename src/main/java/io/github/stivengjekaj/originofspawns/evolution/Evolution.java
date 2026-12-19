@@ -111,6 +111,7 @@ public final class Evolution {
 
 	public static void register() {
 		ServerEntityEvents.ENTITY_LOAD.register(Evolution::onLoad);
+		ServerEntityEvents.ENTITY_UNLOAD.register(KinGroups::onUnload);
 		Parasites.register();
 		net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents.AFTER_ENTITY_CHANGE_LEVEL.register(
 				(original, entity, origin, destination) -> Founders.onPortal(entity, destination));

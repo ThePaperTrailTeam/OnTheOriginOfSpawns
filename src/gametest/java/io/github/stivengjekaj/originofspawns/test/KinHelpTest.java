@@ -59,6 +59,21 @@ public class KinHelpTest {
 	}
 
 	@GameTest
+	public void aMobThatLeavesTheWorldLeavesItsGroup(GameTestHelper helper) {
+		var groups = KinGroups.get(helper.getLevel().getServer());
+		var first = mob(helper, EntityTypes.COW, new BlockPos(1, 1, 1), List.of());
+		var second = mob(helper, EntityTypes.COW, new BlockPos(3, 1, 1), List.of());
+		long group = first.getAttached(ModAttachments.KIN_GROUP);
+		groups.join(second, group);
+		helper.assertValueEqual(groups.members(group), 2, "two cows are in the group");
+		first.discard();
+		helper.assertValueEqual(groups.members(group), 1, "the cow that left does not count");
+		second.discard();
+		helper.assertValueEqual(groups.members(group), 0, "the group is empty");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void aBabyJoinsItsParents(GameTestHelper helper) {
 		var level = helper.getLevel();
 		var mother = mob(helper, EntityTypes.COW, new BlockPos(1, 1, 1), List.of());

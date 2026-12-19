@@ -17,6 +17,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -126,11 +127,32 @@ public final class KinGroups extends SavedData {
 			if (old == group) {
 				return;
 			}
-			members.computeIfPresent(old, (id, count) -> count > 1 ? count - 1 : null);
+			leave(old);
 		}
 		members.merge(group, 1, Integer::sum);
 		mob.setAttached(ModAttachments.KIN_GROUP, group);
 		setDirty();
+	}
+
+	/**
+	 * Takes a mob that leaves the world for good out of its group: it died, it despawned, or the game discarded it. A
+	 * mob that the world saves stays in its group. A group with no members goes out of the save.
+	 */
+	public static void onUnload(Entity entity, ServerLevel level) {
+		Entity.RemovalReason reason = entity.getRemovalReason();
+		if (!(entity instanceof Mob mob) || reason == null || !reason.shouldDestroy()) {
+			return;
+		}
+		Long group = mob.getAttached(ModAttachments.KIN_GROUP);
+		if (group != null) {
+			KinGroups groups = get(level.getServer());
+			groups.leave(group);
+			groups.setDirty();
+		}
+	}
+
+	private void leave(long group) {
+		members.computeIfPresent(group, (id, count) -> count > 1 ? count - 1 : null);
 	}
 
 	/**
