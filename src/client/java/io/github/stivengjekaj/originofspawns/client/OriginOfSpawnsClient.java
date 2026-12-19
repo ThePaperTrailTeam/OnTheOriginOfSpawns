@@ -136,9 +136,10 @@ public class OriginOfSpawnsClient implements ClientModInitializer {
 		net.minecraft.client.gui.screens.MenuScreens.register(io.github.stivengjekaj.originofspawns.registry.ModBlocks.DESK_MENU,
 				io.github.stivengjekaj.originofspawns.client.screen.RoyalSocietyDeskScreen::new);
 		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> client.execute(GeneTextures::clear));
+		// The notebook of another player has no first start, so a new player reads it too.
 		ClientPlayNetworking.registerGlobalReceiver(NotebookPayload.TYPE,
-				(payload, context) -> context.client().gui.setScreen(
-						io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen.data().firstStartDone()
+				(payload, context) -> context.client().gui.setScreen(payload.readOnly().isPresent()
+						|| io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen.data().firstStartDone()
 								? new NotebookScreen(payload)
 								: new io.github.stivengjekaj.originofspawns.client.screen.FirstStartScreen(payload)));
 		ClientPlayNetworking.registerGlobalReceiver(io.github.stivengjekaj.originofspawns.notebook.BeagleNotebookItem.VoyagePayload.TYPE,
