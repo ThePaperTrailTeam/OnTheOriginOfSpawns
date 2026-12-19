@@ -321,9 +321,17 @@ def snow_ear_model():
 
 def light_sleeper_model():
     # Tall, pale ears: each ear is 2x4x1, 2 pixels taller than the vanilla
-    # ear.
+    # ear. A pink hollow runs up the front, the fur is darker at the low end,
+    # and a few warm hairs break the pale back, so that the ear is not flat.
     im = model_image(16, 16)
-    paint_box(im, 0, 0, 2, 4, 1, lambda f, x, y: "#E6DCCA" if f in ("right", "left") else PALE)
+
+    def ear(f, x, y):
+        if f == "front":
+            return ((PALE, PALE), ("#D8A090", PALE), ("#C08478", "#E6DCCA"), ("#A86C60", "#CDB89C"))[y][x]
+        if f == "back":
+            return ((PALE, PALE), (PALE, "#E0CDB0"), ("#E0CDB0", "#E6DCCA"), ("#C8A888", "#CDB89C"))[y][x]
+        return ("#E6DCCA", "#E6DCCA", "#D8C8AC", "#BFA688")[y] if f in ("right", "left") else PALE
+    paint_box(im, 0, 0, 2, 4, 1, ear)
     save_model("light_sleeper_ears", im, [
         {"bone": "head", "uv": [0, 0], "from": [x, -5.9, -4.15], "size": [2, 4, 1]} for x in (-3, 3)])
 
