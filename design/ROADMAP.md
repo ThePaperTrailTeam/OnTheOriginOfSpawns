@@ -13,11 +13,11 @@ Version 1.0.0 is the finished mod.
 - After milestone 12, the beta stage starts.
   Beta releases add the content, the balance, and the fixes.
 - Version 1.0.0 comes when each vanilla hostile species has:
-  - 30 genes.
+  - 30 genes. The shulker has 15 genes, and the bosses have 10.
+    [milestone-6.md](milestone-6.md) gives the reason.
   - 5 major families, each with a name, a buff, and a debuff.
   - 20 minor families, each with a name.
-- Version 1.0.0 is not close.
-  The alpha and beta releases build toward it.
+- The alpha and beta releases build toward version 1.0.0.
 
 ## Version 1.0.0
 
@@ -233,7 +233,7 @@ This pass comes after milestone 5 and makes the 0.9.0 alpha release.
 - Add pressure from seasonal mods.
 - Add the "global" pool scope option.
 
-### Beta stage: polish and fixes
+### Beta stage: polish and fixes (done)
 
 - The beta stage starts after milestone 12.
 - Review the art of each new gene, model, block, and structure from
