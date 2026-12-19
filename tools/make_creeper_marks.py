@@ -140,21 +140,34 @@ def big_bang():
 
 
 def big_bang_model():
-    # A swollen belly with stretched skin: a round bulge on the front of the
-    # body, paler than the skin, with pale stretch lines across it. On the
+    # A swollen belly with stretched skin: a round bulge in two steps on the
+    # front of the body. The wide step keeps the mottled green of the skin
+    # and is dark at its low edge. The narrow step in front of it is pale,
+    # where the skin is thin, with darker stretch lines that run down it. On the
     # body bone, the front is at z -2, and the body is from y 0 to 12.
     im = Image.new("RGBA", (32, 16), (0, 0, 0, 0))
 
-    def belly(face, x, y):
-        if face == "front":
-            if (x, y) in ((0, 0), (5, 0), (0, 5), (5, 5)):
-                return None
-            return "#D0F4B8" if (x + y) % 4 == 0 else "#8AD86A" if (x * y) % 3 else "#6EC452"
-        return "#6EC452"
+    def wide(face, x, y):
+        if face == "front" and x in (0, 5) and y in (0, 5):
+            return None
+        if face == "bottom" or face != "top" and y == 5:
+            return "#1E5A1C"
+        n = noise100(x, y, 343 + len(face))
+        return "#2F7A2A" if n < 35 else "#4FA83E" if n < 75 else "#74C85C"
 
-    # The belly: 6x6x2 at uv (0, 0).
-    paint_box(im, 0, 0, 6, 6, 2, belly)
-    parts = [{"bone": "body", "uv": [0, 0], "from": [-3, 3, -3.5], "size": [6, 6, 2], "inflate": 0.25}]
+    def thin(face, x, y):
+        if face == "bottom":
+            return "#3C8A34"
+        if face != "front":
+            return "#9AD886" if face == "top" else "#6EB85C"
+        if (x, y) in ((0, 1), (1, 2), (2, 0), (3, 1), (3, 2)):
+            return "#6EB85C"
+        return ("#CDEFB8", "#BCE6A6", "#A2D68C", "#74B862")[y]
+
+    paint_box(im, 0, 0, 6, 6, 1, wide)
+    paint_box(im, 16, 0, 4, 4, 1, thin)
+    parts = [{"bone": "body", "uv": [0, 0], "from": [-3, 3, -3], "size": [6, 6, 1], "inflate": 0.25},
+             {"bone": "body", "uv": [16, 0], "from": [-2, 4, -4], "size": [4, 4, 1], "inflate": 0.25}]
     save_model("big_bang_belly", im, parts)
 
 
