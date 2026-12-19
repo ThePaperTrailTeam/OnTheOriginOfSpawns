@@ -356,9 +356,16 @@ def hard_shell_model():
     def shell(face, x, y):
         if face == "bottom":
             return None
-        if face == "top":
-            return "#8A6AAA" if y in (1, 3) else "#3A2050"
-        return "#8A6AAA" if x % 2 == 0 and face in ("right", "left") else "#3A2050"
+        n = noise100(x + 7 * len(face), y, 3531)
+        plate = "#2C183E" if n < 35 else "#3A2050" if n < 75 else "#4E3068"
+        # On the sides, x runs along the body, so a seam is at the same place
+        # as on the top. It has uneven tones, and it fades at the low edge.
+        seam = y in (1, 3) if face == "top" else x in (2, 4) if face == "left" else x in (1, 3)
+        if seam and face in ("top", "right", "left"):
+            if face != "top" and y == 1:
+                return "#5E4480"
+            return "#8A6AAA" if n < 60 else "#A688C4"
+        return "#241434" if face != "top" and y == 1 and n < 60 else plate
 
     # The shell: 7x2x6 at uv (0, 0).
     paint_box(im, 0, 0, 7, 2, 6, shell)
