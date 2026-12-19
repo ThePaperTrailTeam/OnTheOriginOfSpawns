@@ -81,10 +81,7 @@ Checks that need a person in the game:
 ## Result
 
 - Version 1.0.0 is released on 19 December 2026.
-- Open faults, for a fix release:
-  - The sequencer does not mark the beak of a finch as seen.
-  - In the Darwin school, a player can remove a perk and get a new offer for
-    free.
-  - A player with no finished first start cannot open the notebook copy of
-    another player.
+- Version 1.0.1 fixes the 3 faults that were open after 1.0.0: the beak of a
+  finch in the sequencer, the free new set of the Darwin school, and the
+  notebook of another player before the first start.
 - The checks that need a person in the game stay open.
