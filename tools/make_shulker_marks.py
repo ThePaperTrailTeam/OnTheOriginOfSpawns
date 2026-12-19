@@ -291,16 +291,21 @@ def sight_blink():
 def seeker_shot():
     # Pale yellow eyes: the eyes are pale yellow, and a yellow glow runs down
     # under them and round the front corners of the head, in the front
-    # column of the sides. The glowing lenses are the gene model
-    # seeker_shot_eyes.
+    # column of the sides. A dark brow lies over the eyes, and a dark bridge
+    # lies between them, so that the
+    # glowing lenses of the gene model seeker_shot_eyes stand out on the pale
+    # head.
     eye = Mark("#EEE09A")
     glow = Mark("#D8C068")
     eye.put(cells(HEAD, "front", (0, 1, 4, 5), (3,)))
-    glow.put(cells(HEAD, "front", (2, 3), (3,)))
-    glow.put(cells(HEAD, "front", range(6), (4, 5)))
+    socket = Mark("#5A4420")
+    socket.put(cells(HEAD, "front", (2, 3), (3,)))
+    socket.put(cells(HEAD, "front", (0, 1, 4, 5), (2,)))
+    glow.put(cells(HEAD, "front", range(6), (4,)))
+    glow.put(cells(HEAD, "front", range(6), (5,)))
     for r in range(6):
         (eye if r == 3 else glow).put(side(5, r))
-    return [eye, glow]
+    return [eye, glow, socket]
 
 
 def seeker_shot_model():
@@ -329,4 +334,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="shulker genes",
-              texture="assets/minecraft/textures/entity/shulker/shulker.png")
+              texture="assets/minecraft/textures/entity/shulker/shulker.png", keep=("#5A4420",))
