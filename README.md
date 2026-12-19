@@ -40,26 +40,13 @@ can read the evolution of your world on the bodies of its mobs.
 ---
 
 > [!NOTE]
-> **The mod is in development.** Version 0.4.0-alpha is out: the zombie, the
-> husk, the drowned, the skeleton, the stray, the bogged, the wither skeleton,
-> and the parched are complete. The main branch adds the creeper, the spider,
-> the cave spider, the pillager, the vindicator, the evoker, the witch, the
-> enderman, the endermite, the slime, the magma cube, the zombified piglin,
-> the piglin, the piglin brute, the hoglin, the zoglin, the phantom, the
-> ghast, the blaze, the breeze, the guardian, the camel husk, the zombie
-> nautilus, the zombie horse, the skeleton horse, the silverfish, the
-> shulker, the ravager, the creaking, the wolf, the polar bear, the bee, the
-> goat, the dolphin, the panda, the llama, and the iron golem.
-> Each species has 5 families, 20 minor families, and 10 hybrids. Most
-> species have 30 genes. Ten species have 31, four have 32, and the shulker
-> has 15. Run `python3 tools/count_content.py` for the counts.
-> The numbers above count the main branch.
-> The Beagle Notebook shows the gene pools and what you know of each family.
-> The last eight are neutral mobs that fight the player.
+> **The mod is in beta.** All 12 milestones are complete. The beta is for play
+> tests, balance, and polish.
+> Run `python3 tools/count_content.py` for the counts.
 > A tame mob keeps its genes, and a built iron golem gets no genes.
 > The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each
 > gene and family.
-> [ROADMAP.md](design/ROADMAP.md) lists the milestones to version 1.0.0.
+> [ROADMAP.md](design/ROADMAP.md) lists the milestones.
 > [DESIGN.md](design/DESIGN.md) holds each decision of the design.
 
 > [!WARNING]
@@ -122,8 +109,6 @@ The mod needs Minecraft 26.3, Fabric Loader 0.19.5 or later, and Fabric API.
 
 ## Features
 
-These features are for version 1.0.0. Some are not complete.
-
 - A gene pool for each species in each biome category: hot, cold, wet,
   temperate, nether, and end
 - The cause of each death changes the pool: fire, arrows, melee, explosions,
@@ -146,9 +131,10 @@ These features are for version 1.0.0. Some are not complete.
   school
 - 5 evolution classes: the main family from your inherited gene, and a second
   family from your play style
-- 30 player perks, each with a gain and a cost, and 5 pairs that cannot go
+- 33 player perks, each with a gain and a cost, and 5 pairs that cannot go
   together
-- 1 to 7 perk slots, from the knowledge percentage of your notebook
+- 1 to 7 perk slots: the second opens at your first known family, and the
+  others from the knowledge percentage of your notebook
 - Lamarck perks that cost no XP and grow with use, or Darwin perks that act
   at once from 3 random offers
 - Epigenetics: 3 hours in one biome category gives you its buff
@@ -157,11 +143,12 @@ These features are for version 1.0.0. Some are not complete.
   slots
 - A panel that shows the family and the genes of the mob that you look at
 - The Beagle Notebook, an open book with ribbons for its chapters: Contents
-  with the face of each species, Species, Player, Convergence, and Records
+  with the face of each species, Species, Player, Convergence, Records, World,
+  Breeding, Lineage, Voyage, and Fossils
 - For each species: a live field sketch of the typical mob of each biome
   category, the genes, the family tree, a chart of the last 60 days, the
   day when each family split, and a prediction of the change to come
-- 12 advancements named after the chapters of "On the Origin of Species"
+- 19 advancements, most with names from "On the Origin of Species"
 - The Royal Society desk: put in the notebooks of two or more players, and
   each notebook gets the pages of the others, for XP
 - A notebook that keeps the name of its owner, and that other players can
@@ -169,6 +156,13 @@ These features are for version 1.0.0. Some are not complete.
 - The Naturalist villager, with the desk as its job site, and field notes and
   rare field notes that teach a family, a gene, or a species
 - A study in about one village in three, with a desk, a lectern, and a chest
+- Breeding by parents, with a pedigree for each line
+- Population events: bottlenecks, founder pools, drift, and mass extinctions
+- Arms races between species, kin, mimicry, and 10 kinds of parasite
+- The Galapagos with its finches, and the wreck of the Beagle
+- Fossils, a museum, and a lab that brings lost variants back
+- Bosses that read your world, the Red Queen meter, and lineage mode
+- An export of your world as a poster or a web page
 - Gene pools that all players in a world share
 - Genes, families, perks, player families, inherited genes, and pressures in
   data packs
