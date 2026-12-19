@@ -123,18 +123,18 @@ def bolt_storm():
 
 
 def bolt_storm_model():
-    # A belt of bolts: a leather belt that goes from the right shoulder down
+    # A belt of bolts: a dark leather belt that goes from the right shoulder down
     # to the left hip across the chest, with bolts in it. On the bone body,
     # the body is from x -4 to 4, y 0 to 12, and z -2 to 2.
     im = model_image()
-    paint_box(im, 0, 0, 2, 2, 1, lambda f, x, y: "#5A3A20" if y == 1 else "#7A5030")
-    paint_box(im, 0, 8, 1, 2, 1, lambda f, x, y: "#B0B0B8" if y == 0 else "#9A7040")
+    paint_box(im, 0, 0, 2, 2, 1, lambda f, x, y: "#24160E" if y == 1 else "#3E2616")
+    paint_box(im, 0, 8, 1, 2, 1, lambda f, x, y: "#E4E4EC" if y == 0 else "#D0A060")
     parts = []
     for n in range(6):
         x, y = -4 + 1.4 * n, 0.5 + 1.9 * n
         parts.append({"bone": "body", "uv": [0, 0], "from": [x, y, -2.5], "size": [2, 2, 1], "inflate": 0.0})
-        if n % 2 == 0:
-            parts.append({"bone": "body", "uv": [0, 8], "from": [x + 0.5, y - 1, -2.7], "size": [1, 2, 1],
+        if n < 5:
+            parts.append({"bone": "body", "uv": [0, 8], "from": [x + 0.5, y - 0.6, -2.8], "size": [1, 2, 1],
                           "inflate": -0.15})
     save_model("bolt_storm_belt", im, parts)
 
