@@ -40,8 +40,7 @@ can read the evolution of your world on the bodies of its mobs.
 ---
 
 > [!NOTE]
-> **The mod is in beta.** All 12 milestones are complete. The beta is for play
-> tests, balance, and polish.
+> **Version 1.0.0 is the finished mod.** All 12 milestones are complete.
 > Run `python3 tools/count_content.py` for the counts.
 > A tame mob keeps its genes, and a built iron golem gets no genes.
 > The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each

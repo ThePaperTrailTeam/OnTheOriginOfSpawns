@@ -18,9 +18,7 @@ can read the evolution of your world on the bodies of its mobs.
 ![The families of the polar bear, the dolphin, the wolf, and the bee, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_small.png)
 ![The families of the iron golem, the panda, the llama, and the goat, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_large.png)
 
-> **Beta.** All the parts of the mod are in. The beta is for play tests,
-> balance, and polish, and version 1.0.0 comes at its end.
-> Make a copy of your world before you add the mod.
+> **New here?** Make a copy of your world before you add the mod.
 > The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) has a guide
 > to your first hour, and shows each gene and family.
 
@@ -268,10 +266,6 @@ Your world keeps a record of its own past.
 All players in a world share the same gene pools.
 Each player has a different notebook and different adaptations.
 Your fire build on a server forces your friends to adapt too.
-
-## Coming later
-
-- Version 1.0.0, at the end of the beta: the last balance and art fixes.
 
 ## Requirements
 
