@@ -1,6 +1,5 @@
 ---
 // One gene: its look, its tags, its pressure, its gains, and its downsides.
-import Status from "./Status.astro";
 import MobShot from "./MobShot.astro";
 import { famName, an } from "../lib/site.js";
 import site from "../data/site.json";
@@ -29,9 +28,6 @@ const text = [g.name, g.gains, g.downsides, g.look, g.counters, g.details, famNa
     {g.limit && <div><dt>In the mod now</dt><dd>{g.limit}</dd></div>}
   </dl>
   {g.details && <details><summary>Details</summary><p>{g.details}</p></details>}
-  <div class="gene-foot">
-    <Status status={g.status} />
-  </div>
 </article>
 
 <style>
@@ -63,5 +59,4 @@ const text = [g.name, g.gains, g.downsides, g.look, g.counters, g.details, famNa
   details { font-size: var(--fs-sm); color: var(--text-muted); }
   summary { cursor: pointer; font-weight: 600; color: var(--text); }
   details p { margin-top: var(--s-2); }
-  .gene-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); flex-wrap: wrap; padding-top: var(--s-3); border-top: 1px solid var(--border); }
 </style>

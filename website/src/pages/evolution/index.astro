@@ -49,7 +49,7 @@ const fastExample = fast.find((g) => g.id === "cinder") || fast[0];
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Pressure</th><th>A death counts when</th><th>Species</th><th>Genes that it selects</th><th>State</th></tr></thead>
+          <thead><tr><th>Pressure</th><th>A death counts when</th><th>Species</th><th>Genes that it selects</th></tr></thead>
           <tbody>
             {site.pressures.map((p) => (
               <tr>
@@ -60,9 +60,8 @@ const fastExample = fast.find((g) => g.id === "cinder") || fast[0];
                   {genesFor(p.id).map((g, i) => (
                     <>{i > 0 && ", "}<a href={url(`genes/#gene-${g.id}`)} data-tip-ref={`tip-gene-${g.id}`}>{g.name}</a></>
                   ))}
-                  {genesFor(p.id).length === 0 && <span class="muted">No gene yet</span>}
+                  {genesFor(p.id).length === 0 && <span class="muted">No gene</span>}
                 </td>
-                <td><Status status={p.status} /></td>
               </tr>
             ))}
           </tbody>
