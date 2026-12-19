@@ -77,3 +77,14 @@ Checks that need a person in the game:
 
 - Cat Arched Back at its real size.
 - The 3 Person checks and the 5 screenshot checks in playtest.md.
+
+## Result
+
+- Version 1.0.0 is released on 19 December 2026.
+- Open faults, for a fix release:
+  - The sequencer does not mark the beak of a finch as seen.
+  - In the Darwin school, a player can remove a perk and get a new offer for
+    free.
+  - A player with no finished first start cannot open the notebook copy of
+    another player.
+- The checks that need a person in the game stay open.
