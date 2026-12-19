@@ -27,7 +27,7 @@ const pages = [
 ];
 const fam = (activity) => p.families.find((f) => f.activity === activity)?.name ?? activity;
 const nightEyes = p.perks.find((x) => x.id === "night_eyes");
-const pick = find(p.firstStart, /cannot close the notebook/, "the pick of the first start");
+const pick = find(p.firstStart, /^Escape closes the notebook/, "the pick of the first start").split(" If the player")[0];
 ---
 <Layout title="Your evolution" description="Your inherited gene, your class, the perks, the two schools, and epigenetics in On the Origin of Spawns.">
   <PageHeader eyebrow="Your evolution" title="You evolve too">
