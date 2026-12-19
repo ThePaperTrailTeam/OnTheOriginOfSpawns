@@ -75,6 +75,8 @@ of the player under it.
      as [notebook.md](../notebook.md) says: the family is "seen", the
      species counts as observed in the category of the item, and the record
      "Variation under Nature" comes.
+   - A finch has no family. Its read puts its beak and its color on the
+     plate of the Finches tab.
    - The notebook has no "seen" state for a gene. Thus, the read also makes
      each gene of the mob "known". This is what a sight cannot give, and the
      reason to use a sequencer.

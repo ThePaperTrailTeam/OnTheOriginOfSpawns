@@ -238,6 +238,8 @@ Each gene counts its own use.
   The player picks one of the three.
   A new set of 3 costs 3 levels.
   The offer of a slot stays until the player picks.
+  When the player removes the perk, the slot gets the same offer again.
+  Thus, a removal is not a free new set.
 - The perks that a pair forbids are never in an offer.
 - Reason: Lamarck is slow and free. Darwin is fast, but the player must
   take what the dice give.
