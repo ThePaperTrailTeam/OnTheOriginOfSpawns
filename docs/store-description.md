@@ -5,13 +5,13 @@ natural selection. Burn the zombies, and their children resist fire. Shoot
 them, and they grow armor plates. Every gene changes how a mob looks, so you
 can read the evolution of your world on the bodies of its mobs.
 
-- **45** species: the zombies, the skeletons, the creeper, the spiders, the
+- **83** species: the zombies, the skeletons, the creeper, the spiders, the
   illagers, the endermen, the slimes, the Nether mobs, the flyers, the
   guardian, the undead mounts, the silverfish, the shulker, the ravager, the
   creaking, and eight neutral mobs that fight back
 - **1,774** genes, each with a gain, a downside, and a look
-- **225** families, and **1,350** named family mixes
-- **33** causes of death that drive the selection
+- **380** families, and **2,280** named family mixes
+- **44** causes of death that drive the selection
 - **6** biome pools for each species
 - **8,858,156** possible gene mixes
 
