@@ -1,10 +1,10 @@
-// The words of the "What comes next" page: each coming part of the mod, for a
-// player. The state of each part comes from design/ROADMAP.md. The facts come
-// from the design file of the milestone. build.mjs checks that each text in
+// The words of the roadmap page: each large part of the mod, for a player. The
+// order of the parts comes from design/ROADMAP.md. The facts come from the
+// design file of the milestone. build.mjs checks that each text in
 // "facts" is in that design file, so the page cannot drift from the design.
 // This file imports nothing, so build.mjs can read it.
 
-export const NEXT = [
+export const PARTS = [
   {
     key: "Milestone 6",
     title: "Every mob evolves",

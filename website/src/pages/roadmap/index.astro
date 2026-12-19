@@ -1,86 +1,63 @@
 ---
-// What comes next: the coming parts of the mod, for a player. The state of
-// each part comes from design/ROADMAP.md. The words come from
-// src/lib/roadmap-text.js, and build.mjs checks them against the designs.
+// The road to version 1.0.0: the large parts of the mod, for a player, in the
+// order that they came. The words come from src/lib/roadmap-text.js, and
+// build.mjs checks them against the designs. The list of all parts comes from
+// design/ROADMAP.md.
 import Layout from "../../layouts/Layout.astro";
 import PageHeader from "../../components/PageHeader.astro";
 import site from "../../data/site.json";
-import { NEXT } from "../../lib/roadmap-text.js";
+import { PARTS } from "../../lib/roadmap-text.js";
 import { url } from "../../lib/site.js";
 
-const parts = site.roadmap.filter((r) => r.items.length);
-const byKey = Object.fromEntries(parts.map((r) => [r.key, r]));
-const state = (r) => (r.done ? "Done" : r.inProgress ? "In progress" : "Planned");
-const cls = (r) => (r.done ? "done" : r.inProgress ? "now" : "plan");
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-const done = parts.filter((r) => r.done);
-// A coming part with no words in roadmap-text.js shows its items from ROADMAP.md.
-const coming = parts.filter((r) => !r.done && r.key !== "Beta stage");
-const beta = byKey["Beta stage"];
-const words = Object.fromEntries(NEXT.map((n) => [n.key, n]));
+const done = site.roadmap.filter((r) => r.items.length && r.done);
 ---
-<Layout title="What comes next" description="What comes next in On the Origin of Spawns: breeding, wild mobs, villagers, bosses, arms races, finches, fossils, the Red Queen, and more.">
-  <PageHeader eyebrow="Roadmap" title="What comes next">
-    The mobs that hunt you already evolve. Next, the whole world does: your farm, the sea, the village, and each boss. This page follows <a href={`${site.repo}/blob/main/design/ROADMAP.md`}>the roadmap</a> of the mod. All numbers are first drafts, and they can change.
+<Layout title="The road to 1.0.0" description="How On the Origin of Spawns grew: breeding, wild mobs, villagers, bosses, arms races, finches, fossils, the Red Queen, and more.">
+  <PageHeader eyebrow="Roadmap" title="The road to 1.0.0">
+    The mod started with one zombie that learned to resist fire. Now the whole world evolves: your farm, the sea, the village, and each boss. This page shows the large parts in the order that they came. All of them are in the mod.
   </PageHeader>
 
   <div class="page container">
     <section class="now-line">
-      <p>In version {site.version}, the {site.species.length} hostile and neutral mobs evolve, you evolve with perks, the notebook records it all, and friends share it at the Royal Society.</p>
+      <p>First came the hostile and neutral mobs, the perks, the notebook, and the Royal Society. These parts came next.</p>
     </section>
 
-    <ol class="coming">
-      {coming.map((r) => {
-        const w = words[r.key];
-        return (
-          <li class={`part ${cls(r)}`} id={r.key.toLowerCase().replace(/\s+/g, "-")}>
-            <div class="mark">
-              <span class="state">{state(r)}</span>
-              <span class="key">{r.key}</span>
-            </div>
-            <div class="body">
-              <h2>{w ? w.title : cap(r.title)}</h2>
-              {w ? w.parts.map((p) => (
-                <div class="sub">
-                  {w.parts.length > 1 && <h3>{p.title}</h3>}
-                  <p>{p.text}</p>
-                  <p class="example"><span class="label">For example</span> {p.example}</p>
-                  {p.link && <p><a href={url(p.link[0])}>{p.link[1]}</a></p>}
-                </div>
-              )) : <ul>{r.items.map((x) => <li>{x}</li>)}</ul>}
-            </div>
-          </li>
-        );
-      })}
+    <ol class="parts">
+      {PARTS.map((w) => (
+        <li class="part" id={w.key.toLowerCase().replace(/\s+/g, "-")}>
+          <div class="mark">
+            <span class="key">{w.key}</span>
+          </div>
+          <div class="body">
+            <h2>{w.title}</h2>
+            {w.parts.map((p) => (
+              <div class="sub">
+                {w.parts.length > 1 && <h3>{p.title}</h3>}
+                <p>{p.text}</p>
+                <p class="example"><span class="label">For example</span> {p.example}</p>
+                {p.link && <p><a href={url(p.link[0])}>{p.link[1]}</a></p>}
+              </div>
+            ))}
+          </div>
+        </li>
+      ))}
     </ol>
 
-    {beta && (
-      <section class="beta">
-        <h2>Then: the beta, and version 1.0.0</h2>
-        <p>After milestone 12, the beta stage polishes the art of each new mob, tunes the balance, and fixes what players report. Version 1.0.0 comes at its end.</p>
-        <p class="muted small">State: {state(beta).toLowerCase()}.</p>
-      </section>
-    )}
-
     <details class="done-list">
-      <summary><h2>Already done</h2><span class="muted">{done.length} parts, in the order that they came</span></summary>
+      <summary><h2>All parts</h2><span class="muted">{done.length} parts, in the order that they came</span></summary>
       <ol>
-        {done.map((r) => (
-          <li><span class="key">{r.key}</span> {r.title && cap(r.title)}<ul class="muted small">{r.items.map((x) => <li>{x}</li>)}</ul></li>
-        ))}
+        {done.map((r) => <li><span class="key">{r.key}</span> {r.title && cap(r.title)}</li>)}
       </ol>
+      <p class="muted small"><a href={`${site.repo}/blob/main/design/ROADMAP.md`}>The roadmap of the mod</a> has the details of each part.</p>
     </details>
   </div>
 </Layout>
 
 <style>
   .now-line { max-width: var(--measure); font-size: var(--fs-md); font-style: italic; color: var(--text-muted); margin-bottom: var(--s-6); }
-  .coming { list-style: none; padding: 0; margin: 0; }
+  .parts { list-style: none; padding: 0; margin: 0; }
   .part { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s-6); padding: var(--s-6) 0; margin: 0; border-top: 1px solid var(--line); }
   .mark { display: grid; gap: var(--s-1); align-content: start; }
-  .state { font-family: var(--font-caps); font-size: var(--fs-md); }
-  .now .state { color: var(--accent); }
-  .plan .state { color: var(--text-muted); }
   .key { font-size: var(--fs-sm); font-style: italic; color: var(--text-faint); }
   .body { display: grid; gap: var(--s-4); max-width: var(--measure); }
   .sub { display: grid; gap: var(--s-2); }
@@ -88,8 +65,6 @@ const words = Object.fromEntries(NEXT.map((n) => [n.key, n]));
   .sub h3 { font-size: var(--fs-lg); }
   .example { color: var(--text-muted); font-style: italic; }
   .label { font-family: var(--font-caps); font-style: normal; color: var(--text); margin-right: 4px; }
-  .now h2 { color: var(--accent); }
-  .beta { padding: var(--s-6) 0; border-top: 3px double var(--line); max-width: var(--measure); display: grid; gap: var(--s-3); }
   .done-list { margin-top: var(--s-6); }
   .done-list > summary { list-style: none; display: grid; gap: var(--s-1); padding: var(--s-4) 0; border-top: 1px solid var(--line); cursor: pointer; }
   .done-list > summary::-webkit-details-marker { display: none; }
@@ -97,7 +72,6 @@ const words = Object.fromEntries(NEXT.map((n) => [n.key, n]));
   .done-list[open] > summary h2::after { content: " \2212"; }
   .done-list ol { list-style: none; padding: 0; display: grid; gap: var(--s-4); }
   .done-list li { margin: 0; }
-  .done-list ul { margin-top: var(--s-1); }
   @media (max-width: 720px) {
     .part { grid-template-columns: 1fr; gap: var(--s-2); }
     .mark { grid-auto-flow: column; justify-content: start; gap: var(--s-3); align-items: baseline; }

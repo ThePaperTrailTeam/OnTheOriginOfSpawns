@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { NEXT } from "./src/lib/roadmap-text.js";
+import { PARTS } from "./src/lib/roadmap-text.js";
 import { makeGroups } from "./src/lib/groups.js";
 import { playerText, kinNames } from "./src/lib/voice.js";
 
@@ -238,10 +238,10 @@ if (!roadmap.some((r) => r.inProgress)) {
   const first = roadmap.find((r) => r.items.length && !r.done);
   if (first) first.inProgress = true;
 }
-// The "What comes next" page: each part must be in ROADMAP.md, and each fact
+// The roadmap page: each part must be in ROADMAP.md, and each fact
 // of its text must be in its design file.
 const flat = (x) => x.replace(/\s+/g, " ");
-for (const n of NEXT) {
+for (const n of PARTS) {
   if (!milestoneOf(n.key)) throw new Error(`roadmap-text.js names ${n.key}, but ROADMAP.md has no such part.`);
   const design = flat(read(n.source));
   for (const f of n.facts) if (!design.includes(flat(f))) throw new Error(`roadmap-text.js: ${n.source} does not say "${f}".`);
