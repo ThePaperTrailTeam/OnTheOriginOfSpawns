@@ -253,7 +253,6 @@ const SPECIES_ORDER = ["zombie", "husk", "drowned", "skeleton", "stray", "bogged
 const speciesIds = fs.readdirSync(path.join(DATA, "family"))
   .filter((d) => fs.statSync(path.join(DATA, "family", d)).isDirectory())
   .sort((a, b) => (SPECIES_ORDER.indexOf(a) + 1 || 99) - (SPECIES_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
-const doneText = roadmap.filter((r) => r.done).map((r) => r.text).join(" ");
 // The pictures of the mobs, taken in the game, are in public/shots/:
 // <species>/<kind>/<name>-front.png and -back.png. The kinds are "plain",
 // "gene", and "family". A picture is null when its files are not there.
@@ -368,22 +367,11 @@ for (const sp of speciesIds) {
   const limitTable = tables(md.flatMap((x) => (x.title === "Limits of the first version" ? x.lines : [])))[0] || [];
   const limits = Object.fromEntries(limitTable.map((r) => [r.Gene, r["In the mod now"]]));
 
-  // The state of the species comes from the first milestone that names it.
-  // A species id like wither_skeleton is "wither skeleton" in the text. A
-  // line break can come between the two words.
-  const plural = new RegExp(`\\b${sp.replace(/_/g, "\\s+")}s?\\b`, "i");
-  // A milestone that names the species in its title comes first. Else the
-  // first milestone that names it in its text, for example in a list of mobs.
-  const milestone = roadmap.find((r) => r.items.length && plural.test(r.title))
-    || roadmap.find((r) => r.items.length && plural.test(r.text));
-  const released = milestone ? milestone.done : false;
-
   const own = geneJson.filter(({ json }) => [].concat(json.species).includes(entity));
   const list = own.map(({ id, json }) => {
     const name = t(`gene.${NS}.${id}`);
     const row = geneRows[name] || {};
     if (!geneRows[name]) console.warn(`warning: ${mdFile} has no row for the gene ${name}`);
-    const named = new RegExp(`\\b${name}\\b`).test(doneText);
     return {
       id, name, species: sp,
       family: short(json.family),
@@ -400,7 +388,6 @@ for (const sp of speciesIds) {
         mutation: json.mutation_rate ?? geneDefaults.mutation,
         decay: json.decay_rate ?? geneDefaults.decay,
       },
-      status: named || released ? "released" : "development",
       shot: shotOf(sp, "gene", id),
     };
   });
@@ -441,8 +428,6 @@ for (const sp of speciesIds) {
     intro: voice(intro.join(" ")),
     kin,
     families: order,
-    status: released ? "released" : "development",
-    milestone: milestone ? milestone.key : null,
     shot: shotOf(sp, "plain", "plain"),
     art: list.filter((g) => g.shot).length,
     babies: notes(babies),
@@ -466,8 +451,7 @@ const powerOrder = (bullets(section(designMd, "Families").lines)
   .map((b) => b.text).find((x) => /order of power/.test(x)) || "")
   .split(/\s*\d+\.\s+/).slice(1).map((x) => x.replace(/\.$/, ""));
 
-// Pressures: the JSON files and the tables of the design files. A pressure
-// that a released gene counters is in the release.
+// Pressures: the JSON files and the tables of the design files.
 // The conditions table of docs/data-packs.md gives the text of a pressure
 // with one condition, when no design file gives a text for it.
 const conditionText = Object.fromEntries(
@@ -482,7 +466,6 @@ const pressures = pressureJson.map(({ id, json }) => {
     conditions: json.conditions || [],
     when: pressureText[id] || (json.conditions?.length === 1 && !json.damage_types && conditionText[json.conditions[0]]) || "",
     species: speciesIds.filter((sp) => users.some((g) => g.species === sp) || pressureSpecies[id]?.has(sp)),
-    status: users.some((g) => g.status === "released") ? "released" : "development",
   };
 });
 
