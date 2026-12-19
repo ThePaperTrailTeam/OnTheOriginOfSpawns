@@ -486,8 +486,11 @@ public class PlayerPage {
 					16, 16, 16, 16);
 			Component name = Component.translatable(PlayerNames.perkKey(id));
 			graphics.text(font, name, place[0] + 13, place[1] + 1, !locked && (can || selectedSlot < 0) ? INK : PENCIL, false);
-			String xp = String.valueOf(perks().getValue(id).xpCost());
-			graphics.text(font, xp, place[0] + screen.pageWidth() - font.width(xp), place[1] + 1, FADED_INK, false);
+			// A Lamarck perk costs no XP, so only a Darwin player sees the cost.
+			if (darwin) {
+				String xp = String.valueOf(perks().getValue(id).xpCost());
+				graphics.text(font, xp, place[0] + screen.pageWidth() - font.width(xp), place[1] + 1, FADED_INK, false);
+			}
 		}
 	}
 }
