@@ -265,8 +265,8 @@ and the total mutation multiplier is at most 4.
 - Each 1,200 ticks, each mob with a parasite rolls one jump:
   - The target is one random mob of the same species, in 4 blocks, with no
     parasite.
-  - The chance is 10%.
-  - The chance is 30% when 8 or more mobs of the species are in 8 blocks of
+  - The chance is 3.3%.
+  - The chance is 10% when 8 or more mobs of the species are in 8 blocks of
     the host, the host included.
 - A parasite never jumps to another species.
 
@@ -281,9 +281,9 @@ and the total mutation multiplier is at most 4.
 
 ### Counter genes
 
-- A mob with one parasite counter gene catches a parasite with half the
-  chance. A mob with two counter genes catches it with a quarter of the
-  chance. This acts for jumps and for new parasites.
+- A mob with one parasite counter gene catches a parasite with 1/8 of
+  the chance. A mob with two or more counter genes catches it with 1/64 of
+  the chance. This acts for jumps and for new parasites.
 - A mob with a counter gene loses its parasite after 24,000 ticks.
   A mob with no counter gene keeps it until it dies or a player cures it.
 - A mob that loses its parasite in any way cannot catch a parasite for
