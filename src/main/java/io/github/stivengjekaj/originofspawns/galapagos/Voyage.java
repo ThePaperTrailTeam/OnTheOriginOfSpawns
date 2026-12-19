@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import io.github.stivengjekaj.originofspawns.finch.Beak;
+import io.github.stivengjekaj.originofspawns.finch.FeatherColor;
 import io.github.stivengjekaj.originofspawns.finch.Finch;
 import io.github.stivengjekaj.originofspawns.notebook.Records;
 import io.github.stivengjekaj.originofspawns.registry.ModAttachments;
@@ -86,15 +87,24 @@ public final class Voyage {
 	 * @return true if the beak is new to the player
 	 */
 	public static boolean see(ServerPlayer player, Finch finch) {
+		return see(player, finch.beak(), finch.color());
+	}
+
+	/**
+	 * Notes a beak and a feather color, of a living finch or of one that a sequencer read.
+	 *
+	 * @return true if the beak is new to the player
+	 */
+	public static boolean see(ServerPlayer player, Beak beak, FeatherColor color) {
 		VoyageNotes notes = notes(player);
-		boolean newBeak = !notes.beaks().containsKey(finch.beak());
-		VoyageNotes more = notes.withFinch(finch.beak(), finch.color());
+		boolean newBeak = !notes.beaks().containsKey(beak);
+		VoyageNotes more = notes.withFinch(beak, color);
 		if (!more.equals(notes)) {
 			player.setAttached(ModAttachments.VOYAGE, more);
 		}
 		if (newBeak) {
 			player.sendSystemMessage(Component.translatable("message.originofspawns.finch.new_beak",
-					Component.translatable("finch.originofspawns." + finch.beak().getSerializedName())));
+					Component.translatable("finch.originofspawns." + beak.getSerializedName())));
 		}
 		if (more.beaks().size() >= Beak.values().length) {
 			Records.grant(player, VARIATION_IN_A_NATURAL_STATE);

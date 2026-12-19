@@ -1,20 +1,32 @@
 package io.github.stivengjekaj.originofspawns.test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
+import io.github.stivengjekaj.originofspawns.OriginOfSpawns;
 import io.github.stivengjekaj.originofspawns.evolution.CarriedGenes;
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
+import io.github.stivengjekaj.originofspawns.finch.Beak;
+import io.github.stivengjekaj.originofspawns.finch.FeatherColor;
+import io.github.stivengjekaj.originofspawns.finch.Finch;
 import io.github.stivengjekaj.originofspawns.fossil.FossilData;
 import io.github.stivengjekaj.originofspawns.fossil.FossilItem;
 import io.github.stivengjekaj.originofspawns.fossil.FossilKind;
+import io.github.stivengjekaj.originofspawns.galapagos.Voyage;
 import io.github.stivengjekaj.originofspawns.museum.DropGenes;
 import io.github.stivengjekaj.originofspawns.museum.SequencerBlock;
 import io.github.stivengjekaj.originofspawns.museum.SequencerBlockEntity;
+import io.github.stivengjekaj.originofspawns.museum.Sequencing;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenData;
+import io.github.stivengjekaj.originofspawns.museum.SpecimenJars;
 import io.github.stivengjekaj.originofspawns.player.PlayerEvolution;
 import io.github.stivengjekaj.originofspawns.registry.ModBlocks;
 import io.github.stivengjekaj.originofspawns.registry.ModComponents;
+import io.github.stivengjekaj.originofspawns.registry.ModEntities;
+import io.github.stivengjekaj.originofspawns.registry.ModItems;
 
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 
@@ -108,6 +120,33 @@ public class SequencerTest {
 		helper.assertValueEqual(sequencer.getItem(SequencerBlockEntity.IN).getCount(), 2, "a read uses up 1 drop");
 		helper.assertTrue(sequencer.getItem(SequencerBlockEntity.OUT).is(Items.ROTTEN_FLESH) == false,
 				"a drop does not go to the Out slot");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void aReadOfAFinchPutsItsBeakOnThePlate(GameTestHelper helper) {
+		var player = helper.makeMockServerPlayerInLevel();
+		ItemStack fossil = FossilItem.of(new FossilData(OriginOfSpawns.id("finch"), "hot", 3L, FossilKind.COMMON,
+				List.of(), FamilyResult.NEUTRAL, Optional.of(Beak.CACTUS), Optional.of(FeatherColor.SOOTY), false, false));
+		Sequencing.give(player, Sequencing.read(fossil).orElseThrow());
+		helper.assertValueEqual(Voyage.notes(player).beaks(), Map.of(Beak.CACTUS, Set.of(FeatherColor.SOOTY)),
+				"the beak and the color of the fossil");
+
+		Finch finch = helper.spawn(ModEntities.FINCH, new BlockPos(1, 2, 1));
+		finch.setBeak(Beak.VAMPIRE);
+		finch.setColor(FeatherColor.BROWN);
+		ItemStack jar = SpecimenJars.with(new ItemStack(ModItems.SPECIMEN_JAR),
+				SpecimenJars.catchMob(helper.getLevel(), finch, SpecimenData.EMPTY));
+		Sequencing.Read read = Sequencing.read(jar).orElseThrow();
+		// A read of a player that is away waits in the block, so the beak must live through a save.
+		var ops = com.mojang.serialization.JavaOps.INSTANCE;
+		read = Sequencing.Read.CODEC.parse(ops, Sequencing.Read.CODEC.encodeStart(ops, read).getOrThrow()).getOrThrow();
+		Sequencing.give(player, read);
+		helper.assertValueEqual(Voyage.notes(player).beaks().get(Beak.VAMPIRE), Set.of(FeatherColor.BROWN),
+				"the beak and the color of the finch in the jar");
+		helper.assertFalse(player.getAttachedOrElse(io.github.stivengjekaj.originofspawns.registry.ModAttachments.DISCOVERED,
+				io.github.stivengjekaj.originofspawns.notebook.DiscoveredFamilies.NONE).seen()
+				.contains(FamilyResult.NEUTRAL.translationKey()), "a finch has no family, so the read shows none");
 		helper.succeed();
 	}
 }
