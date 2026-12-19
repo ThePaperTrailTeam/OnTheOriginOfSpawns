@@ -43,7 +43,7 @@ can read the evolution of your world on the bodies of its mobs.
 > **Version 1.0.0 is the finished mod.** All 12 milestones are complete.
 > Run `python3 tools/count_content.py` for the counts.
 > A tame mob keeps its genes, and a built iron golem gets no genes.
-> The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) shows each
+> The [wiki](https://thepapertrailteam.github.io/OnTheOriginOfSpawns/) shows each
 > gene and family.
 > [ROADMAP.md](design/ROADMAP.md) lists the milestones.
 > [DESIGN.md](design/DESIGN.md) holds each decision of the design.

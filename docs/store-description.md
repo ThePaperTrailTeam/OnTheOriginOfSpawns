@@ -19,7 +19,7 @@ can read the evolution of your world on the bodies of its mobs.
 ![The families of the iron golem, the panda, the llama, and the goat, from above](https://raw.githubusercontent.com/ThePaperTrailTeam/OnTheOriginOfSpawns/main/assets/gallery/neutral_families_large.png)
 
 > **New here?** Make a copy of your world before you add the mod.
-> The [wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/) has a guide
+> The [wiki](https://thepapertrailteam.github.io/OnTheOriginOfSpawns/) has a guide
 > to your first hour, and shows each gene and family.
 
 > **Content warning: body horror.** Mobs change how they look as they evolve.
@@ -284,4 +284,4 @@ If you like the mod, you can support it on
 [Ko-fi](https://ko-fi.com/stivengjekaj).
 Report problems on [GitHub](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/issues).
 Read about each gene and family on the
-[wiki](https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/).
+[wiki](https://thepapertrailteam.github.io/OnTheOriginOfSpawns/).
