@@ -135,7 +135,7 @@ The art rules are in [art-guidelines.md](art-guidelines.md).
   The notebook makes it from the change of the pools over the last 3 days.
 - The prediction names the pressure of the gene that rose the most:
   "Zombies in the hot biomes move toward: resist fire."
-- If no gene rose by 2% or more: "The zombies of the hot biomes are stable."
+- If no gene rose by 0.5% or more: "The zombies of the hot biomes are stable."
 - If the species is rare or extinct, the prediction says so.
 - The prediction uses the text of the pressure, so a data pack pressure
   needs no new text.
