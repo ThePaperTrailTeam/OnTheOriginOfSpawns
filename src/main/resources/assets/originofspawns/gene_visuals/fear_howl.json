@@ -1,5 +1,20 @@
 {
 	"region_map": "originofspawns:textures/region/wolf.png",
-	"layers": [],
+	"layers": [
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fear_howl_0.png",
+				"tint": "#2E2824"
+			}
+		},
+		{
+			"effect": {
+				"type": "pattern",
+				"texture": "originofspawns:textures/gene_marks/fear_howl_1.png",
+				"tint": "#2E2824"
+			}
+		}
+	],
 	"model": "originofspawns:fear_howl_hackles"
 }

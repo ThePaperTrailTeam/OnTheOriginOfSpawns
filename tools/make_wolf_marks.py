@@ -388,10 +388,22 @@ def bristle():
     return [dark, tip]
 
 
+# The dark roots of the hackles keep their tint.
+HACKLE_ROOT = "#2E2824"
+
+
 def fear_howl():
-    # Raised hackles on the neck: the gene model fear_howl_hackles. The marks
-    # are only on the model.
-    return []
+    # Raised hackles on the neck: the gene model fear_howl_hackles. Dark
+    # roots show in the parted fur round the tufts, uneven, so that the pale
+    # tufts stand out on a pale coat.
+    root = Mark(HACKLE_ROOT, alpha=125)
+    for x, y, f, col, row in pixels(MANE, ("back",), cols=range(1, 7), rows=range(0, 6)):
+        if col in (1, 6) or row in (0, 5):
+            if noise100(col, row, 3911) < 50:
+                root.put((x, y), 255)
+        else:
+            root.put((x, y), 255 - noise100(col, row, 3912) * 90 // 100)
+    return [root]
 
 
 def fear_howl_model():
@@ -636,4 +648,4 @@ MODEL_GENES = {
 
 if __name__ == "__main__":
     write_all(GENES, MODEL_GENES, REGION_MAP, label="wolf genes",
-              texture="assets/minecraft/textures/entity/wolf/wolf.png", fur=tuple(GENES), keep=(LOPE_PALE,))
+              texture="assets/minecraft/textures/entity/wolf/wolf.png", fur=tuple(GENES), keep=(LOPE_PALE, HACKLE_ROOT))
