@@ -242,6 +242,9 @@ public final class BookArt {
 	public static int wrapped(GuiGraphicsExtractor graphics, Font font, Component text, int x, int y, int width, int color,
 			int maxLines) {
 		List<FormattedCharSequence> lines = font.split(text, width);
+		if (lines.size() > maxLines) {
+			cut(text.getString());
+		}
 		for (int i = 0; i < Math.min(lines.size(), maxLines); i++) {
 			graphics.text(font, lines.get(i), x, y, color, false);
 			y += font.lineHeight + 1;
@@ -249,7 +252,7 @@ public final class BookArt {
 		return y;
 	}
 
-	/** The texts that {@link #fit} cut since a test last took them. */
+	/** The texts that {@link #fit} or {@link #wrapped} cut since a test last took them. */
 	private static final java.util.Set<String> CUTS = new java.util.TreeSet<>();
 
 	/**
@@ -261,6 +264,10 @@ public final class BookArt {
 		return cuts;
 	}
 
+	private static synchronized void cut(String text) {
+		CUTS.add(text);
+	}
+
 	/**
 	 * Returns the text cut to the width, with a dot at the end when it is cut.
 	 */
@@ -268,9 +275,7 @@ public final class BookArt {
 		if (font.width(text) <= width) {
 			return text;
 		}
-		synchronized (BookArt.class) {
-			CUTS.add(text);
-		}
+		cut(text);
 		return font.plainSubstrByWidth(text, width - font.width(".")) + ".";
 	}
 }
