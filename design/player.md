@@ -10,10 +10,10 @@ This file adds the values that the code needs.
 
 - The knowledge percentage counts two kinds of entries: the known families
   and the known genes of all species that carry genes.
-  With 45 species, this is 225 families and 1,353 genes, 1,578 entries.
+  With 76 species, this is 380 families and 1,774 genes, 2,154 entries.
 - A seen family counts as half an entry.
 - The value is the sum of the entries, divided by the total, rounded down to
-  a whole percent.
+  a tenth of a percent. The slots use this value.
 - Data packs that add species also add entries.
   Thus, the percentage can fall when a pack adds a species.
   The slots that are open stay open.
@@ -45,11 +45,12 @@ This file adds the values that the code needs.
 
 ## First start
 
-- The three pages of DESIGN.md come first: the quote, the inheritance page,
+- Three pages of DESIGN.md come first: the quote, the inheritance page,
   and the pick of the inherited gene.
 - A fourth page lets the player pick the school: Lamarck or Darwin.
   The page shows the two schools side by side, with one sentence each.
-- The player cannot close the notebook on page 3 or page 4 without a pick.
+- Escape closes the notebook. The pages come back the next time, until the
+  player picks the gene and the school.
   If the player presses Escape, the notebook closes, and the pages come
   back the next time.
 - Page 1 shows this quote from "On the Origin of Species", chapter 3: "I
@@ -268,7 +269,7 @@ Each gene counts its own use.
   percentage with the next slot, the school, and the epigenetic buff.
 - A slot shows its perk with the gain and the cost.
   A closed slot shows the knowledge that opens it.
-- The perk list shows all 30 perks with their XP cost.
+- The perk list shows all 33 perks, the 3 of the last tier too, with their XP cost.
   A perk that a pair forbids shows the name of the other perk.
 
 ## Visuals
