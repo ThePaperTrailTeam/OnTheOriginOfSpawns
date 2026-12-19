@@ -3,7 +3,7 @@
 import { defineConfig } from "astro/config";
 
 export default defineConfig({
-  site: "https://stiven-gjekaj.github.io",
+  site: "https://thepapertrailteam.github.io",
   base: "/OnTheOriginOfSpawns",
   trailingSlash: "ignore",
   build: { format: "directory" },

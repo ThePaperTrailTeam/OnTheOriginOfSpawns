@@ -2,7 +2,7 @@
 
 This folder holds the wiki of On the Origin of Spawns.
 It is a static site that Astro makes.
-GitHub Pages serves it at https://stiven-gjekaj.github.io/OnTheOriginOfSpawns/.
+GitHub Pages serves it at https://thepapertrailteam.github.io/OnTheOriginOfSpawns/.
 
 ## Commands
 
