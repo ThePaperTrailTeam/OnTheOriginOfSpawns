@@ -16,19 +16,29 @@ const { links, version, minecraft, fabric, repo } = site;
 
     <section class="section downloads">
       <div class="card dl">
-        <h3>Modrinth</h3>
-        <p class="muted small">The main page of the mod, with each release.</p>
-        <a class="mc-btn modrinth" href={links.modrinth}><Fragment set:html={brandIcon.modrinth} />Download</a>
-      </div>
-      <div class="card dl">
         <h3>CurseForge</h3>
-        <p class="muted small">The same files, for the CurseForge app.</p>
-        <a class="mc-btn curseforge" href={links.curseforge}><Fragment set:html={brandIcon.curseforge} />Download</a>
+        <p class="muted small">The store page of the mod, with each release.</p>
+        <a class="mc-btn" href={links.curseforge}><Fragment set:html={brandIcon.curseforge} />Download</a>
       </div>
       <div class="card dl">
         <h3>GitHub</h3>
-        <p class="muted small">The release notes and the source code.</p>
+        <p class="muted small">The mod file, the release notes, and the source code.</p>
         <a class="mc-btn stone" href={links.releases}><Fragment set:html={brandIcon.github} />Releases</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head"><h2>Or import a profile</h2></div>
+      <p class="muted">One file sets up Minecraft {minecraft}, Fabric Loader, Fabric API, and the mod. Download it, then import it in your launcher.</p>
+      <div class="downloads packs">
+        <div class="card dl">
+          <h3>Modrinth App or Prism Launcher</h3>
+          <a class="mc-btn stone" href={links.mrpack}><Fragment set:html={brandIcon.modrinth} />Get the .mrpack file</a>
+        </div>
+        <div class="card dl">
+          <h3>CurseForge app</h3>
+          <a class="mc-btn stone" href={links.cursepack}><Fragment set:html={brandIcon.curseforge} />Get the .zip file</a>
+        </div>
       </div>
     </section>
 
@@ -59,6 +69,7 @@ const { links, version, minecraft, fabric, repo } = site;
 <style>
   .banner { display: block; width: 100%; height: auto; border-radius: var(--radius-lg); border: 1px solid var(--border); box-shadow: var(--shadow); }
   .downloads { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+  .packs { margin-top: var(--s-4); }
   .dl { display: grid; gap: var(--s-3); justify-items: start; }
   .dl .mc-btn { margin-top: var(--s-2); }
   .req { display: grid; gap: 2px; }

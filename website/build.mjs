@@ -195,11 +195,13 @@ function badgeLink(name) {
   return m ? m[1] : null;
 }
 const links = {
-  modrinth: badgeLink("modrinth.com"),
   curseforge: badgeLink("curseforge.com"),
   kofi: badgeLink("ko-fi.com/"),
   github: REPO,
   releases: badgeLink("releases"),
+  // The launcher files of the latest release. Their names have no version.
+  mrpack: `${REPO}/releases/latest/download/originofspawns-modrinth.mrpack`,
+  cursepack: `${REPO}/releases/latest/download/originofspawns-curseforge.zip`,
 };
 const tagline = (/^### (.*)$/m.exec(readme) || [])[1] || "";
 const subtitle = (/^_(.*)_$/m.exec(readme) || [])[1] || "";

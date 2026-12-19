@@ -380,8 +380,8 @@ main { flex: 1; }
 }
 .mc-btn:hover, .btn.primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); color: var(--accent-ink); text-decoration: none; }
 .mc-btn svg { width: 18px; height: 18px; }
-.mc-btn.stone, .mc-btn.curseforge { background: transparent; color: var(--text); }
-.mc-btn.stone:hover, .mc-btn.curseforge:hover { background: var(--surface-2); color: var(--text); border-color: var(--text); }
+.mc-btn.stone { background: transparent; color: var(--text); }
+.mc-btn.stone:hover { background: var(--surface-2); color: var(--text); border-color: var(--text); }
 
 /* ------------------------------------------------------------------ */
 /* Badges. A badge is a short italic note, with no box. */
