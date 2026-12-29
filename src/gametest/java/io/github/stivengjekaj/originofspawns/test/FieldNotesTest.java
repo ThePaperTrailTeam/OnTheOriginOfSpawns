@@ -2,6 +2,7 @@ package io.github.stivengjekaj.originofspawns.test;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import io.github.stivengjekaj.originofspawns.evolution.FamilyResult;
@@ -72,6 +73,16 @@ public class FieldNotesTest {
 				helper.assertTrue(found.knowledge(key) != Knowledge.NONE, "the family " + key + " is seen");
 			}
 		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void namedRareNotesOfAWholeSpeciesTeachNothing(GameTestHelper helper) {
+		ServerPlayer player = PlayerPerksTest.player(helper);
+		helper.assertTrue(FieldNotesItem.readRare(player, RandomSource.create(1L), Optional.of(EntityTypes.ZOMBIE))
+				.isPresent(), "the named rare notes teach the zombie");
+		helper.assertTrue(FieldNotesItem.readRare(player, RandomSource.create(1L), Optional.of(EntityTypes.ZOMBIE))
+				.isEmpty(), "the named rare notes teach nothing the second time");
 		helper.succeed();
 	}
 }

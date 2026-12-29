@@ -169,7 +169,8 @@ public class FieldNotesItem extends Item {
 	 * species that is not whole yet, or else any species that is not whole yet. Notes of a curator name their species,
 	 * and teach that species.
 	 *
-	 * @return the message of what the player learned, or empty if each species is whole
+	 * @return the message of what the player learned, or empty if the named species is whole, or if each species is
+	 *         whole
 	 */
 	public static Optional<Component> readRare(ServerPlayer player, RandomSource random) {
 		return readRare(player, random, Optional.empty());
@@ -198,6 +199,9 @@ public class FieldNotesItem extends Item {
 		List<EntityType<?>> pool = openObserved.isEmpty() ? open : openObserved;
 		EntityType<?> species;
 		if (named.isPresent() && bySpecies.containsKey(named.get())) {
+			if (!open.contains(named.get())) {
+				return Optional.empty();
+			}
 			species = named.get();
 		} else {
 			if (pool.isEmpty()) {
