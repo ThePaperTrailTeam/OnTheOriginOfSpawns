@@ -15,6 +15,7 @@ can read the evolution of your world on the bodies of its mobs.
 |:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | species | genes | families | named family mixes | causes of death | biome pools for each species | possible gene mixes |
 
+[![Downloads](https://img.shields.io/github/downloads/ThePaperTrailTeam/OnTheOriginOfSpawns/total?style=for-the-badge&label=github%20downloads&labelColor=16181c&color=5b8c32&logo=github&logoColor=ffffff)](https://github.com/ThePaperTrailTeam/OnTheOriginOfSpawns/releases)
 ![Minecraft](https://img.shields.io/badge/minecraft-26.3-5b8c32?style=for-the-badge)
 ![Fabric](https://img.shields.io/badge/fabric-0.19.5-dbd0b4?style=for-the-badge)
 ![Java](https://img.shields.io/badge/java-25-e76f00?style=for-the-badge&logo=openjdk&logoColor=ffffff)

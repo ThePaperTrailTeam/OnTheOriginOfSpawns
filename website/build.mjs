@@ -198,7 +198,7 @@ const links = {
   curseforge: badgeLink("curseforge.com"),
   kofi: badgeLink("ko-fi.com/"),
   github: REPO,
-  releases: badgeLink("releases"),
+  releases: badgeLink("releases/latest"),
   // The launcher files of the latest release. Their names have no version.
   mrpack: `${REPO}/releases/latest/download/originofspawns-modrinth.mrpack`,
   cursepack: `${REPO}/releases/latest/download/originofspawns-curseforge.zip`,
